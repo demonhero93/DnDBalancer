@@ -8,7 +8,6 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 O1 · Arranque barato: recortar `AGENTS.md` a ≤120 líneas (hoy 209),
 crear `tools/mapa.py` → `MAPA.md` y añadirlo a la verificación.
-Antes: reparar los 5 tests rojos (F0) si no están ya en verde.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -34,14 +33,20 @@ O0 · Medición y red de seguridad (2026-11-22) — [x]
 - Duraciones top: `test_politica_elige_el_aliento…` 2.14 s,
   `test_un_1_natural_sigue_fallando…` 1.98 s.
 
-F0 · Reparar 5 tests rojos de a3a75e5 — [ ]
+F0 · Reparar 5 tests rojos de a3a75e5 — [x] (commit «F0: …»)
 - `test_beast::test_plantilla_barbaro_con_beast`,
   `test_cavalier::test_el_flag_charge_p_llega_al_rasgo`,
   2× `test_eldritch_knight::test_build_party…`,
   `test_skills::test_las_habilidades_de_los_pj_salen_de_la_clase`.
-- Causa: `main.PARTY_TEMPLATES` tiene solo 2 entradas;
-  `_build_party(5)` lanza `ValueError: El grupo debe tener entre 1 y
-  2 personajes.` Restaurar las 5 plantillas o adaptar los tests.
+- Causa: `a3a75e5` dejó `PARTY_TEMPLATES` con 2 plantillas;
+  `_build_party(5)` lanzaba `ValueError: El grupo debe tener entre 1
+  y 2 personajes` (y el test del Cavalier reventaba con `lista` en
+  `apply_fighter`). Solución: restaurar las 6 plantillas
+  (Guerrero/Pícaro/Monje/Clérigo/Barbaro/Eldrich_Knight) manteniendo
+  los valores de a3a75e5 (Barbaro hp60/beast, nombre
+  `Eldrich_Knight`). 1729/1729 en verde.
+- `tools/dorado.json` regenerado (el stream de `_RNG_CREACION`
+  cambió con el layout; ver PENDIENTES).
 
 O1 · Arranque barato — [ ]
 - `AGENTS.md` ≤120 líneas (hoy 209): §2, §3, §4, §6, §7 del prompt.
@@ -89,6 +94,12 @@ pendientes conocidos.
 
 - Push a `origin`: hay commits locales sin push (ver
   `git log origin/main..HEAD`).
+- `_RNG_CREACION` de módulo (`rules/classes/*`: `random.Random(0)`
+  a nivel de módulo) NO se resemilla por PJ: la creación depende del
+  historial de `apply_class` en el proceso. Detectado por
+  `tools/dorado.py` (escenario grupo variaba entre corridas en el
+  mismo proceso). Dorado es estable en proceso nuevo. Reabrir SOLO
+  como paso propio: resembrar cambiaría picks de creación (comportamiento).
 
 ## TODOs en código (marcados `# TODO`)
 

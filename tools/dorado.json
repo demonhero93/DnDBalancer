@@ -232,77 +232,80 @@
       }
     },
     "action_uses_avg": {
-      "Atacar": 1.0533333333333332,
+      "Atacar": 1.0633333333333332,
       "Burning Hands": 0.11333333333333333,
-      "Chain Lightning": 0.3233333333333333,
-      "Entrar en Furia": 0.8933333333333333,
-      "Esquivar": 0.27,
-      "Finger of Death": 0.3,
-      "Fireball": 0.29,
-      "Hideous Laughter": 0.15666666666666668,
-      "Ice Knife": 0.14333333333333334,
-      "Lightning Bolt": 0.30333333333333334,
-      "Magic Missile": 0.13333333333333333,
-      "Mantener la Furia": 0.016666666666666666,
-      "Multiattack": 1.0733333333333333,
-      "Oleada de Acción": 0.66,
-      "Poison Spray": 0.16,
-      "Tomar Aliento": 0.36,
-      "True Strike": 0.10666666666666667
+      "Chain Lightning": 0.32666666666666666,
+      "Entrar en Furia": 0.89,
+      "Esquivar": 0.2733333333333333,
+      "Finger of Death": 0.28,
+      "Fireball": 0.3233333333333333,
+      "Hideous Laughter": 0.13,
+      "Ice Knife": 0.16,
+      "Lightning Bolt": 0.33,
+      "Magic Missile": 0.11666666666666667,
+      "Mantener la Furia": 0.023333333333333334,
+      "Multiattack": 1.0266666666666666,
+      "Oleada de Acción": 0.64,
+      "Poison Spray": 0.15,
+      "Tomar Aliento": 0.35333333333333333,
+      "True Strike": 0.13
     },
     "action_uses_total": {
-      "Atacar": 316,
+      "Atacar": 319,
       "Burning Hands": 34,
-      "Chain Lightning": 97,
-      "Entrar en Furia": 268,
-      "Esquivar": 81,
-      "Finger of Death": 90,
-      "Fireball": 87,
-      "Hideous Laughter": 47,
-      "Ice Knife": 43,
-      "Lightning Bolt": 91,
-      "Magic Missile": 40,
-      "Mantener la Furia": 5,
-      "Multiattack": 322,
-      "Oleada de Acción": 198,
-      "Poison Spray": 48,
-      "Tomar Aliento": 108,
-      "True Strike": 32
+      "Chain Lightning": 98,
+      "Entrar en Furia": 267,
+      "Esquivar": 82,
+      "Finger of Death": 84,
+      "Fireball": 97,
+      "Hideous Laughter": 39,
+      "Ice Knife": 48,
+      "Lightning Bolt": 99,
+      "Magic Missile": 35,
+      "Mantener la Furia": 7,
+      "Multiattack": 308,
+      "Oleada de Acción": 192,
+      "Poison Spray": 45,
+      "Tomar Aliento": 106,
+      "True Strike": 39
     },
     "any_pj_downed_rate": 1.0,
-    "area_targets_avg": 1.349537037037037,
-    "area_uses_total": 864,
-    "attacks_vs_at_range_avg": 0.06333333333333334,
+    "area_targets_avg": 1.3197278911564625,
+    "area_uses_total": 882,
+    "attacks_vs_at_range_avg": 0.08333333333333333,
     "conditions_applied_avg": {
-      "concentration": 0.15666666666666668,
-      "prone": 0.01
+      "concentration": 0.13,
+      "grappled": 0.006666666666666667,
+      "prone": 0.013333333333333334
     },
     "damage_dealt_avg": {
-      "Barbaro": 12.616666666666667,
-      "Eldrich_Knight": 6.416666666666667,
-      "Lich": 145.37333333333333
+      "Barbaro": 12.316666666666666,
+      "Eldrich_Knight": 6.086666666666667,
+      "Lich": 144.08666666666667
     },
     "damage_received_avg": {
-      "Barbaro": 75.65333333333334,
-      "Eldrich_Knight": 69.72,
-      "Lich": 19.033333333333335
+      "Barbaro": 75.27,
+      "Eldrich_Knight": 68.81666666666666,
+      "Lich": 18.403333333333332
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "prone": 0.01
+      "grappled": 0.0033333333333333335,
+      "prone": 0.013333333333333334
     },
     "escape_successes_avg": {
-      "prone": 0.006666666666666667
+      "grappled": 0.0033333333333333335,
+      "prone": 0.01
     },
     "hp_left_avg": {
       "Barbaro": 0,
       "Eldrich_Knight": 0,
-      "Lich": 295.96666666666664
+      "Lich": 296.5966666666667
     },
     "hp_left_pct_avg": {
       "Barbaro": 0.0,
       "Eldrich_Knight": 0.0,
-      "Lich": 93.95767195767195
+      "Lich": 94.15767195767197
     },
     "hp_max": {
       "Barbaro": 60,
@@ -313,7 +316,7 @@
     "hp_min_frac_p10_by_name": {
       "Barbaro": 0.0,
       "Eldrich_Knight": 0.0,
-      "Lich": 0.8793650793650793
+      "Lich": 0.8857142857142857
     },
     "hp_min_frac_p25": 0.0,
     "hp_min_frac_p5": 0.0,
@@ -324,21 +327,21 @@
       "Disrupt Life": 652
     },
     "legendary_points_spent_avg": 2.1733333333333333,
-    "legendary_resistances_used_avg": 0.15666666666666668,
+    "legendary_resistances_used_avg": 0.18333333333333332,
     "multi_pj_downed_rate": 1.0,
     "n": 300,
     "pj_downed_rate": {
       "Barbaro": 1.0,
       "Eldrich_Knight": 1.0
     },
-    "rounds_avg": 1.7733333333333334,
-    "rounds_max": 5,
+    "rounds_avg": 1.7633333333333334,
+    "rounds_max": 3,
     "rounds_median": 2.0,
     "rounds_p10": 1,
     "rounds_p50": 2,
     "rounds_p90": 2,
     "rounds_p99": 3,
-    "rounds_std": 0.5309948733797301,
+    "rounds_std": 0.5360244604700631,
     "teams": {
       "Barbaro": "PJ",
       "Eldrich_Knight": "PJ",

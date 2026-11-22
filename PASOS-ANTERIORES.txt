@@ -511,6 +511,25 @@ O0 — MEDICIÓN Y RED DE SEGURIDAD (2026-11-22)
                 >80 (19). Top carga: load_monster 452, attack_roll
                 318, _run_combat 261, parse_spell 257.
 
+F0 — RESTAURAR PARTY_TEMPLATES (2026-11-22)
+  Qué:          recuperar las 6 plantillas que a3a75e5 borró (5 tests
+                rojos); mantener valores nuevos de a3a75e5 (Barbaro
+                hp60/beast, nombre Eldrich_Knight).
+  Ficheros:     main.py (PARTY_TEMPLATES 2 → 6 entradas),
+                tools/dorado.json (regenerado), TODO.md (F0 [x] +
+                hallazgo _RNG_CREACION).
+  Antes → después: tests 1724/1729 → 1729/1729 · dorado DIFF → OK
+                (2 corridas) · collect 1729 → 1729.
+  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729) ·
+                capas ✔ (1 excepción conocida) · dorado ✔ (OK ×2) ·
+                graphify (pendiente al cerrar O1).
+  Commit:       <hash> "F0: restaurar las 6 PARTY_TEMPLATES"
+  Decisiones:   _RNG_CREACION es un Random(0) de módulo que avanza
+                con cada apply_class: la creación de PJ depende del
+                historial del proceso (anotado en TODO PENDIENTES;
+                NO resembrado: cambiaría picks). Dorado debe
+                regenerarse si cambia el layout de plantillas.
+
 ESTADO ACTUAL
    - 93 módulos en dnd_sim/ (24079 líneas); tests/ con 60 ficheros y
      27711 líneas (1726 tests citados 2026-11-17; medido 2026-11-22:
