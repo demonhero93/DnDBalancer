@@ -544,7 +544,7 @@ O1 — ARRANQUE BARATO (2026-11-22)
   Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed) ·
                 capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
                 mapa ✔ (100 módulos) · graphify ✔.
-  Commit:       <hash> "O1: AGENTS.md a 120 líneas, tools/mapa.py → MAPA.md"
+  Commit:       a4e5fae "O1: AGENTS.md a 120 lineas, tools/mapa.py y MAPA.md"
   Decisiones:   el AGENTS.md previo era el overlay rldyour-opencode
                 (externo, untracked, sin relación con este repo; el repo
                 rldyour-opencode NO existe en local) → preservado en
