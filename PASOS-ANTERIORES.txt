@@ -565,7 +565,7 @@ O2 — ARCHITECTURE LIGERO (2026-11-22)
   Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed,
                 55 s) · capas ✔ (1 excepción conocida) · dorado ✔
                 (OK) · mapa ✔ (sin cambios) · graphify ✔.
-  Commit:       <hash> "O2: ARCHITECTURE.md ligero, detalle en docs/clases"
+  Commit:       c57bbb9 "O2: ARCHITECTURE.md ligero, detalle en docs/clases"
   Decisiones:   grep previo: ningún test lee ARCHITECTURE (solo
                 docstrings en test_arquitectura.py:11 y capas.py:10).
                 Contenido copiado SIN cambios (cero edición de reglas);
