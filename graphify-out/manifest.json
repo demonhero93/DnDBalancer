@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795330459.6701155,
-    "seen": 1795330570.1668897,
-    "ast_hash": "2f03e8a780cfdf2d43e057a2df8ffd5b",
+    "mtime": 1795330849.8847136,
+    "seen": 1795331070.7455504,
+    "ast_hash": "662130b92ad0cb174eab7442221b5cf1",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795330459.6701155,
-    "seen": 1795330570.1668897,
-    "ast_hash": "687185a978c0826fb48a6a62cd472eac",
+    "mtime": 1795330644.2021239,
+    "seen": 1795331070.7455504,
+    "ast_hash": "02d06ca016ca3e1b46d066d8a64693f4",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795329822.3411486,
-    "seen": 1795330570.1668897,
-    "ast_hash": "bbedde790c06c29dde4ad1a0a1b5cfe4",
+    "mtime": 1795330609.744606,
+    "seen": 1795331070.7455504,
+    "ast_hash": "0552de2c52a51aa2a321a785b457f78f",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -2043,6 +2043,60 @@
     "mtime": 1795330539.883657,
     "seen": 1795330570.1668897,
     "ast_hash": "a218b7cc35f95593fd181f95899b298a",
+    "semantic_hash": ""
+  },
+  "docs/clases/arcane_archer.md": {
+    "mtime": 1795330831.7584026,
+    "seen": 1795331070.7455504,
+    "ast_hash": "b3ffa8e693cacbe94930e30c8ea7109e",
+    "semantic_hash": ""
+  },
+  "docs/clases/battle_master.md": {
+    "mtime": 1795330831.7830524,
+    "seen": 1795331070.7455504,
+    "ast_hash": "1931ba94ebd6d770e98f896ad6477ff1",
+    "semantic_hash": ""
+  },
+  "docs/clases/cavalier.md": {
+    "mtime": 1795330831.8082404,
+    "seen": 1795331070.7455504,
+    "ast_hash": "5a0ea9a3536f9fc0a34deae304eed9c8",
+    "semantic_hash": ""
+  },
+  "docs/clases/champion.md": {
+    "mtime": 1795330831.8340225,
+    "seen": 1795331070.7455504,
+    "ast_hash": "b17a3838b11889915901de1feaf01a6c",
+    "semantic_hash": ""
+  },
+  "docs/clases/eldritch_knight.md": {
+    "mtime": 1795330831.9604247,
+    "seen": 1795331070.7455504,
+    "ast_hash": "93fda0e36bc4755c1719035b5ecf95ca",
+    "semantic_hash": ""
+  },
+  "docs/clases/hechizos_pj.md": {
+    "mtime": 1795330831.934834,
+    "seen": 1795331070.7455504,
+    "ast_hash": "84e166dd2d329d9c2de1c535072098ca",
+    "semantic_hash": ""
+  },
+  "docs/clases/psi_warrior.md": {
+    "mtime": 1795330831.8592541,
+    "seen": 1795331070.7455504,
+    "ast_hash": "03186c2076deca83f70c42e2ebafc7c3",
+    "semantic_hash": ""
+  },
+  "docs/clases/rune_knight.md": {
+    "mtime": 1795330831.884041,
+    "seen": 1795331070.7455504,
+    "ast_hash": "fc3d09c94bffdfd35b54d739fd32f7b2",
+    "semantic_hash": ""
+  },
+  "docs/clases/samurai.md": {
+    "mtime": 1795330831.9096332,
+    "seen": 1795331070.7455504,
+    "ast_hash": "0a064089a8d4c53e0bd7e774132748e3",
     "semantic_hash": ""
   }
 }

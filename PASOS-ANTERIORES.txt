@@ -552,11 +552,29 @@ O1 — ARRANQUE BARATO (2026-11-22)
                 se regenera con python tools/mapa.py (incluido en la
                 verificación de AGENTS/ARCHITECTURE/PASOS).
 
+O2 — ARCHITECTURE LIGERO (2026-11-22)
+  Qué:          contenido de clases/subclases y «Hechizos de PJ»
+                movido literal a docs/clases/; ARCHITECTURE.md queda con
+                índice de enlaces.
+  Ficheros:     creados docs/clases/{arcane_archer,battle_master,
+                cavalier,champion,psi_warrior,rune_knight,samurai,
+                hechizos_pj,eldritch_knight}.md (327 líns en total);
+                ARCHITECTURE.md reescrito (115-441 → índice).
+  Antes → después: ARCHITECTURE.md 453 → 146 líneas · tests 1729 →
+                1729 · docs/clases 0 → 9 ficheros/327 líneas.
+  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed,
+                55 s) · capas ✔ (1 excepción conocida) · dorado ✔
+                (OK) · mapa ✔ (sin cambios) · graphify ✔.
+  Commit:       <hash> "O2: ARCHITECTURE.md ligero, detalle en docs/clases"
+  Decisiones:   grep previo: ningún test lee ARCHITECTURE (solo
+                docstrings en test_arquitectura.py:11 y capas.py:10).
+                Contenido copiado SIN cambios (cero edición de reglas);
+                «Cómo comprobar» y verificación de capas intactos.
+
 ESTADO ACTUAL
    - 93 módulos en dnd_sim/ (24079 líneas); tests/ con 60 ficheros y
-     27711 líneas (1726 tests citados 2026-11-17; medido 2026-11-22:
-     1729 coleccionados, 1724 verdes y 5 rojos por PARTY_TEMPLATES —
-     ver bloque O0 y F0 en TODO.md).
+     27711 líneas (1726 citados 2026-11-17; medido 2026-11-22 tras F0:
+     1729 coleccionados y 1729 en verde).
    - Registro de clases en rules/classes/ (base + barbarian + fighter):
      bárbaro — beast, battlerager, ancestral_guardian (bloque 7),
      berserker (bloque 8), giant (9), storm_herald ×3 (10), wild_heart

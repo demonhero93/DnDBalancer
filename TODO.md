@@ -6,10 +6,10 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O2 · ARCHITECTURE.md ligero: copiar literal clases/subclases y
-«Hechizos de PJ» a `docs/clases/<nombre>.md`, dejar en ARCHITECTURE
-carpetas/capas/excepción/fachadas/guaridas + índice de una línea por
-clase. Antes: `grep -rn ARCHITECTURE tests tools`.
+O3 · Tests: helpers compartidos: confirmar repetición con
+`grep -c "def _abilities"` etc., crear `tests/helpers/` + `conftest.py`
+mínimo, migrar por lotes de ~5 ficheros (mismo recuento y verde en
+cada lote).
 
 ## PLAN OPTIMIZACIÓN
 
@@ -50,7 +50,7 @@ F0 · Reparar 5 tests rojos de a3a75e5 — [x] (commit «F0: …»)
 - `tools/dorado.json` regenerado (el stream de `_RNG_CREACION`
   cambió con el layout; ver PENDIENTES).
 
-O1 · Arranque barato — [x] (2026-11-22, commit pendiente)
+O1 · Arranque barato — [x] (2026-11-22, commits a4e5fae + 5b17972)
 - `AGENTS.md` reescrito: 120 líneas (antes 209) con invariante Temerario,
   §2, §3, §4, §6 (resumen) y §7 del prompt. Overlay rldyour previo
   preservado en `.opencode/AGENTS-rldyour-overlay.md` (era un fichero
@@ -65,11 +65,19 @@ O1 · Arranque barato — [x] (2026-11-22, commit pendiente)
 - Verificación: 1729 passed · dorado OK · capas 1 excepción ·
   arquitectura 3 passed · mapa OK · graphify OK.
 
-O2 · ARCHITECTURE.md ligero — [ ]
-- Copiar literal clases/subclases y «Hechizos de PJ» a
-  `docs/clases/<nombre>.md`; dejar en ARCHITECTURE carpetas, capas,
-  excepción, fachadas, guaridas e índice de una línea por clase.
-- `grep -rn ARCHITECTURE tests tools` antes de mover nada.
+O2 · ARCHITECTURE.md ligero — [x] (2026-11-22)
+- `grep -rn ARCHITECTURE tests tools`: solo docstrings (test de
+  arquitectura:11 y capas.py:10), ningún test lee el fichero → seguro
+  mover.
+- 9 ficheros en `docs/clases/` (copia literal, 327 líneas):
+  arcane_archer, battle_master, cavalier, champion, psi_warrior,
+  rune_knight, samurai, hechizos_pj, eldritch_knight.
+- ARCHITECTURE.md 453 → 146 líneas: secciones de clase sustituidas por
+  índice «## Clases, subclases y hechizos: detalle» con enlaces;
+  carpetas/capas/excepción/fachadas/guaridas/imports diferidos/
+  «Cómo comprobar» intactos.
+- Verificación: 1729 passed · dorado OK · capas 1 excepción ·
+  arquitectura 3 passed · mapa OK · graphify OK.
 
 O3 · Tests: helpers compartidos — [ ]
 - `grep -c "def _abilities"` etc. para confirmar repetición.
