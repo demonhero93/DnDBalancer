@@ -1,6 +1,6 @@
 RESUMEN DE LOS PASOS ANTERIORES — DnDBalancer / dnd_sim
 =========================================================
-Documento de contexto (para humanos y para IA). Última revisión: 2026-11-17.
+Documento de contexto (para humanos y para IA). Última revisión: 2026-11-22.
 Fuente: historial git + ARCHITECTURE.md. Versión compacta.
 
 1. NÚCLEO DE SIMULACIÓN (2026-10-15)
@@ -482,9 +482,40 @@ ELDRITCH KNIGHT (2026-11-16)
     «Eldritch Knight (PHB 2024)»; entradas (A1)-(Docs) en PASOS.
     Suite: 1726.
 
+O0 — MEDICIÓN Y RED DE SEGURIDAD (2026-11-22)
+  Qué:          línea base del plan de optimización + red de seguridad
+                del RNG; sin tocar código fuente.
+  Ficheros:     creados tools/medir.py, tools/dorado.py,
+                tools/dorado.json (referencia); TODO.md reordenado con
+                SIGUIENTE / PLAN OPTIMIZACIÓN / DUDAS / PENDIENTES;
+                PASOS: ruta real del test de arquitectura corregida a
+                tests/arquitectura/test_arquitectura.py.
+  Antes → después: dnd_sim 93/24079 y tests 60/27711/1726 (2026-11-17)
+                → medido 2026-11-22: 164 ficheros py / 52705 líneas
+                (dnd_sim 24271 + tests 28075 + tools); pytest
+                --collect-only = 1729 (1724 verde, 5 rojos ver F0);
+                pytest ~46 s; tokens aprox AGENTS 2275 · ARCHITECTURE
+                6636 · TODO 2675 · PASOS 7348 · GRAPH_REPORT 11050.
+  Verificación: arquitectura ✔ (3 passed) · pytest 1724/1729 (5 rojos
+                preexistentes de a3a75e5, anotados en TODO F0) ·
+                capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
+                graphify (pendiente: sin cambios de estructura aún).
+  Commit:       <hash> "O0: medición, tools/medir.py y dorado, plan en TODO"
+  Decisiones:   PARTY_TEMPLATES quedó con 2 plantillas en a3a75e5
+                (2026-11-20); los 5 tests que piden _build_party(5)
+                fallan con "El grupo debe tener entre 1 y 2
+                personajes". dorado usa esas 2 plantillas
+                (Eldrich_Knight/Barbaro), por lo que si se restauran
+                plantillas hay que regenerar dorado.json. umbrales del
+                plan: fichero >400 líneas (47 los superan), función
+                >80 (19). Top carga: load_monster 452, attack_roll
+                318, _run_combat 261, parse_spell 257.
+
 ESTADO ACTUAL
    - 93 módulos en dnd_sim/ (24079 líneas); tests/ con 60 ficheros y
-     27711 líneas (1726 tests en verde, medido 2026-11-17).
+     27711 líneas (1726 tests citados 2026-11-17; medido 2026-11-22:
+     1729 coleccionados, 1724 verdes y 5 rojos por PARTY_TEMPLATES —
+     ver bloque O0 y F0 en TODO.md).
    - Registro de clases en rules/classes/ (base + barbarian + fighter):
      bárbaro — beast, battlerager, ancestral_guardian (bloque 7),
      berserker (bloque 8), giant (9), storm_herald ×3 (10), wild_heart
@@ -521,16 +552,17 @@ ESTADO ACTUAL
      test_storm_herald (28), test_wild_heart (30), test_wild_magic
      (30), test_world_tree (27), test_reckless (11), test_utility
      (17).
-   - Arquitectura congelada en tests/test_arquitectura.py (capas +
+   - Arquitectura congelada en tests/arquitectura/test_arquitectura.py (capas +
      fachadas).
    - Grafo de Graphify en graphify-out/ (graph.json, graph.html,
      GRAPH_REPORT.md), construido con `graphify update .`.
    - Herramienta de dependencias: `python tools/capas.py`.
 
 VERIFICACIÓN HABITUAL
-   pytest tests/test_arquitectura.py   # reglas de capa + fachadas
+   pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas
    pytest                              # suite completa
-   python tools/capas.py               # mapa de dependencias
+   python tools/capas.py               # mapa de dependencias (PYTHONIOENCODING=utf-8)
+   python tools/dorado.py --comparar   # RNG sin cambios (OK / DIFF)
    graphify update .                   # regenera grafo (sin coste de API)
 
 PRÓXIMOS PASOS ABIERTOS (pendientes conocidos)

@@ -1,10 +1,91 @@
 # TODO — DnDBalancer / dnd_sim
 
-Revisar al principio de cada sesión. Última revisión: 2026-11-17.
+Revisar al principio de cada sesión. Última revisión: 2026-11-22.
 Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 (bloques de cada sesión) y ARCHITECTURE.md.
 
-## Pendientes generales
+## SIGUIENTE
+
+O1 · Arranque barato: recortar `AGENTS.md` a ≤120 líneas (hoy 209),
+crear `tools/mapa.py` → `MAPA.md` y añadirlo a la verificación.
+Antes: reparar los 5 tests rojos (F0) si no están ya en verde.
+
+## PLAN OPTIMIZACIÓN
+
+O0 · Medición y red de seguridad (2026-11-22) — [x]
+- Línea base: 1729 tests coleccionados · 1724 en verde · 5 rojos
+  (preexistentes de a3a75e5: `PARTY_TEMPLATES` bajó de 5 a 2
+  plantillas; los tests piden `_build_party(5)`) · pytest ~46 s.
+- `tools/medir.py` (nuevo, se conserva): 164 ficheros · 52 705
+  líneas (dnd_sim 24 271 + tests 28 075 + tools) · 47 ficheros >400
+  líneas · 19 funciones >80 líneas.
+- Top ficheros: `test_battle_master.py` 1739, `test_rune_knight.py`
+  1737, `test_fighter.py` 1254, `attack.py` 1026, `spell_parser.py`
+  744, `conditions.py` 654, `arcane_archer.py` 636, `loader.py` 610.
+- Top funciones: `load_monster` 452, `attack_roll` 318,
+  `_run_combat` 261, `parse_spell` 257, `parse_condition_effects`
+  189, `simulate` 142, `attack_modifiers` 142.
+- Tokens aprox. (chars/4): AGENTS 2 275 · ARCHITECTURE 6 636 ·
+  TODO 2 675 · PASOS 7 348 · GRAPH_REPORT 11 050 · PROMPT 4 073.
+- `tools/dorado.py` (nuevo): 3 escenarios × n=300 semillas fijas
+  (Barbaro/gladiator, Eldrich_Knight/ogre, grupo/lich);
+  `tools/dorado.json` guardado ANTES de tocar fuente; `--comparar`
+  imprime `OK`.
+- Duraciones top: `test_politica_elige_el_aliento…` 2.14 s,
+  `test_un_1_natural_sigue_fallando…` 1.98 s.
+
+F0 · Reparar 5 tests rojos de a3a75e5 — [ ]
+- `test_beast::test_plantilla_barbaro_con_beast`,
+  `test_cavalier::test_el_flag_charge_p_llega_al_rasgo`,
+  2× `test_eldritch_knight::test_build_party…`,
+  `test_skills::test_las_habilidades_de_los_pj_salen_de_la_clase`.
+- Causa: `main.PARTY_TEMPLATES` tiene solo 2 entradas;
+  `_build_party(5)` lanza `ValueError: El grupo debe tener entre 1 y
+  2 personajes.` Restaurar las 5 plantillas o adaptar los tests.
+
+O1 · Arranque barato — [ ]
+- `AGENTS.md` ≤120 líneas (hoy 209): §2, §3, §4, §6, §7 del prompt.
+- `tools/mapa.py` → `MAPA.md` (una línea por módulo) + a la
+  verificación y a ARCHITECTURE.md.
+- Reordenar TODO.md y PASOS-ANTERIORES.txt según §7 (hecho: ya
+  tienen SIGUIENTE/PLAN).
+
+O2 · ARCHITECTURE.md ligero — [ ]
+- Copiar literal clases/subclases y «Hechizos de PJ» a
+  `docs/clases/<nombre>.md`; dejar en ARCHITECTURE carpetas, capas,
+  excepción, fachadas, guaridas e índice de una línea por clase.
+- `grep -rn ARCHITECTURE tests tools` antes de mover nada.
+
+O3 · Tests: helpers compartidos — [ ]
+- `grep -c "def _abilities"` etc. para confirmar repetición.
+- `tests/helpers/` + `conftest.py` mínimo; migrar por lotes de ~5
+  ficheros; mismo recuento y verde en cada lote.
+- Ficheros >600 líneas con temas mezclados: partir.
+
+O4 · Fuente: helpers repetidos en clases — [ ]
+- Verificar con `grep` equivalencia de `_en_5_pies`, `_es_aliado`,
+  `_orden_tamano`, `_armas_melee_*`, `_aliados_elegibles`, `_rasgo`,
+  `_contexto` antes de unificar en `rules/classes/common`.
+
+O5 · Fuente: puntos calientes — [ ]
+- `attack_roll` (318 líneas): descomponer en privadas SIN cambiar
+  orden de RNG; preferir funciones en el mismo módulo (§3.6).
+- `load_monster` (452), `_run_combat` (261), `parse_spell` (257):
+  partir solo si supera umbral justificado.
+- Un fichero por paso.
+
+O6 · Cierre — [ ]
+- `graphify update .`; tabla antes/después en PASOS; limpiar TODO.
+
+## DUDAS DE REGLA
+
+(Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
+claro> — <interpretación elegida>`. Sin entradas.)
+
+## PENDIENTES CONOCIDOS
+
+Lo previo de este archivo (secciones siguientes) queda como bloque de
+pendientes conocidos.
 
 - Push a `origin`: hay commits locales sin push (ver
   `git log origin/main..HEAD`).
