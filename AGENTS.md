@@ -1,0 +1,120 @@
+# AGENTS.md — DnDBalancer / dnd_sim
+
+Resumen de arranque del plan; detalle en `docs/PROMPT_OPTIMIZACION_OPENCODE.md`.
+Overlay OpenCode previo: `.opencode/AGENTS-rldyour-overlay.md` (no es de este repo).
+
+## Invariante del simulador
+
+- Ataque Temerario es SIEMPRE una decisión aleatoria por turno
+  (`RECKLESS_USE_PROBABILITY`, por defecto 0.5), nunca estrategia fija.
+
+## §2 Invariantes del plan (no negociables)
+
+1. Refactor puro: mismas salidas, **mismo orden de consumo de RNG**
+   (semillas y referencias A/B), mismos nombres públicos, misma fachada.
+2. No edites `tests/arquitectura/test_arquitectura.py` ni cambies reglas
+   de capa en ARCHITECTURE.md. Si un cambio lo exige: **para**, anótalo en
+   TODO.md y sigue con otro paso.
+3. No se pierde ningún test: mismo recuento antes y después de cada paso.
+4. Un paso = una idea = un commit, con todo en verde.
+5. Si un paso falla dos veces, revierte, anota en TODO.md y sigue con otro.
+
+## §3 Reglas del proyecto
+
+Capas: `core < model < rules < engine / data < fachada (dnd_sim)`.
+
+1. Una capa solo importa de la suya o de una inferior. `core`: cero
+   imports internos. `model`: solo `core`. `rules`: `core`, `model` y sí
+   mismo. `engine` y `data`: paralelas (no se importan entre sí), ven
+   `core`/`model`/`rules`.
+2. La fachada `dnd_sim/__init__.py` reexporta la API pública ordenada por
+   capa. Dentro del paquete jamás `from dnd_sim import X`: se importa el
+   módulo concreto (`from ..core.dice import roll_d20`).
+3. Única excepción de capa: `model/combatant.py → rules.conditions`. La
+   lista EXCEPCIONES no puede crecer ni tener entradas muertas.
+4. Imports dentro de una función o de `if TYPE_CHECKING` no cuentan como
+   capa (cortan ciclos; pueden apuntar hacia arriba).
+5. Paquetes con fachada: `rules/traits/`, `rules/spells/`,
+   `rules/classes/` (base, barbarian, fighter) y `engine/combat/`
+   (attack, encounter). El `__init__` reexporta la misma API; el grafo
+   interno es acíclico.
+6. Tests: un test que parchea un símbolo apunta al módulo que lo
+   **define** (`import dnd_sim.engine.combat.attack as combat_mod`).
+   **Al mover un símbolo, actualiza los `monkeypatch` que lo usan.**
+   Nombres en español con la afirmación dentro. Fixtures JSON en
+   `tests/fixtures/`. `pytest.ini`: `testpaths = tests`;
+   `norecursedirs = .venv Main .git cache`.
+7. Código: docstring de módulo en español (qué hace y cómo se usa);
+   `from __future__ import annotations` en módulos con anotaciones;
+   UTF-8; `.gitignore` con `cache/` y `__pycache__/`, nunca binarios.
+8. Commits: uno = una idea; el mensaje describe el cambio real.
+
+Ruta real del test de arquitectura: `tests/arquitectura/test_arquitectura.py` (no existe `tests/test_arquitectura.py`).
+
+## §4 Disciplina de contexto (ahorro de tokens)
+
+- **Localiza antes de leer:** `MAPA.md`, `rg -n`/`grep -rn` (primero `-l`).
+- **Nunca abras entero** `graphify-out/GRAPH_REPORT.md`, `graph.json` ni
+  `graph.html`.
+- Antes de abrir un fichero: `wc -l`. Si pasa de 250 líneas:
+  `grep -n "^def \|^class "` y lee solo el rango. No releas lo ya leído.
+- Para saber quién usa un símbolo, `grep`; no abras a los usuarios.
+- Edita con parches pequeños; no reescribas ficheros enteros.
+- Salidas acotadas: `pytest -q 2>&1 | tail -5`. Durante un paso, solo los
+  tests del área; la suite completa al cerrarlo.
+- ARCHITECTURE.md: lee solo la sección que tocas (`grep -n "^## "`).
+- Tus mensajes, mínimos; el detalle va a PASOS-ANTERIORES.txt. Si el
+  contexto pasa de ~60 %, cierra el paso, registra y para.
+
+## §6 Reglas de habilidades (resumen; texto completo en el prompt)
+
+Orden de fuentes: 1) **el repo** (lo implementado y congelado por tests
+ES la especificación; en un refactor no se consulta ninguna regla del 5e);
+2) §6 del prompt; 3) API dnd5eapi.co solo si sigue sin entender (primero
+`cache/`, máx 2 consultas, resumen en `docs/reglas/<habilidad>.md`,
+gana lo implementado; XGE/TCE no son SRD); 4) si no: interpretación más
+simple + `DUDA DE REGLA:` en TODO.md. **Prohibido buscar reglas en la web
+abierta.**
+
+Convenciones: tablas de nivel en `core/classes.py`; rasgo `*Features` en
+la subclase; decisiones con `pick`; guards **antes y sin RNG**;
+`_RNG_CREACION` (semilla 0) o kwargs explícitos al crear PJ; hooks de
+`HOOK_NAMES` o duck-typing (no añadas hooks si basta); una reacción por
+ronda compartida; `reset()` = un combate = un día descansado; CD = 8 + PB
++ mod; PV temporales `max(actual, nuevo)`; crítico por rango ampliado
+cuenta en todos los consumidores; datos sin efecto se documentan, se
+congelan con test y se apuntan en TODO.md. Decisiones de diseño
+documentadas (Ever-Ready Shot, Commander's Strike) **no son deuda**.
+
+Simplificaciones fijas: sin movimiento/posiciones/distancias; sin
+salvaciones de muerte ni Inspiración; hechizos de PJ sin rituales,
+utilidad, buffs, reacciones, acción bonus, Pact Magic, preparar entre
+combates, componentes ni recuperación en combate; legendarios siempre en
+guarida. Ya congelado: Bárbaro (10 subclases) y Guerrero (8);
+legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
+Temerario (0.5), utilitarias (0.05).
+
+## §7 Registro y pendientes
+
+- `PASOS-ANTERIORES.txt`: solo al final; `tail -60`, nunca entero. Cada
+  paso cierra con fecha+título, Qué, Ficheros, Antes→después,
+  Verificación, Commit, Decisiones. `ESTADO ACTUAL` ≤25 líneas; lo
+  antiguo se mueve a HISTÓRICO.
+- `TODO.md` (orden fijo, sin borrar lo previo): `## SIGUIENTE` (≤5
+  líneas), `## PLAN OPTIMIZACIÓN` ([ ]/[x]), `## DUDAS DE REGLA`,
+  `## PENDIENTES CONOCIDOS`. Al cerrar: marca `[x]`, actualiza SIGUIENTE,
+  mueve lo hecho a PASOS-ANTERIORES.txt.
+
+## Verificación al cerrar cada paso
+
+```bash
+pytest tests/arquitectura/test_arquitectura.py -q
+pytest -q 2>&1 | tail -5            # mismo nº de tests
+python tools/capas.py               # PYTHONIOENCODING=utf-8 en Windows
+python tools/dorado.py --comparar   # OK
+python tools/mapa.py                # regenera MAPA.md
+graphify update .                   # si cambió estructura
+```
+
+Python del repo: `.venv/Scripts/python.exe` (el `python` del PATH es alias
+de la Microsoft Store).

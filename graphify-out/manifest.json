@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1795170969.4900873,
-    "seen": 1795328800.2073143,
-    "ast_hash": "3c44c2914a4068d6be2f64a1a5f678d2",
+    "mtime": 1795329346.9646316,
+    "seen": 1795330570.1668897,
+    "ast_hash": "6fa9a2aa7ef7ab15d7255bd420f8fe26",
     "semantic_hash": ""
   },
   "tests/fixtures/awakened-shrub.json": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795026973.273468,
-    "seen": 1795027762.0686917,
-    "ast_hash": "4ade7e0605c31bf69cf3efa1f250e4af",
+    "mtime": 1795330459.6701155,
+    "seen": 1795330570.1668897,
+    "ast_hash": "2f03e8a780cfdf2d43e057a2df8ffd5b",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795328771.6215978,
-    "seen": 1795328800.2073143,
-    "ast_hash": "fa4037fb330554363ae22de0b7fcf9a5",
+    "mtime": 1795330459.6701155,
+    "seen": 1795330570.1668897,
+    "ast_hash": "687185a978c0826fb48a6a62cd472eac",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795328619.7042372,
-    "seen": 1795328800.2073143,
-    "ast_hash": "e3f231e5829231e00469f39832a5d7dc",
+    "mtime": 1795329822.3411486,
+    "seen": 1795330570.1668897,
+    "ast_hash": "bbedde790c06c29dde4ad1a0a1b5cfe4",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1795328481.9633667,
-    "seen": 1795328800.2073143,
-    "ast_hash": "6dfa61091ef53ba42941e9ac8e612b82",
+    "mtime": 1795329744.9648223,
+    "seen": 1795330570.1668897,
+    "ast_hash": "828d8bfd4294cc4584fac384a1f12cf5",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
@@ -2010,9 +2010,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795239737.9591973,
-    "seen": 1795328800.2073143,
-    "ast_hash": "641b57c1ebe83837447392d90cd00430",
+    "mtime": 1795330445.9188447,
+    "seen": 1795330570.1668897,
+    "ast_hash": "d867926fa0aaf630bfef886ecc9cc4bd",
     "semantic_hash": ""
   },
   "docs/PROMPT_OPTIMIZACION_OPENCODE.md": {
@@ -2025,6 +2025,24 @@
     "mtime": 1795166017.1492925,
     "seen": 1795328800.2073143,
     "ast_hash": "6a2c184fabf601f4dc7271159e67e5a6",
+    "semantic_hash": ""
+  },
+  "tools/mapa.py": {
+    "mtime": 1795330336.7670293,
+    "seen": 1795330570.1668897,
+    "ast_hash": "6f8d0c327419c9fc7d94c81cfb91538a",
+    "semantic_hash": ""
+  },
+  ".opencode/AGENTS-rldyour-overlay.md": {
+    "mtime": 1795239737.9591973,
+    "seen": 1795330570.1668897,
+    "ast_hash": "641b57c1ebe83837447392d90cd00430",
+    "semantic_hash": ""
+  },
+  "MAPA.md": {
+    "mtime": 1795330539.883657,
+    "seen": 1795330570.1668897,
+    "ast_hash": "a218b7cc35f95593fd181f95899b298a",
     "semantic_hash": ""
   }
 }

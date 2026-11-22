@@ -6,8 +6,10 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O1 · Arranque barato: recortar `AGENTS.md` a ≤120 líneas (hoy 209),
-crear `tools/mapa.py` → `MAPA.md` y añadirlo a la verificación.
+O2 · ARCHITECTURE.md ligero: copiar literal clases/subclases y
+«Hechizos de PJ» a `docs/clases/<nombre>.md`, dejar en ARCHITECTURE
+carpetas/capas/excepción/fachadas/guaridas + índice de una línea por
+clase. Antes: `grep -rn ARCHITECTURE tests tools`.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -48,12 +50,20 @@ F0 · Reparar 5 tests rojos de a3a75e5 — [x] (commit «F0: …»)
 - `tools/dorado.json` regenerado (el stream de `_RNG_CREACION`
   cambió con el layout; ver PENDIENTES).
 
-O1 · Arranque barato — [ ]
-- `AGENTS.md` ≤120 líneas (hoy 209): §2, §3, §4, §6, §7 del prompt.
-- `tools/mapa.py` → `MAPA.md` (una línea por módulo) + a la
-  verificación y a ARCHITECTURE.md.
-- Reordenar TODO.md y PASOS-ANTERIORES.txt según §7 (hecho: ya
-  tienen SIGUIENTE/PLAN).
+O1 · Arranque barato — [x] (2026-11-22, commit pendiente)
+- `AGENTS.md` reescrito: 120 líneas (antes 209) con invariante Temerario,
+  §2, §3, §4, §6 (resumen) y §7 del prompt. Overlay rldyour previo
+  preservado en `.opencode/AGENTS-rldyour-overlay.md` (era un fichero
+  externo sin relación con este repo; el repo `rldyour-opencode` no
+  existe en local).
+- `tools/mapa.py` → `MAPA.md` (104 líneas, 100 módulos): ruta · líneas ·
+  primera frase del docstring · hasta 6 nombres públicos. Añadido a
+  VERIFICACIÓN HABITUAL (PASOS) y a «Cómo comprobar que todo sigue en
+  orden» (ARCHITECTURE.md).
+- TODO/PASOS ya estaban reordenados en O0 (SIGUIENTE/PLAN/DUDAS/
+  PENDIENTES).
+- Verificación: 1729 passed · dorado OK · capas 1 excepción ·
+  arquitectura 3 passed · mapa OK · graphify OK.
 
 O2 · ARCHITECTURE.md ligero — [ ]
 - Copiar literal clases/subclases y «Hechizos de PJ» a

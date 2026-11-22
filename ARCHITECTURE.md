@@ -442,11 +442,16 @@ Primera clase/subclase lanzadora real sobre la mecánica común:
 ## Cómo comprobar que todo sigue en orden
 
 ```bash
-pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas de paquete
-pytest                              # 1726 tests
+pytest tests/arquitectura/test_arquitectura.py -q   # reglas de capa + fachadas de paquete
+pytest                              # suite completa
 python tools/capas.py               # mapa de dependencias y violaciones
+python tools/mapa.py                # regenera MAPA.md (una línea por módulo)
 graphify update .                   # grafo y comunidades en graphify-out/
 ```
+
+`MAPA.md` (raíz) es el índice de una línea por módulo de `dnd_sim`:
+ruta · líneas · primera frase del docstring · hasta 6 nombres públicos.
+Úsalo para localizar antes de leer; se regenera con `python tools/mapa.py`.
 
 Al añadir un módulo nuevo basta con meterlo en su carpeta: si intenta
 importar de una capa superior, `test_las_capas_no_se_miran_hacia_arriba`

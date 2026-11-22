@@ -523,12 +523,34 @@ F0 — RESTAURAR PARTY_TEMPLATES (2026-11-22)
   Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729) ·
                 capas ✔ (1 excepción conocida) · dorado ✔ (OK ×2) ·
                 graphify (pendiente al cerrar O1).
-  Commit:       <hash> "F0: restaurar las 6 PARTY_TEMPLATES"
+  Commit:       5f5189e "F0: restaurar las 6 PARTY_TEMPLATES"
   Decisiones:   _RNG_CREACION es un Random(0) de módulo que avanza
                 con cada apply_class: la creación de PJ depende del
                 historial del proceso (anotado en TODO PENDIENTES;
                 NO resembrado: cambiaría picks). Dorado debe
                 regenerarse si cambia el layout de plantillas.
+
+O1 — ARRANQUE BARATO (2026-11-22)
+  Qué:          AGENTS.md reescrito ≤120 líneas (resumen del plan,
+                invariante Temerario) + tools/mapa.py → MAPA.md.
+  Ficheros:     AGENTS.md reescrito (120 líns); overlay previo movido a
+                .opencode/AGENTS-rldyour-overlay.md; creados
+                tools/mapa.py y MAPA.md (104 líns, 100 módulos);
+                PASOS VERIFICACIÓN HABITUAL y sección de verificación
+                de ARCHITECTURE.md actualizadas (+mapa, nº de tests
+                corregido).
+  Antes → después: AGENTS 209 → 120 líneas; MAPA.md no existía ·
+                tests 1729 → 1729 · tokens AGENTS 2275 → ~1500.
+  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed) ·
+                capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
+                mapa ✔ (100 módulos) · graphify ✔.
+  Commit:       <hash> "O1: AGENTS.md a 120 líneas, tools/mapa.py → MAPA.md"
+  Decisiones:   el AGENTS.md previo era el overlay rldyour-opencode
+                (externo, untracked, sin relación con este repo; el repo
+                rldyour-opencode NO existe en local) → preservado en
+                .opencode/AGENTS-rldyour-overlay.md, no borrado. MAPA.md
+                se regenera con python tools/mapa.py (incluido en la
+                verificación de AGENTS/ARCHITECTURE/PASOS).
 
 ESTADO ACTUAL
    - 93 módulos en dnd_sim/ (24079 líneas); tests/ con 60 ficheros y
@@ -582,6 +604,7 @@ VERIFICACIÓN HABITUAL
    pytest                              # suite completa
    python tools/capas.py               # mapa de dependencias (PYTHONIOENCODING=utf-8)
    python tools/dorado.py --comparar   # RNG sin cambios (OK / DIFF)
+   python tools/mapa.py                # regenera MAPA.md (localiza antes de leer)
    graphify update .                   # regenera grafo (sin coste de API)
 
 PRÓXIMOS PASOS ABIERTOS (pendientes conocidos)
