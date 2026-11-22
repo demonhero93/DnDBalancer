@@ -500,7 +500,7 @@ O0 — MEDICIÓN Y RED DE SEGURIDAD (2026-11-22)
                 preexistentes de a3a75e5, anotados en TODO F0) ·
                 capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
                 graphify (pendiente: sin cambios de estructura aún).
-  Commit:       <hash> "O0: medición, tools/medir.py y dorado, plan en TODO"
+  Commit:       91f718d "O0: medición base, tools/medir.py y dorado, plan en TODO"
   Decisiones:   PARTY_TEMPLATES quedó con 2 plantillas en a3a75e5
                 (2026-11-20); los 5 tests que piden _build_party(5)
                 fallan con "El grupo debe tener entre 1 y 2
