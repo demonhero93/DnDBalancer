@@ -635,7 +635,7 @@ O5.2 — LOAD_MONSTER (2026-11-23)
    Verificación: loader 22 passed; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepción conocida; dorado OK; mapa 101
                  módulos; Graphify 5535 nodos, 18831 aristas, 225 comunidades.
-   Commit:       pendiente de registrar tras el commit.
+   Commit:       3e1524c "O5.2: separar pasadas de load_monster".
    Decisiones:   se mantuvieron la iteración y el orden de parseo; ambas
                  pasadas devuelven sus resultados sin RNG ni efectos nuevos.
                  Evaluado _run_combat: ya separa sus fases en cierres locales;
