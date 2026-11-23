@@ -571,10 +571,32 @@ O2 — ARCHITECTURE LIGERO (2026-11-22)
                 Contenido copiado SIN cambios (cero edición de reglas);
                 «Cómo comprobar» y verificación de capas intactos.
 
+O3 — HELPERS COMPARTIDOS DE TESTS (2026-11-23)
+  Qué:          constructores idénticos y utilidades repetidas movidos a
+                tests/helpers; tests/conftest.py añade la ruta mínima de
+                importación. Migración por lotes, con alias locales iguales.
+  Ficheros:     tests/helpers/__init__.py, tests/conftest.py y tests de
+                clases, motor y reglas; 12 commits para infraestructura
+                y lotes verificados.
+  Antes → después: 1729 tests → 1729; módulos 28075 → 27647 líneas
+                (-428); tests/ total 28075 → 27894 líneas (-181),
+                incluidos helpers y conftest.
+  Verificación: arquitectura 3 passed; suite 1729 passed (44.81 s);
+                capas: 1 excepción conocida; dorado OK; MAPA 100 módulos;
+                Graphify 5528 nodos, 18822 aristas, 251 comunidades.
+  Commit:       09c7ed4, 61890e2, 9e3421a, bd96057, c6d3246, d23de60,
+                e7208a9, c0780af, d6c8f36, 0318bf2, 94afe31, ad21544.
+  Decisiones:   solo se unificaron cuerpos idénticos, con dependencias
+                compatibles. Variantes no idénticas de _RngExplota,
+                _RngSi, _RngNo y _load_fixture siguen locales; _d20_fijo
+                no tenía duplicados. Graphify
+                guardó snapshot previo en graphify-out/2026-11-23/ al
+                cambiar las comunidades; etiquetas pendientes preservadas.
+
 ESTADO ACTUAL
-   - 93 módulos en dnd_sim/ (24079 líneas); tests/ con 60 ficheros y
-     27711 líneas (1726 citados 2026-11-17; medido 2026-11-22 tras F0:
-     1729 coleccionados y 1729 en verde).
+   - 93 módulos en dnd_sim/ (24079 líneas); tests/ tiene 61 módulos de
+     test y 2 ficheros de soporte (27894 líneas); 1729 tests coleccionados
+     y en verde.
    - Registro de clases en rules/classes/ (base + barbarian + fighter):
      bárbaro — beast, battlerager, ancestral_guardian (bloque 7),
      berserker (bloque 8), giant (9), storm_herald ×3 (10), wild_heart

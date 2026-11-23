@@ -6,10 +6,10 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O3 · Tests: helpers compartidos: confirmar repetición con
-`grep -c "def _abilities"` etc., crear `tests/helpers/` + `conftest.py`
-mínimo, migrar por lotes de ~5 ficheros (mismo recuento y verde en
-cada lote).
+O4 · Fuente: helpers repetidos en clases: verificar equivalencia de
+`_en_5_pies`, `_es_aliado`, `_orden_tamano`, `_armas_melee_*`,
+`_aliados_elegibles`, `_rasgo` y `_contexto` antes de unificar en
+`rules/classes/common`.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -79,11 +79,7 @@ O2 · ARCHITECTURE.md ligero — [x] (2026-11-22)
 - Verificación: 1729 passed · dorado OK · capas 1 excepción ·
   arquitectura 3 passed · mapa OK · graphify OK.
 
-O3 · Tests: helpers compartidos — [ ]
-- `grep -c "def _abilities"` etc. para confirmar repetición.
-- `tests/helpers/` + `conftest.py` mínimo; migrar por lotes de ~5
-  ficheros; mismo recuento y verde en cada lote.
-- Ficheros >600 líneas con temas mezclados: partir.
+O3 · Tests: helpers compartidos — [x] (2026-11-23; commits en PASOS)
 
 O4 · Fuente: helpers repetidos en clases — [ ]
 - Verificar con `grep` equivalencia de `_en_5_pies`, `_es_aliado`,
