@@ -17,6 +17,9 @@ O7 · `core/classes.py` por clase — [x] (2026-11-23; ver PASOS)
 - Paquete `core/classes/` con fachada y módulos barbarian/fighter;
   conservar los 43 exports y no modificar el test congelado.
 
+O8 · Inventario autogenerado de puntos de extensión — [x] (2026-11-23; ver PASOS)
+- `tools/puntos.py` genera `docs/puntos_de_extension.md` y admite `--check`.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

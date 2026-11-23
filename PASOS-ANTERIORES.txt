@@ -701,23 +701,31 @@ O7 — CORE/CLASSES POR CLASE (2026-11-23)
                  de clase no se importan entre sí. Test congelado sin cambios;
                  se comprobó que los 43 nombres de __all__ son accesibles.
 
+O8 — INVENTARIO DE PUNTOS DE EXTENSIÓN (2026-11-23)
+   Qué:          tools/puntos.py escanea getattr/hooks y genera la tabla de
+                 consumidores e implementadores en docs/puntos_de_extension.md.
+   Ficheros:     tools/puntos.py; docs/puntos_de_extension.md; TODO.md; MAPA.md;
+                 graphify-out/.
+   Antes → después: búsqueda manual → tabla AST determinista de 50 puntos;
+                 --check detecta documentación desactualizada.
+   Verificación: generador --check; arquitectura 3; suite 1729 passed;
+                 capas 1 excepción conocida; Dorado OK; mapa 103 módulos;
+                 Graphify 5571 nodos, 18858 aristas, 216 comunidades.
+   Commit:       pendiente al cerrar.
+   Decisiones:   AST estándar, sin dependencias; cubre HOOK_NAMES, llamadas a
+                 hooks() y getattr invocado como método; test congelado intacto.
+
 ESTADO ACTUAL
-   - `dnd_sim/`: 103 módulos / 24300 líneas; `tests/`: 63 módulos / 27894
-     líneas; 1729 tests coleccionados y en verde.
-   - Medición global: 170 ficheros Python / 52646 líneas; 46 ficheros
-     superan 400 líneas y 21 funciones superan 80 líneas.
+   - `dnd_sim/`: 103 módulos; suite: 1729 tests.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
      comunes en rules/classes/common.py.
-   - Hechizos de PJ: ver docs/clases/hechizos_pj.md; primer lanzador real:
+   - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
-   - Magia, legendarios/guaridas, inmunidades, Ataque Temerario aleatorio
-     (p=0.5) y acciones utilitarias (p=0.05): ver bloques anteriores.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
-     excepción de capas única: model.combatant -> rules.conditions.
-   - Grafo actualizado en graphify-out/; snapshot O3 en
-     graphify-out/2026-11-23-o3/.
-   - O0–O7 cerrados; parse_spell sigue pendiente en TODO.md tras dos
-     fallos y reversión según §2.
+     excepción única: model.combatant -> rules.conditions.
+   - Graphify actualizado en graphify-out/.
+   - O0–O8 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+     y reversión según §2.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

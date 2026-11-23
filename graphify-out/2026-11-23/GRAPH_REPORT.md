@@ -1,27 +1,27 @@
 # Graph Report - DnDBalancer  (2026-11-23)
 
 ## Corpus Check
-- 369 files · ~298,404 words
+- 363 files · ~300,098 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .lock 1, .ini 1)
 
 ## Summary
-- 5545 nodes · 18757 edges · 238 communities (182 shown, 56 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1663 edges (avg confidence: 0.91)
+- 5571 nodes · 18858 edges · 216 communities (188 shown, 28 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1717 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `30e93aa4`
+- Built from commit: `82e61208`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- test_world_tree.py
-- test_loader_actions.py
+- pj_1
+- inflict_damage
 - AttackRange
-- saving_throw
+- roll_modifiers.py
 - test_wild_magic.py
-- helpers/__init__.py
+- _mon
 - test_rune_knight.py
 - pathlib
 - _de
@@ -31,41 +31,41 @@
 - test_utility.py
 - Monster
 - .activar_aura
-- test_eldritch_knight.py
-- BattleragerFeatures
-- .alive
+- ctx_4
+- helpers/__init__.py
+- RuneKnightFeatures
 - test_samurai.py
 - test_races.py
 - apply_class
-- inflict_damage
-- ActionUsage
+- combat/attack.py
+- run_combat
 - apply_barbarian
-- Any
-- wild_magic.py
+- ZealotFeatures
+- .alive
 - test_attach.py
-- GiantsMightAction
-- Samurai (XGE)
+- test_magical.py
+- roll_d20
 - ArcaneArcherFeatures
 - fighter.py
 - test_martial_advantage.py
 - _parchea_campo
-- run_combat
+- _pj
 - test_lair.py
-- ZealotFeatures
-- apply_rune_knight
-- normalize_ability
+- puntos.py
+- pj_3
+- ActionType
 - _registrar_mago_falso
 - test_magic_resistance.py
 - test_mastery.py
 - BarbarianFeatures
 - condition_parser.py
-- dnd_sim/__init__.py
+- saving_throw
 - eldritch_knight_prepared
 - TelekineticMasterAction
 - Condition
 - pick
 - test_psi_warrior.py
-- main.py
+- test_death.py
 - test_checks_escapes.py
 - build_spell_actions
 - test_area.py
@@ -73,22 +73,22 @@
 - test_condition_immunities.py
 - random
 - test_champion.py
-- BerserkerFeatures
+- IntimidatingPresenceAction
 - Abilities
 - compilerOptions
-- traits/__init__.py
+- Puntos de extensión de dnd_sim
 - apply_battle_master
 - attack_roll
 - test_battle_master.py
 - test_backgrounds.py
 - lsp
 - apply_fighter
-- WildHeartFeatures
+- wild_heart.py
 - _trait
 - psionic_dice_count
 - abilities_2
-- apply_eldritch_knight
-- _revienta
+- test_eldritch_knight.py
+- TODO — DnDBalancer / dnd_sim
 - AGENTS.md
 - encounter.py
 - test_enlarge.py
@@ -98,54 +98,58 @@
 - StormHeraldFeatures
 - medir.py
 - _con_estilo
-- fighter/__init__.py
+- ChampionFeatures
 - opencode.json
 - test_hechizos_pj.py
 - json
 - test_extra_damage.py
-- ConditionInstance
-- loader.py
+- test_pack_tactics.py
+- UsageKind
 - apply_condition
 - permission
-- test_magical.py
-- pj_1
+- BeastFeatures
+- test_storm_herald.py
 - test_parry.py
 - extra_attacks_for
 - SpellSlots
-- PsiWarriorFeatures
+- normalize_skill
 - load_monster
 - test_sustituir_ataque.py
-- pj_3
+- _ctx
 - Optimizar DnDBalancer: legibilidad, modularidad y menos tokens
-- parse_traits
+- AncestralGuardianFeatures
 - load_class_spell_list
 - Attack
 - test_zealot.py
+- Trait
 - mapa.py
 - test_ancestral_guardian.py
 - test_traits.py
 - Arquitectura de `dnd_sim`
-- MightyImpelAction
-- test_undead_fortitude.py
+- GiantFeatures
+- ActionSurgeAction
 - test_azer.py
 - flow-memory-sync - fact-only Serena memory synchronization
 - dorado.py
 - test_multiattack.py
 - mcp
-- TurnResources
+- test_el_proyectil_magico_dana_completo_al_ghost
 - package.json
 - multiattack_parser.py
-- caster.py
-- _FixedRandom
+- aplicar_lanzamiento
+- EldritchKnightFeatures
 - test_skills.py
 - test_cavalier.py
-- test_la_sustitucion_de_tactical_master_solo_dura_ese_ataque
-- _nombres_candidatas
-- _default_targeting
+- capas.py
+- test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando
+- MultiattackAction
 - AGENTS.md — DnDBalancer / dnd_sim
-- parse_escape
-- barbarian/__init__.py
-- _RngBajo
+- attempt_escapes
+- runes_known_count
+- dnd_sim/__init__.py
+- test_el_gancho_after_failed_check_desde_ability_check_con_ctx
+- test_fighter.py
+- test_tactical_master_nivel_9_elige_entre_original_push_sap_slow
 - CombatContext
 - Deep-research specialist
 - Design System Implementation
@@ -244,151 +248,155 @@
 ## Import Cycles
 - None detected.
 
-## Communities (238 total, 56 thin omitted)
+## Communities (216 total, 28 thin omitted)
 
-### Community 0 - "test_world_tree.py"
+### Community 0 - "pj_1"
 Cohesion: 0.10
-Nodes (31): _aliado(), _decision(), _elige_candidato(), espia(), _furia(), _salvacion(), test_apply_requiere_clase_barbara(), test_branches_y_travel_no_consumen_rng_ni_cambian_estado() (+23 more)
+Nodes (39): test_apply_acepta_el_aspecto_de_nivel_6(), test_apply_anade_trait_sin_acciones(), test_apply_class_registra_wild_heart(), test_apply_requiere_clase_barbara(), test_el_motor_reconoce_el_hook_grant_attack_modifiers(), _aliado(), _decision(), _elige_candidato() (+31 more)
 
-### Community 1 - "test_loader_actions.py"
-Cohesion: 0.18
-Nodes (13): _area_action(), _data(), _load(), _raw_action(), test_accion_con_dc_sin_dano_carga_como_condition_action(), test_accion_con_usage_desconocido_se_omite(), test_aliento_mapeado_a_area_con_recarga(), test_ataque_con_usage_conserva_el_actionusage() (+5 more)
+### Community 1 - "inflict_damage"
+Cohesion: 0.09
+Nodes (15): DamageType, parse_damage_type(), _parse_damage_modifiers(), _absorber_pv_temporales(), apply_damage_modifiers(), _avisar_ataque_especial_marca(), _hooks(), inflict_damage() (+7 more)
 
 ### Community 2 - "AttackRange"
-Cohesion: 0.10
-Nodes (50): AttackRange, RageAction, apply_berserker(), _golpe_sin_armas(), IntimidatingPresenceAction, _berserker(), _ctx(), _furia_lista() (+42 more)
+Cohesion: 0.13
+Nodes (40): AttackRange, _golpe_sin_armas(), _berserker(), _ctx(), _furia_lista(), test_apply_anade_trait_y_accion(), test_apply_requiere_clase_barbara(), test_frenzy_critico_duplica_dados() (+32 more)
 
-### Community 3 - "saving_throw"
-Cohesion: 0.06
-Nodes (24): _log_target(), legendary_resistance(), cobertura_bulwark_activa(), fusionar_modo(), _hooks(), _instancias(), modificar_prueba(), modificar_salvacion() (+16 more)
+### Community 3 - "roll_modifiers.py"
+Cohesion: 0.08
+Nodes (19): skill_ability(), ability_check(), ability_check_bonus(), _avisar_fallo_prueba(), CheckResult, _finish_check(), _guia(), _resolve_mods() (+11 more)
 
 ### Community 4 - "test_wild_magic.py"
-Cohesion: 0.08
-Nodes (39): SaveResult, _con_cola(), _con_efecto(), espia(), _furia(), _salvacion(), stub(), test_al_entrar_en_furia_tira_en_la_tabla() (+31 more)
+Cohesion: 0.10
+Nodes (28): _con_cola(), _con_efecto(), espia(), _furia(), test_al_entrar_en_furia_tira_en_la_tabla(), test_apply_anade_trait_y_accion(), test_apply_class_registra_wild_magic(), test_apply_requiere_clase_barbara() (+20 more)
 
-### Community 5 - "helpers/__init__.py"
-Cohesion: 0.15
-Nodes (34): _aliado(), _furia(), _mods(), _pick_fijo(), espia(), test_aspect_of_the_wilds_no_tiene_efecto_mecanico(), test_bear_concede_las_resistencias_elementales_durante_la_furia(), test_bear_no_concede_los_tipos_excluidos_ni_los_fisicos() (+26 more)
+### Community 5 - "_mon"
+Cohesion: 0.13
+Nodes (45): test_mighty_impel_lanza_al_agarrado(), test_mighty_impel_no_disponible_sin_furia_sin_agarrado_o_en_grande(), _mon(), test_el_aura_no_funciona_fuera_de_la_furia(), _aliado(), _furia(), _mods(), _pick_fijo() (+37 more)
 
 ### Community 6 - "test_rune_knight.py"
 Cohesion: 0.08
-Nodes (32): _accion_storm(), _fuego(), _parchea_fuego(), _d20(), _piedra(), test_activar_storm_gasta_un_uso_y_levanta_el_estado(), test_fire_rune_al_fallar_la_salvacion_restringe_con_dano_extra(), test_fire_rune_dania_2d6_al_inicio_del_turno_del_objetivo() (+24 more)
+Nodes (32): _accion_storm(), _fuego(), _parchea_fuego(), _piedra(), test_activar_storm_gasta_un_uso_y_levanta_el_estado(), test_fire_rune_al_fallar_la_salvacion_restringe_con_dano_extra(), test_fire_rune_dania_2d6_al_inicio_del_turno_del_objetivo(), test_fire_rune_dos_invocaciones_dejan_una_sola_marca() (+24 more)
 
 ### Community 7 - "pathlib"
-Cohesion: 0.14
-Nodes (11): build_registry(), hits_for(), read(), scan(), transform_file(), write(), capa_de(), main() (+3 more)
+Cohesion: 0.27
+Nodes (6): build_registry(), hits_for(), read(), scan(), transform_file(), write()
 
 ### Community 8 - "_de"
-Cohesion: 0.14
-Nodes (5): apply_storm_herald(), StormAuraAction, _contexto(), _de(), _armas_melee_de()
+Cohesion: 0.16
+Nodes (4): ExtendRageAction, _rasgo(), _contexto(), _de()
 
 ### Community 9 - "test_spells.py"
-Cohesion: 0.11
-Nodes (40): parse_spell(), spell_action(), _npc(), _pj(), _spell_data(), _spellcasting(), test_al_recibir_dano_en_un_ataque_se_dispara_la_reaccion(), test_el_dano_de_un_hechizo_con_slot_escala_con_el_slot() (+32 more)
+Cohesion: 0.09
+Nodes (46): parse_spell(), dado_por_nivel(), spell_action(), _ctx(), _npc(), _pj(), _spell_data(), _spellcasting() (+38 more)
 
 ### Community 10 - "test_legendary.py"
 Cohesion: 0.07
-Nodes (61): legendary_phase(), LegendaryAction, _contexto(), _data(), _dragon_con_ala_legendaria(), _estado(), _legendaria(), _load() (+53 more)
+Nodes (58): legendary_phase(), _contexto(), _data(), _dragon_con_ala_legendaria(), _estado(), _load(), _pj(), test_cada_accion_omitida_avisa_con_monstruo_accion_y_motivo() (+50 more)
 
 ### Community 11 - "_invocada"
 Cohesion: 0.13
-Nodes (12): RuneInvokeAction, _invocada(), test_frost_invocado_suma_dos_a_fue_y_con_en_pruebas_y_salvaciones(), _sal(), test_hill_concede_resistencia_bpc_no_acumula_y_se_revoca_al_reset(), test_la_ventaja_de_hill_en_salvaciones_de_veneno_es_dato_sin_efecto(), test_las_pruebas_caracteristicas_de_storm_son_dato_sin_efecto(), test_las_runas_despertadas_son_dato_sin_efecto() (+4 more)
+Nodes (12): RuneInvokeAction, _invocada(), test_frost_invocado_suma_dos_a_fue_y_con_en_pruebas_y_salvaciones(), _sal(), test_hill_concede_resistencia_bpc_no_acumula_y_se_revoca_al_reset(), test_las_distancias_de_las_runas_son_dato_sin_efecto(), test_las_pruebas_caracteristicas_de_storm_son_dato_sin_efecto(), test_las_runas_despertadas_son_dato_sin_efecto() (+4 more)
 
 ### Community 12 - "test_utility.py"
-Cohesion: 0.13
-Nodes (27): _agarrando(), ataque_utilitario(), _condiciones(), debe_usar_utilitaria(), _orden_tamano(), _ctx(), _mon(), _pj() (+19 more)
+Cohesion: 0.09
+Nodes (31): ConditionInstance, ConditionTracker, _agarrando(), ataque_utilitario(), _condiciones(), debe_usar_utilitaria(), hay_utilitaria_accion(), _orden_tamano() (+23 more)
 
 ### Community 13 - "Monster"
 Cohesion: 0.05
-Nodes (84): Monster, apply_arcane_archer(), CurvingShotAction, _arco(), _arquero(), _ctx_curving(), _curving(), _disparo() (+76 more)
+Nodes (85): Monster, apply_arcane_archer(), CurvingShotAction, _arco(), _arquero(), _ctx_curving(), _curving(), _disparo() (+77 more)
 
 ### Community 14 - ".activar_aura"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (6): _aliados_en_aura(), _cd(), _dado_mar(), _en_aura(), _enemigos_en_aura(), _escalado()
 
-### Community 15 - "test_eldritch_knight.py"
-Cohesion: 0.12
-Nodes (37): _ek(), _orco(), _RngEspia, _RngQueExplota, test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando(), test_ek_nivel_10_con_sobrecarga_elige_espacio_sup_con_pick(), test_ek_nivel_3_lanza_un_hechizo_de_nivel_1_en_combate_y_gasta_un_espacio(), policy() (+29 more)
+### Community 15 - "ctx_4"
+Cohesion: 0.16
+Nodes (27): _ek(), _orco(), _RngEspia, _RngQueExplota, test_ek_nivel_10_con_sobrecarga_elige_espacio_sup_con_pick(), test_el_truco_sustituido_usa_la_cd_y_el_escalado_del_pj(), test_eldritch_strike_en_nivel_9_no_actua(), test_eldritch_strike_marca_al_objetivo_al_impactar_con_arma() (+19 more)
 
-### Community 17 - ".alive"
-Cohesion: 0.04
-Nodes (15): _bando_del(), _defensa_del_bando(), _oportunidad_contra_bando(), _redirigir_del_bando(), _repetir_d20_del_bando(), _armas_melee_de(), _objetivos_impel(), _aliados_heridos() (+7 more)
+### Community 16 - "helpers/__init__.py"
+Cohesion: 0.10
+Nodes (23): _furia(), _giant(), _siempre_falla(), test_apply_anade_trait_y_accion(), test_apply_class_registra_giant(), test_apply_requiere_clase_barbara(), test_combatant_reset_restaura_el_tamano_tras_giant_stature(), test_crushing_throw_no_se_paga_si_el_ataque_falla() (+15 more)
 
 ### Community 18 - "test_samurai.py"
-Cohesion: 0.10
-Nodes (34): _capturador(), _contador_pick(), _ctx(), _ctx_ataque(), _enemigo(), _samurai(), _si(), test_con_el_pick_no_la_muerte_sigue_normal() (+26 more)
+Cohesion: 0.11
+Nodes (33): _capturador(), _contador_pick(), _ctx(), _ctx_ataque(), _enemigo(), _samurai(), _si(), test_con_el_pick_no_la_muerte_sigue_normal() (+25 more)
 
 ### Community 19 - "test_races.py"
-Cohesion: 0.09
-Nodes (24): Race, load_race(), parse_race(), _skill_name(), _spells_from_description(), _trait_skills(), _fiendish_legacy(), _keen_senses() (+16 more)
+Cohesion: 0.10
+Nodes (21): Race, load_race(), parse_race(), _spells_from_description(), _fiendish_legacy(), _keen_senses(), test_apply_race_con_habilidad_pedida(), test_apply_race_habilidad_fuera_de_las_opciones_es_error() (+13 more)
 
 ### Community 20 - "apply_class"
+Cohesion: 0.12
+Nodes (18): apply_class(), ClassDef, normalize_class_name(), _params_de(), register_class(), test_apply_psi_warrior_por_debajo_del_nivel_3_da_value_error(), test_apply_class_ancestral_equivalente_a_los_apply_suelto(), test_apply_class_battlerager_equivalente_a_los_apply_suelto() (+10 more)
+
+### Community 21 - "combat/attack.py"
+Cohesion: 0.05
+Nodes (31): _agrandado(), _apply_condition_riders(), _bando_del(), _bonus_de_rasgos(), _bonus_de_tamano(), _bonus_defensivo(), _dados_de_ataque(), _dano_extra_de_rasgo() (+23 more)
+
+### Community 22 - "run_combat"
 Cohesion: 0.07
-Nodes (31): apply_class(), ClassDef, normalize_class_name(), _params_de(), register_class(), SubclassDef, test_apply_class_registra_wild_magic(), test_apply_class_registra_world_tree() (+23 more)
-
-### Community 21 - "inflict_damage"
-Cohesion: 0.03
-Nodes (56): Paquetes con fachada, CombatState, DamageType, parse_damage_type(), proficiency_bonus(), _agrandado(), _apply_condition_riders(), _bonus_de_rasgos() (+48 more)
-
-### Community 22 - "ActionUsage"
-Cohesion: 0.10
-Nodes (24): ActionUsage, UsageKind, MAPA de dnd_sim, _load_fixture(), _breath(), _eventos(), _player(), test_aliento_se_usa_en_una_fraccion_plausible_de_turnos() (+16 more)
+Nodes (27): CombatResult, run_combat(), _summarize_damage(), _load_fixture(), _breath(), _eventos(), _FixedRandom, _player() (+19 more)
 
 ### Community 23 - "apply_barbarian"
 Cohesion: 0.09
 Nodes (48): apply_barbarian(), CheckModifiers, SaveModifiers, _ctx(), _pj(), _resultado(), test_apply_anade_acciones_de_furia(), test_apply_extra_attack_sin_ataques_no_explota() (+40 more)
 
-### Community 24 - "Any"
-Cohesion: 0.12
-Nodes (3): _en_60_pies(), _es_aliado(), _furia_de()
+### Community 24 - "ZealotFeatures"
+Cohesion: 0.08
+Nodes (9): apply_zealot(), _en_60_pies(), _es_aliado(), _reserva_dados(), WarriorHealAction, ZealotFeatures, ZealousPresenceAction, _furia_de() (+1 more)
 
-### Community 25 - "wild_magic.py"
-Cohesion: 0.06
-Nodes (15): _bolstering(), _cd(), _en_30_pies(), _enemigos(), _espiritu(), _flores(), _infusion(), _pendiente() (+7 more)
+### Community 25 - ".alive"
+Cohesion: 0.04
+Nodes (16): _armas_melee_de(), _bolstering(), _cd(), _en_30_pies(), _enemigos(), _espiritu(), _flores(), _retribucion() (+8 more)
 
 ### Community 26 - "test_attach.py"
-Cohesion: 0.11
-Nodes (31): Attach, AttachOnHitEffect, desenganchar(), enganchador_de(), intentar_desenganche(), _ya_cegado_por(), _atacar(), _cloaker() (+23 more)
-
-### Community 27 - "GiantsMightAction"
-Cohesion: 0.16
-Nodes (11): giants_might_uses(), GiantsMightAction, _giant_pj(), test_giant_might_da_ventaja_solo_en_fuerza(), test_giant_might_el_daño_extra_es_del_tipo_del_arma(), test_giant_might_el_tamano_vuelve_al_original_en_reset(), test_giant_might_en_nivel_dieciocho_el_tamano_es_enorme(), test_giant_might_no_es_elegible_sin_usos_ni_con_la_accion_gastada() (+3 more)
-
-### Community 28 - "Samurai (XGE)"
 Cohesion: 0.12
-Nodes (6): fighting_spirit_temp_hp(), fighting_spirit_uses(), _procesar_turnos_extra(), Samurai (XGE), test_tabla_fighting_spirit_temp_hp_por_nivel(), test_tabla_fighting_spirit_uses_por_nivel()
+Nodes (30): AttachOnHitEffect, desenganchar(), enganchador_de(), intentar_desenganche(), _ya_cegado_por(), _atacar(), _cloaker(), _ctx() (+22 more)
+
+### Community 27 - "test_magical.py"
+Cohesion: 0.10
+Nodes (20): apply_beast(), _cache_data(), _ctx(), _pj(), test_ataque_con_magical_true_tambien_se_reduce_contra_el_ghost(), test_ataque_magico_contra_un_bárbaro_en_furia_se_reduce_a_la_mitad(), test_bestial_solo_marca_las_armas_magicas_desde_el_nivel_6(), test_el_log_del_ataque_dice_dano_no_magico() (+12 more)
+
+### Community 28 - "roll_d20"
+Cohesion: 0.10
+Nodes (6): d20(), roll_d20(), WeaponAttackAction, _habilitar_armas_naturales(), Champion (PHB 2024), Eldritch Knight (PHB 2024)
 
 ### Community 29 - "ArcaneArcherFeatures"
-Cohesion: 0.11
+Cohesion: 0.09
 Nodes (4): ArcaneArcherFeatures, _ctx_con_rng(), _CtxConRng, _otros_enemigos()
 
 ### Community 30 - "fighter.py"
 Cohesion: 0.06
-Nodes (27): action_surge_uses(), arcane_shot_options_known(), arcane_shot_uses(), cavalier_mark_extra_damage(), champion_crit_threshold(), _clamp(), giants_might_die_sides(), indomitable_uses() (+19 more)
+Nodes (27): action_surge_uses(), arcane_shot_options_known(), arcane_shot_uses(), cavalier_mark_extra_damage(), champion_crit_threshold(), _clamp(), fighter_extra_attacks_for(), fighting_spirit_temp_hp() (+19 more)
 
 ### Community 31 - "test_martial_advantage.py"
-Cohesion: 0.27
-Nodes (13): ctx_6(), _aliado(), _datos(), _espada(), _hobgoblin(), _pj(), test_con_aliados_el_daño_extra_es_aleatorio(), test_el_daño_extra_aparece_en_el_log_del_ataque() (+5 more)
+Cohesion: 0.26
+Nodes (14): ctx_6(), _aliado(), _datos(), _espada(), _hobgoblin(), _pj(), test_con_aliados_el_daño_extra_es_aleatorio(), test_el_daño_extra_aparece_en_el_log_del_ataque() (+6 more)
 
 ### Community 32 - "_parchea_campo"
-Cohesion: 0.14
-Nodes (15): _amiga(), _parchea_campo(), _recibe(), test_el_protective_field_comparte_la_reaccion_del_turno(), test_el_protective_field_no_actua_con_cero_de_dano(), test_el_protective_field_no_actua_por_debajo_del_nivel_tres(), test_el_protective_field_no_baja_el_daño_de_cero(), test_el_protective_field_no_protege_a_un_enemigo() (+7 more)
+Cohesion: 0.12
+Nodes (18): _amiga(), _parchea_campo(), _recibe(), test_el_protective_field_comparte_la_reaccion_del_turno(), test_el_protective_field_no_actua_con_cero_de_dano(), test_el_protective_field_no_actua_por_debajo_del_nivel_tres(), test_el_protective_field_no_baja_el_daño_de_cero(), test_el_protective_field_no_protege_a_un_enemigo() (+10 more)
 
-### Community 33 - "run_combat"
-Cohesion: 0.16
-Nodes (16): run_combat(), _summarize_damage(), _dragon(), _orden_con(), _pj(), _spy_turnos(), spy(), test_guarida_pasa_magical_a_las_salvaciones() (+8 more)
+### Community 33 - "_pj"
+Cohesion: 0.18
+Nodes (14): _dragon(), _orden_con(), _pj(), _spy_turnos(), spy(), test_guarida_pasa_magical_a_las_salvaciones(), test_puntos_siempre_incluyen_bonus_de_guarida(), test_reproducibilidad_con_guarida() (+6 more)
 
 ### Community 34 - "test_lair.py"
-Cohesion: 0.06
-Nodes (29): _check_fields(), _construir(), _error(), load_lair(), _accion_utilizable(), _acciones_asequibles(), _contar_accion(), _contar_puntos() (+21 more)
+Cohesion: 0.09
+Nodes (20): load_lair(), lair_phase(), LairAction, LegendaryState, MAPA de dnd_sim, _ctx(), _enemigo(), lairs_dir() (+12 more)
 
-### Community 35 - "ZealotFeatures"
-Cohesion: 0.13
-Nodes (7): rage_damage(), _reserva_dados(), ZealotFeatures, test_rage_damage_tabla_phb(), test_apply_class_por_clave_aplica_zealot(), test_clave_de_registro_zealot_en_barbarian(), _trait()
-
-### Community 36 - "apply_rune_knight"
+### Community 35 - "puntos.py"
 Cohesion: 0.15
-Nodes (10): apply_rune_knight(), _rune(), test_aplicar_con_nivel_inferior_a_tres_da_error(), test_aplicar_sin_clase_guerrero_da_error(), test_apply_class_y_apply_rune_knight_son_equivalentes(), test_karg_runas_invalido_da_error(), test_master_of_runes_registra_las_tres_acciones_de_invocacion(), test_pasivo_de_veneno_solo_si_conoces_hill() (+2 more)
+Nodes (12): _assigned_names(), _call_name(), CallCollector, CallContext, _collect_consumers(), _hook_registry(), _implementations(), main() (+4 more)
+
+### Community 36 - "pj_3"
+Cohesion: 0.07
+Nodes (29): fighting_spirit_uses(), rune_uses(), runic_shield_uses(), apply_rune_knight(), apply_samurai(), _rune(), test_aplicar_con_nivel_inferior_a_tres_da_error(), test_aplicar_sin_clase_guerrero_da_error() (+21 more)
+
+### Community 37 - "ActionType"
+Cohesion: 0.04
+Nodes (26): normalize_ability(), normalize_tool(), CombatState, parse_attach_effects(), _check_fields(), _construir(), _error(), _damage_type() (+18 more)
 
 ### Community 38 - "_registrar_mago_falso"
 Cohesion: 0.19
@@ -396,67 +404,67 @@ Nodes (12): _def_mago_falso(), _guerrero(), _lista_a6(), _oleada(), _registrar_m
 
 ### Community 39 - "test_magic_resistance.py"
 Cohesion: 0.11
-Nodes (24): ConditionEffect, save_modifiers(), _ctx(), _objetivo(), _pj(), _spell_data(), _spellcasting(), _tasa() (+16 more)
+Nodes (21): save_modifiers(), _objetivo(), _pj(), _spell_data(), _spellcasting(), _tasa(), test_aturdido_falla_fue_des_sin_tirar_dados_y_con_ventaja_en_sab(), spy() (+13 more)
 
 ### Community 40 - "test_mastery.py"
 Cohesion: 0.10
 Nodes (28): al_acertar(), al_fallar(), _cd_topple(), _log(), _nombre(), resolver_maestria(), _arma(), _atacante() (+20 more)
 
 ### Community 41 - "BarbarianFeatures"
-Cohesion: 0.10
-Nodes (5): BarbarianFeatures, ExtendRageAction, _rasgo(), test_reckless_active_this_turn_refleja_el_estado(), test_las_armas_de_furia_no_distinguen_magical()
+Cohesion: 0.12
+Nodes (3): BarbarianFeatures, test_reckless_active_this_turn_refleja_el_estado(), test_las_armas_de_furia_no_distinguen_magical()
 
 ### Community 42 - "condition_parser.py"
-Cohesion: 0.14
-Nodes (5): _condition_from_phrase(), _dc_ability(), _duration_rounds(), has_condition_text(), _sentence_with()
+Cohesion: 0.10
+Nodes (10): _condition_from_phrase(), _dc_ability(), _duration_rounds(), has_condition_text(), parse_condition_effects(), _sentence_with(), has_escape_text(), parse_escape() (+2 more)
 
-### Community 43 - "dnd_sim/__init__.py"
-Cohesion: 0.03
-Nodes (30): ability_mod(), __dir__(), __getattr__(), d20(), roll_d20(), roll_dice(), log_line(), sample() (+22 more)
+### Community 43 - "saving_throw"
+Cohesion: 0.04
+Nodes (29): __dir__(), __getattr__(), roll_dice(), log_line(), proficiency_bonus(), AttackEntry, _infusion(), _pendiente() (+21 more)
 
 ### Community 44 - "eldritch_knight_prepared"
 Cohesion: 0.15
 Nodes (8): eldritch_knight_cantrips(), eldritch_knight_prepared(), test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(), cargador(), test_build_party_sin_plantilla_ek_no_toca_el_cargador(), test_eldritch_knight_cantrips_es_cero_dos_o_tres(), test_eldritch_knight_prepared_es_cero_por_debajo_del_nivel_3(), test_la_tabla_de_hechizos_preparados_coincide_con_el_phb()
 
 ### Community 45 - "TelekineticMasterAction"
-Cohesion: 0.13
-Nodes (15): TelekineticMasterAction, TelekineticMasterAttackAction, _master(), test_el_ataque_adicional_exige_efecto_activo_y_bonus_libre(), test_el_ataque_adicional_usa_el_helper_de_ataque_del_motor(), test_el_efecto_de_telekinesis_solo_concede_el_ataque_adicional(), test_el_efecto_termina_con_el_dueno_incapacitado_o_muerto(), test_la_activacion_de_telekinetic_master_gasta_el_uso_gratuito() (+7 more)
+Cohesion: 0.11
+Nodes (16): _armas_de(), _telekinetic_master_vigente(), TelekineticMasterAction, TelekineticMasterAttackAction, _master(), test_el_ataque_adicional_exige_efecto_activo_y_bonus_libre(), test_el_ataque_adicional_usa_el_helper_de_ataque_del_motor(), test_el_efecto_de_telekinesis_solo_concede_el_ataque_adicional() (+8 more)
 
 ### Community 46 - "Condition"
-Cohesion: 0.15
-Nodes (30): Condition, ctx_3(), test_el_enum_no_contiene_condiciones_excluidas(), _accion(), _ataque(), _datos(), _duergar(), _pj() (+22 more)
+Cohesion: 0.17
+Nodes (27): Condition, _is_petrified(), attack_modifiers(), ctx_3(), _accion(), _ataque(), _datos(), _duergar() (+19 more)
 
 ### Community 47 - "pick"
-Cohesion: 0.04
-Nodes (13): pick(), _armas_propias(), _en_5_pies(), BattleMasterRallyAction, FeintingAttackAction, _aliados(), _aliados_elegibles(), _armas_melee_propias() (+5 more)
+Cohesion: 0.03
+Nodes (16): pick(), sample(), _armas_propias(), _en_5_pies(), FighterFeatures, BattleMasterRallyAction, FeintingAttackAction, _aliados() (+8 more)
 
 ### Community 48 - "test_psi_warrior.py"
-Cohesion: 0.14
-Nodes (13): psionic_die_sides(), apply_psi_warrior(), _psi(), test_apply_class_equivalente_a_apply_psi_warrior(), test_apply_psi_warrior_sin_clase_guerrero_da_value_error(), test_el_tamano_del_dado_psionico_es_d6_d8_d10_o_d12_segun_el_nivel(), test_guarded_mind_no_acumula_la_resistencia_si_ya_la_tenia(), test_los_dados_psionicos_son_doble_del_bonificador_de_competencia() (+5 more)
+Cohesion: 0.09
+Nodes (22): psionic_die_sides(), apply_psi_warrior(), _guardado(), _psi(), test_apply_class_equivalente_a_apply_psi_warrior(), test_apply_psi_warrior_sin_clase_guerrero_da_value_error(), test_bulwark_targets_es_el_mod_de_int_con_minimo_uno(), test_el_tamano_del_dado_psionico_es_d6_d8_d10_o_d12_segun_el_nivel() (+14 more)
 
-### Community 49 - "main.py"
-Cohesion: 0.11
-Nodes (22): CLI del simulador: `build_parser()`, Detalle por flag, Ejemplos, Flujo de `main()`, `--legendary-p`, `--legendary-points`, `--monster` / `-m`, Observaciones (para humanos y IA) (+14 more)
+### Community 49 - "test_death.py"
+Cohesion: 0.16
+Nodes (15): _BonusQueAnota, _npc(), _pj(), _RepresaliaMortal, test_el_ataque_que_remata_deja_el_objetivo_a_cero(), test_el_combate_termina_en_el_mismo_golpe_cuando_cae_el_ultimo_enemigo(), test_el_combate_terminado_se_detecta_al_momento(), test_el_daño_no_deja_los_pv_por_debajo_de_cero() (+7 more)
 
 ### Community 50 - "test_checks_escapes.py"
 Cohesion: 0.07
-Nodes (48): ability_check(), EscapeCheck, _prueba(), _ataque(), _check_fijo(), _fake(), _ctx(), _data() (+40 more)
+Nodes (45): EscapeCheck, _ataque(), _check_fijo(), _fake(), _ctx(), _data(), _duelo(), _load() (+37 more)
 
 ### Community 51 - "build_spell_actions"
 Cohesion: 0.18
 Nodes (11): build_spell_actions(), parse_spellcasting(), _desde_fixture(), _monstruo_lanzador(), test_el_lanzador_se_lee_de_los_actions(), test_gastar_un_uso_no_afecta_a_los_otros_hechizos(), test_la_reaccion_gasta_su_uso_propio(), test_max_spell_level_limita_el_nivel_cargado() (+3 more)
 
 ### Community 52 - "test_area.py"
-Cohesion: 0.24
-Nodes (20): AreaTargeting, select_area_targets(), _area_action(), _ctx(), _npc(), _pj(), _save_forzado(), test_cada_pj_es_elegido_aproximadamente_el_62_5_por_ciento() (+12 more)
+Cohesion: 0.21
+Nodes (22): AreaTargeting, select_area_targets(), _default_targeting(), _area_action(), _ctx(), _npc(), _pj(), _save_forzado() (+14 more)
 
 ### Community 53 - "test_beast.py"
 Cohesion: 0.10
 Nodes (65): _abilities(), _barb(), _beast(), _ctx(), _en_furia(), _espiar_attack_roll(), spy(), _forma() (+57 more)
 
 ### Community 54 - "test_condition_immunities.py"
-Cohesion: 0.12
-Nodes (14): _ghoul(), _InmuneMientrasActivo, _pj(), test_apply_condition_no_crea_instancia_si_el_objetivo_es_inmune(), test_apply_condition_no_cuenta_la_condicion_bloqueada_en_stats(), test_el_bando_pj_tambien_puede_ser_inmune(), test_el_cargador_carga_las_inmunidades_del_fixture(), test_el_rasgo_deja_de_bloquear_al_desactivarse() (+6 more)
+Cohesion: 0.09
+Nodes (17): ConditionEffect, _ghoul(), _InmuneMientrasActivo, _pj(), test_apply_condition_no_crea_instancia_si_el_objetivo_es_inmune(), test_apply_condition_no_cuenta_la_condicion_bloqueada_en_stats(), test_el_bando_pj_tambien_puede_ser_inmune(), test_el_cargador_carga_las_inmunidades_del_fixture() (+9 more)
 
 ### Community 57 - "random"
 Cohesion: 0.11
@@ -464,67 +472,71 @@ Nodes (48): AttackModifiers, _abilities(), _accion_puas(), _ataque(), _barb(), _
 
 ### Community 59 - "test_champion.py"
 Cohesion: 0.05
-Nodes (60): cavalier_mark_uses(), warding_maneuver_uses(), apply_cavalier(), umbral_critico(), test_apply_cavalier_exige_la_clase_fighter(), test_apply_cavalier_requiere_nivel_3(), test_apply_class_equivalente_a_apply_cavalier(), test_bonus_proficiency_anade_una_habilidad_no_conocida() (+52 more)
+Nodes (60): apply_cavalier(), apply_champion(), umbral_critico(), test_apply_cavalier_exige_la_clase_fighter(), test_apply_cavalier_requiere_nivel_3(), test_apply_class_equivalente_a_apply_cavalier(), test_bonus_proficiency_anade_una_habilidad_no_conocida(), test_born_to_the_saddle_es_dato_sin_efecto() (+52 more)
+
+### Community 60 - "IntimidatingPresenceAction"
+Cohesion: 0.10
+Nodes (11): RageAction, apply_berserker(), BerserkerFeatures, IntimidatingPresenceAction, _presencia_ctx(), test_presencia_afecta_a_un_numero_aleatorio_de_enemigos(), test_presencia_sin_usos_no_esta_disponible(), test_presencia_uso_adicional_gasta_un_uso_de_furia() (+3 more)
 
 ### Community 61 - "Abilities"
-Cohesion: 0.08
-Nodes (32): Abilities, _percentil(), simulate(), PlayerCharacter, test_el_cuerpo_de_turno_extraido_no_cambia_run_combat(), _duelo(), test_metricas_de_riesgo_y_percentiles_son_coherentes(), test_percentil_es_rango_mas_cercano() (+24 more)
+Cohesion: 0.06
+Nodes (46): CLI del simulador: `build_parser()`, Detalle por flag, Ejemplos, Flujo de `main()`, `--legendary-p`, `--legendary-points`, `--monster` / `-m`, Observaciones (para humanos y IA) (+38 more)
 
 ### Community 62 - "compilerOptions"
 Cohesion: 0.07
 Nodes (28): compilerOptions, allowSyntheticDefaultImports, alwaysStrict, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, lib, module (+20 more)
 
-### Community 63 - "traits/__init__.py"
-Cohesion: 0.04
-Nodes (17): DamageTransfer, _empuna_arma_melee(), HeatedBody, Parry, TurnResistance, _ve_al_atacante(), aliados_capaces(), BloodFrenzy (+9 more)
+### Community 63 - "Puntos de extensión de dnd_sim"
+Cohesion: 0.05
+Nodes (17): Attach, DamageTransfer, _empuna_arma_melee(), HeatedBody, Parry, TurnResistance, _ve_al_atacante(), aliados_capaces() (+9 more)
 
 ### Community 64 - "apply_battle_master"
 Cohesion: 0.08
-Nodes (31): maneuvers_known_count(), apply_battle_master(), _atacado_fijo(), _bm(), _completa(), _pj(), test_apply_battle_master_exige_la_clase_fighter(), test_apply_battle_master_requiere_nivel_3() (+23 more)
+Nodes (31): maneuvers_known_count(), apply_battle_master(), _atacado_dos_enemigos(), _atacado_fijo(), _bm(), _completa(), _pj(), test_apply_battle_master_exige_la_clase_fighter() (+23 more)
 
 ### Community 65 - "attack_roll"
-Cohesion: 0.10
-Nodes (22): _actualizar_distancia(), attack_roll(), _escudo_partida(), _nube_partida(), _parchea_escudo(), _pick(), _parchea_nube(), _runas_sin_fuego() (+14 more)
+Cohesion: 0.07
+Nodes (32): _actualizar_distancia(), attack_roll(), _escudo_partida(), _nube_partida(), _parchea_escudo(), _pick(), _parchea_nube(), test_cloud_rune_con_pick_no_no_redirige() (+24 more)
 
 ### Community 66 - "test_battle_master.py"
 Cohesion: 0.05
-Nodes (94): roll_initiative(), _accion_feinting(), _accion_rally(), _atacado(), _commanda(), _conoce_sweeping(), _d20_fijo(), _decide() (+86 more)
+Nodes (95): roll_initiative(), TurnResources, consumir_marcas(), _accion_feinting(), _accion_rally(), _atacado(), _commanda(), _conoce_sweeping() (+87 more)
 
 ### Community 67 - "test_backgrounds.py"
-Cohesion: 0.11
-Nodes (16): Background, normalize_tool(), _add(), load_background(), parse_background(), test_apply_background_añade_las_competencias(), test_apply_background_no_duplica_competencias_existentes(), test_apply_background_sin_competencias_es_inofensivo() (+8 more)
+Cohesion: 0.13
+Nodes (16): Background, _add(), load_background(), parse_background(), test_apply_background_añade_las_competencias(), test_apply_background_no_duplica_competencias_existentes(), test_apply_background_sin_competencias_es_inofensivo(), test_el_transfondo_no_toca_las_salvaciones() (+8 more)
 
 ### Community 68 - "lsp"
 Cohesion: 0.08
 Nodes (25): command, extensions, lsp, docker, marksman, qmlls, ruff, taplo (+17 more)
 
 ### Community 69 - "apply_fighter"
-Cohesion: 0.09
-Nodes (40): fighter_extra_attacks_for(), weapon_mastery_count(), apply_fighter(), maestria_de(), _pj_con_armas(), test_apply_class_fighter_sin_subclase_equivalente_a_apply_fighter(), test_apply_class_reenvía_el_estilo_de_combate(), test_apply_fighter_acepta_las_habilidades_de_la_lista() (+32 more)
+Cohesion: 0.08
+Nodes (34): apply_fighter(), maestria_de(), _pj_con_armas(), test_apply_class_fighter_sin_subclase_equivalente_a_apply_fighter(), test_apply_class_reenvía_el_estilo_de_combate(), test_apply_fighter_acepta_las_habilidades_de_la_lista(), test_apply_fighter_anade_el_rasgo_guerrero(), test_apply_fighter_asigna_salvaciones_de_fue_y_con() (+26 more)
 
-### Community 70 - "WildHeartFeatures"
-Cohesion: 0.12
-Nodes (5): apply_wild_heart(), _con_beneficio(), _en_5_pies(), _hostil(), WildHeartFeatures
+### Community 70 - "wild_heart.py"
+Cohesion: 0.11
+Nodes (6): apply_wild_heart(), _con_beneficio(), _en_5_pies(), _hostil(), WildHeartFeatures, _cobertura()
 
 ### Community 71 - "_trait"
-Cohesion: 0.08
-Nodes (48): second_wind_uses(), _action_surge(), _check_fallada(), _ctx(), _ctx_recursos(), _fighter(), _objetivo(), _save_fallada() (+40 more)
+Cohesion: 0.15
+Nodes (32): _ctx(), _fighter(), _objetivo(), _save_fallada(), _saving_nueva(), _second_wind(), test_action_surge_no_existe_en_nivel_1(), test_ataques_estudiados_caduca_al_final_del_siguiente_turno() (+24 more)
 
 ### Community 72 - "psionic_dice_count"
-Cohesion: 0.18
-Nodes (19): psionic_dice_count(), _ataca(), _bajo_golpe(), _parchea_golpe(), _salvacion(), test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(), test_el_dado_del_psionic_strike_sigue_la_regla_de_criticos_del_motor(), test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto() (+11 more)
+Cohesion: 0.15
+Nodes (20): psionic_dice_count(), _ataca(), _bajo_golpe(), _parchea_golpe(), _salvacion(), _fake(), test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(), test_el_dado_del_psionic_strike_sigue_la_regla_de_criticos_del_motor() (+12 more)
 
 ### Community 73 - "abilities_2"
-Cohesion: 0.18
-Nodes (20): test_el_transfondo_no_toca_las_salvaciones(), test_ability_check_bonus_delega_en_check_bonus(), test_ability_check_bonus_sin_metodo_check_bonus(), test_ability_check_usa_el_bono_completo(), test_check_bonus_con_competencia(), test_check_bonus_sin_competencia(), test_level_manda_sobre_el_proficiency_explicito(), test_level_recalcula_proficiency() (+12 more)
+Cohesion: 0.19
+Nodes (20): test_ability_check_bonus_delega_en_check_bonus(), test_ability_check_bonus_sin_metodo_check_bonus(), test_ability_check_usa_el_bono_completo(), test_check_bonus_con_competencia(), test_check_bonus_sin_competencia(), test_level_manda_sobre_el_proficiency_explicito(), test_level_recalcula_proficiency(), test_monstruo_no_tiene_level() (+12 more)
 
-### Community 74 - "apply_eldritch_knight"
-Cohesion: 0.27
-Nodes (10): apply_eldritch_knight(), _lista(), _pj(), _spell(), test_aplicar_sin_guerrero_o_con_nivel_inferior_a_3_es_error(), test_apply_class_y_apply_eldritch_knight_construyen_el_mismo_lanzador(), test_espacios_y_conteos_de_hechizos_por_nivel_3_7_y_19(), test_kwargs_de_preparacion_invalidos_son_error() (+2 more)
+### Community 74 - "test_eldritch_knight.py"
+Cohesion: 0.20
+Nodes (13): apply_eldritch_knight(), modificar_salvacion(), _lista(), _pj(), _spell(), test_aplicar_sin_guerrero_o_con_nivel_inferior_a_3_es_error(), test_apply_class_y_apply_eldritch_knight_construyen_el_mismo_lanzador(), test_espacios_y_conteos_de_hechizos_por_nivel_3_7_y_19() (+5 more)
 
-### Community 75 - "_revienta"
-Cohesion: 0.15
-Nodes (10): _guardado(), test_guarded_mind_con_pick_no_no_purga_ni_gasta(), test_guarded_mind_concede_resistencia_psiquica_a_partir_del_nivel_10(), test_guarded_mind_no_actua_por_debajo_del_nivel_diez(), test_guarded_mind_purga_charmed_y_frightened_gastando_un_dado(), test_guarded_mind_sin_condicion_no_consulta_pick(), test_guarded_mind_sin_ctx_rng_no_purga(), test_guarded_mind_sin_dados_no_purga() (+2 more)
+### Community 75 - "TODO — DnDBalancer / dnd_sim"
+Cohesion: 0.12
+Nodes (12): SubclassDef, DUDAS DE REGLA, Fighter: cómo añadir una subclase, Fighter: pendientes reales, Grafo y verificación, Hechizos de PJ: cómo añadir una clase lanzadora, PENDIENTES CONOCIDOS, PLAN OPTIMIZACIÓN (+4 more)
 
 ### Community 76 - "AGENTS.md"
 Cohesion: 0.15
@@ -532,7 +544,7 @@ Nodes (12): AGENTS.md, Browser And Orchestration Boundary, CI runner selection, 
 
 ### Community 77 - "encounter.py"
 Cohesion: 0.07
-Nodes (30): combat_finished(), living_teams(), _objetivo_enganche(), _avisar_ganchos_de_turno(), CombatResult, _invoke_policy(), _run_combat(), _nuevo_ctx() (+22 more)
+Nodes (22): combat_finished(), living_teams(), _avisar_ganchos_de_turno(), _invoke_policy(), _run_combat(), _nuevo_ctx(), _procesar_turnos_extra(), _turno() (+14 more)
 
 ### Community 78 - "test_enlarge.py"
 Cohesion: 0.10
@@ -544,7 +556,7 @@ Nodes (20): Adding a new agent, Adding a new MCP server, agent section, Authorit
 
 ### Community 80 - "PsiBulwarkAction"
 Cohesion: 0.17
-Nodes (14): bulwark_targets(), _elegibles_bulwark(), PsiBulwarkAction, _bulwark(), test_bulwark_targets_es_el_mod_de_int_con_minimo_uno(), test_el_bulwark_concede_media_cobertura_al_dueno_y_a_los_aliados(), test_el_bulwark_dura_todo_el_combate(), test_el_bulwark_gasta_un_dado_sin_uso_gratuito() (+6 more)
+Nodes (15): bulwark_targets(), _elegibles_bulwark(), PsiBulwarkAction, effective_ac(), Psi Warrior (PHB 2024), _bulwark(), test_el_bulwark_concede_media_cobertura_al_dueno_y_a_los_aliados(), test_el_bulwark_dura_todo_el_combate() (+7 more)
 
 ### Community 81 - "test_turn_resistance.py"
 Cohesion: 0.26
@@ -555,56 +567,52 @@ Cohesion: 0.36
 Nodes (4): _funciones(), _lineas_fichero(), main(), medir()
 
 ### Community 84 - "_con_estilo"
-Cohesion: 0.16
-Nodes (18): _aliado(), _con_estilo(), _enemigo(), _mods(), _RngExplota, _RngSi, test_interception_con_un_aliado_no_baja_de_cero_el_daño(), test_interception_no_actúa_con_la_reacción_gastada() (+10 more)
+Cohesion: 0.14
+Nodes (20): _aliado(), _con_estilo(), _enemigo(), _mods(), _RngExplota, _RngSi, test_interception_con_un_aliado_no_baja_de_cero_el_daño(), test_interception_no_actúa_con_la_reacción_gastada() (+12 more)
 
-### Community 85 - "fighter/__init__.py"
-Cohesion: 0.04
-Nodes (20): heroic_rally_amount(), _renunciar_ventaja(), CavalierFeatures, apply_champion(), ChampionFeatures, EldritchKnightFeatures, apply_samurai(), SamuraiFeatures (+12 more)
+### Community 85 - "ChampionFeatures"
+Cohesion: 0.16
+Nodes (3): heroic_rally_amount(), ChampionFeatures, test_la_cura_de_heroic_rally_es_5_mas_el_mod_de_con_sin_bajar_de_cero()
 
 ### Community 86 - "opencode.json"
 Cohesion: 0.11
 Nodes (18): autoupdate, compaction, auto, preserve_recent_tokens, prune, reserved, tail_turns, default_agent (+10 more)
 
 ### Community 87 - "test_hechizos_pj.py"
-Cohesion: 0.11
-Nodes (24): spell_slots_for(), hechizo_soportado(), preparar_hechizos(), _legal(), _muestrear(), _def_a5(), _hechizo(), _lista() (+16 more)
+Cohesion: 0.15
+Nodes (19): hechizo_soportado(), preparar_hechizos(), _legal(), _muestrear(), _def_a5(), _hechizo(), _lista(), test_exceder_el_conteo_de_la_tabla_es_un_value_error() (+11 more)
 
 ### Community 88 - "json"
-Cohesion: 0.14
-Nodes (10): _cache_path(), get_background(), _get_entry(), get_monster(), get_race(), get_spell(), get_trait(), MonsterNotFoundError (+2 more)
+Cohesion: 0.11
+Nodes (12): _cache_path(), get_background(), _get_entry(), get_monster(), get_race(), get_spell(), get_trait(), MonsterNotFoundError (+4 more)
 
 ### Community 89 - "test_extra_damage.py"
-Cohesion: 0.15
-Nodes (19): ExtraDamage, DamageRecorder, _azer(), _ctx(), _datos(), _dragon(), _espiar_inflict(), _pj() (+11 more)
+Cohesion: 0.17
+Nodes (18): DamageRecorder, _azer(), _ctx(), _datos(), _dragon(), _espiar_inflict(), _pj(), test_al_impactar_se_infinge_tambien_el_daño_adicional() (+10 more)
 
-### Community 90 - "ConditionInstance"
-Cohesion: 0.22
-Nodes (3): ConditionInstance, ConditionTracker, test_implicaciones_de_las_condiciones()
+### Community 90 - "test_pack_tactics.py"
+Cohesion: 0.24
+Nodes (13): _aliado(), _datos(), _lobo(), _mods_con_estado(), _mordisco(), _pj(), test_con_aliados_la_ventaja_se_sortea(), test_el_lobo_carga_su_pack_tactics() (+5 more)
 
-### Community 91 - "loader.py"
+### Community 91 - "UsageKind"
 Cohesion: 0.05
-Nodes (31): is_area_action(), parse_attach_effects(), parse_condition_effects(), parse_range_type(), _coincide_nombre(), _con_nombre_limpio(), _condicion_de(), _coste_y_nombre() (+23 more)
+Nodes (37): is_area_action(), parse_range_type(), _coincide_nombre(), _con_nombre_limpio(), _condicion_de(), _coste_y_nombre(), _motivo_omision(), _nombres_candidatas() (+29 more)
 
 ### Community 92 - "apply_condition"
-Cohesion: 0.07
-Nodes (56): apply_condition(), _as_condition(), _condicion_bloqueada(), end_turn(), _label(), resolve_attack_range(), ctx_5(), _ataque() (+48 more)
+Cohesion: 0.06
+Nodes (61): apply_condition(), _as_condition(), _condicion_bloqueada(), end_turn(), RepeatSave, resolve_attack_range(), ctx_5(), _ataque() (+53 more)
 
 ### Community 93 - "permission"
 Cohesion: 0.29
 Nodes (18): permission, permission, bash, doom_loop, edit, external_directory, glob, grep (+10 more)
 
-### Community 94 - "test_magical.py"
-Cohesion: 0.06
-Nodes (21): SaveAction, apply_beast(), BeastFeatures, CallTheHuntBonus, FormOfTheBeast, _habilitar_armas_naturales(), _ctx(), _pj() (+13 more)
-
-### Community 95 - "pj_1"
-Cohesion: 0.06
-Nodes (58): _furia(), _giant(), _siempre_falla(), test_apply_anade_trait_y_accion(), test_apply_class_registra_giant(), test_apply_requiere_clase_barbara(), test_combatant_reset_restaura_el_tamano_tras_giant_stature(), test_crushing_throw_no_se_paga_si_el_ataque_falla() (+50 more)
+### Community 95 - "test_storm_herald.py"
+Cohesion: 0.10
+Nodes (28): _aliado(), _fijar_fallo_reaccion(), _fijar_salvacion(), _furia(), _herald(), test_apply_anade_trait_y_accion(), test_apply_class_registra_los_tres_entornos(), test_apply_rechaza_entorno_desconocido() (+20 more)
 
 ### Community 96 - "test_parry.py"
-Cohesion: 0.27
-Nodes (20): ctx_2(), _arquero_parry(), _ataque(), _datos(), _fijar_d20(), espia(), _gladiador(), _pj() (+12 more)
+Cohesion: 0.06
+Nodes (63): _declara_uso(), _entradas(), parse_traits(), _usage(), ctx_2(), pj_7(), _arquero_parry(), _ataque() (+55 more)
 
 ### Community 97 - "extra_attacks_for"
 Cohesion: 0.28
@@ -614,61 +622,61 @@ Nodes (5): _clamp(), extra_attacks_for(), rage_uses(), test_extra_attacks_desde_
 Cohesion: 0.13
 Nodes (21): SpellSlots, construir_acciones(), estadisticas_lanzador(), _caster(), _enemigo(), _pj_lanzador(), test_al_agotar_un_nivel_las_ofertas_superiores_siguen_disponibles(), test_combatant_reset_restaura_los_espacios_del_pj_lanzador() (+13 more)
 
+### Community 99 - "normalize_skill"
+Cohesion: 0.15
+Nodes (4): _clean(), normalize_skill(), test_normalize_skill_acepta_espacios_y_spanish(), test_normalize_skill_desconocida_lanza_value_error()
+
 ### Community 100 - "load_monster"
-Cohesion: 0.06
-Nodes (31): _armor_class_value(), load_monster(), _parse_condition_immunities(), _parse_damage_modifiers(), _load_fixture(), _ogre_data(), test_armor_class_as_list(), test_armor_class_as_number() (+23 more)
+Cohesion: 0.09
+Nodes (22): _armor_class_value(), load_monster(), _load_fixture(), _ogre_data(), test_armor_class_as_list(), test_armor_class_as_number(), test_armor_class_helper(), test_cache_avoids_second_network() (+14 more)
 
 ### Community 101 - "test_sustituir_ataque.py"
-Cohesion: 0.11
-Nodes (14): _sustituir_ataque(), AtaqueSustituido, Arcane Archer (XGE), test_ever_ready_shot_no_cambia_los_usos_al_empezar_un_combate(), test_sin_subclase_el_motor_no_consulta_sustituir_ataque(), _blanco(), _pj(), _RasgoQueSustituye (+6 more)
+Cohesion: 0.13
+Nodes (13): _sustituir_ataque(), AtaqueSustituido, Arcane Archer (XGE), test_ever_ready_shot_no_cambia_los_usos_al_empezar_un_combate(), test_sin_subclase_el_motor_no_consulta_sustituir_ataque(), _blanco(), _pj(), _RasgoQueSustituye (+5 more)
 
-### Community 102 - "pj_3"
-Cohesion: 0.08
-Nodes (29): _ctx(), _EspiaPrueba, _EspiaSalvacion, test_cloud_rune_guards_sin_rng(), test_el_bonificador_de_la_consulta_se_suma_a_la_prueba(), test_el_bonificador_de_la_consulta_se_suma_a_la_salvacion(), _d20_fijo(), test_en_pruebas_de_habilidad_se_pasa_la_caracteristica_efectiva() (+21 more)
+### Community 102 - "_ctx"
+Cohesion: 0.07
+Nodes (25): giants_might_uses(), GiantsMightAction, _ctx(), _EspiaPrueba, _EspiaSalvacion, _giant_pj(), test_el_bonificador_de_la_consulta_se_suma_a_la_salvacion(), test_en_pruebas_de_habilidad_se_pasa_la_caracteristica_efectiva() (+17 more)
 
 ### Community 103 - "Optimizar DnDBalancer: legibilidad, modularidad y menos tokens"
 Cohesion: 0.12
 Nodes (16): 0. Contexto, 10. Arranque, 1. Objetivo y criterios de éxito, 2. Invariantes (no negociables), 3. Reglas del proyecto (compactas), 4. Disciplina de contexto (ahorro de tokens), 5. Red de seguridad: comparación dorada (paso O0), 6.1 Orden de fuentes (para en la primera que baste) (+8 more)
-
-### Community 104 - "parse_traits"
-Cohesion: 0.13
-Nodes (12): _declara_uso(), _entradas(), parse_traits(), _usage(), test_una_descripcion_no_interpretable_no_aporta_daño(), test_el_parry_de_una_ficha_sin_api_se_parsea_desde_el_srd(), test_otros_monstruos_con_regeneracion_usan_su_propia_cantidad(), test_el_umbral_se_saca_de_cada_descripcion() (+4 more)
 
 ### Community 105 - "load_class_spell_list"
 Cohesion: 0.15
 Nodes (6): load_class_spell_list(), _get_spell_fixture(), test_la_lista_de_clase_se_parsea_con_nivel_y_escuela(), test_la_lista_se_guarda_en_cache_y_la_segunda_vez_no_toca_la_red(), test_un_hechizo_que_no_existe_se_omite_sin_romper_la_lista(), _get()
 
 ### Community 106 - "Attack"
-Cohesion: 0.12
-Nodes (31): D20Result, RollMode, Attack, fijar(), espia(), espia(), test_el_motor_mitiga_el_dano_con_la_marca_de_enfeebling(), test_commanders_strike_con_relentless_no_gasta_dado() (+23 more)
+Cohesion: 0.11
+Nodes (33): D20Result, RollMode, Attack, espia(), test_el_motor_mitiga_el_dano_con_la_marca_de_enfeebling(), test_commanders_strike_con_relentless_no_gasta_dado(), test_commanders_strike_el_dueño_nunca_es_el_aliado_elegido(), test_commanders_strike_sustituye_el_ataque_y_el_aliado_gasta_su_reaccion() (+25 more)
 
 ### Community 107 - "test_zealot.py"
 Cohesion: 0.06
-Nodes (71): apply_zealot(), WarriorHealAction, ZealousPresenceAction, _mon(), _accion(), _aliado(), _ctx(), _decision() (+63 more)
+Nodes (76): rage_damage(), SaveResult, falla(), espia(), _salvacion(), stub(), stub(), _accion() (+68 more)
+
+### Community 108 - "Trait"
+Cohesion: 0.05
+Nodes (3): Trait, BloodFrenzy, test_hooks_solo_devuelve_los_que_sobrescriben_el_hook()
 
 ### Community 109 - "mapa.py"
 Cohesion: 0.43
 Nodes (4): generar(), main(), _nombres_publicos(), _primera_frase()
 
 ### Community 110 - "test_ancestral_guardian.py"
-Cohesion: 0.08
-Nodes (33): AncestralGuardianFeatures, apply_ancestral_guardian(), _aliado(), _ataque_fijo(), _ctx(), _danio_al_aliado(), _escudo(), _esperado() (+25 more)
+Cohesion: 0.13
+Nodes (29): _aliado(), _ataque_fijo(), _ctx(), _danio_al_aliado(), _escudo(), _esperado(), test_apply_anade_trait_con_nivel(), test_apply_requiere_clase_barbara() (+21 more)
 
 ### Community 111 - "test_traits.py"
-Cohesion: 0.06
-Nodes (43): attack_modifiers(), _condiciones(), _aliado(), _datos(), _lobo(), _mods_con_estado(), _mordisco(), _pj() (+35 more)
+Cohesion: 0.07
+Nodes (30): _atacante(), _ataque_melee(), _ctx(), _datos(), _pj(), _RasgoDePrueba, _RasgoDeSalvacion, _sahuagin() (+22 more)
 
 ### Community 112 - "Arquitectura de `dnd_sim`"
 Cohesion: 0.12
 Nodes (13): Arquitectura de `dnd_sim`, Carpetas, Clases, subclases y hechizos: detalle, Cómo comprobar que todo sigue en orden, Excepción única admitida, Guaridas: política fija, Imports diferidos, Reglas de dependencia (+5 more)
 
-### Community 113 - "MightyImpelAction"
-Cohesion: 0.17
-Nodes (3): apply_giant(), GiantFeatures, MightyImpelAction
-
-### Community 114 - "test_undead_fortitude.py"
-Cohesion: 0.19
-Nodes (14): pj_7(), test_remove_invisibility_on_action_respeta_el_flag(), _datos(), _salva(), test_a_un_zombi_ya_caido_no_le_vuelven_a_salvar(), test_el_danyo_radiante_no_da_salvacion(), test_el_zombi_carga_su_undead_fortitude_con_su_dc(), test_la_cd_es_cinco_mas_el_danyo_recibido() (+6 more)
+### Community 114 - "ActionSurgeAction"
+Cohesion: 0.24
+Nodes (3): ActionSurgeAction, SecondWindAction, _rasgo()
 
 ### Community 115 - "test_azer.py"
 Cohesion: 0.24
@@ -690,9 +698,9 @@ Nodes (13): _chimera_con_alternativas_sinteticas(), _data(), _load(), _pj(), _ra
 Cohesion: 0.12
 Nodes (16): command, enabled, timeout, type, command, enabled, timeout, type (+8 more)
 
-### Community 120 - "TurnResources"
-Cohesion: 0.33
-Nodes (3): TurnResources, test_el_proyectil_magico_dana_completo_al_ghost(), test_un_hechizo_de_accion_bonus_se_comprueba_en_su_fase()
+### Community 120 - "test_el_proyectil_magico_dana_completo_al_ghost"
+Cohesion: 0.47
+Nodes (5): _spell_data(), _spellcasting(), test_el_proyectil_magico_dana_completo_al_ghost(), test_un_cantrip_de_ataque_construye_un_ataque_magico(), test_un_cantrip_de_salvacion_construye_un_save_damage_magico()
 
 ### Community 121 - "package.json"
 Cohesion: 0.13
@@ -700,35 +708,55 @@ Nodes (14): author, email, name, url, dependencies, @opencode-ai/plugin, @openco
 
 ### Community 122 - "multiattack_parser.py"
 Cohesion: 0.16
-Nodes (7): _extract_multiattack_alternatives(), _parse_multiattack(), extract_multiattack_alternatives(), _norm_name(), _opcion_a_entrada(), resolve_multiattack(), AttackEntry
+Nodes (6): _extract_multiattack_alternatives(), _parse_multiattack(), extract_multiattack_alternatives(), _norm_name(), _opcion_a_entrada(), resolve_multiattack()
 
-### Community 123 - "caster.py"
+### Community 123 - "aplicar_lanzamiento"
 Cohesion: 0.14
-Nodes (6): SpellcastingDef, aplicar_lanzamiento(), PCSpellcasting, PJSpellAction, Hechizos de PJ (PHB 2024), test_spellcastingdef_valida_la_progresión_y_expone_espacios()
+Nodes (10): spell_slots_for(), SpellcastingDef, aplicar_lanzamiento(), PCSpellcasting, Hechizos de PJ (PHB 2024), test_spell_slots_for_con_progresión_desconocida_es_un_value_error(), test_spell_slots_for_devuelve_la_tupla_sin_ceros_finales(), test_spell_slots_for_sin_espacios_por_debajo_del_minimo() (+2 more)
 
 ### Community 125 - "test_skills.py"
-Cohesion: 0.06
-Nodes (33): _clean(), normalize_skill(), skill_ability(), ability_check_bonus(), _avisar_fallo_prueba(), CheckResult, _finish_check(), _guia() (+25 more)
+Cohesion: 0.10
+Nodes (20): check_modifiers(), _ctx(), _pj(), _SoloMod, test_ability_check_no_suma_competencia_de_habilidad(), test_attempt_escapes_tira_la_habilidad(), test_caracteristica_asociada(), test_check_modifiers_pasa_la_habilidad_a_los_rasgos() (+12 more)
 
 ### Community 126 - "test_cavalier.py"
-Cohesion: 0.05
-Nodes (83): CavalierMarkAttackAction, consumir_marcas(), _accion_marca(), _ataque_carga(), _bajo_ataque(), _carga(), _cargar_main(), _cavalier() (+75 more)
+Cohesion: 0.04
+Nodes (84): cavalier_mark_uses(), warding_maneuver_uses(), CavalierMarkAttackAction, _accion_marca(), _ataque_carga(), _bajo_ataque(), _carga(), _cargar_main() (+76 more)
+
+### Community 127 - "capas.py"
+Cohesion: 0.25
+Nodes (5): capa_de(), main(), visit_ImportFrom(), modulo_de(), resolver()
+
+### Community 128 - "test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando"
+Cohesion: 0.20
+Nodes (6): test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando(), test_ek_nivel_3_lanza_un_hechizo_de_nivel_1_en_combate_y_gasta_un_espacio(), policy(), test_eldritch_strike_aparece_en_el_log_del_combate(), test_la_oleada_de_accion_del_ek_no_lanza_hechizos(), test_un_ek_lanza_un_truco_sin_gastar_espacio_en_combate()
+
+### Community 129 - "MultiattackAction"
+Cohesion: 0.25
+Nodes (3): MultiattackAction, test_improved_war_magic_consume_dos_ataques_y_gasta_un_espacio(), test_war_magic_sustituye_un_ataque_por_un_truco_y_consume_ese_ataque()
 
 ### Community 130 - "AGENTS.md — DnDBalancer / dnd_sim"
 Cohesion: 0.22
 Nodes (8): §2 Invariantes del plan (no negociables), §3 Reglas del proyecto, §4 Disciplina de contexto (ahorro de tokens), §6 Reglas de habilidades (resumen; texto completo en el prompt), §7 Registro y pendientes, AGENTS.md — DnDBalancer / dnd_sim, Invariante del simulador, Verificación al cerrar cada paso
 
-### Community 132 - "parse_escape"
-Cohesion: 0.22
-Nodes (5): has_escape_text(), parse_escape(), _skills_for(), test_escape_de_telaraña_usa_atletismo(), test_escape_sin_caracteristica_usa_atletismo_y_acrobacias()
+### Community 131 - "attempt_escapes"
+Cohesion: 0.33
+Nodes (3): attempt_escapes(), _contar(), _queda_accion()
 
-### Community 133 - "barbarian/__init__.py"
-Cohesion: 0.10
-Nodes (10): apply_battlerager(), _nuevo_ataque(), SpikedArmorAction, NaturalWeapon, apply_wild_magic(), WildSurgeAction, apply_world_tree(), WorldTreeFeatures (+2 more)
+### Community 132 - "runes_known_count"
+Cohesion: 0.40
+Nodes (3): runes_known_count(), _runas_sin_fuego(), test_tabla_runes_known_count_por_nivel()
+
+### Community 133 - "dnd_sim/__init__.py"
+Cohesion: 0.06
+Nodes (16): resolve_roll_mode(), apply_ancestral_guardian(), apply_battlerager(), BattleragerFeatures, _nuevo_ataque(), SpikedArmorAction, FormOfTheBeast, NaturalWeapon (+8 more)
+
+### Community 135 - "test_fighter.py"
+Cohesion: 0.11
+Nodes (16): ability_mod(), _action_surge(), _check_fallada(), _ctx_recursos(), _RngBajo, test_action_surge_como_maximo_un_vez_por_turno(), test_action_surge_ejecutada_restaura_la_accion_y_gasta_un_uso(), test_action_surge_no_es_elegible_si_la_accion_no_se_ha_gastado() (+8 more)
 
 ### Community 137 - "CombatContext"
 Cohesion: 0.05
-Nodes (26): valid_targets(), actor_is_alive(), CombatContext, _en_accion_de_ataque(), _living_enemies(), _log(), _sustituir_ataque_por_hechizo(), AreaSaveAction (+18 more)
+Nodes (25): _objetivo_enganche(), valid_targets(), actor_is_alive(), CombatAction, CombatContext, _en_accion_de_ataque(), _living_enemies(), _log() (+17 more)
 
 ### Community 139 - "Deep-research specialist"
 Cohesion: 0.15
@@ -971,28 +999,28 @@ Cohesion: 0.50
 Nodes (3): Browser Validation, Mandatory CloakBrowser Boundary, Workflow
 
 ### Community 244 - "spell_parser.py"
-Cohesion: 0.07
-Nodes (16): _avisar(), _condicion_con_salvacion(), _condiciones_de_frase(), _dados_hasta(), _elementos_por_nivel(), _elementos_totales(), _extender_tabla(), _frases() (+8 more)
+Cohesion: 0.06
+Nodes (18): Paquetes con fachada, _avisar(), _condicion_con_salvacion(), _condiciones_de_frase(), _dados_hasta(), _elementos_por_nivel(), _elementos_totales(), _extender_tabla() (+10 more)
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `@opencode-ai/sdk`, `ADR-0009`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2060 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2065 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Attack` connect `Attack` to `test_world_tree.py`, `AttackRange`, `test_wild_magic.py`, `barbarian/__init__.py`, `helpers/__init__.py`, `test_rune_knight.py`, `test_spells.py`, `test_legendary.py`, `CombatContext`, `test_utility.py`, `Monster`, `test_eldritch_knight.py`, `test_samurai.py`, `apply_class`, `inflict_damage`, `begin_turn`, `apply_barbarian`, `test_attach.py`, `test_lair.py`, `_registrar_mago_falso`, `test_magic_resistance.py`, `test_mastery.py`, `dnd_sim/__init__.py`, `Condition`, `test_psi_warrior.py`, `main.py`, `test_checks_escapes.py`, `test_beast.py`, `random`, `test_champion.py`, `Abilities`, `apply_battle_master`, `attack_roll`, `test_battle_master.py`, `apply_fighter`, `psionic_dice_count`, `abilities_2`, `apply_eldritch_knight`, `_revienta`, `encounter.py`, `test_enlarge.py`, `_con_estilo`, `fighter/__init__.py`, `test_hechizos_pj.py`, `test_extra_damage.py`, `loader.py`, `apply_condition`, `test_magical.py`, `pj_1`, `test_parry.py`, `load_monster`, `test_sustituir_ataque.py`, `pj_3`, `test_zealot.py`, `test_ancestral_guardian.py`, `test_traits.py`, `test_undead_fortitude.py`, `test_azer.py`, `multiattack_parser.py`, `test_cavalier.py`, `test_la_sustitucion_de_tactical_master_solo_dura_ese_ataque`?**
+- **Why does `Attack` connect `Attack` to `pj_1`, `inflict_damage`, `AttackRange`, `test_wild_magic.py`, `dnd_sim/__init__.py`, `_mon`, `test_fighter.py`, `test_rune_knight.py`, `CombatContext`, `test_spells.py`, `test_legendary.py`, `test_utility.py`, `Monster`, `ctx_4`, `helpers/__init__.py`, `test_samurai.py`, `apply_class`, `combat/attack.py`, `begin_turn`, `apply_barbarian`, `test_attach.py`, `test_magical.py`, `_parchea_campo`, `pj_3`, `ActionType`, `_registrar_mago_falso`, `test_magic_resistance.py`, `test_mastery.py`, `saving_throw`, `Condition`, `test_psi_warrior.py`, `test_death.py`, `test_checks_escapes.py`, `test_beast.py`, `random`, `test_champion.py`, `Abilities`, `apply_battle_master`, `attack_roll`, `test_battle_master.py`, `apply_fighter`, `_trait`, `psionic_dice_count`, `abilities_2`, `test_eldritch_knight.py`, `test_enlarge.py`, `_con_estilo`, `test_hechizos_pj.py`, `test_extra_damage.py`, `test_pack_tactics.py`, `UsageKind`, `apply_condition`, `test_storm_herald.py`, `test_parry.py`, `test_sustituir_ataque.py`, `test_zealot.py`, `test_ancestral_guardian.py`, `test_traits.py`, `test_azer.py`, `multiattack_parser.py`, `test_cavalier.py`?**
   _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Attack` (e.g. with `_parse_multiattack()` and `attack_roll()`) actually correct?**
   _`Attack` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@opencode-ai/sdk`, `ADR-0009` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `test_world_tree.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10465116279069768 - nodes in this community are weakly interconnected._
-- **Why does `Trait` connect `dnd_sim/__init__.py` to `.on_rage_start`, `barbarian/__init__.py`, `.on_rage_end`, `.reduce_damage_to_allies`, `CombatContext`, `.damage_dice_upgrades`, `.modify_save_modifiers`, `.modify_attack_modifiers`, `BattleragerFeatures`, `.alive`, `.grant_save_modifiers`, `.after_failed_save`, `inflict_damage`, `.modify_check_modifiers`, `wild_magic.py`, `test_attach.py`, `.after_failed_check`, `ArcaneArcherFeatures`, `fighter.py`, `ZealotFeatures`, `BarbarianFeatures`, `pick`, `test_condition_immunities.py`, `BerserkerFeatures`, `traits/__init__.py`, `.blocks_condition`, `WildHeartFeatures`, `.on_turn_start`, `.on_turn_end`, `.on_any_turn_start`, `StormHeraldFeatures`, `.survives_at_zero_hp`, `fighter/__init__.py`, `.on_reduced_to_zero_hp`, `.extra_actions`, `.defensive_ac_bonus`, `test_magical.py`, `PsiWarriorFeatures`, `test_sustituir_ataque.py`, `.grant_attack_modifiers`, `.defensa_ante_ataque`, `parse_traits`, `.after_damage_taken`, `.after_being_hit`, `.after_dealing_hit`, `Any`, `.modify_incoming_damage`, `test_ancestral_guardian.py`, `test_traits.py`, `MightyImpelAction`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Should `pj_1` be split into smaller, more focused modules?**
+  _Cohesion score 0.10030165912518854 - nodes in this community are weakly interconnected._
+- **Why does `Trait` connect `Trait` to `dnd_sim/__init__.py`, `RuneKnightFeatures`, `combat/attack.py`, `ZealotFeatures`, `.alive`, `ArcaneArcherFeatures`, `BarbarianFeatures`, `saving_throw`, `pick`, `test_condition_immunities.py`, `IntimidatingPresenceAction`, `Puntos de extensión de dnd_sim`, `wild_heart.py`, `StormHeraldFeatures`, `ChampionFeatures`, `BeastFeatures`, `test_parry.py`, `test_sustituir_ataque.py`, `AncestralGuardianFeatures`, `test_traits.py`, `GiantFeatures`, `spell_parser.py`, `EldritchKnightFeatures`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Are the 169 inferred relationships involving `Condition` (e.g. with `_condition_from_phrase()` and `parse_condition_effects()`) actually correct?**
   _`Condition` has 169 INFERRED edges - model-reasoned connections that need verification._
-- **Should `AttackRange` be split into smaller, more focused modules?**
-  _Cohesion score 0.09995477159656264 - nodes in this community are weakly interconnected._
+- **Should `inflict_damage` be split into smaller, more focused modules?**
+  _Cohesion score 0.08771929824561403 - nodes in this community are weakly interconnected._
