@@ -26,10 +26,7 @@ from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.saves import SaveResult
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=10, con=14, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
 def _pj(level: int = 5) -> PlayerCharacter:
@@ -57,13 +54,8 @@ def _herald(pj, level, entorno="desert") -> StormHeraldFeatures:
     return apply_storm_herald(pj, level=level, entorno=entorno)
 
 
-def _barbaro(pj) -> BarbarianFeatures:
-    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
 
 
-def _ctx(actor, combatants, seed=0):
-    return SimpleNamespace(actor=actor, combatants=list(combatants),
-                           rng=random.Random(seed), log=[], round=1)
 
 
 def _furia(pj, level, entorno="desert", seed=0, combatants=None):

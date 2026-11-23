@@ -33,10 +33,7 @@ _LOBO = "Lobo (Corazón Salvaje)"
 _LEON = "León (Corazón Salvaje)"
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=10, con=14, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_1 as _abilities, ctx_1 as _ctx, barbaro_1 as _barbaro
 
 
 def _pj(level: int = 5) -> PlayerCharacter:
@@ -57,9 +54,6 @@ def _aliado(name: str = "Aliado") -> PlayerCharacter:
                                            ability="str")])
 
 
-def _ctx(actor, combatants, seed=0):
-    return SimpleNamespace(actor=actor, combatants=list(combatants),
-                           rng=random.Random(seed), log=[], round=1)
 
 
 def _wild(pj, level):
@@ -68,8 +62,6 @@ def _wild(pj, level):
     return apply_wild_heart(pj, level=level)
 
 
-def _barbaro(pj) -> BarbarianFeatures:
-    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
 
 
 def _furia(pj, level, seed=0):

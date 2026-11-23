@@ -113,7 +113,7 @@ def transform_file(path, reg, local_helper):
     lines = src.splitlines(keepends=True)
     import_line = ("from helpers import " + ", ".join(
         f"{hp} as {nm}" for _, _, nm, hp in hits) + "\n")
-    hit_ranges = {ln: (s, e) for s, e, _, _ in hits}
+    hit_ranges = {s: (s, e) for s, e, _, _ in hits}
     out = []
     emitted = False
     i = 0
@@ -156,12 +156,13 @@ if "--write-helpers" in sys.argv:
         "\n"
         "\n"
     )
-    chunks = [imports, doc]
+    chunks = [doc, imports]
     for helper in sorted(HELPER_BODY, key=lambda k: (HELPER_BODY[k][0], k)):
         name, seg, files = HELPER_BODY[helper]
         uniq = sorted({pathlib.Path(f).name for f in files})
         chunks.append(f"# {helper} — {name} idéntico en {len(files)} ficheros: "
                       f"{', '.join(uniq)}\n")
+        seg = re.sub(rf"\bdef {re.escape(name)}\b", f"def {helper}", seg, count=1)
         chunks.append(seg.rstrip() + "\n\n\n")
     pathlib.Path("tests/helpers").mkdir(exist_ok=True)
     pathlib.Path("tests/helpers/__init__.py").write_text(
