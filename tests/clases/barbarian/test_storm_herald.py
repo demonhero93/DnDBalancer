@@ -29,11 +29,7 @@ from dnd_sim.rules.saves import SaveResult
 from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
-def _pj(level: int = 5) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Thor", max_hp=500, ac=15, level=level, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
+from helpers import pj_1 as _pj
 
 
 def _mon(name: str = "Orco", **kw) -> Monster:

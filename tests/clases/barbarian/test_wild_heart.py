@@ -36,15 +36,9 @@ _LEON = "León (Corazón Salvaje)"
 from helpers import abilities_1 as _abilities, ctx_1 as _ctx, barbaro_1 as _barbaro
 
 
-def _pj(level: int = 5) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Thor", max_hp=500, ac=15, level=level, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
+from helpers import pj_1 as _pj, mon_1 as _mon
 
 
-def _mon(name: str = "Orco") -> Monster:
-    return Monster(name=name, max_hp=500, ac=12, abilities=_abilities())
 
 
 def _aliado(name: str = "Aliado") -> PlayerCharacter:

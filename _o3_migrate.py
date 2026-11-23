@@ -170,7 +170,13 @@ if "--write-helpers" in sys.argv:
 
 total = 0
 for t in [a for a in sys.argv[1:] if not a.startswith("--")]:
-    n = transform_file(t, REG)
+    if "--dry-run" in sys.argv:
+        _, hits = hits_for(t, REG)
+        n = len(hits)
+        if n:
+            print(f"{t}: {', '.join(helper for _, _, _, helper in hits)}")
+    else:
+        n = transform_file(t, REG)
     print(f"{t}: {n}")
     total += n
 print(f"total: {total}")

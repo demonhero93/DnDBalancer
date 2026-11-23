@@ -28,15 +28,9 @@ from dnd_sim.rules.conditions import Condition
 from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
-def _pj(level: int = 5) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Thor", max_hp=500, ac=15, level=level, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
+from helpers import pj_1 as _pj, mon_1 as _mon
 
 
-def _mon(name: str = "Orco") -> Monster:
-    return Monster(name=name, max_hp=500, ac=12, abilities=_abilities())
 
 
 def _aliado(level: int = 5, hp: int = 100) -> PlayerCharacter:
