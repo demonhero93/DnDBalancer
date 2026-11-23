@@ -46,10 +46,7 @@ def _jabali(monkeypatch) -> Monster:
     return load_monster("boar")
 
 
-def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:
-    return CombatContext(rng=random.Random(semilla), actor=actor,
-                         combatants=list(combatantes), round=1, log=[],
-                         verbose=True, resources=TurnResources())
+from helpers import ctx_2 as _ctx
 
 
 def _pj() -> PlayerCharacter:

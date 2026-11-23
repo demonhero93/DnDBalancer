@@ -37,10 +37,7 @@ def _npc(hp: int = 5, ac: int = 10, actions=()) -> Monster:
                    abilities=Abilities(str=10), actions=list(actions))
 
 
-def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:
-    return CombatContext(rng=random.Random(semilla), actor=actor,
-                         combatants=list(combatantes), round=1, log=[],
-                         verbose=True, resources=TurnResources())
+from helpers import ctx_2 as _ctx
 
 
 class _BonusQueAnota(CombatAction):

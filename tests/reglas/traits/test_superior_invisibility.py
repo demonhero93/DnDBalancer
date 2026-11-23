@@ -49,19 +49,9 @@ def _pixie() -> Monster:
     )
 
 
-def _pj() -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=60, ac=15, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Espada", damage="1d8", ability="str",
-                        attack_bonus=5, damage_bonus=3)],
-    )
+from helpers import pj_7 as _pj, ctx_2 as _ctx
 
 
-def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:
-    return CombatContext(rng=random.Random(semilla), actor=actor,
-                         combatants=list(combatantes), round=1, log=[],
-                         verbose=True, resources=TurnResources())
 
 
 def _accion(monstruo, nombre: str):
