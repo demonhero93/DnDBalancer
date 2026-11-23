@@ -656,6 +656,35 @@ O5 — FUENTE: PUNTOS CALIENTES (2026-11-23)
                  parse_spell se evaluó; su extracción falló dos veces y se
                  revirtió según §2. Pendiente explícito en TODO.md.
 
+O6 — CIERRE DEL PLAN DE OPTIMIZACIÓN (2026-11-23)
+   Qué:          cierre de O0–O6; plan resumido en TODO y métricas
+                 consolidadas aquí. Los pendientes conocidos permanecen.
+   Ficheros:     TODO.md, PASOS-ANTERIORES.txt, MAPA.md y graphify-out/.
+   Antes → después:
+
+   | Métrica | O0 | Cierre O5 | Cambio |
+   |---|---:|---:|---:|
+   | Ficheros Python | 164 | 168 | +4 |
+   | Líneas Python | 52705 | 52619 | -86 |
+   | Líneas en dnd_sim | 24271 | 24273 | +2 |
+   | Líneas en tests | 28075 | 27894 | -181 |
+   | Ficheros >400 líneas | 47 | 46 | -1 |
+   | Funciones >80 líneas | 19 | 21 | +2 |
+   | Tests coleccionados | 1729 | 1729 | 0 |
+   | Tests en verde | 1724/1729 | 1729/1729 | +5 |
+   | attack_roll | 318 | 200 | -118 |
+   | load_monster | 452 | 182 | -270 |
+   | _run_combat | 261 | 261 | sin cambio |
+   | parse_spell | 257 | 257 | aplazado |
+
+   Verificación: suite 1729 passed; arquitectura 3 passed; capas 1
+                 excepción conocida; dorado OK; mapa 101 módulos;
+                 Graphify 5535 nodos, 18832 aristas, 225 comunidades.
+   Commit:       pendiente de registrar tras el commit.
+   Decisiones:   O0–O6 están cerrados. TODO conserva parse_spell como
+                 pendiente conocido tras dos fallos y reversión; no se
+                 reescribió ni se perdió el resto de pendientes históricos.
+
 ESTADO ACTUAL
    - `dnd_sim/`: 101 módulos / 24273 líneas; `tests/`: 63 módulos / 27894
      líneas; 1729 tests coleccionados y en verde.
@@ -668,11 +697,11 @@ ESTADO ACTUAL
    - Magia, legendarios/guaridas, inmunidades, Ataque Temerario aleatorio
      (p=0.5) y acciones utilitarias (p=0.05): ver bloques anteriores.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
-      excepción de capas única: model.combatant -> rules.conditions.
+     excepción de capas única: model.combatant -> rules.conditions.
    - Grafo actualizado en graphify-out/; snapshot O3 en
      graphify-out/2026-11-23-o3/.
-   - O4 y O5 cerrados; O6 siguiente. parse_spell queda aplazado en TODO.md
-     tras dos fallos y reversión según las invariantes del plan.
+   - Plan de optimización O0–O6 cerrado; siguiente candidato: parse_spell,
+     pendiente en TODO.md tras dos fallos y reversión según §2.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

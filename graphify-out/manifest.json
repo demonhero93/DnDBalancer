@@ -144,8 +144,8 @@
     "semantic_hash": ""
   },
   "dnd_sim/data/spell_parser.py": {
-    "mtime": 1793464991.6556623,
-    "seen": 1793470404.6308365,
+    "mtime": 1795463323.1240146,
+    "seen": 1795463845.2321312,
     "ast_hash": "c1faffdde12bd07ae958bce81efaed31",
     "semantic_hash": ""
   },
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795462854.0031123,
-    "seen": 1795463082.1752694,
-    "ast_hash": "d98ffefefb03d03fa4617824ee441e38",
+    "mtime": 1795463463.7324722,
+    "seen": 1795463845.2331452,
+    "ast_hash": "346588baad01b4ab8b325d876cd03adc",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795462816.9152298,
-    "seen": 1795463082.1752694,
-    "ast_hash": "633b815961bb319dd8658df289c43de0",
+    "mtime": 1795463350.8429015,
+    "seen": 1795463845.2331452,
+    "ast_hash": "ac1d20a16d386c70819401d2847a779c",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -2040,8 +2040,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795463062.2438598,
-    "seen": 1795463082.1752694,
+    "mtime": 1795463826.4221919,
+    "seen": 1795463845.2331452,
     "ast_hash": "f21fb424be420c57a8f7e9df4b3ca464",
     "semantic_hash": ""
   },
@@ -2169,6 +2169,12 @@
     "mtime": 1795463000.7955158,
     "seen": 1795463082.173265,
     "ast_hash": "fc7b221ccbe3f0b02b708c8bcde0c706",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-spell/test_la_lista_se_guarda_en_cac0/wizard.json": {
+    "mtime": 1795463256.98314,
+    "seen": 1795463845.2321312,
+    "ast_hash": "800ff280c8226827aa5250c1d018e97f",
     "semantic_hash": ""
   }
 }

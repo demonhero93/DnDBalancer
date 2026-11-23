@@ -1,17 +1,17 @@
 # Graph Report - DnDBalancer  (2026-11-23)
 
 ## Corpus Check
-- 359 files · ~297,993 words
+- 360 files · ~298,377 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .lock 1, .ini 1)
 
 ## Summary
-- 5535 nodes · 18831 edges · 225 communities (186 shown, 39 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1555 edges (avg confidence: 0.91)
+- 5535 nodes · 18832 edges · 225 communities (186 shown, 39 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 1556 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `535f0ecb`
+- Built from commit: `52d5fa49`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

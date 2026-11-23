@@ -1,98 +1,17 @@
 # TODO — DnDBalancer / dnd_sim
 
-Revisar al principio de cada sesi?n. ?ltima revisi?n: 2026-11-23.
+Revisar al principio de cada sesión. Última revisión: 2026-11-23.
 Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 (bloques de cada sesión) y ARCHITECTURE.md.
 
 ## SIGUIENTE
 
-O6 · Cierre; consolidar medición antes/después y pendientes.
+Reabrir `parse_spell` con estado de salida explícito (pendiente conocido).
 
 ## PLAN OPTIMIZACIÓN
 
-O0 · Medición y red de seguridad (2026-11-22) — [x]
-- Línea base: 1729 tests coleccionados · 1724 en verde · 5 rojos
-  (preexistentes de a3a75e5: `PARTY_TEMPLATES` bajó de 5 a 2
-  plantillas; los tests piden `_build_party(5)`) · pytest ~46 s.
-- `tools/medir.py` (nuevo, se conserva): 164 ficheros · 52 705
-  líneas (dnd_sim 24 271 + tests 28 075 + tools) · 47 ficheros >400
-  líneas · 19 funciones >80 líneas.
-- Top ficheros: `test_battle_master.py` 1739, `test_rune_knight.py`
-  1737, `test_fighter.py` 1254, `attack.py` 1026, `spell_parser.py`
-  744, `conditions.py` 654, `arcane_archer.py` 636, `loader.py` 610.
-- Top funciones: `load_monster` 452, `attack_roll` 318,
-  `_run_combat` 261, `parse_spell` 257, `parse_condition_effects`
-  189, `simulate` 142, `attack_modifiers` 142.
-- Tokens aprox. (chars/4): AGENTS 2 275 · ARCHITECTURE 6 636 ·
-  TODO 2 675 · PASOS 7 348 · GRAPH_REPORT 11 050 · PROMPT 4 073.
-- `tools/dorado.py` (nuevo): 3 escenarios × n=300 semillas fijas
-  (Barbaro/gladiator, Eldrich_Knight/ogre, grupo/lich);
-  `tools/dorado.json` guardado ANTES de tocar fuente; `--comparar`
-  imprime `OK`.
-- Duraciones top: `test_politica_elige_el_aliento…` 2.14 s,
-  `test_un_1_natural_sigue_fallando…` 1.98 s.
-
-F0 · Reparar 5 tests rojos de a3a75e5 — [x] (commit «F0: …»)
-- `test_beast::test_plantilla_barbaro_con_beast`,
-  `test_cavalier::test_el_flag_charge_p_llega_al_rasgo`,
-  2× `test_eldritch_knight::test_build_party…`,
-  `test_skills::test_las_habilidades_de_los_pj_salen_de_la_clase`.
-- Causa: `a3a75e5` dejó `PARTY_TEMPLATES` con 2 plantillas;
-  `_build_party(5)` lanzaba `ValueError: El grupo debe tener entre 1
-  y 2 personajes` (y el test del Cavalier reventaba con `lista` en
-  `apply_fighter`). Solución: restaurar las 6 plantillas
-  (Guerrero/Pícaro/Monje/Clérigo/Barbaro/Eldrich_Knight) manteniendo
-  los valores de a3a75e5 (Barbaro hp60/beast, nombre
-  `Eldrich_Knight`). 1729/1729 en verde.
-- `tools/dorado.json` regenerado (el stream de `_RNG_CREACION`
-  cambió con el layout; ver PENDIENTES).
-
-O1 · Arranque barato — [x] (2026-11-22, commits a4e5fae + 5b17972)
-- `AGENTS.md` reescrito: 120 líneas (antes 209) con invariante Temerario,
-  §2, §3, §4, §6 (resumen) y §7 del prompt. Overlay rldyour previo
-  preservado en `.opencode/AGENTS-rldyour-overlay.md` (era un fichero
-  externo sin relación con este repo; el repo `rldyour-opencode` no
-  existe en local).
-- `tools/mapa.py` → `MAPA.md` (104 líneas, 100 módulos): ruta · líneas ·
-  primera frase del docstring · hasta 6 nombres públicos. Añadido a
-  VERIFICACIÓN HABITUAL (PASOS) y a «Cómo comprobar que todo sigue en
-  orden» (ARCHITECTURE.md).
-- TODO/PASOS ya estaban reordenados en O0 (SIGUIENTE/PLAN/DUDAS/
-  PENDIENTES).
-- Verificación: 1729 passed · dorado OK · capas 1 excepción ·
-  arquitectura 3 passed · mapa OK · graphify OK.
-
-O2 · ARCHITECTURE.md ligero — [x] (2026-11-22)
-- `grep -rn ARCHITECTURE tests tools`: solo docstrings (test de
-  arquitectura:11 y capas.py:10), ningún test lee el fichero → seguro
-  mover.
-- 9 ficheros en `docs/clases/` (copia literal, 327 líneas):
-  arcane_archer, battle_master, cavalier, champion, psi_warrior,
-  rune_knight, samurai, hechizos_pj, eldritch_knight.
-- ARCHITECTURE.md 453 → 146 líneas: secciones de clase sustituidas por
-  índice «## Clases, subclases y hechizos: detalle» con enlaces;
-  carpetas/capas/excepción/fachadas/guaridas/imports diferidos/
-  «Cómo comprobar» intactos.
-- Verificación: 1729 passed · dorado OK · capas 1 excepción ·
-  arquitectura 3 passed · mapa OK · graphify OK.
-
-O3 · Tests: helpers compartidos — [x] (2026-11-23; commits en PASOS)
-
-O4 - Fuente: helpers repetidos en clases - [x] (2026-11-23; ver PASOS)
-- Helpers equivalentes en `rules/classes/common`; variantes con
-  semantica distinta permanecen locales.
-
-O5 · Fuente: puntos calientes — [x] (2026-11-23; ver PASOS)
-- `attack_roll` (318 → 200 líneas): [x] privada de daño extraída en su
-  módulo, sin alterar el orden de RNG.
-- `load_monster` (452 → 182 líneas): [x] dos pasadas separadas.
-- `_run_combat` (261): revisado; ya tiene fases locales, no separar más.
-- `parse_spell` (257): candidato aplazado tras dos fallos y reversión; ver
-  PENDIENTES CONOCIDOS.
-- Un fichero por paso.
-
-O6 · Cierre — [ ]
-- `graphify update .`; tabla antes/después en PASOS; limpiar TODO.
+O0–O6 — [x] (2026-11-23). Historia, métricas y verificaciones en
+PASOS-ANTERIORES.txt; los pendientes conocidos siguen abajo.
 
 ## DUDAS DE REGLA
 
