@@ -585,7 +585,8 @@ O3 — HELPERS COMPARTIDOS DE TESTS (2026-11-23)
                 capas: 1 excepción conocida; dorado OK; MAPA 100 módulos;
                 Graphify 5528 nodos, 18822 aristas, 251 comunidades.
   Commit:       09c7ed4, 61890e2, 9e3421a, bd96057, c6d3246, d23de60,
-                e7208a9, c0780af, d6c8f36, 0318bf2, 94afe31, ad21544.
+                e7208a9, c0780af, d6c8f36, 0318bf2, 94afe31, ad21544,
+                cierre 0fb56d7.
   Decisiones:   solo se unificaron cuerpos idénticos, con dependencias
                 compatibles. Variantes no idénticas de _RngExplota,
                 _RngSi, _RngNo y _load_fixture siguen locales; _d20_fijo
