@@ -711,7 +711,7 @@ O8 — INVENTARIO DE PUNTOS DE EXTENSIÓN (2026-11-23)
    Verificación: generador --check; arquitectura 3; suite 1729 passed;
                  capas 1 excepción conocida; Dorado OK; mapa 103 módulos;
                  Graphify 5571 nodos, 18858 aristas, 216 comunidades.
-   Commit:       pendiente al cerrar.
+   Commit:       415576b "O8: generar inventario de puntos de extension".
    Decisiones:   AST estándar, sin dependencias; cubre HOOK_NAMES, llamadas a
                  hooks() y getattr invocado como método; test congelado intacto.
 
