@@ -34,7 +34,8 @@ Capas: `core < model < rules < engine / data < fachada (dnd_sim)`.
    lista EXCEPCIONES no puede crecer ni tener entradas muertas.
 4. Imports dentro de una función o de `if TYPE_CHECKING` no cuentan como
    capa (cortan ciclos; pueden apuntar hacia arriba).
-5. Paquetes con fachada: `rules/traits/`, `rules/spells/`,
+5. Paquetes con fachada: `core/classes/` (barbarian, fighter),
+   `rules/traits/`, `rules/spells/`,
    `rules/classes/` (base, barbarian, fighter) y `engine/combat/`
    (attack, encounter). El `__init__` reexporta la misma API; el grafo
    interno es acíclico.
@@ -76,7 +77,8 @@ gana lo implementado; XGE/TCE no son SRD); 4) si no: interpretación más
 simple + `DUDA DE REGLA:` en TODO.md. **Prohibido buscar reglas en la web
 abierta.**
 
-Convenciones: tablas de nivel en `core/classes.py`; rasgo `*Features` en
+Convenciones: tablas de nivel en `core/classes/{barbarian,fighter}.py`;
+rasgo `*Features` en
 la subclase; decisiones con `pick`; guards **antes y sin RNG**;
 `_RNG_CREACION` (semilla 0) o kwargs explícitos al crear PJ; hooks de
 `HOOK_NAMES` o duck-typing (no añadas hooks si basta); una reacción por

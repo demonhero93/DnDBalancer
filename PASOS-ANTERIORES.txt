@@ -685,10 +685,26 @@ O6 — CIERRE DEL PLAN DE OPTIMIZACIÓN (2026-11-23)
                  pendiente conocido tras dos fallos y reversión; no se
                  reescribió ni se perdió el resto de pendientes históricos.
 
+O7 — CORE/CLASSES POR CLASE (2026-11-23)
+   Qué:          core/classes.py se convirtió en el paquete core/classes/;
+                 las tablas de bárbaro y guerrero viven en módulos separados.
+   Ficheros:     core/classes/{__init__,barbarian,fighter}.py; AGENTS.md;
+                 ARCHITECTURE.md; MAPA.md; graphify-out/.
+   Antes → después: 1 módulo de 555 líneas → 3 módulos de 71, 86 y 425;
+                 mayor módulo 555 → 425 líneas; 43 exports conservados.
+   Verificación: clases 1074 passed; arquitectura 3 passed; suite 1729
+                 passed; capas 1 excepción conocida; dorado OK; mapa 103
+                 módulos; Graphify 5545 nodos, 18756 aristas, 238 comunidades.
+   Commit:       pendiente de registrar tras el commit.
+   Decisiones:   la fachada importa cada clase bajo demanda y conserva
+                 core sin imports internos de nivel superior. Las tablas
+                 de clase no se importan entre sí. Test congelado sin cambios;
+                 se comprobó que los 43 nombres de __all__ son accesibles.
+
 ESTADO ACTUAL
-   - `dnd_sim/`: 101 módulos / 24273 líneas; `tests/`: 63 módulos / 27894
+   - `dnd_sim/`: 103 módulos / 24300 líneas; `tests/`: 63 módulos / 27894
      líneas; 1729 tests coleccionados y en verde.
-   - Medición global: 168 ficheros Python / 52619 líneas; 46 ficheros
+   - Medición global: 170 ficheros Python / 52646 líneas; 46 ficheros
      superan 400 líneas y 21 funciones superan 80 líneas.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
      comunes en rules/classes/common.py.
@@ -700,8 +716,8 @@ ESTADO ACTUAL
      excepción de capas única: model.combatant -> rules.conditions.
    - Grafo actualizado en graphify-out/; snapshot O3 en
      graphify-out/2026-11-23-o3/.
-   - Plan de optimización O0–O6 cerrado; siguiente candidato: parse_spell,
-     pendiente en TODO.md tras dos fallos y reversión según §2.
+   - O0–O7 cerrados; parse_spell sigue pendiente en TODO.md tras dos
+     fallos y reversión según §2.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

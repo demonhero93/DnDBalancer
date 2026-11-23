@@ -1,13 +1,5 @@
-"""Constantes puras de clase (PHB 2024).
+"""Tablas de nivel, rasgos y habilidades del guerrero y sus subclases."""
 
-Primitivas de la **capa core**: tablas que dependen solo del nivel, sin
-dependencias internas, para que ``model``, ``rules`` y ``data`` puedan
-importarlas sin riesgo de ciclo de importación. Hoy solo el bárbaro;
-el resto de clases se irá añadiendo aquí.
-
-Los nombres de ``BARBARIAN_FEATURES`` son los de la API 5e (SRD) para
-poder contrastarlos con ``tests/fixtures/barbarian_levels.json``.
-"""
 from __future__ import annotations
 
 MIN_LEVEL = 1
@@ -20,36 +12,6 @@ def _clamp(level: int) -> int:
     except (TypeError, ValueError):
         value = MIN_LEVEL
     return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
-
-def rage_uses(level: int) -> int:
-    """Usos de Furia (Rage) por descanso según el nivel (tabla PHB 2024)."""
-    lvl = _clamp(level)
-    if lvl <= 2:
-        return 2
-    if lvl <= 5:
-        return 3
-    if lvl <= 11:
-        return 4
-    if lvl <= 16:
-        return 5
-    return 6
-
-
-def rage_damage(level: int) -> int:
-    """Daño extra de Furia en ataques con FUE (tabla PHB 2024)."""
-    lvl = _clamp(level)
-    if lvl <= 8:
-        return 2
-    if lvl <= 15:
-        return 3
-    return 4
-
-
-def extra_attacks_for(level: int) -> int:
-    """Golpes de la acción Atacar (1 en niveles 1-4, 2 desde el 5)."""
-    return 2 if _clamp(level) >= 5 else 1
-
 
 def action_surge_uses(level: int) -> int:
     """Usos de Oleada de Acción (Action Surge) por descanso según el nivel."""
@@ -351,7 +313,6 @@ def eldritch_knight_cantrips(level: int) -> int:
         return 0
     return 3 if lvl >= 10 else 2
 
-
 #: Pool de runas de Rune Knight (TCE). El orden fija la muestra.
 RUNES: tuple[str, ...] = ("cloud", "fire", "frost", "hill", "stone",
                            "storm")
@@ -381,51 +342,6 @@ FIGHTER_FEATURES: dict[int, tuple[str, ...]] = {
     19: ("Epic Boon",),
     20: ("Three Extra Attacks",),
 }
-
-
-#: Nivel en el que el bárbaro gana cada feature (PHB 2024, vía API).
-#: Solo documentación/paridad: la simulación consulta el ``level`` directo.
-BARBARIAN_FEATURES: dict[int, tuple[str, ...]] = {
-    1: ("Rage", "Unarmored Defense", "Weapon Mastery"),
-    2: ("Danger Sense", "Reckless Attack"),
-    3: ("Barbarian Subclass", "Primal Knowledge"),
-    4: ("Ability Score Improvement",),
-    5: ("Extra Attack", "Fast Movement"),
-    6: ("Barbarian Subclass",),
-    7: ("Feral Instinct", "Instinctive Pounce"),
-    8: ("Ability Score Improvement",),
-    9: ("Brutal Strike",),
-    10: ("Barbarian Subclass",),
-    11: ("Relentless Rage",),
-    12: ("Ability Score Improvement",),
-    13: ("Improved Brutal Strike",),
-    14: ("Barbarian Subclass",),
-    15: ("Persistent Rage",),
-    16: ("Ability Score Improvement",),
-    17: ("Improved Brutal Strike",),
-    18: ("Indomitable Might",),
-    19: ("Epic Boon",),
-    20: ("Primal Champion",),
-}
-
-#: Habilidades de la clase bárbaro (PHB 2024), en inglés normalizado.
-BARBARIAN_SKILLS: tuple[str, ...] = (
-    "athletics",
-    "intimidation",
-    "nature",
-    "perception",
-    "survival",
-)
-
-#: Habilidades que Primal Knowledge (nivel 3) permite tirar como FUE
-#: mientras dura Furia (PHB 2024).
-BARBARIAN_PRIMAL_SKILLS: tuple[str, ...] = (
-    "acrobatics",
-    "intimidation",
-    "perception",
-    "stealth",
-    "survival",
-)
 
 #: Habilidades de la clase Fighter/Guerrero (PHB 2024): elige 2.
 #: Normalizadas con el formato guion (``core.skills``).
@@ -507,49 +423,3 @@ SAMURAI_BONUS_SKILLS: tuple[str, ...] = (
 #: ``RECKLESS_USE_PROBABILITY``): con 0 la carga nunca ocurre y no se
 #: consume RNG. CLI ``--charge-p`` en main.py.
 CHARGE_MOVE_PROBABILITY: float = 0.5
-
-__all__ = [
-    "BARBARIAN_FEATURES",
-    "BARBARIAN_PRIMAL_SKILLS",
-    "BARBARIAN_SKILLS",
-    "BATTLE_MASTER_MANEUVERS",
-    "CAVALIER_BONUS_SKILLS",
-    "CHARGE_MOVE_PROBABILITY",
-    "FIGHTER_FEATURES",
-    "FIGHTER_SKILLS",
-    "FIGHTER_STYLES",
-    "MAX_LEVEL",
-    "MIN_LEVEL",
-    "SAMURAI_BONUS_SKILLS",
-    "action_surge_uses",
-    "arcane_shot_options_known",
-    "arcane_shot_uses",
-    "bulwark_targets",
-    "cavalier_mark_extra_damage",
-    "cavalier_mark_uses",
-    "champion_crit_threshold",
-    "extra_attacks_for",
-    "eldritch_knight_cantrips",
-    "eldritch_knight_prepared",
-    "fighter_extra_attacks_for",
-    "fighting_spirit_temp_hp",
-    "fighting_spirit_uses",
-    "giants_might_die_sides",
-    "giants_might_uses",
-    "heroic_rally_amount",
-    "indomitable_uses",
-    "maneuvers_known_count",
-    "psionic_dice_count",
-    "psionic_die_sides",
-    "rage_damage",
-    "rage_uses",
-    "rune_uses",
-    "runes_known_count",
-    "runic_shield_uses",
-    "second_wind_uses",
-    "superiority_die_sides",
-    "superiority_dice_count",
-    "warding_maneuver_uses",
-    "weapon_mastery_count",
-    "RUNES",
-]

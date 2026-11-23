@@ -13,6 +13,10 @@ Reabrir `parse_spell` con estado de salida explícito (pendiente conocido).
 O0–O6 — [x] (2026-11-23). Historia, métricas y verificaciones en
 PASOS-ANTERIORES.txt; los pendientes conocidos siguen abajo.
 
+O7 · `core/classes.py` por clase — [x] (2026-11-23; ver PASOS)
+- Paquete `core/classes/` con fachada y módulos barbarian/fighter;
+  conservar los 43 exports y no modificar el test congelado.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

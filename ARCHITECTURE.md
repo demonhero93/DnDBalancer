@@ -53,11 +53,12 @@ una segunda violación o si esta desaparece (lista muerta).
 
 ## Paquetes con fachada
 
-Tres ficheros gigantes se partieron en paquetes cuyo `__init__` reexporta
-la misma API, así que **las importaciones de fuera no cambiaron**:
+Los módulos grandes se partieron en paquetes cuyo `__init__` reexporta la
+misma API, así que **las importaciones de fuera no cambiaron**:
 
 | Paquete | Módulos | Contenido |
 |---|---|---|
+| `core/classes/` | `barbarian` · `fighter` | Tablas de nivel, rasgos, habilidades y funciones puras de cada clase; `__init__` conserva la API con carga perezosa para no añadir imports internos de nivel superior en `core`. |
 | `rules/traits/` | `base` · `offense` · `defense` · `survival` · `stealth` | `Trait`, `HOOK_NAMES` (28 hooks, incl. `on_any_turn_start`, `on_any_turn_end`, `after_failed_check` y `defensa_ante_ataque`), `hooks` y `TRAIT_CLASSES` en el `__init__`; los 12 rasgos agrupados por intención. |
 | `rules/spells/` | `effects` · `reactions` · `actions` · `casting` | Efectos y concentración, represalias al recibir daño, las 5 acciones de hechizo y `Spell`/`Spellcasting`/`spell_action`. |
 | `rules/classes/` | `base` · `barbarian/features` · `barbarian/subclasses/{ancestral_guardian,battlerager,beast,berserker,giant,storm_herald,wild_heart,wild_magic,world_tree,zealot}` · `fighter/features` · `fighter/subclasses/{arcane_archer,battle_master,cavalier,champion,eldritch_knight,psi_warrior,rune_knight,samurai}` | Registro genérico de clases y subclases (`CLASSES`, `apply_class`) y las clases bárbaro y guerrero con sus subclases (Path of the…, Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai). |
@@ -65,6 +66,8 @@ la misma API, así que **las importaciones de fuera no cambiaron**:
 
 Dentro de cada paquete el grafo es acíclico:
 
+* `core/classes`: `__init__` carga bajo demanda `barbarian` o `fighter`; no
+  hay imports internos entre las tablas de clase.
 * `traits`: `base` ← {`offense`, `defense`, `survival`, `stealth`}
 * `spells`: `effects` ← `actions` ← `casting`, `reactions` ← `actions`
 * `combat`: `attack` y `encounter` sin dependencias internas

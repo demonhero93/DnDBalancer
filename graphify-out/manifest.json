@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795330849.8847136,
-    "seen": 1795331070.7455504,
-    "ast_hash": "662130b92ad0cb174eab7442221b5cf1",
+    "mtime": 1795465119.784896,
+    "seen": 1795465239.152986,
+    "ast_hash": "2fe30976530eb1af60385c45b911b516",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -827,12 +827,6 @@
     "ast_hash": "3787d1fc54fc633616d8c5bf50204d56",
     "semantic_hash": ""
   },
-  "dnd_sim/core/classes.py": {
-    "mtime": 1794854378.093019,
-    "seen": 1794942886.7660484,
-    "ast_hash": "ce440af55d0d153163d72a3c0debc3ce",
-    "semantic_hash": ""
-  },
   "dnd_sim/core/proficiency.py": {
     "mtime": 1793250290.0953922,
     "seen": 1793356220.5299785,
@@ -876,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795463463.7324722,
-    "seen": 1795463845.2331452,
-    "ast_hash": "346588baad01b4ab8b325d876cd03adc",
+    "mtime": 1795465329.453215,
+    "seen": 1795465513.5786195,
+    "ast_hash": "1bad7512eed3b48a8e9ee73cf5e55fea",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -942,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795463350.8429015,
-    "seen": 1795463845.2331452,
-    "ast_hash": "ac1d20a16d386c70819401d2847a779c",
+    "mtime": 1795465316.1649976,
+    "seen": 1795465513.5786195,
+    "ast_hash": "40dcc3fc24582ed03db9275d29b020f9",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -2010,9 +2004,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795330445.9188447,
-    "seen": 1795330570.1668897,
-    "ast_hash": "d867926fa0aaf630bfef886ecc9cc4bd",
+    "mtime": 1795465119.128783,
+    "seen": 1795465239.152986,
+    "ast_hash": "4da56f9c7ebeb227f1e1b5d4d53b2e39",
     "semantic_hash": ""
   },
   "docs/PROMPT_OPTIMIZACION_OPENCODE.md": {
@@ -2040,9 +2034,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795463826.4221919,
-    "seen": 1795463845.2331452,
-    "ast_hash": "f21fb424be420c57a8f7e9df4b3ca464",
+    "mtime": 1795465494.8514585,
+    "seen": 1795465513.5786195,
+    "ast_hash": "63e5d18b64e67213f5bca1988a750836",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -2129,52 +2123,22 @@
     "ast_hash": "3274dde2fbd95800519cfb162fe3d6a2",
     "semantic_hash": ""
   },
-  ".pytest-tmp-o5-loader-full/test_esquema_invalido_datos0_k0/ogre.json": {
-    "mtime": 1795463000.7678528,
-    "seen": 1795463082.173265,
-    "ast_hash": "53eceb29697734146657acf46aee7459",
+  "dnd_sim/core/classes/__init__.py": {
+    "mtime": 1795465442.0205247,
+    "seen": 1795465513.5786195,
+    "ast_hash": "ea781aa4900390764014dd5652c5adb3",
     "semantic_hash": ""
   },
-  ".pytest-tmp-o5-loader-full/test_esquema_invalido_datos1_d0/ogre.json": {
-    "mtime": 1795463000.7733688,
-    "seen": 1795463082.173265,
-    "ast_hash": "9bf7020a02aa6ea6e473ce66e795e9cc",
+  "dnd_sim/core/classes/barbarian.py": {
+    "mtime": 1795465485.6403897,
+    "seen": 1795465513.5786195,
+    "ast_hash": "ed988c6e9de2cfe4dcb56e6f3db7edeb",
     "semantic_hash": ""
   },
-  ".pytest-tmp-o5-loader-full/test_esquema_invalido_datos2_s0/ogre.json": {
-    "mtime": 1795463000.7794168,
-    "seen": 1795463082.173265,
-    "ast_hash": "9f1e1f648035780db30dd124e07ce7e2",
-    "semantic_hash": ""
-  },
-  ".pytest-tmp-o5-loader-full/test_esquema_invalido_datos3__0/ogre.json": {
-    "mtime": 1795463000.7844627,
-    "seen": 1795463082.173265,
-    "ast_hash": "0e76874269e93622d04b156fba456365",
-    "semantic_hash": ""
-  },
-  ".pytest-tmp-o5-loader-full/test_esquema_invalido_datos4_l0/ogre.json": {
-    "mtime": 1795463000.790005,
-    "seen": 1795463082.173265,
-    "ast_hash": "7b873497cc7e58c9c0b32930f68330ab",
-    "semantic_hash": ""
-  },
-  ".pytest-tmp-o5-loader-full/test_la_lista_se_guarda_en_cac0/wizard.json": {
-    "mtime": 1795463034.93197,
-    "seen": 1795463082.173265,
-    "ast_hash": "800ff280c8226827aa5250c1d018e97f",
-    "semantic_hash": ""
-  },
-  ".pytest-tmp-o5-loader-full/test_targeting_fuera_de_rango0/ogre.json": {
-    "mtime": 1795463000.7955158,
-    "seen": 1795463082.173265,
-    "ast_hash": "fc7b221ccbe3f0b02b708c8bcde0c706",
-    "semantic_hash": ""
-  },
-  ".pytest-tmp-o5-spell/test_la_lista_se_guarda_en_cac0/wizard.json": {
-    "mtime": 1795463256.98314,
-    "seen": 1795463845.2321312,
-    "ast_hash": "800ff280c8226827aa5250c1d018e97f",
+  "dnd_sim/core/classes/fighter.py": {
+    "mtime": 1795465066.9270556,
+    "seen": 1795465239.152986,
+    "ast_hash": "eda7939350d1e002b21fdbbd6431592b",
     "semantic_hash": ""
   }
 }
