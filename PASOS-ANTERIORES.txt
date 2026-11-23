@@ -680,7 +680,7 @@ O6 — CIERRE DEL PLAN DE OPTIMIZACIÓN (2026-11-23)
    Verificación: suite 1729 passed; arquitectura 3 passed; capas 1
                  excepción conocida; dorado OK; mapa 101 módulos;
                  Graphify 5535 nodos, 18832 aristas, 225 comunidades.
-   Commit:       pendiente de registrar tras el commit.
+   Commit:       15932c2 "O6: cerrar optimización y consolidar métricas".
    Decisiones:   O0–O6 están cerrados. TODO conserva parse_spell como
                  pendiente conocido tras dos fallos y reversión; no se
                  reescribió ni se perdió el resto de pendientes históricos.
