@@ -19,10 +19,7 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
-def _load_fixture(monkeypatch, index: str):
-    data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
-    monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: data)
-    return load_monster(index)
+from helpers import _load_fixture as _load_fixture
 
 
 def _breath(monkeypatch, index: str = "adult-red-dragon"):
