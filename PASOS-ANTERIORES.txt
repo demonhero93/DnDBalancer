@@ -605,7 +605,7 @@ O4 - HELPERS REPETIDOS EN CLASES (2026-11-23)
    Verificacion: area 1039 passed; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepcion conocida; dorado OK; mapa 101
                  modulos; Graphify 5529 nodos, 18815 aristas, 216 comunidades.
-   Commit:       pendiente al cerrar este registro.
+   Commit:       dcd5957 "O4: compartir helpers equivalentes de clases".
    Decisiones:   guardas previas a RNG y probabilidades locales intactas.
                  Se preservan diferencias de armas dinamicas, rango por
                  defecto, filtros estrictos y tipos de retorno. Snapshot
