@@ -205,11 +205,7 @@ def _orco(hp: int = 100) -> Monster:
                    attacks=[])
 
 
-def _ctx(actor, otros=(), rng=None) -> CombatContext:
-    return CombatContext(
-        rng=rng if rng is not None else random.Random(1), actor=actor,
-        combatants=[actor, *otros], round=1, log=[], verbose=False,
-        resources=TurnResources())
+from helpers import ctx_4 as _ctx
 
 
 def test_ek_nivel_3_lanza_un_hechizo_de_nivel_1_en_combate_y_gasta_un_espacio():

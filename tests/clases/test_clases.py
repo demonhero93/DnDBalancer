@@ -16,19 +16,9 @@ from dnd_sim.rules.classes.barbarian.subclasses import (
 )
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=14, con=16, int=10, wis=12, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_3 as _abilities, pj_6 as _pj
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Thor", max_hp=80, ac=12, level=5, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
 
 
 def _firmas(pj) -> tuple:

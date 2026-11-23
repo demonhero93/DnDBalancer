@@ -80,19 +80,9 @@ def test_bulwark_targets_es_el_mod_de_int_con_minimo_uno():
 # --- A2: esqueleto, registro y datos sin efecto ------------------------------
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=14, con=16, int=14, wis=12, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_4 as _abilities, pj_3 as _pj
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Camila", max_hp=70, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Espada larga", "1d8", ability="str")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
 
 
 def _trait(pj) -> PsiWarriorFeatures:
