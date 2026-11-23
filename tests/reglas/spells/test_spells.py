@@ -52,11 +52,7 @@ def _npc(name: str = "Lanzador", hp: int = 100) -> Monster:
     return Monster(name=name, max_hp=hp, ac=12, abilities=Abilities(), attacks=[])
 
 
-def _ctx(actor, combatants, rng=None, log=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=log if log is not None else [], verbose=True,
-                         resources=TurnResources())
+from helpers import ctx_3 as _ctx
 
 
 def _spellcasting(level: int = 18) -> Spellcasting:

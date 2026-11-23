@@ -52,11 +52,7 @@ def _pj(name: str = "Guerrero", hp: int = 60, ac: int = 15) -> PlayerCharacter:
     )
 
 
-def _ctx(actor, combatants, rng=None, log=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=log if log is not None else [], verbose=True,
-                         resources=TurnResources())
+from helpers import ctx_3 as _ctx
 
 
 def _accion(m, nombre):

@@ -22,10 +22,7 @@ from dnd_sim.rules.saves import SaveResult
 from dnd_sim.rules.usage import begin_turn
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=10, con=14, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_1 as _abilities
 
 
 def _pj(name: str = "Thor") -> PlayerCharacter:
