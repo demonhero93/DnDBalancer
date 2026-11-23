@@ -34,15 +34,7 @@ def _pj(**kwargs) -> PlayerCharacter:
     return PlayerCharacter(**defaults)
 
 
-def _firmas(pj) -> tuple:
-    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
-    return (
-        [type(t).__name__ for t in pj.traits],
-        [type(a).__name__ for a in pj.actions],
-        set(pj.save_proficiencies),
-        set(pj.skill_proficiencies),
-        pj.ac,
-    )
+from helpers import _firmas as _firmas, _RngSi as _RngSi, _RngNo as _RngNo, _RngFalla as _RngFalla
 
 
 def _trait(pj) -> BattleMasterFeatures:
@@ -283,24 +275,8 @@ class _ExplotaSiUsaRng:
 
 # --- Punto de decisión único y gasto del dado (A3) ----------------------------
 
-class _RngSi:
-    """randrange siempre el último elemento («si» / última opción)."""
-
-    def randrange(self, n: int) -> int:
-        return n - 1
-
-    def random(self) -> float:
-        return 1.0
-
-    def randint(self, a: int, b: int) -> int:
-        return b
 
 
-class _RngNo:
-    """randrange siempre 0 («no»)."""
-
-    def randrange(self, n: int) -> int:
-        return 0
 
 
 class _RngIdx:
@@ -862,17 +838,6 @@ def test_sin_subclase_el_motor_no_consulta_la_reaccion_de_fallo():
 
 # --- Maniobras con salvación (A4) ----------------------------------------------
 
-class _RngFalla:
-    """«si» a la decisión, d20 siempre 1 (salvación fallida)."""
-
-    def randrange(self, n: int) -> int:
-        return n - 1
-
-    def random(self) -> float:
-        return 1.0
-
-    def randint(self, a: int, b: int) -> int:
-        return a
 
 
 def _ejecuta(trait, target, ctx, rng, opcion,

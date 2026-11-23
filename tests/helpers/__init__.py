@@ -1,4 +1,4 @@
-"""Constructores de test compartidos (O3).
+"""Constructores y utilidades de test compartidos (O3).
 
 Cuerpos idénticos a los que había copiados en cada fichero de tests;
 cada fichero los usa vía `from helpers import X as _n`.
@@ -7,11 +7,16 @@ cada fichero los usa vía `from helpers import X as _n`.
 
 from __future__ import annotations
 
+import json
 import random
+from pathlib import Path
 from types import SimpleNamespace
 
 from dnd_sim import Abilities, Attack, BarbarianFeatures, Monster, PlayerCharacter
+from dnd_sim.data.loader import load_monster
 from dnd_sim.model.actions import CombatContext, TurnResources
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
 # abilities_1 — _abilities idéntico en 8 ficheros: test_giant.py, test_reckless.py, test_storm_herald.py, test_utility.py, test_wild_heart.py, test_wild_magic.py, test_world_tree.py, test_zealot.py
@@ -175,5 +180,60 @@ def pj_7() -> PlayerCharacter:
         attacks=[Attack(name="Espada", damage="1d8", ability="str",
                         attack_bonus=5, damage_bonus=3)],
     )
+
+
+# _firmas — _firmas idéntico en 7 ficheros: test_clases.py, test_arcane_archer.py, test_battle_master.py, test_cavalier.py, test_champion.py, test_fighter.py, test_psi_warrior.py
+def _firmas(pj) -> tuple:
+    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
+    return (
+        [type(t).__name__ for t in pj.traits],
+        [type(a).__name__ for a in pj.actions],
+        set(pj.save_proficiencies),
+        set(pj.skill_proficiencies),
+        pj.ac,
+    )
+
+
+# _RngSi — _RngSi idéntico en 2 ficheros: test_arcane_archer.py, test_battle_master.py
+class _RngSi:
+    """randrange siempre el último elemento («si» / última opción)."""
+
+    def randrange(self, n: int) -> int:
+        return n - 1
+
+    def random(self) -> float:
+        return 1.0
+
+    def randint(self, a: int, b: int) -> int:
+        return b
+
+
+# _RngNo — _RngNo idéntico en 2 ficheros: test_arcane_archer.py, test_battle_master.py
+class _RngNo:
+    """randrange siempre 0 («no»)."""
+
+    def randrange(self, n: int) -> int:
+        return 0
+
+
+# _RngFalla — _RngFalla idéntico en 2 ficheros: test_arcane_archer.py, test_battle_master.py
+class _RngFalla:
+    """«si» a la decisión, última opción conocida y d20 siempre 1."""
+
+    def randrange(self, n: int) -> int:
+        return n - 1
+
+    def random(self) -> float:
+        return 1.0
+
+    def randint(self, a: int, b: int) -> int:
+        return a
+
+
+# _load_fixture — _load_fixture idéntico en 2 ficheros: test_usage.py, test_skills.py
+def _load_fixture(monkeypatch, index: str):
+    data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: data)
+    return load_monster(index)
 
 

@@ -72,15 +72,7 @@ def _champion(level: int = 5, fighting_style: str | None = None,
     return pj, trait
 
 
-def _firmas(pj) -> tuple:
-    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
-    return (
-        [type(t).__name__ for t in pj.traits],
-        [type(a).__name__ for a in pj.actions],
-        set(pj.save_proficiencies),
-        set(pj.skill_proficiencies),
-        pj.ac,
-    )
+from helpers import _firmas as _firmas
 
 
 def test_registro_champion_bajo_fighter():

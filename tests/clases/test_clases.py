@@ -21,15 +21,7 @@ from helpers import abilities_3 as _abilities, pj_6 as _pj
 
 
 
-def _firmas(pj) -> tuple:
-    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
-    return (
-        [type(t).__name__ for t in pj.traits],
-        [type(a).__name__ for a in pj.actions],
-        set(pj.save_proficiencies),
-        set(pj.skill_proficiencies),
-        pj.ac,
-    )
+from helpers import _firmas as _firmas
 
 
 def test_apply_class_battlerager_equivalente_a_los_apply_suelto():

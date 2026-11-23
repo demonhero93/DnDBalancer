@@ -5,7 +5,10 @@ import pathlib
 import re
 import sys
 
-NAMES = {"_abilities", "_barbaro", "_mon", "_monstruo", "_pj", "_ctx"}
+NAMES = {
+    "_abilities", "_barbaro", "_mon", "_monstruo", "_pj", "_ctx",
+    "_RngSi", "_RngNo", "_RngFalla", "_firmas", "_load_fixture",
+}
 ORDER = ["_abilities", "_barbaro", "_mon", "_monstruo", "_pj", "_ctx"]
 
 
@@ -39,7 +42,7 @@ def scan():
             continue
         file_defs = []
         for node in tree.body:
-            if isinstance(node, ast.FunctionDef) and node.name in NAMES:
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in NAMES:
                 seg = ast.get_source_segment(src, node)
                 item = (str(p), node.lineno, node.end_lineno, seg)
                 file_defs.append(item)
@@ -86,7 +89,7 @@ def hits_for(path, reg):
     tree = ast.parse(src)
     hits = []
     for node in tree.body:
-        if not (isinstance(node, ast.FunctionDef) and node.name in NAMES):
+        if not (isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in NAMES):
             continue
         seg = ast.get_source_segment(src, node)
         helper = reg.get((pathlib.Path(path).as_posix(), node.name, hash(seg)))

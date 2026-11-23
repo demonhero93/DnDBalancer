@@ -37,15 +37,7 @@ def _pj(**kwargs) -> PlayerCharacter:
     return PlayerCharacter(**defaults)
 
 
-def _firmas(pj) -> tuple:
-    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
-    return (
-        [type(t).__name__ for t in pj.traits],
-        [type(a).__name__ for a in pj.actions],
-        set(pj.save_proficiencies),
-        set(pj.skill_proficiencies),
-        pj.ac,
-    )
+from helpers import _firmas as _firmas, _RngSi as _RngSi, _RngNo as _RngNo, _RngFalla as _RngFalla
 
 
 def _trait(pj) -> ArcaneArcherFeatures:
@@ -175,24 +167,8 @@ def test_arcane_archer_lore_guarda_el_truco_como_dato():
 
 # --- Arcane Shot: usos y decisión ---------------------------------------------
 
-class _RngSi:
-    """randrange siempre el último elemento («si» / última opción)."""
-
-    def randrange(self, n: int) -> int:
-        return n - 1
-
-    def random(self) -> float:
-        return 1.0
-
-    def randint(self, a: int, b: int) -> int:
-        return b
 
 
-class _RngNo:
-    """randrange siempre 0 («no»)."""
-
-    def randrange(self, n: int) -> int:
-        return 0
 
 
 class _RngExplota:
@@ -202,17 +178,6 @@ class _RngExplota:
         raise AssertionError(f"RNG no debería usarse: {name}")
 
 
-class _RngFalla:
-    """«si» a la decisión, última opción conocida y d20 siempre 1."""
-
-    def randrange(self, n: int) -> int:
-        return n - 1
-
-    def random(self) -> float:
-        return 1.0
-
-    def randint(self, a: int, b: int) -> int:
-        return a
 
 
 def _arquero(level: int = 5, **kwargs):
