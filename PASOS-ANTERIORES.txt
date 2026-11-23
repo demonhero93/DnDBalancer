@@ -627,10 +627,10 @@ O5.1 — ATTACK_ROLL (2026-11-23)
                  tres candidatos O5 antes de cerrar el paso.
 
 O5.2 — LOAD_MONSTER (2026-11-23)
-   Que:          las dos pasadas de acciones se extrajeron a helpers:
-                 ataques/acciones de salvacion y multiataque.
+   Qué:          las dos pasadas de acciones se extrajeron a helpers:
+                 ataques/acciones de salvación y multiataque.
    Ficheros:     dnd_sim/data/loader.py; MAPA.md; graphify-out/.
-   Antes -> después: load_monster 452 -> 182 líneas; helpers 224 + 60;
+   Antes → después: load_monster 452 → 182 líneas; helpers 224 + 60;
                  suite 1729 -> 1729 tests.
    Verificación: loader 22 passed; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepción conocida; dorado OK; mapa 101
@@ -641,23 +641,38 @@ O5.2 — LOAD_MONSTER (2026-11-23)
                  Evaluado _run_combat: ya separa sus fases en cierres locales;
                  pasarlas a módulo exigiría propagar estado compartido.
 
+O5 — FUENTE: PUNTOS CALIENTES (2026-11-23)
+   Qué:          descomposición de attack_roll y load_monster en helpers
+                 privados dentro de sus módulos.
+   Ficheros:     dnd_sim/engine/combat/attack.py, dnd_sim/data/loader.py,
+                 MAPA.md y graphify-out/.
+   Antes → después: attack_roll 318 → 200 líneas; load_monster 452 →
+                 182 líneas; 1729 tests antes y después.
+   Verificación: suite 1729 passed; arquitectura 3 passed; capas 1
+                 excepción conocida; dorado OK; mapa 101 módulos;
+                 Graphify 5535 nodos, 18831 aristas, 225 comunidades.
+   Commit:       8da409e (attack_roll), 3e1524c (load_monster).
+   Decisiones:   _run_combat ya tiene fases locales y no se dividió más.
+                 parse_spell se evaluó; su extracción falló dos veces y se
+                 revirtió según §2. Pendiente explícito en TODO.md.
+
 ESTADO ACTUAL
-   - `dnd_sim/`: 101 modulos / 24240 lineas; `tests/`: 63 modulos / 27894
-     lineas; 1729 tests coleccionados y en verde.
-   - Medicion global: 168 ficheros Python / 52586 lineas; 46 ficheros
-     superan 400 lineas y 19 funciones superan 80 lineas.
+   - `dnd_sim/`: 101 módulos / 24273 líneas; `tests/`: 63 módulos / 27894
+     líneas; 1729 tests coleccionados y en verde.
+   - Medición global: 168 ficheros Python / 52619 líneas; 46 ficheros
+     superan 400 líneas y 21 funciones superan 80 líneas.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
      comunes en rules/classes/common.py.
    - Hechizos de PJ: ver docs/clases/hechizos_pj.md; primer lanzador real:
-     Eldritch Knight. Diseno congelado segun §6 de AGENTS.md.
+     Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
    - Magia, legendarios/guaridas, inmunidades, Ataque Temerario aleatorio
      (p=0.5) y acciones utilitarias (p=0.05): ver bloques anteriores.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
-     excepcion de capas unica: model.combatant -> rules.conditions.
+      excepción de capas única: model.combatant -> rules.conditions.
    - Grafo actualizado en graphify-out/; snapshot O3 en
      graphify-out/2026-11-23-o3/.
-    - O4 cerrado; O5 en curso: attack_roll y load_monster separados;
-      evaluar parse_spell antes de pasar a O6.
+   - O4 y O5 cerrados; O6 siguiente. parse_spell queda aplazado en TODO.md
+     tras dos fallos y reversión según las invariantes del plan.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

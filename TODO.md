@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O5 · Fuente: puntos calientes; evaluar el parser de hechizos.
+O6 · Cierre; consolidar medición antes/después y pendientes.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -82,12 +82,13 @@ O4 - Fuente: helpers repetidos en clases - [x] (2026-11-23; ver PASOS)
 - Helpers equivalentes en `rules/classes/common`; variantes con
   semantica distinta permanecen locales.
 
-O5 · Fuente: puntos calientes — [ ]
+O5 · Fuente: puntos calientes — [x] (2026-11-23; ver PASOS)
 - `attack_roll` (318 → 200 líneas): [x] privada de daño extraída en su
   módulo, sin alterar el orden de RNG.
 - `load_monster` (452 → 182 líneas): [x] dos pasadas separadas.
 - `_run_combat` (261): revisado; ya tiene fases locales, no separar más.
-- `parse_spell` (257): evaluar corte por fases de clasificación.
+- `parse_spell` (257): candidato aplazado tras dos fallos y reversión; ver
+  PENDIENTES CONOCIDOS.
 - Un fichero por paso.
 
 O6 · Cierre — [ ]
@@ -103,6 +104,9 @@ claro> — <interpretación elegida>`. Sin entradas.)
 Lo previo de este archivo (secciones siguientes) queda como bloque de
 pendientes conocidos.
 
+- `parse_spell` (257 líneas): extracción de clasificación con salvación
+  falló dos veces por variables locales compartidas con el fallback; se
+  revirtió según §2. Reabrir con estado de salida explícito.
 - Push a `origin`: hay commits locales sin push (ver
   `git log origin/main..HEAD`).
 - `_RNG_CREACION` de módulo (`rules/classes/*`: `random.Random(0)`
