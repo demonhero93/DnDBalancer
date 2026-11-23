@@ -20,6 +20,9 @@ O7 · `core/classes.py` por clase — [x] (2026-11-23; ver PASOS)
 O8 · Inventario autogenerado de puntos de extensión — [x] (2026-11-23; ver PASOS)
 - `tools/puntos.py` genera `docs/puntos_de_extension.md` y admite `--check`.
 
+O9 · Estado cuantitativo centralizado — [x] (2026-11-23; ver PASOS)
+- `tools/estado.py` informa módulos, líneas y tests actuales.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

@@ -14,18 +14,20 @@ de la otra) y, al final, la fachada pública `dnd_sim/__init__.py`.
 
 ## Carpetas
 
-| Carpeta | Mód. | Líneas | Contenido |
-|---|---:|---:|---|
-| `dnd_sim/core/` | 14 | 1484 | Dados, habilidades, enums, estado de combate, log, aleatoriedad, apuntado, tablas de espacios de conjuro. **Cero imports internos.** |
-| `dnd_sim/model/` | 4 | 1151 | Dataclasses del dominio: `Combatant`, `Monster`, `PlayerCharacter`, ataques y acciones. |
-| `dnd_sim/rules/` | 38 | 13406 | Reglas 5e: condiciones, daño, salvaciones, pruebas, modificadores, legendario, uso, enganche, área, clases, maestrías, umbral crítico. |
-| `dnd_sim/rules/traits/` | 6 | 1322 | Los rasgos de monstruo (paquete, ver abajo). |
-| `dnd_sim/rules/spells/` | 7 | 1295 | Hechizos (paquete): casting, acciones, efectos, reacciones, preparación y lanzamiento de PJ. |
-| `dnd_sim/engine/` | 3 | 224 | Tácticas (políticas de objetivo) e informes (`stats`). |
-| `dnd_sim/engine/combat/` | 3 | 1464 | El motor: tirada de ataque y bucle de rondas (paquete). |
-| `dnd_sim/data/` | 17 | 3532 | Carga de fichas de la API: parsers por tipo de dato y listas de hechizos de clase. |
-| `dnd_sim/__init__.py` | 1 | 201 | Fachada: reexporta la API pública ordenada por capa. |
-| **Total** | **93** | **24079** | + `tests/` con 60 ficheros y 27711 líneas (1726 tests). |
+| Carpeta | Contenido |
+|---|---|
+| `dnd_sim/core/` | Dados, habilidades, enums, estado de combate, log, aleatoriedad, apuntado, tablas de espacios de conjuro. **Cero imports internos.** |
+| `dnd_sim/model/` | Dataclasses del dominio: `Combatant`, `Monster`, `PlayerCharacter`, ataques y acciones. |
+| `dnd_sim/rules/` | Reglas 5e: condiciones, daño, salvaciones, pruebas, modificadores, legendario, uso, enganche, área, clases, maestrías, umbral crítico. |
+| `dnd_sim/rules/traits/` | Los rasgos de monstruo (paquete, ver abajo). |
+| `dnd_sim/rules/spells/` | Hechizos (paquete): casting, acciones, efectos, reacciones, preparación y lanzamiento de PJ. |
+| `dnd_sim/engine/` | Tácticas (políticas de objetivo) e informes (`stats`). |
+| `dnd_sim/engine/combat/` | El motor: tirada de ataque y bucle de rondas (paquete). |
+| `dnd_sim/data/` | Carga de fichas de la API: parsers por tipo de dato y listas de hechizos de clase. |
+| `dnd_sim/__init__.py` | Fachada: reexporta la API pública ordenada por capa. |
+
+Las cifras vigentes de módulos, líneas y tests se calculan con
+`python tools/estado.py`; no se mantienen copiadas en este documento.
 
 ## Reglas de dependencia
 

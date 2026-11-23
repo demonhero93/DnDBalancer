@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795465119.784896,
-    "seen": 1795465239.152986,
-    "ast_hash": "2fe30976530eb1af60385c45b911b516",
+    "mtime": 1795467139.242793,
+    "seen": 1795467277.355056,
+    "ast_hash": "ae9b4b8da5696e851b97516e31fa801e",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795466349.810652,
-    "seen": 1795466457.0942597,
-    "ast_hash": "a33bea8c1eaec1edd4e7abf769f6b1d5",
+    "mtime": 1795467139.8906913,
+    "seen": 1795467277.355056,
+    "ast_hash": "4ceeccc46c7c568c6fea2eee70a0fd47",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -2034,8 +2034,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795466423.9532034,
-    "seen": 1795466457.0942597,
+    "mtime": 1795467239.2497535,
+    "seen": 1795467277.355056,
     "ast_hash": "63e5d18b64e67213f5bca1988a750836",
     "semantic_hash": ""
   },
@@ -2141,58 +2141,22 @@
     "ast_hash": "eda7939350d1e002b21fdbbd6431592b",
     "semantic_hash": ""
   },
-  ".pytest-o8-full/test_esquema_invalido_datos0_k0/ogre.json": {
-    "mtime": 1795466371.389965,
-    "seen": 1795466457.0932589,
-    "ast_hash": "53eceb29697734146657acf46aee7459",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_esquema_invalido_datos1_d0/ogre.json": {
-    "mtime": 1795466371.3957415,
-    "seen": 1795466457.0932589,
-    "ast_hash": "9bf7020a02aa6ea6e473ce66e795e9cc",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_esquema_invalido_datos2_s0/ogre.json": {
-    "mtime": 1795466371.4017851,
-    "seen": 1795466457.0932589,
-    "ast_hash": "9f1e1f648035780db30dd124e07ce7e2",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_esquema_invalido_datos3__0/ogre.json": {
-    "mtime": 1795466371.4069426,
-    "seen": 1795466457.0932589,
-    "ast_hash": "0e76874269e93622d04b156fba456365",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_esquema_invalido_datos4_l0/ogre.json": {
-    "mtime": 1795466371.412961,
-    "seen": 1795466457.0932589,
-    "ast_hash": "7b873497cc7e58c9c0b32930f68330ab",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_la_lista_se_guarda_en_cac0/wizard.json": {
-    "mtime": 1795466409.9040437,
-    "seen": 1795466457.0932589,
-    "ast_hash": "800ff280c8226827aa5250c1d018e97f",
-    "semantic_hash": ""
-  },
-  ".pytest-o8-full/test_targeting_fuera_de_rango0/ogre.json": {
-    "mtime": 1795466371.4179666,
-    "seen": 1795466457.0932589,
-    "ast_hash": "fc7b221ccbe3f0b02b708c8bcde0c706",
-    "semantic_hash": ""
-  },
   "tools/puntos.py": {
-    "mtime": 1795466172.5996892,
-    "seen": 1795466457.0942597,
-    "ast_hash": "ece40f968f8b3a72ccdf076d137db801",
+    "mtime": 1795466644.0801885,
+    "seen": 1795466754.0167801,
+    "ast_hash": "b4b756905bc40281734e37dff4c593a8",
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1795466178.4022324,
-    "seen": 1795466457.0942597,
-    "ast_hash": "230cd6e49360cda8fe95f527c5e0191c",
+    "mtime": 1795466650.771687,
+    "seen": 1795466754.0167801,
+    "ast_hash": "a248afca7bbfc742460f17e63f8e12bc",
+    "semantic_hash": ""
+  },
+  "tools/estado.py": {
+    "mtime": 1795467138.550519,
+    "seen": 1795467277.355056,
+    "ast_hash": "bf95e72906489c3c277ad702b8811b89",
     "semantic_hash": ""
   }
 }
