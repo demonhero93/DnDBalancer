@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/engine/combat/attack.py": {
-    "mtime": 1795462335.8076947,
-    "seen": 1795462551.1720815,
-    "ast_hash": "c78e96c52b59cd30e322c86ae41778c6",
+    "mtime": 1795462630.908377,
+    "seen": 1795462656.826078,
+    "ast_hash": "c8e75bcf86b89d1d097955b9363d78a6",
     "semantic_hash": ""
   },
   "dnd_sim/engine/combat/encounter.py": {
@@ -2040,9 +2040,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795462531.3543682,
-    "seen": 1795462551.1720815,
-    "ast_hash": "645ef5a0d737171b065bd87cc72706a4",
+    "mtime": 1795462638.6078587,
+    "seen": 1795462656.826078,
+    "ast_hash": "d3a0d1668426a7373731fba135836742",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {

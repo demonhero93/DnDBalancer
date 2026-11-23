@@ -156,60 +156,8 @@ def _extract_multiattack_alternatives(raw_action: dict) -> list[list[dict]]:
     return extract_multiattack_alternatives(raw_action)
 
 
-def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
-    """Convierte un monstruo de la API en un Combatant listo para simular."""
-    data = get_monster(index)
-    monster_name = data.get("name", index)
-
-    abilities = Abilities(
-        str=int(data.get("strength", 10)),
-        dex=int(data.get("dexterity", 10)),
-        con=int(data.get("constitution", 10)),
-        int=int(data.get("intelligence", 10)),
-        wis=int(data.get("wisdom", 10)),
-        cha=int(data.get("charisma", 10)),
-    )
-
-    # Salvaciones y habilidades del monstruo (totales de la ficha).
-    save_overrides = {}
-    skill_overrides = {}
-    skill_proficiencies: set[str] = set()
-    for prof in data.get("proficiencies") or []:
-        if not isinstance(prof, dict):
-            continue
-        prof_obj = prof.get("proficiency") if isinstance(prof.get("proficiency"), dict) else None
-        idx = prof.get("index")
-        if idx is None and isinstance(prof_obj, dict):
-            idx = prof_obj.get("index")
-        if not isinstance(idx, str):
-            continue
-        if idx.startswith("saving-throw-"):
-            kind = "save"
-            name = idx[len("saving-throw-"):]
-            try:
-                name = normalize_ability(name)
-            except Exception:
-                pass
-        elif idx.startswith("skill-"):
-            kind = "skill"
-            name = idx[len("skill-"):]
-            try:
-                name = normalize_skill(name)
-            except Exception:
-                pass
-        else:
-            continue
-        value = prof.get("value")
-        if value is None and isinstance(prof_obj, dict):
-            value = prof_obj.get("value")
-        if value is None:
-            continue
-        if kind == "save":
-            save_overrides[name] = int(value)
-        else:
-            skill_overrides[name] = int(value)
-            skill_proficiencies.add(name)
-
+def _parse_attack_actions(data: dict, monster_name: str) -> tuple[list[Attack], list]:
+    """Construye ataques sueltos y acciones con salvacion del monstruo."""
     # Primera pasada: ataques sueltos válidos.
     attacks = []
     save_actions: list = []
@@ -431,24 +379,12 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         )
         attacks.append(atk)
 
-    # Variante agrandada de los ataques («doubles its damage dice», el
-    # Enlarge del duergar): la propia ficha trae los dados duplicados
-    # («or 11 (2d8 + 2) ... while enlarged»), así que se calculan
-    # duplicando los dados normales en lugar de parsear prosa numérica.
-    if re.search(r"doubles its damage dice",
-                 " ".join(str(a.get("desc") or "")
-                          for a in data.get("actions") or []),
-                 re.I):
-        for atk in attacks:
-            dados = str(atk.damage or "").strip()
-            if "d" in dados.lower():
-                atk.enlarged_damage = doblar_dados(dados)
+    return attacks, save_actions
 
-    if not attacks:
-        raise ValueError(
-            f"El monstruo {monster_name!r} no tiene ataques válidos."
-        )
 
+def _parse_multiattack(data: dict, attacks: list[Attack], save_actions: list,
+                       monster_name: str) -> tuple[MultiattackAction | None, list]:
+    """Resuelve la segunda pasada de acciones estructuradas de multiataque."""
     # Segunda pasada: Multiataque estructurado.
     multiattack = None
     for action in data.get("actions") or []:
@@ -504,6 +440,88 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         multiattack = MultiattackAction(options=alternatives,
                                         action_entries=action_entries)
         break
+
+    return multiattack, save_actions
+
+
+def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
+    """Convierte un monstruo de la API en un Combatant listo para simular."""
+    data = get_monster(index)
+    monster_name = data.get("name", index)
+
+    abilities = Abilities(
+        str=int(data.get("strength", 10)),
+        dex=int(data.get("dexterity", 10)),
+        con=int(data.get("constitution", 10)),
+        int=int(data.get("intelligence", 10)),
+        wis=int(data.get("wisdom", 10)),
+        cha=int(data.get("charisma", 10)),
+    )
+
+    # Salvaciones y habilidades del monstruo (totales de la ficha).
+    save_overrides = {}
+    skill_overrides = {}
+    skill_proficiencies: set[str] = set()
+    for prof in data.get("proficiencies") or []:
+        if not isinstance(prof, dict):
+            continue
+        prof_obj = prof.get("proficiency") if isinstance(prof.get("proficiency"), dict) else None
+        idx = prof.get("index")
+        if idx is None and isinstance(prof_obj, dict):
+            idx = prof_obj.get("index")
+        if not isinstance(idx, str):
+            continue
+        if idx.startswith("saving-throw-"):
+            kind = "save"
+            name = idx[len("saving-throw-"):]
+            try:
+                name = normalize_ability(name)
+            except Exception:
+                pass
+        elif idx.startswith("skill-"):
+            kind = "skill"
+            name = idx[len("skill-"):]
+            try:
+                name = normalize_skill(name)
+            except Exception:
+                pass
+        else:
+            continue
+        value = prof.get("value")
+        if value is None and isinstance(prof_obj, dict):
+            value = prof_obj.get("value")
+        if value is None:
+            continue
+        if kind == "save":
+            save_overrides[name] = int(value)
+        else:
+            skill_overrides[name] = int(value)
+            skill_proficiencies.add(name)
+
+    attacks, save_actions = _parse_attack_actions(data, monster_name)
+
+
+    # Variante agrandada de los ataques («doubles its damage dice», el
+    # Enlarge del duergar): la propia ficha trae los dados duplicados
+    # («or 11 (2d8 + 2) ... while enlarged»), así que se calculan
+    # duplicando los dados normales en lugar de parsear prosa numérica.
+    if re.search(r"doubles its damage dice",
+                 " ".join(str(a.get("desc") or "")
+                          for a in data.get("actions") or []),
+                 re.I):
+        for atk in attacks:
+            dados = str(atk.damage or "").strip()
+            if "d" in dados.lower():
+                atk.enlarged_damage = doblar_dados(dados)
+
+    if not attacks:
+        raise ValueError(
+            f"El monstruo {monster_name!r} no tiene ataques válidos."
+        )
+
+    multiattack, save_actions = _parse_multiattack(
+        data, attacks, save_actions, monster_name)
+
 
     if combatant_type is None:
         combatant_type = CombatantType.PLAYER if team == "PJ" else CombatantType.NPC

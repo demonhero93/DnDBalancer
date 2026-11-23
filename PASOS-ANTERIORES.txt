@@ -626,6 +626,21 @@ O5.1 — ATTACK_ROLL (2026-11-23)
                  en el mismo punto del flujo. Próximo: evaluar los otros
                  tres candidatos O5 antes de cerrar el paso.
 
+O5.2 — LOAD_MONSTER (2026-11-23)
+   Que:          las dos pasadas de acciones se extrajeron a helpers:
+                 ataques/acciones de salvacion y multiataque.
+   Ficheros:     dnd_sim/data/loader.py; MAPA.md; graphify-out/.
+   Antes -> después: load_monster 452 -> 182 líneas; helpers 224 + 60;
+                 suite 1729 -> 1729 tests.
+   Verificación: loader 22 passed; arquitectura 3 passed; suite 1729
+                 passed; capas 1 excepción conocida; dorado OK; mapa 101
+                 módulos; Graphify 5535 nodos, 18831 aristas, 225 comunidades.
+   Commit:       pendiente de registrar tras el commit.
+   Decisiones:   se mantuvieron la iteración y el orden de parseo; ambas
+                 pasadas devuelven sus resultados sin RNG ni efectos nuevos.
+                 Evaluado _run_combat: ya separa sus fases en cierres locales;
+                 pasarlas a módulo exigiría propagar estado compartido.
+
 ESTADO ACTUAL
    - `dnd_sim/`: 101 modulos / 24240 lineas; `tests/`: 63 modulos / 27894
      lineas; 1729 tests coleccionados y en verde.
@@ -641,8 +656,8 @@ ESTADO ACTUAL
      excepcion de capas unica: model.combatant -> rules.conditions.
    - Grafo actualizado en graphify-out/; snapshot O3 en
      graphify-out/2026-11-23-o3/.
-    - O4 cerrado; O5 en curso: attack_roll separado; evaluar loader,
-      combate y parser antes de pasar a O6.
+    - O4 cerrado; O5 en curso: attack_roll y load_monster separados;
+      evaluar parse_spell antes de pasar a O6.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

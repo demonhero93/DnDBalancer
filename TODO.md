@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O5 · Fuente: puntos calientes; continuar la evaluación de candidatos.
+O5 · Fuente: puntos calientes; evaluar el parser de hechizos.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -85,8 +85,9 @@ O4 - Fuente: helpers repetidos en clases - [x] (2026-11-23; ver PASOS)
 O5 · Fuente: puntos calientes — [ ]
 - `attack_roll` (318 → 200 líneas): [x] privada de daño extraída en su
   módulo, sin alterar el orden de RNG.
-- `load_monster` (452), `_run_combat` (261), `parse_spell` (257):
-  evaluar por tamaño y coherencia; partir solo si se justifica.
+- `load_monster` (452 → 182 líneas): [x] dos pasadas separadas.
+- `_run_combat` (261): revisado; ya tiene fases locales, no separar más.
+- `parse_spell` (257): evaluar corte por fases de clasificación.
 - Un fichero por paso.
 
 O6 · Cierre — [ ]
