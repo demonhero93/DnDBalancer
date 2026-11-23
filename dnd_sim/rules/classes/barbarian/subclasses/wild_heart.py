@@ -59,6 +59,7 @@ from .....core.randomness import pick
 from ....conditions import Condition, EscapeCheck, apply_condition
 from ....traits.base import Trait
 from .._util import _de, _orden_de
+from ...common import _cobertura
 from ..features import BarbarianFeatures
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
@@ -109,14 +110,7 @@ def _hostil(de: Any, contra: Any) -> bool:
 
 def _en_5_pies(rng: Any) -> bool:
     """¿Está a 5 pies del bárbaro? (cobertura, sin posiciones)."""
-    p = float(WILD_HEART_COVERAGE_PROBABILITY)
-    if p <= 0.0:
-        return False
-    if p >= 1.0:
-        return True
-    if rng is None:
-        return True  # sin RNG: cobertura completa (no inventa tiradas)
-    return rng.random() < p
+    return _cobertura(rng, float(WILD_HEART_COVERAGE_PROBABILITY))
 
 
 def _con_beneficio(combatiente: Any) -> bool:

@@ -90,6 +90,7 @@ from ...mastery import maestria_de
 from ...saves import SaveResult, saving_throw
 from ...traits.base import Trait
 from ...usage import ActionUsage, UsageKind
+from ..common import _cobertura, _contexto, _de, _es_aliado_vivo
 
 #: RNG con semilla fija para elegir el Estilo de Combate cuando el
 #: llamante no pasa ``rng``: crea el personaje siempre igual (reproducible).
@@ -103,26 +104,12 @@ _COBERTURA_5_PIES = 1.0
 
 def _en_5_pies(rng: Any) -> bool:
     """¿Está a 5 pies? (cobertura abstracta, sin posiciones)."""
-    p = _COBERTURA_5_PIES
-    if p <= 0.0:
-        return False
-    if p >= 1.0:
-        return True
-    if rng is None:
-        return True  # sin RNG: cobertura completa (no inventa tiradas)
-    return rng.random() < p
+    return _cobertura(rng, _COBERTURA_5_PIES)
 
 
 def _es_aliado(owner: Any, criatura: Any) -> bool:
     """¿``criatura`` es un aliado vivo de ``owner``? (sin cobertura)."""
-    if criatura is None or criatura is owner:
-        return False
-    if not getattr(criatura, "alive", True):
-        return False
-    hostil = getattr(owner, "is_hostile_to", None)
-    if hostil is not None and hostil(criatura):
-        return False
-    return True
+    return _es_aliado_vivo(owner, criatura)
 
 
 @dataclass
@@ -459,20 +446,8 @@ class FighterFeatures(Trait):
 
 # --- Utilidades de acciones ---------------------------------------------------
 
-def _contexto(args: tuple, kwargs: dict) -> Any:
-    ctx = kwargs.get("context") or kwargs.get("ctx")
-    if ctx is None:
-        for a in args:
-            if hasattr(a, "actor") and hasattr(a, "rng"):
-                return a
-    return ctx
-
-
 def _rasgo(actor: Any) -> FighterFeatures | None:
-    for trait in getattr(actor, "traits", None) or []:
-        if isinstance(trait, FighterFeatures):
-            return trait
-    return None
+    return _de(actor, FighterFeatures)
 
 
 # --- Aplicación de la clase a un PJ ------------------------------------------

@@ -1,15 +1,13 @@
 # TODO — DnDBalancer / dnd_sim
 
-Revisar al principio de cada sesión. Última revisión: 2026-11-22.
+Revisar al principio de cada sesi?n. ?ltima revisi?n: 2026-11-23.
 Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 (bloques de cada sesión) y ARCHITECTURE.md.
 
 ## SIGUIENTE
 
-O4 · Fuente: helpers repetidos en clases: verificar equivalencia de
-`_en_5_pies`, `_es_aliado`, `_orden_tamano`, `_armas_melee_*`,
-`_aliados_elegibles`, `_rasgo` y `_contexto` antes de unificar en
-`rules/classes/common`.
+O5 - Fuente: puntos calientes; dividir `attack_roll` conservando el
+orden de consumo de RNG. Despues evaluar loader, combate y parser.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -81,10 +79,9 @@ O2 · ARCHITECTURE.md ligero — [x] (2026-11-22)
 
 O3 · Tests: helpers compartidos — [x] (2026-11-23; commits en PASOS)
 
-O4 · Fuente: helpers repetidos en clases — [ ]
-- Verificar con `grep` equivalencia de `_en_5_pies`, `_es_aliado`,
-  `_orden_tamano`, `_armas_melee_*`, `_aliados_elegibles`, `_rasgo`,
-  `_contexto` antes de unificar en `rules/classes/common`.
+O4 - Fuente: helpers repetidos en clases - [x] (2026-11-23; ver PASOS)
+- Helpers equivalentes en `rules/classes/common`; variantes con
+  semantica distinta permanecen locales.
 
 O5 · Fuente: puntos calientes — [ ]
 - `attack_roll` (318 líneas): descomponer en privadas SIN cambiar

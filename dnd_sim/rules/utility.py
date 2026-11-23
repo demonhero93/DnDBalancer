@@ -120,10 +120,10 @@ _TAMANOS = ("tiny", "small", "medium", "large", "huge", "gargantuan")
 
 def _orden_tamano(combatiente: Any) -> int:
     """Posición del tamaño del combatiente (desconocido = medium)."""
+    from .classes.common import _orden_tamano as ordenar
+
     tamaño = str(getattr(combatiente, "size", None) or "medium").strip().lower()
-    if tamaño not in _TAMANOS:
-        return _TAMANOS.index("medium")
-    return _TAMANOS.index(tamaño)
+    return ordenar(tamaño)
 
 
 # shortcut: Agarrar/Empujar sustituye cualquier ataque del bucle, no solo

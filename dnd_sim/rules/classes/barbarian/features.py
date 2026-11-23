@@ -49,6 +49,7 @@ from ...mastery import maestria_de
 from ...saves import saving_throw
 from ...traits.base import Trait, hooks
 from ...usage import ActionUsage, UsageKind
+from ..common import _contexto, _de
 
 #: Probabilidad por defecto de usar Ataque Temerario en un turno.
 #: 0.5: ni siempre ni nunca, para que la simulación no asuma la política
@@ -358,20 +359,8 @@ class BarbarianFeatures(Trait):
 
 # --- Acciones bonus de Furia -------------------------------------------------
 
-def _contexto(args: tuple, kwargs: dict) -> Any:
-    ctx = kwargs.get("context") or kwargs.get("ctx")
-    if ctx is None:
-        for a in args:
-            if hasattr(a, "actor") and hasattr(a, "rng"):
-                return a
-    return ctx
-
-
 def _rasgo(actor: Any) -> BarbarianFeatures | None:
-    for trait in getattr(actor, "traits", None) or []:
-        if isinstance(trait, BarbarianFeatures):
-            return trait
-    return None
+    return _de(actor, BarbarianFeatures)
 
 
 class RageAction(CombatAction):

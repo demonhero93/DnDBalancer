@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795331157.3788369,
-    "seen": 1795459847.740177,
-    "ast_hash": "e3290f0f4d965b00876b6dc4f4279fd0",
+    "mtime": 1795460188.831667,
+    "seen": 1795461128.6083932,
+    "ast_hash": "1ccd0b65b1369328380c70812c1e4441",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/features.py": {
-    "mtime": 1793979885.6160293,
-    "seen": 1793980087.817879,
-    "ast_hash": "71e68d59ea138df09b2552af65adc99f",
+    "mtime": 1795460679.1579752,
+    "seen": 1795461128.6083932,
+    "ast_hash": "c3fed70cf63f500b86c0915d4b3808be",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/__init__.py": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795331103.764057,
-    "seen": 1795459847.740177,
-    "ast_hash": "736ee06b6a4f4d5a5c20fad04e73f711",
+    "mtime": 1795460025.3644485,
+    "seen": 1795461128.6083932,
+    "ast_hash": "fa84cd77815ee8a2912e5849b424472c",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/utility.py": {
-    "mtime": 1793814106.0016174,
-    "seen": 1793898088.354384,
-    "ast_hash": "7f90f8800dba4cee56c3cb9dd98e1e44",
+    "mtime": 1795460848.858557,
+    "seen": 1795461128.6083932,
+    "ast_hash": "6684e695c48c04edf06930fc2dc2948f",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/giant.py": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/wild_heart.py": {
-    "mtime": 1795023941.9491532,
-    "seen": 1795027762.0686917,
-    "ast_hash": "4f50ba9e9dc98c67568242a7effa0fa3",
+    "mtime": 1795460876.4678042,
+    "seen": 1795461128.6083932,
+    "ast_hash": "46f61e018bddfdcf12ea2806ea561994",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/wild_magic.py": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/zealot.py": {
-    "mtime": 1795023950.0346162,
-    "seen": 1795027762.0686917,
-    "ast_hash": "80ce892813cc9ef517b60bf9a9e2402b",
+    "mtime": 1795460877.1287813,
+    "seen": 1795461128.6083932,
+    "ast_hash": "16d38cf62bf90cbc2a74c7701bdd186b",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/__init__.py": {
@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/features.py": {
-    "mtime": 1795020215.3699653,
-    "seen": 1795027762.0686917,
-    "ast_hash": "38b1a907bb7a06121fd8d1166129f67a",
+    "mtime": 1795460678.5343194,
+    "seen": 1795461128.6083932,
+    "ast_hash": "650bfd0b51b1cae3b851140f5bf1b26a",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/subclasses/__init__.py": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/subclasses/cavalier.py": {
-    "mtime": 1795020317.5196702,
-    "seen": 1795027762.0686917,
-    "ast_hash": "d8db0178991553ea023cf4590139f894",
+    "mtime": 1795460797.2993596,
+    "seen": 1795461128.6083932,
+    "ast_hash": "27170f0f4cb287ac6f6328eef906d8ce",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/subclasses/champion.py": {
@@ -1098,15 +1098,15 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/_util.py": {
-    "mtime": 1795023835.1661758,
-    "seen": 1795027762.0686917,
-    "ast_hash": "7e9b4b52af8ff734536eac73da1b9610",
+    "mtime": 1795460781.6965876,
+    "seen": 1795461128.6083932,
+    "ast_hash": "46795db78f20879ca55a059cdbc6277f",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/_util.py": {
-    "mtime": 1795020099.183856,
-    "seen": 1795027762.0686917,
-    "ast_hash": "8866aea48dc8c837e5c772bac2995a80",
+    "mtime": 1795460781.068897,
+    "seen": 1795461128.6083932,
+    "ast_hash": "e29a20c879916307be7669c42d8ba37a",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/actions.py": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/subclasses/battle_master/features.py": {
-    "mtime": 1795021242.9601414,
-    "seen": 1795027762.0686917,
-    "ast_hash": "7c4dc559e59aad4d700261be2065c283",
+    "mtime": 1795460796.6669598,
+    "seen": 1795461128.6083932,
+    "ast_hash": "0262f37e55660b5ab64b858d610a3019",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/fighter/subclasses/rune_knight/__init__.py": {
@@ -2040,9 +2040,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795459825.4379704,
-    "seen": 1795459847.740177,
-    "ast_hash": "a218b7cc35f95593fd181f95899b298a",
+    "mtime": 1795461108.7255566,
+    "seen": 1795461128.6083932,
+    "ast_hash": "9dd61196bb9629dc33746e599c6365d3",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -2121,6 +2121,12 @@
     "mtime": 1795459555.7216473,
     "seen": 1795459847.7381732,
     "ast_hash": "b8a1cd58f938f491557155971cdd83b2",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/common.py": {
+    "mtime": 1795460661.413134,
+    "seen": 1795461128.6083932,
+    "ast_hash": "3274dde2fbd95800519cfb162fe3d6a2",
     "semantic_hash": ""
   }
 }

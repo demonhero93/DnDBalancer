@@ -594,51 +594,40 @@ O3 — HELPERS COMPARTIDOS DE TESTS (2026-11-23)
                 guardó snapshot previo en graphify-out/2026-11-23/ al
                 cambiar las comunidades; etiquetas pendientes preservadas.
 
+O4 - HELPERS REPETIDOS EN CLASES (2026-11-23)
+   Que:          funciones comunes movidas a rules/classes/common.py:
+                 contexto, consulta de rasgo, cobertura probabilistica,
+                 aliado vivo, orden de tamano y armas propias.
+   Ficheros:     common.py; utilidades/features de barbarian y fighter;
+                 rules/utility.py; MAPA.md y datos de Graphify.
+   Antes -> despues: 1729 tests -> 1729; dnd_sim 93 -> 101 modulos,
+                 24079 -> 24240 lineas; total Python 52586 lineas.
+   Verificacion: area 1039 passed; arquitectura 3 passed; suite 1729
+                 passed; capas 1 excepcion conocida; dorado OK; mapa 101
+                 modulos; Graphify 5529 nodos, 18815 aristas, 216 comunidades.
+   Commit:       pendiente al cerrar este registro.
+   Decisiones:   guardas previas a RNG y probabilidades locales intactas.
+                 Se preservan diferencias de armas dinamicas, rango por
+                 defecto, filtros estrictos y tipos de retorno. Snapshot
+                 O3 preservado en graphify-out/2026-11-23-o3/.
+
 ESTADO ACTUAL
-   - 93 módulos en dnd_sim/ (24079 líneas); tests/ tiene 61 módulos de
-     test y 2 ficheros de soporte (27894 líneas); 1729 tests coleccionados
-     y en verde.
-   - Registro de clases en rules/classes/ (base + barbarian + fighter):
-     bárbaro — beast, battlerager, ancestral_guardian (bloque 7),
-     berserker (bloque 8), giant (9), storm_herald ×3 (10), wild_heart
-     (11), wild_magic (12), world_tree (13), zealot (14); Guerrero
-     8/8 — arcane_archer, battle_master, cavalier, champion,
-     eldritch_knight, psi_warrior, rune_knight, samurai (bloques 15,
-     CIERRE, ARCANE ARCHER, BATTLE MASTER, CAVALIER, CHAMPION, PSI
-     WARRIOR, RUNE KNIGHT, SAMURAI, ELDRITCH KNIGHT). Arcane Shot:
-     8 opciones con Piercing/Seeking vía sustituir_ataque.
-   - Hechizos de PJ: ver bloque «HECHIZOS DE PJ (sesión 1)» (primer
-     lanzador real: Eldritch Knight).
-   - Mecánica mágica: flag magical en ataques/salvaciones/condiciones
-     (tests/test_magical.py), magic_resistance (tests/test_
-     magic_resistance.py) y nonmagical_resistances/immunities en el
-     loader.
-   - Legendarios y guaridas: puntos legendarios por monstruo
-     (DEFAULT_LEGENDARY_POINTS + LEGENDARY_LAIR_BONUS = 4, siempre;
-     CLI --legendary-points) y acciones de guarida en data/lairs/
-     (lair_phase SIEMPRE activa, corte de iniciativa 20 en
-     engine/combat/encounter.py; tests/test_lair.py). Política fija:
-     siempre en guarida. data/lairs/ del repo vacío: el usuario
-     aportará los JSON reales después.
-   - Inmunidades a condiciones: Combatant.condition_immunities +
-     hook Trait.blocks_condition (tests/test_condition_immunities.py);
-     alias BarbarianFeatures.reckless_active_this_turn.
-   - Ataque Temerario aleatorio (RECKLESS_USE_PROBABILITY = 0.5, CLI
-     --reckless-p) y utilitarias (rules/utility.py: Dodge/Agarrar/
-     Empujar, UTILITY_ACTION_PROBABILITY = 0.05, CLI --utility-p);
-     7 tests anclados a p=0 conservan referencias A/B exactas.
-   - Recuentos de tests citados en bloques: test_fighter (89),
-     test_mastery (13), test_arcane_archer (52), test_battle_master
-     (62), test_cavalier (76), test_champion (45),
-     test_eldritch_knight (43), test_berserker (39), test_giant (21),
-     test_storm_herald (28), test_wild_heart (30), test_wild_magic
-     (30), test_world_tree (27), test_reckless (11), test_utility
-     (17).
-   - Arquitectura congelada en tests/arquitectura/test_arquitectura.py (capas +
-     fachadas).
-   - Grafo de Graphify en graphify-out/ (graph.json, graph.html,
-     GRAPH_REPORT.md), construido con `graphify update .`.
-   - Herramienta de dependencias: `python tools/capas.py`.
+   - `dnd_sim/`: 101 modulos / 24240 lineas; `tests/`: 63 modulos / 27894
+     lineas; 1729 tests coleccionados y en verde.
+   - Medicion global: 168 ficheros Python / 52586 lineas; 46 ficheros
+     superan 400 lineas y 19 funciones superan 80 lineas.
+   - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
+     comunes en rules/classes/common.py.
+   - Hechizos de PJ: ver docs/clases/hechizos_pj.md; primer lanzador real:
+     Eldritch Knight. Diseno congelado segun §6 de AGENTS.md.
+   - Magia, legendarios/guaridas, inmunidades, Ataque Temerario aleatorio
+     (p=0.5) y acciones utilitarias (p=0.05): ver bloques anteriores.
+   - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
+     excepcion de capas unica: model.combatant -> rules.conditions.
+   - Grafo actualizado en graphify-out/; snapshot O3 en
+     graphify-out/2026-11-23-o3/.
+   - Optimización cerrada: O4; siguiente: O5, dividir attack_roll
+     conservando el orden de consumo de RNG.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

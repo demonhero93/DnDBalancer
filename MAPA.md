@@ -41,26 +41,27 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
 - dnd_sim/rules/attach.py · 225 · Enganche: una criatura se latcha sobre otra (cloaker). · DC_DESENGANCHE, Attach, AttachOnHitEffect, enganchador_de, desenganchar, intentar_desenganche
 - dnd_sim/rules/checks.py · 224 · Pruebas de característica de D&D 5e. · CheckResult, ability_check_bonus, skill_bonus, ability_check, skill_check
-- dnd_sim/rules/classes/barbarian/_util.py · 40 · Utilidades compartidas de las subclases del Barbarian. · —
-- dnd_sim/rules/classes/barbarian/features.py · 556 · Clase bárbaro (PHB 2024), sin subclases. · RECKLESS_USE_PROBABILITY, BarbarianFeatures, RageAction, ExtendRageAction, apply_barbarian
+- dnd_sim/rules/classes/barbarian/_util.py · 23 · Utilidades compartidas de las subclases del Barbarian. · —
+- dnd_sim/rules/classes/barbarian/features.py · 545 · Clase bárbaro (PHB 2024), sin subclases. · RECKLESS_USE_PROBABILITY, BarbarianFeatures, RageAction, ExtendRageAction, apply_barbarian
 - dnd_sim/rules/classes/barbarian/subclasses/ancestral_guardian.py · 181 · Subclase Guardián Ancestral del bárbaro (XGtE). · AncestralGuardianFeatures, apply_ancestral_guardian
 - dnd_sim/rules/classes/barbarian/subclasses/battlerager.py · 191 · Subclase Battlerager del bárbaro (SCAG). · BattleragerFeatures, SpikedArmorAction, apply_battlerager
 - dnd_sim/rules/classes/barbarian/subclasses/beast.py · 569 · Path of the Beast (Tasha's Cauldron of Everything, 2014). · BITE_HEAL_BELOW_FRACTION, CALL_THE_HUNT_TEMP_HP, INFECTIOUS_FURY_DICE, FormOfTheBeast, NaturalWeapon, BeastFeatures
 - dnd_sim/rules/classes/barbarian/subclasses/berserker.py · 316 · Subclase Path of the Berserker del bárbaro (PHB 2024). · BerserkerFeatures, IntimidatingPresenceAction, apply_berserker
 - dnd_sim/rules/classes/barbarian/subclasses/giant.py · 286 · Subclase Path of the Giant del bárbaro (Camino del Gigante). · GiantFeatures, MightyImpelAction, apply_giant
 - dnd_sim/rules/classes/barbarian/subclasses/storm_herald.py · 428 · Subclase Path of the Storm Herald del bárbaro (XGE 2014). · StormHeraldFeatures, StormAuraAction, apply_storm_herald
-- dnd_sim/rules/classes/barbarian/subclasses/wild_heart.py · 287 · Subclase Path of the Wild Heart del bárbaro (PHB 2024). · WildHeartFeatures, apply_wild_heart
+- dnd_sim/rules/classes/barbarian/subclasses/wild_heart.py · 281 · Subclase Path of the Wild Heart del bárbaro (PHB 2024). · WildHeartFeatures, apply_wild_heart
 - dnd_sim/rules/classes/barbarian/subclasses/wild_magic.py · 397 · Subclase Path of Wild Magic del bárbaro (TCE 2020). · WildMagicFeatures, WildSurgeAction, apply_wild_magic
 - dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 232 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
-- dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 484 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
+- dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 473 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
 - dnd_sim/rules/classes/base.py · 136 · Registro genérico de clases y subclases jugables. · SubclassDef, ClassDef, normalize_class_name, register_class, apply_class
-- dnd_sim/rules/classes/fighter/_util.py · 32 · Utilidades compartidas de las subclases del Fighter. · —
+- dnd_sim/rules/classes/common.py · 66 · Utilidades puras compartidas por las clases y sus subclases. · —
+- dnd_sim/rules/classes/fighter/_util.py · 12 · Utilidades compartidas de las subclases del Fighter. · —
 - dnd_sim/rules/classes/fighter/actions.py · 133 · Acciones bonus de la clase Fighter (Guerrero). · SecondWindAction, ActionSurgeAction
-- dnd_sim/rules/classes/fighter/features.py · 606 · Clase Fighter (Guerrero, PHB 2024), sin subclases. · FighterFeatures, apply_fighter
+- dnd_sim/rules/classes/fighter/features.py · 581 · Clase Fighter (Guerrero, PHB 2024), sin subclases. · FighterFeatures, apply_fighter
 - dnd_sim/rules/classes/fighter/subclasses/arcane_archer.py · 636 · Subclase Arcane Archer (Arquero Arcano, XGE) del Fighter. · ArcaneArcherFeatures, CurvingShotAction, apply_arcane_archer
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/actions.py · 123 · Acciones bonus de Battle Master (Feinting y Rally). · FeintingAttackAction, BattleMasterRallyAction
-- dnd_sim/rules/classes/fighter/subclasses/battle_master/features.py · 587 · Rasgo Battle Master: maniobras, dados de superioridad y decisiones. · BattleMasterFeatures
-- dnd_sim/rules/classes/fighter/subclasses/cavalier.py · 543 · Subclase Cavalier (Caballero, XGE) del Guerrero. · CavalierFeatures, CavalierMarkAttackAction, apply_cavalier
+- dnd_sim/rules/classes/fighter/subclasses/battle_master/features.py · 580 · Rasgo Battle Master: maniobras, dados de superioridad y decisiones. · BattleMasterFeatures
+- dnd_sim/rules/classes/fighter/subclasses/cavalier.py · 541 · Subclase Cavalier (Caballero, XGE) del Guerrero. · CavalierFeatures, CavalierMarkAttackAction, apply_cavalier
 - dnd_sim/rules/classes/fighter/subclasses/champion.py · 210 · Subclase Champion (Campeón, PHB 2024) del Guerrero. · ChampionFeatures, apply_champion
 - dnd_sim/rules/classes/fighter/subclasses/eldritch_knight.py · 237 · Subclase Eldritch Knight (Caballero Sobrenatural, PHB 2024). · ELDRITCH_KNIGHT_SPELLS, EldritchKnightFeatures, apply_eldritch_knight
 - dnd_sim/rules/classes/fighter/subclasses/psi_warrior.py · 522 · Subclase Psi Warrior (Guerrero Psiónico, PHB 2024) del Guerrero. · PsiWarriorFeatures, PsiBulwarkAction, TelekineticMasterAction, TelekineticMasterAttackAction, apply_psi_warrior

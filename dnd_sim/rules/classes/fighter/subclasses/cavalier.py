@@ -72,6 +72,7 @@ from ....conditions import Condition, EscapeCheck, apply_condition
 from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
 from ....usage import ActionUsage, UsageKind
+from ...common import _armas_propias
 from .._util import _de
 from ..features import FighterFeatures, _contexto, _es_aliado
 
@@ -86,10 +87,7 @@ def _armas_melee_de(criatura: Any) -> tuple:
     Mismo criterio que ``battle_master._armas_melee_propias``:
     ``attacks`` si existe, si no ``weapons`` + ``dynamic_weapons``.
     """
-    ataques = list(getattr(criatura, "attacks", None) or []) or (
-        list(getattr(criatura, "weapons", None) or [])
-        + list(getattr(criatura, "dynamic_weapons", None) or []))
-    return tuple(a for a in ataques
+    return tuple(a for a in _armas_propias(criatura)
                  if getattr(a, "range_type", None) is AttackRange.MELEE)
 
 

@@ -72,6 +72,7 @@ from ....saves import SaveResult, saving_throw
 from ....traits.base import Trait
 from ....usage import ActionUsage, UsageKind
 from .._util import _de, _furia_de
+from ...common import _cobertura, _es_aliado_vivo
 from ..features import BarbarianFeatures, _contexto
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
@@ -107,24 +108,12 @@ def _reserva_dados(level: int) -> int:
 
 def _en_60_pies(rng: Any) -> bool:
     """¿Está a 60 pies? (cobertura, sin posiciones)."""
-    p = float(ZEALOT_COVERAGE_PROBABILITY)
-    if p <= 0.0:
-        return False
-    if p >= 1.0:
-        return True
-    if rng is None:
-        return True  # sin RNG: cobertura completa (no inventa tiradas)
-    return rng.random() < p
+    return _cobertura(rng, float(ZEALOT_COVERAGE_PROBABILITY))
 
 
 def _es_aliado(owner: Any, criatura: Any, rng: Any) -> bool:
     """¿``criatura`` es un aliado vivo de ``owner`` en cobertura?"""
-    if criatura is None or criatura is owner:
-        return False
-    if not getattr(criatura, "alive", True):
-        return False
-    hostil = getattr(owner, "is_hostile_to", None)
-    if hostil is not None and hostil(criatura):
+    if not _es_aliado_vivo(owner, criatura):
         return False
     return _en_60_pies(rng)
 

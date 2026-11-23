@@ -27,6 +27,7 @@ from .....saves import registrar_resistencia, saving_throw
 from .....traits.base import AtaqueSustituido, Trait
 from ..._util import _TAMANOS, _orden_tamano
 from ...features import _es_aliado
+from ....common import _armas_propias
 
 #: Maniobras que se ejecutan al impactar (punto de decisión único).
 #: Feinting es acción bonus (A5) y no entra aquí.
@@ -49,14 +50,6 @@ MANEUVERS_MELEE_ONLY: frozenset[str] = frozenset(
 
 #: Maniobras que se ejecutan tras un FALLO (solo Precision hoy).
 MANEUVERS_ON_MISS: tuple[str, ...] = ("Precision Attack",)
-
-
-def _armas_propias(criatura: Any) -> tuple:
-    """Armas propias: ``attacks``, o ``weapons`` + ``dynamic_weapons``."""
-    ataques = list(getattr(criatura, "attacks", None) or []) or (
-        list(getattr(criatura, "weapons", None) or [])
-        + list(getattr(criatura, "dynamic_weapons", None) or []))
-    return tuple(ataques)
 
 
 def _armas_melee_propias(criatura: Any) -> tuple:
