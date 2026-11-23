@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795467309.513013,
-    "seen": 1795467420.2311225,
-    "ast_hash": "1ecc1707a5c2daf66cc4467092ae10d2",
+    "mtime": 1795467457.1809137,
+    "seen": 1795468541.5576649,
+    "ast_hash": "7b5c66390f27facd98e69ceee80f085e",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -1626,15 +1626,15 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1795329744.9648223,
-    "seen": 1795330570.1668897,
-    "ast_hash": "828d8bfd4294cc4584fac384a1f12cf5",
+    "mtime": 1795468279.3952227,
+    "seen": 1795468541.5576649,
+    "ast_hash": "adc8df016e2703fd4578ba150afea3cf",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1795328472.4479449,
-    "seen": 1795328800.2073143,
-    "ast_hash": "8be9bc9719676f33a67c306ef1e17c82",
+    "mtime": 1795468377.6158512,
+    "seen": 1795468541.5576649,
+    "ast_hash": "cc5810c37d9cf4695a154ec4257c433e",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -2034,8 +2034,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795467239.2497535,
-    "seen": 1795467277.355056,
+    "mtime": 1795468508.382399,
+    "seen": 1795468541.5576649,
     "ast_hash": "63e5d18b64e67213f5bca1988a750836",
     "semantic_hash": ""
   },

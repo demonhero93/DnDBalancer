@@ -23,6 +23,9 @@ O8 · Inventario autogenerado de puntos de extensión — [x] (2026-11-23; ver P
 O9 · Estado cuantitativo centralizado — [x] (2026-11-23; ver PASOS)
 - `tools/estado.py` informa módulos, líneas y tests actuales.
 
+O10 · Comparación dorada por subclase — [x] (2026-11-23; ver PASOS)
+- `tools/dorado.py` detecta subclases registradas y las compara con semilla fija.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

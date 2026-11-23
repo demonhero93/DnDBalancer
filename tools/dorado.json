@@ -352,5 +352,1638 @@
       "NPC": 1.0,
       "PJ": 0.0
     }
+  },
+  "subclase_barbarian_ancestral_guardian": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.93,
+      "Mantener la Furia": 0.53,
+      "Multiattack": 17.766666666666666
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 300,
+      "Esquivar": 279,
+      "Mantener la Furia": 159,
+      "Multiattack": 5330
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 7.223333333333334,
+    "conditions_applied_avg": {
+      "grappled": 0.21333333333333335,
+      "prone": 2.06
+    },
+    "damage_dealt_avg": {
+      "Barbaro [ancestral_guardian]": 118.66666666666667,
+      "Gladiator": 19.843333333333334
+    },
+    "damage_received_avg": {
+      "Barbaro [ancestral_guardian]": 19.843333333333334,
+      "Gladiator": 118.66666666666667
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.38,
+      "prone": 2.37
+    },
+    "escape_successes_avg": {
+      "grappled": 0.18666666666666668,
+      "prone": 1.6466666666666667
+    },
+    "hp_left_avg": {
+      "Barbaro [ancestral_guardian]": 40.156666666666666,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [ancestral_guardian]": 66.92777777777778,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [ancestral_guardian]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.43333333333333335,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [ancestral_guardian]": 0.43333333333333335,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.5666666666666667,
+    "hp_min_frac_p5": 0.3333333333333333,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [ancestral_guardian]": 0.0
+    },
+    "rounds_avg": 9.766666666666667,
+    "rounds_max": 19,
+    "rounds_median": 10.0,
+    "rounds_p10": 7,
+    "rounds_p50": 10,
+    "rounds_p90": 13,
+    "rounds_p99": 16,
+    "rounds_std": 2.5869329759818327,
+    "teams": {
+      "Barbaro [ancestral_guardian]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_battlerager": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Armadura con púas": 5.35,
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.64,
+      "Mantener la Furia": 0.17,
+      "Multiattack": 12.97
+    },
+    "action_uses_total": {
+      "Armadura con púas": 1605,
+      "Entrar en Furia": 300,
+      "Esquivar": 192,
+      "Mantener la Furia": 51,
+      "Multiattack": 3891
+    },
+    "any_pj_downed_rate": 0.0033333333333333335,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.97,
+    "conditions_applied_avg": {
+      "grappled": 0.24,
+      "prone": 1.5733333333333333
+    },
+    "damage_dealt_avg": {
+      "Barbaro [battlerager]": 118.11666666666666,
+      "Gladiator": 14.3
+    },
+    "damage_received_avg": {
+      "Barbaro [battlerager]": 14.3,
+      "Gladiator": 118.11666666666666
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.43,
+      "prone": 1.6833333333333333
+    },
+    "escape_successes_avg": {
+      "grappled": 0.18,
+      "prone": 1.18
+    },
+    "hp_left_avg": {
+      "Barbaro [battlerager]": 45.71,
+      "Gladiator": 0.05
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [battlerager]": 76.18333333333334,
+      "Gladiator": 0.044642857142857144
+    },
+    "hp_max": {
+      "Barbaro [battlerager]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.5666666666666667,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [battlerager]": 0.5666666666666667,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.6666666666666666,
+    "hp_min_frac_p5": 0.48333333333333334,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [battlerager]": 0.0033333333333333335
+    },
+    "rounds_avg": 7.24,
+    "rounds_max": 14,
+    "rounds_median": 7.0,
+    "rounds_p10": 5,
+    "rounds_p50": 7,
+    "rounds_p90": 10,
+    "rounds_p99": 12,
+    "rounds_std": 1.7876614146233993,
+    "teams": {
+      "Barbaro [battlerager]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0033333333333333335,
+      "PJ": 0.9966666666666667
+    }
+  },
+  "subclase_barbarian_beast": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Atacar": 9.423333333333334,
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.9866666666666667,
+      "Mantener la Furia": 0.4633333333333333,
+      "Multiattack": 8.43
+    },
+    "action_uses_total": {
+      "Atacar": 2827,
+      "Entrar en Furia": 300,
+      "Esquivar": 296,
+      "Mantener la Furia": 139,
+      "Multiattack": 2529
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 7.973333333333334,
+    "conditions_applied_avg": {
+      "grappled": 0.24666666666666667,
+      "prone": 1.1866666666666668
+    },
+    "damage_dealt_avg": {
+      "Barbaro [beast]": 118.15,
+      "Gladiator": 18.64
+    },
+    "damage_received_avg": {
+      "Barbaro [beast]": 18.64,
+      "Gladiator": 118.15
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.49666666666666665,
+      "prone": 1.35
+    },
+    "escape_successes_avg": {
+      "grappled": 0.22333333333333333,
+      "prone": 1.02
+    },
+    "hp_left_avg": {
+      "Barbaro [beast]": 41.54,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [beast]": 69.23333333333333,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [beast]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.45,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [beast]": 0.45,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.5833333333333334,
+    "hp_min_frac_p5": 0.38333333333333336,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [beast]": 0.0
+    },
+    "rounds_avg": 9.906666666666666,
+    "rounds_max": 20,
+    "rounds_median": 9.0,
+    "rounds_p10": 7,
+    "rounds_p50": 9,
+    "rounds_p90": 14,
+    "rounds_p99": 17,
+    "rounds_std": 2.74067307223771,
+    "teams": {
+      "Barbaro [beast]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_berserker": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.7233333333333334,
+      "Mantener la Furia": 0.37,
+      "Multiattack": 14.106666666666667
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 300,
+      "Esquivar": 217,
+      "Mantener la Furia": 111,
+      "Multiattack": 4232
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 4.93,
+    "conditions_applied_avg": {
+      "grappled": 0.16666666666666666,
+      "prone": 1.6666666666666667
+    },
+    "damage_dealt_avg": {
+      "Barbaro [berserker]": 121.08666666666667,
+      "Gladiator": 15.3
+    },
+    "damage_received_avg": {
+      "Barbaro [berserker]": 15.3,
+      "Gladiator": 121.08666666666667
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.26666666666666666,
+      "prone": 1.8933333333333333
+    },
+    "escape_successes_avg": {
+      "grappled": 0.13,
+      "prone": 1.33
+    },
+    "hp_left_avg": {
+      "Barbaro [berserker]": 44.7,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [berserker]": 74.5,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [berserker]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.5166666666666667,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [berserker]": 0.5166666666666667,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.65,
+    "hp_min_frac_p5": 0.4166666666666667,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [berserker]": 0.0
+    },
+    "rounds_avg": 7.796666666666667,
+    "rounds_max": 18,
+    "rounds_median": 8.0,
+    "rounds_p10": 5,
+    "rounds_p50": 8,
+    "rounds_p90": 11,
+    "rounds_p99": 13,
+    "rounds_std": 2.2909944468626624,
+    "teams": {
+      "Barbaro [berserker]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_giant": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.85,
+      "Mantener la Furia": 0.43,
+      "Multiattack": 17.06
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 300,
+      "Esquivar": 255,
+      "Mantener la Furia": 129,
+      "Multiattack": 5118
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.92,
+    "conditions_applied_avg": {
+      "grappled": 0.21333333333333335,
+      "prone": 2.033333333333333
+    },
+    "damage_dealt_avg": {
+      "Barbaro [giant]": 118.88333333333334,
+      "Gladiator": 19.656666666666666
+    },
+    "damage_received_avg": {
+      "Barbaro [giant]": 19.656666666666666,
+      "Gladiator": 118.88333333333334
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.42333333333333334,
+      "prone": 2.276666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.16333333333333333,
+      "prone": 1.63
+    },
+    "hp_left_avg": {
+      "Barbaro [giant]": 40.343333333333334,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [giant]": 67.2388888888889,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [giant]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.43333333333333335,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [giant]": 0.43333333333333335,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.55,
+    "hp_min_frac_p5": 0.35,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [giant]": 0.0
+    },
+    "rounds_avg": 9.413333333333334,
+    "rounds_max": 17,
+    "rounds_median": 9.0,
+    "rounds_p10": 6,
+    "rounds_p50": 9,
+    "rounds_p90": 13,
+    "rounds_p99": 16,
+    "rounds_std": 2.4649182992996383,
+    "teams": {
+      "Barbaro [giant]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_storm_herald": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Activar Aura de Tormenta": 5.693333333333333,
+      "Entrar en Furia": 1.15,
+      "Esquivar": 0.74,
+      "Mantener la Furia": 0.21,
+      "Multiattack": 14.096666666666666
+    },
+    "action_uses_total": {
+      "Activar Aura de Tormenta": 1708,
+      "Entrar en Furia": 345,
+      "Esquivar": 222,
+      "Mantener la Furia": 63,
+      "Multiattack": 4229
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 5.15,
+    "conditions_applied_avg": {
+      "grappled": 0.19666666666666666,
+      "prone": 1.6466666666666667
+    },
+    "damage_dealt_avg": {
+      "Barbaro [storm_herald_desert]": 117.80333333333333,
+      "Gladiator": 15.816666666666666
+    },
+    "damage_received_avg": {
+      "Barbaro [storm_herald_desert]": 15.816666666666666,
+      "Gladiator": 117.80333333333333
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.36666666666666664,
+      "prone": 1.92
+    },
+    "escape_successes_avg": {
+      "grappled": 0.18333333333333332,
+      "prone": 1.34
+    },
+    "hp_left_avg": {
+      "Barbaro [storm_herald_desert]": 44.18333333333333,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [storm_herald_desert]": 73.63888888888889,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [storm_herald_desert]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.5166666666666667,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [storm_herald_desert]": 0.5166666666666667,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.6333333333333333,
+    "hp_min_frac_p5": 0.4666666666666667,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [storm_herald_desert]": 0.0
+    },
+    "rounds_avg": 7.8533333333333335,
+    "rounds_max": 15,
+    "rounds_median": 8.0,
+    "rounds_p10": 6,
+    "rounds_p50": 8,
+    "rounds_p90": 11,
+    "rounds_p99": 12,
+    "rounds_std": 1.9074823430084193,
+    "teams": {
+      "Barbaro [storm_herald_desert]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_wild_heart": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.9,
+      "Mantener la Furia": 0.48333333333333334,
+      "Multiattack": 17.523333333333333
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 300,
+      "Esquivar": 270,
+      "Mantener la Furia": 145,
+      "Multiattack": 5257
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.92,
+    "conditions_applied_avg": {
+      "grappled": 0.16,
+      "prone": 1.8866666666666667
+    },
+    "damage_dealt_avg": {
+      "Barbaro [wild_heart]": 119.12,
+      "Gladiator": 18.976666666666667
+    },
+    "damage_received_avg": {
+      "Barbaro [wild_heart]": 18.976666666666667,
+      "Gladiator": 119.12
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.2866666666666667,
+      "prone": 2.1033333333333335
+    },
+    "escape_successes_avg": {
+      "grappled": 0.13333333333333333,
+      "prone": 1.5
+    },
+    "hp_left_avg": {
+      "Barbaro [wild_heart]": 41.02333333333333,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [wild_heart]": 68.37222222222222,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [wild_heart]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.45,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [wild_heart]": 0.45,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.5666666666666667,
+    "hp_min_frac_p5": 0.36666666666666664,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [wild_heart]": 0.0
+    },
+    "rounds_avg": 9.596666666666666,
+    "rounds_max": 19,
+    "rounds_median": 9.0,
+    "rounds_p10": 6,
+    "rounds_p50": 9,
+    "rounds_p90": 13,
+    "rounds_p99": 18,
+    "rounds_std": 2.7314200620841085,
+    "teams": {
+      "Barbaro [wild_heart]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_wild_magic": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.02,
+      "Espíritu intangible": 0.7333333333333333,
+      "Esquivar": 0.9366666666666666,
+      "Mantener la Furia": 0.49,
+      "Multiattack": 16.773333333333333
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 306,
+      "Espíritu intangible": 220,
+      "Esquivar": 281,
+      "Mantener la Furia": 147,
+      "Multiattack": 5032
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.723333333333334,
+    "conditions_applied_avg": {
+      "grappled": 0.22,
+      "prone": 1.8866666666666667
+    },
+    "damage_dealt_avg": {
+      "Barbaro [wild_magic]": 118.73,
+      "Gladiator": 18.753333333333334
+    },
+    "damage_received_avg": {
+      "Barbaro [wild_magic]": 18.753333333333334,
+      "Gladiator": 118.73
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.38666666666666666,
+      "prone": 2.1933333333333334
+    },
+    "escape_successes_avg": {
+      "grappled": 0.18333333333333332,
+      "prone": 1.54
+    },
+    "hp_left_avg": {
+      "Barbaro [wild_magic]": 41.24666666666667,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [wild_magic]": 68.74444444444445,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [wild_magic]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.43333333333333335,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [wild_magic]": 0.43333333333333335,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.5833333333333334,
+    "hp_min_frac_p5": 0.35,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [wild_magic]": 0.0
+    },
+    "rounds_avg": 9.29,
+    "rounds_max": 20,
+    "rounds_median": 9.0,
+    "rounds_p10": 6,
+    "rounds_p50": 9,
+    "rounds_p90": 13,
+    "rounds_p99": 18,
+    "rounds_std": 2.6881034206294965,
+    "teams": {
+      "Barbaro [wild_magic]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_world_tree": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.0,
+      "Esquivar": 0.8366666666666667,
+      "Mantener la Furia": 0.43333333333333335,
+      "Multiattack": 17.076666666666668
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 300,
+      "Esquivar": 251,
+      "Mantener la Furia": 130,
+      "Multiattack": 5123
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.52,
+    "conditions_applied_avg": {
+      "grappled": 0.17333333333333334,
+      "prone": 2.0833333333333335
+    },
+    "damage_dealt_avg": {
+      "Barbaro [world_tree]": 118.55333333333333,
+      "Gladiator": 14.68
+    },
+    "damage_received_avg": {
+      "Barbaro [world_tree]": 14.68,
+      "Gladiator": 118.55333333333333
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.39,
+      "prone": 2.57
+    },
+    "escape_successes_avg": {
+      "grappled": 0.14333333333333334,
+      "prone": 1.7266666666666666
+    },
+    "hp_left_avg": {
+      "Barbaro [world_tree]": 45.32,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [world_tree]": 75.53333333333333,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [world_tree]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.48333333333333334,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [world_tree]": 0.48333333333333334,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.65,
+    "hp_min_frac_p5": 0.43333333333333335,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [world_tree]": 0.0
+    },
+    "rounds_avg": 9.39,
+    "rounds_max": 18,
+    "rounds_median": 9.0,
+    "rounds_p10": 6,
+    "rounds_p50": 9,
+    "rounds_p90": 13,
+    "rounds_p99": 16,
+    "rounds_std": 2.650389908422281,
+    "teams": {
+      "Barbaro [world_tree]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_barbarian_zealot": {
+    "action_limits": {
+      "Entrar en Furia": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 3
+      }
+    },
+    "action_uses_avg": {
+      "Entrar en Furia": 1.04,
+      "Esquivar": 0.7966666666666666,
+      "Guerrero de los Dioses": 1.6466666666666667,
+      "Mantener la Furia": 0.35333333333333333,
+      "Multiattack": 14.323333333333334
+    },
+    "action_uses_total": {
+      "Entrar en Furia": 312,
+      "Esquivar": 239,
+      "Guerrero de los Dioses": 494,
+      "Mantener la Furia": 106,
+      "Multiattack": 4297
+    },
+    "any_pj_downed_rate": 0.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 5.553333333333334,
+    "conditions_applied_avg": {
+      "grappled": 0.15666666666666668,
+      "prone": 1.5533333333333332
+    },
+    "damage_dealt_avg": {
+      "Barbaro [zealot]": 121.08,
+      "Gladiator": 17.723333333333333
+    },
+    "damage_received_avg": {
+      "Barbaro [zealot]": 17.723333333333333,
+      "Gladiator": 121.08
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.27,
+      "prone": 1.78
+    },
+    "escape_successes_avg": {
+      "grappled": 0.13666666666666666,
+      "prone": 1.23
+    },
+    "hp_left_avg": {
+      "Barbaro [zealot]": 51.81666666666667,
+      "Gladiator": 0
+    },
+    "hp_left_pct_avg": {
+      "Barbaro [zealot]": 86.36111111111113,
+      "Gladiator": 0.0
+    },
+    "hp_max": {
+      "Barbaro [zealot]": 60,
+      "Gladiator": 112
+    },
+    "hp_min_frac_p10": 0.65,
+    "hp_min_frac_p10_by_name": {
+      "Barbaro [zealot]": 0.65,
+      "Gladiator": 0.0
+    },
+    "hp_min_frac_p25": 0.7833333333333333,
+    "hp_min_frac_p5": 0.5666666666666667,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Barbaro [zealot]": 0.0
+    },
+    "rounds_avg": 7.923333333333333,
+    "rounds_max": 15,
+    "rounds_median": 8.0,
+    "rounds_p10": 5,
+    "rounds_p50": 8,
+    "rounds_p90": 11,
+    "rounds_p99": 14,
+    "rounds_std": 2.1903094657046878,
+    "teams": {
+      "Barbaro [zealot]": "PJ",
+      "Gladiator": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
+  "subclase_fighter_arcane_archer": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.64,
+      "Multiattack": 32.55,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.9233333333333333
+    },
+    "action_uses_total": {
+      "Esquivar": 492,
+      "Multiattack": 9765,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 877
+    },
+    "any_pj_downed_rate": 0.44,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 21.773333333333333,
+    "conditions_applied_avg": {
+      "grappled": 0.25666666666666665,
+      "incapacitated": 0.32666666666666666,
+      "prone": 0.25666666666666665
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 62.46666666666667,
+      "Guerrero [arcane_archer]": 102.8
+    },
+    "damage_received_avg": {
+      "Gladiator": 102.8,
+      "Guerrero [arcane_archer]": 62.46666666666667
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.5833333333333334,
+      "prone": 0.3466666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.24,
+      "prone": 0.25
+    },
+    "hp_left_avg": {
+      "Gladiator": 11.636666666666667,
+      "Guerrero [arcane_archer]": 13.033333333333333
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 10.389880952380953,
+      "Guerrero [arcane_archer]": 26.066666666666666
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [arcane_archer]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [arcane_archer]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [arcane_archer]": 0.44
+    },
+    "rounds_avg": 17.463333333333335,
+    "rounds_max": 31,
+    "rounds_median": 17.0,
+    "rounds_p10": 12,
+    "rounds_p50": 17,
+    "rounds_p90": 22,
+    "rounds_p99": 26,
+    "rounds_std": 3.840397838187543,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [arcane_archer]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {
+      "Gladiator": 0.62
+    },
+    "win_rate": {
+      "NPC": 0.44,
+      "PJ": 0.56
+    }
+  },
+  "subclase_fighter_battle_master": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Ataque de Engaño": 3.82,
+      "Esquivar": 1.8,
+      "Multiattack": 33.98,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.9366666666666665
+    },
+    "action_uses_total": {
+      "Ataque de Engaño": 1146,
+      "Esquivar": 540,
+      "Multiattack": 10194,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 881
+    },
+    "any_pj_downed_rate": 0.4766666666666667,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 22.753333333333334,
+    "conditions_applied_avg": {
+      "grappled": 0.25,
+      "prone": 0.2633333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 65.9,
+      "Guerrero [battle_master]": 100.63333333333334
+    },
+    "damage_received_avg": {
+      "Gladiator": 100.63333333333334,
+      "Guerrero [battle_master]": 65.9
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.54,
+      "prone": 0.3466666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.23333333333333334,
+      "prone": 0.2633333333333333
+    },
+    "hp_left_avg": {
+      "Gladiator": 12.946666666666667,
+      "Guerrero [battle_master]": 11.213333333333333
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 11.55952380952381,
+      "Guerrero [battle_master]": 22.426666666666666
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [battle_master]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [battle_master]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [battle_master]": 0.4766666666666667
+    },
+    "rounds_avg": 17.923333333333332,
+    "rounds_max": 31,
+    "rounds_median": 18.0,
+    "rounds_p10": 13,
+    "rounds_p50": 18,
+    "rounds_p90": 23,
+    "rounds_p99": 29,
+    "rounds_std": 4.295438148651298,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [battle_master]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.4766666666666667,
+      "PJ": 0.5233333333333333
+    }
+  },
+  "subclase_fighter_cavalier": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.8566666666666667,
+      "Multiattack": 37.24333333333333,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.986666666666667
+    },
+    "action_uses_total": {
+      "Esquivar": 557,
+      "Multiattack": 11173,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 896
+    },
+    "any_pj_downed_rate": 0.6966666666666667,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 24.38,
+    "conditions_applied_avg": {
+      "grappled": 0.2733333333333333,
+      "prone": 0.27
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 71.75,
+      "Guerrero [cavalier]": 88.37
+    },
+    "damage_received_avg": {
+      "Gladiator": 88.37,
+      "Guerrero [cavalier]": 71.75
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.5366666666666666,
+      "prone": 0.38666666666666666
+    },
+    "escape_successes_avg": {
+      "grappled": 0.26666666666666666,
+      "prone": 0.2633333333333333
+    },
+    "hp_left_avg": {
+      "Gladiator": 24.653333333333332,
+      "Guerrero [cavalier]": 5.7
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 22.01190476190476,
+      "Guerrero [cavalier]": 11.4
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [cavalier]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [cavalier]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [cavalier]": 0.6966666666666667
+    },
+    "rounds_avg": 19.62,
+    "rounds_max": 36,
+    "rounds_median": 19.0,
+    "rounds_p10": 14,
+    "rounds_p50": 19,
+    "rounds_p90": 25,
+    "rounds_p99": 31,
+    "rounds_std": 4.689946694793023,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [cavalier]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.6966666666666667,
+      "PJ": 0.30333333333333334
+    }
+  },
+  "subclase_fighter_champion": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 2.0233333333333334,
+      "Multiattack": 37.263333333333335,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.93
+    },
+    "action_uses_total": {
+      "Esquivar": 607,
+      "Multiattack": 11179,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 879
+    },
+    "any_pj_downed_rate": 0.5166666666666667,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 24.84,
+    "conditions_applied_avg": {
+      "grappled": 0.22,
+      "prone": 0.27
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 65.63666666666667,
+      "Guerrero [champion]": 97.78333333333333
+    },
+    "damage_received_avg": {
+      "Gladiator": 97.78333333333333,
+      "Guerrero [champion]": 65.63666666666667
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.41333333333333333,
+      "prone": 0.36333333333333334
+    },
+    "escape_successes_avg": {
+      "grappled": 0.21333333333333335,
+      "prone": 0.2633333333333333
+    },
+    "hp_left_avg": {
+      "Gladiator": 16.13,
+      "Guerrero [champion]": 10.46
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 14.401785714285714,
+      "Guerrero [champion]": 20.92
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [champion]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 0.5166666666666667
+    },
+    "rounds_avg": 19.596666666666668,
+    "rounds_max": 36,
+    "rounds_median": 19.0,
+    "rounds_p10": 14,
+    "rounds_p50": 19,
+    "rounds_p90": 25,
+    "rounds_p99": 31,
+    "rounds_std": 4.381855264103956,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.5166666666666667,
+      "PJ": 0.48333333333333334
+    }
+  },
+  "subclase_fighter_eldritch_knight": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Burning Hands": 0.8033333333333333,
+      "Charm Person": 0.7133333333333334,
+      "Chromatic Orb": 0.74,
+      "Color Spray": 0.66,
+      "Esquivar": 1.8133333333333332,
+      "Multiattack": 22.263333333333332,
+      "Oleada de Acción": 0.99,
+      "Shocking Grasp": 4.833333333333333,
+      "Tomar Aliento": 2.7333333333333334,
+      "True Strike": 4.84
+    },
+    "action_uses_total": {
+      "Burning Hands": 241,
+      "Charm Person": 214,
+      "Chromatic Orb": 222,
+      "Color Spray": 198,
+      "Esquivar": 544,
+      "Multiattack": 6679,
+      "Oleada de Acción": 297,
+      "Shocking Grasp": 1450,
+      "Tomar Aliento": 820,
+      "True Strike": 1452
+    },
+    "any_pj_downed_rate": 0.8433333333333334,
+    "area_targets_avg": 1,
+    "area_uses_total": 241,
+    "attacks_vs_at_range_avg": 12.606666666666667,
+    "conditions_applied_avg": {
+      "blinded": 0.10333333333333333,
+      "charmed": 0.14333333333333334,
+      "grappled": 0.21666666666666667,
+      "prone": 0.19333333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 69.83666666666667,
+      "Guerrero [eldritch_knight]": 53.18666666666667
+    },
+    "damage_received_avg": {
+      "Gladiator": 53.18666666666667,
+      "Guerrero [eldritch_knight]": 69.83666666666667
+    },
+    "draw_rate": 0.08666666666666667,
+    "escape_attempts_avg": {
+      "grappled": 0.45,
+      "prone": 0.2633333333333333
+    },
+    "escape_successes_avg": {
+      "grappled": 0.20666666666666667,
+      "prone": 0.17666666666666667
+    },
+    "hp_left_avg": {
+      "Gladiator": 59.12,
+      "Guerrero [eldritch_knight]": 6.773333333333333
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 52.78571428571428,
+      "Guerrero [eldritch_knight]": 13.546666666666669
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [eldritch_knight]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.10714285714285714,
+      "Guerrero [eldritch_knight]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [eldritch_knight]": 0.8433333333333334
+    },
+    "rounds_avg": 27.376666666666665,
+    "rounds_max": 100,
+    "rounds_median": 20.0,
+    "rounds_p10": 14,
+    "rounds_p50": 20,
+    "rounds_p90": 36,
+    "rounds_p99": 100,
+    "rounds_std": 23.157895461855386,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [eldritch_knight]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.8433333333333334,
+      "PJ": 0.07
+    }
+  },
+  "subclase_fighter_psi_warrior": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.8733333333333333,
+      "Multiattack": 35.03333333333333,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.9233333333333333
+    },
+    "action_uses_total": {
+      "Esquivar": 562,
+      "Multiattack": 10510,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 877
+    },
+    "any_pj_downed_rate": 0.44666666666666666,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 22.83,
+    "conditions_applied_avg": {
+      "grappled": 0.30666666666666664,
+      "prone": 0.30666666666666664
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 58.85,
+      "Guerrero [psi_warrior]": 103.21333333333334
+    },
+    "damage_received_avg": {
+      "Gladiator": 103.21333333333334,
+      "Guerrero [psi_warrior]": 58.85
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.6166666666666667,
+      "prone": 0.4166666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.29333333333333333,
+      "prone": 0.2966666666666667
+    },
+    "hp_left_avg": {
+      "Gladiator": 10.723333333333333,
+      "Guerrero [psi_warrior]": 14.403333333333334
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 9.574404761904761,
+      "Guerrero [psi_warrior]": 28.80666666666667
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [psi_warrior]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [psi_warrior]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [psi_warrior]": 0.44666666666666666
+    },
+    "rounds_avg": 18.496666666666666,
+    "rounds_max": 36,
+    "rounds_median": 18.0,
+    "rounds_p10": 13,
+    "rounds_p50": 18,
+    "rounds_p90": 24,
+    "rounds_p99": 30,
+    "rounds_std": 4.456828718070981,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [psi_warrior]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.44666666666666666,
+      "PJ": 0.5533333333333333
+    }
+  },
+  "subclase_fighter_rune_knight": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.1033333333333333,
+      "Giant's Might": 0.9366666666666666,
+      "Multiattack": 23.21,
+      "Oleada de Acción": 0.8933333333333333,
+      "Tomar Aliento": 1.8633333333333333
+    },
+    "action_uses_total": {
+      "Esquivar": 331,
+      "Giant's Might": 281,
+      "Multiattack": 6963,
+      "Oleada de Acción": 268,
+      "Tomar Aliento": 559
+    },
+    "any_pj_downed_rate": 0.10333333333333333,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 15.286666666666667,
+    "conditions_applied_avg": {
+      "charmed": 0.4166666666666667,
+      "grappled": 0.15666666666666668,
+      "incapacitated": 0.4166666666666667,
+      "prone": 0.16666666666666666
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 30.966666666666665,
+      "Guerrero [rune_knight]": 88.58
+    },
+    "damage_received_avg": {
+      "Gladiator": 88.58,
+      "Guerrero [rune_knight]": 30.966666666666665
+    },
+    "draw_rate": 0.24333333333333335,
+    "escape_attempts_avg": {
+      "grappled": 0.22333333333333333,
+      "prone": 0.20666666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.12,
+      "prone": 0.13666666666666666
+    },
+    "hp_left_avg": {
+      "Gladiator": 26.89,
+      "Guerrero [rune_knight]": 34.97666666666667
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 24.008928571428573,
+      "Guerrero [rune_knight]": 69.95333333333333
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [rune_knight]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [rune_knight]": 0.0
+    },
+    "hp_min_frac_p25": 0.44,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [rune_knight]": 0.10333333333333333
+    },
+    "rounds_avg": 36.99,
+    "rounds_max": 100,
+    "rounds_median": 18.0,
+    "rounds_p10": 12,
+    "rounds_p50": 18,
+    "rounds_p90": 100,
+    "rounds_p99": 100,
+    "rounds_std": 35.89749155581766,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [rune_knight]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.10333333333333333,
+      "PJ": 0.6533333333333333
+    }
+  },
+  "subclase_fighter_samurai": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.98,
+      "Multiattack": 37.93,
+      "Oleada de Acción": 1.0,
+      "Tomar Aliento": 2.9766666666666666
+    },
+    "action_uses_total": {
+      "Esquivar": 594,
+      "Multiattack": 11379,
+      "Oleada de Acción": 300,
+      "Tomar Aliento": 893
+    },
+    "any_pj_downed_rate": 0.55,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 25.8,
+    "conditions_applied_avg": {
+      "grappled": 0.29333333333333333,
+      "prone": 0.30333333333333334
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 65.73,
+      "Guerrero [samurai]": 98.63666666666667
+    },
+    "damage_received_avg": {
+      "Gladiator": 98.63666666666667,
+      "Guerrero [samurai]": 65.73
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.6666666666666666,
+      "prone": 0.42333333333333334
+    },
+    "escape_successes_avg": {
+      "grappled": 0.28,
+      "prone": 0.2866666666666667
+    },
+    "hp_left_avg": {
+      "Gladiator": 14.993333333333334,
+      "Guerrero [samurai]": 9.01
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 13.386904761904765,
+      "Guerrero [samurai]": 18.02
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [samurai]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [samurai]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [samurai]": 0.55
+    },
+    "rounds_avg": 20.05,
+    "rounds_max": 33,
+    "rounds_median": 19.5,
+    "rounds_p10": 15,
+    "rounds_p50": 19,
+    "rounds_p90": 25,
+    "rounds_p99": 31,
+    "rounds_std": 4.049794233455983,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [samurai]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.55,
+      "PJ": 0.45
+    }
   }
 }

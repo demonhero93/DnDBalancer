@@ -1,7 +1,7 @@
 # Graph Report - DnDBalancer  (2026-11-23)
 
 ## Corpus Check
-- 357 files · ~300,140 words
+- 357 files · ~300,251 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .lock 1, .ini 1)
 

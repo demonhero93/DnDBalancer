@@ -1,8 +1,8 @@
 """Comparación dorada (paso O0 del plan): red de seguridad del RNG.
 
-Guarda o compara las estadísticas completas de tres combates
-representativos con semilla fija. Cualquier refactor que cambie el orden
-de consumo de RNG altera la salida y `--comparar` lo detecta.
+Guarda o compara las estadísticas completas de tres combates generales y
+uno por cada subclase registrada, con semilla fija. Cualquier refactor que
+cambie el orden de consumo de RNG altera la salida y `--comparar` lo detecta.
 
 Uso:
     python tools/dorado.py --guardar    # crea tools/dorado.json
@@ -13,6 +13,7 @@ Sin red: los monstruos salen de `cache/` (ya descargados).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import random
@@ -27,12 +28,13 @@ warnings.filterwarnings("ignore")
 
 from dnd_sim.data.loader import load_monster  # noqa: E402
 from dnd_sim.engine.stats import simulate  # noqa: E402
+from dnd_sim.rules.classes.base import CLASSES, apply_class  # noqa: E402
 
 RUTA_JSON = RAIZ / "tools" / "dorado.json"
 N = 300  # combates por escenario: suficiente y rápido (~segundos)
 
-# Tres escenarios representativos: bárbaro puro, lanzador (EK) y
-# legendario con guarida. Semillas fijas.
+# Escenarios generales: bárbaro, lanzador (EK) y legendario con guarida.
+# La matriz de subclases se añade automáticamente desde el registro.
 ESCENARIOS = {
     "barbaro_vs_gladiador": {"seed": 12345, "party": ["Barbaro"],
                              "monster": "gladiator"},
@@ -41,6 +43,38 @@ ESCENARIOS = {
     "grupo_vs_lich": {"seed": 24680, "party": ["Eldrich_Knight", "Barbaro"],
                       "monster": "lich"},
 }
+
+
+def _escenarios_subclases() -> dict[str, dict]:
+    """Crea una entrada dorada por cada subclase registrada.
+
+    Storm Herald tiene tres claves de registro para sus entornos; se toma
+    Desert como configuración representativa de esa única subclase.
+    """
+    escenarios: dict[str, dict] = {}
+    vistos: set[tuple[str, str]] = set()
+    for clase, definicion in sorted(CLASSES.items()):
+        for clave, subclase in sorted(definicion.subclasses.items()):
+            grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
+            identidad = (clase, grupo)
+            if identidad in vistos:
+                continue
+            vistos.add(identidad)
+            nombre = f"subclase_{clase}_{grupo}"
+            digest = hashlib.sha256(nombre.encode("utf-8")).digest()
+            semilla = int.from_bytes(digest[:4], "big")
+            clave_registro = (
+                "storm_herald_desert" if grupo == "storm_herald" else clave)
+            escenarios[nombre] = {
+                "class_name": clase,
+                "subclass_name": clave_registro,
+                "seed": semilla,
+                "monster": "gladiator",
+            }
+    return escenarios
+
+
+ESCENARIOS.update(_escenarios_subclases())
 
 
 def _combatientes(nombre_party: list[str], monstruo: str) -> list:
@@ -58,10 +92,69 @@ def _combatientes(nombre_party: list[str], monstruo: str) -> list:
     return pjs
 
 
+def _combatiente_subclase(escenario: dict) -> object:
+    """Construye el combatiente de una subclase con RNG de creación explícito."""
+    import main
+
+    clase = escenario["class_name"]
+    plantilla_nombre = {"barbarian": "Barbaro", "fighter": "Guerrero"}.get(clase)
+    plantilla = next(
+        (t for t in main.PARTY_TEMPLATES
+         if t.get("class_name") == clase
+         and (plantilla_nombre is None or t["name"] == plantilla_nombre)),
+        None,
+    )
+    perfil_especifico = plantilla is not None
+    if plantilla is None:
+        plantilla = main.PARTY_TEMPLATES[0]
+        plantilla_nombre = clase
+    habilidades = (plantilla.get("skill_proficiencies", ())
+                   if perfil_especifico else ())
+    ataques = [
+        main.Attack(
+            datos[0], datos[1], ability=datos[2],
+            range_type=main.AttackRange(datos[3] if len(datos) > 3 else "melee"),
+        )
+        for datos in plantilla["attacks"]
+    ]
+    pj = main.PlayerCharacter(
+        name=f"{plantilla_nombre} [{escenario['subclass_name']}]",
+        max_hp=plantilla["max_hp"],
+        ac=plantilla["ac"],
+        level=plantilla["level"],
+        save_proficiencies=set(
+            plantilla.get("save_proficiencies", ()) if perfil_especifico else ()),
+        skill_proficiencies=set(habilidades),
+        skill_expertise=set(
+            plantilla.get("skill_expertise", ()) if perfil_especifico else ()),
+        abilities=main.Abilities(**plantilla["abilities"]),
+        attacks=ataques,
+    )
+    subclase = CLASSES[clase].subclasses[escenario["subclass_name"]]
+    extras: dict = {"rng": random.Random(escenario["seed"] ^ 0xC1A55)}
+    if subclase.spellcasting is not None:
+        from dnd_sim.data.class_spells import load_class_spell_list
+        extras["lista"] = load_class_spell_list(
+            subclase.spellcasting.lista_clase,
+            nivel_lanzador=plantilla["level"],
+        )
+    apply_class(
+        pj, clase, escenario["subclass_name"],
+        skills=habilidades,
+        level=plantilla["level"],
+        **extras,
+    )
+    return pj
+
+
 def calcular() -> dict:
     salida: dict = {}
     for nombre, esc in ESCENARIOS.items():
-        combatientes = _combatientes(esc["party"], esc["monster"])
+        if "subclass_name" in esc:
+            combatientes = [_combatiente_subclase(esc),
+                            load_monster(esc["monster"])]
+        else:
+            combatientes = _combatientes(esc["party"], esc["monster"])
         salida[nombre] = simulate(combatientes, n=N, seed=esc["seed"])
     return salida
 

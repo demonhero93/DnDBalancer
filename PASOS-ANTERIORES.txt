@@ -729,6 +729,21 @@ O9 — ESTADO CUANTITATIVO CENTRALIZADO (2026-11-23)
    Decisiones:   tests recolectados desde `pytest --collect-only`; los valores
                  históricos de pasos anteriores se conservan como auditoría.
 
+O10 — COMPARACIÓN DORADA POR SUBCLASE (2026-11-23)
+   Qué:          tools/dorado.py añade un escenario determinista por cada
+                 subclase del registro; tools/dorado.json conserva sus salidas.
+   Ficheros:     tools/dorado.py; tools/dorado.json; TODO.md;
+                 PASOS-ANTERIORES.txt; graphify-out/.
+   Antes → después: 3 escenarios generales → 3 generales + 18 subclases;
+                 semillas estables por identificador y RNG de creación explícito.
+   Verificación: dorado --comparar OK; arquitectura 3 passed; suite 1729
+                 passed; capas 1 excepción conocida; MAPA 103 módulos;
+                 Graphify actualizado.
+   Commit:       pendiente al cerrar.
+   Decisiones:   Storm Herald se representa una vez con entorno Desert, pues
+                 sus tres entradas de entorno son una subclase; nuevas entradas
+                 del registro generan escenarios automáticamente.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -738,7 +753,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0–O9 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+   - O0–O10 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
      y reversión según §2.
 
 VERIFICACIÓN HABITUAL
