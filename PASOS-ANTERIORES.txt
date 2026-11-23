@@ -620,7 +620,7 @@ O5.1 — ATTACK_ROLL (2026-11-23)
    Verificación: área 1360 passed; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepción conocida; dorado OK; mapa 101
                  módulos; Graphify 5531 nodos, 18822 aristas, 212 comunidades.
-   Commit:       pendiente de registrar tras el commit.
+   Commit:       8da409e "O5.1: extraer daño de attack_roll".
    Decisiones:   el cuerpo original del impacto se movió conservando su
                  secuencia literal de daño, dados y callbacks; el RNG sigue
                  en el mismo punto del flujo. Próximo: evaluar los otros
