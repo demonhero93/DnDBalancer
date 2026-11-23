@@ -22,10 +22,7 @@ from dnd_sim.rules.classes.fighter import (
 )
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=14, con=16, int=10, wis=12, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_3 as _abilities
 
 
 def _pj(**kwargs) -> PlayerCharacter:
