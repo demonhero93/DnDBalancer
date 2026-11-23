@@ -611,6 +611,21 @@ O4 - HELPERS REPETIDOS EN CLASES (2026-11-23)
                  defecto, filtros estrictos y tipos de retorno. Snapshot
                  O3 preservado en graphify-out/2026-11-23-o3/.
 
+O5.1 — ATTACK_ROLL (2026-11-23)
+   Que:          bloque de daño y efectos de impacto extraído a
+                 _resolver_dano_y_efectos en el mismo módulo.
+   Ficheros:     dnd_sim/engine/combat/attack.py; MAPA.md; graphify-out/.
+   Antes -> después: attack_roll 318 -> 200 líneas; archivo 1026 -> 1041;
+                 tests 1729 -> 1729.
+   Verificación: área 1360 passed; arquitectura 3 passed; suite 1729
+                 passed; capas 1 excepción conocida; dorado OK; mapa 101
+                 módulos; Graphify 5531 nodos, 18822 aristas, 212 comunidades.
+   Commit:       pendiente de registrar tras el commit.
+   Decisiones:   el cuerpo original del impacto se movió conservando su
+                 secuencia literal de daño, dados y callbacks; el RNG sigue
+                 en el mismo punto del flujo. Próximo: evaluar los otros
+                 tres candidatos O5 antes de cerrar el paso.
+
 ESTADO ACTUAL
    - `dnd_sim/`: 101 modulos / 24240 lineas; `tests/`: 63 modulos / 27894
      lineas; 1729 tests coleccionados y en verde.
@@ -626,8 +641,8 @@ ESTADO ACTUAL
      excepcion de capas unica: model.combatant -> rules.conditions.
    - Grafo actualizado en graphify-out/; snapshot O3 en
      graphify-out/2026-11-23-o3/.
-   - Optimización cerrada: O4; siguiente: O5, dividir attack_roll
-     conservando el orden de consumo de RNG.
+    - O4 cerrado; O5 en curso: attack_roll separado; evaluar loader,
+      combate y parser antes de pasar a O6.
 
 VERIFICACIÓN HABITUAL
    pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas

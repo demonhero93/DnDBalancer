@@ -498,6 +498,139 @@ def _renunciar_ventaja(attacker: Any, atk: Any, mode: RollMode,
     return False
 
 
+def _resolver_dano_y_efectos(
+        attacker: Combatant, target: Combatant, atk: Attack, rango: Any,
+        crit: bool, roll: int, result: Any, bonus: int, total: int,
+        mode: RollMode, modifiers: Any, ca_efectiva: int,
+        resistencia_defensor: bool, ctx: Any, rng: Any,
+        log: list[str] | None, log_enabled: bool) -> int:
+    """Aplica el daño y los efectos de un impacto en su orden original."""
+    raw_dmg = daño_base_arma(attacker, target, atk, rango, crit=crit,
+                             ctx=ctx, rng=rng, log=log)
+    dt = atk.damage_type
+    # Única fuente de inmunidad/resistencia/vulnerabilidad (y de la
+    # resistencia por estar petrificado): la regla se aplicaba **dos
+    # veces** —una en este bloque y otra en apply_damage_modifiers— y el
+    # valor de este bloque se descartaba justo después; solo sobrevivía
+    # la etiqueta del log, que ahora se deriva del resultado real.
+    # Resistencia de Warding Maneuver (Cavalier): se concede al tipo
+    # de ESTE ataque solo durante la llamada (camino existente de
+    # resistencias). Si el objetivo ya resistía, la mitad se aplica
+    # una sola vez: no se acumula.
+    _resis_previas = getattr(target, "resistances", None)
+    _warding = (resistencia_defensor
+                and dt not in (_resis_previas or set()))
+    if _warding:
+        target.resistances = set(_resis_previas or set()) | {dt}
+    dmg = apply_damage_modifiers(raw_dmg, dt, target,
+                                 magical=bool(getattr(atk, "magical", False)))
+    if _warding:
+        target.resistances = _resis_previas
+    mod_tag = _tag_modificadores(raw_dmg, dmg, dt, target,
+                                 magical=bool(getattr(atk, "magical", False)))
+    # Resistencia por marca del defensor (p. ej. Protectores
+    # Ancestrales): si el atacante está marcado y golpea a quien no
+    # es su marcador, el daño principal queda a la mitad, igual que
+    # una resistencia (sin apilarse con la del tipo: se calcula una
+    # sola vez a partir del resultado ya modificado).
+    _marcador = getattr(getattr(attacker, "state", None),
+                        "marked_by", None)
+    if dmg > 0 and _marcador is not None and target is not _marcador:
+        dmg = max(0, dmg // 2)
+    # Parry (Battle Master): el defensor reduce el daño justo antes
+    # de aplicarlo (duck-typing sobre el OBJETIVO; sin rasgos que lo
+    # definan el valor no cambia y no se consume RNG).
+    dmg = _reducir_dano_recibido(target, attacker, rango, dmg,
+                                 ctx=ctx, rng=rng, log=log)
+    # ``crit`` y ``rng`` viajan con el daño: los rasgos que se salvan a
+    # 0 PV (Undead Fortitude) necesitan saber si el golpe fue crítico y
+    # con qué tirar.
+    inflict_damage(target, dmg, dt, source=attacker, ctx=ctx,
+                   crit=crit, rng=rng,
+                   magical=bool(getattr(atk, "magical", False)))
+    # Psionic Strike (Psi Warrior): daño de fuerza extra tras el daño
+    # principal, antes del daño adicional del arma (duck-typing sobre
+    # el atacante; sin rasgo que lo defina, ni consulta ni RNG).
+    _dano_extra_de_rasgo(target, attacker, rango, dmg, atk=atk,
+                         crit=crit, ctx=ctx, rng=rng, log=log)
+    # Daño adicional del arma (p. ej. el 1d6 de fuego del Warhammer
+    # del azer o el ácido del mordisco de un dragón). Cada entrada
+    # tiene su propio tipo, así que resistencia/inmunidad/vulnerabilidad
+    # se resuelven por separado y se suman al total. Los dados extra
+    # también se duplican en crítico (como el daño principal).
+    extra_total = 0
+    extra_partes = []
+    for _extra in getattr(atk, "extra_damage", None) or []:
+        _raw_x = roll_dice(_extra.damage, rng, crit=crit)
+        _dmg_x = apply_damage_modifiers(_raw_x, _extra.damage_type, target,
+                                        magical=bool(getattr(atk, "magical", False)))
+        # Como el daño principal, la llamada se hace **siempre** (aunque
+        # quede en 0 por inmunidad): el registro de daño y las
+        # reacciones ven el mismo flujo para los dos tipos.
+        inflict_damage(target, _dmg_x, _extra.damage_type,
+                       source=attacker, ctx=ctx, crit=crit, rng=rng,
+                       magical=bool(getattr(atk, "magical", False)))
+        extra_total += _dmg_x
+        extra_partes.append(f"{_dmg_x} {_extra.damage_type.value}")
+    # Daño extra por condiciones del **atacante** (Marca del cazador,
+    # Favor divino): como el daño extra, con su propio tipo y sus
+    # modificadores, y sus dados también se duplican en crítico.
+    for _cond_extra, (_dados_c, _tipo_c) in CONDITION_ATTACK_DAMAGE.items():
+        tracker_c = getattr(attacker, "conditions", None)
+        if tracker_c is None or not tracker_c.has(_cond_extra):
+            continue
+        _tipo_dano = parse_damage_type(_tipo_c)
+        _raw_c = roll_dice(_dados_c, rng, crit=crit)
+        _dmg_c = apply_damage_modifiers(_raw_c, _tipo_dano, target)
+        inflict_damage(target, _dmg_c, _tipo_dano, source=attacker,
+                       ctx=ctx, crit=crit, rng=rng)
+        extra_total += _dmg_c
+        extra_partes.append(f"{_dmg_c} {_tipo_dano.value} "
+                            f"({_cond_extra.value})")
+    extra_tag = (" + " + " + ".join(extra_partes)) if extra_partes else ""
+    _riders_to_run = list(getattr(atk, "save_riders", None) or [])
+    if log_enabled:
+        mode_tag = _mode_tag(mode, result, modifiers.reason())
+        tag = " CRÍTICO" if crit else ""
+        ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
+                  if getattr(getattr(target, "state", None), "at_range", False) else "")
+        log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
+                   f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}{tag}, "
+                   f"{dmg} daño{extra_tag} (HP {max(target.hp, 0)}/{target.max_hp}){mod_tag}")
+    if _riders_to_run:
+        # Import perezoso **una vez**, fuera del bucle: si no, se repite
+        # por cada rider del ataque.
+        from ...rules.saves import resolve_save_damage as _rsd
+    for _rider in _riders_to_run:
+        _rctx = type("RiderCtx", (), {})()
+        _rctx.rng = rng
+        _rctx.log = log
+        _rctx.verbose = log_enabled
+        # Los riders también ven a los demás combatientes, así que la
+        # mitigación de terceros (Espíritu Guardián) les llega igual.
+        _rctx.combatants = getattr(ctx, "combatants", None)
+        _rsd(attacker, target, _rider, _rctx)
+    # Riders de condición (tras el daño y los riders de daño).
+    _apply_condition_riders(attacker, target, atk, rng, log, ctx)
+    # Reacción del objetivo golpeado (p. ej. Heated Body del azer): se
+    # ejecuta en cada impacto, aunque el daño haya sido 0 por inmunidad.
+    _trigger_after_being_hit(target, attacker, rango,
+                             log, ctx, rng)
+    # Efectos del propio atacante tras impactar (p. ej. Protectores
+    # Ancestrales: marcar a la primera criatura golpeada en el turno).
+    _trigger_after_dealing_hit(attacker, target, rango,
+                               log, ctx, rng, atk=atk, damage=dmg)
+    # Efectos posteriores al impacto (p. ej. el enganche del cloaker):
+    # reciben los modificadores para poder ver si el ataque iba con
+    # ventaja (enganche a la cabeza).
+    for _efecto in getattr(atk, "on_hit_effects", None) or []:
+        _efecto.execute(attacker, target, ctx, modifiers)
+    # Reacción del objetivo al recibir daño (p. ej. Hellish Rebuke).
+    if dmg + extra_total > 0:
+        _reaccion_si_procede(target, ctx)
+    return dmg
+
+
 def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
                 rng: random.Random, log: list[str] | None = None,
                 verbose: bool = False, ctx: Any = None,
@@ -656,129 +789,11 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
         log.append(f"  {attacker.name} deja de estar invisible (ataca)")
     log_enabled = log is not None
     if hit:
-        raw_dmg = daño_base_arma(attacker, target, atk, rango, crit=crit,
-                                 ctx=ctx, rng=rng, log=log)
-        dt = atk.damage_type
-        # Única fuente de inmunidad/resistencia/vulnerabilidad (y de la
-        # resistencia por estar petrificado): la regla se aplicaba **dos
-        # veces** —una en este bloque y otra en apply_damage_modifiers— y el
-        # valor de este bloque se descartaba justo después; solo sobrevivía
-        # la etiqueta del log, que ahora se deriva del resultado real.
-        # Resistencia de Warding Maneuver (Cavalier): se concede al tipo
-        # de ESTE ataque solo durante la llamada (camino existente de
-        # resistencias). Si el objetivo ya resistía, la mitad se aplica
-        # una sola vez: no se acumula.
-        _resis_previas = getattr(target, "resistances", None)
-        _warding = (resistencia_defensor
-                    and dt not in (_resis_previas or set()))
-        if _warding:
-            target.resistances = set(_resis_previas or set()) | {dt}
-        dmg = apply_damage_modifiers(raw_dmg, dt, target,
-                                     magical=bool(getattr(atk, "magical", False)))
-        if _warding:
-            target.resistances = _resis_previas
-        mod_tag = _tag_modificadores(raw_dmg, dmg, dt, target,
-                                     magical=bool(getattr(atk, "magical", False)))
-        # Resistencia por marca del defensor (p. ej. Protectores
-        # Ancestrales): si el atacante está marcado y golpea a quien no
-        # es su marcador, el daño principal queda a la mitad, igual que
-        # una resistencia (sin apilarse con la del tipo: se calcula una
-        # sola vez a partir del resultado ya modificado).
-        _marcador = getattr(getattr(attacker, "state", None),
-                            "marked_by", None)
-        if dmg > 0 and _marcador is not None and target is not _marcador:
-            dmg = max(0, dmg // 2)
-        # Parry (Battle Master): el defensor reduce el daño justo antes
-        # de aplicarlo (duck-typing sobre el OBJETIVO; sin rasgos que lo
-        # definan el valor no cambia y no se consume RNG).
-        dmg = _reducir_dano_recibido(target, attacker, rango, dmg,
-                                     ctx=ctx, rng=rng, log=log)
-        # ``crit`` y ``rng`` viajan con el daño: los rasgos que se salvan a
-        # 0 PV (Undead Fortitude) necesitan saber si el golpe fue crítico y
-        # con qué tirar.
-        inflict_damage(target, dmg, dt, source=attacker, ctx=ctx,
-                       crit=crit, rng=rng,
-                       magical=bool(getattr(atk, "magical", False)))
-        # Psionic Strike (Psi Warrior): daño de fuerza extra tras el daño
-        # principal, antes del daño adicional del arma (duck-typing sobre
-        # el atacante; sin rasgo que lo defina, ni consulta ni RNG).
-        _dano_extra_de_rasgo(target, attacker, rango, dmg, atk=atk,
-                             crit=crit, ctx=ctx, rng=rng, log=log)
-        # Daño adicional del arma (p. ej. el 1d6 de fuego del Warhammer
-        # del azer o el ácido del mordisco de un dragón). Cada entrada
-        # tiene su propio tipo, así que resistencia/inmunidad/vulnerabilidad
-        # se resuelven por separado y se suman al total. Los dados extra
-        # también se duplican en crítico (como el daño principal).
-        extra_total = 0
-        extra_partes = []
-        for _extra in getattr(atk, "extra_damage", None) or []:
-            _raw_x = roll_dice(_extra.damage, rng, crit=crit)
-            _dmg_x = apply_damage_modifiers(_raw_x, _extra.damage_type, target,
-                                            magical=bool(getattr(atk, "magical", False)))
-            # Como el daño principal, la llamada se hace **siempre** (aunque
-            # quede en 0 por inmunidad): el registro de daño y las
-            # reacciones ven el mismo flujo para los dos tipos.
-            inflict_damage(target, _dmg_x, _extra.damage_type,
-                           source=attacker, ctx=ctx, crit=crit, rng=rng,
-                           magical=bool(getattr(atk, "magical", False)))
-            extra_total += _dmg_x
-            extra_partes.append(f"{_dmg_x} {_extra.damage_type.value}")
-        # Daño extra por condiciones del **atacante** (Marca del cazador,
-        # Favor divino): como el daño extra, con su propio tipo y sus
-        # modificadores, y sus dados también se duplican en crítico.
-        for _cond_extra, (_dados_c, _tipo_c) in CONDITION_ATTACK_DAMAGE.items():
-            tracker_c = getattr(attacker, "conditions", None)
-            if tracker_c is None or not tracker_c.has(_cond_extra):
-                continue
-            _tipo_dano = parse_damage_type(_tipo_c)
-            _raw_c = roll_dice(_dados_c, rng, crit=crit)
-            _dmg_c = apply_damage_modifiers(_raw_c, _tipo_dano, target)
-            inflict_damage(target, _dmg_c, _tipo_dano, source=attacker,
-                           ctx=ctx, crit=crit, rng=rng)
-            extra_total += _dmg_c
-            extra_partes.append(f"{_dmg_c} {_tipo_dano.value} "
-                                f"({_cond_extra.value})")
-        extra_tag = (" + " + " + ".join(extra_partes)) if extra_partes else ""
-        _riders_to_run = list(getattr(atk, "save_riders", None) or [])
-        if log_enabled:
-            mode_tag = _mode_tag(mode, result, modifiers.reason())
-            tag = " CRÍTICO" if crit else ""
-            ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
-                      if getattr(getattr(target, "state", None), "at_range", False) else "")
-            log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
-                       f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}{tag}, "
-                       f"{dmg} daño{extra_tag} (HP {max(target.hp, 0)}/{target.max_hp}){mod_tag}")
-        if _riders_to_run:
-            # Import perezoso **una vez**, fuera del bucle: si no, se repite
-            # por cada rider del ataque.
-            from ...rules.saves import resolve_save_damage as _rsd
-        for _rider in _riders_to_run:
-            _rctx = type("RiderCtx", (), {})()
-            _rctx.rng = rng
-            _rctx.log = log
-            _rctx.verbose = log_enabled
-            # Los riders también ven a los demás combatientes, así que la
-            # mitigación de terceros (Espíritu Guardián) les llega igual.
-            _rctx.combatants = getattr(ctx, "combatants", None)
-            _rsd(attacker, target, _rider, _rctx)
-        # Riders de condición (tras el daño y los riders de daño).
-        _apply_condition_riders(attacker, target, atk, rng, log, ctx)
-        # Reacción del objetivo golpeado (p. ej. Heated Body del azer): se
-        # ejecuta en cada impacto, aunque el daño haya sido 0 por inmunidad.
-        _trigger_after_being_hit(target, attacker, rango,
-                                 log, ctx, rng)
-        # Efectos del propio atacante tras impactar (p. ej. Protectores
-        # Ancestrales: marcar a la primera criatura golpeada en el turno).
-        _trigger_after_dealing_hit(attacker, target, rango,
-                                   log, ctx, rng, atk=atk, damage=dmg)
-        # Efectos posteriores al impacto (p. ej. el enganche del cloaker):
-        # reciben los modificadores para poder ver si el ataque iba con
-        # ventaja (enganche a la cabeza).
-        for _efecto in getattr(atk, "on_hit_effects", None) or []:
-            _efecto.execute(attacker, target, ctx, modifiers)
-        # Reacción del objetivo al recibir daño (p. ej. Hellish Rebuke).
-        if dmg + extra_total > 0:
-            _reaccion_si_procede(target, ctx)
+        dmg = _resolver_dano_y_efectos(
+            attacker, target, atk, rango, crit, roll, result, bonus, total,
+            mode, modifiers, ca_efectiva, resistencia_defensor, ctx, rng,
+            log, log_enabled)
+
     elif log_enabled:
         mode_tag = _mode_tag(mode, result, modifiers.reason())
         ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"

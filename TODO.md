@@ -6,8 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O5 - Fuente: puntos calientes; dividir `attack_roll` conservando el
-orden de consumo de RNG. Despues evaluar loader, combate y parser.
+O5 · Fuente: puntos calientes; continuar la evaluación de candidatos.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -84,10 +83,10 @@ O4 - Fuente: helpers repetidos en clases - [x] (2026-11-23; ver PASOS)
   semantica distinta permanecen locales.
 
 O5 · Fuente: puntos calientes — [ ]
-- `attack_roll` (318 líneas): descomponer en privadas SIN cambiar
-  orden de RNG; preferir funciones en el mismo módulo (§3.6).
+- `attack_roll` (318 → 200 líneas): [x] privada de daño extraída en su
+  módulo, sin alterar el orden de RNG.
 - `load_monster` (452), `_run_combat` (261), `parse_spell` (257):
-  partir solo si supera umbral justificado.
+  evaluar por tamaño y coherencia; partir solo si se justifica.
 - Un fichero por paso.
 
 O6 · Cierre — [ ]

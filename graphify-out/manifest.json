@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/engine/combat/attack.py": {
-    "mtime": 1794733533.5978374,
-    "seen": 1794843834.9022825,
-    "ast_hash": "bb5d310acaef1628fc01e209dc553df1",
+    "mtime": 1795462630.908377,
+    "seen": 1795462656.826078,
+    "ast_hash": "c8e75bcf86b89d1d097955b9363d78a6",
     "semantic_hash": ""
   },
   "dnd_sim/engine/combat/encounter.py": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795460188.831667,
-    "seen": 1795461128.6083932,
-    "ast_hash": "1ccd0b65b1369328380c70812c1e4441",
+    "mtime": 1795461382.4242532,
+    "seen": 1795462551.1720815,
+    "ast_hash": "63a3b9bb64c09eb90f6cc744bc786fc0",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795460025.3644485,
-    "seen": 1795461128.6083932,
-    "ast_hash": "fa84cd77815ee8a2912e5849b424472c",
+    "mtime": 1795461340.140288,
+    "seen": 1795462551.1720815,
+    "ast_hash": "c0d0743e9e30dd8de9468ce4b991b695",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -2040,9 +2040,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795461108.7255566,
-    "seen": 1795461128.6083932,
-    "ast_hash": "9dd61196bb9629dc33746e599c6365d3",
+    "mtime": 1795462638.6078587,
+    "seen": 1795462656.826078,
+    "ast_hash": "d3a0d1668426a7373731fba135836742",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -2127,6 +2127,84 @@
     "mtime": 1795460661.413134,
     "seen": 1795461128.6083932,
     "ast_hash": "3274dde2fbd95800519cfb162fe3d6a2",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_esquema_invalido_datos0_k0/ogre.json": {
+    "mtime": 1795462456.3042545,
+    "seen": 1795462551.1720815,
+    "ast_hash": "53eceb29697734146657acf46aee7459",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_esquema_invalido_datos1_d0/ogre.json": {
+    "mtime": 1795462456.3097708,
+    "seen": 1795462551.1720815,
+    "ast_hash": "9bf7020a02aa6ea6e473ce66e795e9cc",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_esquema_invalido_datos2_s0/ogre.json": {
+    "mtime": 1795462456.314783,
+    "seen": 1795462551.1720815,
+    "ast_hash": "9f1e1f648035780db30dd124e07ce7e2",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_esquema_invalido_datos3__0/ogre.json": {
+    "mtime": 1795462456.320794,
+    "seen": 1795462551.1720815,
+    "ast_hash": "0e76874269e93622d04b156fba456365",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_esquema_invalido_datos4_l0/ogre.json": {
+    "mtime": 1795462456.3248022,
+    "seen": 1795462551.1720815,
+    "ast_hash": "7b873497cc7e58c9c0b32930f68330ab",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_la_lista_se_guarda_en_cac0/wizard.json": {
+    "mtime": 1795462490.2996318,
+    "seen": 1795462551.1720815,
+    "ast_hash": "800ff280c8226827aa5250c1d018e97f",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5-full/test_targeting_fuera_de_rango0/ogre.json": {
+    "mtime": 1795462456.3318195,
+    "seen": 1795462551.1720815,
+    "ast_hash": "fc7b221ccbe3f0b02b708c8bcde0c706",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_esquema_invalido_datos0_k0/ogre.json": {
+    "mtime": 1795462427.4290102,
+    "seen": 1795462551.1720815,
+    "ast_hash": "53eceb29697734146657acf46aee7459",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_esquema_invalido_datos1_d0/ogre.json": {
+    "mtime": 1795462427.4370313,
+    "seen": 1795462551.1720815,
+    "ast_hash": "9bf7020a02aa6ea6e473ce66e795e9cc",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_esquema_invalido_datos2_s0/ogre.json": {
+    "mtime": 1795462427.4430869,
+    "seen": 1795462551.1720815,
+    "ast_hash": "9f1e1f648035780db30dd124e07ce7e2",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_esquema_invalido_datos3__0/ogre.json": {
+    "mtime": 1795462427.4501057,
+    "seen": 1795462551.1720815,
+    "ast_hash": "0e76874269e93622d04b156fba456365",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_esquema_invalido_datos4_l0/ogre.json": {
+    "mtime": 1795462427.4561164,
+    "seen": 1795462551.1720815,
+    "ast_hash": "7b873497cc7e58c9c0b32930f68330ab",
+    "semantic_hash": ""
+  },
+  ".pytest-tmp-o5/test_targeting_fuera_de_rango0/ogre.json": {
+    "mtime": 1795462427.4611294,
+    "seen": 1795462551.1720815,
+    "ast_hash": "fc7b221ccbe3f0b02b708c8bcde0c706",
     "semantic_hash": ""
   }
 }
