@@ -1,0 +1,135 @@
+{
+  "version": "1.7.33",
+  "generated_by": "scripts/generate_plugins_index.py",
+  "count": 10,
+  "plugins": [
+    {
+      "name": "ry-bootstrap",
+      "path": ".opencode/plugins/ry-bootstrap.ts",
+      "category": "lifecycle",
+      "description": "Быстрый старт с контекстом сессии и безопасной обработкой compaction. EN: session bootstrap logs session.created, pushes MCP/workflow context, and disables synthetic autocontinue on overflow.",
+      "hooks": [
+        "event",
+        "experimental.compaction.autocontinue",
+        "experimental.session.compacting"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-command-audit",
+      "path": ".opencode/plugins/ry-command-audit.ts",
+      "category": "observability",
+      "description": "Аудит slash-команд без секретов и с ограниченным размером журнала. EN: appends one credential-sanitized command.execute.before line to .serena/.command_audit.log with a 256 KiB rolling cap.",
+      "hooks": [
+        "command.execute.before"
+      ],
+      "writes_files": true,
+      "network": false
+    },
+    {
+      "name": "ry-env-protection",
+      "path": ".opencode/plugins/ry-env-protection.ts",
+      "category": "guardrail",
+      "description": "Защита чувствительных путей и data-movement команд, не DLP. EN: best-effort guardrail blocks read/bash on .env*, .pem, .key, .ssh/, .gnupg/, .aws/ and cp/mv/tar/zip/base64/dd/socat patterns.",
+      "hooks": [
+        "tool.execute.before"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-flow-hooks",
+      "path": ".opencode/plugins/ry-flow-hooks.ts",
+      "category": "advisory",
+      "description": "Подсказки после git-мутаций и напоминание о /ry-sync. EN: post-bash advice checks Conventional Commits output and nudges after commit/merge/cherry-pick/rebase changes.",
+      "hooks": [
+        "tool.execute.after"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-permission-events",
+      "path": ".opencode/plugins/ry-permission-events.ts",
+      "category": "observability",
+      "description": "Наблюдение permission events без enforcement. EN: logs permission.asked and permission.replied bus events through the generic event hook; enforcement stays in ry-shell-strategy.",
+      "hooks": [
+        "event"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-shell-strategy",
+      "path": ".opencode/plugins/ry-shell-strategy.ts",
+      "category": "guardrail",
+      "description": "Гардрейл Shell/Git и non-interactive env hardening. EN: tool.execute.before blocks force-push without lease, catastrophic rm -rf, --no-verify pushes, and sets safe shell.env defaults.",
+      "hooks": [
+        "shell.env",
+        "tool.execute.before"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-sync-reminder",
+      "path": ".opencode/plugins/ry-sync-reminder.ts",
+      "category": "advisory",
+      "description": "Ненавязчивое напоминание о финальной синхронизации. EN: session-idle toast-only nudge to run /ry-sync before ending the session, without log spam between events.",
+      "hooks": [
+        "event"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-system-context",
+      "path": ".opencode/plugins/ry-system-context.ts",
+      "category": "context-injection",
+      "description": "Контекст runtime в system prompt с sanitization ветки/HEAD. EN: injects date/branch/head/worktree-dirty stamp through experimental.chat.system.transform with TTL cache, timeout, and branch/HEAD sanitization against indirect prompt injection.",
+      "hooks": [
+        "experimental.chat.system.transform"
+      ],
+      "writes_files": false,
+      "network": false
+    },
+    {
+      "name": "ry-tool-hints",
+      "path": ".opencode/plugins/ry-tool-hints.ts",
+      "category": "routing",
+      "description": "Подсказки маршрутизации прямо в описаниях MCP tools. EN: appends tool.definition hints for known MCP tools so the LLM sees the AGENTS.md Tool Priority matrix inline.",
+      "hooks": [
+        "tool.definition"
+      ],
+      "writes_files": false,
+      "network": false,
+      "requires_mcp": [
+        "serena",
+        "context7",
+        "deepwiki",
+        "grep",
+        "chrome-devtools",
+        "sequential-thinking"
+      ]
+    },
+    {
+      "name": "ry-tools",
+      "path": ".opencode/plugins/ry-tools.ts",
+      "category": "tool-registration",
+      "description": "Диагностические custom tools с timeout и output budget. EN: registers rldyour_validate_config, _check_deps, _lsp_health, _git_audit, and _context_status wrappers around diagnostic scripts.",
+      "hooks": [
+        "tool"
+      ],
+      "writes_files": false,
+      "network": false,
+      "registers_tools": [
+        "rldyour_validate_config",
+        "rldyour_check_deps",
+        "rldyour_lsp_health",
+        "rldyour_git_audit",
+        "rldyour_context_status"
+      ]
+    }
+  ]
+}

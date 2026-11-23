@@ -1,0 +1,215 @@
+{
+ "abilities_1": {
+  "orig": "_abilities",
+  "seg": "def _abilities(**kwargs) -> Abilities:\n    base = dict(str=16, dex=10, con=14, int=10, wis=10, cha=10)\n    base.update(kwargs)\n    return Abilities(**base)",
+  "n": 8,
+  "files": [
+   "tests\\clases\\barbarian\\test_giant.py",
+   "tests\\clases\\barbarian\\test_reckless.py",
+   "tests\\clases\\barbarian\\test_storm_herald.py",
+   "tests\\clases\\barbarian\\test_wild_heart.py",
+   "tests\\clases\\barbarian\\test_wild_magic.py",
+   "tests\\clases\\barbarian\\test_world_tree.py",
+   "tests\\clases\\barbarian\\test_zealot.py",
+   "tests\\reglas\\combate\\test_utility.py"
+  ]
+ },
+ "abilities_2": {
+  "orig": "_abilities",
+  "seg": "def _abilities(**kwargs) -> Abilities:\n    base = dict(str=10, dex=10, con=10, int=10, wis=10, cha=10)\n    base.update(kwargs)\n    return Abilities(**base)",
+  "n": 7,
+  "files": [
+   "tests\\clases\\test_backgrounds.py",
+   "tests\\clases\\test_proficiency.py",
+   "tests\\clases\\test_races.py",
+   "tests\\clases\\barbarian\\test_ancestral_guardian.py",
+   "tests\\clases\\barbarian\\test_barbarian.py",
+   "tests\\clases\\barbarian\\test_berserker.py",
+   "tests\\reglas\\tiradas\\test_skills.py"
+  ]
+ },
+ "abilities_3": {
+  "orig": "_abilities",
+  "seg": "def _abilities(**kwargs) -> Abilities:\n    base = dict(str=16, dex=14, con=16, int=10, wis=12, cha=10)\n    base.update(kwargs)\n    return Abilities(**base)",
+  "n": 7,
+  "files": [
+   "tests\\clases\\test_clases.py",
+   "tests\\motor\\test_sustituir_ataque.py",
+   "tests\\clases\\fighter\\test_arcane_archer.py",
+   "tests\\clases\\fighter\\test_battle_master.py",
+   "tests\\clases\\fighter\\test_cavalier.py",
+   "tests\\clases\\fighter\\test_champion.py",
+   "tests\\clases\\fighter\\test_fighter.py"
+  ]
+ },
+ "abilities_4": {
+  "orig": "_abilities",
+  "seg": "def _abilities(**kwargs) -> Abilities:\n    base = dict(str=16, dex=14, con=16, int=14, wis=12, cha=10)\n    base.update(kwargs)\n    return Abilities(**base)",
+  "n": 3,
+  "files": [
+   "tests\\clases\\fighter\\test_psi_warrior.py",
+   "tests\\clases\\fighter\\test_rune_knight.py",
+   "tests\\clases\\fighter\\test_samurai.py"
+  ]
+ },
+ "barbaro_1": {
+  "orig": "_barbaro",
+  "seg": "def _barbaro(pj) -> BarbarianFeatures:\n    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))",
+  "n": 8,
+  "files": [
+   "tests\\clases\\barbarian\\test_ancestral_guardian.py",
+   "tests\\clases\\barbarian\\test_berserker.py",
+   "tests\\clases\\barbarian\\test_giant.py",
+   "tests\\clases\\barbarian\\test_storm_herald.py",
+   "tests\\clases\\barbarian\\test_wild_heart.py",
+   "tests\\clases\\barbarian\\test_wild_magic.py",
+   "tests\\clases\\barbarian\\test_world_tree.py",
+   "tests\\clases\\barbarian\\test_zealot.py"
+  ]
+ },
+ "ctx_1": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:\n    return CombatContext(rng=random.Random(semilla), actor=actor,\n                         combatants=list(combatantes), round=1, log=[],\n                         verbose=True, resources=TurnResources())",
+  "n": 5,
+  "files": [
+   "tests\\motor\\test_death.py",
+   "tests\\reglas\\traits\\test_parry.py",
+   "tests\\reglas\\traits\\test_relentless.py",
+   "tests\\reglas\\traits\\test_superior_invisibility.py",
+   "tests\\reglas\\traits\\test_undead_fortitude.py"
+  ]
+ },
+ "ctx_2": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor, combatants, seed=0):\n    return SimpleNamespace(actor=actor, combatants=list(combatants),\n                           rng=random.Random(seed), log=[], round=1)",
+  "n": 5,
+  "files": [
+   "tests\\clases\\barbarian\\test_giant.py",
+   "tests\\clases\\barbarian\\test_storm_herald.py",
+   "tests\\clases\\barbarian\\test_wild_heart.py",
+   "tests\\clases\\barbarian\\test_wild_magic.py",
+   "tests\\clases\\barbarian\\test_world_tree.py"
+  ]
+ },
+ "ctx_3": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor, combatants, rng=None, log=None) -> CombatContext:\n    return CombatContext(rng=rng or random.Random(1), actor=actor,\n                         combatants=list(combatants), round=1,\n                         log=log if log is not None else [], verbose=True,\n                         resources=TurnResources())",
+  "n": 4,
+  "files": [
+   "tests\\reglas\\conditions\\test_enlarge.py",
+   "tests\\reglas\\conditions\\test_invisibility.py",
+   "tests\\reglas\\spells\\test_spells.py",
+   "tests\\reglas\\traits\\test_azer.py"
+  ]
+ },
+ "ctx_4": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor, otros=(), rng=None) -> CombatContext:\n    return CombatContext(\n        rng=rng if rng is not None else random.Random(1), actor=actor,\n        combatants=[actor, *otros], round=1, log=[], verbose=False,\n        resources=TurnResources())",
+  "n": 2,
+  "files": [
+   "tests\\clases\\fighter\\test_eldritch_knight.py",
+   "tests\\reglas\\spells\\test_hechizos_pj.py"
+  ]
+ },
+ "ctx_5": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor=None, combatants=(), rng=None, log=None) -> CombatContext:\n    return CombatContext(rng=rng or random.Random(1), actor=actor,\n                         combatants=list(combatants), round=1,\n                         log=log if log is not None else [],\n                         verbose=True, resources=TurnResources())",
+  "n": 2,
+  "files": [
+   "tests\\reglas\\conditions\\test_conditions.py",
+   "tests\\reglas\\conditions\\test_condition_immunities.py"
+  ]
+ },
+ "ctx_6": {
+  "orig": "_ctx",
+  "seg": "def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:\n    return CombatContext(rng=random.Random(semilla), actor=actor,\n                         combatants=list(combatantes), round=1,\n                         log=[], verbose=True, resources=TurnResources())",
+  "n": 2,
+  "files": [
+   "tests\\reglas\\traits\\test_martial_advantage.py",
+   "tests\\reglas\\traits\\test_pack_tactics.py"
+  ]
+ },
+ "mon_1": {
+  "orig": "_mon",
+  "seg": "def _mon(name: str = \"Orco\") -> Monster:\n    return Monster(name=name, max_hp=500, ac=12, abilities=_abilities())",
+  "n": 5,
+  "files": [
+   "tests\\clases\\barbarian\\test_giant.py",
+   "tests\\clases\\barbarian\\test_wild_heart.py",
+   "tests\\clases\\barbarian\\test_wild_magic.py",
+   "tests\\clases\\barbarian\\test_world_tree.py",
+   "tests\\clases\\barbarian\\test_zealot.py"
+  ]
+ },
+ "monstruo_1": {
+  "orig": "_monstruo",
+  "seg": "def _monstruo(**kwargs) -> Monster:\n    kwargs.setdefault(\"name\", \"Orco\")\n    kwargs.setdefault(\"max_hp\", 500)\n    kwargs.setdefault(\"ac\", 12)\n    kwargs.setdefault(\"abilities\", _abilities())\n    kwargs.setdefault(\"attacks\", [Attack(\"Hacha orca\", \"1d6\", ability=\"str\",\n                                         attack_bonus=30)])\n    return Monster(**kwargs)",
+  "n": 2,
+  "files": [
+   "tests\\clases\\barbarian\\test_ancestral_guardian.py",
+   "tests\\clases\\barbarian\\test_berserker.py"
+  ]
+ },
+ "pj_1": {
+  "orig": "_pj",
+  "seg": "def _pj(level: int = 5) -> PlayerCharacter:\n    return PlayerCharacter(\n        name=\"Thor\", max_hp=500, ac=15, level=level, abilities=_abilities(),\n        attacks=[Attack(\"Hacha de batalla\", \"1d12\", ability=\"str\")],\n    )",
+  "n": 6,
+  "files": [
+   "tests\\clases\\barbarian\\test_giant.py",
+   "tests\\clases\\barbarian\\test_storm_herald.py",
+   "tests\\clases\\barbarian\\test_wild_heart.py",
+   "tests\\clases\\barbarian\\test_wild_magic.py",
+   "tests\\clases\\barbarian\\test_world_tree.py",
+   "tests\\clases\\barbarian\\test_zealot.py"
+  ]
+ },
+ "pj_2": {
+  "orig": "_pj",
+  "seg": "def _pj(**kwargs) -> PlayerCharacter:\n    defaults = dict(\n        name=\"Camila\", max_hp=70, ac=15, level=5, abilities=_abilities(),\n        attacks=[Attack(\"Espada larga\", \"1d8\", ability=\"str\")],\n    )\n    defaults.update(kwargs)\n    return PlayerCharacter(**defaults)",
+  "n": 5,
+  "files": [
+   "tests\\clases\\fighter\\test_cavalier.py",
+   "tests\\clases\\fighter\\test_champion.py",
+   "tests\\clases\\fighter\\test_psi_warrior.py",
+   "tests\\clases\\fighter\\test_rune_knight.py",
+   "tests\\clases\\fighter\\test_samurai.py"
+  ]
+ },
+ "pj_3": {
+  "orig": "_pj",
+  "seg": "def _pj(**kwargs) -> PlayerCharacter:\n    kwargs.setdefault(\"name\", \"Guerrero\")\n    kwargs.setdefault(\"max_hp\", 50)\n    kwargs.setdefault(\"ac\", 11)\n    kwargs.setdefault(\"abilities\", _abilities())\n    kwargs.setdefault(\"attacks\", [])\n    return PlayerCharacter(**kwargs)",
+  "n": 3,
+  "files": [
+   "tests\\clases\\test_backgrounds.py",
+   "tests\\clases\\test_proficiency.py",
+   "tests\\clases\\test_races.py"
+  ]
+ },
+ "pj_4": {
+  "orig": "_pj",
+  "seg": "def _pj(**kwargs) -> PlayerCharacter:\n    defaults = dict(\n        name=\"Thor\", max_hp=80, ac=12, level=5, abilities=_abilities(),\n        attacks=[Attack(\"Hacha de batalla\", \"1d12\", ability=\"str\")],\n    )\n    defaults.update(kwargs)\n    return PlayerCharacter(**defaults)",
+  "n": 2,
+  "files": [
+   "tests\\clases\\test_clases.py",
+   "tests\\clases\\fighter\\test_fighter.py"
+  ]
+ },
+ "pj_5": {
+  "orig": "_pj",
+  "seg": "def _pj(**kwargs) -> PlayerCharacter:\n    kwargs.setdefault(\"name\", \"Thor\")\n    kwargs.setdefault(\"max_hp\", 500)\n    kwargs.setdefault(\"ac\", 15)\n    kwargs.setdefault(\"level\", 5)\n    kwargs.setdefault(\"abilities\", _abilities())\n    kwargs.setdefault(\"attacks\", [Attack(\"Hacha de batalla\", \"1d12\",\n                                         ability=\"str\")])\n    return PlayerCharacter(**kwargs)",
+  "n": 2,
+  "files": [
+   "tests\\clases\\barbarian\\test_ancestral_guardian.py",
+   "tests\\clases\\barbarian\\test_berserker.py"
+  ]
+ },
+ "pj_6": {
+  "orig": "_pj",
+  "seg": "def _pj() -> PlayerCharacter:\n    return PlayerCharacter(\n        name=\"Guerrero\", max_hp=60, ac=15, proficiency=2,\n        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),\n        attacks=[Attack(name=\"Espada\", damage=\"1d8\", ability=\"str\",\n                        attack_bonus=5, damage_bonus=3)],\n    )",
+  "n": 2,
+  "files": [
+   "tests\\reglas\\traits\\test_superior_invisibility.py",
+   "tests\\reglas\\traits\\test_undead_fortitude.py"
+  ]
+ }
+}
