@@ -695,7 +695,7 @@ O7 — CORE/CLASSES POR CLASE (2026-11-23)
    Verificación: clases 1074 passed; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepción conocida; dorado OK; mapa 103
                  módulos; Graphify 5545 nodos, 18756 aristas, 238 comunidades.
-   Commit:       pendiente de registrar tras el commit.
+   Commit:       07079e7 "O7: separar las tablas de clase por clase".
    Decisiones:   la fachada importa cada clase bajo demanda y conserva
                  core sin imports internos de nivel superior. Las tablas
                  de clase no se importan entre sí. Test congelado sin cambios;
