@@ -32,21 +32,9 @@ from dnd_sim.core.dice import roll_dice
 import dnd_sim.engine.combat.attack as attack_mod
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=10, dex=10, con=10, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_2 as _abilities, pj_5 as _pj, monstruo_1 as _monstruo, barbaro_1 as _barbaro
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    kwargs.setdefault("name", "Thor")
-    kwargs.setdefault("max_hp", 500)
-    kwargs.setdefault("ac", 15)
-    kwargs.setdefault("level", 5)
-    kwargs.setdefault("abilities", _abilities())
-    kwargs.setdefault("attacks", [Attack("Hacha de batalla", "1d12",
-                                         ability="str")])
-    return PlayerCharacter(**kwargs)
 
 
 def _aliado(**kwargs) -> PlayerCharacter:
@@ -54,14 +42,6 @@ def _aliado(**kwargs) -> PlayerCharacter:
     return _pj(**kwargs)
 
 
-def _monstruo(**kwargs) -> Monster:
-    kwargs.setdefault("name", "Orco")
-    kwargs.setdefault("max_hp", 500)
-    kwargs.setdefault("ac", 12)
-    kwargs.setdefault("abilities", _abilities())
-    kwargs.setdefault("attacks", [Attack("Hacha orca", "1d6", ability="str",
-                                         attack_bonus=30)])
-    return Monster(**kwargs)
 
 
 def _escudo(pj, level):
@@ -70,8 +50,6 @@ def _escudo(pj, level):
     return apply_ancestral_guardian(pj, level=level)
 
 
-def _barbaro(pj) -> BarbarianFeatures:
-    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
 
 
 def _ctx(combatants, round_=1, seed=0):

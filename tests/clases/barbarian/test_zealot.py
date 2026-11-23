@@ -32,21 +32,11 @@ from dnd_sim.rules.classes.barbarian.subclasses.zealot import (
 from dnd_sim.rules.traits.base import HOOK_NAMES, hooks
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=10, con=14, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_1 as _abilities, pj_1 as _pj, mon_1 as _mon, barbaro_1 as _barbaro
 
 
-def _pj(level: int = 5) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Thor", max_hp=500, ac=15, level=level, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
 
 
-def _mon(name: str = "Orco") -> Monster:
-    return Monster(name=name, max_hp=500, ac=12, abilities=_abilities())
 
 
 def _aliado(level: int = 5, hp: int = 100) -> PlayerCharacter:
@@ -62,8 +52,6 @@ def _zeal(pj, level):
     return apply_zealot(pj, level=level)
 
 
-def _barbaro(pj) -> BarbarianFeatures:
-    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
 
 
 def _trait(pj) -> ZealotFeatures:

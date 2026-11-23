@@ -55,40 +55,33 @@ def build_registry(groups):
     referenciados (p. ej. `_abilities`) en ese archivo. Si un locale se
     queda sin helper, el miembro no migra.
     """
+    helper_files = {}
+    helper_path = pathlib.Path("tests/helpers/__init__.py")
+    for line in helper_path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("# "):
+            continue
+        parts = line.split()
+        if len(parts) < 9 or parts[3] not in NAMES or "ficheros:" not in line:
+            continue
+        helper = parts[1]
+        original = parts[3]
+        files = {name.strip() for name in line.rsplit(": ", 1)[1].split(",")}
+        helper_files[helper] = (original, files)
+
     reg = {}
-    helper_body = {}
-    local_helper = {}  # (file, local) -> helper
-    counters = collections.Counter()
-    for name in ORDER:
-        members_by_hash = [(h, locs) for (n, h), locs in groups.items()
-                           if n == name and len(locs) >= 2]
-        members_by_hash.sort(key=lambda kv: -len(kv[1]))
-        for h, locs in members_by_hash:
-            seg0 = locs[0][3]
-            refs = sorted({r for r in re.findall(r"\b_[a-z]\w*\b", seg0)
-                           if r != name and r in NAMES})
-            parts = collections.defaultdict(list)
-            for f, ln, end, seg in locs:
-                res = tuple(local_helper.get((f, r)) for r in refs)
-                if any(x is None for x in res):
-                    continue
-                parts[res].append((f, ln, end, seg))
-            for res, ms in parts.items():
-                if len(ms) < 2:
-                    continue
-                counters[name] += 1
-                helper = f"{name[1:]}_{counters[name]}"
-                seg = ms[0][3]
-                for r, target in zip(refs, res):
-                    seg = re.sub(rf"\b{re.escape(r)}\b", target, seg)
-                reg[(name, h, res)] = helper
-                helper_body[helper] = (name, seg, [m[0] for m in ms])
-                for f, _, _, _ in ms:
-                    local_helper[(f, name)] = helper
-    return reg, helper_body, local_helper
+    for (name, body_hash), locs in groups.items():
+        for path, _, _, _ in locs:
+            basename = pathlib.Path(path).name
+            matches = [helper for helper, (original, files) in helper_files.items()
+                       if original == name and basename in files]
+            if len(matches) == 1:
+                reg[(pathlib.Path(path).as_posix(), name, body_hash)] = matches[0]
+            elif len(matches) > 1:
+                raise ValueError(f"helpers ambiguos para {path}: {matches}")
+    return reg
 
 
-def hits_for(path, reg, local_helper):
+def hits_for(path, reg):
     src, _ = read(path)
     tree = ast.parse(src)
     hits = []
@@ -96,18 +89,15 @@ def hits_for(path, reg, local_helper):
         if not (isinstance(node, ast.FunctionDef) and node.name in NAMES):
             continue
         seg = ast.get_source_segment(src, node)
-        refs = sorted({r for r in re.findall(r"\b_[a-z]\w*\b", seg)
-                       if r != node.name and r in NAMES})
-        res = tuple(local_helper.get((path, r)) for r in refs)
-        helper = reg.get((node.name, hash(seg), res))
+        helper = reg.get((pathlib.Path(path).as_posix(), node.name, hash(seg)))
         if helper:
             hits.append((node.lineno, node.end_lineno, node.name, helper))
     return src, hits
 
 
-def transform_file(path, reg, local_helper):
+def transform_file(path, reg):
     src, bom = read(path)
-    _, hits = hits_for(path, reg, local_helper)
+    _, hits = hits_for(path, reg)
     if not hits:
         return 0
     lines = src.splitlines(keepends=True)
@@ -133,7 +123,11 @@ def transform_file(path, reg, local_helper):
 
 
 defs_all, groups_all = scan()
-REG, HELPER_BODY, LOCAL_HELPER = build_registry(groups_all)
+REG = build_registry(groups_all)
+
+if "--write-helpers" in sys.argv:
+    print("tests/helpers/__init__.py conserva el registro estable; no se regenera")
+    sys.exit(0)
 
 if "--write-helpers" in sys.argv:
     imports = (
@@ -176,7 +170,7 @@ if "--write-helpers" in sys.argv:
 
 total = 0
 for t in [a for a in sys.argv[1:] if not a.startswith("--")]:
-    n = transform_file(t, REG, LOCAL_HELPER)
+    n = transform_file(t, REG)
     print(f"{t}: {n}")
     total += n
 print(f"total: {total}")
