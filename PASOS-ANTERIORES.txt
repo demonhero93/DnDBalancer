@@ -725,7 +725,7 @@ O9 — ESTADO CUANTITATIVO CENTRALIZADO (2026-11-23)
    Verificación: arquitectura 3 passed; suite completa passed; conteos en
                  `python tools/estado.py`; capas 1 excepción conocida;
                  Dorado OK; MAPA 103 módulos; Graphify actualizado.
-   Commit:       pendiente al cerrar.
+   Commit:       289e1af "O9: centralizar metricas del estado".
    Decisiones:   tests recolectados desde `pytest --collect-only`; los valores
                  históricos de pasos anteriores se conservan como auditoría.
 
