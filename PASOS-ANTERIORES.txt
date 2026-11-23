@@ -739,7 +739,7 @@ O10 — COMPARACIÓN DORADA POR SUBCLASE (2026-11-23)
    Verificación: dorado --comparar OK; arquitectura 3 passed; suite 1729
                  passed; capas 1 excepción conocida; MAPA 103 módulos;
                  Graphify actualizado.
-   Commit:       pendiente al cerrar.
+   Commit:       9edb2eb "O10: ampliar golden por subclase".
    Decisiones:   Storm Herald se representa una vez con entorno Desert, pues
                  sus tres entradas de entorno son una subclase; nuevas entradas
                  del registro generan escenarios automáticamente.
