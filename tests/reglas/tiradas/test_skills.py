@@ -20,10 +20,7 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=10, dex=10, con=10, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_2 as _abilities
 
 
 def _pj(**kwargs) -> PlayerCharacter:

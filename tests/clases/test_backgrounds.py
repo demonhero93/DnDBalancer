@@ -8,19 +8,9 @@ from dnd_sim import (
 
 # --- Utilidades ------------------------------------------------------------- #
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=10, dex=10, con=10, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from helpers import abilities_2 as _abilities, pj_4 as _pj
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    kwargs.setdefault("name", "Guerrero")
-    kwargs.setdefault("max_hp", 50)
-    kwargs.setdefault("ac", 11)
-    kwargs.setdefault("abilities", _abilities())
-    kwargs.setdefault("attacks", [])
-    return PlayerCharacter(**kwargs)
 
 
 # --- Parseo de la ficha ----------------------------------------------------- #
