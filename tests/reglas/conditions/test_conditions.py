@@ -98,11 +98,7 @@ def _pj(name: str = "Guerrero", hp: int = 500, ac: int = 11) -> PlayerCharacter:
     )
 
 
-def _ctx(actor=None, combatants=(), rng=None, log=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=log if log is not None else [],
-                         verbose=True, resources=TurnResources())
+from helpers import ctx_5 as _ctx
 
 
 def _duelo(ac: int = 11):

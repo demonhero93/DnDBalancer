@@ -250,11 +250,7 @@ def _enemigo(hp: int = 60) -> Monster:
                    attacks=[])
 
 
-def _ctx(actor, otros=(), rng=None) -> CombatContext:
-    return CombatContext(
-        rng=rng if rng is not None else random.Random(1), actor=actor,
-        combatants=[actor, *otros], round=1, log=[], verbose=False,
-        resources=TurnResources())
+from helpers import ctx_4 as _ctx
 
 
 def _hechizo(index: str, nivel_lanzador: int = 5):

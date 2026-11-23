@@ -62,10 +62,7 @@ def _aliado() -> Monster:
                    abilities=Abilities(), attacks=[])
 
 
-def _ctx(actor, combatantes, semilla: int = 1) -> CombatContext:
-    return CombatContext(rng=random.Random(semilla), actor=actor,
-                         combatants=list(combatantes), round=1,
-                         log=[], verbose=True, resources=TurnResources())
+from helpers import ctx_6 as _ctx
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
