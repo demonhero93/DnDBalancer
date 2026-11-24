@@ -73,7 +73,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/damage.py · 508 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/legendary.py · 462 · Acciones legendarias y resistencia legendaria (D&D 5e). · DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction, LairAction, LegendaryState, legendary_phase
 - dnd_sim/rules/mastery.py · 287 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
-- dnd_sim/rules/roll_modifiers.py · 590 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
+- dnd_sim/rules/roll_modifiers.py · 610 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
 - dnd_sim/rules/saves.py · 433 · Tiradas de salvación y daño con salvación (D&D 5e). · SaveResult, saving_throw, registrar_resistencia, SaveDamage, SaveDamageOutcome, apply_save_damage
 - dnd_sim/rules/spells/actions.py · 340 · Acciones de hechizo que el motor ejecuta en un turno. · SpellAttackAction, SpellFixedDamageAction, HealAction, SpellStateAction, SpellAction
 - dnd_sim/rules/spells/caster.py · 177 · Lanzamiento de hechizo de un PJ: estadísticas, espacios y acción Magia. · PCSpellcasting, estadisticas_lanzador, PJSpellAction, construir_acciones, aplicar_lanzamiento

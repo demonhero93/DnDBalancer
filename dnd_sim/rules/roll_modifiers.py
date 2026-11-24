@@ -229,30 +229,8 @@ def resolve_attack_range(attack: Any, rng: Any) -> AttackRange:
     return rango
 
 
-def attack_modifiers(attacker: Any, target: Any, attack: Any,
-                     rango: Any = None, *, ctx: Any = None,
-                     rng: Any = None) -> AttackModifiers:
-    """Reúne los modificadores de la tirada de ataque de ``attacker``.
-
-    ``rango`` es el rango ya resuelto (:func:`resolve_attack_range`): si no
-    se pasa, se usa el del ataque (sin decidir "cuerpo a cuerpo o a
-    distancia").
-
-    ``ctx`` y ``rng`` solo los usan los rasgos cuya condición no se puede
-    comprobar (Pack Tactics): sin ellos esos rasgos no aplican y, muy
-    importante, **no consumen RNG**, así que llamar a esta función sin
-    contexto (como hacen las pruebas directas) no altera ninguna tirada.
-    """
-    mods = AttackModifiers()
-    cond_atacante = _condiciones(attacker)
-    cond_objetivo = _condiciones(target)
-    if rng is None and ctx is not None:
-        rng = getattr(ctx, "rng", None)
-    if not isinstance(rango, AttackRange):
-        # Rango no resuelto (None o un valor ajeno, p. ej. el rng que
-        # resolve_roll_mode pasaba por compatibilidad): se usa el del ataque.
-        rango = getattr(attack, "range_type", AttackRange.MELEE)
-
+def _mods_fijos(mods: AttackModifiers, attacker: Any, target: Any) -> None:
+    """Bloques 1-1b: indicadores estáticos y marcas de defensor."""
     # 1. Indicadores estáticos (efecto fijo).
     if getattr(attacker, "attacks_with_advantage", False):
         mods.advantage_sources.append("efecto fijo")
@@ -271,6 +249,10 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
     if marcador is not None and target is not marcador:
         mods.disadvantage_sources.append("marca del defensor")
 
+
+def _mods_atacante(mods: AttackModifiers, attacker: Any, target: Any,
+                   cond_atacante: Any) -> None:
+    """Bloques 2-2b: condiciones del atacante y Agarrado 2024."""
     # 2. Condiciones del atacante: desventaja en sus ataques.
     if Condition.BLINDED in cond_atacante:
         mods.disadvantage_sources.append("atacante cegado")
@@ -299,6 +281,10 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
         if agarradores and all(target is not a for a in agarradores):
             mods.disadvantage_sources.append("atacante agarrado")
 
+
+def _mods_objetivo(mods: AttackModifiers, target: Any, cond_objetivo: Any,
+                   rango: Any) -> None:
+    """Bloques 4-4b: condiciones del objetivo y Esquivar."""
     # 4. Condiciones del objetivo.
     if Condition.BLINDED in cond_objetivo:
         mods.advantage_sources.append("objetivo cegado")
@@ -330,6 +316,10 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
             and Condition.INCAPACITATED not in cond_objetivo):
         mods.disadvantage_sources.append("Esquivar")
 
+
+def _mods_rasgos(mods: AttackModifiers, attacker: Any, target: Any,
+                 attack: Any, rango: Any, ctx: Any, rng: Any) -> None:
+    """Bloques 5-5c: rasgos propios, de terceros y marcas de maestría."""
     # 5. Rasgos especiales del atacante (Blood Frenzy, Pack Tactics...):
     #    cada rasgo decide por sí mismo si aplica (rango, objetivo herido,
     #    aliados cerca...). Solo los que sobrescriben el hook
@@ -363,6 +353,36 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
     if attack is not None:
         from .mastery import consumir_marcas
         consumir_marcas(mods, attacker, target, ctx)
+
+
+def attack_modifiers(attacker: Any, target: Any, attack: Any,
+                     rango: Any = None, *, ctx: Any = None,
+                     rng: Any = None) -> AttackModifiers:
+    """Reúne los modificadores de la tirada de ataque de ``attacker``.
+
+    ``rango`` es el rango ya resuelto (:func:`resolve_attack_range`): si no
+    se pasa, se usa el del ataque (sin decidir "cuerpo a cuerpo o a
+    distancia").
+
+    ``ctx`` y ``rng`` solo los usan los rasgos cuya condición no se puede
+    comprobar (Pack Tactics): sin ellos esos rasgos no aplican y, muy
+    importante, **no consumen RNG**, así que llamar a esta función sin
+    contexto (como hacen las pruebas directas) no altera ninguna tirada.
+    """
+    mods = AttackModifiers()
+    cond_atacante = _condiciones(attacker)
+    cond_objetivo = _condiciones(target)
+    if rng is None and ctx is not None:
+        rng = getattr(ctx, "rng", None)
+    if not isinstance(rango, AttackRange):
+        # Rango no resuelto (None o un valor ajeno, p. ej. el rng que
+        # resolve_roll_mode pasaba por compatibilidad): se usa el del ataque.
+        rango = getattr(attack, "range_type", AttackRange.MELEE)
+
+    _mods_fijos(mods, attacker, target)
+    _mods_atacante(mods, attacker, target, cond_atacante)
+    _mods_objetivo(mods, target, cond_objetivo, rango)
+    _mods_rasgos(mods, attacker, target, attack, rango, ctx, rng)
 
     # 6. Crítico automático: contra un objetivo paralizado o inconsciente,
     #    todo ataque cuerpo a cuerpo que impacte es crítico.

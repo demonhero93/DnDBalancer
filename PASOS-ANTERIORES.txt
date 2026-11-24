@@ -953,6 +953,22 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Shield ni el critico automatico.
    Revertir: `git revert <commit O14e>`.
 
+2026-11-24 ? O14f: attack_modifiers por bloques
+   Que: extraer _mods_fijos (indicadores y marcas), _mods_atacante
+        (condiciones y Agarrado), _mods_objetivo (condiciones del objetivo y
+        Esquivar) y _mods_rasgos (hooks propios/ajenos y maestrias).
+   Ficheros: dnd_sim/rules/roll_modifiers.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: attack_modifiers 142 lineas ? 36; funciones >80 en
+        dnd_sim 16 ? 15. Fichero 530 ? 592 lineas (ya superaba 400; se
+        mantiene la excepcion anotada, sin modulo nuevo).
+   Verificacion: tests/reglas 507 OK; dorado_datos --comparar OK (371);
+        verificar.py completo 8 OK, test count 1729.
+   Commit: "O14f: trocear attack_modifiers por bloques" (hash en git log).
+   Decisiones: mismo orden de bloques 1-5c y mismo consumo de RNG; el
+        critico automatico (bloque 6) queda en attack_modifiers.
+   Revertir: `git revert <commit O14f>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
