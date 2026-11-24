@@ -1,7 +1,7 @@
 # Graph Report - DnDBalancer  (2026-11-24)
 
 ## Corpus Check
-- 282 files · ~265,069 words
+- 282 files · ~265,070 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .ini 1)
 
@@ -462,7 +462,7 @@ Nodes (17): _marca_con(), _marcado(), _mods(), _RngSi, test_incapacitado_el_marc
 
 ### Community 75 - "PJSpellAction"
 Cohesion: 0.11
-Nodes (14): SubclassDef, PJSpellAction, DUDAS DE REGLA, Fighter: cómo añadir una subclase, Fighter: pendientes reales, Grafo y verificación, Hechizos de PJ: cómo añadir una clase lanzadora, O11: acciones opcionales, requieren [ok] (+6 more)
+Nodes (14): SubclassDef, PJSpellAction, DUDAS DE REGLA, Fighter: cómo añadir una subclase, Fighter: pendientes reales, Grafo y verificacion, Hechizos de PJ: cómo añadir una clase lanzadora, O11: acciones opcionales, requieren [ok] (+6 more)
 
 ### Community 76 - "begin_turn"
 Cohesion: 0.23
@@ -691,4 +691,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `_atacado` be split into smaller, more focused modules?**
   _Cohesion score 0.08859357696567 - nodes in this community are weakly interconnected._
 - **Why does `Attack` connect `Attack` to `AttackRange`, `_atacado`, `test_berserker.py`, `_atacante`, `test_wild_magic.py`, `_mon`, `test_legendary.py`, `test_la_resistencia_funciona_en_todas_las_rutas`, `test_battle_master.py`, `spell_parser.py`, `parse_spell`, `AttackAction`, `test_la_sustitucion_de_tactical_master_solo_dura_ese_ataque`, `Monster`, `legendary_phase`, `test_eldritch_knight.py`, `apply_battle_master`, `dnd_sim/__init__.py`, `test_utility.py`, `rules/classes/__init__.py`, `attack_roll`, `apply_barbarian`, `test_attach.py`, `loader.py`, `_build_party`, `pj_1`, `pj_3`, `Combatant`, `test_condition_action_de_hechizo_pasa_magical`, `test_mastery.py`, `ActionType`, `pj_2`, `apply_class`, `AttackModifiers`, `_duelo`, `apply_condition`, `_carga`, `BattleragerFeatures`, `test_beast.py`, `test_battlerager.py`, `test_champion.py`, `apply_arcane_archer`, `_con_estilo`, `Condition`, `test_extra_damage.py`, `apply_fighter`, `test_fighter.py`, `test_psi_warrior.py`, `abilities_2`, `_marcado`, `test_samurai.py`, `_pj`, `encounter.py`, `_pixie`, `test_hechizos_pj.py`, `test_pack_tactics.py`, `test_conditions.py`, `test_spells.py`, `test_no_vale_para_ataques_de_reaccion_ni_con_hechizos`, `test_storm_herald.py`, `test_parry.py`, `apply_eldritch_knight`, `Abilities`, `test_sustituir_ataque.py`, `test_zealot.py`, `RollMode`, `Any`, `ctx_3`, `daño_base_arma`, `_nube_partida`, `test_traits.py`, `test_cavalier.py`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._

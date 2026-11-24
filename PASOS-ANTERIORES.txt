@@ -842,6 +842,27 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
    Revertir: git restore -- AGENTS.md ARCHITECTURE.md PASOS-ANTERIORES.txt TODO.md
         tools/mapa.py; git rm -- tools/verificar.py tools/baseline.json.
 
+
+2026-11-24 ? O13: red de seguridad de datos antes de parsers
+   Que: tools/dorado_datos.py pasa datos JSON locales por load_monster y
+        parse_spell, serializa salidas canonicamente y compara SHA-256 por ruta.
+   Ficheros: tools/dorado_datos.py; tools/dorado_datos.json; tools/verificar.py;
+        TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: sin hashes de salidas parser ? 371 entradas (41 monstruos,
+        330 hechizos); resumen cuenta 17/271 cache y 24/59 fixtures.
+   Sin red: urlopen bloqueado; las invocaciones de load_monster leen cache local
+        y los hechizos referenciados resuelven solo desde cache/fixtures. Un fixture
+        esperado (awakened-shrub) conserva ValueError por carecer de ataques.
+   Verificacion: guardar 371 y comparar OK; verificar.py completo 8 OK y --rapido
+        7 OK; mutacion temporal de fuerza en adult-red-dragon produjo
+        DIFF en cache/monsters/adult-red-dragon.json; restaurado byte a byte,
+        comparar volvio a OK. Graphify 4959 nodos / 18316 aristas /
+        136 comunidades; hubs principales del simulador y sin ruido ajeno.
+   Commit: "O13: golden de salidas parser para datos locales" (hash en git log).
+   Decisiones: claves/sets ordenados y ciclos representados por referencia de tipo;
+        errores esperados tambien se congelan. No se cambio codigo parser ni hook.
+   Revertir: `git revert <commit O13>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -851,7 +872,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O12b cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+   - O0-O13 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
      y reversión según §2.
 
 VERIFICACION HABITUAL

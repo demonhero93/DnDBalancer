@@ -144,6 +144,9 @@ def main() -> int:
     fallos += not comprobar("dorado", [
         sys.executable, "tools/dorado.py", "--comparar",
     ])
+    fallos += not comprobar("dorado datos", [
+        sys.executable, "tools/dorado_datos.py", "--comparar",
+    ])
     fallos += not comprobar("mapa", [
         sys.executable, "tools/mapa.py", "--check",
     ], utf8=True)

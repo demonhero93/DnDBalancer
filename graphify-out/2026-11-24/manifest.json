@@ -738,8 +738,8 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795539544.355462,
-    "seen": 1795539619.9906836,
+    "mtime": 1795539810.0414536,
+    "seen": 1795539840.4589198,
     "ast_hash": "85cdbc84ea9ebb61b645c809f828cef5",
     "semantic_hash": ""
   },
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795539544.355462,
-    "seen": 1795539619.9906836,
-    "ast_hash": "42b5870f47c9e11d832d85ed9e556475",
+    "mtime": 1795539810.0414536,
+    "seen": 1795539840.4589198,
+    "ast_hash": "199ffcb92c0637f8dae56203253b648b",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795539322.7723715,
-    "seen": 1795539619.9906836,
-    "ast_hash": "1b91743d63ac8df0182d802cb7fea15c",
+    "mtime": 1795539810.0389287,
+    "seen": 1795539840.4589198,
+    "ast_hash": "45a1376afdc9e6691c31808712fd6cf8",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795539544.3537192,
-    "seen": 1795539619.9906836,
-    "ast_hash": "df8762ef173ad9ceee415e345d8e6fa2",
+    "mtime": 1795539752.646018,
+    "seen": 1795539840.4589198,
+    "ast_hash": "8dd26f7bce7a891313d62e0bfdc7ac09",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {

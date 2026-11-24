@@ -35,6 +35,9 @@ O12 ? Aplicar poda de contexto aprobada ? [x] (2026-11-24; ver PASOS)
 O12b ? Un solo comando de verificacion ? [x] (2026-11-24; ver PASOS)
 - `tools/verificar.py` centraliza los checks; baseline actual: 1729 tests.
 
+O13 ? Red de seguridad de datos ? [x] (2026-11-24; ver PASOS)
+- Hash dorado canonico de 371 salidas de load_monster y parse_spell; sin red.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
