@@ -1016,6 +1016,24 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         dmg se pasa explicitamente a los disparadores tras impactar.
    Revertir: `git revert <commit O14i>`.
 
+2026-11-24 ? O14j: _run_combat con estado compartido
+   Que: _run_combat 261 ? 12; @dataclass _EstadoCombate (rng, orden, log,
+        ronda, estadisticas y accion_ejecutada) con contexto(actor);
+        extraidos _pasada (56), _turno (76), _procesar_turnos_extra (39),
+        _luchar (27) y _resultado (28). Sin cambios de orden ni RNG.
+   Ficheros: dnd_sim/engine/combat/encounter.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: encounter.py 436 ? 465 lineas (ya superaba 400;
+        excepcion anotada); funciones >80 en dnd_sim 12 ? 10.
+   Verificacion: suite completa 1729 OK; dorado_datos --comparar OK (371);
+        verificar.py 8 OK; graphify 5041 nodos / 18572 aristas /
+        144 comunidades; MAPA y puntos regenerados.
+   Commit: "O14j: _run_combat con estado compartido" (hash en git log).
+   Decisiones: el estado mutable sustituye cierres y nonlocal; los dicts
+        de estadisticas se pasan por referencia al CombatContext; el
+        snapshot A5 de Samurai sigue byte a byte.
+   Revertir: `git revert <commit O14j>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -1025,9 +1043,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O14 cerrados; `_run_combat` queda opcional (solo con @dataclass de
-     estado compartido y cobertura de dorado + tests).
-     y reversión según §2.
+   - O0-O14 cerrados; 10 funciones >80 restantes fuera del alcance de O14.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

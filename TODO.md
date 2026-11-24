@@ -6,8 +6,8 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O14 cerrado (12 funciones >80). `_run_combat` (261) queda opcional y ultimo:
-solo con @dataclass de estado compartido y cobertura de dorado + tests.
+O14 completo (21 -> 10 funciones >80). Siguiente: pendientes conocidos
+de abajo; O11 deja dos acciones LSP opcionales sin aprobar.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -49,9 +49,8 @@ O14 ? Funciones largas restantes ? [x] (2026-11-24; un commit por funcion)
 - [x] `spell_action` por tipo de efecto (138 -> 59).
 - [x] `simulate` por acumuladores (142 -> 77).
 - [x] `_resolver_dano_y_efectos` por bloques (131 -> 72).
-- [x] Funciones >80 restantes hasta quedar <=12 (21 -> 12).
-- [ ] `_run_combat` opcional y ultimo (261; solo con @dataclass de estado
-      compartido y cobertura de dorado + tests).
+- [x] `_run_combat` con @dataclass `_EstadoCombate` (261 -> 12).
+- [x] Funciones >80 restantes hasta quedar <=12 (21 -> 10).
 
 ## DUDAS DE REGLA
 
