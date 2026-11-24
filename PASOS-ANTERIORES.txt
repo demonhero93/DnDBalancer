@@ -824,6 +824,24 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         `git restore -- opencode.json .opencode/agents .opencode/commands
         .opencode/plugins .opencode/skills .opencode/AGENTS-rldyour-overlay.md`.
 
+
+2026-11-24 ? O12b: un solo comando de verificacion
+   Que: tools/verificar.py unifica arquitectura, suite, recuento con baseline,
+        capas, dorado y checks de mapa y puntos; --rapido omite la suite.
+        tools/mapa.py anade --check y falla si MAPA.md difiere.
+   Ficheros: tools/verificar.py; tools/baseline.json; tools/mapa.py;
+        AGENTS.md; ARCHITECTURE.md; PASOS-ANTERIORES.txt; TODO.md.
+   Antes ? despues: lista dispersa de comandos ? 1 comando, 7 lineas maximas;
+        recuento inicial congelado en 1729.
+   Verificacion: --rapido 6 OK; completo 7 OK; 1729 tests recolectados y pasados.
+        Graphify: 4940 nodos / 18264 aristas / 167 comunidades; god-nodes del
+        simulador y sin referencias ajenas en GRAPH_REPORT.md.
+   Commit: "O12b: unificar verificaciones del repo" (hash en git log).
+   Decisiones: el baseline solo se actualiza si el recuento aumenta y se pasa
+        --actualizar-baseline; una caida siempre falla. Sin hook opcional.
+   Revertir: git restore -- AGENTS.md ARCHITECTURE.md PASOS-ANTERIORES.txt TODO.md
+        tools/mapa.py; git rm -- tools/verificar.py tools/baseline.json.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -833,17 +851,13 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0–O11 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+   - O0-O12b cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
      y reversión según §2.
 
-VERIFICACIÓN HABITUAL
-   python tools/estado.py              # módulos, líneas y tests vigentes
-   pytest tests/arquitectura/test_arquitectura.py   # reglas de capa + fachadas
-   pytest                              # suite completa
-   python tools/capas.py               # mapa de dependencias (PYTHONIOENCODING=utf-8)
-   python tools/dorado.py --comparar   # RNG sin cambios (OK / DIFF)
-   python tools/mapa.py                # regenera MAPA.md (localiza antes de leer)
-   graphify update .                   # regenera grafo (sin coste de API)
+VERIFICACION HABITUAL
+   python tools/verificar.py          # suite + comprobaciones, salida breve
+   python tools/verificar.py --rapido # omite la suite completa
+   graphify update .                  # solo si cambio estructura
 
 PRÓXIMOS PASOS ABIERTOS (pendientes conocidos)
    - .graphify_labels.pending.json tiene etiquetas de nodos sin confirmar.

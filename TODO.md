@@ -32,6 +32,9 @@ O11 ? Contexto fijo y ruido del grafo ? [x] (2026-11-24; ver PASOS)
 O12 ? Aplicar poda de contexto aprobada ? [x] (2026-11-24; ver PASOS)
 - Movidos los recursos [ok], desactivados MCP/LSP aprobados y corregido instructions.
 
+O12b ? Un solo comando de verificacion ? [x] (2026-11-24; ver PASOS)
+- `tools/verificar.py` centraliza los checks; baseline actual: 1729 tests.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -239,14 +242,12 @@ Receta (patrón del mago de test de `tests/reglas/spells/test_hechizos_pj.py`):
    modelado. La prohibición de la Oleada la cubre ya A7 por código, no
    hace falta repetirla por clase.
 
-## Grafo y verificación
+## Grafo y verificacion
 
 - `.graphify_labels.pending.json` tiene etiquetas sin confirmar.
-- Mantener `graphify update .` y GRAPH_REPORT.md al día tras cambios.
-- Verificación obligatoria tras cada cambio (regla 7):
-  `pytest tests/arquitectura/test_arquitectura.py`, `pytest`,
-  `python tools/capas.py` (con `PYTHONIOENCODING=utf-8` en Windows),
-  `graphify update .`.
+- Mantener GRAPH_REPORT.md y grafo al dia tras cambios.
+- Verificacion obligatoria: `python tools/verificar.py`;
+  `--rapido` omite la suite completa. Si cambia estructura: `graphify update .`.
 
 ## Rutina sugerida al abrir sesión
 

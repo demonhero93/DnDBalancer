@@ -3,6 +3,7 @@
 Uso:
     python tools/mapa.py            # reescribe MAPA.md
     python tools/mapa.py --stdout   # imprime sin escribir
+    python tools/mapa.py --check    # comprueba MAPA.md sin escribir
 
 Cada línea: ruta · nº líneas · primera frase del docstring · hasta 6
 nombres públicos (`def`/`class` sin guion bajo a nivel de módulo).
@@ -10,6 +11,7 @@ Se conserva como parte de la verificación habitual.
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import pathlib
 import sys
@@ -79,10 +81,23 @@ def generar() -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    modo = parser.add_mutually_exclusive_group()
+    modo.add_argument("--stdout", action="store_true",
+                      help="imprime el mapa sin escribirlo")
+    modo.add_argument("--check", action="store_true",
+                      help="falla si MAPA.md no coincide con el mapa generado")
+    args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     contenido = generar()
-    if "--stdout" in sys.argv:
+    if args.check:
+        if not SALIDA.exists() or SALIDA.read_text(encoding="utf-8") != contenido:
+            print("Desactualizado: ejecuta python tools/mapa.py para escribir MAPA.md")
+            return 1
+        print("OK MAPA.md")
+        return 0
+    if args.stdout:
         print(contenido, end="")
         return 0
     SALIDA.write_text(contenido, encoding="utf-8", newline="\n")

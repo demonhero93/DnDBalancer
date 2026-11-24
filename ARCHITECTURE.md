@@ -135,16 +135,14 @@ verificación de capas no lee este fichero, solo lo citan docstrings):
 ## Cómo comprobar que todo sigue en orden
 
 ```bash
-pytest tests/arquitectura/test_arquitectura.py -q   # reglas de capa + fachadas de paquete
-pytest                              # suite completa
-python tools/capas.py               # mapa de dependencias y violaciones
-python tools/mapa.py                # regenera MAPA.md (una línea por módulo)
-graphify update .                   # grafo y comunidades en graphify-out/
+python tools/verificar.py
+python tools/verificar.py --rapido  # omite la suite completa
 ```
 
 `MAPA.md` (raíz) es el índice de una línea por módulo de `dnd_sim`:
 ruta · líneas · primera frase del docstring · hasta 6 nombres públicos.
-Úsalo para localizar antes de leer; se regenera con `python tools/mapa.py`.
+Usalo para localizar antes de leer. `python tools/mapa.py` regenera el
+indice y el verificador lo comprueba.
 
 Al añadir un módulo nuevo basta con meterlo en su carpeta: si intenta
 importar de una capa superior, `test_las_capas_no_se_miran_hacia_arriba`

@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1795467139.242793,
-    "seen": 1795467277.355056,
-    "ast_hash": "ae9b4b8da5696e851b97516e31fa801e",
+    "mtime": 1795539810.0414536,
+    "seen": 1795539840.4589198,
+    "ast_hash": "85cdbc84ea9ebb61b645c809f828cef5",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795538611.2888968,
-    "seen": 1795538646.9229982,
-    "ast_hash": "724c29ae0d57a617d243de617bc48fb7",
+    "mtime": 1795539810.0414536,
+    "seen": 1795539840.4589198,
+    "ast_hash": "199ffcb92c0637f8dae56203253b648b",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795538611.2888968,
-    "seen": 1795538646.9229982,
-    "ast_hash": "209e8c2801114310602dc589afe66622",
+    "mtime": 1795539810.0389287,
+    "seen": 1795539840.4589198,
+    "ast_hash": "45a1376afdc9e6691c31808712fd6cf8",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795465119.128783,
-    "seen": 1795465239.152986,
-    "ast_hash": "4da56f9c7ebeb227f1e1b5d4d53b2e39",
+    "mtime": 1795539752.646018,
+    "seen": 1795539840.4589198,
+    "ast_hash": "8dd26f7bce7a891313d62e0bfdc7ac09",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "tools/mapa.py": {
-    "mtime": 1795330336.7670293,
-    "seen": 1795330570.1668897,
-    "ast_hash": "6f8d0c327419c9fc7d94c81cfb91538a",
+    "mtime": 1795539544.3537192,
+    "seen": 1795539619.98918,
+    "ast_hash": "5afdcd03e9d5e856a801dedbb5dbc3b3",
     "semantic_hash": ""
   },
   "MAPA.md": {
@@ -1695,6 +1695,18 @@
     "mtime": 1795467293.764732,
     "seen": 1795467420.2311225,
     "ast_hash": "b70739e8fe499a6fc6ad4addbcbf9c1b",
+    "semantic_hash": ""
+  },
+  "tools/baseline.json": {
+    "mtime": 1795539183.1845007,
+    "seen": 1795539619.98918,
+    "ast_hash": "833f8de094315eb3152c534b187e786f",
+    "semantic_hash": ""
+  },
+  "tools/verificar.py": {
+    "mtime": 1795539524.516796,
+    "seen": 1795539619.9906836,
+    "ast_hash": "13ab5f8a759cef77b899ac9e2515b753",
     "semantic_hash": ""
   }
 }
