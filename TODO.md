@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O14 completo (21 -> 10 funciones >80). Siguiente: pendientes conocidos
+O15 completo: `attack.py` 1103 -> 463. Siguiente: pendientes conocidos
 de abajo; O11 deja dos acciones LSP opcionales sin aprobar.
 
 ## PLAN OPTIMIZACIÓN
@@ -51,6 +51,11 @@ O14 ? Funciones largas restantes ? [x] (2026-11-24; un commit por funcion)
 - [x] `_resolver_dano_y_efectos` por bloques (131 -> 72).
 - [x] `_run_combat` con @dataclass `_EstadoCombate` (261 -> 12).
 - [x] Funciones >80 restantes hasta quedar <=12 (21 -> 10).
+
+O15 · `engine/combat/attack.py` por hermanos — [x] (2026-11-24; ver PASOS)
+- [x] Símbolos parcheados por tests siguen en `attack.py` (regla 6.2).
+- [x] `attack.py` 1103 → 463; `attack_roll` 72; 4 módulos ASCII nuevos.
+- [x] `ARCHITECTURE.md` y `MAPA.md` actualizados; test de arquitectura intacto.
 
 ## DUDAS DE REGLA
 

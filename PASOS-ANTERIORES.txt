@@ -1034,6 +1034,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         snapshot A5 de Samurai sigue byte a byte.
    Revertir: `git revert <commit O14j>`.
 
+2026-11-24 ? O15: attack.py por hermanos de combate
+   Que: attack.py 1103 ? 463 lineas; attack_roll sigue en 72. Nuevos
+        attack_bonuses (bonificadores, dados y daño base), attack_defense
+        (_bando_del, repeticion d20 y redireccion), attack_damage
+        (daño_base_arma, dados extra, _resolver_dano_y_efectos y etiqueta)
+        y attack_effects (riders de condicion y disparadores de impacto).
+        Los simbolos parcheados por tests (_sustituir_ataque, _decidir_maniobra,
+        _reducir_dano_recibido, _reaccionar_al_fallo, _defensa_del_bando,
+        _oportunidad_contra_bando, attack_roll, roll_d20, roll_dice,
+        attack_modifiers) siguen viviendo en attack.py.
+   Ficheros: dnd_sim/engine/combat/{attack,attack_bonuses,attack_defense,
+        attack_damage,attack_effects}.py; ARCHITECTURE.md; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; docs/puntos_de_extension.md; graphify-out/.
+   Antes ? despues: 1 modulo de 1103 ? 5 modulos (463 + 167 + 81 + 250 +
+        191) y funciones >80 en dnd_sim 10 ? 10; ningun fichero nuevo
+        supera 400.
+   Verificacion: suite completa 1729 OK; arquitectura 3 OK; capas solo la
+        excepcion conocida; dorado datos --comparar OK (371); verificar.py
+        8 OK; graphify, MAPA y puntos regenerados.
+   Commit: "O15: dividir attack.py en hermanos de combate" (hash en git log).
+   Decisiones: los hermanos no importan attack.py en nivel superior; leen
+        roll_dice/apply_damage_modifiers/inflict_damage/_mode_tag/
+        _reducir_dano_recibido con import diferido para que los monkeypatch
+        del test sigan llegando. daño_base_arma se reexporta desde attack.
+        El test de arquitectura no necesito cambios (solo congela la API
+        del paquete y las capas).
+   Revertir: `git revert <commit O15>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -1043,7 +1071,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O14 cerrados; 10 funciones >80 restantes fuera del alcance de O14.
+   - O0-O15 cerrados; 10 funciones >80 restantes fuera del alcance de O14.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

@@ -64,7 +64,7 @@ misma API, así que **las importaciones de fuera no cambiaron**:
 | `rules/traits/` | `base` · `offense` · `defense` · `survival` · `stealth` | `Trait`, `HOOK_NAMES` (28 hooks, incl. `on_any_turn_start`, `on_any_turn_end`, `after_failed_check` y `defensa_ante_ataque`), `hooks` y `TRAIT_CLASSES` en el `__init__`; los 12 rasgos agrupados por intención. |
 | `rules/spells/` | `effects` · `reactions` · `actions` · `casting` | Efectos y concentración, represalias al recibir daño, las 5 acciones de hechizo y `Spell`/`Spellcasting`/`spell_action`. |
 | `rules/classes/` | `base` · `barbarian/features` · `barbarian/subclasses/{ancestral_guardian,battlerager,beast,berserker,giant,storm_herald,wild_heart,wild_magic,world_tree,zealot}` · `fighter/features` · `fighter/subclasses/{arcane_archer,battle_master,cavalier,champion,eldritch_knight,psi_warrior,rune_knight,samurai}` | Registro genérico de clases y subclases (`CLASSES`, `apply_class`) y las clases bárbaro y guerrero con sus subclases (Path of the…, Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai). |
-| `engine/combat/` | `attack` · `encounter` | Tirada de ataque completa (modificadores, ventajas, críticos por umbral `evaluar_d20`, daño, represalias): helper `daño_base_arma` (daño bruto reutilizable) y punto de sustitución `sustituir_ataque` (duck-typing, sin hook en HOOK_NAMES) en el paso 2b, antes del d20. Más iniciativa, política de objetivo, bucle de rondas (`_turno(actor)` reutilizable: la pasada completa de un actor, sin cambio de RNG; al final procesa la cola de turnos extra antes de la guarida) y `CombatResult`. |
+| `engine/combat/` | `attack` · `attack_bonuses` · `attack_defense` · `attack_damage` · `attack_effects` · `encounter` | `attack` orquesta la tirada completa (modificadores, ventajas, críticos por umbral `evaluar_d20`, sustitución `sustituir_ataque` en el paso 2b, represalias); los hermanos agrupan bonificadores y daño base, reacciones del bando defensor, daño/etiqueta del log y riders/disparadores del impacto. `daño_base_arma` sigue disponible desde `attack`. Más iniciativa, política de objetivo, bucle de rondas (`_turno(actor)` reutilizable: la pasada completa de un actor, sin cambio de RNG; al final procesa la cola de turnos extra antes de la guarida) y `CombatResult`. |
 
 Dentro de cada paquete el grafo es acíclico:
 
@@ -72,7 +72,13 @@ Dentro de cada paquete el grafo es acíclico:
   hay imports internos entre las tablas de clase.
 * `traits`: `base` ← {`offense`, `defense`, `survival`, `stealth`}
 * `spells`: `effects` ← `actions` ← `casting`, `reactions` ← `actions`
-* `combat`: `attack` y `encounter` sin dependencias internas
+* `combat`: `attack` importa `attack_bonuses`, `attack_defense`,
+  `attack_damage` y `attack_effects`; `attack_damage` importa a su vez
+  `attack_bonuses` y `attack_effects`. Ningún hermano importa `attack` en
+  el nivel superior: los nombres que los tests parchean en `attack`
+  (`roll_dice`, `inflict_damage`, `apply_damage_modifiers`,
+  `_reducir_dano_recibido`, `_mode_tag`) se leen con import diferido
+  dentro de la función, y `attack_roll` para Rapid Strike también.
 * `classes`: `base` ← `barbarian.features` ← `barbarian.subclasses` y
   `base` ← `fighter.features` ← `fighter.subclasses`;
   el `__init__` de cada clase reexporta `features` y declara la clase
