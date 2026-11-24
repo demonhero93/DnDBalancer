@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-Dividir `_parse_attack_actions` por ramas (siguiente paso O14).
+Dividir `load_monster` (182) por ramas (siguiente paso O14).
 
 ## PLAN OPTIMIZACIÓN
 
@@ -40,8 +40,9 @@ O13 ? Red de seguridad de datos ? [x] (2026-11-24; ver PASOS)
 
 O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
 - [x] `parse_spell` por efecto, con precedencia congelada por O13.
-- [ ] `_parse_attack_actions` por rama; luego `load_monster`.
-- [ ] Seguir hasta 12 funciones >80 lineas; `_run_combat` opcional y ultimo.
+- [x] `_parse_attack_actions` por rama (224 -> 41).
+- [ ] `load_monster` por ramas; luego funciones >80 hasta quedar 12.
+- [ ] `_run_combat` opcional y ultimo.
 
 ## DUDAS DE REGLA
 

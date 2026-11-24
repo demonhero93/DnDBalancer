@@ -156,229 +156,228 @@ def _extract_multiattack_alternatives(raw_action: dict) -> list[list[dict]]:
     return extract_multiattack_alternatives(raw_action)
 
 
+def _parse_save_action(action: dict, monster_name: str):
+    name = str(action.get("name") or "")
+    try:
+        usage = parse_usage(action.get("usage"), monster_name, name)
+    except UnknownUsageError:
+        return None
+    dc_info = action.get("dc")
+    damage_list = action.get("damage") or []
+    eff = build_save_effect(dc_info, damage_list[0])
+    if eff is None:
+        return None
+    return build_save_action(action, eff, usage)
+
+
+def _parse_condition_action(action: dict, monster_name: str) -> list:
+    name = str(action.get("name") or "")
+    usage = action.get("usage")
+    dc_info = action.get("dc")
+    try:
+        parsed_usage = parse_usage(usage, monster_name, name)
+    except UnknownUsageError:
+        return []
+    effects = parse_condition_effects(action, monster_name, dc_info)
+    if not effects:
+        return []
+    return [build_condition_action(action, effect, parsed_usage)
+            for effect in effects]
+
+
+def _parse_condition_attack(action: dict, monster_name: str,
+                            name: str, desc: str, attack_bonus: int):
+    effects = parse_condition_effects(action, monster_name)
+    if not effects:
+        return None
+    try:
+        usage = parse_usage(action.get("usage"), monster_name, name)
+    except UnknownUsageError:
+        return None
+    return Attack(
+        name=action.get("name", "Ataque"),
+        damage="0",
+        ability="str",
+        proficient=True,
+        attack_bonus=int(attack_bonus),
+        damage_bonus=0,
+        damage_type=_damage_type({"damage_type": {"index": "slashing"}}),
+        usage=usage,
+        range_type=parse_range_type(desc, monster_name, name),
+        condition_riders=effects,
+    )
+
+
+def _parse_state_action(action: dict, monster_name: str,
+                        name: str) -> tuple[bool, SpellStateAction | None]:
+    state = _STATE_BUFF_ACTIONS.get(_norm_name(name))
+    if state is None:
+        return False, None
+    condition, rounds = state
+    try:
+        usage = parse_usage(action.get("usage"), monster_name, name)
+    except UnknownUsageError:
+        return True, None
+    return True, SpellStateAction(
+        effect=StateEffect(condition=condition, duration_rounds=rounds,
+                           target="self"),
+        name=name,
+        usage=usage,
+    )
+
+
+def _extra_damage(entries: list) -> list[ExtraDamage]:
+    extra_damage = []
+    for entry in entries:
+        if damage_options(entry):
+            continue
+        dice = damage_dice_of(entry)
+        if not dice:
+            continue
+        try:
+            extra_damage.append(
+                ExtraDamage(damage=str(dice), damage_type=_damage_type(entry)))
+        except Exception:
+            continue
+    return extra_damage
+
+
+def _save_riders(rider_entries: list, dc_info, desc: str) -> list[SaveDamage]:
+    riders = []
+    for entry in rider_entries:
+        dc_info_entry = (entry.get("dc")
+                         if isinstance(entry.get("dc"), dict) else None)
+        if not dc_info_entry:
+            continue
+        dc_type = dc_info_entry.get("dc_type") or {}
+        dc_abbr = dc_type.get("index") if isinstance(dc_type, dict) else dc_type
+        ability = normalize_ability(dc_abbr) if dc_abbr else "dex"
+        success_type = str(dc_info_entry.get("success_type") or "none").lower()
+        on_success = "half" if success_type == "half" else "none"
+        dice = damage_dice_of(entry)
+        if not dice:
+            continue
+        riders.append(SaveDamage(
+            ability=ability,
+            dc=int(dc_info_entry.get("dc_value", 0)),
+            damage=str(dice),
+            damage_type=_damage_type(entry),
+            on_success=on_success,
+        ))
+
+    if riders or isinstance(dc_info, dict):
+        return riders
+    match = re.search(r"DC\s*(\d+)\s+(\w+)\s+saving throw", desc, re.I)
+    if not match:
+        return riders
+    damage_match = re.search(
+        r"taking\s+(?:\d+\s*\()?\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)"
+        r"\s*\)?\s+(\w+)\s+damage", desc, re.I)
+    if not damage_match:
+        return riders
+    try:
+        ability = normalize_ability(match.group(2))
+    except Exception:
+        ability = "con"
+    dice = damage_match.group(1).replace(" ", "")
+    damage_type = damage_match.group(2).lower()
+    on_success = "half" if "half as much" in desc.lower() else "none"
+    try:
+        riders.append(SaveDamage(
+            ability=ability,
+            dc=int(match.group(1)),
+            damage=dice,
+            damage_type=damage_type,
+            on_success=on_success,
+        ))
+    except Exception:
+        pass
+    return riders
+
+
+def _parse_regular_attack(action: dict, monster_name: str, name: str,
+                          desc: str, attack_bonus, damage_list: list,
+                          dc_info):
+    if attack_bonus is None or not damage_list:
+        return None
+    rider_entries = [entry for entry in damage_list
+                     if isinstance(entry, dict) and "dc" in entry]
+    main_candidates = [entry for entry in damage_list
+                       if not (isinstance(entry, dict) and "dc" in entry)]
+    if not main_candidates:
+        main_candidates = [damage_list[0]]
+    first_damage = main_candidates[0]
+    damage_dice = damage_dice_of(first_damage)
+    if not damage_dice:
+        return None
+    extra_damage = _extra_damage(main_candidates[1:])
+    riders = _save_riders(rider_entries, dc_info, desc)
+    try:
+        usage = parse_usage(action.get("usage"), monster_name, name)
+    except UnknownUsageError:
+        return None
+    condition_riders = parse_condition_effects(
+        action, monster_name, dc_info if isinstance(dc_info, dict) else None)
+    on_hit_effects = parse_attach_effects(action, monster_name)
+    if on_hit_effects:
+        condition_riders = []
+    return Attack(
+        name=action.get("name", "Ataque"),
+        damage=str(damage_dice),
+        ability="str",
+        proficient=True,
+        attack_bonus=int(attack_bonus),
+        damage_bonus=0,
+        damage_type=_damage_type(first_damage),
+        save_riders=riders,
+        usage=usage,
+        range_type=parse_range_type(desc, monster_name, name),
+        condition_riders=condition_riders,
+        on_hit_effects=on_hit_effects,
+        extra_damage=extra_damage,
+    )
+
+
 def _parse_attack_actions(data: dict, monster_name: str) -> tuple[list[Attack], list]:
-    """Construye ataques sueltos y acciones con salvacion del monstruo."""
-    # Primera pasada: ataques sueltos válidos.
+    """Construye ataques y acciones por rama (ataque, salvacion o condicion)."""
     attacks = []
     save_actions: list = []
     for action in data.get("actions") or []:
         name = str(action.get("name") or "")
         desc = str(action.get("desc") or "")
-        # El Multiataque no es un ataque suelto utilizable directamente.
         if "multiattack" in name.lower() or "multiattack" in desc.lower():
             continue
         attack_bonus = action.get("attack_bonus")
         damage_list = action.get("damage") or []
         dc_info = action.get("dc")
 
-        # Acciones de salvación propias (con dc + daño), con uso limitado
-        # opcional ("recharge on roll", "per day"...).
         if attack_bonus is None and isinstance(dc_info, dict) and damage_list:
-            try:
-                usage = parse_usage(action.get("usage"), monster_name, name)
-            except UnknownUsageError:
-                # Tipo de uso desconocido: se omite la acción (ya avisado).
-                continue
-            # TODO: con varias entradas de damage en un área se usa la primera.
-            eff = build_save_effect(dc_info, damage_list[0])
-            if eff is None:
-                continue
-            # De área (según el clasificador) o de objetivo único.
-            save_actions.append(build_save_action(action, eff, usage))
+            # Si hay varias entradas de dano en area se usa la primera.
+            action_entry = _parse_save_action(action, monster_name)
+            if action_entry is not None:
+                save_actions.append(action_entry)
             continue
-
-        # Acciones con dc sin daño: si dejan una condición, son ConditionAction.
         if attack_bonus is None and isinstance(dc_info, dict) and not damage_list:
-            try:
-                usage = parse_usage(action.get("usage"), monster_name, name)
-            except UnknownUsageError:
-                continue
-            efectos = parse_condition_effects(action, monster_name, dc_info)
-            if not efectos:
-                # Sin condición modelable: se ignora con TODO.
-                # TODO: condiciones sinanico (aturdido, paralizado...) ya se
-                # convierten en ConditionAction; aquí solo quedarían las que
-                # no dependen de una salvación.
-                continue
-            for efecto in efectos:
-                save_actions.append(build_condition_action(action, efecto, usage))
+            save_actions.extend(_parse_condition_action(action, monster_name))
             continue
-
-        # Ataques sin daño pero con condición (p. ej. la Telaraña): aplican
-        # la condición al impactar (no infligen daño).
         if attack_bonus is not None and not damage_list:
-            efectos = parse_condition_effects(action, monster_name)
-            if not efectos:
-                continue
-            try:
-                usage = parse_usage(action.get("usage"), monster_name, name)
-            except UnknownUsageError:
-                continue
-            atk = Attack(
-                name=action.get("name", "Ataque"),
-                damage="0",
-                ability="str",
-                proficient=True,
-                attack_bonus=int(attack_bonus),
-                damage_bonus=0,
-                damage_type=_damage_type({"damage_type": {"index": "slashing"}}),
-                usage=usage,
-                range_type=parse_range_type(desc, monster_name, name),
-                condition_riders=efectos,
-            )
-            attacks.append(atk)
+            attack = _parse_condition_attack(
+                action, monster_name, name, desc, attack_bonus)
+            if attack is not None:
+                attacks.append(attack)
             continue
-
-        # Acciones de estado propias (p. ej. el Enlarge del duergar):
-        # aplican un estado al propio usuario durante un tiempo; vocabulario
-        # cerrado en _STATE_BUFF_ACTIONS.
         if (attack_bonus is None and not damage_list
                 and not isinstance(dc_info, dict)):
-            estado = _STATE_BUFF_ACTIONS.get(_norm_name(name))
-            if estado is not None:
-                condicion, rondas = estado
-                try:
-                    usage = parse_usage(action.get("usage"), monster_name, name)
-                except UnknownUsageError:
-                    continue
-                save_actions.append(SpellStateAction(
-                    effect=StateEffect(condition=condicion,
-                                       duration_rounds=rondas, target="self"),
-                    name=name,
-                    usage=usage,
-                ))
+            handled, state_action = _parse_state_action(
+                action, monster_name, name)
+            if handled:
+                if state_action is not None:
+                    save_actions.append(state_action)
                 continue
-
-        if attack_bonus is None or not damage_list:
-            # Salvaciones, aliento, etc.
-            continue
-
-        # Separar entradas de daño con dc (riders) de las demás.
-        rider_entries = [d for d in damage_list if isinstance(d, dict) and "dc" in d]
-        main_candidates = [d for d in damage_list if not (isinstance(d, dict) and "dc" in d)]
-
-        # Si no hay candidato principal, usamos el primero disponible.
-        if not main_candidates:
-            main_candidates = [damage_list[0]]
-
-        first_damage = main_candidates[0]
-
-        damage_dice = damage_dice_of(first_damage)
-        if not damage_dice:
-            continue
-
-        # Daño adicional del arma: las entradas sin DC que sobran tras la
-        # principal se acumulan a ella, cada una con su propio tipo (p. ej.
-        # el 1d6 de fuego del Warhammer del azer o el ácido del mordisco de
-        # un dragón). Se ignoran las que son opciones a elegir (p. ej. el
-        # «1d6 lightning or thunder» del djinni), que no son daño fijo.
-        extra_damage = []
-        for entry in main_candidates[1:]:
-            if damage_options(entry):
-                continue  # opción a elegir («o thunder»): no es daño fijo
-            dice_x = damage_dice_of(entry)
-            if not dice_x:
-                continue
-            try:
-                extra_damage.append(
-                    ExtraDamage(damage=str(dice_x),
-                                damage_type=_damage_type(entry))
-                )
-            except Exception:
-                continue
-
-        # Construir riders estructurados.
-        riders = []
-        for entry in rider_entries:
-            dc_i = entry.get("dc") if isinstance(entry.get("dc"), dict) else None
-            if not dc_i:
-                continue
-            dc_type = dc_i.get("dc_type") or {}
-            dc_abbr = dc_type.get("index") if isinstance(dc_type, dict) else dc_type
-            ability = normalize_ability(dc_abbr) if dc_abbr else "dex"
-            success_type = str(dc_i.get("success_type") or "none").lower()
-            on_success = "half" if success_type == "half" else "none"
-            dice_i = damage_dice_of(entry)
-            if not dice_i:
-                continue
-            riders.append(
-                SaveDamage(
-                    ability=ability,
-                    dc=int(dc_i.get("dc_value", 0)),
-                    damage=str(dice_i),
-                    damage_type=_damage_type(entry),
-                    on_success=on_success,
-                )
-            )
-
-        # Rider desde texto (fallback para casos reales como giant-spider).
-        if not riders and isinstance(dc_info, dict) is False:
-            # buscar patrón DC en la descripción
-            m = re.search(r"DC\s*(\d+)\s+(\w+)\s+saving throw", desc, re.I)
-            if m:
-                dmg_m = re.search(r"taking\s+(?:\d+\s*\()?\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*\)?\s+(\w+)\s+damage", desc, re.I)
-                if dmg_m:
-                    dc_val = int(m.group(1))
-                    ability_word = m.group(2)
-                    try:
-                        ability_fb = normalize_ability(ability_word)
-                    except Exception:
-                        ability_fb = "con"
-                    dice_fb = dmg_m.group(1).replace(" ", "")
-                    type_fb = dmg_m.group(2).lower()
-                    on_success_fb = "half" if "half as much" in desc.lower() else "none"
-                    try:
-                        riders.append(
-                            SaveDamage(
-                                ability=ability_fb,
-                                dc=dc_val,
-                                damage=dice_fb,
-                                damage_type=type_fb,
-                                on_success=on_success_fb,
-                            )
-                        )
-                    except Exception:
-                        pass
-
-        # TODO: tipos de daño adicionales ignorados.
-        # Uso limitado opcional del ataque (p. ej. "recharge on roll").
-        try:
-            usage = parse_usage(action.get("usage"), monster_name, name)
-        except UnknownUsageError:
-            # Tipo de uso desconocido: se omite la acción (ya avisado).
-            continue
-        # Condiciones que aplica el ataque si impacta (p. ej. el derribo del
-        # lobo o la parálisis del ghoul): el campo `dc` de la acción da la
-        # CD de la salvación (formato 2024 «Word Saving Throw: DC N»).
-        condition_riders = parse_condition_effects(
-            action, monster_name, dc_info if isinstance(dc_info, dict) else None)
-        # Efectos posteriores al impacto (p. ej. el enganche del cloaker).
-        on_hit_effects = parse_attach_effects(action, monster_name)
-        if on_hit_effects:
-            # El texto del enganche («blinded ... while the cloaker is
-            # attached» + «detach ... by succeeding on a DC 16 Strength
-            # check») lo modela dnd_sim.rules.attach entero: ceguera al
-            # engancharse a la cabeza y desenganche con prueba que gasta la
-            # acción. Los riders genéricos del parser lo duplicarían (otra
-            # ceguera en cada impacto y otra prueba de escape por turno).
-            condition_riders = []
-        atk = Attack(
-            name=action.get("name", "Ataque"),
-            damage=str(damage_dice),
-            ability="str",
-            proficient=True,
-            attack_bonus=int(attack_bonus),
-            damage_bonus=0,
-            damage_type=_damage_type(first_damage),
-            save_riders=riders,
-            usage=usage,
-            range_type=parse_range_type(desc, monster_name, name),
-            condition_riders=condition_riders,
-            on_hit_effects=on_hit_effects,
-            extra_damage=extra_damage,
-        )
-        attacks.append(atk)
-
+        attack = _parse_regular_attack(
+            action, monster_name, name, desc, attack_bonus, damage_list, dc_info)
+        if attack is not None:
+            attacks.append(attack)
     return attacks, save_actions
 
 

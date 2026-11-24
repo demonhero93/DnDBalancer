@@ -882,6 +882,21 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
    Revertir: git restore -- dnd_sim/data/spell_parser.py MAPA.md TODO.md
         PASOS-ANTERIORES.txt graphify-out/.
 
+2026-11-24 ? O14b: extraer _parse_attack_actions por rama
+   Que: separar salvacion, condicion, ataque-condicion, estado propio,
+        dano extra, riders de salvacion y ataque normal en helpers _parse_*.
+        _parse_attack_actions queda como despacho por rama.
+   Ficheros: dnd_sim/data/loader.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: _parse_attack_actions 224 lineas ? 41; funciones >80 en
+        dnd_sim 20 ? 19. Fichero loader.py 628 ? 627 lineas.
+   Verificacion: dorado_datos --comparar OK (371); verificar.py completo
+        8 OK, test count 1729.
+   Commit: "O14b: extraer _parse_attack_actions por rama" (46f0ee9).
+   Decisiones: mismo orden de guardas y de consumo de RNG; el fallback de
+        rider por texto solo actua sin dc estructurado, como antes.
+   Revertir: `git revert 46f0ee9`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
