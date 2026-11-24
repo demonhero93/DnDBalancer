@@ -631,37 +631,15 @@ def _resolver_dano_y_efectos(
     return dmg
 
 
-def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
-                rng: random.Random, log: list[str] | None = None,
-                verbose: bool = False, ctx: Any = None,
-                allow_friendly: bool = False) -> Any:
-    """Resuelve un ataque.
+def _preparar_tirada(
+        attacker: Combatant, target: Combatant, atk: Attack,
+        rng: random.Random, log: list[str] | None, ctx: Any,
+        allow_friendly: bool) -> Any:
+    """Guardas, rango, distancia, sustitución y modificadores del ataque.
 
-    Secuencia (documentada):
-
-    1. ``resolve_attack_range``: se decide el rango (un arma "cuerpo a
-       cuerpo o a distancia" se decide con ``pick`` en **cada** ataque, lo
-       que consume RNG).
-    2. Se actualiza ``attacker.state.at_range`` (un ataque a distancia deja
-       al atacante a distancia; uno cuerpo a cuerpo, cerca).
-    3. ``attack_modifiers`` con el rango ya resuelto: un atacante invisible
-       ataca con ventaja.
-    4. Tirada del d20 con el modo obtenido.
-    5. CA efectiva del objetivo (+2 si está a distancia) y comparación con
-       la tirada.
-    6. Si el ataque iba a entrar, los rasgos del defensor pueden subir su
-       CA **contra ese ataque** (Parry), que es cuando se les consulta.
-    7. La invisibilidad del atacante termina («until it attacks»): aquí, y
-       no antes, porque mientras exista el ataque sale con ventaja y el
-       defensor **no puede verlo** (Parry: «must see the attacker»).
-
-    ``allow_friendly`` salta la salvaguarda de fuego amigo para un efecto
-    que **fuerza** a un combatiente a atacar a su propio bando (p. ej. la
-    rama de venganza de la Fiereza infecciosa); el valor por defecto
-    ``False`` conserva el guard en todas las llamadas normales.
-
-    Devuelve el resultado de un ``sustituir_ataque`` de los rasgos (si lo
-    hay) en el paso 2b; en ese caso no tira d20 y devuelve ese objeto.
+    Devuelve ``(rango, modifiers, mode, renuncia, sustituido)``. Si un
+    rasgo sustituye el ataque, ``modifiers`` y ``mode`` son ``None`` y el
+    llamador debe devolver ``sustituido`` sin tirar d20.
     """
     if not allow_friendly and not attacker.is_hostile_to(target):
         raise ValueError(
@@ -685,7 +663,7 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     # maestrías. Sin rasgos o ``None`` → flujo idéntico sin RNG.
     sustituido = _sustituir_ataque(attacker, target, atk, rango, ctx, rng)
     if sustituido is not None:
-        return sustituido
+        return rango, None, None, False, sustituido
     # (3) Modificadores (el rango ya está decidido). Un atacante invisible
     # ataca **con ventaja**; la invisibilidad se quita **después** de
     # resolver el golpe entero, no aquí: «until it attacks» significa que
@@ -704,17 +682,19 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     renuncia = _renunciar_ventaja(attacker, atk, mode, ctx, rng)
     if renuncia:
         mode = RollMode.NORMAL
-    # (4) Tirada.
-    result = roll_d20(rng, mode)
-    roll = result.value
-    bonus = attacker.to_hit(atk)
-    total = roll + bonus + modifiers.bonus
-    # ¿Crítico y 1 natural? según el umbral del ATACANTE (20 por
-    # defecto; Champion lo amplía vía duck-typing). Mismo sitio y mismo
-    # orden que el antiguo ``roll == 20``.
-    crit, fallo_natural = evaluar_d20(roll, attacker, atk)
-    # (5) CA efectiva (cobertura a distancia).
-    ca_efectiva = effective_ac(target)
+    return rango, modifiers, mode, renuncia, None
+
+
+def _resolver_defensas(
+        target: Combatant, attacker: Combatant, atk: Attack, rango: Any,
+        ctx: Any, rng: random.Random, log: list[str] | None, roll: int,
+        total: int, crit: bool, fallo_natural: bool, ca_efectiva: int,
+        bonus_total: int, auto_crit: bool) -> Any:
+    """Pasos 5-6b: CA, reacciones del bando defensor y maniobras.
+
+    Devuelve ``(target, roll, total, crit, fallo_natural, ca_efectiva,
+    resistencia, hit)``; ``target`` cambia si Cloud Rune redirige el golpe.
+    """
     # Estadística: ataques recibidos por objetivos a distancia.
     if getattr(getattr(target, "state", None), "at_range", False):
         recibidos = getattr(ctx, "attacks_at_range", None) if ctx is not None else None
@@ -755,7 +735,7 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     # daño ni efectos de impacto (la línea siguiente recalcula ``hit``).
     if crit or (not fallo_natural and total >= ca_efectiva):
         repetido = _repetir_d20_del_bando(
-            target, attacker, rango, bonus=bonus + modifiers.bonus,
+            target, attacker, rango, bonus=bonus_total,
             ctx=ctx, rng=rng, atk=atk, log=log)
         if repetido is not None:
             roll, total, crit, fallo_natural = repetido
@@ -781,25 +761,17 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     # Crítico automático (objetivo paralizado o inconsciente a cuerpo a
     # cuerpo): el impacto es crítico aunque el d20 esté fuera del rango
     # crítico; un 1 natural sigue fallando.
-    if hit and modifiers.auto_crit_on_hit:
+    if hit and auto_crit:
         crit = True
-    # (7) Termina la invisibilidad del atacante («until it attacks»), ya
-    # resuelto el golpe: mientras existía no se le podía ver (Parry).
-    if remove_invisibility_on_action(attacker) and log is not None:
-        log.append(f"  {attacker.name} deja de estar invisible (ataca)")
-    log_enabled = log is not None
-    if hit:
-        dmg = _resolver_dano_y_efectos(
-            attacker, target, atk, rango, crit, roll, result, bonus, total,
-            mode, modifiers, ca_efectiva, resistencia_defensor, ctx, rng,
-            log, log_enabled)
+    return (target, roll, total, crit, fallo_natural, ca_efectiva,
+            resistencia_defensor, hit)
 
-    elif log_enabled:
-        mode_tag = _mode_tag(mode, result, modifiers.reason())
-        ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
-                  if getattr(getattr(target, "state", None), "at_range", False) else "")
-        log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
-                   f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}, falla")
+
+def _efectos_tras_tirada(
+        attacker: Combatant, target: Combatant, atk: Attack, hit: bool,
+        dmg: int | None, rango: Any, renuncia: bool, ctx: Any,
+        rng: random.Random, log: list[str] | None) -> None:
+    """Maestrías, disparadores posteriores y contraataques del ataque."""
     # Reacción del defensor al FALLO de la tirada (p. ej. Riposte del
     # Battle Master): duck-typing sobre el OBJETIVO, igual que Parry.
     if not hit:
@@ -831,6 +803,80 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     # gastado en la renuncia.
     if renuncia:
         attack_roll(attacker, target, atk, rng, log, ctx=ctx)
+
+
+def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
+                rng: random.Random, log: list[str] | None = None,
+                verbose: bool = False, ctx: Any = None,
+                allow_friendly: bool = False) -> Any:
+    """Resuelve un ataque.
+
+    Secuencia (documentada):
+
+    1. ``resolve_attack_range``: se decide el rango (un arma "cuerpo a
+       cuerpo o a distancia" se decide con ``pick`` en **cada** ataque, lo
+       que consume RNG).
+    2. Se actualiza ``attacker.state.at_range`` (un ataque a distancia deja
+       al atacante a distancia; uno cuerpo a cuerpo, cerca).
+    3. ``attack_modifiers`` con el rango ya resuelto: un atacante invisible
+       ataca con ventaja.
+    4. Tirada del d20 con el modo obtenido.
+    5. CA efectiva del objetivo (+2 si está a distancia) y comparación con
+       la tirada.
+    6. Si el ataque iba a entrar, los rasgos del defensor pueden subir su
+       CA **contra ese ataque** (Parry), que es cuando se les consulta.
+    7. La invisibilidad del atacante termina («until it attacks»): aquí, y
+       no antes, porque mientras exista el ataque sale con ventaja y el
+       defensor **no puede verlo** (Parry: «must see the attacker»).
+
+    ``allow_friendly`` salta la salvaguarda de fuego amigo para un efecto
+    que **fuerza** a un combatiente a atacar a su propio bando (p. ej. la
+    rama de venganza de la Fiereza infecciosa); el valor por defecto
+    ``False`` conserva el guard en todas las llamadas normales.
+
+    Devuelve el resultado de un ``sustituir_ataque`` de los rasgos (si lo
+    hay) en el paso 2b; en ese caso no tira d20 y devuelve ese objeto.
+    """
+    rango, modifiers, mode, renuncia, sustituido = _preparar_tirada(
+        attacker, target, atk, rng, log, ctx, allow_friendly)
+    if sustituido is not None:
+        return sustituido
+    # (4) Tirada.
+    result = roll_d20(rng, mode)
+    roll = result.value
+    bonus = attacker.to_hit(atk)
+    total = roll + bonus + modifiers.bonus
+    # ¿Crítico y 1 natural? según el umbral del ATACANTE (20 por
+    # defecto; Champion lo amplía vía duck-typing). Mismo sitio y mismo
+    # orden que el antiguo ``roll == 20``.
+    crit, fallo_natural = evaluar_d20(roll, attacker, atk)
+    # (5) CA efectiva (cobertura a distancia).
+    ca_efectiva = effective_ac(target)
+    (target, roll, total, crit, fallo_natural, ca_efectiva,
+     resistencia_defensor, hit) = _resolver_defensas(
+        target, attacker, atk, rango, ctx, rng, log, roll, total, crit,
+        fallo_natural, ca_efectiva, bonus + modifiers.bonus,
+        modifiers.auto_crit_on_hit)
+    # (7) Termina la invisibilidad del atacante («until it attacks»), ya
+    # resuelto el golpe: mientras existía no se le podía ver (Parry).
+    if remove_invisibility_on_action(attacker) and log is not None:
+        log.append(f"  {attacker.name} deja de estar invisible (ataca)")
+    log_enabled = log is not None
+    dmg = None
+    if hit:
+        dmg = _resolver_dano_y_efectos(
+            attacker, target, atk, rango, crit, roll, result, bonus, total,
+            mode, modifiers, ca_efectiva, resistencia_defensor, ctx, rng,
+            log, log_enabled)
+
+    elif log_enabled:
+        mode_tag = _mode_tag(mode, result, modifiers.reason())
+        ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
+                  if getattr(getattr(target, "state", None), "at_range", False) else "")
+        log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
+                   f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}, falla")
+    _efectos_tras_tirada(attacker, target, atk, hit, dmg, rango, renuncia,
+                         ctx, rng, log)
 
 
 def _tag_modificadores(raw: int, final: int, dt: Any, target: Any, *,

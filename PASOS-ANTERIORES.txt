@@ -933,6 +933,26 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         comportamiento con allow_extra_patterns.
    Revertir: `git revert <commit O14d>`.
 
+2026-11-24 ? O14e: attack_roll por fases
+   Que: extraer _preparar_tirada (guardas, rango, distancia, sustitucion y
+        modificadores), _resolver_defensas (CA, Parry, Warding, Runic Shield,
+        Cloud Rune y maniobras) y _efectos_tras_tirada (maestrias,
+        disparadores y contraataques). attack_roll queda como orquestacion.
+   Ficheros: dnd_sim/engine/combat/attack.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: attack_roll 200 lineas ? 72; funciones >80 en dnd_sim
+        17 ? 16. attack.py 1041 ? 1087 lineas (ya superaba 400 antes; se
+        mantiene la excepcion anotada, sin modulo nuevo).
+   Verificacion: tests/motor + fighter + barbarian 1145 OK; dorado_datos
+        --comparar OK (371); verificar.py completo 8 OK, test count 1729;
+        graphify 5002 nodos / 18474 aristas / 147 comunidades.
+   Commit: "O14e: trocear attack_roll por fases" (hash en git log).
+   Decisiones: mismo orden de RNG y de consultas (rango, modificadores,
+        d20, defensas, invisibilidad, dano, efectos); _resolver_defensas
+        recibe bonus_total/auto_crit para no cambiar el flujo de Runic
+        Shield ni el critico automatico.
+   Revertir: `git revert <commit O14e>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
