@@ -190,6 +190,183 @@ def parse_range_type(desc: str, monster_name: str = "", action_name: str = "") -
     return AttackRange.MELEE
 
 
+def _warn_excluded_conditions(low: str, nombre: str,
+                              monster_name: str) -> None:
+    """Avisa de las condiciones excluidas mencionadas (no se aplican)."""
+    for clave, motivo in EXCLUDED_CONDITIONS.items():
+        if re.search(rf"\b{re.escape(clave)}\b", low):
+            warnings.warn(
+                f"La acción {nombre!r} de {monster_name!r} menciona la condición "
+                f"excluida {clave!r} ({motivo}); no se aplica. "
+                f"# TODO: modelar si procede.",
+                stacklevel=2,
+            )
+
+
+def _warn_unknown_duration(condicion: Condition, nombre: str,
+                           monster_name: str) -> None:
+    warnings.warn(
+        f"Duración no reconocida en la condición {condicion.value!r} de la "
+        f"acción {nombre!r} de {monster_name!r}: no se aplica. "
+        f"# TODO: no adivinar la duración.",
+        stacklevel=2,
+    )
+
+
+def _save_condition_effects(desc: str, nombre: str, monster_name: str,
+                            dc_info: dict | None, escape,
+                            allow_extra_patterns: bool,
+                            aplicadas: set[Condition]) -> list[ConditionEffect]:
+    """(a) Condiciones ligadas a un fallo de salvación."""
+    efectos: list[ConditionEffect] = []
+    patrones = [SAVE_OR_CONDITION_RE]
+    if allow_extra_patterns:
+        patrones.append(SAVE_AGAINST_OR_CONDITION_RE)
+        patrones.append(SAVE_OR_DAMAGE_AND_CONDITION_RE)
+    for patron in patrones:
+        for match in patron.finditer(desc):
+            condicion = _condition_from_phrase(match.group(1))
+            if condicion is None:
+                continue
+            frase = _sentence_with(desc, match.start())
+
+            # La CD y la característica: del campo `dc` si existe, si no del texto.
+            dc_ability = _dc_ability(dc_info, frase)
+            if dc_ability is None:
+                continue
+            dc, ability = dc_ability
+            try:
+                ability = normalize_ability(ability)
+            except Exception:
+                ability = "dex"
+
+            # Duración.
+            resto = match.group("rest") or ""
+            if "knocked" in match.group(1).lower():
+                rondas, reconocida = KNOCKED_PRONE_ROUNDS, True
+            else:
+                rondas, reconocida = _duration_rounds(resto)
+            if not reconocida:
+                _warn_unknown_duration(condicion, nombre, monster_name)
+                continue
+
+            efectos.append(ConditionEffect(
+                condition=condicion,
+                save_ability=ability,
+                dc=dc,
+                duration_rounds=rondas,
+                repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
+                escape=escape,
+            ))
+            aplicadas.add(condicion)
+    return efectos
+
+
+def _failure_condition_effects(desc: str, nombre: str, monster_name: str,
+                               dc_info: dict | None, escape,
+                               aplicadas: set[Condition]) -> list[ConditionEffect]:
+    """(a2) Texto 2024: condición tras «Failure:», con CD en la frase o campo."""
+    efectos: list[ConditionEffect] = []
+    for match in FAILURE_CONDITION_RE.finditer(desc):
+        keyword = match.group(1).lower()
+        condicion = CONDITION_KEYWORDS.get(keyword)
+        if condicion is None or condicion in aplicadas:
+            continue
+        if keyword in EXCLUDED_CONDITIONS:
+            continue  # ya avisado en el paso 1
+        dc_ability = _dc_ability(dc_info, desc)
+        if dc_ability is None:
+            continue
+        dc, ability = dc_ability
+        try:
+            ability = normalize_ability(ability)
+        except Exception:
+            ability = "dex"
+        rondas, reconocida = _duration_rounds(match.group("rest") or "")
+        if not reconocida:
+            _warn_unknown_duration(condicion, nombre, monster_name)
+            continue
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=ability,
+            dc=dc,
+            duration_rounds=rondas,
+            repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
+            escape=escape,
+        ))
+        aplicadas.add(condicion)
+    return efectos
+
+
+def _escape_condition_effects(low: str, desc: str, escape,
+                              aplicadas: set[Condition]) -> list[ConditionEffect]:
+    """(b) Condiciones sin salvación pero con prueba de escape."""
+    efectos: list[ConditionEffect] = []
+    if escape is None:
+        return efectos
+    for clave, condicion in CONDITION_KEYWORDS.items():
+        if condicion in aplicadas:
+            continue
+        if not re.search(rf"\b{re.escape(clave)}\b", low):
+            continue
+        if clave in EXCLUDED_CONDITIONS:
+            continue  # ya avisado antes
+        # Duración: si el texto no la da, el estado dura hasta que se
+        # libere (o hasta el fin del combate).
+        rondas, _ = _duration_rounds(desc)
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=None,
+            dc=0,
+            duration_rounds=rondas,
+            repeat_save=False,
+            escape=escape,
+        ))
+        aplicadas.add(condicion)
+    return efectos
+
+
+def _auto_condition_effects(desc: str, escape,
+                            aplicadas: set[Condition]) -> list[ConditionEffect]:
+    """(b2) Texto 2024: «it has the <cond> condition» sin salvación."""
+    efectos: list[ConditionEffect] = []
+    for match in AUTO_CONDITION_RE.finditer(desc):
+        keyword = match.group(1).lower()
+        condicion = CONDITION_KEYWORDS.get(keyword)
+        if condicion is None or condicion in aplicadas:
+            continue
+        if keyword in EXCLUDED_CONDITIONS:
+            continue  # ya avisado en el paso 1
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=None,
+            dc=0,
+            duration_rounds=KNOCKED_PRONE_ROUNDS,
+            repeat_save=False,
+            escape=escape,
+        ))
+        aplicadas.add(condicion)
+    return efectos
+
+
+def _warn_unmodelled_conditions(low: str, nombre: str, monster_name: str,
+                                aplicadas: set[Condition]) -> None:
+    """(c) Condiciones mencionadas sin salida posible: aviso y no se aplican."""
+    for clave, condicion in CONDITION_KEYWORDS.items():
+        if condicion in aplicadas:
+            continue
+        if not re.search(rf"\b{re.escape(clave)}\b", low):
+            continue
+        if clave in EXCLUDED_CONDITIONS:
+            continue  # ya avisado antes
+        warnings.warn(
+            f"La condición {condicion.value!r} de la acción {nombre!r} de "
+            f"{monster_name!r} no depende de una salvación reconocible ni de una "
+            f"prueba de escape: no se aplica. # TODO: modelar efectos condicionales.",
+            stacklevel=2,
+        )
+
+
 def parse_condition_effects(action: dict, monster_name: str = "",
                             dc_info: dict | None = None,
                             allow_extra_patterns: bool = False) -> list[ConditionEffect]:
@@ -223,161 +400,34 @@ def parse_condition_effects(action: dict, monster_name: str = "",
     low = desc.lower()
 
     # 1. Condiciones excluidas: aviso y no se aplican.
-    for clave, motivo in EXCLUDED_CONDITIONS.items():
-        if re.search(rf"\b{re.escape(clave)}\b", low):
-            warnings.warn(
-                f"La acción {nombre!r} de {monster_name!r} menciona la condición "
-                f"excluida {clave!r} ({motivo}); no se aplica. "
-                f"# TODO: modelar si procede.",
-                stacklevel=2,
-            )
+    _warn_excluded_conditions(low, nombre, monster_name)
 
     escape = parse_escape(desc, monster_name, nombre)
     efectos: list[ConditionEffect] = []
     aplicadas: set[Condition] = set()
 
     # (a) Condiciones ligadas a un fallo de salvación.
-    patrones = [SAVE_OR_CONDITION_RE]
-    if allow_extra_patterns:
-        patrones.append(SAVE_AGAINST_OR_CONDITION_RE)
-        patrones.append(SAVE_OR_DAMAGE_AND_CONDITION_RE)
-    for patron in patrones:
-        for match in patron.finditer(desc):
-            condicion = _condition_from_phrase(match.group(1))
-            if condicion is None:
-                continue
-            frase = _sentence_with(desc, match.start())
-
-            # La CD y la característica: del campo `dc` si existe, si no del texto.
-            dc_ability = _dc_ability(dc_info, frase)
-            if dc_ability is None:
-                continue
-            dc, ability = dc_ability
-            try:
-                ability = normalize_ability(ability)
-            except Exception:
-                ability = "dex"
-
-            # Duración.
-            resto = match.group("rest") or ""
-            if "knocked" in match.group(1).lower():
-                rondas, reconocida = KNOCKED_PRONE_ROUNDS, True
-            else:
-                rondas, reconocida = _duration_rounds(resto)
-            if not reconocida:
-                warnings.warn(
-                    f"Duración no reconocida en la condición {condicion.value!r} de la "
-                    f"acción {nombre!r} de {monster_name!r}: no se aplica. "
-                    f"# TODO: no adivinar la duración.",
-                    stacklevel=2,
-                )
-                continue
-
-            repeat = bool(REPEAT_SAVE_RE.search(desc))
-            efectos.append(ConditionEffect(
-                condition=condicion,
-                save_ability=ability,
-                dc=dc,
-                duration_rounds=rondas,
-                repeat_save=repeat,
-                escape=escape,
-            ))
-            aplicadas.add(condicion)
+    efectos += _save_condition_effects(
+        desc, nombre, monster_name, dc_info, escape, allow_extra_patterns,
+        aplicadas)
 
     # (a2) Texto 2024: «Constitution Saving Throw: DC 10. Failure: The
     # target has the Paralyzed condition ...» (ghoul Claw, giant-spider
     # Web). La CD sale del campo `dc` o de la frase; la condición, de la
     # cláusula «Failure:».
-    for match in FAILURE_CONDITION_RE.finditer(desc):
-        keyword = match.group(1).lower()
-        condicion = CONDITION_KEYWORDS.get(keyword)
-        if condicion is None or condicion in aplicadas:
-            continue
-        if keyword in EXCLUDED_CONDITIONS:
-            continue  # ya avisado en el paso 1
-        dc_ability = _dc_ability(dc_info, desc)
-        if dc_ability is None:
-            continue
-        dc, ability = dc_ability
-        try:
-            ability = normalize_ability(ability)
-        except Exception:
-            ability = "dex"
-        rondas, reconocida = _duration_rounds(match.group("rest") or "")
-        if not reconocida:
-            warnings.warn(
-                f"Duración no reconocida en la condición {condicion.value!r} de la "
-                f"acción {nombre!r} de {monster_name!r}: no se aplica. "
-                f"# TODO: no adivinar la duración.",
-                stacklevel=2,
-            )
-            continue
-        efectos.append(ConditionEffect(
-            condition=condicion,
-            save_ability=ability,
-            dc=dc,
-            duration_rounds=rondas,
-            repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
-            escape=escape,
-        ))
-        aplicadas.add(condicion)
+    efectos += _failure_condition_effects(
+        desc, nombre, monster_name, dc_info, escape, aplicadas)
 
     # (b) Condiciones sin salvación pero con prueba de escape.
-    if escape is not None:
-        for clave, condicion in CONDITION_KEYWORDS.items():
-            if condicion in aplicadas:
-                continue
-            if not re.search(rf"\b{re.escape(clave)}\b", low):
-                continue
-            if clave in EXCLUDED_CONDITIONS:
-                continue  # ya avisado antes
-            # Duración: si el texto no la da, el estado dura hasta que se
-            # libere (o hasta el fin del combate).
-            rondas, _ = _duration_rounds(desc)
-            efectos.append(ConditionEffect(
-                condition=condicion,
-                save_ability=None,
-                dc=0,
-                duration_rounds=rondas,
-                repeat_save=False,
-                escape=escape,
-            ))
-            aplicadas.add(condicion)
+    efectos += _escape_condition_effects(low, desc, escape, aplicadas)
 
     # (b2) Texto 2024: «it has the Prone condition» sin salvación (wolf
     # Bite, chimera Ram): el golpe la aplica y dura lo mismo que «knocked
     # prone» — la criatura se levanta en su siguiente turno.
-    for match in AUTO_CONDITION_RE.finditer(desc):
-        keyword = match.group(1).lower()
-        condicion = CONDITION_KEYWORDS.get(keyword)
-        if condicion is None or condicion in aplicadas:
-            continue
-        if keyword in EXCLUDED_CONDITIONS:
-            continue  # ya avisado en el paso 1
-        efectos.append(ConditionEffect(
-            condition=condicion,
-            save_ability=None,
-            dc=0,
-            duration_rounds=KNOCKED_PRONE_ROUNDS,
-            repeat_save=False,
-            escape=escape,
-        ))
-        aplicadas.add(condicion)
+    efectos += _auto_condition_effects(desc, escape, aplicadas)
 
     # (c) Condiciones mencionadas sin salida posible: aviso y no se aplican.
-    for clave, condicion in CONDITION_KEYWORDS.items():
-        if condicion in aplicadas:
-            continue
-        if not re.search(rf"\b{re.escape(clave)}\b", low):
-            continue
-        if clave in EXCLUDED_CONDITIONS:
-            continue  # ya avisado antes
-        warnings.warn(
-            f"La condición {condicion.value!r} de la acción {nombre!r} de "
-            f"{monster_name!r} no depende de una salvación reconocible ni de una "
-            f"prueba de escape: no se aplica. # TODO: modelar efectos condicionales.",
-            stacklevel=2,
-        )
+    _warn_unmodelled_conditions(low, nombre, monster_name, aplicadas)
     return efectos
 
 

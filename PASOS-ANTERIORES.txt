@@ -917,6 +917,22 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         modulo).
    Revertir: `git revert <commit O14c>`.
 
+2026-11-24 ? O14d: parse_condition_effects por ramas
+   Que: extraer avisos de condiciones excluidas/sin salida y las ramas (a)
+        salvacion, (a2) Failure 2024, (b) escape, (b2) auto 2024 en helpers.
+        parse_condition_effects queda como orquestacion con `aplicadas`.
+   Ficheros: dnd_sim/data/condition_parser.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: parse_condition_effects 189 lineas ? 62; funciones >80 en
+        dnd_sim 18 ? 17. Fichero 394 ? 444 lineas: se mantiene el modulo unico
+        (umbral ~400 orientativo; se anota la excepcion, sin modulo nuevo).
+   Verificacion: tests/datos 22 OK; dorado_datos --comparar OK (371);
+        verificar.py completo 8 OK, test count 1729.
+   Commit: "O14d: parse_condition_effects por ramas" (hash en git log).
+   Decisiones: mismo orden de ramas, avisos y mutacion de `aplicadas`; mismo
+        comportamiento con allow_extra_patterns.
+   Revertir: `git revert <commit O14d>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/data/loader.py": {
-    "mtime": 1795542419.370391,
-    "seen": 1795542476.707465,
-    "ast_hash": "3613cae83f766483b84528e3c789d4f9",
+    "mtime": 1795544067.3373048,
+    "seen": 1795544130.648216,
+    "ast_hash": "29b9264d63fb4e2e55f62038de73fb07",
     "semantic_hash": ""
   },
   "main.py": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795542264.8641202,
-    "seen": 1795542476.707465,
-    "ast_hash": "925cfb1ebe6fcb3d8dbdf97e53e31549",
+    "mtime": 1795544002.0862927,
+    "seen": 1795544130.648216,
+    "ast_hash": "c898aa5cbe3a02a643ffaf8af4837957",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795542214.162435,
-    "seen": 1795542239.7779486,
-    "ast_hash": "76d42def31e05be79e91773f72a70cca",
+    "mtime": 1795544006.811389,
+    "seen": 1795544130.648216,
+    "ast_hash": "f3c24e68d5f988c3222bed84d52d795f",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795542455.6328127,
-    "seen": 1795542476.707465,
-    "ast_hash": "0e92c54b326d76c75caac1396622ece5",
+    "mtime": 1795544104.0081644,
+    "seen": 1795544130.648216,
+    "ast_hash": "e482b55ca3a800b4a9f881d049249ccd",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {

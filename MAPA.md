@@ -21,7 +21,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/attach_parser.py · 32 · Detecta el enganche en el texto de un ataque (p. · ATTACH_RE, parse_attach_effects
 - dnd_sim/data/background_parser.py · 84 · Parsea los transfondos (backgrounds) de la API de dnd5eapi.co. · parse_background, load_background
 - dnd_sim/data/class_spells.py · 138 · Listas de hechizos de clase jugable desde la API (con caché en disco). · CLASS_SPELL_CACHE_DIR, load_class_spell_list
-- dnd_sim/data/condition_parser.py · 394 · Parsea las condiciones de la API de dnd5eapi.co (vocabulario cerrado). · SAVE_OR_CONDITION_RE, SAVE_AGAINST_OR_CONDITION_RE, SAVE_OR_DAMAGE_AND_CONDITION_RE, DC_SAVE_RE, DC_SAVE_2024_RE, FAILURE_CONDITION_RE
+- dnd_sim/data/condition_parser.py · 444 · Parsea las condiciones de la API de dnd5eapi.co (vocabulario cerrado). · SAVE_OR_CONDITION_RE, SAVE_AGAINST_OR_CONDITION_RE, SAVE_OR_DAMAGE_AND_CONDITION_RE, DC_SAVE_RE, DC_SAVE_2024_RE, FAILURE_CONDITION_RE
 - dnd_sim/data/escape_parser.py · 102 · Parsea las pruebas de escape de la API de dnd5eapi.co. · CHECK_RE, ESCAPE_DC_RE, AS_AN_ACTION_RE, parse_escape, has_escape_text
 - dnd_sim/data/lair_loader.py · 176 · Carga las acciones de guarida del repo (``data/lairs/<index>.json``). · LAIR_DIR, load_lair
 - dnd_sim/data/legendary_parser.py · 368 · Convierte las acciones legendarias de la API en un ``LegendaryState``. · COST_PATTERN, TEXT_SAVE_PATTERN, MOVEMENT_MARKERS, DETECTION_MARKERS, HEAL_MARKERS, SPELL_MARKERS

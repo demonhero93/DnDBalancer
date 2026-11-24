@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-Dividir `parse_condition_effects` (189) por ramas (siguiente paso O14).
+Dividir `attack_roll` (200) por ramas (siguiente paso O14).
 
 ## PLAN OPTIMIZACIÓN
 
@@ -42,7 +42,8 @@ O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
 - [x] `parse_spell` por efecto, con precedencia congelada por O13.
 - [x] `_parse_attack_actions` por rama (224 -> 41).
 - [x] `load_monster` por ramas (182 -> 70).
-- [ ] Funciones >80 restantes hasta quedar <=12 (hoy 18).
+- [x] `parse_condition_effects` por ramas (189 -> 62).
+- [ ] Funciones >80 restantes hasta quedar <=12 (hoy 17).
 - [ ] `_run_combat` opcional y ultimo.
 
 ## DUDAS DE REGLA
