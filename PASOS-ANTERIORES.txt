@@ -775,7 +775,7 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
    Verificación: `graphify --help` confirma .graphifyignore; update --force
                  podó 657 nodos de 74 ficheros ignorados; cero nodos de las rutas
                  excluidas; hubs principales del simulador.
-   Commit:       pendiente al cerrar.
+   Commit:       b73649b "O11: excluir contexto OpenCode del grafo".
    Decisiones:   sintaxis tipo gitignore, validada por los nodos podados. Se
                  excluye también opencode.json: mantenía comunidades MCP/figma/
                  shadcn. No se borró ni movió ningún fichero; propuestas [ok]
