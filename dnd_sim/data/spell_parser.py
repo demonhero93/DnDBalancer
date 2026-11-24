@@ -352,18 +352,10 @@ def _elementos_por_nivel(texto: str, nivel: int) -> int:
 # Parser de un hechizo
 # ---------------------------------------------------------------------------
 
-def parse_spell(raw: dict, monster_name: str = "",
-                spellcasting: Spellcasting | None = None) -> Spell | None:
-    """Interpreta la ficha de un hechizo del PHB 2024.
-
-    Devuelve un :class:`Spell` con el efecto ya interpretado, o ``None`` si
-    no se modela (ritual, 1 minuto de casteo, utilidad...). En ese caso se
-    emite un aviso con el motivo.
-    """
+def _crear_spell(raw: dict) -> tuple[Spell, str, str, int]:
     nombre = str(raw.get("name") or "")
     desc_str = str(raw.get("description") or "")
     higher = str(raw.get("higher_level") or "")
-    texto = desc_str
     texto_completo = (desc_str + " " + higher).strip()
     desc = [p.strip() for p in desc_str.split("\n") if p.strip()]
     school = raw.get("school") or ""
@@ -382,6 +374,236 @@ def parse_spell(raw: dict, monster_name: str = "",
         desc=desc,
         slot_level=nivel,
     )
+    return spell, nombre, texto_completo, nivel
+
+
+def _parse_estado_spell(spell: Spell, estado: tuple | None) -> bool:
+    if estado is None or estado[2]:
+        return False
+    spell.kind = "state"
+    spell.state_target = estado[1]
+    spell.state = StateEffect(
+        condition=Condition(estado[0]),
+        duration_rounds=duracion_en_rondas(spell.duration),
+        target=estado[1],
+    )
+    return True
+
+
+def _parse_true_strike(spell: Spell, texto_completo: str,
+                       nivel_lanzador: int) -> bool:
+    if spell.name.lower() != "true strike":
+        return False
+    spell.kind = "attack"
+    spell.attack_type = "melee"
+    spell.damage = "1d8"
+    spell.damage_type = "radiant"
+    spell.damage_bonus_from_ability = True
+    extra = _dados_hasta(
+        _tabla_cantrip("1d6", texto_completo, con_base=False),
+        nivel_lanzador)
+    if extra:
+        spell.extra_damage = [ExtraDamage(extra, DamageType.RADIANT)]
+    return True
+
+
+def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
+                monster_name: str, nombre: str, nivel_lanzador: int) -> None:
+    damage = raw.get("damage")
+    entries = [damage] if isinstance(damage, dict) else list(damage or [])
+    entries = [entry for entry in entries if isinstance(entry, dict)]
+    if entries:
+        tipo = _tipo_de_dano(entries)
+        if tipo:
+            spell.damage_type = parse_damage_type(tipo).value
+        tabla_slots = _slot_table(entries[0])
+        if spell.level == 0:
+            base = tabla_slots.get("0") or tabla_slots.get("1") or ""
+            if base:
+                spell.damage_table = _tabla_cantrip(base, texto_completo)
+                spell.damage = dado_por_nivel(
+                    spell.damage_table, nivel_lanzador)
+        else:
+            spell.damage_table = dict(tabla_slots)
+            match = UPCAST_DAMAGE_RE.search(texto_completo)
+            if match:
+                spell.damage_table = _extender_tabla(
+                    spell.damage_table, match.group(1), int(match.group(2)),
+                    monster_name, nombre)
+            spell.damage = dado_por_nivel(
+                spell.damage_table, spell.slot_level)
+        return
+
+    match = BASE_DAMAGE_RE.search(texto_completo)
+    if not match:
+        return
+    spell.damage_table = {str(spell.slot_level): match.group(1)}
+    match_tipo = DAMAGE_TYPE_TEXT_RE.search(texto_completo)
+    if match_tipo:
+        spell.damage_type = parse_damage_type(match_tipo.group(1)).value
+    match2 = UPCAST_DAMAGE_RE.search(texto_completo)
+    if match2:
+        spell.damage_table = _extender_tabla(
+            spell.damage_table, match2.group(1), int(match2.group(2)),
+            monster_name, nombre)
+    spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+
+
+def _parse_curacion(spell: Spell, texto_completo: str, save_ability: str,
+                    spellcasting: Spellcasting | None,
+                    monster_name: str, nombre: str) -> bool:
+    match = HEAL_RE.search(texto_completo)
+    if (not match or save_ability
+            or SPELL_ATTACK_RE.search(texto_completo)):
+        return False
+    dados = match.group(1)
+    base = f"{dados}+MOD" if match.group(2) else dados
+    spell.kind = "heal"
+    spell.heal_table = {str(spell.slot_level): base}
+    match2 = UPCAST_HEAL_RE.search(texto_completo)
+    if match2:
+        spell.heal_table = _extender_tabla(
+            spell.heal_table, match2.group(1), int(match2.group(2)),
+            monster_name, nombre)
+    spell.heal = dado_por_nivel(
+        spell.heal_table, spell.slot_level,
+        int(getattr(spellcasting, "heal_modifier", 0) or 0))
+    return True
+
+
+def _parse_ataque_spell(spell: Spell, texto_completo: str,
+                        nivel_lanzador: int) -> bool:
+    match = SPELL_ATTACK_RE.search(texto_completo)
+    if not match:
+        return False
+    spell.kind = "attack"
+    spell.attack_type = match.group(1).lower()
+    if SEPARATE_ELEMENTS_RE.search(texto_completo):
+        if ELEMENT_BY_LEVEL_RE.search(texto_completo):
+            spell.elements = _elementos_por_nivel(
+                texto_completo, nivel_lanzador)
+        else:
+            spell.elements = _elementos_totales(texto_completo)
+    return True
+
+
+def _parse_salvacion_dano(spell: Spell, texto_completo: str,
+                          save_ability: str, half: bool,
+                          monster_name: str, nombre: str) -> bool:
+    if save_ability and not spell.damage:
+        match = SAVE_DAMAGE_TEXT_RE.search(texto_completo)
+        if match:
+            base = (f"{match.group(1)}+{match.group(2)}" if match.group(2)
+                    else match.group(1))
+            spell.damage_table = {str(spell.slot_level): base}
+            match2 = UPCAST_DAMAGE_RE.search(texto_completo)
+            if match2:
+                spell.damage_table = _extender_tabla(
+                    spell.damage_table, match2.group(1), int(match2.group(2)),
+                    monster_name, nombre)
+            spell.damage = dado_por_nivel(
+                spell.damage_table, spell.slot_level)
+            spell.damage_type = parse_damage_type(match.group(3)).value
+    if not save_ability or not spell.damage:
+        return False
+    spell.kind = "save"
+    spell.dc_ability = save_ability
+    spell.dc_success = "half" if half else "none"
+    spell.area = is_area_action({"desc": texto_completo})
+    return True
+
+
+def _parse_condicion_spell(spell: Spell, texto_completo: str,
+                           save_ability: str, estado: tuple,
+                           spellcasting: Spellcasting | None) -> bool:
+    if not save_ability:
+        return False
+    condicion = None
+    if estado is not None:
+        condicion = Condition(estado[0])
+    if condicion is None:
+        condicion = _condicion_con_salvacion(texto_completo)
+    if condicion is None:
+        return False
+    duracion = (1 if UNTIL_NEXT_TURN_RE.search(texto_completo)
+                else duracion_en_rondas(spell.duration))
+    repite = bool(REPEAT_SAVE_RE.search(texto_completo))
+    escala_a = None
+    escala_rondas = None
+    match = ESCALATE_RE.search(texto_completo)
+    if match:
+        try:
+            escala_a = Condition(match.group(1).lower())
+            escala_rondas = duracion_en_rondas(spell.duration)
+        except ValueError:
+            escala_a = None
+    spell.kind = "condition"
+    spell.dc_success = "none"
+    spell.area = is_area_action({"desc": texto_completo})
+    spell.condition = ConditionEffect(
+        condition=condicion,
+        save_ability=save_ability,
+        dc=int(getattr(spellcasting, "save_dc", 10) or 10),
+        duration_rounds=duracion,
+        repeat_save=repite,
+        escape=parse_escape(texto_completo),
+        escalate_to=escala_a,
+        escalate_rounds=escala_rondas,
+        magical=True,
+    )
+    return True
+
+
+def _parse_dano_fijo(spell: Spell, texto_completo: str,
+                     save_ability: str, monster_name: str,
+                     nombre: str) -> bool:
+    match = PER_ELEMENT_DAMAGE_RE.search(texto_completo)
+    match2 = ONE_MORE_ELEMENT_RE.search(texto_completo)
+    if (spell.kind or save_ability or not match or not match2
+            or not DIRECT_DAMAGE_RE.search(texto_completo)):
+        return False
+    caras = int(match.group(2))
+    plano = int(match.group(3))
+    base = _elementos_totales(texto_completo)
+    desde = int(match2.group(1))
+    tabla: dict[str, str] = {}
+    for slot in range(1, 10):
+        dardos = base + max(0, slot - desde)
+        tabla[str(slot)] = f"{dardos}d{caras}+{dardos * plano}"
+    spell.kind = "fixed"
+    spell.damage_type = parse_damage_type(match.group(4)).value
+    spell.damage_table = tabla
+    spell.damage = dado_por_nivel(tabla, spell.slot_level)
+    spell.area = False
+    _avisar(monster_name, nombre,
+            "daño fijo modelado como el total de los elementos "
+            "(se aplica a un solo objetivo)")
+    return True
+
+
+def _parse_ignorado(spell: Spell, texto_completo: str,
+                     monster_name: str, nombre: str) -> None:
+    texto_bajo = texto_completo.lower()
+    if "illusion" in spell.school.lower():
+        motivo = "ilusión sin estado en el rival"
+    elif any(marker in texto_bajo for marker in CREATE_MARKERS):
+        motivo = "crea objetos sin daño ni efecto"
+    elif any(marker in texto_bajo for marker in MOVEMENT_MARKERS):
+        motivo = "solo afecta al movimiento"
+    else:
+        motivo = "utilidad sin efecto en combate"
+    spell.ignored = motivo
+    _avisar(monster_name, nombre, motivo)
+
+def parse_spell(raw: dict, monster_name: str = "",
+                spellcasting: Spellcasting | None = None) -> Spell | None:
+    """Interpreta la ficha de un hechizo del PHB 2024.
+
+    Devuelve un :class:`Spell` con el efecto ya interpretado, o ``None`` si
+    no se modela (ritual, 1 minuto de casteo, utilidad...). En ese caso se
+    emite un aviso con el motivo.
+    """
+    spell, nombre, texto_completo, nivel = _crear_spell(raw)
     sc = spellcasting
     nivel_lanzador = int(getattr(sc, "level", 0) or 0) or max(1, nivel)
 
@@ -403,29 +625,12 @@ def parse_spell(raw: dict, monster_name: str = "",
 
     # (4) Hechizos de estado sin salvación (vocabulario cerrado).
     estado = SPELL_STATES.get(nombre.lower())
-    if estado is not None and not estado[2]:
-        spell.kind = "state"
-        spell.state_target = estado[1]
-        spell.state = StateEffect(
-            condition=Condition(estado[0]),
-            duration_rounds=duracion_en_rondas(spell.duration),
-            target=estado[1],
-        )
+    if _parse_estado_spell(spell, estado):
         return spell
 
     # (5) True Strike: ataque real con el arma del lanzador (genérica 1d8
     #     Radiante) + daño extra Radiante según el nivel del lanzador.
-    if nombre.lower() == "true strike":
-        spell.kind = "attack"
-        spell.attack_type = "melee"
-        spell.damage = "1d8"
-        spell.damage_type = "radiant"
-        spell.damage_bonus_from_ability = True
-        extra = _dados_hasta(
-            _tabla_cantrip("1d6", texto_completo, con_base=False),
-            nivel_lanzador)
-        if extra:
-            spell.extra_damage = [ExtraDamage(extra, DamageType.RADIANT)]
+    if _parse_true_strike(spell, texto_completo, nivel_lanzador):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.
@@ -435,179 +640,33 @@ def parse_spell(raw: dict, monster_name: str = "",
         return None
 
     # --- Daño estructurado (objeto `damage` con damage_at_slot_level) ---
-    damage = raw.get("damage")
-    entries = [damage] if isinstance(damage, dict) else list(damage or [])
-    entries = [e for e in entries if isinstance(e, dict)]
-    if entries:
-        tipo = _tipo_de_dano(entries)
-        if tipo:
-            spell.damage_type = parse_damage_type(tipo).value
-        tabla_slots = _slot_table(entries[0])
-        if nivel == 0:
-            # Cantrip: base en la clave «0» + escalado del texto
-            # (levels 5 (2d8), 11 (3d8), 17 (4d8)) con el nivel del
-            # lanzador.
-            base = tabla_slots.get("0") or tabla_slots.get("1") or ""
-            if base:
-                spell.damage_table = _tabla_cantrip(base, texto_completo)
-                spell.damage = dado_por_nivel(spell.damage_table,
-                                              nivel_lanzador)
-        else:
-            spell.damage_table = dict(tabla_slots)
-            match = UPCAST_DAMAGE_RE.search(texto_completo)
-            if match:
-                spell.damage_table = _extender_tabla(
-                    spell.damage_table, match.group(1), int(match.group(2)),
-                    monster_name, nombre)
-            spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
-    else:
-        # Sin campo estructurado: daño por texto (Delayed Blast Fireball:
-        # «The spell's base damage is 12d6»).
-        match = BASE_DAMAGE_RE.search(texto_completo)
-        if match:
-            spell.damage_table = {str(spell.slot_level): match.group(1)}
-            match_tipo = DAMAGE_TYPE_TEXT_RE.search(texto_completo)
-            if match_tipo:
-                spell.damage_type = parse_damage_type(
-                    match_tipo.group(1)).value
-            match2 = UPCAST_DAMAGE_RE.search(texto_completo)
-            if match2:
-                spell.damage_table = _extender_tabla(
-                    spell.damage_table, match2.group(1), int(match2.group(2)),
-                    monster_name, nombre)
-            spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+    _parse_dano(spell, raw, texto_completo, monster_name, nombre,
+                 nivel_lanzador)
 
-    # --- Salvación («a Constitution saving throw») y medio daño ---
     match = SAVE_RE.search(texto_completo)
     save_ability = normalize_ability(match.group(1)) if match else ""
     half = bool(HALF_RE.search(texto_completo))
 
     # (7) Curación por texto («regains ... Hit Points equal to 2d8 plus
     #     your spellcasting ability modifier»). No hay salvación ni ataque.
-    match = HEAL_RE.search(texto_completo)
-    if match and not save_ability and not SPELL_ATTACK_RE.search(texto_completo):
-        dados = match.group(1)
-        base = f"{dados}+MOD" if match.group(2) else dados
-        spell.kind = "heal"
-        spell.heal_table = {str(spell.slot_level): base}
-        match2 = UPCAST_HEAL_RE.search(texto_completo)
-        if match2:
-            spell.heal_table = _extender_tabla(
-                spell.heal_table, match2.group(1), int(match2.group(2)),
-                monster_name, nombre)
-        spell.heal = dado_por_nivel(spell.heal_table, spell.slot_level,
-                                    int(getattr(sc, "heal_modifier", 0) or 0))
+    if _parse_curacion(spell, texto_completo, save_ability, sc,
+                       monster_name, nombre):
+        return spell
+    if _parse_ataque_spell(spell, texto_completo, nivel_lanzador):
         return spell
 
-    # (8) Ataque de hechizo («Make a ranged spell attack»).
-    match = SPELL_ATTACK_RE.search(texto_completo)
-    if match:
-        spell.kind = "attack"
-        spell.attack_type = match.group(1).lower()
-        if SEPARATE_ELEMENTS_RE.search(texto_completo):
-            if ELEMENT_BY_LEVEL_RE.search(texto_completo):
-                spell.elements = _elementos_por_nivel(texto_completo,
-                                                      nivel_lanzador)
-            else:
-                spell.elements = _elementos_totales(texto_completo)
+    if _parse_salvacion_dano(spell, texto_completo, save_ability, half,
+                             monster_name, nombre):
         return spell
 
-    # (9) Daño con salvación («must succeed on a Dexterity saving throw...
-    #     taking 3d6 Fire damage» / «base damage is 12d6»). Si la API no
-    #     trae el campo, el daño sale del texto (Finger of Death).
-    if save_ability and not spell.damage:
-        match = SAVE_DAMAGE_TEXT_RE.search(texto_completo)
-        if match:
-            base = (f"{match.group(1)}+{match.group(2)}" if match.group(2)
-                    else match.group(1))
-            spell.damage_table = {str(spell.slot_level): base}
-            match2 = UPCAST_DAMAGE_RE.search(texto_completo)
-            if match2:
-                spell.damage_table = _extender_tabla(
-                    spell.damage_table, match2.group(1), int(match2.group(2)),
-                    monster_name, nombre)
-            spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
-            spell.damage_type = parse_damage_type(match.group(3)).value
-    if save_ability and spell.damage:
-        spell.kind = "save"
-        spell.dc_ability = save_ability
-        spell.dc_success = "half" if half else "none"
-        spell.area = is_area_action({"desc": texto_completo})
+    if _parse_condicion_spell(spell, texto_completo, save_ability, estado, sc):
         return spell
 
-    # (10) Condición con salvación («or have the Blinded condition»).
-    if save_ability:
-        condicion = None
-        if estado is not None:
-            # Hechizo de estado con salvación (Charm Person, Luz de hadas).
-            condicion = Condition(estado[0])
-        if condicion is None:
-            condicion = _condicion_con_salvacion(texto_completo)
-        if condicion is not None:
-            duracion = (1 if UNTIL_NEXT_TURN_RE.search(texto_completo)
-                        else duracion_en_rondas(spell.duration))
-            repite = bool(REPEAT_SAVE_RE.search(texto_completo))
-            escala_a = None
-            escala_rondas = None
-            match = ESCALATE_RE.search(texto_completo)
-            if match:
-                try:
-                    escala_a = Condition(match.group(1).lower())
-                    escala_rondas = duracion_en_rondas(spell.duration)
-                except ValueError:
-                    escala_a = None
-            spell.kind = "condition"
-            spell.dc_success = "none"
-            spell.area = is_area_action({"desc": texto_completo})
-            spell.condition = ConditionEffect(
-                condition=condicion,
-                save_ability=save_ability,
-                dc=int(getattr(sc, "save_dc", 10) or 10),
-                duration_rounds=duracion,
-                repeat_save=repite,
-                escape=parse_escape(texto_completo),
-                escalate_to=escala_a,
-                escalate_rounds=escala_rondas,
-                magical=True,
-            )
-            return spell
-
-    # (11) Daño fijo sin salvación (Magic Missile): se modela como el
-    #      **total** de los dardos (p. ej. 3d4+3, 5d4+5 en slot 3).
-    match = PER_ELEMENT_DAMAGE_RE.search(texto_completo)
-    match2 = ONE_MORE_ELEMENT_RE.search(texto_completo)
-    if (not spell.kind and not save_ability and match and match2
-            and DIRECT_DAMAGE_RE.search(texto_completo)):
-        caras = int(match.group(2))
-        plano = int(match.group(3))
-        base = _elementos_totales(texto_completo)
-        desde = int(match2.group(1))
-        tabla: dict[str, str] = {}
-        for slot in range(1, 10):
-            dardos = base + max(0, slot - desde)
-            tabla[str(slot)] = f"{dardos}d{caras}+{dardos * plano}"
-        spell.kind = "fixed"
-        spell.damage_type = parse_damage_type(match.group(4)).value
-        spell.damage_table = tabla
-        spell.damage = dado_por_nivel(tabla, spell.slot_level)
-        spell.area = False
-        _avisar(monster_name, nombre,
-                "daño fijo modelado como el total de los elementos "
-                "(se aplica a un solo objetivo)")
+    if _parse_dano_fijo(spell, texto_completo, save_ability,
+                        monster_name, nombre):
         return spell
 
-    # (12) Ignorado: el motivo más específico que coincida.
-    texto_bajo = texto_completo.lower()
-    if "illusion" in spell.school.lower():
-        motivo = "ilusión sin estado en el rival"
-    elif any(m in texto_bajo for m in CREATE_MARKERS):
-        motivo = "crea objetos sin daño ni efecto"
-    elif any(m in texto_bajo for m in MOVEMENT_MARKERS):
-        motivo = "solo afecta al movimiento"
-    else:
-        motivo = "utilidad sin efecto en combate"
-    spell.ignored = motivo
-    _avisar(monster_name, nombre, motivo)
+    _parse_ignorado(spell, texto_completo, monster_name, nombre)
     return None
 
 

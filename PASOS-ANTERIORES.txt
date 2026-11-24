@@ -863,6 +863,25 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         errores esperados tambien se congelan. No se cambio codigo parser ni hook.
    Revertir: `git revert <commit O13>`.
 
+
+2026-11-24 ? O14a: extraer parse_spell por efecto
+   Que: separar inicializacion, estado, True Strike, dano, curacion, ataque,
+        salvacion, condicion, dano fijo y utilidad en helpers _parse_*.
+        parse_spell conserva el orden de precedencia y sus retornos tempranos.
+   Ficheros: dnd_sim/data/spell_parser.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: parse_spell 257 lineas ? 73; funciones >80 en dnd_sim
+        21 ? 20. Ningun fichero nuevo.
+   Verificacion: py_compile; dorado_datos --comparar OK (371); verificar.py
+        completo 8 OK, test count 1729; dorado RNG OK; MAPA y puntos OK.
+   Graphify: 4969 nodos / 18365 aristas / 136 comunidades.
+   Commit: "O14a: extraer parse_spell por efecto" (hash en git log).
+   Decisiones: precedencia 1-12 intacta; helper devuelve bool solo para
+        distinguir rama aplicada de no-match; fixture Awakened Shrub permanece
+        como excepcion de parseo esperada en O13.
+   Revertir: git restore -- dnd_sim/data/spell_parser.py MAPA.md TODO.md
+        PASOS-ANTERIORES.txt graphify-out/.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -872,7 +891,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O13 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+   - O0-O13 cerrados; O14 en curso; siguiente: _parse_attack_actions.
      y reversión según §2.
 
 VERIFICACION HABITUAL

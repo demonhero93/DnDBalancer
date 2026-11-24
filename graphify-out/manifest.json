@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/data/spell_parser.py": {
-    "mtime": 1795463323.1240146,
-    "seen": 1795463845.2321312,
-    "ast_hash": "c1faffdde12bd07ae958bce81efaed31",
+    "mtime": 1795541793.2830272,
+    "seen": 1795542239.7779486,
+    "ast_hash": "8a2523d8ab5bf95e9d6c490619b4cb34",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/charm-person.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795540958.136438,
-    "seen": 1795540989.9737864,
-    "ast_hash": "e4cc2851bb24fce5ff06a3b49bfd9ed0",
+    "mtime": 1795542214.1634364,
+    "seen": 1795542239.7779486,
+    "ast_hash": "f226681b2bd47febd4ae7a4a1bbac255",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795540958.1339266,
-    "seen": 1795540989.9737864,
-    "ast_hash": "1ca3607c4a5058b8f03dd205f8ff671e",
+    "mtime": 1795542214.162435,
+    "seen": 1795542239.7779486,
+    "ast_hash": "76d42def31e05be79e91773f72a70cca",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795538626.2897384,
-    "seen": 1795538646.9229982,
-    "ast_hash": "63e5d18b64e67213f5bca1988a750836",
+    "mtime": 1795541980.4806147,
+    "seen": 1795542239.7779486,
+    "ast_hash": "02d0e90e048b9471ba5f8c45db857c84",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {

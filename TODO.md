@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-Reabrir `parse_spell` con estado de salida explícito (pendiente conocido).
+Dividir `_parse_attack_actions` por ramas (siguiente paso O14).
 
 ## PLAN OPTIMIZACIÓN
 
@@ -38,6 +38,11 @@ O12b ? Un solo comando de verificacion ? [x] (2026-11-24; ver PASOS)
 O13 ? Red de seguridad de datos ? [x] (2026-11-24; ver PASOS)
 - Hash dorado canonico de 371 salidas de load_monster y parse_spell; sin red.
 
+O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
+- [x] `parse_spell` por efecto, con precedencia congelada por O13.
+- [ ] `_parse_attack_actions` por rama; luego `load_monster`.
+- [ ] Seguir hasta 12 funciones >80 lineas; `_run_combat` opcional y ultimo.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -57,9 +62,6 @@ Solo ejecutar cada acci?n despu?s de marcarla `[ok]`; las acciones aprobadas se 
 Discrepancia resuelta en O12: el overlay se declar? externo, pero estaba tracked;
 se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 
-- `parse_spell` (257 líneas): extracción de clasificación con salvación
-  falló dos veces por variables locales compartidas con el fallback; se
-  revirtió según §2. Reabrir con estado de salida explícito.
 - Push a `origin`: hay commits locales sin push (ver
   `git log origin/main..HEAD`).
 - `_RNG_CREACION` de módulo (`rules/classes/*`: `random.Random(0)`

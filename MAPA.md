@@ -29,7 +29,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/multiattack_parser.py · 128 · Parseo del Multiataque de la API de dnd5eapi.co. · extract_multiattack_alternatives, resolve_multiattack
 - dnd_sim/data/race_parser.py · 147 · Parsea las razas (species) de la API de dnd5eapi.co. · parse_race, load_race
 - dnd_sim/data/save_builder.py · 146 · Construye los efectos y las acciones de daño con salvación desde el JSON de la API. · damage_options, damage_dice_of, damage_type_of, build_save_effect, build_save_action, build_condition_action
-- dnd_sim/data/spell_parser.py · 744 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
+- dnd_sim/data/spell_parser.py · 803 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
 - dnd_sim/data/trait_parser.py · 95 · Interpreta ``special_abilities`` y devuelve los rasgos modelables. · parse_traits
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
 - dnd_sim/engine/combat/attack.py · 1041 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, daño_base_arma, attack_roll
