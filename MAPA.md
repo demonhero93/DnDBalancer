@@ -25,7 +25,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/escape_parser.py · 102 · Parsea las pruebas de escape de la API de dnd5eapi.co. · CHECK_RE, ESCAPE_DC_RE, AS_AN_ACTION_RE, parse_escape, has_escape_text
 - dnd_sim/data/lair_loader.py · 176 · Carga las acciones de guarida del repo (``data/lairs/<index>.json``). · LAIR_DIR, load_lair
 - dnd_sim/data/legendary_parser.py · 368 · Convierte las acciones legendarias de la API en un ``LegendaryState``. · COST_PATTERN, TEXT_SAVE_PATTERN, MOVEMENT_MARKERS, DETECTION_MARKERS, HEAL_MARKERS, SPELL_MARKERS
-- dnd_sim/data/loader.py · 627 · Carga de monstruos de la API como Combatant. · load_monster
+- dnd_sim/data/loader.py · 642 · Carga de monstruos de la API como Combatant. · load_monster
 - dnd_sim/data/multiattack_parser.py · 128 · Parseo del Multiataque de la API de dnd5eapi.co. · extract_multiattack_alternatives, resolve_multiattack
 - dnd_sim/data/race_parser.py · 147 · Parsea las razas (species) de la API de dnd5eapi.co. · parse_race, load_race
 - dnd_sim/data/save_builder.py · 146 · Construye los efectos y las acciones de daño con salvación desde el JSON de la API. · damage_options, damage_dice_of, damage_type_of, build_save_effect, build_save_action, build_condition_action

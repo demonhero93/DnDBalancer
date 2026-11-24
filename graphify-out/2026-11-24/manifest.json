@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/data/loader.py": {
-    "mtime": 1795462983.6660876,
-    "seen": 1795463082.173265,
-    "ast_hash": "a561bce46ac546ec6791d0e1aa351f3b",
+    "mtime": 1795542419.370391,
+    "seen": 1795542476.707465,
+    "ast_hash": "3613cae83f766483b84528e3c789d4f9",
     "semantic_hash": ""
   },
   "main.py": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795542214.1634364,
-    "seen": 1795542239.7779486,
-    "ast_hash": "f226681b2bd47febd4ae7a4a1bbac255",
+    "mtime": 1795542264.8641202,
+    "seen": 1795542476.707465,
+    "ast_hash": "925cfb1ebe6fcb3d8dbdf97e53e31549",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795541980.4806147,
-    "seen": 1795542239.7779486,
-    "ast_hash": "02d0e90e048b9471ba5f8c45db857c84",
+    "mtime": 1795542455.6328127,
+    "seen": 1795542476.707465,
+    "ast_hash": "0e92c54b326d76c75caac1396622ece5",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {

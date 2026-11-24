@@ -897,6 +897,26 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         rider por texto solo actua sin dc estructurado, como antes.
    Revertir: `git revert 46f0ee9`.
 
+2026-11-24 ? O14c: trocear load_monster por ramas
+   Que: separar proficiencias, ataques+multiataque, legendarias+guarida y
+        rasgos+resistencia a la magia en helpers _parse_/_build_.
+        load_monster queda como orquestacion y construccion de Monster.
+   Ficheros: dnd_sim/data/loader.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: load_monster 182 lineas ? 70; funciones >80 en dnd_sim
+        19 ? 18. loader.py 627 ? 642 lineas (ya >400 antes: umbral
+        orientativo de docs/PROMPT_OPTIMIZACION_OPENCODE.md, sin fichero
+        nuevo ni capa nueva).
+   Verificacion: tests de datos/legendario/guarida/multiataque 111 OK;
+        dorado_datos --comparar OK (371); verificar.py completo 8 OK,
+        test count 1729. Graphify 4983 nodos / 18413 aristas / 165
+        comunidades.
+   Commit: "O14c: trocear load_monster por ramas" (hash en git log).
+   Decisiones: se conserva el orden de avisos y de construccion de acciones;
+        el monkeypatch de get_monster sigue funcionando (helpers en el mismo
+        modulo).
+   Revertir: `git revert <commit O14c>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

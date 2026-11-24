@@ -443,21 +443,8 @@ def _parse_multiattack(data: dict, attacks: list[Attack], save_actions: list,
     return multiattack, save_actions
 
 
-def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
-    """Convierte un monstruo de la API en un Combatant listo para simular."""
-    data = get_monster(index)
-    monster_name = data.get("name", index)
-
-    abilities = Abilities(
-        str=int(data.get("strength", 10)),
-        dex=int(data.get("dexterity", 10)),
-        con=int(data.get("constitution", 10)),
-        int=int(data.get("intelligence", 10)),
-        wis=int(data.get("wisdom", 10)),
-        cha=int(data.get("charisma", 10)),
-    )
-
-    # Salvaciones y habilidades del monstruo (totales de la ficha).
+def _parse_proficiencies(data: dict) -> tuple[dict, dict, set[str]]:
+    """Separa salvaciones y habilidades de la ficha en sus overrides."""
     save_overrides = {}
     skill_overrides = {}
     skill_proficiencies: set[str] = set()
@@ -496,14 +483,14 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         else:
             skill_overrides[name] = int(value)
             skill_proficiencies.add(name)
+    return save_overrides, skill_overrides, skill_proficiencies
 
-    attacks, save_actions = _parse_attack_actions(data, monster_name)
 
-
-    # Variante agrandada de los ataques («doubles its damage dice», el
-    # Enlarge del duergar): la propia ficha trae los dados duplicados
-    # («or 11 (2d8 + 2) ... while enlarged»), así que se calculan
-    # duplicando los dados normales en lugar de parsear prosa numérica.
+def _apply_enlarged_damage(data: dict, attacks: list[Attack]) -> None:
+    """Duplica los dados de ataque si la ficha lo dice (Enlarge del duergar)."""
+    # La propia ficha trae los dados duplicados («or 11 (2d8 + 2) ...
+    # while enlarged»), así que se duplican los dados normales en lugar de
+    # parsear prosa numérica.
     if re.search(r"doubles its damage dice",
                  " ".join(str(a.get("desc") or "")
                           for a in data.get("actions") or []),
@@ -513,27 +500,24 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
             if "d" in dados.lower():
                 atk.enlarged_damage = doblar_dados(dados)
 
+
+def _parse_monster_attacks(
+        data: dict, monster_name: str) -> tuple[list[Attack], list, object]:
+    """Extrae ataques, acciones de salvacion y multiataque del monstruo."""
+    attacks, save_actions = _parse_attack_actions(data, monster_name)
+    _apply_enlarged_damage(data, attacks)
     if not attacks:
         raise ValueError(
             f"El monstruo {monster_name!r} no tiene ataques válidos."
         )
-
     multiattack, save_actions = _parse_multiattack(
         data, attacks, save_actions, monster_name)
+    return attacks, save_actions, multiattack
 
 
-    if combatant_type is None:
-        combatant_type = CombatantType.PLAYER if team == "PJ" else CombatantType.NPC
-    if isinstance(combatant_type, str):
-        combatant_type = CombatantType(combatant_type)
-
-    # Acciones de salvación y riders se conservan.
-    # save_actions ya construidas pasan al Monster como actions adicionales.
-    extra_actions = list(save_actions)
-
-    # Acciones legendarias: envuelven acciones **ya cargadas** del monstruo
-    # (los ataques, las acciones de salvación y las que viven dentro del
-    # multiataque), no copias.
+def _build_legendary(data: dict, index: str, attacks: list[Attack],
+                     save_actions: list, multiattack) -> object:
+    """Envuelve acciones ya cargadas y anade las de guarida."""
     legendary_candidates = [
         AttackAction(atk, action_type=ActionType.ACTION) for atk in attacks
     ] + list(save_actions)
@@ -542,48 +526,37 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
             (getattr(multiattack, "action_entries", None) or {}).values()
         )
     legendary = parse_legendary(data, legendary_candidates)
-
-    # Acciones de guarida: NO vienen de la API; se leen de
-    # ``data/lairs/<index>.json`` (datos del repo, al estilo de
-    # spell_rules). Sin fichero, el monstruo no tiene guaridas y no se
-    # avisa. Solo los legendarios tienen estado que las aloja.
+    # Sin fichero en ``data/lairs/<index>.json`` el monstruo no tiene
+    # guarida; solo los legendarios alojan ese estado.
     # TODO: criaturas no legendarias con guarida de la ficha.
     if legendary is not None:
         legendary.lair_actions = load_lair(
             str(data.get("index") or index))
+    return legendary
 
-    # Hechizos del monstruo: cantrips (a voluntad) y hechizos con slot de
-    # todos los niveles (0-9); cada nivel comparte su propio pool de slots.
-    extra_actions += build_spell_actions(data, monster_name)
 
-    # Rasgos especiales pasivos (Damage Transfer, Blood Frenzy, Parry...).
-    # El parser mira special_abilities **y reactions** (la API deja Parry
-    # solo como reacción) y los no modelables (Limited Amphibiousness...)
-    # se ignoran sin aviso en el parser.
+def _build_traits(data: dict, monster_name: str,
+                  attacks: list[Attack]) -> tuple[list, bool]:
+    """Rasgos pasivos, enganche, armas magicas y resistencia a la magia."""
     traits = parse_traits(data)
-    # Algunos rasgos no vienen en special_abilities sino en el propio ataque:
-    # el enganche vive en la descripción del Bite (cloaker) y añade su rasgo.
+    # El enganche vive en la descripcion del Bite (cloaker), no en
+    # special_abilities; anade su rasgo.
     if any(getattr(a, "on_hit_effects", None) for a in attacks):
         traits.append(Attach())
 
-    # Rasgo «Magic Weapons» (vocabulario cerrado, nombre completo): todos
-    # los ataques del monstruo cuentan como mágicos (`Attack.magical`).
-    # Las acciones que reutilizan esos objetos (legendarias, multiataque)
-    # heredan el flag sin coste.
     nombres_habilidades = {
         str(sa.get("name") or "").strip().lower()
         for sa in (data.get("special_abilities") or [])
     }
+    # «Magic Weapons» (vocabulario cerrado): todos los ataques cuentan como
+    # magicos; legendarias y multiataque heredan el flag sin coste.
     if "magic weapons" in nombres_habilidades:
         for a in attacks:
             a.magical = True
 
-    # Rasgo «Magic Resistance» (vocabulario cerrado, nombre completo):
-    # ventaja en salvaciones contra hechizos y otros efectos mágicos.
-    # En 2024 el mismo rasgo se renombra «Greater Magic Resistance»
-    # (rakshasa): mecánica idéntica, se trata igual.
-    # Flag de estado puro en Combatant; lo consume save_modifiers cuando
-    # la salvación llega con magical=True.
+    # «Magic Resistance»/«Greater Magic Resistance» (rakshasa es el mismo
+    # rasgo renombrado en 2024): ventaja en salvaciones contra efectos
+    # magicos; lo consume save_modifiers con magical=True.
     magic_resistance = bool(nombres_habilidades & {
         "magic resistance", "greater magic resistance"})
 
@@ -594,6 +567,48 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
             "inmunidad a hechizos de nivel 6 y ventaja contra el resto. "
             "# TODO: modelar si procede."
         )
+    return traits, magic_resistance
+
+
+def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
+    """Convierte un monstruo de la API en un Combatant listo para simular."""
+    data = get_monster(index)
+    monster_name = data.get("name", index)
+
+    abilities = Abilities(
+        str=int(data.get("strength", 10)),
+        dex=int(data.get("dexterity", 10)),
+        con=int(data.get("constitution", 10)),
+        int=int(data.get("intelligence", 10)),
+        wis=int(data.get("wisdom", 10)),
+        cha=int(data.get("charisma", 10)),
+    )
+
+    # Salvaciones y habilidades del monstruo (totales de la ficha).
+    save_overrides, skill_overrides, skill_proficiencies = \
+        _parse_proficiencies(data)
+
+    attacks, save_actions, multiattack = _parse_monster_attacks(
+        data, monster_name)
+
+    if combatant_type is None:
+        combatant_type = CombatantType.PLAYER if team == "PJ" else CombatantType.NPC
+    if isinstance(combatant_type, str):
+        combatant_type = CombatantType(combatant_type)
+
+    # Acciones de salvación y riders se conservan.
+    # save_actions ya construidas pasan al Monster como actions adicionales.
+    extra_actions = list(save_actions)
+
+    # Acciones legendarias y de guarida: envuelven acciones ya cargadas.
+    legendary = _build_legendary(data, index, attacks, save_actions, multiattack)
+
+    # Hechizos del monstruo: cantrips (a voluntad) y hechizos con slot de
+    # todos los niveles (0-9); cada nivel comparte su propio pool de slots.
+    extra_actions += build_spell_actions(data, monster_name)
+
+    # Rasgos pasivos, enganche, armas magicas y resistencia a la magia.
+    traits, magic_resistance = _build_traits(data, monster_name, attacks)
 
     resistances, res_nonmag = _parse_damage_modifiers(data.get("damage_resistances"))
     vulnerabilities, _ = _parse_damage_modifiers(data.get("damage_vulnerabilities"))
