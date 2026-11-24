@@ -194,6 +194,107 @@ def duracion_en_rondas(duracion: str) -> int | None:
 ClassSpellList = list[Spell]
 
 
+def _accion_ataque(spell: Spell, sc: Spellcasting, nombre: str,
+                   dano: Any, tipo: Any) -> CombatAction:
+    """Efecto de un hechizo de ataque (uno o varios ataques)."""
+    from ...model.actions import AttackAction
+    from ...model.attack import Attack
+    from ..roll_modifiers import AttackRange
+
+    rango = AttackRange.RANGED if spell.attack_type == "ranged" else AttackRange.MELEE
+    atk = Attack(
+        name=nombre,
+        damage=dano,
+        ability=sc.ability,
+        proficient=True,
+        attack_bonus=int(sc.attack_bonus),
+        # True Strike: el daño usa la característica del lanzador.
+        damage_bonus=(int(sc.heal_modifier)
+                      if spell.damage_bonus_from_ability else 0),
+        damage_type=spell.damage_type,
+        range_type=rango,
+        # Un hechizo ES mágico: sus objetivos aplican las reglas
+        # ``nonmagical_*`` solo contra daño no mágico.
+        magical=True,
+        # Rango crítico de Champion: NO afecta a hechizos.
+        spell_attack=True,
+    )
+    # Daño extra propio del hechizo (True Strike): sus dados también
+    # se duplican en crítico (como cualquier daño extra del ataque).
+    if spell.extra_damage:
+        atk.extra_damage = list(spell.extra_damage)
+    elementos = max(1, int(spell.elements or 1))
+    if elementos == 1 and not spell.damage_options:
+        return AttackAction(atk, action_type=tipo, name=nombre)
+    return SpellAttackAction(
+        spell=spell,
+        attacks=[atk] * elementos,
+        damage_options=list(spell.damage_options or []),
+        action_type=tipo,
+        name=nombre,
+    )
+
+
+def _accion_salvacion(spell: Spell, sc: Spellcasting, nombre: str,
+                      dano: Any, tipo: Any) -> CombatAction:
+    """Efecto de un hechizo de daño con salvación (individual o de área)."""
+    from ...model.actions import SaveAction
+    from ..area import AreaSaveAction, AreaTargeting
+    from ..saves import SaveDamage
+
+    eff = SaveDamage(
+        ability=spell.dc_ability or "dex",
+        dc=int(sc.save_dc),
+        damage=dano,
+        damage_type=spell.damage_type,
+        on_success=spell.dc_success,
+        magical=True,
+    )
+    if spell.area:
+        return AreaSaveAction(
+            name=nombre, effect=eff, targeting=AreaTargeting(),
+            action_type=tipo,
+        )
+    return SaveAction(name=nombre, effect=eff, action_type=tipo)
+
+
+def _accion_condicion(spell: Spell, nombre: str, tipo: Any) -> CombatAction:
+    """Efecto de un hechizo que impone una condición (individual o área)."""
+    from ..area import AreaTargeting
+    from ..conditions import ConditionAction
+
+    if spell.area:
+        # De área (Sleep, Luz de hadas...): todos los objetivos.
+        return ConditionAction(
+            name=nombre, effect=spell.condition,
+            targeting=AreaTargeting(), es_area=True,
+            action_type=tipo,
+        )
+    return ConditionAction(
+        name=nombre, effect=spell.condition,
+        targeting=AreaTargeting(min_targets=1, max_targets=1),
+        action_type=tipo,
+    )
+
+
+def _accion_sin_tirada(spell: Spell, nombre: str, dano: Any,
+                       cura: Any, tipo: Any) -> CombatAction | None:
+    """Efecto de curación, estado o daño fijo (sin ataque ni salvación)."""
+    if spell.kind == "heal":
+        return HealAction(effect=HealEffect(cura), action_type=tipo,
+                          name=nombre)
+    if spell.kind == "state":
+        return SpellStateAction(effect=spell.state, action_type=tipo,
+                                name=nombre)
+    if spell.kind == "fixed":
+        return SpellFixedDamageAction(
+            damage=dano, damage_type=spell.damage_type,
+            elements=max(1, int(spell.elements or 1)),
+            action_type=tipo, name=nombre,
+        )
+    return None
+
+
 def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
                  slot_level: int | None = None) -> CombatAction | None:
     """Construye la acción de combate de un hechizo.
@@ -214,13 +315,6 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
     """
     if spell is None:
         return None
-    from ...model.actions import AttackAction, SaveAction
-    from ..area import AreaSaveAction, AreaTargeting
-    from ...model.attack import Attack
-    from ..conditions import ConditionAction
-    from ..roll_modifiers import AttackRange
-    from ..saves import SaveDamage
-
     sc = spellcasting or Spellcasting()
     nombre = spell.name
     # Nivel de slot usado: el propio del hechizo (o su slot por defecto) o
@@ -240,86 +334,14 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
                     or cura)
     # El efecto interno comparte el tipo de acción del hechizo.
     tipo = spell.action_type
-    efecto = None
-
     if spell.kind == "attack":
-        rango = AttackRange.RANGED if spell.attack_type == "ranged" else AttackRange.MELEE
-        atk = Attack(
-            name=nombre,
-            damage=dano,
-            ability=sc.ability,
-            proficient=True,
-            attack_bonus=int(sc.attack_bonus),
-            # True Strike: el daño usa la característica del lanzador.
-            damage_bonus=(int(sc.heal_modifier)
-                          if spell.damage_bonus_from_ability else 0),
-            damage_type=spell.damage_type,
-            range_type=rango,
-            # Un hechizo ES mágico: sus objetivos aplican las reglas
-            # ``nonmagical_*`` solo contra daño no mágico.
-            magical=True,
-            # Rango crítico de Champion: NO afecta a hechizos.
-            spell_attack=True,
-        )
-        # Daño extra propio del hechizo (True Strike): sus dados también
-        # se duplican en crítico (como cualquier daño extra del ataque).
-        if spell.extra_damage:
-            atk.extra_damage = list(spell.extra_damage)
-        elementos = max(1, int(spell.elements or 1))
-        if elementos == 1 and not spell.damage_options:
-            efecto = AttackAction(atk, action_type=tipo, name=nombre)
-        else:
-            efecto = SpellAttackAction(
-                spell=spell,
-                attacks=[atk] * elementos,
-                damage_options=list(spell.damage_options or []),
-                action_type=tipo,
-                name=nombre,
-            )
+        efecto = _accion_ataque(spell, sc, nombre, dano, tipo)
     elif spell.kind == "save":
-        eff = SaveDamage(
-            ability=spell.dc_ability or "dex",
-            dc=int(sc.save_dc),
-            damage=dano,
-            damage_type=spell.damage_type,
-            on_success=spell.dc_success,
-            magical=True,
-        )
-        if spell.area:
-            efecto = AreaSaveAction(
-                name=nombre, effect=eff, targeting=AreaTargeting(),
-                action_type=tipo,
-            )
-        else:
-            efecto = SaveAction(
-                name=nombre, effect=eff, action_type=tipo,
-            )
+        efecto = _accion_salvacion(spell, sc, nombre, dano, tipo)
     elif spell.kind == "condition":
-        if spell.area:
-            # De área (Sleep, Luz de hadas...): todos los objetivos.
-            efecto = ConditionAction(
-                name=nombre, effect=spell.condition,
-                targeting=AreaTargeting(), es_area=True,
-                action_type=tipo,
-            )
-        else:
-            efecto = ConditionAction(
-                name=nombre, effect=spell.condition,
-                targeting=AreaTargeting(min_targets=1, max_targets=1),
-                action_type=tipo,
-            )
-    elif spell.kind == "heal":
-        efecto = HealAction(effect=HealEffect(cura), action_type=tipo,
-                            name=nombre)
-    elif spell.kind == "state":
-        efecto = SpellStateAction(effect=spell.state, action_type=tipo,
-                                  name=nombre)
-    elif spell.kind == "fixed":
-        efecto = SpellFixedDamageAction(
-            damage=dano, damage_type=spell.damage_type,
-            elements=max(1, int(spell.elements or 1)),
-            action_type=tipo, name=nombre,
-        )
+        efecto = _accion_condicion(spell, nombre, tipo)
+    else:
+        efecto = _accion_sin_tirada(spell, nombre, dano, cura, tipo)
 
     if efecto is None:
         return None

@@ -969,6 +969,22 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         critico automatico (bloque 6) queda en attack_modifiers.
    Revertir: `git revert <commit O14f>`.
 
+2026-11-24 ? O14g: spell_action por tipo de efecto
+   Que: extraer _accion_ataque, _accion_salvacion, _accion_condicion y
+        _accion_sin_tirada. spell_action queda como calculo de slot,
+        despacho por kind y envoltura en SpellAction.
+   Ficheros: dnd_sim/rules/spells/casting.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: spell_action 138 lineas ? 59; funciones >80 en dnd_sim
+        15 ? 14. Fichero 334 ? 430 lineas (pasa el umbral orientativo; se
+        anota la excepcion, sin modulo nuevo).
+   Verificacion: tests/reglas/spells 111 OK; dorado_datos --comparar OK
+        (371); verificar.py completo 8 OK, test count 1729.
+   Commit: "O14g: trocear spell_action por tipo de efecto" (hash en git log).
+   Decisiones: mismos imports perezosos (ahora dentro de cada helper) y
+        mismo None para kind desconocido; mismo orden de construccion.
+   Revertir: `git revert <commit O14g>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

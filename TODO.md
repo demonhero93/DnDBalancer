@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-Dividir `simulate` (142) o `spell_action` (138) (siguiente paso O14).
+Dividir `simulate` (142) o `_turno` (134) (siguiente paso O14).
 
 ## PLAN OPTIMIZACIÓN
 
@@ -45,7 +45,8 @@ O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
 - [x] `parse_condition_effects` por ramas (189 -> 62).
 - [x] `attack_roll` por fases (200 -> 72).
 - [x] `attack_modifiers` por bloques (142 -> 36).
-- [ ] Funciones >80 restantes hasta quedar <=12 (hoy 15).
+- [x] `spell_action` por tipo de efecto (138 -> 59).
+- [ ] Funciones >80 restantes hasta quedar <=12 (hoy 14).
 - [ ] `_run_combat` opcional y ultimo.
 
 ## DUDAS DE REGLA

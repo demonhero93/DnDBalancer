@@ -77,7 +77,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/saves.py · 433 · Tiradas de salvación y daño con salvación (D&D 5e). · SaveResult, saving_throw, registrar_resistencia, SaveDamage, SaveDamageOutcome, apply_save_damage
 - dnd_sim/rules/spells/actions.py · 340 · Acciones de hechizo que el motor ejecuta en un turno. · SpellAttackAction, SpellFixedDamageAction, HealAction, SpellStateAction, SpellAction
 - dnd_sim/rules/spells/caster.py · 177 · Lanzamiento de hechizo de un PJ: estadísticas, espacios y acción Magia. · PCSpellcasting, estadisticas_lanzador, PJSpellAction, construir_acciones, aplicar_lanzamiento
-- dnd_sim/rules/spells/casting.py · 334 · Definición del hechizo, datos del lanzador y construcción de la acción a partir de la ficha. · Spellcasting, Spell, dado_por_nivel, duracion_en_rondas, spell_action
+- dnd_sim/rules/spells/casting.py · 356 · Definición del hechizo, datos del lanzador y construcción de la acción a partir de la ficha. · Spellcasting, Spell, dado_por_nivel, duracion_en_rondas, spell_action
 - dnd_sim/rules/spells/effects.py · 114 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
 - dnd_sim/rules/spells/preparation.py · 143 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
 - dnd_sim/rules/spells/reactions.py · 94 · Represalias del lanzador: cuando recibe daño mientras sostiene un hechizo, la acción de reacción que puede usar. · trigger_reaction
