@@ -1,7 +1,7 @@
 {
   "version": "1.7.33",
   "generated_by": "scripts/generate_skills_index.py",
-  "count": 38,
+  "count": 27,
   "skills": [
     {
       "name": "architecture-boundaries",
@@ -18,60 +18,6 @@
       ],
       "requires_mcp": [],
       "network": false
-    },
-    {
-      "name": "browser-debug",
-      "path": ".opencode/skills/browser-debug/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "browser debug",
-        "console errors",
-        "network",
-        "runtime",
-        "layout",
-        "memory",
-        "performance",
-        "Lighthouse"
-      ],
-      "requires_mcp": [
-        "chrome-devtools"
-      ],
-      "network": true
-    },
-    {
-      "name": "browser-tool-routing",
-      "path": ".opencode/skills/browser-tool-routing/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "browser routing",
-        "UI validation",
-        "screenshots",
-        "visual QA",
-        "console",
-        "network",
-        "performance"
-      ],
-      "requires_mcp": [
-        "chrome-devtools"
-      ],
-      "network": true
-    },
-    {
-      "name": "browser-validation",
-      "path": ".opencode/skills/browser-validation/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "validate UI",
-        "browser check",
-        "regression",
-        "responsive",
-        "business logic",
-        "screenshot"
-      ],
-      "requires_mcp": [
-        "chrome-devtools"
-      ],
-      "network": true
     },
     {
       "name": "cmux-orchestrator",
@@ -111,62 +57,6 @@
       "network": false
     },
     {
-      "name": "design-system-implementation",
-      "path": ".opencode/skills/design-system-implementation/SKILL.md",
-      "domain": "design",
-      "triggers": [
-        "design system",
-        "design tokens",
-        "build theme",
-        "color palette",
-        "typography scale",
-        "spacing scale",
-        "motion presets",
-        "design primitives",
-        "UI primitives",
-        "shadcn setup"
-      ],
-      "requires_mcp": [
-        "shadcn"
-      ],
-      "network": false
-    },
-    {
-      "name": "design-validation",
-      "path": ".opencode/skills/design-validation/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "validate design",
-        "responsive validation",
-        "pixel-perfect check",
-        "design screenshots",
-        "compare to Figma frame"
-      ],
-      "requires_mcp": [
-        "figma",
-        "chrome-devtools"
-      ],
-      "network": true
-    },
-    {
-      "name": "figma-to-code",
-      "path": ".opencode/skills/figma-to-code/SKILL.md",
-      "domain": "design",
-      "triggers": [
-        "Figma to code",
-        "port from Figma",
-        "implement frame",
-        "design handoff",
-        "Figma URL",
-        "pixel-perfect from Figma"
-      ],
-      "requires_mcp": [
-        "figma",
-        "shadcn"
-      ],
-      "network": true
-    },
-    {
       "name": "flow-post-task-sync",
       "path": ".opencode/skills/flow-post-task-sync/SKILL.md",
       "domain": "flow",
@@ -175,22 +65,6 @@
         "post-task sync",
         "memory sync",
         "finalize before delivery"
-      ],
-      "requires_mcp": [],
-      "network": false
-    },
-    {
-      "name": "fsd-frontend-architecture",
-      "path": ".opencode/skills/fsd-frontend-architecture/SKILL.md",
-      "domain": "design",
-      "triggers": [
-        "FSD architecture",
-        "frontend layers",
-        "place code",
-        "slice public API",
-        "layer boundaries",
-        "where to put component",
-        "feature-sliced design"
       ],
       "requires_mcp": [],
       "network": false
@@ -293,20 +167,6 @@
       "network": true
     },
     {
-      "name": "playwright-cli-validation",
-      "path": ".opencode/skills/playwright-cli-validation/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "Playwright CLI validation",
-        "screenshots",
-        "snapshots",
-        "traces",
-        "responsive"
-      ],
-      "requires_mcp": [],
-      "network": true
-    },
-    {
       "name": "project-instructions-policy",
       "path": ".opencode/skills/project-instructions-policy/SKILL.md",
       "domain": "rules",
@@ -354,27 +214,6 @@
       ],
       "requires_mcp": [],
       "network": false
-    },
-    {
-      "name": "ry-design",
-      "path": ".opencode/skills/ry-design/SKILL.md",
-      "domain": "design",
-      "triggers": [
-        "end-to-end design",
-        "build UI",
-        "ship landing page",
-        "ship dashboard",
-        "redesign feature",
-        "production-ready UI",
-        "pixel-perfect implementation",
-        "design workflow"
-      ],
-      "requires_mcp": [
-        "figma",
-        "shadcn",
-        "chrome-devtools"
-      ],
-      "network": true
     },
     {
       "name": "ry-init",
@@ -594,22 +433,6 @@
       "network": false
     },
     {
-      "name": "visual-diff-review",
-      "path": ".opencode/skills/visual-diff-review/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "visual diff",
-        "pixel-perfect",
-        "compare Figma",
-        "reference image"
-      ],
-      "requires_mcp": [
-        "figma",
-        "chrome-devtools"
-      ],
-      "network": true
-    },
-    {
       "name": "web-research",
       "path": ".opencode/skills/web-research/SKILL.md",
       "domain": "explore",
@@ -622,20 +445,6 @@
         "news search",
         "web search",
         "current state of X"
-      ],
-      "requires_mcp": [],
-      "network": true
-    },
-    {
-      "name": "webwright-task",
-      "path": ".opencode/skills/webwright-task/SKILL.md",
-      "domain": "browser",
-      "triggers": [
-        "Webwright task",
-        "long-horizon web task",
-        "RPA",
-        "extraction",
-        "reusable workflow"
       ],
       "requires_mcp": [],
       "network": true

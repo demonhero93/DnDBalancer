@@ -58,7 +58,8 @@
       ],
       "extensions": [
         ".dockerfile"
-      ]
+      ],
+      "disabled": true
     },
     "taplo": {
       "command": [
@@ -87,7 +88,8 @@
       ],
       "extensions": [
         ".qml"
-      ]
+      ],
+      "disabled": true
     }
   },
   "permission": {
@@ -201,7 +203,7 @@
         "-c",
         "exec \"$HOME/.local/bin/chrome-devtools-mcp\" --headless --isolated --no-usage-statistics --no-performance-crux"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 30000
     },
     "context7": {
@@ -233,7 +235,7 @@
         "shadcn@4.13.0",
         "mcp"
       ],
-      "enabled": true,
+      "enabled": false,
       "timeout": 30000
     },
     "dart-flutter": {
@@ -249,7 +251,7 @@
     "figma": {
       "type": "remote",
       "url": "https://mcp.figma.com/mcp",
-      "enabled": true,
+      "enabled": false,
       "timeout": 15000
     },
     "github": {
@@ -270,8 +272,7 @@
     }
   },
   "instructions": [
-    "AGENTS.md",
-    "references/public-repo-ci-policy.md"
+    "AGENTS.md"
   ],
   "compaction": {
     "auto": true,

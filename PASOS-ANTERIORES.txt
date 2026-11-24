@@ -781,6 +781,49 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
                  shadcn. No se borró ni movió ningún fichero; propuestas [ok]
                  en TODO. Overlay externo no se atribuye al repo.
 
+
+2026-11-24 ? O12: aplicar poda de contexto aprobada
+   Qu?: recursos OpenCode marcados [ok] movidos a la configuraci?n global;
+        MCP y LSP seleccionados desactivados; referencia instructions inexistente retirada.
+   Ficheros: opencode.json; .opencode/{agents,commands,skills,plugins}/;
+        .opencode/AGENTS-rldyour-overlay.md; TODO.md; PASOS-ANTERIORES.txt.
+   Antes ? despu?s (bytes directos locales del repo; no memoria residente):
+   La tabla compara archivos de configuraci?n dentro del repo. Los recursos
+   movidos siguen en la configuraci?n global, que ya ten?a contenido propio;
+   no representa una reducci?n equivalente del inventario global de OpenCode.
+   | Recurso | Antes | Despu?s |
+   |---|---:|---:|
+   | AGENTS.md | 1 / 6.232 B | 1 / 6.232 B |
+   | opencode.json | 1 / 6.448 B | 1 / 6.457 B |
+   | instructions | 2 rutas, 1 existente / 6.232 B | 1 ruta existente / 6.232 B |
+   | .opencode/agents | 9 / 42.763 B | 0 / 0 B |
+   | .opencode/commands | 13 / 26.994 B | 2 / 496 B (optimizar.md + ?ndice vac?o) |
+   | .opencode/skills | 39 / 169.660 B | 28 / 126.237 B (27 skills + ?ndice) |
+   | .opencode/plugins | 11 / 60.544 B | 0 / 0 B |
+   | MCP | 11 entradas, 10 activas | 11 entradas, 7 activas |
+   | LSP | 8 entradas, 8 habilitadas | 8 entradas, 6 habilitadas; docker y qmlls desactivados |
+   | Total directo local | 312.641 B | 139.422 B |
+   Recursos movidos fuera del repo: agentes 42.763 B; comandos ry-* 21.222 B;
+   skills browser/design 38.729 B; plugins + ?ndice 60.544 B; overlay 9.102 B.
+   Destino: `%USERPROFILE%\.config\opencode\{agents,commands,skills,plugins}`;
+   overlay: `%USERPROFILE%\.config\opencode\AGENTS-rldyour-overlay.md`.
+   Desactivados: MCP chrome-devtools, figma y shadcn; LSP docker y qmlls.
+   Sin cambiar: LSP vscode-html y vscode-css, que quedaron [ ] en TODO.
+   Verificaci?n: arquitectura 3 passed; suite completa 1729 passed; capas solo
+        excepci?n conocida; dorado OK; MAPA 103 m?dulos; Graphify 4929 nodos /
+        18232 aristas / 162 comunidades, sin rutas/temas ajenos en el informe;
+        JSON v?lido, sin colisiones y git diff --check limpio. Suite inicial en
+        sandbox dio 8 PermissionError; repetida ampliada, pas?.
+   Commit: "O12: aplicar poda de contexto OpenCode aprobada" (hash en git log).
+   Decisiones: AGENTS.md global ya exist?a y pertenece a caveman; el overlay se
+        conserv? bajo nombre distinto, sin sobrescribirlo. ?ndice de plugins actualizado
+        a rutas globales; ?ndices locales de comandos/skills reflejan recursos restantes.
+   Revertir: mover los 9 agentes, 11 comandos, 11 directorios de skills, 10 plugins
+        y su ?ndice desde `%USERPROFILE%\.config\opencode` a sus rutas `.opencode/`
+        originales; mover `AGENTS-rldyour-overlay.md` a `.opencode/`; luego ejecutar
+        `git restore -- opencode.json .opencode/agents .opencode/commands
+        .opencode/plugins .opencode/skills .opencode/AGENTS-rldyour-overlay.md`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

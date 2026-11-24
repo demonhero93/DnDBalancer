@@ -1505,12 +1505,6 @@
     "ast_hash": "abfeb7ef0d467d645d5ae8775eafd3af",
     "semantic_hash": ""
   },
-  "opencode.json": {
-    "mtime": 1795240996.7366385,
-    "seen": 1795328800.2073143,
-    "ast_hash": "0ee140c3626221e06dfa77b6a8fab87c",
-    "semantic_hash": ""
-  },
   "tests/fixtures/frozen/lich.json": {
     "mtime": 1795094425.488816,
     "seen": 1795328800.2073143,

@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795468610.872069,
-    "seen": 1795536993.3711674,
-    "ast_hash": "44fea66764ed176b867008b08fe40c72",
+    "mtime": 1795538611.2888968,
+    "seen": 1795538646.9229982,
+    "ast_hash": "724c29ae0d57a617d243de617bc48fb7",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795468566.5156496,
-    "seen": 1795536993.3711674,
-    "ast_hash": "a5a6673a64f110b142c8b6d5d99ba328",
+    "mtime": 1795538611.2888968,
+    "seen": 1795538646.9229982,
+    "ast_hash": "209e8c2801114310602dc589afe66622",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,8 +1572,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795468508.382399,
-    "seen": 1795468541.5576649,
+    "mtime": 1795538626.2897384,
+    "seen": 1795538646.9229982,
     "ast_hash": "63e5d18b64e67213f5bca1988a750836",
     "semantic_hash": ""
   },

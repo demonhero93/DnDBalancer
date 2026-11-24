@@ -27,7 +27,10 @@ O10 · Comparación dorada por subclase — [x] (2026-11-23; ver PASOS)
 - `tools/dorado.py` detecta subclases registradas y las compara con semilla fija.
 
 O11 ? Contexto fijo y ruido del grafo ? [x] (2026-11-24; ver PASOS)
-- Inventario de arranque; exclusiones Graphify; propuestas pendientes de [ok].
+- Inventario de arranque y exclusiones Graphify; acciones aprobadas cerradas en O12.
+
+O12 ? Aplicar poda de contexto aprobada ? [x] (2026-11-24; ver PASOS)
+- Movidos los recursos [ok], desactivados MCP/LSP aprobados y corregido instructions.
 
 ## DUDAS DE REGLA
 
@@ -40,27 +43,13 @@ Lo previo de este archivo (secciones siguientes) queda como bloque de
 pendientes conocidos.
 
 ### O11: acciones opcionales, requieren [ok]
-Cambia `[ ]` por `[ok]` en cada acci?n aprobada. No se mover? ni desactivar?
-nada sin esa marca; al ejecutarlo se anotar? en PASOS c?mo revertirlo.
-Las rutas locales de `.opencode/` son distintas del overlay externo.
+Solo ejecutar cada acci?n despu?s de marcarla `[ok]`; las acciones aprobadas se registran en PASOS.
 
-- [ ] Mover los 9 agentes locales (42.763 B) a configuraci?n global de OpenCode.
-- [ ] Mover los 11 comandos `ry-*` (21.222 B); mantener `optimizar.md` en el repo.
-- [ ] Mover las 11 skills de browser/design (38.729 B) a configuraci?n global.
-- [ ] Mover los 10 plugins locales y su ?ndice (60.544 B) a configuraci?n global.
-- [ ] Desactivar el MCP `chrome-devtools` para este repo.
-- [ ] Desactivar el MCP `figma` para este repo.
-- [ ] Desactivar el MCP `shadcn` para este repo.
 - [ ] Desactivar el LSP `vscode-html` para este repo.
 - [ ] Desactivar el LSP `vscode-css` para este repo.
-- [ ] Desactivar el LSP `docker` para este repo.
-- [ ] Desactivar el LSP `qmlls` para este repo.
-- [ ] Quitar de `instructions` la referencia inexistente `references/public-repo-ci-policy.md`.
-- [ ] Mover fuera del repo `.opencode/AGENTS-rldyour-overlay.md` (9.102 B), si se confirma que debe ser externo.
 
-Discrepancia a resolver: el overlay se indic? como externo/no versionado, pero
-Git lista ese ?ltimo archivo como tracked. Est? excluido del inventario y del
-grafo; no se ha movido ni borrado.
+Discrepancia resuelta en O12: el overlay se declar? externo, pero estaba tracked;
+se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 
 - `parse_spell` (257 líneas): extracción de clasificación con salvación
   falló dos veces por variables locales compartidas con el fallback; se
