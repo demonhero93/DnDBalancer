@@ -1,6 +1,6 @@
 # TODO — DnDBalancer / dnd_sim
 
-Revisar al principio de cada sesión. Última revisión: 2026-11-23.
+Revisar al principio de cada sesión. Última revisión: 2026-11-24.
 Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 (bloques de cada sesión) y ARCHITECTURE.md.
 
@@ -26,6 +26,9 @@ O9 · Estado cuantitativo centralizado — [x] (2026-11-23; ver PASOS)
 O10 · Comparación dorada por subclase — [x] (2026-11-23; ver PASOS)
 - `tools/dorado.py` detecta subclases registradas y las compara con semilla fija.
 
+O11 ? Contexto fijo y ruido del grafo ? [x] (2026-11-24; ver PASOS)
+- Inventario de arranque; exclusiones Graphify; propuestas pendientes de [ok].
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -35,6 +38,29 @@ claro> — <interpretación elegida>`. Sin entradas.)
 
 Lo previo de este archivo (secciones siguientes) queda como bloque de
 pendientes conocidos.
+
+### O11: acciones opcionales, requieren [ok]
+Cambia `[ ]` por `[ok]` en cada acci?n aprobada. No se mover? ni desactivar?
+nada sin esa marca; al ejecutarlo se anotar? en PASOS c?mo revertirlo.
+Las rutas locales de `.opencode/` son distintas del overlay externo.
+
+- [ ] Mover los 9 agentes locales (42.763 B) a configuraci?n global de OpenCode.
+- [ ] Mover los 11 comandos `ry-*` (21.222 B); mantener `optimizar.md` en el repo.
+- [ ] Mover las 11 skills de browser/design (38.729 B) a configuraci?n global.
+- [ ] Mover los 10 plugins locales y su ?ndice (60.544 B) a configuraci?n global.
+- [ ] Desactivar el MCP `chrome-devtools` para este repo.
+- [ ] Desactivar el MCP `figma` para este repo.
+- [ ] Desactivar el MCP `shadcn` para este repo.
+- [ ] Desactivar el LSP `vscode-html` para este repo.
+- [ ] Desactivar el LSP `vscode-css` para este repo.
+- [ ] Desactivar el LSP `docker` para este repo.
+- [ ] Desactivar el LSP `qmlls` para este repo.
+- [ ] Quitar de `instructions` la referencia inexistente `references/public-repo-ci-policy.md`.
+- [ ] Mover fuera del repo `.opencode/AGENTS-rldyour-overlay.md` (9.102 B), si se confirma que debe ser externo.
+
+Discrepancia a resolver: el overlay se indic? como externo/no versionado, pero
+Git lista ese ?ltimo archivo como tracked. Est? excluido del inventario y del
+grafo; no se ha movido ni borrado.
 
 - `parse_spell` (257 líneas): extracción de clasificación con salvación
   falló dos veces por variables locales compartidas con el fallback; se

@@ -744,6 +744,43 @@ O10 — COMPARACIÓN DORADA POR SUBCLASE (2026-11-23)
                  sus tres entradas de entorno son una subclase; nuevas entradas
                  del registro generan escenarios automáticamente.
 
+O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
+   Qué:          inventario de OpenCode; .graphifyignore elimina config y
+                 prompts ajenos del grafo. TODO deja cada movimiento/ajuste
+                 como propuesta separada que exige [ok].
+   Ficheros:     .graphifyignore; TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
+   Bytes cargados al arrancar (inventario de archivos/config; antes → después;
+   sin movimientos):
+   | Recurso | Antes | Después |
+   |---|---:|---:|
+   | AGENTS.md | 1 / 6.232 B | 1 / 6.232 B |
+   | opencode.json | 1 / 6.448 B | 1 / 6.448 B |
+   | instructions | 2 rutas; 1 existe (6.232 B), 1 falta | mismo |
+   | .opencode/agents | 9 ficheros / 42.763 B | 9 ficheros / 42.763 B |
+   | .opencode/commands | 13 ficheros / 26.994 B | 13 ficheros / 26.994 B |
+   | .opencode/skills | 39 ficheros (38 skills + índice) / 169.660 B | mismo |
+   | .opencode/plugins | 11 ficheros (10 plugins + índice) / 60.544 B | mismo |
+   | MCP | 11 entradas; 10 activas / 1.675 B JSON compacto | mismo |
+   | LSP | 8 entradas / 675 B JSON compacto | mismo |
+   | plugin de opencode.json | 0 entradas / 2 B (`[]`) | mismo |
+   | Total directo, sin doble contar el JSON | 312.641 B | 312.641 B |
+   Nota: bytes de archivo/config, no memoria residente. Skills/agents/commands
+         pueden cargarse bajo demanda. Payloads MCP/LSP/plugin están dentro
+         de opencode.json y no se suman otra vez. instructions referencia
+         `AGENTS.md` y `references/public-repo-ci-policy.md` (ausente).
+         El overlay externo se excluye como se pidió; el archivo local
+         `.opencode/AGENTS-rldyour-overlay.md` (9.102 B) aparece tracked en Git.
+   Antes -> despues: grafo 5.585 nodos / 18.891 aristas / 259 comunidades;
+                 4.928 nodos / 18.231 aristas / 172 comunidades.
+   Verificación: `graphify --help` confirma .graphifyignore; update --force
+                 podó 657 nodos de 74 ficheros ignorados; cero nodos de las rutas
+                 excluidas; hubs principales del simulador.
+   Commit:       pendiente al cerrar.
+   Decisiones:   sintaxis tipo gitignore, validada por los nodos podados. Se
+                 excluye también opencode.json: mantenía comunidades MCP/figma/
+                 shadcn. No se borró ni movió ningún fichero; propuestas [ok]
+                 en TODO. Overlay externo no se atribuye al repo.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -753,7 +790,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0–O10 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
+   - O0–O11 cerrados; parse_spell sigue pendiente en TODO.md tras dos fallos
      y reversión según §2.
 
 VERIFICACIÓN HABITUAL
