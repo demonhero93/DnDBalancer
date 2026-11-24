@@ -6,7 +6,8 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-Dividir `_turno` (134) o `inflict_damage` (128) (siguiente paso O14).
+O14 cerrado (12 funciones >80). `_run_combat` (261) queda opcional y ultimo:
+solo con @dataclass de estado compartido y cobertura de dorado + tests.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -38,7 +39,7 @@ O12b ? Un solo comando de verificacion ? [x] (2026-11-24; ver PASOS)
 O13 ? Red de seguridad de datos ? [x] (2026-11-24; ver PASOS)
 - Hash dorado canonico de 371 salidas de load_monster y parse_spell; sin red.
 
-O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
+O14 ? Funciones largas restantes ? [x] (2026-11-24; un commit por funcion)
 - [x] `parse_spell` por efecto, con precedencia congelada por O13.
 - [x] `_parse_attack_actions` por rama (224 -> 41).
 - [x] `load_monster` por ramas (182 -> 70).
@@ -47,8 +48,10 @@ O14 ? Funciones largas restantes ? [ ] (en curso; un commit por funcion)
 - [x] `attack_modifiers` por bloques (142 -> 36).
 - [x] `spell_action` por tipo de efecto (138 -> 59).
 - [x] `simulate` por acumuladores (142 -> 77).
-- [ ] Funciones >80 restantes hasta quedar <=12 (hoy 13).
-- [ ] `_run_combat` opcional y ultimo.
+- [x] `_resolver_dano_y_efectos` por bloques (131 -> 72).
+- [x] Funciones >80 restantes hasta quedar <=12 (21 -> 12).
+- [ ] `_run_combat` opcional y ultimo (261; solo con @dataclass de estado
+      compartido y cobertura de dorado + tests).
 
 ## DUDAS DE REGLA
 

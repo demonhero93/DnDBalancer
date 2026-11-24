@@ -1000,6 +1000,22 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         una sola vez (antes dos) sin efectos secundarios.
    Revertir: `git revert <commit O14h>`.
 
+2026-11-24 ? O14i: _resolver_dano_y_efectos por bloques
+   Que: extraer _dano_extra_de_arma (dano adicional y condiciones del
+        atacante) y _efectos_de_impacto (riders, disparadores y on_hit).
+        _resolver_dano_y_efectos queda como dano base, log y reaccion final.
+   Ficheros: dnd_sim/engine/combat/attack.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: _resolver_dano_y_efectos 131 lineas ? 72; funciones
+        >80 en dnd_sim 13 ? 12 (objetivo O14 alcanzado). attack.py
+        1087 ? 1103 lineas (ya superaba 400; se mantiene la excepcion).
+   Verificacion: tests/motor + fighter 770 OK; dorado_datos --comparar OK
+        (371); verificar.py completo 8 OK, test count 1729.
+   Commit: "O14i: trocear _resolver_dano_y_efectos por bloques" (hash en git log).
+   Decisiones: mismo orden de RNG (extras, riders, disparadores, reaccion);
+        dmg se pasa explicitamente a los disparadores tras impactar.
+   Revertir: `git revert <commit O14i>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -1009,7 +1025,8 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O13 cerrados; O14 en curso; siguiente: _parse_attack_actions.
+   - O0-O14 cerrados; `_run_combat` queda opcional (solo con @dataclass de
+     estado compartido y cobertura de dorado + tests).
      y reversión según §2.
 
 VERIFICACION HABITUAL

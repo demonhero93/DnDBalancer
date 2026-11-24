@@ -498,6 +498,81 @@ def _renunciar_ventaja(attacker: Any, atk: Any, mode: RollMode,
     return False
 
 
+def _dano_extra_de_arma(attacker: Any, target: Any, atk: Any, rng: Any,
+                        crit: bool, ctx: Any) -> tuple[int, list[str]]:
+    """Daño adicional del arma y por condiciones del atacante."""
+    # Daño adicional del arma (p. ej. el 1d6 de fuego del Warhammer
+    # del azer o el ácido del mordisco de un dragón). Cada entrada
+    # tiene su propio tipo, así que resistencia/inmunidad/vulnerabilidad
+    # se resuelven por separado y se suman al total. Los dados extra
+    # también se duplican en crítico (como el daño principal).
+    extra_total = 0
+    extra_partes = []
+    for _extra in getattr(atk, "extra_damage", None) or []:
+        _raw_x = roll_dice(_extra.damage, rng, crit=crit)
+        _dmg_x = apply_damage_modifiers(_raw_x, _extra.damage_type, target,
+                                        magical=bool(getattr(atk, "magical", False)))
+        # Como el daño principal, la llamada se hace **siempre** (aunque
+        # quede en 0 por inmunidad): el registro de daño y las
+        # reacciones ven el mismo flujo para los dos tipos.
+        inflict_damage(target, _dmg_x, _extra.damage_type,
+                       source=attacker, ctx=ctx, crit=crit, rng=rng,
+                       magical=bool(getattr(atk, "magical", False)))
+        extra_total += _dmg_x
+        extra_partes.append(f"{_dmg_x} {_extra.damage_type.value}")
+    # Daño extra por condiciones del **atacante** (Marca del cazador,
+    # Favor divino): como el daño extra, con su propio tipo y sus
+    # modificadores, y sus dados también se duplican en crítico.
+    for _cond_extra, (_dados_c, _tipo_c) in CONDITION_ATTACK_DAMAGE.items():
+        tracker_c = getattr(attacker, "conditions", None)
+        if tracker_c is None or not tracker_c.has(_cond_extra):
+            continue
+        _tipo_dano = parse_damage_type(_tipo_c)
+        _raw_c = roll_dice(_dados_c, rng, crit=crit)
+        _dmg_c = apply_damage_modifiers(_raw_c, _tipo_dano, target)
+        inflict_damage(target, _dmg_c, _tipo_dano, source=attacker,
+                       ctx=ctx, crit=crit, rng=rng)
+        extra_total += _dmg_c
+        extra_partes.append(f"{_dmg_c} {_tipo_dano.value} "
+                            f"({_cond_extra.value})")
+    return extra_total, extra_partes
+
+
+def _efectos_de_impacto(attacker: Any, target: Any, atk: Any, rango: Any,
+                        dmg: int, modifiers: Any, ctx: Any, rng: Any,
+                        log: list[str] | None, log_enabled: bool) -> None:
+    """Riders de salvación/condición y disparadores tras el impacto."""
+    _riders_to_run = list(getattr(atk, "save_riders", None) or [])
+    if _riders_to_run:
+        # Import perezoso **una vez**, fuera del bucle: si no, se repite
+        # por cada rider del ataque.
+        from ...rules.saves import resolve_save_damage as _rsd
+    for _rider in _riders_to_run:
+        _rctx = type("RiderCtx", (), {})()
+        _rctx.rng = rng
+        _rctx.log = log
+        _rctx.verbose = log_enabled
+        # Los riders también ven a los demás combatientes, así que la
+        # mitigación de terceros (Espíritu Guardián) les llega igual.
+        _rctx.combatants = getattr(ctx, "combatants", None)
+        _rsd(attacker, target, _rider, _rctx)
+    # Riders de condición (tras el daño y los riders de daño).
+    _apply_condition_riders(attacker, target, atk, rng, log, ctx)
+    # Reacción del objetivo golpeado (p. ej. Heated Body del azer): se
+    # ejecuta en cada impacto, aunque el daño haya sido 0 por inmunidad.
+    _trigger_after_being_hit(target, attacker, rango,
+                             log, ctx, rng)
+    # Efectos del propio atacante tras impactar (p. ej. Protectores
+    # Ancestrales: marcar a la primera criatura golpeada en el turno).
+    _trigger_after_dealing_hit(attacker, target, rango,
+                               log, ctx, rng, atk=atk, damage=dmg)
+    # Efectos posteriores al impacto (p. ej. el enganche del cloaker):
+    # reciben los modificadores para poder ver si el ataque iba con
+    # ventaja (enganche a la cabeza).
+    for _efecto in getattr(atk, "on_hit_effects", None) or []:
+        _efecto.execute(attacker, target, ctx, modifiers)
+
+
 def _resolver_dano_y_efectos(
         attacker: Combatant, target: Combatant, atk: Attack, rango: Any,
         crit: bool, roll: int, result: Any, bonus: int, total: int,
@@ -553,42 +628,9 @@ def _resolver_dano_y_efectos(
     # el atacante; sin rasgo que lo defina, ni consulta ni RNG).
     _dano_extra_de_rasgo(target, attacker, rango, dmg, atk=atk,
                          crit=crit, ctx=ctx, rng=rng, log=log)
-    # Daño adicional del arma (p. ej. el 1d6 de fuego del Warhammer
-    # del azer o el ácido del mordisco de un dragón). Cada entrada
-    # tiene su propio tipo, así que resistencia/inmunidad/vulnerabilidad
-    # se resuelven por separado y se suman al total. Los dados extra
-    # también se duplican en crítico (como el daño principal).
-    extra_total = 0
-    extra_partes = []
-    for _extra in getattr(atk, "extra_damage", None) or []:
-        _raw_x = roll_dice(_extra.damage, rng, crit=crit)
-        _dmg_x = apply_damage_modifiers(_raw_x, _extra.damage_type, target,
-                                        magical=bool(getattr(atk, "magical", False)))
-        # Como el daño principal, la llamada se hace **siempre** (aunque
-        # quede en 0 por inmunidad): el registro de daño y las
-        # reacciones ven el mismo flujo para los dos tipos.
-        inflict_damage(target, _dmg_x, _extra.damage_type,
-                       source=attacker, ctx=ctx, crit=crit, rng=rng,
-                       magical=bool(getattr(atk, "magical", False)))
-        extra_total += _dmg_x
-        extra_partes.append(f"{_dmg_x} {_extra.damage_type.value}")
-    # Daño extra por condiciones del **atacante** (Marca del cazador,
-    # Favor divino): como el daño extra, con su propio tipo y sus
-    # modificadores, y sus dados también se duplican en crítico.
-    for _cond_extra, (_dados_c, _tipo_c) in CONDITION_ATTACK_DAMAGE.items():
-        tracker_c = getattr(attacker, "conditions", None)
-        if tracker_c is None or not tracker_c.has(_cond_extra):
-            continue
-        _tipo_dano = parse_damage_type(_tipo_c)
-        _raw_c = roll_dice(_dados_c, rng, crit=crit)
-        _dmg_c = apply_damage_modifiers(_raw_c, _tipo_dano, target)
-        inflict_damage(target, _dmg_c, _tipo_dano, source=attacker,
-                       ctx=ctx, crit=crit, rng=rng)
-        extra_total += _dmg_c
-        extra_partes.append(f"{_dmg_c} {_tipo_dano.value} "
-                            f"({_cond_extra.value})")
+    extra_total, extra_partes = _dano_extra_de_arma(
+        attacker, target, atk, rng, crit, ctx)
     extra_tag = (" + " + " + ".join(extra_partes)) if extra_partes else ""
-    _riders_to_run = list(getattr(atk, "save_riders", None) or [])
     if log_enabled:
         mode_tag = _mode_tag(mode, result, modifiers.reason())
         tag = " CRÍTICO" if crit else ""
@@ -597,34 +639,8 @@ def _resolver_dano_y_efectos(
         log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
                    f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}{tag}, "
                    f"{dmg} daño{extra_tag} (HP {max(target.hp, 0)}/{target.max_hp}){mod_tag}")
-    if _riders_to_run:
-        # Import perezoso **una vez**, fuera del bucle: si no, se repite
-        # por cada rider del ataque.
-        from ...rules.saves import resolve_save_damage as _rsd
-    for _rider in _riders_to_run:
-        _rctx = type("RiderCtx", (), {})()
-        _rctx.rng = rng
-        _rctx.log = log
-        _rctx.verbose = log_enabled
-        # Los riders también ven a los demás combatientes, así que la
-        # mitigación de terceros (Espíritu Guardián) les llega igual.
-        _rctx.combatants = getattr(ctx, "combatants", None)
-        _rsd(attacker, target, _rider, _rctx)
-    # Riders de condición (tras el daño y los riders de daño).
-    _apply_condition_riders(attacker, target, atk, rng, log, ctx)
-    # Reacción del objetivo golpeado (p. ej. Heated Body del azer): se
-    # ejecuta en cada impacto, aunque el daño haya sido 0 por inmunidad.
-    _trigger_after_being_hit(target, attacker, rango,
-                             log, ctx, rng)
-    # Efectos del propio atacante tras impactar (p. ej. Protectores
-    # Ancestrales: marcar a la primera criatura golpeada en el turno).
-    _trigger_after_dealing_hit(attacker, target, rango,
-                               log, ctx, rng, atk=atk, damage=dmg)
-    # Efectos posteriores al impacto (p. ej. el enganche del cloaker):
-    # reciben los modificadores para poder ver si el ataque iba con
-    # ventaja (enganche a la cabeza).
-    for _efecto in getattr(atk, "on_hit_effects", None) or []:
-        _efecto.execute(attacker, target, ctx, modifiers)
+    _efectos_de_impacto(attacker, target, atk, rango, dmg, modifiers,
+                        ctx, rng, log, log_enabled)
     # Reacción del objetivo al recibir daño (p. ej. Hellish Rebuke).
     if dmg + extra_total > 0:
         _reaccion_si_procede(target, ctx)
