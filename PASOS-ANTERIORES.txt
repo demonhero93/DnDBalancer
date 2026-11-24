@@ -985,6 +985,21 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         mismo None para kind desconocido; mismo orden de construccion.
    Revertir: `git revert <commit O14g>`.
 
+2026-11-24 ? O14h: simulate por acumuladores
+   Que: extraer _acumular_resultados (usos, condiciones, escapes y leyenda),
+        _limites_de_acciones, _metricas_de_riesgo y _hp_metrics. simulate
+        queda como orquestacion y construccion del dict final.
+   Ficheros: dnd_sim/engine/stats.py; MAPA.md; TODO.md;
+        PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: simulate 142 lineas ? 77; funciones >80 en dnd_sim
+        14 ? 13. Fichero 248 ? 287 lineas.
+   Verificacion: tests/motor 123 OK; dorado_datos --comparar OK (371);
+        verificar.py completo 8 OK, test count 1729.
+   Commit: "O14h: trocear simulate por acumuladores" (hash en git log).
+   Decisiones: mismas claves y mismos valores; _hp_metrics calcula la media
+        una sola vez (antes dos) sin efectos secundarios.
+   Revertir: `git revert <commit O14h>`.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

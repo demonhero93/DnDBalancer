@@ -16,42 +16,11 @@ def _percentil(valores: list, p: float) -> int | float:
     return ordenados[posicion - 1]
 
 
-def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None) -> dict:
-    rng = random.Random(seed)
-    results = [run_combat(combatants, rng) for _ in range(n)]
-    teams = {c.team for c in combatants}
-    rounds = [r.rounds for r in results]
-    hp_max = {c.name: c.max_hp for c in combatants}
+def _acumular_resultados(results: list) -> tuple:
+    """Suma usos, condiciones, escapes y leyenda de todos los combates."""
     # Usos por acción (sumados en todos los combates) y objetivos por área.
     action_uses: dict[str, int] = {}
     area_hits: list[int] = []
-    for r in results:
-        for name, count in (getattr(r, "action_uses", None) or {}).items():
-            action_uses[name] = action_uses.get(name, 0) + int(count)
-        area_hits.extend(getattr(r, "area_targets_hit", None) or [])
-    # Límite de uso de las acciones con uso limitado (vive en la acción).
-    action_limits: dict[str, dict] = {}
-    for c in combatants:
-        for action in getattr(c, "actions", []) or []:
-            usage = getattr(action, "usage", None)
-            if usage is None:
-                continue
-            name = getattr(action, "name", "") or ""
-            action_limits.setdefault(name, {
-                "kind": getattr(usage.kind, "value", str(usage.kind)),
-                "uses_max": usage.uses_max,
-                "recharge_dice": usage.recharge_dice,
-                "recharge_min": usage.recharge_min,
-            })
-    # Daño medio de combate por combatiente.
-    damage_dealt_avg = {
-        c.name: statistics.mean(r.damage_dealt.get(c.name, 0) for r in results)
-        for c in combatants
-    }
-    damage_received_avg = {
-        c.name: statistics.mean(r.damage_received.get(c.name, 0) for r in results)
-        for c in combatants
-    }
     # Condiciones: veces aplicada cada una y turnos perdidos por incapacitación.
     conditions_applied: dict[str, int] = {}
     turns_lost: dict[str, int] = {}
@@ -63,6 +32,9 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
     legendary_points = 0
     legendary_resistances = 0
     for r in results:
+        for name, count in (getattr(r, "action_uses", None) or {}).items():
+            action_uses[name] = action_uses.get(name, 0) + int(count)
+        area_hits.extend(getattr(r, "area_targets_hit", None) or [])
         for name, count in (getattr(r, "conditions_applied", None) or {}).items():
             conditions_applied[name] = conditions_applied.get(name, 0) + int(count)
         for name, count in (getattr(r, "turns_lost_incapacitated", None) or {}).items():
@@ -76,9 +48,32 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
             legendary_actions[name] = legendary_actions.get(name, 0) + int(count)
         legendary_points += int(getattr(r, "legendary_points_spent", 0) or 0)
         legendary_resistances += int(getattr(r, "legendary_resistances_used", 0) or 0)
-    # Riesgo real y cola de distribución: PV mínimos por combate (los
-    # registra el daño en rules.damage) y percentiles de rondas.
-    pj_names = [c.name for c in combatants if c.team == "PJ"]
+    return (action_uses, area_hits, conditions_applied, turns_lost,
+            escape_attempts, escape_successes, attacks_at_range,
+            legendary_actions, legendary_points, legendary_resistances)
+
+
+def _limites_de_acciones(combatants: list[Combatant]) -> dict[str, dict]:
+    """Límite de uso de las acciones con uso limitado (vive en la acción)."""
+    action_limits: dict[str, dict] = {}
+    for c in combatants:
+        for action in getattr(c, "actions", []) or []:
+            usage = getattr(action, "usage", None)
+            if usage is None:
+                continue
+            name = getattr(action, "name", "") or ""
+            action_limits.setdefault(name, {
+                "kind": getattr(usage.kind, "value", str(usage.kind)),
+                "uses_max": usage.uses_max,
+                "recharge_dice": usage.recharge_dice,
+                "recharge_min": usage.recharge_min,
+            })
+    return action_limits
+
+
+def _metricas_de_riesgo(results: list, combatants: list[Combatant],
+                        pj_names: list[str]) -> tuple:
+    """PV mínimos por combate, cola de distribución y PJ caídos."""
     min_frac: dict[str, list[float]] = {c.name: [] for c in combatants}
     grupo_frac: list[float] = []
     bajos_pj: dict[str, int] = {name: 0 for name in pj_names}
@@ -99,6 +94,49 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
             multi_downed += con_cero >= 2
             for name in pj_names:
                 bajos_pj[name] += fracs[name][0] <= 0
+    return min_frac, grupo_frac, bajos_pj, any_downed, multi_downed
+
+
+def _hp_metrics(results: list, combatants: list[Combatant],
+                hp_max: dict) -> dict:
+    """PV medios restantes absolutos y porcentaje del máximo."""
+    media = {c.name: statistics.mean(r.survivors[c.name] for r in results)
+             for c in combatants}
+    return {
+        "hp_left_avg": media,
+        "hp_max": hp_max,
+        "hp_left_pct_avg": {
+            c.name: (media[c.name] / c.max_hp * 100) if c.max_hp else 0.0
+            for c in combatants
+        },
+    }
+
+
+def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None) -> dict:
+    rng = random.Random(seed)
+    results = [run_combat(combatants, rng) for _ in range(n)]
+    teams = {c.team for c in combatants}
+    rounds = [r.rounds for r in results]
+    hp_max = {c.name: c.max_hp for c in combatants}
+    (action_uses, area_hits, conditions_applied, turns_lost,
+     escape_attempts, escape_successes, attacks_at_range,
+     legendary_actions, legendary_points,
+     legendary_resistances) = _acumular_resultados(results)
+    action_limits = _limites_de_acciones(combatants)
+    # Daño medio de combate por combatiente.
+    damage_dealt_avg = {
+        c.name: statistics.mean(r.damage_dealt.get(c.name, 0) for r in results)
+        for c in combatants
+    }
+    damage_received_avg = {
+        c.name: statistics.mean(r.damage_received.get(c.name, 0) for r in results)
+        for c in combatants
+    }
+    # Riesgo real y cola de distribución: PV mínimos por combate (los
+    # registra el daño en rules.damage) y percentiles de rondas.
+    pj_names = [c.name for c in combatants if c.team == "PJ"]
+    (min_frac, grupo_frac, bajos_pj, any_downed,
+     multi_downed) = _metricas_de_riesgo(results, combatants, pj_names)
     return {
         "n": n,
         "win_rate": {t: sum(r.winner == t for r in results) / n for t in teams},
@@ -106,14 +144,7 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
         "rounds_avg": statistics.mean(rounds),
         "rounds_median": statistics.median(rounds),
         "rounds_max": max(rounds),
-        "hp_left_avg": {c.name: statistics.mean(r.survivors[c.name] for r in results)
-                        for c in combatants},
-        "hp_max": hp_max,
-        "hp_left_pct_avg": {
-            c.name: (statistics.mean(r.survivors[c.name] for r in results)
-                     / c.max_hp * 100) if c.max_hp else 0.0
-            for c in combatants
-        },
+        **_hp_metrics(results, combatants, hp_max),
         # Estadísticas de uso de acciones y de áreas.
         "action_uses_avg": {name: total / n for name, total in action_uses.items()},
         "action_uses_total": action_uses,
