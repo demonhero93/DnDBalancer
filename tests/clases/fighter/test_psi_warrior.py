@@ -1,4 +1,4 @@
-"""Tests de tablas y registro de Psi Warrior (Guerrero Psiónico, PHB 2024).
+﻿"""Tests de tablas y registro de Psi Warrior (Guerrero Psiónico, PHB 2024).
 
 Las tablas viven en A1; el registro y ``apply_psi_warrior`` en A2;
 Psionic Strike en A3; Telekinetic Thrust en A4; Protective Field en A5;
@@ -112,7 +112,6 @@ def test_registro_psi_warrior_bajo_fighter():
 
 
 def test_apply_class_equivalente_a_apply_psi_warrior(monkeypatch):
-    """Misma semilla en el RNG de creación: resultados idénticos."""
     import dnd_sim.rules.classes.fighter.features as fighter_mod
 
     a, b = _pj(), _pj()
@@ -165,11 +164,9 @@ def test_reset_rellena_la_reserva_completa():
 
 
 def test_telekinetic_movement_y_psi_powered_leap_son_dato_sin_efecto():
-    """Sin movimiento ni vuelo en el modelo: ni dados ni RNG."""
     pj, trait = _psi(level=7)
     assert trait.telekinetic_movement is True
     assert trait.psi_powered_leap is True
-    # Sin gastar dados ni cambiar la ficha al aplicarlos.
     assert trait.dados_restantes == psionic_dice_count(7)
     assert not hasattr(pj, "speed")
 
@@ -178,7 +175,6 @@ def test_sin_subclase_no_hay_rasgo_ni_datos_de_psi_warrior():
     pj = _pj()
     apply_fighter(pj, level=5, fighting_style="Archery")
     assert not any(isinstance(t, PsiWarriorFeatures) for t in pj.traits)
-    # Cero consulta: sin el rasgo nadie tiene la reserva de dados.
     assert not any(hasattr(t, "dados_restantes") for t in pj.traits)
 
 
@@ -186,9 +182,6 @@ def test_sin_subclase_no_hay_rasgo_ni_datos_de_psi_warrior():
 
 
 def _bajo_golpe(**kwargs) -> tuple:
-    """PJ Psi Warrior + enemigo y ctx de combate, para el walker del motor."""
-    # Archery fijo: el estilo se elige con el RNG global de creación y
-    # Dueling añadiría +2 al daño esperado.
     kwargs.setdefault("fighting_style", "Archery")
     pj, trait = _psi(**kwargs)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
@@ -199,7 +192,6 @@ def _bajo_golpe(**kwargs) -> tuple:
 
 def _parchea_golpe(monkeypatch, *, valor_d20: int = 20, dado_arma: int = 5,
                    dado_psi: int = 4) -> list:
-    """d20 fijo + daño del arma fijo + pick «sí» y dado psi fijo."""
     import dnd_sim.engine.combat.attack as atk_mod
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
@@ -232,7 +224,6 @@ def test_el_psionic_strike_suma_el_dado_mas_el_mod_de_int_como_fuerza(
     _parchea_golpe(monkeypatch, dado_arma=5, dado_psi=4)
     pj, trait, enemigo, ctx = _bajo_golpe()
     _ataca(pj, enemigo, ctx)
-    # Arma: 5 del dado + 3 de mod FUE. Fuerza: 4 del dado + 2 de mod INT.
     assert enemigo.hp == 60 - (5 + 3) - (4 + 2)
     assert trait.dados_restantes == psionic_dice_count(5) - 1
     assert any("Psionic Strike" in line for line in ctx.log)
@@ -263,7 +254,6 @@ def test_el_psionic_strike_no_se_activa_si_el_golpe_no_causo_dano(
     pj, trait, enemigo, ctx = _bajo_golpe()
     import dnd_sim.engine.combat.attack as atk_mod
 
-    # Daño principal 0 (p. ej. inmunidad): el walker no procede.
     monkeypatch.setattr(atk_mod, "apply_damage_modifiers",
                         lambda *args, **kwargs: 0)
     _ataca(pj, enemigo, ctx)
@@ -302,7 +292,6 @@ def test_la_resistencia_a_fuerza_del_objetivo_mitiga_el_psionic_strike(
     pj, trait, enemigo, ctx = _bajo_golpe()
     enemigo.resistances = {"force"}
     _ataca(pj, enemigo, ctx)
-    # Fuerza: 4+2 = 6 con resistencia → 3; el daño del arma no se toca.
     assert enemigo.hp == 60 - (5 + 3) - 3
 
 
@@ -385,7 +374,6 @@ def test_el_telekinetic_thrust_no_actua_por_debajo_del_nivel_siete(
     monkeypatch.setattr(psi_mod, "saving_throw", _revienta)
     pj, trait, enemigo, ctx = _bajo_golpe(level=5)
     _ataca(pj, enemigo, ctx)
-    # Psionic Strike sí gasta el dado, pero Thrust no entra.
     assert trait.dados_restantes == psionic_dice_count(5) - 1
     assert not enemigo.conditions.has(Condition.PRONE)
 
@@ -411,7 +399,6 @@ def test_el_telekinetic_thrust_no_se_aplica_si_no_se_gasta_el_dado(
 
 def _parchea_campo(monkeypatch, *, dado: int = 4,
                    decide: str = "si") -> list:
-    """pick y dado de Psi parcheados en el módulo consumidor."""
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     llamadas: list[str] = []
@@ -424,7 +411,6 @@ def _parchea_campo(monkeypatch, *, dado: int = 4,
 
 
 def _recibe(pj, objetivo, ctx, cantidad: int) -> int:
-    """Daño central (fase 1a del pipeline) sobre ``objetivo``."""
     from dnd_sim.rules.damage import inflict_damage
 
     return inflict_damage(objetivo, cantidad, "slashing", source=pj,
@@ -432,7 +418,6 @@ def _recibe(pj, objetivo, ctx, cantidad: int) -> int:
 
 
 def _amiga(ctx):
-    """Aliada viva en el contexto (mismo bando, no hostil)."""
     amiga = _pj()
     ctx.combatants.append(amiga)
     return amiga
@@ -443,7 +428,6 @@ def test_el_protective_field_reduce_el_dado_mas_el_mod_de_int(monkeypatch):
     pj, trait, enemigo, ctx = _bajo_golpe(level=6)
     amiga = _amiga(ctx)
     _recibe(pj, amiga, ctx, 10)
-    # 10 - (4 del dado + 2 de mod INT) = 4 aplicados.
     assert amiga.hp == 70 - 4
     assert trait.dados_restantes == psionic_dice_count(6) - 1
     assert pj.state.reaction_used is True
@@ -570,7 +554,6 @@ def test_el_protective_field_no_actua_con_cero_de_dano(monkeypatch):
 
 def test_sin_reaccion_el_protective_field_no_toca_rng():
     class _RngExplosivo:
-        """Cualquier uso del rng debe revienta (no hay elegibilidad)."""
 
         def __getattr__(self, nombre):
             def _revienta(*args, **kwargs):
@@ -582,7 +565,6 @@ def test_sin_reaccion_el_protective_field_no_toca_rng():
     pj.state.reaction_used = True
     ctx.rng = _RngExplosivo()
     _recibe(pj, amiga, ctx, 10)
-    # Daño completo: sin reacción no se consulta ni pick ni dado.
     assert amiga.hp == 70 - 10
     assert trait.dados_restantes == psionic_dice_count(6)
 
@@ -591,7 +573,6 @@ def test_sin_reaccion_el_protective_field_no_toca_rng():
 
 
 def _guardado(level: int = 15, **kwargs) -> tuple:
-    """PJ Psi Warrior a nivel >= 10 (gate de Guarded Mind) + contexto."""
     pj, trait = _psi(level=level, **kwargs)
     ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
                            combatants=[pj], log=[])
@@ -604,7 +585,6 @@ def test_guarded_mind_concede_resistencia_psiquica_a_partir_del_nivel_10():
 
     pj10, _, _ = _guardado(level=10)
     assert DamageType.PSYCHIC in pj10.resistances
-    # La resistencia mitiga el daño psíquico redondeando hacia abajo.
     assert apply_damage_modifiers(10, DamageType.PSYCHIC, pj10) == 5
     pj9, _, _ = _guardado(level=9)
     assert DamageType.PSYCHIC not in pj9.resistances
@@ -700,7 +680,6 @@ def test_guarded_mind_sin_ctx_rng_no_purga(monkeypatch):
 
 
 def _bulwark(level: int = 15, **kwargs) -> tuple:
-    """PJ Psi Warrior + aliado vivo + enemigo con contexto de combate."""
     kwargs.setdefault("fighting_style", "Archery")
     pj, trait = _psi(level=level, **kwargs)
     aliado = _pj()
@@ -716,7 +695,6 @@ def test_el_bulwark_concede_media_cobertura_al_dueno_y_a_los_aliados():
     assert accion.can_use(ctx)
     assert effective_ac(pj) == 15
     accion.execute(ctx)
-    # Uso gratuito primero: sin gastar dados.
     assert trait.bulwark_uso_gratuito is False
     assert trait.dados_restantes == psionic_dice_count(15)
     assert trait.bulwark_activo is True
@@ -786,7 +764,6 @@ def test_el_bulwark_no_se_acumula_con_at_range():
     pj, trait, _, _, ctx = _bulwark()
     pj.state.at_range = True
     PsiBulwarkAction().execute(ctx)
-    # La mayor gana y no se suman: sigue siendo +2, no +4.
     assert effective_ac(pj) == 15 + 2
 
 
@@ -811,7 +788,6 @@ def test_el_bulwark_no_actua_por_debajo_del_nivel_quince():
     pj, trait, _, _, ctx = _bulwark(level=14)
     assert not any(isinstance(a, PsiBulwarkAction) for a in pj.actions)
     assert not PsiBulwarkAction().can_use(ctx)
-    # Sin la subclase no hay ninguna acción de Bulwark.
     solo = _pj()
     apply_fighter(solo, level=15, fighting_style="Archery")
     assert not any(isinstance(a, PsiBulwarkAction) for a in solo.actions)
@@ -821,7 +797,6 @@ def test_el_bulwark_no_actua_por_debajo_del_nivel_quince():
 
 
 def _master(level: int = 18, **kwargs) -> tuple:
-    """PJ Psi Warrior a nivel 18 con enemigo y contexto de turno."""
     kwargs.setdefault("fighting_style", "Archery")
     pj, trait = _psi(level=level, **kwargs)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
@@ -899,11 +874,7 @@ def test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(
         monkeypatch):
     pj, trait, enemigo, ctx = _master()
     tiradas = _parchea_golpe(monkeypatch)
-    # Sin derribo: si Telekinetic Thrust tumbara al orco, el segundo
-    # ataque tiraría con ventaja y el D20 fijo no llevaría dos dados.
     _salvacion(monkeypatch, llamadas=[], pasa=True)
-    # Reacción gastada: Protective Field (nivel 6+) también decide con
-    # el mismo «no»/«sí» y ensuciaría el recuento de tiradas de strike.
     pj.state.reaction_used = True
     trait.telekinetic_master_activo = True
     _ataca(pj, enemigo, ctx)  # golpe normal: Psionic Strike gasta su flag
@@ -924,7 +895,6 @@ def test_el_efecto_termina_con_el_dueno_incapacitado_o_muerto():
     assert not ataque.can_use(ctx)
     remove_condition(pj, Condition.INCAPACITATED, ctx)
     assert ataque.can_use(ctx)
-    # La activación también exige al dueño en pie.
     trait.telekinetic_master_activo = False
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     assert not activar.can_use(ctx)
@@ -971,20 +941,17 @@ def test_telekinetic_master_integra_en_run_combat_con_semilla_fija():
 
 def test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto(
         monkeypatch):
-    """Sin movimiento: Thrust solo derriba (decision A4, enunciado)."""
     llamadas: list = []
     _parchea_golpe(monkeypatch)
     _salvacion(monkeypatch, llamadas=llamadas, pasa=False)
     pj, trait, enemigo, ctx = _bajo_golpe(level=7)
     _ataca(pj, enemigo, ctx)
     assert enemigo.conditions.has(Condition.PRONE)
-    # Sin posiciones ni velocidad nadie se desplaza 10 ft.
     assert not hasattr(pj, "speed")
     assert enemigo.state.at_range is False
 
 
 def test_las_distancias_de_30_ft_son_dato_sin_efecto():
-    """Sin geometria el limite «a 30 ft» se cumple siempre."""
     from dnd_sim.core.targeting import valid_targets
 
     pj, trait, enemigo, ctx = _master()
@@ -993,7 +960,6 @@ def test_las_distancias_de_30_ft_son_dato_sin_efecto():
 
 
 def test_el_efecto_de_telekinesis_solo_concede_el_ataque_adicional():
-    """Sin hechizo Telekinesis (fuera de alcance): solo el ataque."""
     pj, trait, enemigo, ctx = _master()
     assert not getattr(pj, "spells", None)
     assert not hasattr(pj, "speed")

@@ -1,4 +1,4 @@
-"""Daño adicional de armas (``Attack.extra_damage``).
+﻿"""Daño adicional de armas (``Attack.extra_damage``).
 
 Muchas fichas declaran, tras el daño principal, una o más entradas
 **adicionales** de distinto tipo («plus 7 (2d6) fire damage»): el
@@ -20,8 +20,6 @@ from helpers import ctx_dano as _ctx, pj_dano as _pj
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
-# Semillas con primer d20 conocido: 6 -> 19 (impacto, no crítico);
-# 5 -> 20 (crítico).
 SEED_GOLPE = 6
 SEED_CRITICO = 5
 
@@ -45,17 +43,10 @@ def _dragon(monkeypatch) -> object:
 
 
 def _warhammer(azer) -> Attack:
-    # SRD 5.2.1: el "Warhammer" de 2014 pasa a llamarse "Burning Hammer".
     return next(a for a in azer.attacks if a.name == "Burning Hammer")
 
 
 def _espiar_inflict(monkeypatch):
-    """Sustituye ``combat.inflict_damage`` por un espía que registra
-    (objetivo, cantidad, tipo) y no inflige nada.
-
-    Acepta ``**kw`` porque la función real también recibe ``crit`` y
-    ``rng`` (los usan los rasgos que se salvan a 0 PV).
-    """
     llamadas = []
 
     def espia(target, amount, damage_type=None, source=None, ctx=None, **kw):
@@ -81,7 +72,6 @@ def test_el_warhammer_del_azer_lleva_1d6_de_fuego(monkeypatch):
 
 def test_el_rend_del_dragon_lleva_fuego_adicional(monkeypatch):
     dragon = _dragon(monkeypatch)
-    # SRD 5.2.1: ya no hay "Bite"; el ataque con extra de fuego es "Rend".
     rend = next(a for a in dragon.attacks if a.name == "Rend")
     assert rend.damage_type == DamageType.SLASHING
     assert [(e.damage, e.damage_type) for e in rend.extra_damage] == [
@@ -99,7 +89,6 @@ def test_al_impactar_se_infinge_tambien_el_daño_adicional(monkeypatch):
     attack_roll(azer, pj, _warhammer(azer), random.Random(SEED_GOLPE), ctx.log,
                 ctx=ctx)
     tipos = [dt for (_t, _amt, dt) in llamadas]
-    # Daño principal (contundente) + adicional (fuego), cada uno aparte.
     assert DamageType.BLUDGEONING in tipos
     assert DamageType.FIRE in tipos
     fire = [amt for (_t, amt, dt) in llamadas if dt == DamageType.FIRE]
@@ -107,8 +96,6 @@ def test_al_impactar_se_infinge_tambien_el_daño_adicional(monkeypatch):
 
 
 def test_los_pv_bajan_mas_que_solo_el_daño_principal(monkeypatch):
-    # Misma semilla, mismo ataque con y sin el daño adicional: la única
-    # diferencia debe ser el 1d6 de fuego (entre 1 y 6).
     azer = _azer(monkeypatch)
     wh_con = _warhammer(azer)
     wh_sin = Attack(name=wh_con.name, damage=wh_con.damage,
@@ -135,8 +122,6 @@ def test_los_pv_bajan_mas_que_solo_el_daño_principal(monkeypatch):
 def test_resistencia_al_fuego_reduce_solo_el_extra(monkeypatch):
     azer = _azer(monkeypatch)
     wh = _warhammer(azer)
-    # Misma semilla en dos objetivos idénticos, salvo la resistencia al
-    # fuego: el daño de fuego debe quedar a la mitad (redondeo hacia abajo).
     neutral = _espiar_inflict(monkeypatch)
     pj1 = _pj()
     ctx1 = _ctx(azer, [azer, pj1], rng=random.Random(SEED_GOLPE))
@@ -162,9 +147,6 @@ def test_inmune_al_fuego_el_extra_no_dania_pero_el_principal_si(monkeypatch):
     ctx = _ctx(azer, [azer, pj])
     attack_roll(azer, pj, _warhammer(azer), random.Random(SEED_GOLPE), ctx.log,
                 ctx=ctx)
-    # Inmune: el extra de fuego se resuelve igual que el daño principal, es
-    # decir, se llama a inflict_damage con 0 (el registro ve el impacto, pero
-    # no baja PV ni suma daño); el contundente principal sí daña.
     fire = [amt for (_t, amt, dt) in llamadas if dt == DamageType.FIRE]
     assert fire == [0], f"el fuego debe infligirse con 0, llamadas: {fire}"
     blud = [amt for (_t, amt, dt) in llamadas if dt == DamageType.BLUDGEONING]
@@ -172,7 +154,6 @@ def test_inmune_al_fuego_el_extra_no_dania_pero_el_principal_si(monkeypatch):
 
 
 def test_el_extra_inmune_queda_registrado_con_cero(monkeypatch):
-    """El registro de daño también ve los impactos que no hacen daño (0)."""
     azer = _azer(monkeypatch)
     pj = _pj()
     pj.immunities = {DamageType.FIRE}
@@ -204,14 +185,12 @@ def test_en_critico_roll_dice_recibe_crit_para_el_extra(monkeypatch):
     ctx = _ctx(azer, [azer, pj], rng=random.Random(SEED_CRITICO))
     attack_roll(azer, pj, _warhammer(azer), random.Random(SEED_CRITICO),
                 ctx.log, ctx=ctx)
-    # El extra (1d6 de fuego) se tira con crit=True, como el principal.
     assert ("1d6", True) in llamadas_dice, llamadas_dice
 
 
 # --- Ataques sin daño adicional no cambian ---------------------------------- #
 
 def test_ataque_sin_extra_no_llama_al_bucle(monkeypatch):
-    # Un ataque con extra_damage vacío no genera llamadas de fuego.
     azer = _azer(monkeypatch)
     pj = _pj()
     llamadas = _espiar_inflict(monkeypatch)

@@ -1,4 +1,4 @@
-"""Acciones legendarias y resistencia legendaria (D&D 5e).
+﻿"""Acciones legendarias y resistencia legendaria (D&D 5e).
 
 Los monstruos salen siempre de la API (fixtures reales + ``load_monster``);
 los únicos objetos definidos a mano son los PJ de prueba.
@@ -43,12 +43,6 @@ def _load(monkeypatch, index: str, data=None):
 
 
 def _dragon_con_ala_legendaria() -> dict:
-    """Copia del fixture 2024 con la 'Wing Attack' legendaria de la ficha.
-
-    El fixture 2024 ya no la trae entre las legendarias (solo 'Pounce'),
-    pero el loader debe seguir mapeando una legendaria de área con CD,
-    daño y condición: la entrada se reconstruye con datos estructurados.
-    """
     data = _data("adult-red-dragon")
     data["legendary_actions"].append({
         "name": "Wing Attack (Costs 2 Actions)",
@@ -82,11 +76,6 @@ def _estado(acciones=None, puntos=DEFAULT_LEGENDARY_POINTS,
 
 
 def _turno_del_dueno(dueno, ctx) -> None:
-    """El dueno juega su turno: se rellenan sus puntos legendarios.
-
-    Sin esto el dueno todavía no tiene puntos de esta ronda (los puntos se
-    rellenan al inicio de su propio turno).
-    """
     begin_turn(dueno, ctx)
 
 
@@ -140,7 +129,6 @@ def test_los_puntos_se_rellenan_al_inicio_del_turno_y_no_se_acumulan(monkeypatch
     begin_turn(dragon, ctx)
     assert dragon.legendary.points_left == dragon.legendary.points_max
 
-    # Los puntos no usados se pierden: no se acumulan.
     dragon.legendary.spend_points(1)
     begin_turn(dragon, ctx)
     assert dragon.legendary.points_left == dragon.legendary.points_max
@@ -164,7 +152,6 @@ def test_con_un_punto_solo_son_asequibles_las_de_coste_uno(monkeypatch):
         if la.cost <= dragon.legendary.points_left
     ]
     assert [la.name for la in affordable] == ["Pounce"]
-    # Con 3 puntos también entra el ala (coste 2).
     dragon.legendary.points_left = 3
     affordable = [la for la in dragon.legendary.actions if la.cost <= 3]
     assert {la.name for la in affordable} == {"Pounce", "Wing Attack"}
@@ -172,7 +159,6 @@ def test_con_un_punto_solo_son_asequibles_las_de_coste_uno(monkeypatch):
 
 def test_una_accion_de_coste_tres_no_se_usa_con_menos_de_tres_puntos(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
-    # Se sube el coste del Pounce para probar el límite.
     pounce = next(la for la in dragon.legendary.actions if la.name == "Pounce")
     pounce.cost = 3
     dragon.legendary.actions = [pounce]
@@ -217,7 +203,6 @@ def test_si_dispara_tras_el_turno_de_cada_pj(monkeypatch):
 
 
 def test_si_dispara_tras_un_turno_saltado_por_incapacitacion(monkeypatch):
-    """Un turno perdido por incapacitación también dispara la fase legendaria."""
     dragon = _load(monkeypatch, "adult-red-dragon")
     jugador = _pj()
     ctx = _contexto(jugador, [jugador, dragon], log=[])
@@ -260,11 +245,9 @@ def test_no_actua_si_el_combate_ya_terminado(monkeypatch):
 
 
 def test_el_combate_termina_en_medio_de_la_fase(monkeypatch):
-    """Si la acción legendaria mata al último enemigo, no hay más acciones."""
     dragon_a = _load(monkeypatch, "adult-red-dragon", _dragon_con_ala_legendaria())
     dragon_b = _load(monkeypatch, "adult-red-dragon", _dragon_con_ala_legendaria())
     dragon_b.name = "Adult Red Dragon 2"
-    # Solo el ala (área con daño): el PJ muere siempre.
     for dragon in (dragon_a, dragon_b):
         dragon.legendary.actions = [la for la in dragon.legendary.actions
                                      if la.name == "Wing Attack"]
@@ -276,7 +259,6 @@ def test_el_combate_termina_en_medio_de_la_fase(monkeypatch):
     _turno_del_dueno(dragon_b, ctx)
     legendary_phase(jugador, ctx)
     assert jugador.hp <= 0
-    # El combate ha terminado: el segundo dragón no actúa.
     legendarias = [l for l in log if l.startswith("[Legendaria]")]
     assert len(legendarias) == 1
     assert "Adult Red Dragon 2" not in legendarias[0]
@@ -302,7 +284,6 @@ def test_no_gasta_el_uso_limitado_de_la_accion_del_dueno(monkeypatch):
     ataque.usage = None
     ctx = _contexto(jugador, [jugador, dragon])
     legendary_phase(jugador, ctx)
-    # El uso de la acción normal del dragón no se gasta.
     aliento = next(a for a in dragon.actions if getattr(a, "name", "") == "Fire Breath")
     assert aliento.usage.charged is True
 
@@ -338,8 +319,6 @@ def test_con_una_sola_accion_asequible_pick_no_consume_rng(monkeypatch):
     rng = ctx.rng
     estado = rng.getstate()
     legendary_phase(jugador, ctx)
-    # La acción ejecuta un ataque (tira dados), pero la *elección* no sortea:
-    # el estado cambia por el ataque, no por el pick.
     assert rng.getstate() != estado
 
 
@@ -364,13 +343,11 @@ def test_use_probability_uno_no_hace_tirada_extra(monkeypatch):
     rng = ctx.rng
     estado = rng.getstate()
     legendary_phase(jugador, ctx)
-    # Solo el ataque consume RNG (no una tirada de probabilidad extra).
     assert rng.getstate() != estado
     dragon.legendary.points_left = 1
 
 
 def test_use_probability_medio_se_usa_about_50_por_ciento():
-    """20.000 disparos: ~50% usan una acción (±1.5%)."""
     rng = random.Random(20260120)
     disparos = 20000
     usados = 0
@@ -398,7 +375,6 @@ def test_dos_duenos_legendarios_actuan_cada_uno_una_vez(monkeypatch):
 
 
 def test_la_fase_ocurre_despues_del_end_turn(monkeypatch):
-    """El log de la fase legendaria va detrás del fin de turno."""
     dragon = _load(monkeypatch, "adult-red-dragon")
     jugador = _pj()
     log = []
@@ -419,19 +395,16 @@ def test_el_dragon_carga_sus_acciones_legendarias(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon", data)
     state = dragon.legendary
     assert state is not None
-    # Siempre en guarida: points_max = base + LEGENDARY_LAIR_BONUS.
     assert state.points_max == (
         DEFAULT_LEGENDARY_POINTS + LEGENDARY_LAIR_BONUS)
 
     nombres = {la.name: la for la in state.actions}
     assert set(nombres) == {"Pounce", "Wing Attack"}
 
-    # Pounce envuelve el ataque Rend del dragón (coste 1).
     pounce = nombres["Pounce"]
     assert pounce.cost == 1
     assert getattr(pounce.action, "name", "") == "Rend"
 
-    # Wing Attack: área con CD, característica y daño del JSON + PRONE.
     ala = nombres["Wing Attack"]
     assert ala.cost == 2
     assert isinstance(ala.action, AreaSaveAction)
@@ -441,7 +414,6 @@ def test_el_dragon_carga_sus_acciones_legendarias(monkeypatch):
     assert ala.action.effect.damage_type.value == bruto["damage"][0]["damage_type"]["index"]
     assert ala.action.condition is not None
     assert ala.action.condition.condition is Condition.PRONE
-    # Pounce no tiene datos propios: es una referencia al ataque "Rend".
     pounce_bruto = next(a for a in data["legendary_actions"] if a["name"] == "Pounce")
     assert pounce_bruto.get("damage") == []
 
@@ -463,7 +435,6 @@ def test_el_lich_carga_sus_acciones_legendarias(monkeypatch):
     assert state is not None
     nombres = {la.name: la for la in state.actions}
 
-    # El fixture 2024 solo deja modelable 'Disrupt Life' (área con salvación).
     assert set(nombres) == {"Disrupt Life"}
     disrupt = nombres["Disrupt Life"]
     assert disrupt.cost == 1
@@ -480,8 +451,6 @@ def test_el_lich_carga_sus_acciones_legendarias(monkeypatch):
 
 
 def test_el_cantrip_del_lich_se_omite_con_aviso(monkeypatch):
-    # El fixture 2024 ya no trae un cantrip legendario: se añade la entrada
-    # para comprobar que el motivo «conjuro» sigue avisando con su nombre.
     data = _data("lich")
     data["legendary_actions"].append({
         "name": "Cantrip",
@@ -493,7 +462,6 @@ def test_el_cantrip_del_lich_se_omite_con_aviso(monkeypatch):
 
 
 def test_el_coste_por_defecto_es_uno_y_el_nombre_queda_limpio():
-    """Sin sufijo de coste: coste 1 y nombre tal cual."""
     from dnd_sim.model.actions import AttackAction
     from dnd_sim.model.attack import Attack
     acciones = [AttackAction(Attack("Golpe", "1d6"))]
@@ -514,7 +482,6 @@ def test_el_sufijo_de_coste_se_parsea():
 
 def test_una_entrada_que_referencia_una_accion_con_uso_se_omite(monkeypatch):
     data = _data("adult-red-dragon")
-    # Se referencia el aliento de fuego (que tiene recarga).
     data["legendary_actions"].append({
         "name": "Aliento (Costs 2 Actions)",
         "desc": "The dragon uses its Fire Breath.",
@@ -537,7 +504,6 @@ def test_cada_accion_omitida_avisa_con_monstruo_accion_y_motivo(monkeypatch):
     textos = [str(w.message) for w in atrapadas]
     omitted = [t for t in textos if "Acción legendaria" in t]
     assert omitted
-    # Cada aviso nombra al monstruo y a la entrada del fixture que lo origina.
     nombres_brutos = {a["name"] for a in _data("adult-red-dragon")["legendary_actions"]}
     for texto in omitted:
         assert "Adult Red Dragon" in texto
@@ -553,11 +519,6 @@ def test_la_resistencia_legendaria_usa_el_uso_del_fixture(monkeypatch):
 
 
 def test_el_patron_de_texto_libre_esta_validado_contra_los_fixtures():
-    """El patrón cerrado reconoce el texto de salvación con daño.
-
-    El fixture 2024 ya no trae texto libre con salvación en las legendarias
-    (usa datos estructurados): se valida con el texto canónico del patrón.
-    """
     desc = ("The dragon makes a tail attack. Each creature within 5 feet "
             "must make a DC 22 Dexterity saving throw or take 15 (2d6 + 8) "
             "bludgeoning damage.")
@@ -610,8 +571,6 @@ def test_la_resistencia_convierte_fallos_automaticos(monkeypatch):
 
 
 def test_la_resistencia_funciona_en_todas_las_rutas(monkeypatch):
-    """Ataque con rider, SaveAction, AreaSaveAction, ConditionAction y
-    salvaciones de repetición de ``end_turn``."""
     from dnd_sim.model.actions import SaveAction
     from dnd_sim.model.attack import Attack
     from dnd_sim.engine.combat import attack_roll
@@ -622,7 +581,6 @@ def test_la_resistencia_funciona_en_todas_las_rutas(monkeypatch):
     jugador = _pj()
     dragon.legendary.resistance_left = 99
 
-    # 1. Ataque con rider (condición) contra el dragón.
     atk = Attack(
         "Golpe", "1d6", ability="str", attack_bonus=10, damage_bonus=0,
         condition_riders=[ConditionEffect(condition=Condition.PRONE,
@@ -634,21 +592,18 @@ def test_la_resistencia_funciona_en_todas_las_rutas(monkeypatch):
     usos = dragon.legendary.resistance_left
     assert usos == 98, "el ataque con rider gasta la resistencia"
 
-    # 2. SaveAction: el dragón es el objetivo de la acción del jugador.
     accion = SaveAction(name="Ataque", effect=SaveDamage(ability="dex", dc=30,
                                                           damage="1d6"))
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     accion.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 1
 
-    # 3. AreaSaveAction.
     area = AreaSaveAction(name="Area", effect=SaveDamage(ability="dex", dc=30,
                                                           damage="1d6"))
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     area.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 2
 
-    # 4. ConditionAction.
     accion_condicion = ConditionAction(
         name="Cond", effect=ConditionEffect(condition=Condition.PRONE,
                                             save_ability="dex", dc=30,
@@ -658,7 +613,6 @@ def test_la_resistencia_funciona_en_todas_las_rutas(monkeypatch):
     accion_condicion.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 3
 
-    # 5. Salvación de repetición al final del turno.
     from dnd_sim.rules.conditions import RepeatSave
     apply_condition(dragon, Condition.PARALYZED, ctx,
                     repeat_save=RepeatSave(ability="dex", dc=30))
@@ -702,14 +656,11 @@ def test_resistance_probability_uno_no_consume_rng(monkeypatch):
     dragon.save_overrides["dex"] = -30
     rng = random.Random(4)
     resultado = saving_throw(dragon, "dex", 30, rng)
-    # La tirada de la salvación sí consume RNG, pero no hay tirada extra:
-    # el resultado es el mismo que con una tirada normal.
     assert resultado.success is True
     assert dragon.legendary.resistance_left == dragon.legendary.resistance_max - 1
 
 
 def test_resistance_probability_medio_convierte_about_50_por_ciento(monkeypatch):
-    """20.000 fallos: ~50% se convierten (±1.5%)."""
     rng = random.Random(20260120)
     disparos = 20000
     convertidos = 0
@@ -741,11 +692,9 @@ def test_un_pj_con_ataque_con_rider_no_aplica_la_condicion_mientras_queden_usos(
                                           duration_rounds=1)],
     )
     attack_roll(jugador, dragon, atk, random.Random(11), [])
-    # La resistencia consumió el uso: la condición NO se aplica.
     assert not dragon.conditions.has(Condition.PRONE)
     assert dragon.legendary.resistance_left == 0
 
-    # Sin usos: el fallo es real y la condición se aplica.
     attack_roll(jugador, dragon, atk, random.Random(11), [])
     assert dragon.conditions.has(Condition.PRONE)
 
@@ -762,7 +711,6 @@ def test_el_dragon_contra_un_grupo_usa_acciones_legendarias(monkeypatch):
 
 
 def test_los_puntos_gastados_por_ronda_nunca_superan_el_maximo(monkeypatch):
-    """En cada ronda, los puntos gastados no superan ``points_max``."""
     import re
     dragon = _load(monkeypatch, "adult-red-dragon")
     pjs = [_pj(f"PJ{i}", hp=4000) for i in range(4)]
@@ -786,13 +734,10 @@ def test_los_puntos_gastados_por_ronda_nunca_superan_el_maximo(monkeypatch):
 
 
 def test_con_use_probability_uno_el_danio_es_mayor_que_con_cero(monkeypatch):
-    """Con las acciones legendarias activas el dragón inflige más daño."""
     dragon_a = _load(monkeypatch, "adult-red-dragon")
     dragon_b = _load(monkeypatch, "adult-red-dragon")
     dragon_a.legendary.use_probability = 1.0
     dragon_b.legendary.use_probability = 0.0
-    # PJ muy resistentes: el combate no se decide por la muerte del grupo y
-    # el daño acumulado se ve.
     pjs = [_pj(f"PJ{i}", hp=10000) for i in range(4)]
     a = simulate(pjs + [dragon_a], n=40, seed=11)
     b = simulate(pjs + [dragon_b], n=40, seed=11)
@@ -818,7 +763,6 @@ def test_reproducibilidad_con_leyendas_y_resistencia(monkeypatch):
 # --- CLI ------------------------------------------------------------------- #
 
 def test_el_cli_tiene_las_opciones_legendarias():
-    """``main.py`` expone ``--legendary-p`` y ``--resistance-p``."""
     import importlib.util
     import pathlib
     import sys
@@ -835,7 +779,6 @@ def test_el_cli_tiene_las_opciones_legendarias():
                               "--legendary-p", "0.5", "--resistance-p", "0.25"])
     assert args.legendary_p == 0.5
     assert args.resistance_p == 0.25
-    # Por defecto, 1.0 (siempre).
     por_defecto = parser.parse_args([])
     assert por_defecto.legendary_p == 1.0
     assert por_defecto.resistance_p == 1.0

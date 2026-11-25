@@ -1,4 +1,4 @@
-"""Tests de tablas y registro de Champion (Campeón, PHB 2024).
+﻿"""Tests de tablas y registro de Champion (Campeón, PHB 2024).
 
 Las tablas viven en A1; el registro y ``apply_champion`` en A2; el
 rango crítico ampliado en A3; Remarkable Athlete en A4; Additional
@@ -84,7 +84,6 @@ def test_registro_champion_bajo_fighter():
 
 
 def test_apply_class_equivalente_a_apply_champion(monkeypatch):
-    """Misma semilla en los dos RNG de creación: resultados idénticos."""
     import dnd_sim.rules.classes.fighter.features as fighter_mod
     import dnd_sim.rules.classes.fighter.subclasses.champion as champ_mod
 
@@ -119,7 +118,6 @@ def test_apply_champion_por_debajo_del_nivel_3_da_value_error():
 )
 def test_rasgos_sin_modelo_son_dato_sin_efecto(
         campo, nivel, atributo_ausente):
-    """Sin Inspiración Heroica ni salvaciones de muerte: solo el dato."""
     pj, trait = _champion(level=nivel)
     assert getattr(trait, campo) is True
     assert not hasattr(pj, atributo_ausente)
@@ -129,7 +127,6 @@ def test_sin_subclase_no_hay_rasgo_ni_datos_de_champion():
     pj = _pj()
     apply_fighter(pj, level=5)
     assert not any(isinstance(t, ChampionFeatures) for t in pj.traits)
-    # Cero consulta: sin el rasgo nadie lleva los datos congelados.
     assert not any(hasattr(t, "heroic_warrior") for t in pj.traits)
     assert not any(hasattr(t, "defy_death") for t in pj.traits)
 
@@ -252,8 +249,6 @@ def test_warding_no_convierte_en_fallo_un_critico_por_rango_ampliado(
                         lambda expr, rng, crit=False: 3)
     _parchea_d20(monkeypatch, 19)
     atacante, _ = _champion(fighting_style="Archery")
-    # Defensor Cavalier 7 con CA 40: sin rango ampliado el 19 no
-    # entraría jamás; con él, crítico → Warding no lo convierte en fallo.
     defensor = _pj(name="Doris", max_hp=70)
     apply_fighter(defensor, level=7)
     apply_cavalier(defensor, level=7)
@@ -433,7 +428,6 @@ def test_sin_subclase_atletismo_tira_normal_sin_ventaja_ni_rng_extra():
 
 
 def test_moverse_tras_un_critico_es_dato_sin_efecto():
-    # El modelo no tiene campo de velocidad: no hay nada que mover.
     pj, _ = _champion()
     assert not hasattr(pj, "speed")
 
@@ -478,9 +472,7 @@ def test_los_dos_estilos_funcionan_a_la_ves():
     pj, _ = _champion(level=7, fighting_style="Dueling",
                       additional_fighting_style="Defense")
     f = _fighter(pj)
-    # Defense: +1 CA al aplicarse el segundo estilo.
     assert pj.ac == 16
-    # Dueling: +2 a daño cuerpo a cuerpo a una mano.
     objetivo = Monster("Bobo", max_hp=60, ac=10, abilities=_abilities())
     daño = f.extra_attack_damage(
         pj, objetivo, AttackRange.MELEE,

@@ -1,4 +1,4 @@
-import json
+﻿import json
 import random
 from pathlib import Path
 
@@ -119,23 +119,19 @@ def test_load_monster_maps_owlbear_multiattack(monkeypatch):
     assert [(e.attack_name, e.count) for e in c.multiattack.options[0]] == [
         ("Rend", 2)
     ]
-    # Los ataques referenciados no compiten como acciones sueltas.
     assert all(getattr(a, "only_in_multiattack", False) for a in c.attacks
                if a.name == "Rend")
 
 
 def test_owlbear_multiattack_exact_counts(monkeypatch):
-    # Sin utilitarias (p=0): los conteos exactos fijan el stream original.
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     owlbear = _load_fixture(monkeypatch, "owlbear")
-    # Un objetivo inmortal para que se ejecuten muchos ataques.
     from dnd_sim.core.abilities import Abilities
     objetivo = PlayerCharacter(name="Objetivo", max_hp=100000, ac=30,
                               abilities=Abilities(), attacks=[])
     res = run_combat([objetivo, owlbear], random.Random(3), verbose=True)
     rend = sum(" con Rend:" in line for line in res.log)
     rondas = sum(1 for line in res.log if line.startswith("-- Ronda"))
-    # El multiataque 2024 son dos Rend por turno: el total es exacto.
     assert rend == 2 * rondas
 
 

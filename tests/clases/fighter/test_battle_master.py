@@ -1,4 +1,4 @@
-"""Subclase Battle Master (Maestro de Batalla, PHB 2024): tablas y registro."""
+﻿"""Subclase Battle Master (Maestro de Batalla, PHB 2024): tablas y registro."""
 from __future__ import annotations
 
 import random
@@ -65,27 +65,20 @@ def test_el_pool_solo_contiene_las_maniobras_implementadas():
     assert len(BATTLE_MASTER_MANEUVERS) == 16
     assert "Precision Attack" in BATTLE_MASTER_MANEUVERS
     assert "Feinting Attack" in BATTLE_MASTER_MANEUVERS
-    # Reacciones de la sesión 2.
     assert "Parry" in BATTLE_MASTER_MANEUVERS
     assert "Riposte" in BATTLE_MASTER_MANEUVERS
     assert "Commander's Strike" in BATTLE_MASTER_MANEUVERS
-    # Rally (B1) y Ambush (B3).
     assert "Rally" in BATTLE_MASTER_MANEUVERS
     assert "Ambush" in BATTLE_MASTER_MANEUVERS
     assert len(set(BATTLE_MASTER_MANEUVERS)) == len(BATTLE_MASTER_MANEUVERS)
 
 
 def test_bait_and_switch_y_evasive_footwork_quedan_fuera_del_pool():
-    # Bait and Switch: exige un bonificador de CA temporal con caducidad y
-    # el sim no tiene ninguno (solo defensive_ac_bonus instantáneo).
-    # Evasive Footwork: exige modelo de movimiento (fuera de alcance).
     assert "Bait and Switch" not in BATTLE_MASTER_MANEUVERS
     assert "Evasive Footwork" not in BATTLE_MASTER_MANEUVERS
 
 
 def test_commanding_presence_queda_fuera_del_pool():
-    # Commanding Presence: el motor no tira Carisma (Intimidación/Persuasión)
-    # en combate, así que el bonificador sería un dato sin efecto.
     assert "Commanding Presence" not in BATTLE_MASTER_MANEUVERS
 
 
@@ -93,17 +86,6 @@ def test_commanding_presence_queda_fuera_del_pool():
 
 def test_registro_battle_master_bajo_fighter():
     subclases = CLASSES["fighter"].subclasses
-    # Cambio esperado con Cavalier (2026-11-10, explicado en PASOS).
-    # Cambio esperado con Champion (2026-11-11, explicado en PASOS):
-    # la clave "champion" se añade al registro.
-    # Cambio esperado con Psi Warrior (2026-11-12, explicado en PASOS):
-    # la clave "psi_warrior" se añade al registro.
-    # Cambio esperado con Rune Knight (2026-11-13, explicado en PASOS):
-    # la clave "rune_knight" se añade al registro.
-    # Cambio esperado con Samurai (2026-11-15, explicado en PASOS):
-    # la clave "samurai" se añade al registro.
-    # Cambio esperado con Eldritch Knight (2026-11-17, explicado en PASOS):
-    # la clave "eldritch_knight" se añade al registro.
     assert set(subclases) == {"arcane_archer", "battle_master",
                               "cavalier", "champion", "eldritch_knight",
                               "psi_warrior", "rune_knight", "samurai"}
@@ -113,7 +95,6 @@ def test_registro_battle_master_bajo_fighter():
 
 
 def test_apply_class_equivalente_a_apply_battle_master(monkeypatch):
-    """Misma semilla en los dos RNG de creación: resultados idénticos."""
     import dnd_sim.rules.classes.fighter.features as fighter_mod
     import dnd_sim.rules.classes.fighter.subclasses.battle_master as bm_mod
 
@@ -261,7 +242,6 @@ def test_on_turn_start_reinicia_sin_rng():
 
 
 class _ExplotaSiUsaRng:
-    """Cualquier acceso a RNG hace fallar el test."""
 
     def __getattr__(self, name: str):
         raise AssertionError(f"RNG no debería usarse: {name}")
@@ -274,7 +254,6 @@ class _ExplotaSiUsaRng:
 
 
 class _RngIdx:
-    """Devuelve los índices dados en orden (y «si» cuando se acaban)."""
 
     def __init__(self, *idxs: int) -> None:
         self.idxs = list(idxs)
@@ -292,7 +271,6 @@ class _RngIdx:
 
 
 def _completa(elegidas: tuple, level: int) -> tuple:
-    """Rellena las maniobras pedidas hasta el recuento del nivel."""
     elegidas = list(elegidas)
     resto = [m for m in BATTLE_MASTER_MANEUVERS if m not in elegidas]
     falta = max(0, maneuvers_known_count(level) - len(elegidas))
@@ -300,7 +278,6 @@ def _completa(elegidas: tuple, level: int) -> tuple:
 
 
 def _atacado(level: int = 5, **kwargs) -> tuple:
-    """PJ Battle Master + objetivo, para probar la decisión."""
     if "maneuvers" in kwargs:
         kwargs["maneuvers"] = _completa(kwargs["maneuvers"], level)
     pj, trait = _bm(level=level, **kwargs)
@@ -318,14 +295,6 @@ def _decide(trait, target, ctx, rng, *, hit=True, total=15, ca=12,
 
 
 def _atacado_fijo(**kwargs) -> tuple:
-    """Como ``_atacado`` pero con Estilo de Combate fijo (Archery).
-
-    El estilo por defecto se elige con el ``_RNG_CREACION`` compartido
-    de ``apply_fighter``: depende de cuántos PJ se crearon antes en el
-    proceso. Archery no toca el daño cuerpo a cuerpo, así que los
-    tests que afirman un número exacto de daño no cambian de orden de
-    ejecución.
-    """
     if "maneuvers" in kwargs:
         kwargs["maneuvers"] = _completa(kwargs["maneuvers"], 5)
     pj = _pj()
@@ -358,12 +327,10 @@ def test_las_solo_cuerpo_a_cuerpo_no_son_elegibles_a_distancia():
     _, trait, objetivo, ctx = _atacado(
         maneuvers=("Lunging Attack", "Menacing Attack", "Trip Attack"))
     _decide(trait, objetivo, ctx, _RngIdx(1, 2), rango=AttackRange.RANGED)
-    # Lunging filtra (rango a distancia): el pool de 2 → índice 1 final.
     assert trait.maniobra_pendiente == "Trip Attack"
 
 
 def test_el_uso_no_se_gasta_si_no_se_ejecuta():
-    # Solo Menacing es de impacto: Feinting es acción bonus y Precision es de fallo.
     _, trait, objetivo, ctx = _atacado(
         maneuvers=("Menacing Attack", "Feinting Attack", "Precision Attack"))
     _decide(trait, objetivo, ctx, _RngIdx(1, 0))
@@ -444,7 +411,6 @@ def test_relentless_tira_d8_sin_gastar_y_solo_una_vez_por_turno():
     assert daño >= 1
     assert trait.relentless_used_this_turn is True
     assert trait.dados_restantes == 6  # sin gastar el dado
-    # Segundo uso en el MISMO turno: Relentless ya gastado → sí gasta.
     trait.maniobra_pendiente = "Trip Attack"
     trait.extra_attack_damage(
         trait.owner, objetivo, AttackRange.MELEE, ctx=ctx, rng=_RngSi(),
@@ -490,13 +456,10 @@ def test_relentless_el_dado_es_siempre_d8(monkeypatch):
 
 # --- Parry (reacción) (A2) ------------------------------------------------------
 
-# Pool de 3 (recuento del nivel 5) sin maniobras de impacto: la decisión
-# de sesión 1 no interviene y cada test de Parry ve solo su «no/sí».
 _SOLO_REACCION = ("Commander's Strike", "Feinting Attack", "Parry")
 
 
 def _parry(trait, rng, *, dmg=10, rango=AttackRange.MELEE):
-    """Llama al hook de Parry con el dueño como objetivo (como el motor)."""
     agresor = Monster("Agresor", max_hp=40, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(round=1, combatants=[trait.owner, agresor])
     return trait.reducir_dano_recibido(
@@ -505,7 +468,6 @@ def _parry(trait, rng, *, dmg=10, rango=AttackRange.MELEE):
 
 def test_parry_reduce_el_daño_en_dado_mas_mod_fue_o_des():
     _, trait, _, _ = _atacado(maneuvers=_SOLO_REACCION)
-    # _RngSi: «si» y d8 = 8; mod FUE +3 → −11 → 15 − 11 = 4.
     assert _parry(trait, _RngSi(), dmg=15) == 4
 
 
@@ -557,13 +519,11 @@ def test_parry_usa_el_mayor_de_mod_fue_y_des():
     apply_fighter(pj, level=5)
     trait = apply_battle_master(pj, level=5,
                                 maneuvers=_completa(("Parry",), 5))
-    # mod FUE 0 < mod DES +4: la reducción usa +4 → 15 − (8 + 4) = 3.
     assert _parry(trait, _RngSi(), dmg=15) == 3
 
 
 def test_parry_con_relentless_no_gasta_el_dado():
     _, trait, _, _ = _atacado(level=15, maneuvers=_SOLO_REACCION)
-    # _RngSi: «si» en la decisión y «si» en Relentless → d8 sin gastar.
     assert _parry(trait, _RngSi(), dmg=15) == 4  # 15 − (8 + 3)
     assert trait.dados_restantes == 6  # nivel 15: ninguno gastado
     assert trait.relentless_used_this_turn is True
@@ -585,7 +545,6 @@ def test_parry_se_aplica_en_el_motor_justo_antes_del_daño(monkeypatch):
     monkeypatch.setattr(bm_mod, "roll_dice", lambda *a, **k: 8)
     atk = Attack("Garra", "1d6", ability="str")
     atk_mod.attack_roll(agresor, pj, atk, random.Random(1), ctx=ctx)
-    # daño del arma 1 + mod FUE 3 = 4; Parry: d8 = 8 + 3 → 4 − 11 → 0.
     assert pj.hp == pj.max_hp
     assert pj.state.reaction_used is True
     assert trait.dados_restantes == 3  # 4 iniciales − 1 de Parry
@@ -624,8 +583,6 @@ def test_parry_no_actua_cuando_el_battle_master_es_el_atacante(monkeypatch):
     pj, trait, objetivo, ctx = _atacado(maneuvers=_SOLO_REACCION)
     atk = Attack("Espada larga", "1d8", ability="str")
     atk_mod.attack_roll(pj, objetivo, atk, random.Random(1), ctx=ctx)
-    # El hook vive en los rasgos del OBJETIVO: el Monster no reduce nada
-    # y la reacción/dados del atacante quedan intactos.
     assert objetivo.hp < objetivo.max_hp
     assert pj.state.reaction_used is False
     assert trait.dados_restantes == 4
@@ -645,7 +602,6 @@ def test_sin_subclase_el_motor_no_consulta_la_reduccion_de_dano():
 # --- Riposte (reacción) (A3) ----------------------------------------------------
 
 def _ripostea_directa(trait, agresor, rng, ctx, rango=AttackRange.MELEE):
-    """Llama a la reacción de Riposte como el motor tras un fallo."""
     trait.reaccionar_al_fallo(agresor, rango, ctx=ctx, rng=rng, log=None)
 
 
@@ -667,7 +623,6 @@ def test_riposte_dispara_tras_un_fallo_cuerpo_a_cuerpo(monkeypatch):
     monkeypatch.setattr(bm_mod, "roll_dice", lambda *a, **k: 6)
     atk_ene = Attack("Garra", "1d6", ability="str")
     atk_mod.attack_roll(agresor, pj, atk_ene, random.Random(1), ctx=ctx)
-    # daño de reacción: 1 (dados) + 3 (mod FUE) + 6 (dado Riposte) = 10
     assert agresor.hp == 50
     assert pj.state.reaction_used is True
     assert trait.dados_restantes == 3  # 4 iniciales − 1 de Riposte
@@ -747,7 +702,6 @@ def test_el_dado_de_reaccion_no_se_duplica_en_critico(monkeypatch):
     monkeypatch.setattr(bm_mod, "roll_dice", lambda *a, **k: 6)
     atk_ene = Attack("Garra", "1d6", ability="str")
     atk_mod.attack_roll(agresor, pj, atk_ene, random.Random(1), ctx=ctx)
-    # plano: 1 + 3 + 6 = 10 (el dado NO se duplica con el crítico)
     assert agresor.hp == 50
 
 
@@ -836,7 +790,6 @@ def test_sin_subclase_el_motor_no_consulta_la_reaccion_de_fallo():
 
 def _ejecuta(trait, target, ctx, rng, opcion,
              rango=AttackRange.MELEE) -> int:
-    """Ejecuta ``opcion`` directamente (decisión ya tomada)."""
     trait.maniobra_pendiente = opcion
     return trait.extra_attack_damage(
         trait.owner, target, rango, ctx=ctx, rng=rng,
@@ -901,7 +854,6 @@ def test_trip_attack_no_tira_salvacion_contra_un_objetivo_enorme():
     _, trait, objetivo, ctx = _atacado(maneuvers=("Trip Attack",))
     objetivo.size = "huge"
     daño = _ejecuta(trait, objetivo, ctx, _RngFalla(), "Trip Attack")
-    # Con salvación, el d20=1 derribaría; sin ella no hay PRONE.
     assert daño > 0
     assert not _tiene(objetivo, Condition.PRONE)
 
@@ -1000,7 +952,6 @@ def test_goading_no_se_consume_y_no_aplica_al_atacar_al_marcador():
     consumir_marcas(mods, objetivo, otro, ctx)
     assert "Goading Attack" in mods.disadvantage_sources
     assert objetivo.state.goading == {trait.owner.name: 3}  # NO consumida
-    # Contra su propio marcador: sin desventaja y la marca sigue.
     mods2 = _mods()
     consumir_marcas(mods2, objetivo, pj, ctx)
     assert "Goading Attack" not in mods2.disadvantage_sources
@@ -1076,23 +1027,18 @@ def test_feinting_encola_la_ventaja_y_el_dado_si_impacta():
                                combatants=[pj, objetivo], round=1)
     accion.execute(ctx_ejec)
     assert trait.feinting_pendiente is True
-    # La ventaja se ve en la tirada...
     mods = _mods()
     trait.modify_attack_modifiers(mods, pj, objetivo, AttackRange.MELEE,
                                   ctx=ctx, rng=_RngSi())
     assert mods.advantage_sources == ["Feinting Attack"]
-    # ...y la decisión de este ataque consume la ranura SIN RNG, aunque
-    # haya otras maniobras conocidas (una por ataque).
     hit, total = _decide(trait, objetivo, ctx, _ExplotaSiUsaRng())
     assert trait.feinting_pendiente is False
     assert trait.maniobra_pendiente == "Feinting Attack"
     assert (hit, total) == (True, 15)
-    # La ventaja NO se concede al siguiente ataque.
     mods2 = _mods()
     trait.modify_attack_modifiers(mods2, pj, objetivo, AttackRange.MELEE,
                                   ctx=ctx, rng=_ExplotaSiUsaRng())
     assert mods2.advantage_sources == []
-    # El dado se gasta al impactar.
     daño = trait.extra_attack_damage(
         pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(1),
         atk=Attack("Espada larga", "1d8", ability="str"))
@@ -1163,7 +1109,6 @@ def test_precision_actua_en_el_motor_tras_un_fallo(monkeypatch):
     from dnd_sim.core.dice import D20Result, RollMode
     from dnd_sim.engine.combat import attack as atk_mod
 
-    # sin Precision: 9+3=12 < CA 14 → falla; con Precision: +5 → 17 ≥ 14.
     monkeypatch.setattr(bm_mod, "pick", lambda rng, seq: seq[-1])
     monkeypatch.setattr(bm_mod, "roll_dice", lambda *a, **k: 5)
     monkeypatch.setattr(
@@ -1182,7 +1127,6 @@ def test_precision_actua_en_el_motor_tras_un_fallo(monkeypatch):
 
 
 def _atacado_dos_enemigos(**kwargs) -> tuple:
-    """PJ Battle Master con DOS enemigos (para Sweeping)."""
     if "maneuvers" in kwargs:
         kwargs["maneuvers"] = _completa(kwargs["maneuvers"], 5)
     pj, trait = _bm(**kwargs)
@@ -1244,7 +1188,6 @@ def test_sweeping_no_es_elegible_a_distancia():
 # --- Commander's Strike (reacción, sesión 2 A4) --------------------------------
 
 def _commanda(level: int = 5, **kwargs) -> tuple:
-    """PJ Battle Master + aliado PJ + enemigo, para Commander's Strike."""
     if "maneuvers" in kwargs:
         kwargs["maneuvers"] = _completa(kwargs["maneuvers"], level)
     pj, trait = _bm(level=level, **kwargs)
@@ -1255,7 +1198,6 @@ def _commanda(level: int = 5, **kwargs) -> tuple:
 
 
 def _sustituye(trait, pj, enemigo, ctx, rng) -> object:
-    """Llama al hook como el motor en el paso 2b de ``attack_roll``."""
     atk = Attack("Espada larga", "1d8", ability="str")
     return trait.sustituir_ataque(pj, enemigo, atk, AttackRange.MELEE,
                                   ctx=ctx, rng=rng)
@@ -1603,7 +1545,6 @@ def test_sin_subclase_no_se_registra_la_accion_rally():
 # --- Ambush (iniciativa, sesión 2 B3) ------------------------------------------
 
 def _d20_fijo(monkeypatch, valor: int = 10) -> None:
-    """d20 del motor siempre ``valor``: el RNG del rasgo se aísla."""
     import dnd_sim.engine.combat.encounter as enc_mod
 
     monkeypatch.setattr(enc_mod, "d20", lambda rng: valor)
@@ -1619,7 +1560,6 @@ def test_ambush_suma_un_dado_a_la_tirada_de_iniciativa(monkeypatch):
     monkeypatch.setattr(bm_mod, "pick", lambda rng, seq: "si")
     monkeypatch.setattr(bm_mod, "roll_dice", lambda *a, **k: 6)
     orden = roll_initiative([pj, enemigo], random.Random(1))
-    # 10 (d20 parcheado) + 6 (dado) + 2 (DES 14) = 18; el enemigo: 12.
     assert pj.initiative == 18
     assert trait.dados_restantes == 3  # un dado gastado
     assert orden[0] is pj

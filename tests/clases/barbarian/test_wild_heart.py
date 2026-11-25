@@ -1,4 +1,4 @@
-"""Tests de la subclase Path of the Wild Heart del bárbaro (PHB 2024).
+﻿"""Tests de la subclase Path of the Wild Heart del bárbaro (PHB 2024).
 
 Cubre el hook ``grant_attack_modifiers`` (no regresión), la tabla de
 rasgos, Bear/Eagle/Wolf (Rage of the Wilds), Lion/Ram (Power of the
@@ -43,7 +43,6 @@ from helpers import aliado_espada as _aliado, furia_de, pj_1 as _pj, mon_1 as _m
 
 
 def _wild(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo."""
     apply_barbarian(pj, level=level)
     return apply_wild_heart(pj, level=level)
 
@@ -54,7 +53,6 @@ _furia = furia_de(_wild)
 
 
 def _pick_fijo(rage="bear", power="ram", decision="si"):
-    """Sustituye wild_heart.pick: opciones fijas y decisión «sí»."""
     def espia(rng, opciones):
         ops = tuple(opciones)
         if ops == ("no", "si"):
@@ -73,12 +71,10 @@ def test_el_motor_reconoce_el_hook_grant_attack_modifiers():
     pj = _pj()
     apply_barbarian(pj, level=5)
     assert "grant_attack_modifiers" in HOOK_NAMES
-    # Sin subclase que lo sobrescriba, el despacho no devuelve rasgos.
     assert hooks(pj.traits, "grant_attack_modifiers") == []
 
 
 def test_sin_subclase_los_ataques_no_consumen_rng_ni_cambian_el_modo():
-    # PJ sin subclase ni rasgos que sobrescriban el hook.
     atacante = _aliado()
     objetivo = _mon()
     atk = atacante.attacks[0]
@@ -89,7 +85,6 @@ def test_sin_subclase_los_ataques_no_consumen_rng_ni_cambian_el_modo():
     esperado = random.Random(7)
     mods = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE,
                             ctx=ctx, rng=rng)
-    # Mismo resultado que sin contexto y el RNG intacto.
     assert mods.mode is modo_directo
     assert rng.random() == esperado.random()
 
@@ -119,7 +114,6 @@ def test_apply_anade_trait_sin_acciones():
     assert trait.level == 5
     assert trait in pj.traits
     assert trait.aspecto == "owl"  # elección por defecto de Aspect
-    # Las opciones se eligen solas al entrar en Furia: no hay acción.
     assert len(pj.actions) == acciones_antes
 
 
@@ -156,11 +150,8 @@ def test_bear_no_concede_los_tipos_excluidos_ni_los_fisicos(monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear"))
     pj = _pj(level=3)
     _furia(pj, 3, seed=1)
-    # Fuerza/necrótico/psíquico/radiante: excluidos por la regla.
     for texto in ("force", "necrotic", "psychic", "radiant"):
         assert parse_damage_type(texto) not in pj.resistances
-    # B/P/S: ya los recorta la Furia base (misma ventana); añadirlos al
-    # set duplicaría el recorte. No se tocan.
     for texto in ("bludgeoning", "piercing", "slashing"):
         assert parse_damage_type(texto) not in pj.resistances
 
@@ -201,7 +192,6 @@ def test_eagle_no_tiene_efecto_mecanico(monkeypatch):
     pj = _pj(level=3)
     trait, _barb, _ctx_ = _furia(pj, 3, seed=1)
     assert trait.opcion_rage == "eagle"
-    # Sin posiciones: Disengage/Dash no hacen nada; nada más cambia.
     assert pj.resistances == set()
     assert not pj.conditions.active()
 
@@ -297,7 +287,6 @@ def test_leon_no_da_desventaja_contra_otro_con_el_mismo_beneficio(
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear", power="lion"))
     pj = _pj(level=14)
     _furia(pj, 14, seed=3)
-    # Otro Wild Heart nivel 14 en Furia con opción León (protegido).
     otro = PlayerCharacter(name="Thor 2", max_hp=500, ac=15, level=14,
                            abilities=_abilities(),
                            attacks=[Attack("Hacha", "1d12", ability="str")])
@@ -310,7 +299,6 @@ def test_leon_no_da_desventaja_contra_otro_con_el_mismo_beneficio(
     ctx = _ctx(pj, [pj, otro, enemigo], seed=3)
     mods = _mods(enemigo, otro, ctx)
     assert _LEON not in mods.disadvantage_sources
-    # Mientras tanto, un aliado normal sí recibe la desventaja.
     aliado = _aliado()
     ctx2 = _ctx(pj, [pj, aliado, enemigo], seed=3)
     assert _LEON in _mods(enemigo, aliado, ctx2).disadvantage_sources
@@ -375,12 +363,10 @@ def test_ram_no_derriba_si_el_ataque_falla(monkeypatch):
     _furia(pj, 14, seed=4)
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=4)
-    # Falla (d20 = 1): no hay golpe, no hay Ram.
     fijar(1)
     attack_roll(pj, objetivo, pj.attacks[0], random.Random(5),
                 log=[], ctx=ctx)
     assert Condition.PRONE not in objetivo.conditions.active()
-    # Acierta (d20 = 20): Ram derriba.
     fijar(20)
     attack_roll(pj, objetivo, pj.attacks[0], random.Random(5),
                 log=[], ctx=ctx)
@@ -407,7 +393,6 @@ def test_las_opciones_se_eligen_de_nuevo_en_cada_activacion(
     assert trait.opcion_rage == "wolf"
     trait.on_rage_end(pj, ctx)
     assert trait.opcion_rage is None
-    # Segunda activación: se vuelve a elegir (siguiente de la lista).
     barb.activate(1)
     ctx2 = _ctx(pj, [pj], seed=6)
     trait.on_rage_start(pj, ctx2)
@@ -433,7 +418,6 @@ def test_la_misma_semilla_elige_las_mismas_opciones():
     trait2, _b2, ctx2 = _furia(pj2, 14, seed=42)
     assert trait1.opcion_rage == trait2.opcion_rage
     assert trait1.opcion_power == trait2.opcion_power
-    # Misma tirada para la decisión de Ram: mismo resultado.
     obj1, obj2 = _mon(), _mon()
     trait1.extra_attack_damage(pj1, obj1, AttackRange.MELEE, False,
                                ctx1, random.Random(9))
@@ -447,7 +431,6 @@ def test_la_misma_semilla_elige_las_mismas_opciones():
 def test_aspect_of_the_wilds_no_tiene_efecto_mecanico():
     pj = _pj(level=6)
     trait = _wild(pj, 6)
-    # Dato permanente: no añade resistencias, acciones ni condiciones.
     assert trait.aspecto == "owl"
     assert pj.resistances == set()
     assert not pj.conditions.active()

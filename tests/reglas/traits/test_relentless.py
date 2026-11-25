@@ -1,4 +1,4 @@
-"""Relentless del jabalí: un daño pequeño no lo deja caer.
+﻿"""Relentless del jabalí: un daño pequeño no lo deja caer.
 
 La ficha dice dos cosas: si el daño que lo dejaría
 a 0 no pasa de 7, queda a 1 PV; y lo trae con ``usage`` «recharge after
@@ -32,8 +32,6 @@ def _datos(index: str) -> dict:
 
 def _jabali(monkeypatch) -> Monster:
     data = _datos("boar")
-    # El fixture 2024 ya no declara Relentless (trae «Bloodied Fury»): se
-    # inyecta la entrada sintética con el umbral y el uso de la ficha.
     data["special_abilities"] = list(data.get("special_abilities") or []) + [
         {"name": "Relentless",
          "desc": ("If the boar takes 7 damage or less that would reduce it "
@@ -59,20 +57,16 @@ _pj = partial(pj, "relentless")
 
 def test_el_jabali_carga_su_relentless_con_umbral_y_uso(monkeypatch):
     jabali = _jabali(monkeypatch)
-    # Charge no está modelado: solo Relentless.
     assert [type(t).__name__ for t in jabali.traits] == ["Relentless"]
     rasgo = jabali.traits[0]
     assert rasgo.name == "Relentless"
-    # «takes 7 damage or less» sale de la descripción...
     assert rasgo.threshold == 7
-    # ...y «recharge after rest» es un uso por combate.
     assert rasgo.usage.kind is UsageKind.PER_DAY
     assert rasgo.usage.uses_max == 1
     assert rasgo.usage.uses_left == 1
 
 
 def test_el_umbral_se_saca_de_cada_descripcion():
-    # El jabalí gigante declara 10: el rasgo no trae el número escrito.
     rasgo = parse_traits({"special_abilities": [{
         "name": "Relentless",
         "desc": ("If the boar takes 10 damage or less that would reduce it "
@@ -119,7 +113,6 @@ def test_un_danyo_que_supera_el_umbral_lo_mata(monkeypatch):
     ctx = _ctx(jabali, [jabali])
     ctx.log.clear()
     inflict_damage(jabali, 8, "piercing", ctx=ctx)
-    # Los PV no bajan de 0 y el exceso lo deja ya marcado como muerto.
     assert jabali.hp == 0
     assert jabali.dead
     assert not jabali.alive
@@ -132,7 +125,6 @@ def test_solo_puede_salvarse_una_vez_por_combate(monkeypatch):
     jabali.hp = 7
     inflict_damage(jabali, 7, "piercing", ctx=ctx)
     assert jabali.hp == 1
-    # El uso ya está gastado: la siguiente caída sí lo mata.
     inflict_damage(jabali, 1, "piercing", ctx=ctx)
     assert jabali.hp == 0
     assert not jabali.alive
@@ -150,8 +142,6 @@ def test_reset_reestablece_el_umbral_y_los_usos(monkeypatch):
 
 
 def test_relentless_no_necesita_contexto_ni_rng(monkeypatch):
-    # Relentless no necesita tiradas: funciona también sin ctx (a diferencia
-    # de Undead Fortitude, que se abstendría sin generador).
     jabali = _jabali(monkeypatch)
     jabali.hp = 7
     inflict_damage(jabali, 7, "piercing")

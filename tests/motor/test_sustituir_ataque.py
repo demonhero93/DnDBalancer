@@ -1,4 +1,4 @@
-"""Punto de sustitución del ataque: duck-typing ``sustituir_ataque``.
+﻿"""Punto de sustitución del ataque: duck-typing ``sustituir_ataque``.
 
 El motor consulta a los rasgos del atacante (patrón ``resolver_maestria``,
 sin hook en HOOK_NAMES). Sin rasgos o con ``None`` el flujo es idéntico y
@@ -28,7 +28,6 @@ def _blanco() -> Monster:
 
 
 class _RasgoSinSustitucion(Trait):
-    """Define el método pero devuelve None: flujo normal."""
 
     def sustituir_ataque(self, attacker, target, atk, rango, *,
                          ctx=None, rng=None):
@@ -53,7 +52,6 @@ def test_sin_rasgo_que_sustituya_devuelve_none_sin_rng():
 
 
 def test_rasgo_que_devuelve_none_conserva_el_flujo_y_las_semillas():
-    """Sin sustitución real: mismo PV y mismo log con la misma semilla."""
     log_a: list[str] = []
     log_b: list[str] = []
     a = _pj()
@@ -71,7 +69,6 @@ def test_rasgo_que_devuelve_none_conserva_el_flujo_y_las_semillas():
 def test_resultado_sustituido_se_devuelve_sin_tirar_d20():
     pj = _pj()
     pj.traits.append(_RasgoQueSustituye("Piercing Arrow"))
-    # RNG que revienta: la sustitución ocurre antes de tocar el d20.
     resultado = attack_roll(pj, _blanco(), pj.attacks[0], _RngExplota())
     assert isinstance(resultado, AtaqueSustituido)
     assert resultado.motivo == "Piercing Arrow"

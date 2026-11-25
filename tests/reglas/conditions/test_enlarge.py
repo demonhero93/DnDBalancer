@@ -1,4 +1,4 @@
-"""Enlarge del duergar y hechizo Enlarge/Reduce (estado compartido).
+﻿"""Enlarge del duergar y hechizo Enlarge/Reduce (estado compartido).
 
 Ambos comparten la condición ``ENLARGED`` (ventaja en pruebas y
 salvaciones de Fuerza) y la misma máquina de estado
@@ -54,7 +54,6 @@ from helpers import pj_con_espada as _pj
 
 
 def _ogro(monkeypatch) -> Monster:
-    """Enemigo de prueba (los PJ son todos del mismo bando)."""
     data = _datos("ogre")
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("ogre")
@@ -72,7 +71,6 @@ def _ataque(m, nombre):
 
 
 def _spy_roll_dice(monkeypatch) -> list:
-    """Sustituye ``dnd_sim.engine.combat.attack.roll_dice`` por un espía que sí tira."""
     import dnd_sim.engine.combat.attack as combat
     llamadas = []
     original = combat.roll_dice
@@ -94,17 +92,14 @@ def test_el_duergar_carga_su_enlarge_como_accion_de_estado(monkeypatch):
     assert enlarge.effect.condition is Condition.ENLARGED
     assert enlarge.effect.duration_rounds == 10   # 1 minuto
     assert enlarge.effect.target == "self"
-    # «recharge after rest»: un uso por combate (no se modelan descansos).
     assert enlarge.usage.kind is UsageKind.PER_DAY
     assert enlarge.usage.uses_left == 1
 
 
 def test_los_ataques_del_duergar_traen_su_variante_agrandada(monkeypatch):
     duergar = _duergar(monkeypatch)
-    # La ficha dice: «6 (1d8 + 2) ... or 11 (2d8 + 2) while enlarged».
     assert _ataque(duergar, "War Pick").damage == "1d8+2"
     assert _ataque(duergar, "War Pick").enlarged_damage == "2d8+2"
-    # «5 (1d6 + 2) ... or 9 (2d6 + 2) while enlarged».
     assert _ataque(duergar, "Javelin").enlarged_damage == "2d6+2"
 
 
@@ -119,7 +114,6 @@ def test_solo_el_duergar_con_enlarge_declara_variante(monkeypatch):
     data = _datos("ogre")
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     ogro = load_monster("ogre")
-    # El ogre no tiene acción de tamaño: sus ataques no declaran variante.
     assert all(getattr(a, "enlarged_damage", None) is None
                for a in ogro.attacks)
 
@@ -153,7 +147,6 @@ def test_agrandado_da_ventaja_en_pruebas_y_salvaciones_de_fuerza():
     apply_condition(pj, Condition.ENLARGED, _ctx(pj, [pj]), duration_rounds=10)
     for mods in (save_modifiers(pj, "str"), check_modifiers(pj, "str")):
         assert "agrandado" in mods.advantage_sources
-    # Otras características: sin cambios.
     assert "agrandado" not in save_modifiers(pj, "dex").advantage_sources
     assert "agrandado" not in check_modifiers(pj, "dex").advantage_sources
 
@@ -166,11 +159,9 @@ def test_el_duergar_agrandado_tira_sus_dados_duplicados(monkeypatch):
     ctx = _ctx(duergar, [duergar, objetivo])
     apply_condition(duergar, Condition.ENLARGED, ctx, duration_rounds=10)
     llamadas = _spy_roll_dice(monkeypatch)
-    # Semilla 5: primer d20 = 20 (impacto y crítico garantizados).
     attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
                 random.Random(5), ctx.log, ctx=ctx)
     assert llamadas == ["2d8+2"], "debe usar la variante de la ficha"
-    # Los dados duplicados ya son la variante: no se suma el +1d4 del hechizo.
     assert "1d4" not in llamadas
 
 
@@ -193,13 +184,10 @@ def test_un_arma_gana_1d4_si_el_lanzador_fue_agrandado_por_el_hechizo(
     llamadas = _spy_roll_dice(monkeypatch)
     arma = next(a for a in pj.attacks if a.name == "Espada")
     attack_roll(pj, enemigo, arma, random.Random(5), ctx.log, ctx=ctx)
-    # Dados normales del arma + el extra de «deal 1d4 extra damage».
     assert llamadas == ["1d8", "1d4"]
 
 
 def test_los_ataques_de_hechizo_no_reciben_el_1d4(monkeypatch):
-    """«Attacks with them [weapons]»: los hechizos usan su característica
-    de lanzamiento, no Fuerza."""
     pj = _pj(ability="int")
     enemigo = _ogro(monkeypatch)
     ctx = _ctx(pj, [pj, enemigo])
@@ -239,7 +227,6 @@ def test_lanzar_el_hechizo_agranda_al_lanzador():
 
 
 def test_un_lanzador_carga_el_hechizo_con_su_uso_propio():
-    """PHB 2024: el bloque Spellcasting va en `actions` (con usage por hechizo)."""
     data = {
         "name": "Lanzador",
         "proficiency_bonus": 4,
@@ -265,7 +252,6 @@ def test_un_lanzador_carga_el_hechizo_con_su_uso_propio():
 # --- Integración con el motor ----------------------------------------------- #
 
 def test_un_combate_completo_con_duergar(monkeypatch):
-    # Sin utilitarias (p=0): el log completo es el stream original.
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     duergar = _duergar(monkeypatch)
     pjs = [_pj(name="A"), _pj(name="B")]

@@ -1,4 +1,4 @@
-"""Inmunidades a condiciones: campo estático, hook blocks_condition y loader."""
+﻿"""Inmunidades a condiciones: campo estático, hook blocks_condition y loader."""
 import random
 import warnings
 
@@ -33,23 +33,19 @@ def _ghoul(monkeypatch) -> Monster:
 # --- Estática --------------------------------------------------------------- #
 
 def test_el_cargador_carga_las_inmunidades_del_fixture(monkeypatch):
-    """El loader traduce condition_immunities de la API a Condition."""
     ghoul = _ghoul(monkeypatch)
     assert ghoul.condition_immunities == {Condition.POISONED, Condition.CHARMED}
 
 
 def test_las_condiciones_no_modeladas_no_avisan_en_el_cargador(monkeypatch):
-    """'exhaustion' de la API es la 'exhausted' excluida: silencio."""
     with warnings.catch_warnings(record=True) as lista:
         warnings.simplefilter("always")
         ghoul = _ghoul(monkeypatch)
-    # Ningún aviso menciona la inmunidad no modelada de exhaustion.
     assert not any("exhaust" in str(w.message).lower() for w in lista)
     assert Condition.POISONED in ghoul.condition_immunities
 
 
 def test_una_condicion_desconocida_de_la_api_avisa(monkeypatch):
-    """Una entrada fuera del catálogo emite warnings.warn y se ignora."""
     import json
     from pathlib import Path
 
@@ -66,7 +62,6 @@ def test_una_condicion_desconocida_de_la_api_avisa(monkeypatch):
 
 
 def test_apply_condition_no_crea_instancia_si_el_objetivo_es_inmune(monkeypatch):
-    """Estática: inmune -> None, sin instancia en el tracker, con log."""
     ghoul = _ghoul(monkeypatch)
     ctx = _ctx()
     assert apply_condition(ghoul, Condition.POISONED, ctx) is None
@@ -75,7 +70,6 @@ def test_apply_condition_no_crea_instancia_si_el_objetivo_es_inmune(monkeypatch)
 
 
 def test_apply_condition_no_cuenta_la_condicion_bloqueada_en_stats(monkeypatch):
-    """La inmunidad no registra el contador de condiciones aplicadas."""
     ghoul = _ghoul(monkeypatch)
     ctx = _ctx()
     ctx.conditions_applied = {}
@@ -84,7 +78,6 @@ def test_apply_condition_no_cuenta_la_condicion_bloqueada_en_stats(monkeypatch):
 
 
 def test_una_condicion_no_inmune_se_aplica_con_normalidad(monkeypatch):
-    """Control: frightened no está en la lista del ghoul."""
     ghoul = _ghoul(monkeypatch)
     ctx = _ctx()
     instancia = apply_condition(ghoul, Condition.FRIGHTENED, ctx)
@@ -93,7 +86,6 @@ def test_una_condicion_no_inmune_se_aplica_con_normalidad(monkeypatch):
 
 
 def test_el_bando_pj_tambien_puede_ser_inmune():
-    """El campo vive en Combatant: un PJ con la propiedad se comporta igual."""
     pj = _pj()
     pj.condition_immunities = {Condition.FRIGHTENED}
     ctx = _ctx()
@@ -104,7 +96,6 @@ def test_el_bando_pj_tambien_puede_ser_inmune():
 # --- Dinámica (hook blocks_condition) --------------------------------------- #
 
 class _InmuneMientrasActivo(Trait):
-    """Rasgo de prueba: bloquea una condición mientras ``activo``."""
 
     def __init__(self, condicion: Condition):
         super().__init__(name="Inmunidad temporal")
@@ -135,7 +126,6 @@ def test_el_rasgo_deja_de_bloquear_al_desactivarse():
 
 
 def test_sin_el_rasgo_la_condicion_no_bloquea():
-    """Control: el mismo objetivo sin el rasgo recibe la condición."""
     pj = _pj()
     ctx = _ctx()
     assert apply_condition(pj, Condition.CHARMED, ctx) is not None
@@ -151,7 +141,6 @@ def test_el_rasgo_no_bloquea_condiciones_distintas():
 # --- Caminos de aplicación (todos pasan por apply_condition) ---------------- #
 
 def test_la_condicion_de_un_rider_no_se_aplica_si_el_objetivo_es_inmune(monkeypatch):
-    """Rider de ataque: el rider llama a apply_condition y queda bloqueado."""
     ghoul = _ghoul(monkeypatch)
     atacante = _pj(name="Atacante")
     ctx = _ctx(actor=atacante, combatants=[atacante, ghoul])

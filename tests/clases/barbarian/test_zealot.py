@@ -1,4 +1,4 @@
-"""Features de la subclase Path of the Zealot del bárbaro (PHB 2024).
+﻿"""Features de la subclase Path of the Zealot del bárbaro (PHB 2024).
 
 Cubre la tabla de rasgos, Divine Fury (pago único por turno con
 necrótico/radiante), Warrior of the Gods (reserva 4/5/6/7 y curación),
@@ -48,7 +48,6 @@ _aliado = partial(_aliado_factory, perfil="sin_armas")
 
 
 def _zeal(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo."""
     apply_barbarian(pj, level=level)
     return apply_zealot(pj, level=level)
 
@@ -63,7 +62,6 @@ _furia = furia_de(_zeal)
 
 
 def _decision(valor):
-    """pick forzado para la decisión ("no", "si") o pago ("gratis"/"furia")."""
     def espia(rng, opciones):
         if tuple(opciones) in (("no", "si"), ("gratis", "furia")):
             return valor
@@ -236,7 +234,6 @@ def test_divine_fury_no_paga_sin_rng_y_no_se_marca(monkeypatch):
                              ctx=ctx, rng=None)
     assert llamadas == []
     assert zeal.divine_pagado is False  # sin pago no se marca el turno
-    # con RNG después sí paga
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
     zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
                              ctx=ctx, rng=ctx.rng)
@@ -262,8 +259,6 @@ def test_divine_fury_reset_limpia_el_pago(monkeypatch):
                              ctx=ctx, rng=ctx.rng)
     zeal.reset()
     assert zeal.divine_pagado is False
-    # la reset no toca la Furia (es de la clase): con el flag limpio
-    # vuelve a pagar en el mismo turno
     zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE,
                              ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 2
@@ -278,11 +273,9 @@ def test_divine_fury_no_se_paga_en_fallo_de_ataque(monkeypatch):
         llamadas.append(1)
         return 0
     monkeypatch.setattr(zeal, "extra_attack_damage", espia)
-    # Fallo seguro: el AC no se alcanza con la tirada fija.
     orco.ac = 99
     attack_roll(pj, orco, pj.attacks[0], ctx.rng, None, ctx=ctx)
     assert llamadas == []
-    # Acierto seguro: el hook del motor sí se despacha.
     orco.ac = 1
     attack_roll(pj, orco, pj.attacks[0], ctx.rng, None, ctx=ctx)
     assert len(llamadas) == 1
@@ -420,7 +413,6 @@ def test_fanatical_solo_una_vez_por_furia(monkeypatch):
     monkeypatch.setattr(ze, "pick", _decision("si"))
     monkeypatch.setattr(ze, "saving_throw", _guarda_con(10, False))
     assert zeal.after_failed_save(pj, "dex", sr, ctx) is not None
-    # segunda salvación fallida en la misma Furia: ni pick ni repetición
     monkeypatch.setattr(
         ze, "pick",
         lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
@@ -636,7 +628,6 @@ def test_forma_una_vez_por_combate(monkeypatch):
     pj, zeal, barb, ctx = _forma()
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)
-    # segunda Furia: no se vuelve a ofrecer (ni RNG)
     monkeypatch.setattr(
         ze, "pick",
         lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
@@ -670,7 +661,6 @@ def test_forma_revocada_al_terminar_la_furia(monkeypatch):
     zeal.on_rage_end(pj, ctx)
     assert pj.resistances == set()
     assert zeal.forma_activa is False
-    # forma_usada sigue gastada (una vez por combate)
     assert zeal.forma_usada is True
 
 
@@ -728,8 +718,6 @@ def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(
     furia = ze._furia_de(pj)
     antes = furia.usage.uses_left
 
-    # (a) Furia Inaguantable salva: el primer respondo gana y el uso de
-    # Furia no se toca (el hook de Zealot ni se llama).
     def salva(*a, **k):
         return SaveResult(ability="con", dc=15, rolls=[20], bonus=0,
                           total=20, success=True, mode=RollMode.NORMAL)
@@ -741,7 +729,6 @@ def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(
     assert furia.usage.uses_left == antes
     assert zeal.revivificada is False
 
-    # (b) Furia Inaguantable falla: Zealot revivifica y gasta su uso.
     def falla(*a, **k):
         return SaveResult(ability="con", dc=15, rolls=[1], bonus=0,
                           total=1, success=False, mode=RollMode.NORMAL)
@@ -762,17 +749,14 @@ def test_nivel_3_no_recibe_rasgos_superiores(monkeypatch):
     ctx = _ctx(pj, [pj])
     barb = _barbaro(pj)
     barb.activate(1)
-    # Fanatical Focus (6): ni pick.
     monkeypatch.setattr(
         ze, "pick",
         lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     sr = SaveResult(ability="con", dc=20, rolls=[1], bonus=0, total=1,
                     success=False, mode=RollMode.NORMAL)
     assert zeal.after_failed_save(pj, "con", sr, ctx) is None
-    # Rage of the Gods (14): on_rage_start no ofrece la forma.
     zeal.on_rage_start(pj, ctx)
     assert zeal.forma_activa is False
-    # Zealous Presence (10): la acción no está disponible.
     accion = _accion(pj, ZealousPresenceAction)
     aliado = _aliado(3)
     ctx.combatants.append(aliado)
@@ -784,8 +768,6 @@ def test_hooks_nuevos_sin_subclase_no_despachan_ni_consumen_rng():
     pj = _pj(5)
     apply_barbarian(pj, level=5)  # sin subclase
     assert hooks(pj.traits, "grant_save_modifiers") == []
-    # sin nadie que granta: el resultado y el RNG son idénticos con y
-    # sin ctx
     orco = _mon()
     rng1 = random.Random(3)
     sr1 = saving_throw(orco, "dex", 15, rng1, ctx=_ctx(pj, [pj, orco], 3))

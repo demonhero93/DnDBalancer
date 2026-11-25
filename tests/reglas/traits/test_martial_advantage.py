@@ -1,4 +1,4 @@
-"""Martial Advantage del hobgoblin (daño extra con condición de posición).
+﻿"""Martial Advantage del hobgoblin (daño extra con condición de posición).
 
 La ficha declara «an extra 7 (2d6) damage ... if that creature is within
 5 ft. of an ally ... that isn't incapacitated» (el fixture 2024 ya no lo
@@ -29,9 +29,6 @@ def _datos(index: str) -> dict:
 
 def _hobgoblin(monkeypatch):
     data = _datos("hobgoblin")
-    # El fixture 2024 («Hobgoblin Warrior») perdió Martial Advantage y
-    # trae Pack Tactics: se inyecta la entrada sintética del rasgo perdido
-    # delante para que traits[0] siga siendo el rasgo probado aquí.
     data["special_abilities"] = [
         {"name": "Martial Advantage",
          "desc": ("Once per turn, the hobgoblin can deal an extra 7 (2d6) "
@@ -58,13 +55,11 @@ from helpers import ctx_6 as _ctx
 
 def test_el_hobgoblin_carga_su_martial_advantage(monkeypatch):
     hobgoblin = _hobgoblin(monkeypatch)
-    # La ficha 2024 trae Pack Tactics; Martial Advantage se inyecta.
     assert [type(t).__name__ for t in hobgoblin.traits] == [
         "MartialAdvantage", "PackTactics",
     ]
     rasgo = hobgoblin.traits[0]
     assert rasgo.name == "Martial Advantage"
-    # Los números salen de la descripción («an extra 7 (2d6)»).
     assert rasgo.bonus == 7
     assert rasgo.dice == "2d6"
 
@@ -82,8 +77,6 @@ def test_una_descripcion_no_interpretable_no_aporta_daño():
     objetivo = Monster(name="C", max_hp=10, ac=10, abilities=Abilities(),
                        attacks=[])
     ctx = _ctx(atacante, [atacante, aliado, objetivo], 1)
-    # Con aliados el sorteo de posición se hace, pero sin dados no hay con
-    # qué calcular el daño: el rasgo se abstiene.
     assert rasgo.extra_attack_damage(atacante, objetivo, AttackRange.MELEE,
                                      ctx=ctx, rng=ctx.rng) == 0
 
@@ -112,14 +105,12 @@ def test_con_aliados_el_daño_extra_es_aleatorio(monkeypatch):
         ctx = _ctx(hobgoblin, [hobgoblin, aliado, objetivo], semilla)
         resultados.append(rasgo.extra_attack_damage(
             hobgoblin, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng))
-    # 2d6 siempre está entre 2 y 12 y el sorteo es 50 %.
     assert 0 in resultados, "algún sorteo debe salir a la papeleta"
     assert any(r >= 2 for r in resultados), "algún sorteo debe aplicarse"
     assert all(r == 0 or 2 <= r <= 12 for r in resultados), resultados
 
 
 def test_el_daño_extra_entra_en_el_ataque_y_se_resiste(monkeypatch):
-    """Lo que suma el rasgo también lo resiste el objetivo."""
     hobgoblin = _hobgoblin(monkeypatch)
     aliado = _aliado()
     aplicado = 0

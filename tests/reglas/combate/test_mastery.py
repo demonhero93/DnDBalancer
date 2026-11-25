@@ -1,4 +1,4 @@
-"""Tests del motor de Maestría con Armas (rules/mastery.py)."""
+﻿"""Tests del motor de Maestría con Armas (rules/mastery.py)."""
 from __future__ import annotations
 
 import random
@@ -26,7 +26,6 @@ def _atacante() -> PlayerCharacter:
 
 
 def _objetivo() -> Monster:
-    # Monstruo sin salvaciones competentes: la tirada de CON es plana.
     return Monster(name="Muñeco", max_hp=100, ac=10,
                    abilities=Abilities(str=10, dex=10, con=10, int=10,
                                        wis=10, cha=10),
@@ -41,7 +40,6 @@ from helpers import ctx_mastery as _ctx
 
 
 class _RngSiFalla:
-    """pick → «si», d20 → 1 (la salvación de Topple falla)."""
 
     def __init__(self):
         self.llamadas = 0
@@ -60,7 +58,6 @@ class _RngSiFalla:
 
 
 class _RngNo:
-    """pick → «no» (decisión de no aplicar la maestría)."""
 
     def randint(self, a: int, b: int) -> int:
         return a
@@ -238,8 +235,6 @@ def test_el_motor_invoca_topple_al_acertar(monkeypatch):
     from dnd_sim.core.dice import D20Result, RollMode
     from dnd_sim.engine.combat import attack as atk_mod
 
-    # d20 del ataque → 10 (acierta); la salvación posterior tira con el
-    # rng real del test (siempre 1) y falla → PRONE.
     monkeypatch.setattr(
         atk_mod, "roll_d20",
         lambda rng, mode: D20Result(value=10, rolls=[10],

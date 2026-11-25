@@ -1,4 +1,4 @@
-"""Áreas de efecto: selección de objetivos y daño compartido."""
+﻿"""Áreas de efecto: selección de objetivos y daño compartido."""
 import json
 import random
 from collections import Counter
@@ -54,7 +54,6 @@ def test_sample_k_menor_devuelve_distintos_y_uniformes():
         assert len(elegidos) == 3
         assert len(set(elegidos)) == 3, "sin repetición"
         conteo.update(elegidos)
-    # Uniforme: 0.3 de probabilidad por elemento (20000 * 3 / 10 = 6000).
     for elemento in elementos:
         assert abs(conteo[elemento] / 6000 - 1.0) < 0.03
 
@@ -86,7 +85,6 @@ def test_cada_pj_es_elegido_aproximadamente_el_62_5_por_ciento():
         for objetivo in select_area_targets(actor, ctx, AreaTargeting()):
             conteo[objetivo.name] += 1
     for nombre in ("PJ0", "PJ1", "PJ2", "PJ3"):
-        # media de k = 2.5 sobre 4 objetivos -> 62.5%.
         assert abs(conteo[nombre] / 20000 - 0.625) <= 0.02, f"{nombre}: {conteo[nombre]}"
 
 
@@ -111,7 +109,6 @@ def test_min_y_max_targets_se_respetan():
         objetivos = select_area_targets(actor, ctx, AreaTargeting(min_targets=2, max_targets=3))
         assert 2 <= len(objetivos) <= 3
 
-    # Un máximo mayor que los objetivos disponibles se recorta.
     for _ in range(200):
         objetivos = select_area_targets(actor, ctx, AreaTargeting(min_targets=1, max_targets=99))
         assert 1 <= len(objetivos) <= 4
@@ -149,7 +146,6 @@ def test_nunca_se_eligen_aliados_lanzador_ni_muertos():
 # --- Daño compartido ------------------------------------------------------- #
 
 def _save_forzado(monkeypatch, exitos):
-    """Fuerza el resultado de las salvaciones en orden."""
     from dnd_sim.rules import saves as saves_mod
 
     llamadas = {"n": 0}
@@ -186,7 +182,6 @@ def test_el_dano_se_tira_una_sola_vez_y_se_comparte(monkeypatch):
         return 20
 
     monkeypatch.setattr(area_mod, "roll_dice", fake_roll_dice)
-    # El primero supera la salvación (mitad), el segundo falla (completo).
     _save_forzado(monkeypatch, [True, False])
 
     accion.execute(ctx)
@@ -208,7 +203,6 @@ def test_la_resistencia_se_aplica_solo_a_quien_la_tiene(monkeypatch):
     actor.actions = [accion]
 
     monkeypatch.setattr(area_mod, "roll_dice", lambda expr, rng, crit=False: 20)
-    # El primero supera (0 daño), el segundo falla (daño completo).
     _save_forzado(monkeypatch, [True, False])
 
     accion.execute(ctx)

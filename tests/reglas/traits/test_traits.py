@@ -1,4 +1,4 @@
-"""Rasgos especiales de monstruos: Blood Frenzy del sahuagin.
+﻿"""Rasgos especiales de monstruos: Blood Frenzy del sahuagin.
 
 Los rasgos se parsean de ``special_abilities`` (fixture real de la API) y se
 aplican en la única fuente del modo de tirada:
@@ -62,8 +62,6 @@ def test_el_sahuagin_carga_su_rasgo_blood_frenzy(monkeypatch):
     rasgo = sahuagin.traits[0]
     assert rasgo.name == "Blood Frenzy"
     assert "advantage" in rasgo.desc.lower()   # descripción de la API, de referencia
-    # Los rasgos no combativos (Limited Amphibiousness, Shark Telepathy)
-    # no se modelan.
     assert len(sahuagin.traits) == 1
 
 
@@ -74,11 +72,6 @@ def test_un_monstruo_sin_rasgos_modelables_no_tiene_traits(monkeypatch):
 
 
 def test_parse_traits_solo_registra_lo_modelable():
-    # Del lich solo se modela Turn Resistance: Legendary Resistance,
-    # Spirit Jar y Protective Magic no cambian un combate (o los gestiona
-    # otro parser). El lich 2024 ya no declara Turn Resistance en la ficha,
-    # así que la entrada se inyecta sobre datos sintéticos para seguir
-    # cubriendo que el parser solo registra lo modelable.
     lich = _datos("lich")
     datos = dict(lich, special_abilities=[
         *(lich.get("special_abilities") or []),
@@ -118,7 +111,6 @@ def test_blood_frenzy_no_aplica_a_un_objetivo_a_toda_vida():
 
 
 def test_blood_frenzy_solo_es_en_ataques_cuerpo_a_cuerpo():
-    """La SRD dice «melee attack rolls»: a distancia no aplica."""
     sahuagin = _sahuagin_con_rasgo()
     herido = _pj()
     herido.hp = 17
@@ -137,7 +129,6 @@ def test_blood_frenzy_no_aplica_a_criaturas_sin_el_rasgo():
 
 
 def test_blood_frenzy_se_anula_con_una_desventaja():
-    """Ventaja y desventaja a la vez se anulan (regla 5e)."""
     sahuagin = _sahuagin_con_rasgo()
     sahuagin.attacks_with_disadvantage = True
     herido = _pj()
@@ -158,7 +149,6 @@ def test_blood_frenzy_aparece_en_el_log_del_ataque():
     attack_roll(sahuagin, objetivo, _ataque_melee(), random.Random(7),
                 log=log, verbose=True)
     assert log, "el ataque debe registrarse"
-    # Impacte o falle, la tirada se resuelve con ventaja y el motivo va en el log.
     assert any("ventaja" in linea for linea in log)
     assert any("Blood Frenzy" in linea for linea in log)
 
@@ -168,7 +158,6 @@ def test_blood_frenzy_actua_durante_el_combate_completo(monkeypatch):
     objetivo = _pj(hp=100)
     res = run_combat([objetivo, sahuagin], random.Random(3), verbose=True,
                      max_rounds=8)
-    # Tras la primera herida, los ataques del sahuagin van con ventaja.
     assert any("Blood Frenzy" in linea for linea in res.log), \
         "el sahuagin debe atacar con ventaja a un objetivo herido"
     assert objetivo.hp < 100, "el sahuagin debe llegar a herir al objetivo"
@@ -178,10 +167,8 @@ def test_blood_frenzy_actua_durante_el_combate_completo(monkeypatch):
 
 def test_hooks_solo_devuelve_los_que_sobrescriben_el_hook():
     base = Trait(name="Base")
-    # Lista vacía/sin rasgos: nada que despachar.
     assert hooks(None, "modify_attack_modifiers") == []
     assert hooks([], "modify_attack_modifiers") == []
-    # La implementación por defecto de Trait es no-op: no se llama nunca.
     assert hooks([base], "modify_attack_modifiers") == []
     activos = hooks([base, BloodFrenzy(name="Blood Frenzy")],
                     "modify_attack_modifiers")
@@ -189,7 +176,6 @@ def test_hooks_solo_devuelve_los_que_sobrescriben_el_hook():
 
 
 def test_hooks_con_un_nombre_fuera_del_catalogo_lanza_error():
-    # Un typo se detecta en la primera llamada, no a mitad de un combate.
     with pytest.raises(ValueError, match="Hook de rasgo desconocido"):
         hooks([BloodFrenzy(name="Blood Frenzy")], "modify_attack_modifierr")
 
@@ -204,14 +190,12 @@ def test_el_catalogo_cubre_hooks_que_los_rasgos_aun_no_usan():
 # --- Hooks nuevos: salvaciones, pruebas e inicio de turno ------------------- #
 
 class _RasgoDeSalvacion(Trait):
-    """Rasgo de prueba: ventaja en cualquier salvación."""
 
     def modify_save_modifiers(self, mods, target, ability, kind=None):
         mods.advantage_sources.append("rasgo de salvación")
 
 
 class _RasgoDePrueba(Trait):
-    """Rasgo de prueba: ventaja en cualquier prueba de característica."""
 
     def modify_check_modifiers(self, mods, target, ability, skill=None):
         mods.advantage_sources.append("rasgo de prueba")
@@ -222,13 +206,10 @@ def test_el_hook_de_salvaciones_alimenta_save_modifiers():
     pj.traits = [_RasgoDeSalvacion(name="Prueba")]
     assert save_modifiers(pj, "dex").mode is RollMode.ADVANTAGE
     assert saving_throw(pj, "dex", 30, random.Random(1)).mode is RollMode.ADVANTAGE
-    # Sin rasgo, la salvación sigue normal.
     assert save_modifiers(_pj(), "dex").mode is RollMode.NORMAL
 
 
 def test_el_tipo_de_efecto_kind_llega_a_los_rasgos():
-    """``saving_throw`` marca el tipo de efecto (p. ej. 'turn') para los
-    rasgos: es por donde se cuela Turn Resistance en una salvación."""
     vistos: list = []
 
     class RasgoDeSalvacion(Trait):
@@ -240,7 +221,6 @@ def test_el_tipo_de_efecto_kind_llega_a_los_rasgos():
     saving_throw(pj, "dex", 12, random.Random(1))
     saving_throw(pj, "dex", 12, random.Random(1), kind="turn")
     assert vistos == [None, "turn"]
-    # Un combatiente sin rasgos aguanta el parámetro sin más.
     assert saving_throw(_pj(), "wis", 12, random.Random(1),
                         kind="turn").mode is RollMode.NORMAL
 
@@ -267,7 +247,6 @@ def test_on_turn_start_se_dispara_al_inicio_del_turno():
 
 
 def test_on_turn_start_tambien_se_dispara_estando_incapacitado():
-    """Es un efecto automático de la ficha, no una acción."""
     llamadas: list = []
 
     class RasgoDeTurno(Trait):
@@ -286,7 +265,6 @@ def test_on_turn_start_tambien_se_dispara_estando_incapacitado():
 # --- Ganchos de turno ajeno (on_any_turn_start / on_any_turn_end) ----------- #
 
 def _atacante() -> Monster:
-    """Monstruo hostil al PJ para que el combate termine."""
     return Monster(
         name="Orco", max_hp=40, ac=10,
         abilities=Abilities(str=14, dex=12, con=14, int=8, wis=10, cha=8),
@@ -305,7 +283,6 @@ def test_ganchos_de_turno_ajeno_estan_en_el_catalogo_y_sin_override_no_llaman():
     assert callable(base.on_any_turn_end)
     assert hooks([base], "on_any_turn_start") == []
     assert hooks([base], "on_any_turn_end") == []
-    # Sin rasgos que sobrescriban el gancho, el aviso no consume RNG.
     pj = _pj()
     pj.traits = [Trait(name="Base")]
     ctx = _ctx(pj, [pj])
@@ -329,8 +306,6 @@ def test_ganchos_de_turno_ajeno_se_llaman_una_vez_por_turno_en_orden():
     pj.traits = [RasgoEspia(name="Espía")]
     run_combat([pj, _atacante()], random.Random(5), max_rounds=6)
     assert llamadas, "el espía debe ver los turnos del combate"
-    # Pares consecutivos (inicio, fin) del mismo actor; si el combate
-    # termina a mitad de un turno, sobra un «inicio» final.
     i = 0
     while i + 1 < len(llamadas):
         tipo_i, actor_i = llamadas[i]
@@ -354,7 +329,6 @@ def test_ganchos_de_turno_ajeno_reciben_al_combatiente_que_actua():
     pj.traits = [RasgoEspia(name="Espía")]
     run_combat([pj, enemigo], random.Random(5), max_rounds=4)
     assert any(a is pj for a in llamadas)
-    # El espía del PJ ve también los turnos del monstruo.
     assert any(a is enemigo for a in llamadas)
 
 
@@ -378,5 +352,4 @@ def test_ganchos_de_turno_ajeno_no_se_llaman_para_combatientes_muertos():
     ctx = _ctx(vivo, [vivo, muerto])
     _avisar_ganchos_de_turno([vivo, muerto], vivo, ctx, inicio=True)
     _avisar_ganchos_de_turno([vivo, muerto], vivo, ctx, inicio=False)
-    # Solo el rasgo del vivo se avisa (el del muerto, nunca).
     assert llamadas == [("inicio", vivo), ("fin", vivo)]

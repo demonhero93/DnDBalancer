@@ -1,4 +1,4 @@
-"""Flag ``magical``: daño mágico vs no mágico (resistencias/inmunidades
+﻿"""Flag ``magical``: daño mágico vs no mágico (resistencias/inmunidades
 «from nonmagical weapons», Magic Weapons, Bestial Soul, hechizos).
 
 Sin red: los monstruos salen de los fixtures reales de la caché y los
@@ -45,7 +45,6 @@ def _spellcasting(level: int = 1) -> Spellcasting:
 
 
 def test_resistencia_a_bps_del_ghost_aplica_tambien_al_dano_magico():
-    """SRD 5.2.1: el ghost resiste B/P/S sin cualificador «nonmagical»."""
     ghost = load_monster("ghost")
     assert {t.value for t in ghost.resistances} >= \
         {"bludgeoning", "piercing", "slashing"}
@@ -55,13 +54,11 @@ def test_resistencia_a_bps_del_ghost_aplica_tambien_al_dano_magico():
 
 
 def test_inmunidad_a_dano_no_magico_no_afecta_al_magico():
-    """Cobertura del camino nonmagical con objetivo sintético (2014)."""
     objetivo = Monster(name="Z", max_hp=50, ac=10,
                        nonmagical_immunities={"bludgeoning",
                                               "piercing", "slashing"})
     assert apply_damage_modifiers(9, "piercing", objetivo) == 0
     assert apply_damage_modifiers(9, "piercing", objetivo, magical=True) == 9
-    # El lich 2024 no tiene inmunidades B/P/S: ni cualificadas ni planas.
     lich = load_monster("lich")
     assert not lich.nonmagical_immunities
     assert not {t.value for t in lich.immunities} >= \
@@ -82,8 +79,6 @@ def test_tipos_fuera_de_bps_no_usan_los_conjuntos_nonmagical():
 
 
 def test_orden_inmunidad_resistencia_vulnerabilidad_con_nonmagical():
-    """La inmunidad no mágica manda sobre la vulnerabilidad; la resistencia
-    no mágica combinada con vulnerabilidad respeta el orden (½ y luego ×2)."""
     inmune = Monster(name="I", max_hp=50, ac=10,
                      nonmagical_immunities={"bludgeoning"},
                      vulnerabilities={"bludgeoning"})
@@ -116,13 +111,11 @@ def test_el_log_del_ataque_dice_dano_no_magico():
                        nonmagical_resistances={"bludgeoning"})
     assert _tag_modificadores(9, 4, "bludgeoning", objetivo) == \
         " (resistencia a daño no mágico: 9 -> 4)"
-    # El mismo daño mágico no se modifica: no hay etiqueta.
     assert _tag_modificadores(9, 9, "bludgeoning", objetivo,
                               magical=True) == ""
 
 
 def test_ataque_con_magical_true_tambien_se_reduce_contra_el_ghost():
-    """2024: sin cualificador nonmagical, la resistencia no distingue."""
     atacante = _pj(attacks=[Attack("Golpe", "1d8", ability="str",
                                    damage_type="bludgeoning",
                                    attack_bonus=30)])
@@ -137,7 +130,6 @@ def test_ataque_con_magical_true_tambien_se_reduce_contra_el_ghost():
 
 
 def test_tag_del_motor_sin_magical_usa_el_sufijo():
-    """El motor, sin la bandera, etiqueta la resistencia como no mágica."""
     atacante = _pj(attacks=[Attack("Golpe", "1d8", ability="str",
                                    damage_type="bludgeoning",
                                    attack_bonus=30)])
@@ -169,9 +161,6 @@ def test_un_monstruo_sin_magic_weapons_no_marca_nada():
 
 
 def test_las_variantes_de_materiales_siguen_con_aviso(monkeypatch):
-    """«that aren't silvered»/«adamantine»: fuera de alcance (materiales),
-    se omiten con warnings.warn como hasta ahora (textos 2014 sobre la
-    ficha 2024)."""
     silvered = _cache_data("wraith")
     silvered["damage_resistances"] = [
         "bludgeoning, piercing, and slashing from nonmagical weapons "
@@ -212,7 +201,6 @@ def test_un_cantrip_de_salvacion_construye_un_save_damage_magico():
 
 
 def test_el_proyectil_magico_dana_completo_al_ghost():
-    """Magic Missile (daño fijo de hechizo) ignora la resistencia no mágica."""
     spell = parse_spell(_spell_data("magic-missile"), "Test",
                         _spellcasting(level=1))
     accion = spell_action(spell, _spellcasting(level=1))
@@ -228,7 +216,6 @@ def test_el_proyectil_magico_dana_completo_al_ghost():
     hp_antes = ghost.hp
     accion.execute(ctx)
     perdido = hp_antes - ghost.hp
-    # 3 dardos × (1d4+1): mínimo 6; con resistencia no mágica sería 3.
     assert perdido >= 6, f"el daño del hechizo se ha reducido: {perdido}"
 
 
@@ -267,15 +254,11 @@ def test_un_pj_beast_nivel_5_no_supera_la_resistencia():
     trait = apply_beast(pj, level=5)
     arma = trait.natural_attacks[FormOfTheBeast.BITE]
     ghost = load_monster("ghost")
-    # inflict_damage NO aplica modificadores: el caller los aplica (como
-    # hace attack_roll); aquí se comprueba la regla con la bandera real.
     assert apply_damage_modifiers(10, arma.damage_type, ghost,
                                   magical=arma.magical) == 5
 
 
 def test_las_armas_dinamicas_de_la_furia_heredan_el_flag():
-    """Las armas de dynamic_weapons son las MISMAS instancias: sin rage el
-    flag de nivel 6 ya viene de fábrica."""
     pj = _pj(level=6)
     apply_barbarian(pj, level=6)
     trait = apply_beast(pj, level=6)
@@ -290,14 +273,11 @@ def test_las_armas_dinamicas_de_la_furia_heredan_el_flag():
 # --- Furia ------------------------------------------------------------------ #
 
 def test_las_armas_de_furia_no_distinguen_magical():
-    """La Furia (resistencia a B/P/S) es incondicional: mitad igual con
-    daño mágico que con no mágico."""
     barb = BarbarianFeatures(level=1)
     barb.rage_active = True
     objetivo = PlayerCharacter(name="B", max_hp=100, ac=10)
     objetivo.traits = [barb]
     assert barb.modify_incoming_damage(objetivo, 9, "bludgeoning", None) == 4
-    # Fuego no lo toca: devuelve None (sin cambios) — nunca mitad.
     assert barb.modify_incoming_damage(objetivo, 9, "fire", None) in (None, 9)
 
 

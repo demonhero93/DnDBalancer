@@ -1,4 +1,4 @@
-"""Hechizos: estructura, reglas y estados nuevos (concentración, hechizado).
+﻿"""Hechizos: estructura, reglas y estados nuevos (concentración, hechizado).
 
 Los hechizos salen de la API (fixtures reales); los únicos objetos definidos a
 mano son los PJ de prueba.
@@ -48,14 +48,12 @@ from helpers import ctx_3 as _ctx, pj_guerrero100 as _pj
 
 
 def _spellcasting(level: int = 18) -> Spellcasting:
-    """Datos de un lanzador de nivel 18 (como el lich de la API)."""
     return Spellcasting(ability="int", save_dc=20, attack_bonus=12, level=level)
 
 
 # --- Estructura ------------------------------------------------------------ #
 
 def test_el_lanzador_se_lee_de_los_actions():
-    """PHB 2024: el bloque Spellcasting va en `actions` (con usage por hechizo)."""
     data = json.loads((FIXTURES / "lich-2024.json").read_text(encoding="utf-8"))
     sc = parse_spellcasting(data)
     assert sc is not None
@@ -109,7 +107,6 @@ def test_un_cantrip_con_salvacion_usa_la_cd_del_lanzador():
 
 
 def test_un_cantrip_con_varios_elementos_hace_un_ataque_por_elemento():
-    """Eldritch Blast: un ataque independiente por rayo (nivel 11+: 4)."""
     raw = _spell_data("eldritch-blast")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.elements == 4
@@ -127,7 +124,6 @@ def test_los_elementos_se_eligen_al_azar():
     ctx = _ctx(lanzador, [lanzador] + pjs, rng=random.Random(4))
     ctx.combatants = [lanzador] + pjs
     accion.effect.execute(ctx)
-    # 4 rayos a 3 objetivos: al menos dos han sido alcanzados.
     alcanzados = [p for p in pjs if p.hp < p.max_hp]
     assert len(alcanzados) >= 2
 
@@ -165,12 +161,10 @@ def test_la_curacion_solo_se_lanza_contra_un_aliado_herido():
     enemigo = _pj("Enemigo", hp=50)
     ctx = _ctx(lanzador, [lanzador, aliado, enemigo])
 
-    # Sin aliados heridos: la acción no se puede usar.
     assert not accion.can_use(ctx)
     aliado.hp = 40
     assert accion.can_use(ctx)
 
-    # La curación va a un aliado herido (nunca al enemigo).
     accion.execute(ctx)
     assert aliado.hp > 40
     assert enemigo.hp == 50
@@ -218,11 +212,6 @@ def test_solo_se_mantiene_una_concentracion():
 
 
 def test_el_hechizo_verdadero_es_un_ataque_real_con_dano_extra():
-    """True Strike (PHB 2024): ataque real con el arma + daño extra Radiante.
-
-    Ya no da ventaja: tira el ataque con la característica del lanzador y
-    añade 1d6/2d6/3d6 Radiante a nivel 5/11/17.
-    """
     raw = _spell_data("true-strike")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.kind == "attack"
@@ -238,12 +227,10 @@ def test_el_hechizo_verdadero_es_un_ataque_real_con_dano_extra():
     assert atk.damage_bonus == 12          # MOD del lanzador
     assert [d.damage for d in atk.extra_damage] == ["3d6"]
 
-    # Sin ventaja: es un ataque normal.
     objetivo = _pj("Objetivo")
     modo = attack_modifiers(_npc(), objetivo, atk).mode
     assert modo.value == "normal"
 
-    # El daño extra entra en el impacto del ataque (junto al 1d8).
     atacante = _npc("Atacante")
     victima = _pj("Victima")
     ctx = _ctx(atacante, [atacante, victima])
@@ -255,14 +242,12 @@ def test_el_hechizo_verdadero_es_un_ataque_real_con_dano_extra():
 
 
 def test_el_daño_extra_del_hechizo_verdadero_no_baja_de_cinco():
-    """Por debajo del nivel 5 no hay daño extra (solo el 1d8 del arma)."""
     raw = _spell_data("true-strike")
     spell = parse_spell(raw, "Test", _spellcasting(level=1))
     assert spell.extra_damage == []
 
 
 def test_la_guia_suma_un_d4_a_una_prueba_y_no_se_consume():
-    """PHB 2024: la guía dura 1 minuto; no se consume al usarla."""
     objetivo = _pj("Objetivo")
     ctx = _ctx(objetivo, [objetivo])
     apply_condition(objetivo, Condition.GUIDED, ctx)
@@ -270,7 +255,6 @@ def test_la_guia_suma_un_d4_a_una_prueba_y_no_se_consume():
     resultado = ability_check(objetivo, "dex", 10, rng)
     assert 1 <= resultado.bonus - 3 <= 4   # +3 (DES) + 1..4 (la guía)
     assert objetivo.conditions.has(Condition.GUIDED), "la guía no se consume"
-    # Sigue disponible para la siguiente prueba.
     resultado2 = ability_check(objetivo, "dex", 10, rng)
     assert 1 <= resultado2.bonus - 3 <= 4
     assert objetivo.conditions.has(Condition.GUIDED)
@@ -279,7 +263,6 @@ def test_la_guia_suma_un_d4_a_una_prueba_y_no_se_consume():
 # --- Hechizado: los objetivos se invierten --------------------------------- #
 
 def test_el_hechizo_de_hechizar_deja_el_estado_hechizado():
-    """El hechizo de hechizar deja al objetivo CHARMED si falla la salvación."""
     raw = _spell_data("charm-person")
     spell = parse_spell(raw, "Test", _spellcasting())
     assert spell.kind == "condition"
@@ -300,7 +283,6 @@ def test_el_hechizo_de_hechizar_deja_el_estado_hechizado():
 # --- Hechizos de nivel 1 --------------------------------------------------- #
 
 def test_el_tiempo_de_casteo_marca_el_tipo_de_accion():
-    """1 action -> acción; 1 bonus action -> acción bonus; 1 reaction -> reacción."""
     from dnd_sim.model.actions import ActionType
     esperado = {
         "burning-hands": ActionType.ACTION,
@@ -345,7 +327,6 @@ def test_las_ilusiones_sin_estado_en_el_rival_se_ignoran():
 
 
 def test_el_dano_de_un_hechizo_con_slot_escala_con_el_slot():
-    """Con un slot de nivel 1, las Manos Ardientes hacen 3d6 (no 11d6)."""
     raw = _spell_data("burning-hands")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.damage == "3d6"
@@ -360,7 +341,6 @@ def test_el_dano_de_un_hechizo_con_slot_escala_con_el_slot():
 
 
 def test_los_hechizos_con_uso_limitado_tienen_uso_propio(monkeypatch):
-    """PHB 2024: «per day N» son N usos **propios** del hechizo (sin pools)."""
     data = json.loads((FIXTURES / "lich-2024.json").read_text(encoding="utf-8"))
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: data)
     monkeypatch.setattr("dnd_sim.data.api_client.get_spell",
@@ -372,16 +352,13 @@ def test_los_hechizos_con_uso_limitado_tienen_uso_propio(monkeypatch):
     con_uso = [a for a in lich.actions
                if getattr(a, "usage", None) is not None]
     assert con_uso, "el lich debe cargar hechizos con uso limitado"
-    # Cada hechizo tiene su propio objeto de uso (sin pool compartido).
     assert len({id(a.usage) for a in con_uso}) == len(con_uso)
-    # «Per day N»: N usos propios (Chain Lightning y Finger of Death).
     por_dia = [a for a in con_uso
                if a.usage.kind is UsageKind.PER_DAY]
     assert {a.name for a in por_dia} >= {"Chain Lightning", "Finger of Death"}
     for accion in por_dia:
         assert accion.usage.uses_max >= 1
         assert accion.usage.uses_left == accion.usage.uses_max
-    # «A voluntad»: uso ilimitado, siempre disponible (Fireball del lich).
     assert por_nombre["Fireball"].usage.kind is UsageKind.AT_WILL
     assert por_nombre["Fireball"].usage.available
     assert por_nombre["Lightning Bolt"].usage.kind is UsageKind.AT_WILL
@@ -403,7 +380,6 @@ def test_un_uso_gastado_no_afecta_a_los_otros_hechizos(monkeypatch):
         primero.usage.spend()
     assert not primero.can_use()
     assert segundo.usage.available, "el uso gastado no afecta a otros hechizos"
-    # Los hechizos «a voluntad» siguen disponibles.
     assert por_nombre["Fireball"].can_use()
 
 
@@ -417,7 +393,6 @@ def test_el_proyectil_magico_es_dano_automatico():
 
 
 def test_el_proyectil_magico_pasa_por_los_modificadores_de_dano():
-    """El daño fijo también respeta inmunidad/resistencia/vulnerabilidad."""
     lanzador = _npc(name="Lanzador")
     inmune = _pj(name="Inmune")
     inmune.immunities = {DamageType.FORCE}
@@ -435,7 +410,6 @@ def test_el_proyectil_magico_pasa_por_los_modificadores_de_dano():
     lanzar(control, 4)
     ctx_resiste = lanzar(resiste, 4)
 
-    # Misma semilla en los tres => misma tirada de dados.
     assert inmune.hp == inmune.max_hp, "el inmune al daño de fuerza no pierde PV"
     assert any("inmune" in l for l in ctx_inmune.log), ctx_inmune.log
     perdido = control.max_hp - control.hp
@@ -445,7 +419,6 @@ def test_el_proyectil_magico_pasa_por_los_modificadores_de_dano():
 
 
 def test_la_luz_de_hadas_senala_al_objetivo():
-    """Faerie Fire: el objetivo señalado otorga ventaja a los atacantes."""
     raw = _spell_data("faerie-fire")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.kind == "condition"
@@ -462,7 +435,6 @@ def test_la_luz_de_hadas_senala_al_objetivo():
 
 
 def test_el_hechizado_invierte_los_objetivos_de_ataque():
-    """Un combatiente hechizado ataca a los de su propio bando."""
     from dnd_sim.core.targeting import valid_targets
 
     heroe = _pj("Guerrero")
@@ -470,11 +442,9 @@ def test_el_hechizado_invierte_los_objetivos_de_ataque():
                      abilities=Abilities(), attacks=[])
     ctx = _ctx(heroe, [heroe, dragon])
 
-    # Sin hechizar: el héroe ataca al dragón.
     assert valid_targets(heroe, ctx=ctx) == [dragon]
 
     apply_condition(heroe, Condition.CHARMED, ctx, source=dragon)
-    # Hechizado: el objetivo se invierte (ya no es el dragón).
     assert dragon not in valid_targets(heroe, ctx=ctx)
 
 
@@ -485,7 +455,6 @@ def test_el_hechizado_ataca_a_los_de_su_propio_bando():
     mago = Monster(name="Mago", max_hp=100, ac=15, abilities=Abilities(), attacks=[])
     ctx = _ctx(heroe, [heroe, mago])
     apply_condition(heroe, Condition.CHARMED, ctx, source=mago)
-    # El mago es ahora "aliado" del hechizado: no es un objetivo.
     assert mago not in valid_targets(heroe, ctx=ctx)
 
 
@@ -503,7 +472,6 @@ def test_el_lich_carga_sus_hechizos_utiles(monkeypatch):
     assert "Fireball" in nombres
     assert "Lightning Bolt" in nombres
     assert "Finger of Death" in nombres
-    # Los hechizos sin efecto en combate se omiten con aviso.
     assert "Mage Hand" not in nombres
     assert "Prestidigitation" not in nombres
     assert "Detect Magic" not in nombres
@@ -517,7 +485,6 @@ def test_el_ogre_no_carga_hechizos(monkeypatch):
 
 
 def test_un_hechizo_a_voluntad_se_puede_lanzar_en_cada_turno():
-    """Los hechizos a voluntad (y los cantrips) no tienen límite de usos."""
     data = _monstruo_lanzador([("ray-of-frost", "Ray of Frost", 0)],
                               {0: {"type": "at will"}})
     acciones = build_spell_actions(data, "Test", get_spell=_desde_fixture)
@@ -546,12 +513,6 @@ HECHIZOS_TODOS_LOS_NIVELES = [
 
 def _monstruo_lanzador(spells, usos_por_nivel=None, dc=20,
                        proficiency=6) -> dict:
-    """JSON de monstruo sintético 2024 con hechizos (para build_spell_actions).
-
-    ``usos_por_nivel`` asigna a cada hechizo su propio ``usage``: el PHB
-    2024 no tiene pools por nivel («at will» = ilimitado, «per day N» =
-    N usos propios de ese hechizo).
-    """
     spells_json = []
     for indice, nombre, nivel in spells:
         entrada = {"name": nombre, "level": nivel,
@@ -589,9 +550,7 @@ def test_se_cargan_hechizos_de_todos_los_niveles_con_uso_propio():
     por_nombre = {a.name: a for a in acciones}
     assert set(por_nombre) == {"Ray of Frost", "Magic Missile", "Thunderwave",
                                "Scorching Ray", "Delayed Blast Fireball"}
-    # Los cantrips no gastan usos.
     assert por_nombre["Ray of Frost"].usage is None
-    # Cada hechizo tiene su propio uso (sin pool compartido por nivel)...
     assert por_nombre["Magic Missile"].usage is not \
         por_nombre["Thunderwave"].usage
     assert por_nombre["Magic Missile"].usage.uses_max == 4
@@ -599,7 +558,6 @@ def test_se_cargan_hechizos_de_todos_los_niveles_con_uso_propio():
     assert por_nombre["Scorching Ray"].usage.uses_max == 3
     assert por_nombre["Delayed Blast Fireball"].usage.uses_max == 1
     assert por_nombre["Delayed Blast Fireball"].usage.kind is UsageKind.PER_DAY
-    # «A voluntad»: uso ilimitado, siempre disponible.
     data_at_will = _monstruo_lanzador(
         [("magic-missile", "Magic Missile", 1)],
         {"1": {"type": "at will"}})
@@ -620,9 +578,7 @@ def test_gastar_un_uso_no_afecta_a_los_otros_hechizos():
     pool2 = por_nombre["Scorching Ray"].usage
     for _ in range(pool2.uses_max):
         pool2.spend()
-    # Scorching Ray agotado: no se puede lanzar...
     assert not por_nombre["Scorching Ray"].can_use()
-    # ...pero el resto sigue disponible (uso propio, sin pool compartido).
     assert por_nombre["Magic Missile"].can_use()
     assert por_nombre["Thunderwave"].can_use()
     assert por_nombre["Delayed Blast Fireball"].can_use()
@@ -638,7 +594,6 @@ def test_max_spell_level_limita_el_nivel_cargado():
 
 
 def test_un_ataque_de_hechizo_de_nivel_2_se_interpreta_desde_el_texto():
-    """Scorching Ray: la API no trae attack_type; el texto sí (3 rayos)."""
     raw = _spell_data("scorching-ray")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.kind == "attack"
@@ -667,7 +622,6 @@ def test_un_hechizo_de_nivel_7_carga_su_daño_de_slot():
 
 
 def test_un_hechizo_de_nivel_2_con_concentracion_y_salvacion_repetida():
-    """Hold Person: condición con salvación, concentración y repite salvación."""
     raw = _spell_data("hold-person")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.kind == "condition"
@@ -698,7 +652,6 @@ def test_el_upcast_reescala_el_dano_y_la_curacion():
     cura3 = spell_action(cw, sc, slot_level=3)
     assert cura3.effect.effect.heal == "6d8+6"
 
-    # Los cantrips escalan con el lanzador: upcast no les cambia nada.
     rayo = parse_spell(_spell_data("ray-of-frost"), "Test", sc)
     subido2 = spell_action(rayo, sc, slot_level=5)
     assert subido2.effect.attack.damage == rayo.damage
@@ -713,12 +666,10 @@ def test_la_curacion_usa_el_modificador_de_caracteristica_no_el_bono_completo():
     spell = parse_spell(_spell_data("cure-wounds"), "Test", sc)
     assert spell.kind == "heal"
     assert spell.heal == "2d8+5"       # no 2d8+12 (el bono incluye competencia)
-    # Sin dato de competencia se usa el bono de ataque (compatibilidad).
     assert Spellcasting(attack_bonus=12).heal_modifier == 12
 
 
 def test_initialize_slots_usa_la_tabla_local_de_un_lanzador_completo():
-    """El PHB 2024 no trae pools en la ficha: la tabla es local (PHB)."""
     data = json.loads((FIXTURES / "lich-2024.json").read_text(encoding="utf-8"))
     sc_api = parse_spellcasting(data)
     assert sc_api.slots == {}, "la API de 2024 no trae pools de slots"
@@ -741,15 +692,12 @@ def test_el_import_estrella_de_spells_no_falla():
 # --- Acción bonus y reacciones --------------------------------------------- #
 
 def test_un_hechizo_de_accion_bonus_se_comprueba_en_su_fase():
-    """El efecto interno comparte el tipo de acción del hechizo (bug corregido)."""
     spell = Spell(name="Llamas", level=1, kind="fixed", damage="1d6",
                   damage_type="fire", action_type=ActionType.BONUS_ACTION)
     accion = spell_action(spell, Spellcasting())
     assert accion.action_type is ActionType.BONUS_ACTION
     assert accion.effect.action_type is ActionType.BONUS_ACTION
-    # En la fase de acción bonus (acción ya gastada) sí está disponible...
     assert accion.can_use(TurnResources(action_used=True))
-    # ...pero no si la acción bonus ya se ha usado.
     assert not accion.can_use(TurnResources(bonus_action_used=True))
     assert not accion.can_use(
         TurnResources(action_used=True, bonus_action_used=True))
@@ -775,7 +723,6 @@ def test_las_reacciones_se_disparan_al_recibir_dano_y_se_recargan():
     assert defensor.state.reaction_used is True
     assert any("reacciona con Hellish Rebuke" in linea for linea in log)
     assert ctx.action_uses.get("Hellish Rebuke") == 1
-    # Una sola reacción hasta que empiece su turno.
     assert trigger_reaction(defensor, ctx) is False
     begin_turn(defensor, ctx)
     assert defensor.state.reaction_used is False
@@ -821,7 +768,6 @@ def test_la_reaccion_gasta_su_uso_propio():
                         action_uses={})
     assert trigger_reaction(lanzador, ctx) is True
     assert pool.uses_left == 3
-    # Sin slots no se puede reaccionar (el efecto se comprueba igual).
     for _ in range(pool.uses_left):
         pool.spend()
     begin_turn(lanzador, ctx)

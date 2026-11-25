@@ -1,4 +1,4 @@
-"""Razas: competencias y hechizos parseados y aplicados al personaje."""
+﻿"""Razas: competencias y hechizos parseados y aplicados al personaje."""
 import pytest
 
 from dnd_sim import Abilities, PlayerCharacter, Race, load_race, parse_race
@@ -12,7 +12,6 @@ from helpers import abilities_2 as _abilities, pj_4 as _pj
 
 
 def _keen_senses() -> dict:
-    """Rasgo real de la API: elfo, habilidad a elegir."""
     return {
         "index": "keen-senses",
         "name": "Keen Senses",
@@ -37,7 +36,6 @@ def _keen_senses() -> dict:
 
 
 def _fiendish_legacy() -> dict:
-    """Rasgo real de la API: tiefling, hechizos solo en la descripción."""
     return {
         "index": "fiendish-legacy",
         "name": "Fiendish Legacy",
@@ -182,7 +180,6 @@ def test_apply_race_añade_competencias_fijas():
     assert pj.skill_proficiencies == {"intimidation"}
     assert pj.race is race
     assert pj.skill_bonus("intimidation") == 3  # mod 0 + PB 3
-    # La raza no toca salvaciones ni características.
     assert pj.save_proficiencies == set()
     assert pj.abilities.mod("str") == 0
 

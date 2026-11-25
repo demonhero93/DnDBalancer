@@ -1,4 +1,4 @@
-"""Features de la subclase Path of the Berserker del bárbaro (PHB 2024).
+﻿"""Features de la subclase Path of the Berserker del bárbaro (PHB 2024).
 
 Cubre la tabla de features, Frenzy (daño extra), Mindless Rage
 (inmunidad + purga), Retaliation (reacción) e Intimidating Presence
@@ -41,7 +41,6 @@ from helpers import abilities_2 as _abilities, pj_5 as _pj, monstruo_1 as _monst
 
 
 def _berserker(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo de la subclase."""
     apply_barbarian(pj, level=level)
     return apply_berserker(pj, level=level)
 
@@ -52,7 +51,6 @@ from helpers import ctx_berserker as _ctx
 
 
 def _furia_lista(pj, level=5):
-    """Subclase aplicada con Furia activa y Ataque Temerario usado."""
     sub = _berserker(pj, level)
     barb = _barbaro(pj)
     barb.activate(1)
@@ -115,7 +113,6 @@ def test_frenzy_paga_bonus_de_furia():
     sub, _ = _furia_lista(pj, level=5)
     bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                     rng=random.Random(0), atk=pj.attacks[0])
-    # rage_damage(5) = 2 → 2d6 (2..12).
     assert isinstance(bonus, int)
     assert 2 <= bonus <= 12
 
@@ -152,27 +149,21 @@ def test_frenzy_sin_ataque_temerario_no_paga():
 
 
 def test_frenzy_se_paga_en_la_primera_acertada_que_cualifica():
-    """Si la primera acertada no cualifica, el siguiente del turno sí paga."""
     pj = _pj()
     monstruo = _monstruo()
     sub = _berserker(pj, level=5)
     barb = _barbaro(pj)
-    # 1ª acertada sin Furia: no paga y NO consume el turno…
     assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                    rng=random.Random(0),
                                    atk=pj.attacks[0]) == 0
-    # …y con Furia y Temerario activados después, esa misma acertada
-    # posterior del turno sí paga.
     barb.activate(1)
     barb.reckless_active = True
     assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                    rng=random.Random(1),
                                    atk=pj.attacks[0]) > 0
-    # Una vez pagada, el resto del turno no vuelve a pagar.
     assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                    rng=random.Random(2),
                                    atk=pj.attacks[0]) == 0
-    # Al empezar el turno vuelve a evaluar.
     sub.on_turn_start(pj)
     assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                    rng=random.Random(3),
@@ -183,16 +174,13 @@ def test_frenzy_no_paga_fuera_de_su_turno_ni_en_reacciones():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    # Turno ajeno (el ctx lo lleva otro actor).
     assert sub.extra_attack_damage(
         pj, monstruo, AttackRange.MELEE, ctx=SimpleNamespace(actor=monstruo),
         rng=random.Random(0), atk=pj.attacks[0]) == 0
-    # Reacción (marcada is_reaction).
     assert sub.extra_attack_damage(
         pj, monstruo, AttackRange.MELEE,
         ctx=SimpleNamespace(actor=pj, is_reaction=True),
         rng=random.Random(1), atk=pj.attacks[0]) == 0
-    # Sin pago, el turno sigue disponible para un ataque propio.
     assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
                                    rng=random.Random(2),
                                    atk=pj.attacks[0]) > 0
@@ -226,8 +214,6 @@ def test_frenzy_solo_ataques_de_fuerza():
 
 
 def test_frenzy_no_paga_en_nivel_minimo_de_subclase():
-    # apply_berserker con level explícito por debajo de 3 se recorta a 3;
-    # el gate de nivel usa el nivel del trait, no el del PJ.
     pj = _pj(level=1)
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=3)
@@ -401,7 +387,6 @@ def test_presencia_uso_gratis_no_toca_furia(monkeypatch):
     monkeypatch.setattr(
         "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw",
         _salvacion_fallida)
-    # Variante gratis forzada (con ambas disponibles compiten con pick).
     monkeypatch.setattr(
         "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick",
         lambda rng, opciones: "gratis")
@@ -439,7 +424,6 @@ def test_presencia_uso_adicional_gasta_un_uso_de_furia(monkeypatch):
                   if isinstance(a, IntimidatingPresenceAction))
     accion.execute(ctx)
     assert furia.usage.uses_left == usos_antes - 1
-    # La variante de Furia restaura el uso gratis diario.
     assert sub.presence_usage.available
 
 
@@ -456,7 +440,6 @@ def test_presencia_sin_usos_no_esta_disponible():
                   if isinstance(a, IntimidatingPresenceAction))
     ctx = _presencia_ctx(pj, monstruo)
     assert not accion.can_use(ctx)
-    # execute tampoco paga ni loguea (red de seguridad).
     accion.execute(ctx)
     assert not any("Presencia intimidante" in line for line in ctx.log)
 

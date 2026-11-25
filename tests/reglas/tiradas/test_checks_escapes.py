@@ -1,4 +1,4 @@
-"""Pruebas de característica, escape de estados y distancia/cobertura."""
+﻿"""Pruebas de característica, escape de estados y distancia/cobertura."""
 import json
 import random
 from collections import Counter
@@ -39,7 +39,6 @@ from helpers import ctx_5 as _ctx, pj_guerrero500 as _pj
 
 
 def _duelo(ac: int = 11):
-    """Atacante NPC con +0 a impacto y objetivo PJ con CA 11 -> 50% normal."""
     atacante = Monster(name="Atacante", max_hp=500, ac=10, abilities=Abilities())
     objetivo = _pj("Objetivo", hp=500, ac=ac)
     return atacante, objetivo
@@ -114,11 +113,9 @@ def test_dos_ventajas_y_una_desventaja_se_anulan():
 
 
 def test_sin_autoexito_ni_autofallo_en_pruebas():
-    """Regla 5e: el 20 natural no es éxito automático ni el 1 fallo."""
     objetivo = _pj()
     objetivo.abilities = Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10)
     objetivo.save_overrides.clear()
-    # Con bonus -30 y CD 15, un 20 natural (20-30 = -10) falla.
     objetivo.abilities = Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10)
     checks = []
     original = ability_check_bonus
@@ -160,7 +157,6 @@ def test_los_flags_de_prueba_son_por_caracteristica():
 # --- Escape de estados ------------------------------------------------------ #
 
 def test_el_escape_de_la_telaraña_se_parsea_del_texto():
-    """Texto SRD 2014: la telaraña 2024 ya no trae escape (usa salvación)."""
     desc = ("The target is restrained by webbing. As an action, the restrained "
             "target can make a DC 12 Strength check, bursting the webbing.")
     escape = parse_escape(desc, "Giant Spider", "Web")
@@ -170,7 +166,6 @@ def test_el_escape_de_la_telaraña_se_parsea_del_texto():
 
 
 def test_la_telaraña_2024_es_un_condition_action_con_salvacion_des(monkeypatch):
-    """SRD 2024: Web es salvación DES CD 13 (sin ataque y sin escape)."""
     araña = _load(monkeypatch, "giant-spider")
     web = next(a for a in araña.actions if getattr(a, "name", "") == "Web")
     assert isinstance(web, ConditionAction)
@@ -203,9 +198,7 @@ def test_el_escape_se_intenta_al_inicio_del_turno(monkeypatch):
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
 
     ctx = _ctx(actor=objetivo, combatants=[objetivo], rng=random.Random(2))
-    # Fuera del turno no hay intentos.
     assert ctx.log == []
-    # Al inicio del turno, se intenta (y se registra).
     begin_turn(objetivo, ctx)
     assert any("prueba STR" in line for line in ctx.log), ctx.log
 
@@ -246,7 +239,6 @@ def test_escape_con_fallo_la_condicion_sigue(monkeypatch):
 
 
 def _check_fijo(exito: bool):
-    """Devuelve una función ability_check con el resultado forzado."""
     from dnd_sim.rules.checks import CheckResult
 
     def _fake(target, ability, dc, rng, mode=None, ctx=None):
@@ -256,7 +248,6 @@ def _check_fijo(exito: bool):
 
 
 def test_probabilidad_de_liberarse_con_cd_12():
-    """CD 12 con bonus +0 -> ~45% por intento; media ~2,2 intentos."""
     objetivo = _pj("Objetivo")
     intentos = 20000
     exitos = 0
@@ -266,7 +257,6 @@ def test_probabilidad_de_liberarse_con_cd_12():
             exitos += 1
     assert abs(exitos / intentos - 0.45) <= 0.015, exitos / intentos
 
-    # Media de intentos hasta liberarse (geométrica con p = 0,45).
     rng2 = random.Random(4321)
     rondas = []
     for _ in range(5000):
@@ -320,7 +310,6 @@ def test_dos_instancias_consumes_action_solo_intenta_la_primera():
     ctx.escape_attempts = intentos
     begin_turn(objetivo, ctx)
     assert intentos.get("restrained") == 1, intentos
-    # La condición sigue (el escape falló), pero solo se intentó una vez.
     assert objetivo.conditions.has(Condition.RESTRAINED)
 
 
@@ -351,7 +340,6 @@ def test_con_una_sola_caracteristica_no_consume_rng():
     ctx = _ctx(actor=objetivo, combatants=[objetivo], rng=random.Random(2))
     estado = ctx.rng.getstate()
     attempt_escapes(objetivo, ctx)
-    # Solo consume el RNG de la propia prueba (un d20), no el de elegir.
     assert ctx.rng.getstate() != estado
 
 
@@ -386,13 +374,11 @@ def test_una_condicion_sin_salvacion_ni_escape_lanza_value_error():
 
 
 def test_el_fixture_de_la_constriccion_tiene_escape_y_avisa_de_grappled(monkeypatch):
-    """Valores leídos del JSON del fixture."""
     data = _data("giant-constrictor-snake") if (
         FIXTURES / "giant-constrictor-snake.json").exists() else None
     if data is None:
         pytest.skip("sin fixture de giant-constrictor-snake")
     bruto = next(a for a in data["actions"] if a["name"] == "Constrict")
-    # El fixture 2024 usa CD de escape 14 (antes 16).
     assert "escape DC 14" in bruto["desc"]
     escape = parse_escape(bruto["desc"], "Giant Constrictor Snake", "Constrict")
     assert escape.dc == 14
@@ -401,7 +387,6 @@ def test_el_fixture_de_la_constriccion_tiene_escape_y_avisa_de_grappled(monkeypa
 
 
 def test_un_pj_restringido_intenta_escapar_igual_que_un_monstruo(monkeypatch):
-    """Un PJ restringido por un monstruo intenta escapar en su turno."""
     araña = _load(monkeypatch, "giant-spider")
     objetivo = _pj("Objetivo", hp=500)
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
@@ -412,13 +397,11 @@ def test_un_pj_restringido_intenta_escapar_igual_que_un_monstruo(monkeypatch):
 
 
 def test_el_orden_de_begin_turn_recarga_escape_y_salto():
-    """(1) recursos, (2) recarga, (3) escape, (4) salto de turno."""
     objetivo = _pj("Objetivo")
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
     ctx = _ctx(actor=objetivo, combatants=[objetivo], rng=random.Random(2))
     begin_turn(objetivo, ctx)
-    # El escape se registra antes de cualquier salto de turno.
     indice_escape = next(i for i, l in enumerate(ctx.log) if "prueba" in l)
     assert indice_escape >= 0
 
@@ -451,14 +434,12 @@ def test_la_ca_efectiva_sube_dos_a_distancia():
 
 
 def test_contra_un_objetivo_a_distancia_baja_el_impacto():
-    """CA 11 (+2 = 13) con +0 a impacto: 40% de impacto."""
     atacante, objetivo = _duelo()
     objetivo.state.at_range = True
     atk = _ataque(AttackRange.MELEE)
     tasa = _tasa_de_impacto(atacante, objetivo, atk)
     assert abs(tasa - 0.40) <= 0.015, tasa
 
-    # También a distancia.
     atacante2, objetivo2 = _duelo()
     objetivo2.state.at_range = True
     atk2 = _ataque(AttackRange.RANGED)
@@ -480,7 +461,6 @@ def test_melee_or_ranged_consume_rng_siempre_y_el_estado_lo_sigue():
 
 
 def test_el_estado_cambia_ataque_a_ataque_en_un_multiataque(monkeypatch):
-    """Un multiataque que mezcla melee y ranged va alternando."""
     dragon = _load(monkeypatch, "adult-red-dragon")
     objetivo = _pj("Objetivo", hp=5000, ac=11)
     objetivo.state.at_range = False
@@ -488,7 +468,6 @@ def test_el_estado_cambia_ataque_a_ataque_en_un_multiataque(monkeypatch):
     rng = random.Random(3)
     log: list[str] = []
     for _ in range(20):
-        # El dragón 2024 no tiene Claw: sus garras se llaman Rend.
         ataque = next(a for a in dragon.attacks if a.name == "Rend")
         ataque.range_type = AttackRange.RANGED
         attack_roll(dragon, objetivo, ataque, rng, log)
@@ -505,14 +484,11 @@ def test_objetivo_derribado_y_melee_or_ranged_depende_del_modo():
     for _ in range(20000):
         rango = resolve_attack_range(atk, rng)
         modos[attack_modifiers(atacante, objetivo, atk, rango).mode] += 1
-    # Cuerpo a cuerpo -> ventaja; a distancia -> desventaja.
     assert abs(modos[RollMode.ADVANTAGE] / 20000 - 0.5) <= 0.03, modos
     assert abs(modos[RollMode.DISADVANTAGE] / 20000 - 0.5) <= 0.03, modos
 
 
 def test_un_ataque_a_distancia_deja_al_atacante_a_distancia():
-    """La telaraña 2024 ya no tiene ataque a distancia: el comportamiento
-    (rango → estado at_range) se cubre con cualquier ataque a distancia."""
     atacante, objetivo = _duelo()
     atk = _ataque(AttackRange.RANGED)
     rng = random.Random(2)
@@ -529,17 +505,12 @@ def test_la_cobertura_no_cambia_las_salvaciones():
     objetivo.state.at_range = True
     rng = random.Random(4)
     resultado = saving_throw(objetivo, "dex", 10, rng)
-    # La CA no afecta a la supervivencia; el bonus es el de la característica.
     assert resultado.bonus == objetivo.abilities.mod("dex")
 
 
 # --- Integración ------------------------------------------------------------ #
 
 def test_en_un_combate_la_condicion_con_escape_se_libera_en_el_turno_del_pj():
-    """Integración: el impacto inmoviliza (salvación DES) y, si la condición
-    trae escape, el PJ lo intenta al inicio de su turno. Ninguna ficha 2024
-    del SRD trae escape en una condición modelada, así que el enemigo se
-    construye aquí."""
     enemigo = Monster(
         name="Tramposo", max_hp=100, ac=10,
         abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),

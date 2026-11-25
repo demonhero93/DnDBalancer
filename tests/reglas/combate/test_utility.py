@@ -1,4 +1,4 @@
-"""Utilitarias de combate (UTILITY_ACTION_PROBABILITY): Esquivar, Agarrar y Empujar.
+﻿"""Utilitarias de combate (UTILITY_ACTION_PROBABILITY): Esquivar, Agarrar y Empujar.
 
 Cubre la puerta de decisión (disponibilidad primero, probabilidad después),
 el consumo de RNG (ninguno en 0.0 y en 1.0), la frecuencia configurada, el
@@ -69,7 +69,6 @@ def test_p_uno_siempre_decide_sin_consumir_rng(monkeypatch):
 
 
 def test_actor_no_disponible_no_consulta_la_probabilidad(monkeypatch):
-    # Disponibilidad primero: muerto no llega a la tirada de decisión.
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 0.5)
     rng = random.Random(11)
     pj, mon = _pj(), _mon()
@@ -88,7 +87,6 @@ def test_agarrar_aplica_agarrado_con_escape_de_acción(monkeypatch):
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
     rng = random.Random(5)
     pj, mon = _pj(), _mon()
-    # Derribado: vacía el pool de empujar y fija el tipo «agarrar».
     apply_condition(mon, Condition.PRONE, None)
     ctx = _ctx(pj, [pj, mon], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
@@ -108,7 +106,6 @@ def test_quien_ya_agarra_no_agarra_de_nuevo_y_empuja(monkeypatch):
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
     rng = random.Random(9)
     pj, mon = _pj(), _mon()
-    # Ya tiene agarrada a esta criatura: el pool de agarrar queda vacío.
     mon.conditions.add(ConditionInstance(Condition.GRAPPLED, source=pj))
     ctx = _ctx(pj, [pj, mon], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
@@ -125,7 +122,6 @@ def test_quien_ya_agarra_no_agarra_de_nuevo_y_empuja(monkeypatch):
 
 
 def test_sin_pools_disponibles_no_consume_rng(monkeypatch):
-    # Ya agarrando + objetivo derribado: no hay nada que hacer.
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
     rng = random.Random(13)
     pj, mon = _pj(), _mon()
@@ -151,14 +147,12 @@ def test_ataque_a_distancia_no_se_sustituye(monkeypatch):
 
 
 def test_agarrar_admite_hasta_un_tamano_mayor(monkeypatch):
-    """Un objetivo un tamaño mayor (medium → large) sí se puede agarrar."""
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
     rng = random.Random(21)
     pj = _pj()
     ogro = _mon("Ogro")
     ogro.size = "large"
-    # Derribado: vacía pool_empujar y fuerza la vía Agarrar.
     apply_condition(ogro, Condition.PRONE, None)
     ctx = _ctx(pj, [pj, ogro], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
@@ -168,7 +162,6 @@ def test_agarrar_admite_hasta_un_tamano_mayor(monkeypatch):
 
 
 def test_agarrar_no_alcanza_dos_tamanos_mayores(monkeypatch):
-    """medium no agarra a huge (dos tamaños más grande): solo Empujar."""
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
     rng = random.Random(23)
@@ -191,7 +184,6 @@ def test_esquivar_activa_el_estado_y_bloquea_la_siguiente_utilitaria():
     utility.DodgeAction().execute(ctx)
     assert pj.state.dodging is True
     assert any("esquiva" in linea for linea in ctx.log)
-    # Ya esquivando: no se vuelve a ofrecer hasta su próximo turno.
     assert utility.hay_utilitaria_accion(pj) is False
 
 
@@ -203,7 +195,6 @@ def test_esquivar_da_desventaja_ataques_y_ventaja_en_destreza():
     assert "Esquivar" in mods.disadvantage_sources
     assert "Esquivar" in save_modifiers(objetivo, "dex").advantage_sources
     assert "Esquivar" not in save_modifiers(objetivo, "str").advantage_sources
-    # Incapacitado: la esquiva se pierde al instante.
     apply_condition(objetivo, Condition.INCAPACITATED, None)
     mods2 = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE)
     assert "Esquivar" not in mods2.disadvantage_sources

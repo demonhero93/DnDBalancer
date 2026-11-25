@@ -1,4 +1,4 @@
-import json
+﻿import json
 import random
 import re
 from pathlib import Path
@@ -10,8 +10,6 @@ from dnd_sim import Monster, PlayerCharacter
 from dnd_sim.engine.combat import run_combat
 from dnd_sim.data.loader import load_monster
 
-# Snapshot congelado: no regenerar — los valores exactos de regresión
-# dependen de esta ficha (véase tests/fixtures/frozen/README.md).
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "frozen" / "ogre.json"
 
 
@@ -43,7 +41,6 @@ def test_immunity_zero():
 
 def test_resistance_then_vulnerability_same_type():
     t = _target(resistances={"acid"}, vulnerabilities={"acid"})
-    # 7 -> 3 (resistencia) -> 6 (vulnerabilidad)
     assert apply_damage_modifiers(7, "acid", t) == 6
 
 
@@ -53,10 +50,8 @@ def test_no_modifiers_unchanged():
 
 
 def test_strings_are_converted():
-    # Combatant normaliza strings a DamageType.
     t = Monster(name="T", max_hp=10, ac=10, resistances={"fire"})
     assert DamageType.FIRE in t.resistances
-    # Attack también acepta str.
     atk = Attack("Golpe", "1d8", damage_type="fire")
     assert atk.damage_type == DamageType.FIRE
 
@@ -69,7 +64,6 @@ def test_invalid_damage_type_raises():
 
 
 def test_immune_target_takes_zero_damage(monkeypatch):
-    """Con semilla fija, un inmune al tipo del ataque recibe 0 en cada impacto."""
     atk = Attack("Espada", "1d6", ability="str", damage_type="slashing")
     attacker = PlayerCharacter(
         name="Atacante", max_hp=20, ac=10,
@@ -85,18 +79,6 @@ def test_immune_target_takes_zero_damage(monkeypatch):
 
 
 def test_regression_guerrero_vs_ogro(monkeypatch):
-    """Regresión A.
-
-    **Cambió de forma legítima**: la jabalina del Ogro es un ataque "cuerpo a
-    cuerpo o a distancia" (MELEE_OR_RANGED) y ahora el rango se decide con
-    ``pick`` en **cada** ataque (consume RNG). Antes: PJ 0.108 / NPC 0.892,
-    5.881 rondas, 1.073 / 27.503.
-
-    **Fixture 2024 (SRD 5.2.1)**: el Ogro pasa a 68 PV (antes 59) y sus
-    dados de daño cambiaron; valores recalculados con la misma semilla.
-
-    Sin utilitarias (p=0): la regresión fija el stream de RNG original.
-    """
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
@@ -117,14 +99,6 @@ def test_regression_guerrero_vs_ogro(monkeypatch):
 
 
 def test_regression_guerrero_vs_owlbear(monkeypatch):
-    """Regresión B.
-
-    **Fixture 2024 (SRD 5.2.1)**: el búho ataca con Multiattack + Rend
-    (2d8+5) y sus números cambiaron; valores recalculados con la misma
-    semilla.
-
-    Sin utilitarias (p=0): la regresión fija el stream de RNG original.
-    """
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     data = json.loads((Path(__file__).parents[2] / "fixtures" / "frozen"
                        / "owlbear.json").read_text(encoding="utf-8"))
@@ -146,7 +120,6 @@ def test_regression_guerrero_vs_owlbear(monkeypatch):
 
 
 def test_attack_roll_log_modifier(monkeypatch, capsys):
-    # Smoke: el motor no explota con modificadores y registra el modificador en el log.
     a = PlayerCharacter(
         name="A", max_hp=10, ac=5,
         abilities=Abilities(str=16), attacks=[Attack("Golpe", "1d8", ability="str", damage_type="fire")],
@@ -157,7 +130,6 @@ def test_attack_roll_log_modifier(monkeypatch, capsys):
 
 
 def test_etiqueta_de_modificadores_se_deriva_del_dano_final():
-    """El tag del log no reimplementa la regla: sale del resultado real."""
     from dnd_sim.engine.combat import _tag_modificadores
 
     assert _tag_modificadores(7, 3, "bludgeoning",
@@ -168,15 +140,11 @@ def test_etiqueta_de_modificadores_se_deriva_del_dano_final():
         == " (vulnerable: 5 -> 10)"
     assert _tag_modificadores(7, 0, "poison", _target(immunities={"poison"})) \
         == " (inmune)"
-    # Sin daño que modificar (o sin cambio) no hay etiqueta.
     assert _tag_modificadores(7, 7, "fire", _target(vulnerabilities={"fire"})) == ""
     assert _tag_modificadores(0, 0, "fire", _target(immunities={"fire"})) == ""
 
 
 def test_un_petrificado_resiste_y_el_log_lo_dice():
-    """Petrificado resiste todo el daño; la regla vive en
-    apply_damage_modifiers y el log la refleja (el bloque duplicado de
-    attack_roll no contemplaba el petrificado)."""
     from dnd_sim.engine.combat import attack_roll
     from dnd_sim.rules.conditions import Condition, apply_condition
 
@@ -217,12 +185,10 @@ def test_danio_medio_por_combatiente_y_equipo(monkeypatch):
     assert stats["teams"]["Guerrero"] == "PJ"
     assert stats["teams"]["Ogre"] == "NPC"
 
-    # El ogre inflige y recibe daño; el PJ recibe (y a veces inflige).
     assert stats["damage_dealt_avg"]["Ogre"] > 0
     assert stats["damage_received_avg"]["Guerrero"] > 0
     assert stats["damage_received_avg"]["Ogre"] > 0
 
-    # El daño infligido por el ogre es el que recibe el PJ (y viceversa).
     assert stats["damage_dealt_avg"]["Ogre"] == pytest.approx(
         stats["damage_received_avg"]["Guerrero"], rel=1e-9)
 
@@ -240,5 +206,4 @@ def test_informe_final_con_apartados_de_pj_y_monstruros(monkeypatch, capsys):
     assert "Monstruos:" in salida
     assert "Guerrero:" in salida
     assert "Ogre:" in salida
-    # Los usos medios por combate se han sustituido por el daño medio.
     assert "Usos medios por combate" not in salida

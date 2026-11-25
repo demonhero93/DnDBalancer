@@ -1,4 +1,4 @@
-"""Features de la subclase Path of the Storm Herald del bárbaro (XGE).
+﻿"""Features de la subclase Path of the Storm Herald del bárbaro (XGE).
 
 Cubre la tabla de features, los tres entornos (desierto/mar/tundra) con
 sus escalados, activación por Furia y por acción adicional, Storm Soul
@@ -38,7 +38,6 @@ def _mon(name: str = "Orco", **kw) -> Monster:
 
 
 def _herald(pj, level, entorno="desert") -> StormHeraldFeatures:
-    """Aplica clase + subclase y devuelve el rasgo."""
     apply_barbarian(pj, level=level)
     return apply_storm_herald(pj, level=level, entorno=entorno)
 
@@ -51,7 +50,6 @@ _furia = furia_con_entorno(_herald, metodo="activar_aura")
 
 
 def _fijar_salvacion(monkeypatch, exito: bool) -> None:
-    """saving_throw del módulo saves: resultado fijo (para apply_save_damage)."""
     import dnd_sim.rules.saves as saves_mod
 
     def espia(target, ability, dc, rng, mode=None, *, kind=None,
@@ -63,7 +61,6 @@ def _fijar_salvacion(monkeypatch, exito: bool) -> None:
 
 
 def _fijar_fallo_reaccion(monkeypatch) -> None:
-    """saving_throw/pick del módulo storm_herald: falla + «sí»."""
     import dnd_sim.rules.classes.barbarian.subclasses.storm_herald as sh
 
     def falla(target, ability, dc, rng, mode=None, *, kind=None,
@@ -157,13 +154,11 @@ def test_el_dano_del_aura_es_magico_y_ignora_nonmagical_resistances():
 def test_el_aura_del_mar_tira_salvacion_de_des_con_mitad(monkeypatch):
     import dnd_sim.rules.classes.barbarian.subclasses.storm_herald as sh
     monkeypatch.setattr(sh, "roll_dice", lambda expr, rng, crit=False: 6)
-    # Falla: daño completo.
     _fijar_salvacion(monkeypatch, exito=False)
     pj = _pj(level=3)
     enemigo = _mon()
     _furia(pj, 3, "sea", seed=4, combatants=[pj, enemigo])
     assert enemigo.hp == 500 - 6
-    # Éxito: mitad.
     _fijar_salvacion(monkeypatch, exito=True)
     pj2 = _pj(level=3)
     enemigo2 = _mon()
@@ -283,7 +278,6 @@ def test_shielding_storm_no_quita_resistencias_ajenas():
         combatants=[pj, con_fuego, sin_fuego])
     assert "fire" in {t.value for t in sin_fuego.resistances}
     herald.on_rage_end(pj, ctx)
-    # La suya (concedida por nosotros) se retira; la ajena se conserva.
     assert "fire" not in {t.value for t in sin_fuego.resistances}
     assert "fire" in {t.value for t in con_fuego.resistances}
 
@@ -309,7 +303,6 @@ def test_raging_storm_del_desierto_usa_la_reaccion_y_mata_con_mitad(monkeypatch)
     herald.after_being_hit(pj, enemigo, AttackRange.MELEE, ctx)
     assert enemigo.hp == hp_aura - (14 // 2)  # mitad del nivel, hacia abajo
     hp_tras = enemigo.hp
-    # Una reacción por ronda: el segundo impacto ya no dispara nada.
     herald.after_being_hit(pj, enemigo, AttackRange.MELEE, ctx)
     assert enemigo.hp == hp_tras
 
@@ -395,7 +388,6 @@ def test_la_misma_semilla_produce_el_mismo_resultado_en_el_mar():
     enemigo2 = _mon()
     _furia(pj2, 3, "sea", seed=42, combatants=[pj2, enemigo2])
     assert enemigo1.hp == enemigo2.hp
-    # Y con otra semilla distinta el resultado sigue siendo reproducible.
     pj3 = _pj(level=3)
     enemigo3 = _mon()
     _furia(pj3, 3, "sea", seed=42, combatants=[pj3, enemigo3])

@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Resistencia mágica: ventaja en salvaciones contra hechizos (bloque B).
+﻿"""Resistencia mágica: ventaja en salvaciones contra hechizos (bloque B).
 
 Sin red: monstruos de los fixtures de la caché y hechizos de
 ``tests/fixtures/spells/``. Los únicos objetos definidos a mano son los
@@ -78,8 +77,6 @@ def test_sin_efecto_magico_o_sin_rasgo_no_anade_ventaja():
 
 
 def test_probabilidades_50_75_50():
-    """CD 11 con bonus 0: ~50% normal; ~75% con ventaja de la Resistencia
-    mágica; ~50% si la salvación no es mágica."""
     sin = _objetivo()
     con = _objetivo(magic_resistance=True)
     assert abs(_tasa(sin, True) - 0.50) < 0.015
@@ -96,7 +93,6 @@ def test_ventaja_y_desventaja_se_anulan():
 
 
 def test_dos_ventajas_y_una_desventaja_tambien_se_anulan():
-    """Regla clásica: ventaja y desventaja se cancelan sin contar fuentes."""
     m = _objetivo(magic_resistance=True)
     m.saves_with_advantage.add("dex")
     m.saves_with_disadvantage.add("dex")
@@ -149,8 +145,6 @@ def test_save_damage_magical_da_ventaja_y_el_no_magical_no():
 
 
 def test_condition_action_de_hechizo_pasa_magical(monkeypatch):
-    """La acción de condición (hechizo) pasa magical=True a la salvación y
-    a la instancia que se queda (para sus repeticiones)."""
     registros = []
     real = saves_mod.saving_throw
 
@@ -271,7 +265,6 @@ def test_el_loader_fija_magic_resistance():
     assert load_monster("deva").magic_resistance is True
     assert load_monster("unicorn").magic_resistance is True
     assert load_monster("ogre").magic_resistance is False
-    # 2024: el rasgo del rakshasa se renombró «Greater Magic Resistance».
     assert load_monster("rakshasa").magic_resistance is True
 
 
@@ -288,6 +281,5 @@ def test_limited_magic_immunity_solo_avisa(monkeypatch):
 
 
 def test_rakshasa_2024_avisa_de_la_vulnerabilidad_compleja():
-    """«piercing ... bless spell»: texto complejo de 2024, fuera de alcance."""
     with pytest.warns(UserWarning, match="complejo"):
         load_monster("rakshasa")

@@ -1,4 +1,4 @@
-"""Parry del gladiador (y del hobgoblin warlord): +N de CA contra un golpe.
+﻿"""Parry del gladiador (y del hobgoblin warlord): +N de CA contra un golpe.
 
 La ficha del gladiador (fixture real de la API) trae Parry en sus
 **reactions**, no en ``special_abilities``: por eso ``parse_traits`` mira
@@ -27,17 +27,12 @@ from dnd_sim.rules.usage import begin_turn
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
-# Texto real del SRD: la API no sirve «hobgoblin-warlord», así que su Parry
-# se prueba con la descripción tal cual.
 PARRY_SRD = (
     "The hobgoblin adds 3 to its AC against one melee attack that would hit "
     "it. To do so, the hobgoblin must see the attacker and be wielding a "
     "melee weapon."
 )
 
-# Con CA 16 y bonificador de ataque +5: la tirada 12 entra (17 >= 16) y con
-# el parry +3 deja de entrar (17 < 19); la tirada 15 entra con o sin parry
-# (20 >= 19).
 D20_QUE_EL_PARRY_ATAJA = 12
 D20_QUE_EL_PARRY_NO_ATAJA = 15
 
@@ -58,7 +53,6 @@ from helpers import pj_parry as _pj
 
 
 def _arquero_parry() -> Monster:
-    """Defensor con Parry pero **sin** arma cuerpo a cuerpo."""
     rasgo = parse_traits({"reactions": [
         {"name": "Parry", "desc": PARRY_SRD.replace("hobgoblin", "arquero")},
     ]})[0]
@@ -75,7 +69,6 @@ from helpers import ctx_2 as _ctx
 
 
 def _fijar_d20(monkeypatch, valor: int) -> None:
-    """Fija la tirada del d20 (el resto del ataque ya es determinista)."""
     import dnd_sim.engine.combat.attack as combat_mod
 
     def espia(rng, mode=RollMode.NORMAL, **kw):
@@ -92,16 +85,13 @@ def _ataque(monstruo) -> Attack:
 
 def test_el_gladiador_carga_su_parry_desde_las_reacciones(monkeypatch):
     gladiador = _gladiador(monkeypatch)
-    # Brave y Brute no están modelados: solo el Parry.
     assert [type(t).__name__ for t in gladiador.traits] == ["Parry"]
     rasgo = gladiador.traits[0]
     assert rasgo.name == "Parry"
-    # El número sale de la descripción («adds 3 to its AC»).
     assert rasgo.bonus == 3
 
 
 def test_el_parry_de_una_ficha_sin_api_se_parsea_desde_el_srd():
-    # El hobgoblin warlord no está en la API: su texto del SRD basta.
     rasgo = parse_traits({"reactions": [
         {"name": "Parry", "desc": PARRY_SRD},
     ]})[0]
@@ -153,7 +143,6 @@ def test_el_parry_no_aplica_a_un_ataque_a_distancia(monkeypatch):
 
 
 def test_no_se_gasta_la_reaccion_si_igual_no_compensa(monkeypatch):
-    # 15 + 5 = 20 >= 19: ni con el +3 el golpe cae, así que no se parryea.
     gladiador = _gladiador(monkeypatch)
     pj = _pj()
     ctx = _ctx(pj, [pj, gladiador])
@@ -206,7 +195,6 @@ def test_no_paria_a_un_atacante_invisible(monkeypatch):
 
 
 def test_no_paria_sin_arma_cuerpo_a_cuerpo(monkeypatch):
-    # «and be wielding a melee weapon»: un arquero no tiene con qué parar.
     arquero = _arquero_parry()
     pj = _pj()
     ctx = _ctx(pj, [pj, arquero])

@@ -1,4 +1,4 @@
-"""Subclase Arcane Archer (Arquero Arcano, XGE): registro, Lore y tablas."""
+﻿"""Subclase Arcane Archer (Arquero Arcano, XGE): registro, Lore y tablas."""
 from __future__ import annotations
 
 import random
@@ -46,17 +46,6 @@ def _trait(pj) -> ArcaneArcherFeatures:
 
 def test_registro_arcane_archer_bajo_fighter():
     subclases = CLASSES["fighter"].subclasses
-    # Cambio esperado con Cavalier (2026-11-10, explicado en PASOS).
-    # Cambio esperado con Champion (2026-11-11, explicado en PASOS):
-    # la clave "champion" se añade al registro.
-    # Cambio esperado con Psi Warrior (2026-11-12, explicado en PASOS):
-    # la clave "psi_warrior" se añade al registro.
-    # Cambio esperado con Rune Knight (2026-11-13, explicado en PASOS):
-    # la clave "rune_knight" se añade al registro.
-    # Cambio esperado con Samurai (2026-11-15, explicado en PASOS):
-    # la clave "samurai" se añade al registro.
-    # Cambio esperado con Eldritch Knight (2026-11-17, explicado en PASOS):
-    # la clave "eldritch_knight" se añade al registro.
     assert set(subclases) == {"arcane_archer", "battle_master",
                               "cavalier", "champion", "eldritch_knight",
                               "psi_warrior", "rune_knight", "samurai"}
@@ -66,7 +55,6 @@ def test_registro_arcane_archer_bajo_fighter():
 
 
 def test_apply_class_equivalente_a_apply_arcane_archer(monkeypatch):
-    """Misma semilla en los dos RNG de creación: resultados idénticos."""
     import dnd_sim.rules.classes.fighter.features as fighter_mod
     import dnd_sim.rules.classes.fighter.subclasses.arcane_archer as aa_mod
 
@@ -175,10 +163,8 @@ def _arquero(level: int = 5, **kwargs):
 
 def _disparo(trait, rng, rango=AttackRange.RANGED, target=None, ctx=None):
     if target is None:
-        # Las opciones tiran salvaciones: hace falta un combatiente real.
         target = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
-    # Decisión única antes de la tirada (paso 2b del motor).
     sustituido = trait.sustituir_ataque(
         trait.owner, target, atk, rango, ctx=ctx, rng=rng)
     if sustituido is not None:
@@ -267,8 +253,6 @@ def test_daño_de_arcane_shot_es_4d6_desde_el_18(monkeypatch):
         return 24
 
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
-    # Pool de 6 opciones SOLO de impacto (RngSi elegiría la última del
-    # pool completo, que ahora puede ser Piercing/Seeking).
     _, trait = _arquero(
         level=18,
         arcane_shots=("Banishing Arrow", "Beguiling Arrow", "Bursting Arrow",
@@ -288,12 +272,6 @@ def test_reset_restaura_los_usos_de_arcane_shot():
 
 
 def test_ever_ready_shot_no_cambia_los_usos_al_empezar_un_combate():
-    """Ever-Ready (10): cada combate empieza con los usos completos.
-
-    Como el sim hace un combate por descanso, la ventaja (iniciativa
-    con los usos ya llenos) es inalcanzable por diseño: se congela aquí
-    y se reabre solo si hay más de un combate por descanso.
-    """
     _, trait = _arquero(10)
     trait.arcane_shot_usage.spend()
     trait.arcane_shot_usage.spend()
@@ -313,7 +291,6 @@ def test_piercing_y_seeking_estan_en_el_pool():
 
 
 def test_todas_las_opciones_del_pool_son_elegibles():
-    """Con RngSi (última opción) cada una del pool puede salir elegida."""
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     for opcion in ARCANE_SHOTS:
@@ -359,7 +336,6 @@ def test_piercing_gasta_el_uso_al_sustituir():
 
 
 def test_sustitucion_sin_elegibles_no_actua_para_piercing():
-    """Pool solo P/S y sin enemigos: None SIN RNG y sin gastar uso."""
     _, trait = _arquero(3, arcane_shots=("Piercing Arrow", "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[trait.owner], round=1)
@@ -417,7 +393,6 @@ def test_piercing_falla_la_salvacion_y_dana_arma_mas_1d6():
     res = _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
     assert isinstance(res, AtaqueSustituido)
     assert res.motivo == "Piercing Arrow"
-    # Arma: 1d6(mín)=1 + mod DES(14)=2 → 3; extra 1d6(mín)=1 → 4.
     assert objetivo.hp == objetivo.max_hp - 4
     assert trait.arcane_shot_usage.uses_left == 1
     assert trait.shot_used_this_turn is True
@@ -428,7 +403,6 @@ def test_piercing_salvacion_exitosa_da_la_mitad():
                                           "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
-    # d20 = 20: mitad de la arma ((6+2)//2=4) y del extra (6//2=3).
     _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
     assert objetivo.hp == objetivo.max_hp - 7
 
@@ -443,7 +417,6 @@ def test_piercing_los_dados_extra_se_tiran_una_sola_vez(monkeypatch):
         return 12
 
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
-    # Nivel 18 (6 opciones) con Piercing la última (RngSi la elige).
     pj, trait = _arquero(
         18, arcane_shots=("Banishing Arrow", "Beguiling Arrow",
                           "Bursting Arrow", "Enfeebling Arrow",
@@ -453,13 +426,11 @@ def test_piercing_los_dados_extra_se_tiran_una_sola_vez(monkeypatch):
     ctx = SimpleNamespace(combatants=[pj, objetivo, vecino], round=1)
     res = _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
     assert isinstance(res, AtaqueSustituido)
-    # Una sola tirada de extra compartida; la del arma va por engine.
     assert vistas == ["2d6"]
 
 
 def test_piercing_k_uniforme_y_atacante_nunca_es_objetivo():
     class _RngK1:
-        """«si» y última opción (n=2→1), k=1 (n=3→0 → elemento 1)."""
 
         def randrange(self, n: int) -> int:
             return 1 if n == 2 else 0
@@ -487,7 +458,6 @@ def test_piercing_k_se_limita_a_los_elegibles():
     enemigos = [Monster(f"E{i}", max_hp=50, ac=15, abilities=_abilities())
                 for i in range(2)]
     ctx = SimpleNamespace(combatants=[pj, *enemigos], round=1)
-    # RngFalla pide k = 3 (último elemento de (1,2,3)): solo hay 2.
     _disparo(trait, _RngFalla(), target=enemigos[0], ctx=ctx)
     danados = [c for c in enemigos if c.hp < c.max_hp]
     assert len(danados) == 2
@@ -526,7 +496,6 @@ def test_las_salvaciones_de_piercing_no_suman_cobertura(monkeypatch):
     _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
     assert len(capturas) == 1
     sr = capturas[0].save
-    # Solo el mod de DES: sin cobertura, sin ventaja (una tirada).
     assert sr.bonus == objetivo.abilities.mod("dex")
     assert len(sr.rolls) == 1
 
@@ -541,7 +510,6 @@ def test_piercing_respeta_la_resistencia_al_perforante():
                  damage_type="piercing")
     trait.sustituir_ataque(
         pj, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngFalla())
-    # Arma 3 → resistencia → 1; extra 1 → resistencia → 0.
     assert objetivo.hp == objetivo.max_hp - 1
 
 
@@ -565,7 +533,6 @@ def test_seeking_salvacion_exitosa_da_la_mitad():
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
-    # d20 = 20: mitad de la arma ((6+2)//2=4) y del extra (6//2=3).
     assert objetivo.hp == objetivo.max_hp - 7
 
 
@@ -597,7 +564,6 @@ def test_seeking_respeta_la_resistencia_a_la_fuerza():
     objetivo.resistances = {parse_damage_type("force")}
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
-    # Arma (corte, sin resistencia) 3 completa; extra de fuerza 1 → 0.
     assert objetivo.hp == objetivo.max_hp - 3
 
 
@@ -649,7 +615,6 @@ def test_beguiling_arrow_hechiza_y_termina_si_el_aliado_ataca():
     assert _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx) > 0
     assert objetivo.conditions.has(Condition.CHARMED)
     assert trait.beguiling.get(objetivo.name) is aliado
-    # El aliado ataca a la víctima: el hechizo termina y la marca cae.
     mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[])
     trait.grant_attack_modifiers(mods, aliado, objetivo,
                                  AttackRange.RANGED, ctx=ctx)
@@ -710,9 +675,7 @@ def test_bursting_arrow_dana_a_los_vecinos_sin_salvacion():
     ctx = SimpleNamespace(combatants=[pj, aliado, objetivo, vecino],
                           round=1)
     assert _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx) > 0
-    # 2d6 con el RNG del test (siempre 1s) = 2 de fuerza al vecino.
     assert vecino.hp == vecino.max_hp - 2
-    # Sin salvación ni condición; el aliado no recibe nada.
     assert objetivo.conditions.instances == []
     assert vecino.conditions.instances == []
     assert aliado.hp == aliado.max_hp
@@ -735,7 +698,6 @@ def test_bursting_sin_vecinos_no_tira_dados_extra(monkeypatch):
 
     monkeypatch.setattr(aa_mod, "roll_dice", _espia)
     assert _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx) > 0
-    # Solo el daño base del shot: sin vecinos no hay tirada de 2d6 extra.
     assert vistas == ["2d6"]
 
 

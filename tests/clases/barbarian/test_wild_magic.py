@@ -1,4 +1,4 @@
-"""Features de la subclase Path of Wild Magic del bárbaro (TCE 2020).
+﻿"""Features de la subclase Path of Wild Magic del bárbaro (TCE 2020).
 
 Cubre la tabla de rasgos, la tabla Wild Surge (8 entradas), Shadowy
 Tendrils, Intangible Spirit, Magic Infusion, Retribution, Unstable
@@ -38,7 +38,6 @@ from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion
 
 
 def _wild(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo."""
     apply_barbarian(pj, level=level)
     return apply_wild_magic(pj, level=level)
 
@@ -51,11 +50,6 @@ _furia = furia_de(_wild)
 
 
 def _con_efecto(nombre, decision=None, segunda=False):
-    """pick que fuerza ``nombre`` en la tabla y ``decision`` en ("no","si").
-
-    ``segunda=True`` fuerza la segunda entrada en la elección final de
-    Controlled Surge (tupla de dos entradas de tabla).
-    """
     def espia(rng, opciones):
         if opciones is wm.WILD_SURGE_TABLE:
             for entrada in opciones:
@@ -71,7 +65,6 @@ def _con_efecto(nombre, decision=None, segunda=False):
 
 
 def _con_cola(efectos, decision=None, segunda=False):
-    """pick que consume la cola de ``efectos`` en cada tirada de tabla."""
     cola = list(efectos)
 
     def espia(rng, opciones):
@@ -132,7 +125,6 @@ def test_apply_anade_trait_y_accion():
 
 def test_apply_class_registra_wild_magic():
     assert "wild_magic" in BARBARIAN_CLASS.subclasses
-    # No confunde con wild_heart ni beast.
     assert "wild_heart" in BARBARIAN_CLASS.subclasses
     assert "beast" in BARBARIAN_CLASS.subclasses
     pj = _pj(level=5)
@@ -260,13 +252,10 @@ def test_el_espiritu_solo_detona_con_ese_efecto():
     ctx.combatants = [pj, objetivo]
     accion = next(a for a in pj.actions
                   if isinstance(a, WildSurgeAction))
-    # Sin el efecto activo (forzamos otro): no disponible.
     magia.efecto = "Teleport"
     assert accion.can_use(ctx) is False
-    # Con el efecto y en Furia: disponible.
     magia.efecto = "Intangible Spirit"
     assert accion.can_use(ctx) is True
-    # Fuera de Furia: no disponible.
     _barbaro_de_pj = _barbaro(pj)
     _barbaro_de_pj.rage_active = False
     assert accion.can_use(ctx) is False
@@ -453,7 +442,6 @@ def test_el_nivel_3_no_recibe_rasgos_superiores(monkeypatch):
                        success=False, mode=RollMode.NORMAL)
     magia.after_failed_save(pj, "con", fallo, ctx)
     assert pj.state.reaction_used is False  # Unstable Backlash es nivel 10
-    # Controlled Surge (14): una sola tirada ya comprobada arriba.
 
 
 # --- Determinismo -------------------------------------------------------------------
@@ -468,7 +456,6 @@ def test_la_misma_semilla_elige_el_mismo_efecto():
     magia2, _b2, ctx2 = _furia(pj2, 3, seed=42)
     ctx2.combatants = [pj2, objetivo2]
     assert magia1.efecto == magia2.efecto
-    # Misma semilla: mismo PV final del objetivo si el efecto hace daño.
     wm._sombra(magia1, pj1, ctx1)
     wm._sombra(magia2, pj2, ctx2)
     assert objetivo1.hp == objetivo2.hp

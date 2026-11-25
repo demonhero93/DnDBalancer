@@ -1,4 +1,4 @@
-"""Carga de acciones con uso limitado y clasificación de áreas (loader)."""
+﻿"""Carga de acciones con uso limitado y clasificación de áreas (loader)."""
 import json
 import random
 import warnings
@@ -35,7 +35,6 @@ def _raw_action(data: dict, name: str) -> dict:
 
 
 def _area_action(monster):
-    """Acción de área del monstruo (suelta o dentro del multiataque)."""
     for action in monster.actions:
         if isinstance(action, AreaSaveAction):
             return action
@@ -51,7 +50,6 @@ def _area_action(monster):
 @pytest.mark.parametrize("index,nombre", [("adult-red-dragon", "Fire Breath"),
                                            ("chimera", "Fire Breath")])
 def test_aliento_mapeado_a_area_con_recarga(monkeypatch, index, nombre):
-    """Los datos se leen del JSON del fixture, no de memoria."""
     data = _data(index)
     bruto = _raw_action(data, nombre)
     usage_raw = bruto["usage"]
@@ -65,14 +63,12 @@ def test_aliento_mapeado_a_area_con_recarga(monkeypatch, index, nombre):
     assert accion.name == nombre
     assert isinstance(accion.targeting, AreaTargeting)
 
-    # Uso limitado.
     assert accion.usage is not None
     assert accion.usage.kind is UsageKind.RECHARGE_ROLL
     assert accion.usage.recharge_dice == usage_raw["dice"]
     assert accion.usage.recharge_min == usage_raw["min_value"]
     assert accion.usage.charged is True
 
-    # Efecto: CD, característica de salvación y daño.
     assert accion.effect.dc == dc["dc_value"]
     assert accion.effect.ability == dc["dc_type"]["index"]
     assert accion.effect.damage == damage["damage_dice"]
@@ -82,7 +78,6 @@ def test_aliento_mapeado_a_area_con_recarga(monkeypatch, index, nombre):
 
 
 def test_accion_con_dc_sin_dano_carga_como_condition_action(monkeypatch):
-    """'Web' (dc sin daño) ahora carga: salvación DES 13 + condición + recarga."""
     data = _data("giant-spider")
     bruto = _raw_action(data, "Web")
     assert bruto.get("dc") and bruto.get("damage") == []
@@ -95,7 +90,6 @@ def test_accion_con_dc_sin_dano_carga_como_condition_action(monkeypatch):
     assert web.effect.dc == bruto["dc"]["dc_value"]
     assert web.effect.duration_rounds is None  # hasta destruir la telaraña
     assert web.usage.kind is UsageKind.RECHARGE_ROLL
-    # 'Bite' sigue cargando como ataque normal.
     nombres = [getattr(a, "name", "") for a in monster.actions]
     assert "Bite" in nombres
 
@@ -156,11 +150,6 @@ def test_clasificador_el_aliento_del_fixture_es_area():
 
 
 def test_clasificador_accion_de_objetivo_unico():
-    """No hay ninguna acción de objetivo único con dc+daño en los fixtures.
-
-    Se prueba con un dict sintético cuyo texto es el real de la API
-    (gelatinous-cube / "Engulf", objetivo único).
-    """
     objetivo_unico = {
         "name": "Engulf",
         "desc": (
@@ -175,7 +164,6 @@ def test_clasificador_accion_de_objetivo_unico():
     }
     assert is_area_action(objetivo_unico) is False
 
-    # Y el resto de fixtures con dc+daño son de área.
     for index in ("adult-red-dragon", "chimera"):
         data = _data(index)
         for action in data["actions"]:
@@ -186,10 +174,6 @@ def test_clasificador_accion_de_objetivo_unico():
 # --- Ataques con uso limitado --------------------------------------------- #
 
 def test_damage_con_formato_de_opciones_se_parsea(monkeypatch):
-    """La API también usa {"choose": n, "from": {"options": [...]}} en el daño.
-
-    Con este formato el ataque se perdía (y el monstruo no cargaba).
-    """
     data = _data("ogre")
     data["actions"][0]["damage"] = [{
         "choose": 1,
@@ -210,10 +194,6 @@ def test_damage_con_formato_de_opciones_se_parsea(monkeypatch):
 
 
 def test_ataque_con_usage_conserva_el_actionusage(monkeypatch):
-    """En la SRD no hay ataques con usage y daño (el 'Web' no inflige daño).
-
-    Se parte de un monstruo real del fixture y se le añade el uso por código.
-    """
     data = _data("ogre")
     _raw_action(data, "Greatclub")["usage"] = {
         "type": "recharge on roll", "dice": "1d6", "min_value": 5,

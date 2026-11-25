@@ -1,4 +1,4 @@
-"""Features de la subclase Path of la Giant del bárbaro (Camino del Gigante).
+﻿"""Features de la subclase Path of la Giant del bárbaro (Camino del Gigante).
 
 Cubre la tabla de features, Giant Stature/Demiurgic Colossus (tamaño),
 Crushing Throw (arrojadiza con FUE), Elemental Cleaver (tipo +1d6/2d6,
@@ -41,7 +41,6 @@ from helpers import pj_1 as _pj, mon_1 as _mon
 
 
 def _giant(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo de la subclase."""
     apply_barbarian(pj, level=level)
     return apply_giant(pj, level=level)
 
@@ -159,23 +158,18 @@ def test_crushing_throw_solo_en_arrojadiza_con_fue():
     dex = Attack("Daga", "1d4", ability="dex",
                  range_type=AttackRange.RANGED)
     esperado = rage_damage(5)
-    # Arrojadiza con FUE: suma el daño de Furia (sin RNG: es un bono fijo).
     assert giant.extra_attack_damage(
         pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == esperado
-    # Solo arrojadiza: cuerpo a cuerpo y DEX no lo reciben del rasgo.
     assert giant.extra_attack_damage(
         pj, _mon(), AttackRange.MELEE, atk=cuerpo) == 0
     assert giant.extra_attack_damage(
         pj, _mon(), AttackRange.RANGED, atk=dex) == 0
-    # Sin Furia no hay nada.
     barb.rage_active = False
     assert giant.extra_attack_damage(
         pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == 0
 
 
 def test_la_furia_base_no_suma_en_ataques_arrojadizos():
-    # Guardia de rango en features.py: el daño de Furia de la clase es
-    # cuerpo a cuerpo; lo arrojadizo lo cubre Crushing Throw (sin doble).
     pj = _pj(level=5)
     apply_barbarian(pj, level=5)
     barb = _barbaro(pj)
@@ -204,12 +198,10 @@ def test_crushing_throw_no_se_paga_si_el_ataque_falla(monkeypatch):
     ctx.combatants = [pj, objetivo]
     javalina = Attack("Jabalina", "1d6", ability="str",
                       range_type=AttackRange.RANGED)
-    # Falla (d20 = 1): el hook no se invoca, no hay bonus de Giant.
     fijar(1)
     log = []
     attack_roll(pj, objetivo, javalina, random.Random(3), log=log, ctx=ctx)
     assert not any("de Giant" in linea for linea in log)
-    # Acierta (d20 = 20): Crushing Throw suma el daño de Furia.
     fijar(20)
     log = []
     attack_roll(pj, objetivo, javalina, random.Random(3), log=log, ctx=ctx)
@@ -247,7 +239,6 @@ def test_elemental_cleaver_suma_1d6_al_impactar(monkeypatch):
                                       ctx, ctx.rng, atk=arma)
     assert bonus == 5
     assert llamadas == ["1d6"]
-    # Otra arma distinta de la imbuyida: sin extra elemental.
     otro = Attack("Daga", "1d4", ability="str")
     assert giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False,
                                      ctx, ctx.rng, atk=otro) == 0
@@ -322,15 +313,12 @@ def test_mighty_impel_no_disponible_sin_furia_sin_agarrado_o_en_grande():
     ctx = _ctx(pj, [pj, objetivo], seed=1)
     accion = next(a for a in pj.actions
                   if isinstance(a, MightyImpelAction))
-    # Con agarrado pero sin Furia.
     apply_condition(objetivo, Condition.GRAPPLED, ctx, source=pj)
     assert accion.can_use(ctx) is False
-    # Con Furia pero sin agarrado.
     barb.activate(1)
     objetivo2 = _mon(name="Orco 2")
     ctx.combatants = [pj, objetivo2]
     assert accion.can_use(ctx) is False
-    # Con Furia y agarrado, pero el objetivo es Large (no Mediano o menor).
     ctx.combatants = [pj, objetivo]
     assert accion.can_use(ctx) is True
     objetivo.size = "large"
@@ -350,11 +338,8 @@ def test_giant_stature_amplia_el_limite_de_agarrar(monkeypatch):
     dragon.size = "huge"
     ctx.combatants = [pj, dragon]
     apply_condition(dragon, Condition.PRONE, ctx, source=pj)
-    # Sin Furia (medium): huge queda fuera del pool de Agarrar y ya está
-    # derribado (empujar tampoco), así que no hay utilitaria.
     assert utility.ataque_utilitario(pj, ctx, ctx.rng,
                                     atk=pj.attacks[0]) is False
-    # En Furia (Giant Stature → large): huge entra en el pool.
     barb.activate(1)
     giant.on_rage_start(pj, ctx)
     assert pj.size == "large"
@@ -372,7 +357,6 @@ def test_la_misma_semilla_elige_el_mismo_elemental():
     pj2 = _pj(level=6)
     giant2, _b2, ctx2 = _furia(pj2, 6, seed=42)
     assert giant1.elemental_tipo == giant2.elemental_tipo
-    # Mismo rng para el daño extra: mismo resultado.
     extra1 = giant1.extra_attack_damage(
         pj1, _mon(), AttackRange.MELEE, False, ctx1, random.Random(9),
         atk=giant1.elemental_arma)

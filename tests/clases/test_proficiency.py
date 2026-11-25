@@ -1,4 +1,4 @@
-"""Bono de competencia por nivel (proficiency bonus) de los PJ."""
+﻿"""Bono de competencia por nivel (proficiency bonus) de los PJ."""
 import random
 
 from dnd_sim import Abilities, Attack, Monster, PlayerCharacter
@@ -123,7 +123,6 @@ def test_ability_check_bonus_delega_en_check_bonus():
 
 
 def test_ability_check_bonus_sin_metodo_check_bonus():
-    """Objetivos duck-typed sin ``check_bonus`` caen al mod puro."""
 
     class SoloMod:
         abilities = _abilities(str=16)

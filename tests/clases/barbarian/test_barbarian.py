@@ -1,4 +1,4 @@
-"""Tests de la clase bárbaro (PHB 2024, sin subclases)."""
+﻿"""Tests de la clase bárbaro (PHB 2024, sin subclases)."""
 from __future__ import annotations
 
 import json
@@ -86,7 +86,6 @@ def test_apply_habilidad_fuera_de_lista_lanza_error():
 def test_apply_unarmored_defense_sube_la_ca():
     pj = _pj(level=1, ac=13, abilities=_abilities(str=16, dex=14, con=16))
     apply_barbarian(pj)
-    # 10 + DEX(+2) + CON(+3) = 15 > 13
     assert pj.ac == 15
 
 
@@ -113,7 +112,6 @@ def test_apply_extra_attack_sustituye_ataques_por_multiataque():
     multis = [a for a in pj.actions if isinstance(a, MultiattackAction)]
     assert len(multis) == 1
     assert not any(isinstance(a, AttackAction) for a in pj.actions)
-    # El Multiattack tiene una alternativa con 2 golpes.
     assert sum(e.count for e in multis[0].options[0]) == 2
 
 
@@ -187,7 +185,6 @@ def test_rage_action_gasta_usos():
     trait = [t for t in pj.traits if isinstance(t, BarbarianFeatures)][0]
     assert trait.rage_active is True
     assert trait.rage_expires_round == 2  # hasta el fin del siguiente turno
-    # El motor gasta el uso; aquí lo simulamos igual que el engine.
     rage.usage.spend()
     assert rage.usage.uses_left == 2
     rage.usage.uses_left = 0
@@ -209,9 +206,7 @@ def test_extend_rage_action_usada_cuando_no_hubo_combate():
     trait = [t for t in pj.traits if isinstance(t, BarbarianFeatures)][0]
     trait.activate(round_=5)
     ext = [a for a in pj.actions if isinstance(a, ExtendRageAction)][0]
-    # Ronda 5 (< expira en 6): aún no toca.
     assert ext.can_use(None, _ctx(pj, round_=5)) is False
-    # Ronda 6 sin atacar ni forzar salvación: toca extender.
     ctx = _ctx(pj, round_=6)
     assert ext.can_use(None, ctx) is True
     ext.execute(ctx)
@@ -275,7 +270,6 @@ def test_furia_ventaja_en_pruebas_y_salvaciones_de_fue():
     sr = saving_throw(pj, "str", 30, rng)
     assert len(sr.rolls) == 2
     assert sr.mode == RollMode.ADVANTAGE
-    # Otras características no se ven.
     res_dex = ability_check(pj, "dex", 30, rng)
     assert len(res_dex.rolls) == 1
     assert res_dex.mode == RollMode.NORMAL
@@ -301,7 +295,6 @@ def test_furia_se_extiende_sola_si_hubo_ataque():
     trait.on_turn_end(pj, _ctx(pj, round_=2))
     assert trait.rage_active is True
     assert trait.rage_expires_round == 3
-    # Ronda 3 sin nada: termina.
     pj.state.attacked_this_turn = False
     trait.on_turn_end(pj, _ctx(pj, round_=3))
     assert trait.rage_active is False
@@ -332,7 +325,6 @@ def test_furia_persistente_15_no_decae_ni_termina_por_incapacitado():
     pj = _pj(level=15)
     trait = _trait(pj, 15)
     trait.activate(round_=1)
-    # Muy pasadas las 600 rondas sigue activa (hasta 10 minutos).
     trait.on_turn_end(pj, _ctx(pj, round_=500))
     assert trait.rage_active is True
     actor = SimpleNamespace(can_act=False, name="Thor", state=pj.state)
@@ -369,7 +361,6 @@ def test_reckless_da_ventaja_y_expone_al_bárbaro():
     assert mods.mode == RollMode.ADVANTAGE
     assert trait.reckless_active is True
     assert pj.grants_advantage_to_attackers is True
-    # Al empezar su turno caduca.
     trait.on_turn_start(pj)
     assert trait.reckless_active is False
     assert trait.reckless_decided is False
@@ -441,7 +432,6 @@ def test_relentless_rage_fallo_y_sin_furia(monkeypatch):
     trait.rage_active = False
     assert trait.on_reduced_to_zero_hp(pj, 80, ctx=_ctx(pj),
                                        rng=random.Random(1)) is None
-    # Antes del nivel 11 no existe.
     trait2 = _trait(_pj(level=10), 10)
     trait2.rage_active = True
     assert trait2.on_reduced_to_zero_hp(pj, 80, rng=random.Random(1)) is None
@@ -456,7 +446,6 @@ def test_brutal_strike_renuncia_a_la_ventaja_y_paga_1d10():
     atk = Attack("Hacha", "1d12", ability="str")
     mods = AttackModifiers()
     trait.modify_attack_modifiers(mods, pj, _pj(), "melee", atk=atk)
-    # Renunció: sin ventaja (aunque sigue estando en modo NORMAL, sin desv).
     assert mods.advantage_sources == []
     assert mods.mode == RollMode.NORMAL
     assert trait.brutal_pending is True
@@ -464,7 +453,6 @@ def test_brutal_strike_renuncia_a_la_ventaja_y_paga_1d10():
                                     rng=random.Random(1))
     assert 1 <= dmg <= 10
     assert trait.brutal_pending is False
-    # Una sola vez por turno.
     mods2 = AttackModifiers()
     trait.modify_attack_modifiers(mods2, pj, _pj(), "melee", atk=atk)
     assert len(mods2.advantage_sources) == 1
@@ -491,7 +479,6 @@ def test_brutal_strike_sin_fue_no_aplica():
                                   atk=Attack("Daga", "1d4", ability="dex"))
     assert mods.advantage_sources == []
     assert trait.brutal_pending is False
-    # La ventaja del Reckless solo se aplica a FUE.
     assert trait.reckless_active is False
 
 
@@ -506,11 +493,9 @@ def test_indomitable_might_usa_el_valor_de_fue():
     sr = saving_throw(pj, "str", 19, random.Random(1))
     assert sr.success is True
     assert sr.total >= 20
-    # En tiradas de característica también.
     checks = CheckModifiers()
     trait.modify_check_modifiers(checks, pj, "str")
     assert checks.minimum_total == 20
-    # Solo FUE.
     dex = SaveModifiers()
     trait.modify_save_modifiers(dex, pj, "dex")
     assert dex.minimum_total is None
@@ -523,11 +508,9 @@ def test_primal_knowledge_tira_intimidacion_como_fue():
     apply_barbarian(pj, skills=("intimidation",), level=5)
     trait = [t for t in pj.traits if isinstance(t, BarbarianFeatures)][0]
     rng = random.Random(3)
-    # Sin Furia: carisma, sin ventaja.
     res = skill_check(pj, "intimidation", 30, rng)
     assert res.ability == "cha"
     assert res.mode == RollMode.NORMAL
-    # Con Furia: se tira como FUE con ventaja (mod 3 + PB 3 = 6).
     trait.activate(round_=1)
     res_rage = skill_check(pj, "intimidation", 30, rng)
     assert res_rage.ability == "str"

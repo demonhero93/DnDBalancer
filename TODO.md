@@ -6,9 +6,8 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O15 completo: `attack.py` 1103 -> 463. O16 centraliza las fábricas de
-tests y deja 27746 líneas (objetivo ~26500): decidir si se recorta
-documentación/duplicados o se acepta la métrica; ver TODO de O16.
+O16 completo: fábricas centralizadas en `tests/helpers/` y 26507 líneas
+de tests (objetivo ~26500). Siguiente: pendientes conocidos o nueva fase.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -58,17 +57,17 @@ O15 · `engine/combat/attack.py` por hermanos — [x] (2026-11-24; ver PASOS)
 - [x] `attack.py` 1103 → 463; `attack_roll` 72; 4 módulos ASCII nuevos.
 - [x] `ARCHITECTURE.md` y `MAPA.md` actualizados; test de arquitectura intacto.
 
-O16 · Tests: segunda pasada — [ ] (2026-11-25; parcial, ver PASOS)
+O16 · Tests: segunda pasada — [x] (2026-11-25; ver PASOS)
 - [x] `pj*`, `abilities*`, `_ctx`, `_aliado`, `_furia`, `_salvacion`,
   `_load_fixture` y `_RngExplota` viven solo en `tests/helpers/`;
   `espia` sigue anidado por diseño.
 - [x] `pytest.mark.parametrize` con ids en Champion (datos) y
   Battle Master (Rally); recuento global 1729 intacto.
-- [ ] Líneas de tests: 27746 (inicio 27894) frente a ~26500. Para bajar
-  ~1246 habría que recortar docstrings/comentarios o cobertura; el
-  recuento y la documentación son invariantes. Decisión pendiente.
-- [ ] Partir `test_beast.py` (890): añade imports/setup y sube líneas;
-  pospuesto hasta resolver la métrica. `test_berserker` (600) y
+- [x] Líneas de tests: 26507 (inicio 27894) con recorte autorizado de
+  docstrings de función/clase y comentarios de línea completa; se
+  conservan docstrings de módulo, separadores `# ---` y TODO/noqa.
+- [x] `test_beast.py` no se partió: con la métrica ya cumplida, trocear
+  añadía imports/setup y líneas. `test_berserker` (600) y
   `test_world_tree` (443) quedan por debajo de ~600.
 
 ## DUDAS DE REGLA

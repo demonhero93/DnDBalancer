@@ -1,4 +1,4 @@
-"""Heated Body (azer): daño de fuego a quien lo golpea cuerpo a cuerpo.
+﻿"""Heated Body (azer): daño de fuego a quien lo golpea cuerpo a cuerpo.
 
 El rasgo se parsea de ``special_abilities`` (el fixture 2024 ya no lo trae:
 se inyecta en el helper) y su
@@ -30,9 +30,6 @@ def _datos(index: str) -> dict:
 
 def _azer(monkeypatch) -> Monster:
     data = _datos("azer")
-    # El fixture 2024 («Azer Sentinel») ya no declara Heated Body: se
-    # inyecta la entrada sintética para seguir cubriendo el rasgo con el
-    # resto de la ficha real.
     data["special_abilities"] = list(data.get("special_abilities") or []) + [
         {"name": "Heated Body",
          "desc": ("A creature that touches the azer or hits it with a melee "
@@ -70,7 +67,6 @@ def test_el_azer_carga_su_rasgo_heated_body(monkeypatch):
 
 
 def test_heated_body_no_es_accion(monkeypatch):
-    # El Heated Body es pasivo: no debe colarse como acción suelta.
     azer = _azer(monkeypatch)
     nombres = [getattr(a, "name", "") for a in azer.actions]
     assert "Heated Body" not in nombres
@@ -83,7 +79,6 @@ def test_golpear_cuerpo_a_cuerpo_al_azer_quema_al_atacante(monkeypatch):
     pj = _pj()
     ctx = _ctx(azer, [azer, pj])
     hp_antes = pj.hp
-    # Impacto garantizado (semilla 5: primer d20 = 20).
     attack_roll(pj, azer, _ataque_melee(), random.Random(5), ctx.log, ctx=ctx)
     assert pj.hp < hp_antes, "el atacante debe recibir daño por el cuerpo ardiente"
     assert any("cuerpo ardiente" in l for l in ctx.log)
@@ -96,7 +91,6 @@ def test_el_daño_de_la_represalia_es_de_fuego(monkeypatch):
     ctx = _ctx(azer, [azer, pj])
     hp_antes = pj.hp
     attack_roll(pj, azer, _ataque_melee(), random.Random(5), ctx.log, ctx=ctx)
-    # 1d10 de fuego: el PJ no tiene resistencias, así que el daño es > 0.
     assert pj.hp < hp_antes
 
 
@@ -105,16 +99,11 @@ def test_ataque_a_distancia_no_dispara_la_represalia(monkeypatch):
     pj = _pj()
     ctx = _ctx(azer, [azer, pj])
     hp_antes = pj.hp
-    # A distancia el azer no quema (el trigger es el contacto / melee).
     attack_roll(pj, azer, _ataque_ranged(), random.Random(5), ctx.log, ctx=ctx)
-    # Solo el daño del dardo (el PJ está a distancia, la CA sube +2).
     assert not any("cuerpo ardiente" in l for l in ctx.log)
 
 
 def test_impacto_aunque_el_atacante_es_inmune_al_fuego(monkeypatch):
-    # El trigger es el impacto, no el daño: aunque el atacante sea inmune
-    # al fuego, el hook se dispara (el daño de la represalia es 0 y no le
-    # baja PV por ese motivo). aislando la llamada de fuego con un espía.
     import dnd_sim.rules.traits.defense as traits_mod
     azer = _azer(monkeypatch)
     azero_inmune = _pj()
@@ -156,7 +145,6 @@ def _rasgo(azer: Monster) -> HeatedBody:
 
 
 def test_un_atacante_inmune_al_fuego_no_recibe_dano_de_la_represalia(monkeypatch):
-    """«takes ... fire damage»: quien es inmune al fuego no baja PV."""
     import dnd_sim.rules.traits.defense as traits_mod
     azer = _azer(monkeypatch)
     inmune = _pj()
@@ -168,7 +156,6 @@ def test_un_atacante_inmune_al_fuego_no_recibe_dano_de_la_represalia(monkeypatch
     _rasgo(azer).after_being_hit(azer, inmune, AttackRange.MELEE, ctx=ctx)
 
     assert inmune.hp == hp_antes, "la inmunidad al fuego debe anular la quema"
-    # El impacto sí queda registrado (0), igual que el daño principal.
     assert any("cuerpo ardiente" in l and "0 daño de fuego" in l for l in ctx.log)
 
 

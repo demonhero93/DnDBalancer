@@ -1,4 +1,4 @@
-"""Features de la subclase Guardián Ancestral del bárbaro (XGtE).
+﻿"""Features de la subclase Guardián Ancestral del bárbaro (XGtE).
 
 Cubre la marca (desventaja + resistencia), Espíritu Guardián con su
 reacción y Vengeful Ancestors, además de la tabla de features y la
@@ -40,7 +40,6 @@ from helpers import (aliado_thor as _aliado, ctx_simple as _ctx,
 
 
 def _escudo(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo de la subclase."""
     apply_barbarian(pj, level=level)
     return apply_ancestral_guardian(pj, level=level)
 
@@ -70,7 +69,6 @@ def test_apply_anade_trait_con_nivel():
     assert isinstance(sub, AncestralGuardianFeatures)
     assert sub.level == 5
     assert sub in pj.traits and trait in pj.traits
-    # Nivel explícito manda.
     otro_pj = _pj(level=9)
     apply_barbarian(otro_pj, level=9)
     sub2 = apply_ancestral_guardian(otro_pj, level=3)
@@ -90,11 +88,9 @@ def test_marca_al_primer_golpe_del_turno():
     assert enemigo.state.marked_by is pj
     assert sub.mark_hit_round == 4
 
-    # Segundo golpe del mismo turno: sigue con la primera.
     sub.after_dealing_hit(otro, pj, None, ctx=ctx)
     assert sub.marked is enemigo
 
-    # Turno siguiente: marca a la primera de ese turno y limpia la vieja.
     ctx.round = 5
     sub.after_dealing_hit(otro, pj, None, ctx=ctx)
     assert sub.marked is otro
@@ -180,14 +176,12 @@ def test_desventaja_salvo_contra_el_marcador():
 
 
 def _ataque_fijo(monkeypatch):
-    """Daño bruto siempre 100: el resto del flujo queda determinista."""
     monkeypatch.setattr(attack_mod, "roll_dice",
                         lambda expr, rng, crit=False: 100)
 
 
 def _danio_al_aliado(monkeypatch, seed=0, marcado_a=None,
                      ataca_a=None) -> int:
-    """Ataque del monstruo al aliado; devuelve el daño final recibido."""
     _ataque_fijo(monkeypatch)
     monstruo, aliado = _monstruo(), _aliado()
     pj = _pj()
@@ -206,7 +200,6 @@ def _danio_al_aliado(monkeypatch, seed=0, marcado_a=None,
 
 
 def test_daño_del_marcado_a_terceros_se_resiste(monkeypatch):
-    # La marca da desventaja (tira doble) y halva el daño principal.
     perdida = _danio_al_aliado(
         monkeypatch, seed=3,
         marcado_a=lambda pj, m, a: pj,
@@ -231,7 +224,6 @@ def test_daño_sin_marca_no_cambia(monkeypatch):
 # --- Spirit Shield (6) -------------------------------------------------------
 
 def _esperado(expr: str, amount: int, seed: int) -> int:
-    """Cantidad que queda tras la reducción, reproduciendo la misma tirada."""
     return max(0, amount - min(amount, int(roll_dice(expr,
                                                      random.Random(seed)))))
 
@@ -247,7 +239,6 @@ def test_spirit_shield_reduce_y_gasta_reaccion():
     assert nuevo == _esperado("2d6", 10, 11)
     assert pj.state.reaction_used is True
 
-    # Reacción ya gastada: ya no reduce.
     assert sub.reduce_damage_to_allies(aliado, 10, ctx=ctx) is None
 
 
@@ -285,7 +276,6 @@ def test_inflict_damage_pasa_por_la_fase_1b():
     _barbaro(pj).rage_active = True
     ctx = _ctx([pj, aliado], seed=4)
 
-    # Sin contexto no hay con quién consultar: daño completo.
     assert inflict_damage(aliado, 10, "force",
                           ctx=SimpleNamespace(rng=random.Random(4))) == 10
     aliado.hp = 500
@@ -307,10 +297,8 @@ def test_vengeful_ancestors_devuelve_lo_evitado_al_atacante():
     redicho = 10 - restante  # lo que el escudo acabó de evitar
     assert redicho >= 4  # 4d6 nunca baja de 4 (o de 10 si tiró más)
     assert aliado.hp == 500 - restante
-    # El atacante lo recibe como daño de fuerza.
     assert enemigo.hp == 500 - redicho
 
-    # La reacción ya está gastada: el siguiente daño entra entero.
     hp_antes = aliado.hp
     assert inflict_damage(aliado, 10, "bludgeoning", source=enemigo,
                           ctx=ctx) == 10

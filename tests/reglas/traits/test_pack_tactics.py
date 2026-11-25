@@ -1,4 +1,4 @@
-"""Pack Tactics del lobo (rasgo con condición de posición).
+﻿"""Pack Tactics del lobo (rasgo con condición de posición).
 
 La ficha pide «aliado no incapacitado a menos de 5 pies del objetivo», y el
 motor no modela la posición: **si el atacante tiene aliados capaces** se
@@ -46,11 +46,6 @@ _pj = partial(pj_guerrero_sin_armas, hp=40)
 
 
 def _mods_con_estado(lobo, objetivo, aliados, semilla: int = 1):
-    """Modo del ataque y si la llamada ha consumido RNG.
-
-    Comprueba las dos cosas que definen a estos rasgos: qué modo salen y
-    si el sorteo de la posición se ha llevado por delante dados.
-    """
     ctx = _ctx(lobo, [lobo, *aliados, objetivo], semilla)
     rng = ctx.rng
     antes = rng.getstate()
@@ -63,7 +58,6 @@ def _mods_con_estado(lobo, objetivo, aliados, semilla: int = 1):
 
 def test_el_lobo_carga_su_pack_tactics(monkeypatch):
     lobo = _lobo(monkeypatch)
-    # Keen Hearing and Smell se ignora por decisión (no entra en la simulación).
     assert [type(t).__name__ for t in lobo.traits] == ["PackTactics"]
     assert lobo.traits[0].name == "Pack Tactics"
     assert "allies" in lobo.traits[0].desc
@@ -84,7 +78,6 @@ def test_con_aliados_la_ventaja_se_sortea(monkeypatch):
         if mods.mode is RollMode.ADVANTAGE:
             ventajas += 1
             fuentes.update(mods.advantage_sources)
-    # 50 % con aliados: en 40 tiradas tienen que salir ambas cosas.
     assert 0 < ventajas < 40, f"se esperaban resultados mixtos: {ventajas}"
     assert fuentes == {"Pack Tactics"}
     assert se_sortea, "con aliados la posición se sortea (consume RNG)"
@@ -93,7 +86,6 @@ def test_con_aliados_la_ventaja_se_sortea(monkeypatch):
 def test_sin_aliados_no_hay_sorteo_ni_ventaja(monkeypatch):
     lobo = _lobo(monkeypatch)
     objetivo = _pj()
-    # Solo el objetivo en el combate: el lobo va solo.
     mods, consumo = _mods_con_estado(lobo, objetivo, [], semilla=3)
     assert mods.mode is RollMode.NORMAL
     assert mods.advantage_sources == []
@@ -101,7 +93,6 @@ def test_sin_aliados_no_hay_sorteo_ni_ventaja(monkeypatch):
 
 
 def test_un_aliado_incapacitado_no_cuenta(monkeypatch):
-    """La ficha exige «the ally isn't incapacitated»."""
     lobo = _lobo(monkeypatch)
     objetivo = _pj()
     aliado = _aliado()
@@ -126,7 +117,6 @@ def test_un_aliado_muerto_no_cuenta(monkeypatch):
 
 
 def test_sin_contexto_el_rasgo_no_decide_nada(monkeypatch):
-    """Llamar a attack_modifiers sin ctx/rng no altera la tirada."""
     lobo = _lobo(monkeypatch)
     objetivo = _pj()
     objetivo.hp = 20                 # herido: si hubiera otros rasgos, veríamos

@@ -1,4 +1,4 @@
-"""Registro de clases: apply_class (equivalencia con los apply sueltos)."""
+﻿"""Registro de clases: apply_class (equivalencia con los apply sueltos)."""
 from __future__ import annotations
 
 import pytest
@@ -68,7 +68,6 @@ def test_subclase_inexistente_da_value_error():
 
 
 def test_subclase_de_otra_clase_da_value_error():
-    """Una subclase registrada no vale para otra clase."""
     register_class(ClassDef(name="claseficticia",
                             apply=lambda pj, **kw: None))
     try:

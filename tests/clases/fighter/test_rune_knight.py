@@ -1,4 +1,4 @@
-"""Tests de la subclase Rune Knight (TCE, PHB 2024).
+﻿"""Tests de la subclase Rune Knight (TCE, PHB 2024).
 
 Solo cubren lo que existe: en A1, las tablas de ``core/classes.py``; en
 A2, el esqueleto, el registro y los datos sin efecto; en A3, la consulta
@@ -181,7 +181,6 @@ def test_pasivos_y_bonus_proficiencies_congelados_sin_efecto():
     antes = set(pj.skill_proficiencies or set())
     trait = apply_rune_knight(
         pj, level=10, runes=("cloud", "fire", "frost", "hill"))
-    # Datos sin efecto: ni herramientas ni idiomas se añaden.
     assert trait.pasivos_runas is True
     assert trait.bonus_proficiencies is True
     assert set(pj.skill_proficiencies or set()) == antes
@@ -205,7 +204,6 @@ def test_sin_la_subclase_rune_knight_no_se_consume_rng(monkeypatch):
 
 
 class _EspiaSalvacion:
-    """Rasgo espía con el método ``modificar_salvacion`` (A3)."""
 
     def __init__(self, ventaja: bool = True, desventaja: bool = False,
                  bonus: int = 0) -> None:
@@ -220,7 +218,6 @@ class _EspiaSalvacion:
 
 
 class _EspiaPrueba:
-    """Rasgo espía con el método ``modificar_prueba`` (A3)."""
 
     def __init__(self, ventaja: bool = True, desventaja: bool = False,
                  bonus: int = 0) -> None:
@@ -243,7 +240,6 @@ def test_sin_rasgos_que_definan_la_consulta_no_consume_rng():
     sr2 = saving_throw(pj, "str", 12, rng2, ctx=ctx)
     assert sr1 == sr2
     assert rng1.getstate() == rng2.getstate()
-    # Sin ``ctx`` la consulta no se hace ni siquiera con un rasgo espía.
     espia = _EspiaSalvacion()
     pj.traits.append(espia)
     saving_throw(pj, "str", 12, random.Random(3), ctx=None)
@@ -325,8 +321,6 @@ def test_la_consulta_mira_a_los_otros_vivos_y_no_a_muertos_o_incapacitados():
     ctx0 = _ctx(pj)
     apply_condition(incapaz, Condition.INCAPACITATED, ctx0)
     espia_vivo = _EspiaSalvacion(ventaja=True)
-    # Si muerto o incapaz se consultaran, su (ventaja y desventaja) anularía
-    # la ventaja del espía vivo y el modo final sería NORMAL.
     espia_muerto = _EspiaSalvacion(ventaja=True, desventaja=True)
     espia_incapaz = _EspiaSalvacion(ventaja=True, desventaja=True)
     vivo.traits.append(espia_vivo)
@@ -344,13 +338,11 @@ def test_la_consulta_mira_a_los_otros_vivos_y_no_a_muertos_o_incapacitados():
 
 
 def _runas_sin_fuego(level: int) -> tuple:
-    """Runas del pool sin Fire, con la cantidad que exige el nivel."""
     otras = [r for r in RUNES if r != "fire"]
     return tuple(otras[:runes_known_count(level)])
 
 
 def _giant_pj(level: int = 5) -> tuple:
-    """PJ con Fighter + Rune Knight (runas sin Fire: aíslan a Giant's)."""
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style="Archery")
     trait = apply_rune_knight(pj, level=level, runes=_runas_sin_fuego(level))
@@ -367,7 +359,6 @@ def test_giant_might_se_activa_una_vez_y_gasta_un_uso():
     assert trait.giants_might_activo is True
     assert trait.giants_might_usos == usos - 1
     assert any("Giant's Might" in line for line in ctx.log)
-    # Una vez activo dura todo el combate y no se vuelve a activar.
     assert accion.can_use(ctx) is False
 
 
@@ -411,7 +402,6 @@ def test_giant_might_daño_extra_una_vez_por_turno():
     v2 = trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                                    ctx=ctx, rng=rng, atk=arma)
     assert v2 == 0
-    # El flag «una vez por turno» se reinicia al empezar el turno.
     trait.on_turn_start(pj, ctx)
     v3 = trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                                    ctx=ctx, rng=rng, atk=arma)
@@ -436,7 +426,6 @@ def test_giant_might_el_daño_extra_es_del_tipo_del_arma(monkeypatch):
     enemigo.resistances = {"slashing"}
     attack_roll(pj, enemigo, pj.attacks[0], random.Random(1),
                 log=[], ctx=_ctx(pj, enemigo))
-    # Bruto = 5 (arma) + 3 (mod FUE) + 2 (extra) = 10; la resistencia a
     # cortante mitiga TODO el bruto → el extra viaja con el tipo del arma.
     assert enemigo.max_hp - enemigo.hp == 5
 
@@ -497,12 +486,10 @@ def test_sin_subclase_giant_might_no_consulta_rng(monkeypatch):
 
 
 def _escudo_partida(*, level: int = 7, ac_objetivo: int = 15) -> tuple:
-    """Monstruo ataca a un aliado del Rune Knight (NPC hostil a PJ)."""
     atacante = Monster("Orco", max_hp=60, ac=10, abilities=_abilities(),
                        attacks=[Attack("Hacha", "1d8", ability="str")])
     guardia = _pj(level=level, name="Guardia")
     apply_fighter(guardia, level=level, fighting_style="Archery")
-    # Runas sin Fire: el pick de Fire Rune ensuciaría los contadores.
     trait = apply_rune_knight(guardia, level=level,
                               runes=_runas_sin_fuego(level))
     aliado = _pj(name="Alicia", ac=ac_objetivo)
@@ -512,7 +499,6 @@ def _escudo_partida(*, level: int = 7, ac_objetivo: int = 15) -> tuple:
 
 def _parchea_escudo(monkeypatch, *, roll_atacante: int = 15,
                     roll_repetido: int = 3, decide: str = "si") -> list:
-    """Tiradas fijas: d20 del atacante, d20 de la repetición y pick."""
     import dnd_sim.engine.combat.attack as attack_mod
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
 
@@ -543,7 +529,6 @@ def test_runic_shield_convierte_un_impacto_en_fallo(monkeypatch):
     usos = trait.runic_shield_usos
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # El golpe original entraba (15 + bonus >= 15); el 3 repele.
     assert len(llamadas) == 1
     assert aliado.hp == 70
     assert trait.runic_shield_usos == usos - 1
@@ -571,8 +556,6 @@ def test_runic_shield_no_actua_si_el_golpe_original_falla(monkeypatch):
 
 def test_runic_shield_un_uno_natural_en_la_repeticion_falla_aunque_entre(
         monkeypatch):
-    # CA del aliado en 2: el total nuevo (1 + bonus) entraría, pero el
-    # 1 natural falla siempre.
     atacante, guardia, aliado, trait, ctx = _escudo_partida(ac_objetivo=2)
     _parchea_escudo(monkeypatch, roll_atacante=15, roll_repetido=1,
                     decide="si")
@@ -588,13 +571,11 @@ def test_runic_shield_un_veinte_natural_en_la_repeticion_es_critico(
                     decide="si")
     import dnd_sim.engine.combat.attack as attack_mod
 
-    # Dado del arma: 5 normal y 10 crítico (el crítico lo duplica).
     monkeypatch.setattr(
         attack_mod, "roll_dice",
         lambda expr, rng, crit=False, **kw: 10 if crit else 5)
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # Orco FUE 16 (+3): bruto 10 + 3 = 13 (sin crítico serían 8).
     assert aliado.hp == 70 - 13
 
 
@@ -603,11 +584,9 @@ def test_runic_shield_no_actua_sobre_el_dueno_ni_contra_enemigos(
     atacante, guardia, aliado, trait, ctx = _escudo_partida()
     llamadas = _parchea_escudo(monkeypatch, roll_atacante=15, decide="si")
     usos = trait.runic_shield_usos
-    # (a) «OTRA criatura»: el propio dueño como objetivo no se protege.
     attack_roll(atacante, guardia, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
     assert llamadas == []
-    # (b) el dueño ataca a un enemigo: su rasgo no está en ese bando.
     attack_roll(guardia, atacante, guardia.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
     assert llamadas == []
@@ -706,7 +685,6 @@ def test_sin_subclase_runic_shield_no_consulta_rng(monkeypatch):
 
 
 def _invocada(runa: str = "frost", level: int = 5) -> tuple:
-    """PJ con Fighter + Rune Knight y ``runa`` entre las conocidas."""
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style="Archery")
     otras = [r for r in RUNES if r != runa]
@@ -754,7 +732,6 @@ def test_frost_invocado_suma_dos_a_fue_y_con_en_pruebas_y_salvaciones():
 
 def test_hill_concede_resistencia_bpc_no_acumula_y_se_revoca_al_reset():
     pj, trait = _invocada("hill")
-    # Resistencia preexistente: Hill no debe duplicarla al revocar.
     pj.resistances = set(pj.resistances) | {"slashing"}
     accion = RuneInvokeAction("hill")
     ctx = _ctx(pj)
@@ -763,11 +740,8 @@ def test_hill_concede_resistencia_bpc_no_acumula_y_se_revoca_al_reset():
     tipos = {DamageType.BLUDGEONING, DamageType.PIERCING,
              DamageType.SLASHING}
     assert tipos <= set(pj.resistances)
-    # No acumula: 10 de cortante se mitiga UNA sola vez (regla estándar).
     assert apply_damage_modifiers(10, "slashing", pj) == 5
-    # Sin resistencia a fuego, el daño no cambia.
     assert apply_damage_modifiers(10, "fire", pj) == 10
-    # El reset revoca SOLO lo que Hill concedió; la preexistente queda.
     pj.reset()
     assert DamageType.SLASHING in pj.resistances
     assert DamageType.BLUDGEONING not in pj.resistances
@@ -800,13 +774,10 @@ def test_rune_invoke_no_elegible_sin_accion_sin_usos_y_sin_runas():
     pj, trait = _invocada("frost")
     ctx = _ctx(pj)
     accion = RuneInvokeAction("frost")
-    # Acción bonus ya gastada.
     assert accion.can_use(
         ctx, resources=TurnResources(bonus_action_used=True)) is False
-    # Sin usos.
     trait.usos_runa["frost"] = 0
     assert accion.can_use(ctx) is False
-    # Runa desconocida (solo se conocen frost/cloud).
     assert RuneInvokeAction("hill").can_use(ctx) is False
 
 
@@ -830,7 +801,6 @@ def test_sin_subclase_cero_rng_en_invocacion_y_consultas(monkeypatch):
 
 
 def _fuego(level: int = 5) -> tuple:
-    """PJ con Fire Rune, enemigo y contexto de combate."""
     pj, trait = _invocada("fire", level=level)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
     ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
@@ -840,14 +810,11 @@ def _fuego(level: int = 5) -> tuple:
 
 def _parchea_fuego(monkeypatch, *, ataque=15, dado_arma=5, dado_fuego=6,
                    salva=1, decide="si") -> list:
-    """Impacto y daños fijos, pick y salvación de FUE fijas."""
     import dnd_sim.engine.combat.attack as attack_mod
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
     import dnd_sim.rules.saves as saves_mod
 
     llamadas_pick = []
-    # Restringido da ventaja al segundo ataque: el resultado fijo lleva
-    # dos caras cuando el motor pide ADVANTAGE (log con rolls[1]).
     def _d20(rng, mode=None):
         m = mode or RollMode.NORMAL
         caras = [ataque] if m == RollMode.NORMAL else [ataque, ataque]
@@ -878,8 +845,6 @@ def test_fire_rune_al_fallar_la_salvacion_restringe_con_dano_extra(
     usos = trait.usos_runa["fire"]
     attack_roll(pj, enemigo, pj.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # Daño: 6 (fuego) + 5 (arma) + 3 (FUE) = 14; salvación 1+3 < 14
-    # (CD 8+PB3+CON3).
     assert enemigo.max_hp - enemigo.hp == 6 + 5 + 3
     assert trait.usos_runa["fire"] == usos - 1
     assert len(llamadas) == 1
@@ -912,7 +877,6 @@ def test_fire_rune_dania_2d6_al_inicio_del_turno_del_objetivo(monkeypatch):
     trait.on_any_turn_start(enemigo, ctx)
     assert enemigo.max_hp - enemigo.hp == 4
     assert any("Fire Rune" in line for line in ctx.log)
-    # Sin marca no hay daño ni dados.
     enemigo.state.fire_runa = None
     trait.on_any_turn_start(enemigo, ctx)
     assert enemigo.max_hp - enemigo.hp == 4
@@ -925,7 +889,6 @@ def test_fire_rune_las_salvaciones_de_fin_de_turno(monkeypatch):
     enemigo.state.fire_runa = pj
     enemigo.state.fire_runa_hasta = 101
     apply_condition(enemigo, Condition.RESTRAINED, ctx, source=pj)
-    # Fallo: la marca y la condición siguen.
     monkeypatch.setattr(
         saves_mod, "roll_d20",
         lambda rng, mode=None: D20Result(value=1, rolls=[1],
@@ -933,7 +896,6 @@ def test_fire_rune_las_salvaciones_de_fin_de_turno(monkeypatch):
     trait.on_any_turn_end(enemigo, ctx)
     assert enemigo.state.fire_runa is pj
     assert enemigo.conditions.has(Condition.RESTRAINED)
-    # Éxito: termina el efecto.
     monkeypatch.setattr(
         saves_mod, "roll_d20",
         lambda rng, mode=None: D20Result(value=20, rolls=[20],
@@ -951,7 +913,6 @@ def test_fire_rune_no_se_rompe_con_pruebas_de_escape(monkeypatch):
     attack_roll(pj, enemigo, pj.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
     assert enemigo.conditions.has(Condition.RESTRAINED)
-    # Solo las condiciones con ``escape`` adjunto se intentan al turno.
     begin_turn(enemigo, ctx)
     assert not any("prueba STR" in line for line in ctx.log)
     assert enemigo.conditions.has(Condition.RESTRAINED)
@@ -983,7 +944,6 @@ def test_fire_rune_el_objetivo_muerto_limpia_la_marca(monkeypatch):
     enemigo.hp = 0
     enemigo.mark_dead()
     assert enemigo.alive is False
-    # Los muertos no tienen turno: la barre el del dueño de la runa.
     trait.on_any_turn_start(pj, ctx)
     assert enemigo.state.fire_runa is None
     assert not enemigo.conditions.has(Condition.RESTRAINED)
@@ -1008,18 +968,15 @@ def test_fire_rune_guards_sin_rng_y_pick_no(monkeypatch):
 
     pj, trait, enemigo, ctx = _fuego()
     monkeypatch.setattr(rk_mod, "pick", _revienta)
-    # Sin usos.
     trait.usos_runa["fire"] = 0
     trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                               ctx=ctx, rng=ctx.rng, atk=pj.attacks[0])
     assert enemigo.hp == 60
-    # Dueño incapacitado.
     trait.usos_runa["fire"] = 1
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                               ctx=ctx, rng=ctx.rng, atk=pj.attacks[0])
     assert enemigo.hp == 60
-    # Con elegibilidad y pick «no»: la runa no se gasta.
     pj.conditions.clear()
     llamadas = _parchea_fuego(monkeypatch, decide="no")
     attack_roll(pj, enemigo, pj.attacks[0], ctx.rng,
@@ -1058,7 +1015,6 @@ def test_sin_subclase_la_fire_rune_no_consulta_rng(monkeypatch):
 # --- A9: Stone Rune ----------------------------------------------------------
 
 def _piedra(level: int = 5) -> tuple:
-    """PJ con Stone Rune, enemigo y contexto de combate."""
     pj, trait = _invocada("stone", level=level)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
     ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
@@ -1159,18 +1115,15 @@ def test_stone_rune_guards_sin_rng(monkeypatch):
 
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
 
-    # Sin la runa Stone.
     pj, trait, enemigo, ctx = _fuego()
     monkeypatch.setattr(rk_mod, "pick", _revienta)
     trait.on_any_turn_end(enemigo, ctx)
     assert trait.usos_runa.get("stone", 0) == 0  # ni siquiera existe
-    # Sin usos.
     pj, trait, enemigo, ctx = _piedra()
     monkeypatch.setattr(rk_mod, "pick", _revienta)
     trait.usos_runa["stone"] = 0
     trait.on_any_turn_end(enemigo, ctx)
     assert not enemigo.conditions.has(Condition.CHARMED)
-    # Dueño incapacitado.
     trait.usos_runa["stone"] = 1
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     trait.on_any_turn_end(enemigo, ctx)
@@ -1218,7 +1171,6 @@ def test_sin_subclase_la_stone_rune_no_consulta_rng(monkeypatch):
 
 
 def _tormenta(level: int = 5) -> tuple:
-    """PJ con Storm Rune, aliado propio, enemigo y contexto."""
     pj, trait = _invocada("storm", level=level)
     aliado = _pj()
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
@@ -1273,7 +1225,6 @@ def test_storm_concede_ventaja_a_aliados_y_desventaja_a_enemigos(
     assert mods.disadvantage_sources == []
     assert pj.state.reaction_used is True
 
-    # Con la reacción ya gastada no se consulta azar.
     mods = AttackModifiers()
     trait.grant_attack_modifiers(mods, enemigo, pj, AttackRange.MELEE,
                                  ctx=ctx, rng=ctx.rng)
@@ -1327,14 +1278,11 @@ def test_storm_guards_sin_rng_no_consultan_pick(monkeypatch):
     monkeypatch.setattr(rk_mod, "pick", _revienta)
     pj, trait, aliado, enemigo, ctx = _tormenta()
     trait.storm_activo = True
-    # Sin rng.
     trait.grant_attack_modifiers(AttackModifiers(), aliado, enemigo,
                                  AttackRange.MELEE, ctx=ctx, rng=None)
-    # Reacción ya gastada.
     pj.state.reaction_used = True
     trait.grant_attack_modifiers(AttackModifiers(), aliado, enemigo,
                                  AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
-    # Dueño Incapacitado: la alianza queda sin efecto (can_react).
     pj.state.reaction_used = False
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     trait.grant_attack_modifiers(AttackModifiers(), aliado, enemigo,
@@ -1377,14 +1325,12 @@ def test_sin_subclase_la_storm_rune_no_consulta_pick(monkeypatch):
 
 
 def _nube_partida(*, level: int = 5, ac_refuerzo: int = 10) -> tuple:
-    """Monstruo ataca a un aliado; hay OTRO enemigo para redirigir."""
     atacante = Monster("Orco", max_hp=60, ac=10, abilities=_abilities(),
                        attacks=[Attack("Hacha", "1d8", ability="str")])
     refuerzo = Monster("Goblin", max_hp=30, ac=ac_refuerzo,
                        abilities=_abilities())
     guardia = _pj(level=level, name="Guardia")
     apply_fighter(guardia, level=level, fighting_style="Archery")
-    # Runas sin Fire (cloud primero): el pick de Fire ensuciaría contadores.
     trait = apply_rune_knight(guardia, level=level,
                               runes=_runas_sin_fuego(level))
     aliado = _pj(name="Alicia", ac=15)
@@ -1394,7 +1340,6 @@ def _nube_partida(*, level: int = 5, ac_refuerzo: int = 10) -> tuple:
 
 def _parchea_nube(monkeypatch, *, roll_atacante: int = 15,
                   decide: str = "si", dado_arma: int = 5) -> list:
-    """d20 del atacante, dado de arma y pick fijos (Cloud, A11)."""
     import dnd_sim.engine.combat.attack as attack_mod
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
 
@@ -1425,7 +1370,6 @@ def test_cloud_rune_redirige_el_golpe_a_otro_enemigo(monkeypatch):
     usos = trait.usos_runa["cloud"]
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # El aliado no recibe nada; el refuerzo sí (15 + 3 >= 10).
     assert aliado.hp == 70
     assert refuerzo.hp == 30 - (5 + 3)
     assert trait.usos_runa["cloud"] == usos - 1
@@ -1439,16 +1383,12 @@ def test_cloud_rune_conserva_el_critico_sobre_el_nuevo_objetivo(monkeypatch):
     usos = trait.usos_runa["cloud"]
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # Doble dado (5 -> 10) + 3: el crítico viaja al nuevo objetivo.
     assert aliado.hp == 70
     assert refuerzo.hp == 30 - (10 + 3)
     assert trait.usos_runa["cloud"] == usos - 1
 
 
 def test_cloud_rune_recalcula_la_ca_contra_el_nuevo_objetivo(monkeypatch):
-    # CA 25 del refuerzo > total del ataque (15 + FUE + prof): se salva
-    # el aliado y el golpe falla contra el nuevo objetivo (usos y
-    # reacción sí gastados).
     atacante, guardia, aliado, refuerzo, trait, ctx = _nube_partida(
         ac_refuerzo=25)
     _parchea_nube(monkeypatch, roll_atacante=15, decide="si")
@@ -1467,7 +1407,6 @@ def test_cloud_rune_sin_otro_enemigo_no_consulta_pick(monkeypatch):
 
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
 
-    # Solo hay un enemigo y es el atacante: pool vacío.
     atacante, guardia, aliado, trait, ctx = _escudo_partida(level=5)
     llamadas = _parchea_escudo(monkeypatch, roll_atacante=15, decide="si")
     monkeypatch.setattr(rk_mod, "pick", _revienta)
@@ -1501,7 +1440,6 @@ def test_cloud_rune_gasta_la_reaccion_en_el_primer_golpe(monkeypatch):
     aliado.hp = 70  # el segundo golpe vuelve a apuntar al aliado
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
                 log=ctx.log, ctx=ctx)
-    # Reacción gastada: el segundo golpe no se consulta y entra.
     assert aliado.hp < 70
     assert trait.usos_runa["cloud"] == usos - 1
     assert len([s for s in llamadas if s == ("no", "si")]) == 1
@@ -1513,7 +1451,6 @@ def test_cloud_rune_guards_sin_rng(monkeypatch):
 
     import dnd_sim.rules.classes.fighter.subclasses.rune_knight.features as rk_mod
 
-    # (a) usos agotados
     atacante, guardia, aliado, refuerzo, trait, ctx = _nube_partida()
     _parchea_nube(monkeypatch, decide="si")
     monkeypatch.setattr(rk_mod, "pick", _revienta)
@@ -1523,7 +1460,6 @@ def test_cloud_rune_guards_sin_rng(monkeypatch):
     assert aliado.hp < 70
     assert refuerzo.hp == 30
 
-    # (b) cloud sin conocer
     guardia2 = _pj(level=5, name="Guardia2")
     apply_fighter(guardia2, level=5, fighting_style="Archery")
     apply_rune_knight(guardia2, level=5, runes=("frost", "hill"))
@@ -1536,7 +1472,6 @@ def test_cloud_rune_guards_sin_rng(monkeypatch):
                 log=ctx2.log, ctx=ctx2)
     assert aliado2.hp < 70
 
-    # (c) reacción ya gastada
     trait.usos_runa["cloud"] = rune_uses(5)
     guardia.state.reaction_used = True
     aliado.hp = 70
@@ -1546,7 +1481,6 @@ def test_cloud_rune_guards_sin_rng(monkeypatch):
     assert aliado.hp < 70
     assert trait.usos_runa["cloud"] == rune_uses(5)
 
-    # (d) dueño Incapacitado (sin reacción)
     guardia.state.reaction_used = False
     apply_condition(guardia, Condition.INCAPACITATED, ctx)
     aliado.hp = 70
@@ -1556,7 +1490,6 @@ def test_cloud_rune_guards_sin_rng(monkeypatch):
     assert aliado.hp < 70
     assert trait.usos_runa["cloud"] == rune_uses(5)
 
-    # (e) sin rng: el método se abstiene antes del pick
     assert trait.redirigir_ataque(aliado, atacante, AttackRange.MELEE,
                                   ctx=ctx, rng=None) is None
 
@@ -1591,8 +1524,6 @@ def test_sin_subclase_la_cloud_rune_no_consulta_rng(monkeypatch):
     ctx = _ctx(atacante, pj, aliado, refuerzo)
     assert all(rasgo.__class__.__name__ != "RuneKnightFeatures"
                for rasgo in pj.traits)
-    # ``redirigir_ataque`` es walker (SIN entrada en HOOK_NAMES): se
-    # comprueba por duck-typing y el motor no lo despacha sin rasgos.
     assert all(not callable(getattr(rasgo, "redirigir_ataque", None))
                for rasgo in pj.traits)
     attack_roll(atacante, aliado, atacante.attacks[0], ctx.rng,
@@ -1604,7 +1535,6 @@ def test_sin_subclase_la_cloud_rune_no_consulta_rng(monkeypatch):
 
 
 def test_master_of_runes_da_cinco_runas_y_dos_usos_desde_el_nivel_15():
-    """Master of Runes (15): quinta runa y doble invocación por runa."""
     pj15, trait15 = _invocada("frost", level=15)
     assert len(trait15.runas) == 5
     assert all(trait15.usos_runa[r] == 2 for r in trait15.runas)
@@ -1624,12 +1554,10 @@ def test_master_of_runes_registra_las_tres_acciones_de_invocacion():
 
 
 def test_stone_rune_consume_los_dos_usos_de_master_of_runes(monkeypatch):
-    """Con Master of Runes, Stone puede marcar en dos turnos seguidos."""
     pj, trait, enemigo, ctx = _piedra(level=15)
     llamadas = _parchea_fuego(monkeypatch, salva=1)
     trait.on_any_turn_end(enemigo, ctx)
     assert trait.usos_runa["stone"] == 1
-    # El daño retira la marca y el próximo turno vuelve a gastar el 2.º uso.
     enemigo.hp = 55
     trait.on_any_turn_start(enemigo, ctx)
     assert enemigo.state.stone_de is None
@@ -1637,8 +1565,6 @@ def test_stone_rune_consume_los_dos_usos_de_master_of_runes(monkeypatch):
     assert trait.usos_runa["stone"] == 0
     assert enemigo.state.stone_de is pj
     assert len(llamadas) == 2
-    # Sin Master of Runes (nivel 5) solo hay una invocación: el segundo
-    # turno se niega ANTES del pick.
     pj5, trait5, enemigo5, ctx5 = _piedra()
     llamadas5 = _parchea_fuego(monkeypatch, salva=1)
     trait5.on_any_turn_end(enemigo5, ctx5)
@@ -1656,8 +1582,6 @@ def test_rune_knight_integra_en_run_combat_con_semilla_fija():
     muneco = Monster("Muñeco", max_hp=400, ac=16, abilities=_abilities())
     res = run_combat([pj, muneco], random.Random(7), verbose=True,
                      max_rounds=50)
-    # La misma semilla sobre los mismos objetos repite el combate
-    # (run_combat llama a reset() al empezar).
     res2 = run_combat([pj, muneco], random.Random(7), verbose=True,
                       max_rounds=50)
     assert res.winner == res2.winner
@@ -1670,18 +1594,14 @@ def test_rune_knight_integra_en_run_combat_con_semilla_fija():
 
 
 def test_la_velocidad_y_el_alcance_son_dato_sin_efecto():
-    """Ni Giant's Might ni las runas modelan velocidad ni alcance."""
     pj, trait = _giant_pj()
     GiantsMightAction().execute(_ctx(pj))
     assert trait.giants_might_activo is True
-    # Sin sistema de movimiento no hay velocidad (ni velocidad 0).
     assert not hasattr(pj, "speed")
-    # Sin reglas de alcance el crecimiento de tamaño no daña más lejos.
     assert all(not hasattr(ataque, "reach") for ataque in pj.attacks)
 
 
 def test_las_distancias_de_las_runas_son_dato_sin_efecto():
-    """Sin geometría los rangos (30 ft, 5 ft) se cumplen siempre."""
     from dnd_sim.core.targeting import valid_targets
 
     pj, trait = _invocada("cloud")
@@ -1692,7 +1612,6 @@ def test_las_distancias_de_las_runas_son_dato_sin_efecto():
 
 
 def test_las_pruebas_caracteristicas_de_storm_son_dato_sin_efecto():
-    """Storm solo da ventaja en ATAQUES: ninguna prueba cambia."""
     from dnd_sim.rules.roll_modifiers import modificar_prueba
 
     pj, trait = _invocada("storm")
@@ -1703,7 +1622,6 @@ def test_las_pruebas_caracteristicas_de_storm_son_dato_sin_efecto():
 
 
 def test_las_runas_despertadas_son_dato_sin_efecto():
-    """Sin «runas despertadas» (fuera del sim): solo el pool base."""
     pj, trait = _invocada("frost")
     campos = set(trait.__dataclass_fields__)
     assert not any("despert" in campo for campo in campos)
@@ -1711,11 +1629,9 @@ def test_las_runas_despertadas_son_dato_sin_efecto():
 
 
 def test_la_ventaja_de_hill_en_salvaciones_de_veneno_es_dato_sin_efecto():
-    """Hill solo da resistencia: la salvación de veneno no cambia."""
     from dnd_sim.rules.roll_modifiers import modificar_salvacion
 
     pj, trait = _invocada("hill")
     ctx = _ctx(pj)
     assert DamageType.POISON in pj.resistances
-    # El motor no distingue el tipo de salvación: sin ventaja (A7).
     assert modificar_salvacion("con", pj, ctx) == (False, False, 0)

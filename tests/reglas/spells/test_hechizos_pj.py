@@ -1,4 +1,4 @@
-"""Hechizos de PJ: espacios, preparación y lanzamiento (sesión 1).
+﻿"""Hechizos de PJ: espacios, preparación y lanzamiento (sesión 1).
 
 Los datos de hechizos salen de fixtures JSON (sin red); los PJ de prueba
 se construyen a mano. Una clase falsa SOLO de test ejercita el registro.
@@ -105,8 +105,6 @@ def test_al_agotar_un_nivel_las_ofertas_superiores_siguen_disponibles():
     for _ in range(4):
         slots.spend(1)
     assert slots.actuales == [0, 3, 2]
-    # Sobrecarga: un hechizo de nivel 1 sigue siendo lanzable con un
-    # espacio de nivel >= 1, y la oferta son los niveles superiores.
     assert slots.can_cast(1)
     assert slots.niveles_disponibles(1) == [2, 3]
     for _ in range(3):
@@ -156,7 +154,6 @@ def test_combatant_reset_restaura_los_espacios_del_pj_lanzador():
 # --- A3: lista de hechizos de clase (capa data) ----------------------------- #
 
 def _get_spell_fixture(index: str) -> dict:
-    """Cargador de hechizos sin red: lee la fixture JSON del índice."""
     ruta = SPELLS / f"{index}.json"
     if not ruta.exists():
         raise FileNotFoundError(index)
@@ -172,7 +169,6 @@ def test_la_lista_de_clase_se_parsea_con_nivel_y_escuela():
     assert (fireball.level, fireball.school) == (3, "evocation")
     assert por_indice["ray-of-frost"].level == 0
     assert por_indice["hold-person"].level == 2
-    # No modelados (utilidad, PV temporales) y el inexistente: fuera.
     for fuera in ("shield", "mage-hand", "jump", "false-life",
                   "nonexistent-spell"):
         assert fuera not in por_indice
@@ -246,7 +242,6 @@ from helpers import ctx_4 as _ctx, pj_lanzador as _pj_lanzador
 
 
 def _hechizo(index: str, nivel_lanzador: int = 5):
-    """Hechizo de fixture parseado como lo haría la lista de clase."""
     return parse_spell(_get_spell_fixture(index), "Test",
                        Spellcasting(level=nivel_lanzador))
 
@@ -290,7 +285,6 @@ def test_la_sobrecarga_elige_entre_los_espacios_disponibles_con_pick():
         for nivel, (b, a) in enumerate(zip(antes, slots.actuales), start=1):
             if a < b:
                 gastados.add(nivel)
-    # Con la semilla 0 los 40 repartos usan los DOS niveles disponibles.
     assert gastados == {1, 2}
 
 
@@ -328,7 +322,6 @@ def test_la_cd_del_pj_es_8_mas_pb_mas_mod_y_el_ataque_pb_mas_mod():
     assert sc.save_dc == 13                   # 8 + 2 + 3
     assert sc.attack_bonus == 5               # 2 + 3
     assert sc.ability_mod == 3
-    # La acción interna usa la CD/bonificador del PJ, no los del monstruo.
     slots = SpellSlots((2,))
     caster = _caster(pj, slots,
                      preparados=[_hechizo("burning-hands"),
@@ -380,7 +373,6 @@ def test_la_salvacion_de_constitucion_al_recibir_dano_rompe_la_concentracion():
     ctx = _ctx(pj, [orco])
     accion.execute(ctx)
     assert pj.conditions.has(Condition.CONCENTRATION)
-    # 60 de daño → CD 30: inalcanzable con CON +1, falla SIEMPRE.
     from dnd_sim.rules.damage import inflict_damage
     inflict_damage(pj, 60, "fire", source=orco, ctx=ctx, rng=ctx.rng,
                    magical=True)
@@ -426,11 +418,6 @@ def test_los_hechizos_de_bonus_action_y_reaccion_no_entran_en_el_pool():
 
 
 def test_un_monstruo_con_hechizos_conserva_sus_resultados_con_semilla_fija(monkeypatch):
-    """El camino de monstruo (CD/bonificador de ficha) queda intacto.
-
-    Snapshot congelado (tests/fixtures/frozen/lich.json): no regenerar —
-    los valores exactos de abajo dependen de esa ficha.
-    """
     from dnd_sim.data.loader import load_monster
     from dnd_sim.engine.combat import run_combat
     lich_data = json.loads(
@@ -564,7 +551,6 @@ def _lista_a6():
 
 
 def _registrar_mago_falso():
-    """Alta temporal de la clase falsa SOLO de test (como test_clases)."""
     from dnd_sim.rules.classes.base import CLASSES, ClassDef, register_class
 
     def _apply(pj, *, level=1, lista=None, rng=None, **kwargs):
@@ -726,9 +712,7 @@ def test_los_hechizos_del_pj_entran_en_action_uses_y_se_cuentan_los_espacios():
 
     r = run_combat([pj, enemigo], random.Random(4), policy=policy)
     nombres = {a.name for a in pj.actions if isinstance(a, PJSpellAction)}
-    # Mismo formato que el resto: nombre de la acción, sin claves nuevas.
     assert nombres & set(r.action_uses)
     assert set(r.action_uses) <= nombres
-    # Espacios gastados: 2 de nivel 1 (los 2 del nivel 3 de tercio).
     assert r.spell_slots_spent == {pj.name: 2}
     assert sum(pj.spell_slots.actuales) == 0

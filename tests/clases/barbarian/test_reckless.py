@@ -1,4 +1,4 @@
-"""Ataque Temerario: decisión aleatoria por turno (RECKLESS_USE_PROBABILITY).
+﻿"""Ataque Temerario: decisión aleatoria por turno (RECKLESS_USE_PROBABILITY).
 
 Cubre la frecuencia configurada, el consumo de RNG (uno por turno, ninguno
 en 0.0/1.0), una sola decisión por turno, la exclusión de reacciones y
@@ -43,7 +43,6 @@ def _decide(trait, pj, rng, atk=None):
 
 
 def _turno(trait, pj):
-    """Simula el inicio del turno propio (resetea la decisión)."""
     trait.on_turn_start(pj)
 
 
@@ -114,7 +113,6 @@ def test_las_reacciones_no_deciden_ni_reciben():
     assert trait.reckless_decided is False
     assert trait.reckless_active is False
     assert mods.advantage_sources == []
-    # Tampoco recibe la ventaja si el turno propio la tiene activa.
     trait.reckless_active = True
     mods2 = AttackModifiers()
     trait.modify_attack_modifiers(mods2, pj, _pj(), "melee", ctx=ctx,
@@ -158,7 +156,6 @@ def test_sin_ataques_de_fue_no_decide():
 # --- Efecto sobre las tiradas ------------------------------------------------
 
 def test_tasa_de_acierto_ventaja_75_y_normal_50():
-    """Con AC equivalente a 50% normal: ventaja ≈ 75% (±2 puntos)."""
     trait, pj = _trait(probability=1.0)
     rng = random.Random(11)
     _turno(trait, pj)
@@ -187,7 +184,6 @@ def test_los_ataques_contra_el_no_tienen_ventaja_sin_decision():
     trait.reckless_probability = 1.0
     _decide(trait, pj, rng)
     assert pj.grants_advantage_to_attackers is True
-    # Y se apaga al empezar el siguiente turno.
     _turno(trait, pj)
     assert pj.grants_advantage_to_attackers is False
 

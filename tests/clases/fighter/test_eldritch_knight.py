@@ -1,4 +1,4 @@
-"""Tests de la subclase Eldritch Knight (Caballero Sobrenatural, PHB 2024).
+﻿"""Tests de la subclase Eldritch Knight (Caballero Sobrenatural, PHB 2024).
 
 Solo cubren lo que existe: en A1, las tablas de ``core/classes.py``; en
 A2, el esqueleto, el registro, la equivalencia de vías y los datos sin
@@ -73,7 +73,6 @@ _pj = partial(_pj_factory, "aldric")
 
 
 def _lista():
-    """Pool de prueba: todas las fixtures soportadas por el motor (sin red)."""
     out = []
     for ruta in sorted(SPELLS.glob("*.json")):
         spell = parse_spell(json.loads(ruta.read_text(encoding="utf-8")),
@@ -84,7 +83,6 @@ def _lista():
 
 
 def _spell(index: str):
-    """Hechizo de fixture por índice (los kwargs explícitos quieren Spell)."""
     return next(s for s in _lista() if getattr(s, "index", None) == index)
 
 
@@ -150,13 +148,11 @@ def test_kwargs_de_preparacion_invalidos_son_error():
     pj = _pj()
     apply_fighter(pj, level=3)
     with pytest.raises(ValueError):
-        # Truco: magic-missile no está en el pool de trucos.
         apply_eldritch_knight(pj, level=3, lista=_lista(),
                               cantrips=[_spell("magic-missile")])
     pj2 = _pj()
     apply_fighter(pj2, level=3)
     with pytest.raises(ValueError):
-        # Nivel 3 solo tiene espacio de nivel 1: fireball es inalcanzable.
         apply_eldritch_knight(pj2, level=3, lista=_lista(),
                               spells=[_spell("fireball")])
 
@@ -182,11 +178,6 @@ def test_sin_la_subclase_no_hay_espacios_ni_acciones_de_hechizo():
 
 
 def _ek(nivel: int = 3, *, spells=None, cantrips=None):
-    """EK de prueba: fighter + subclase con la lista de fixtures.
-
-    ``spells``/``cantrips`` son índices de fixture (se parsean a Spell).
-    ``None`` = muestreo por defecto; lista vacía = sin hechizos/trucos.
-    """
     pj = _pj(level=nivel)
     apply_fighter(pj, level=nivel, rng=random.Random(0))
     apply_eldritch_knight(
@@ -264,10 +255,7 @@ def test_ek_nivel_10_con_sobrecarga_elige_espacio_sup_con_pick():
                 zip(antes, ek.spell_slots.actuales), start=1):
             if a < b:
                 gastados.add(nivel)
-    # Nivel 10: la tabla tercio da espacios de nivel 1-2; la sobrecarga
-    # (pick uniforme) usa los dos con la semilla 0.
     assert gastados == {1, 2}
-    # La sobrecarga escala el daño con la regla común (damage_at_slot_level).
     assert (accion.construir(2).effect.effect.damage
             != accion.construir(1).effect.effect.damage)
 
@@ -287,8 +275,6 @@ def test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando():
     r = run_combat([ek, _orco(hp=10)], random.Random(4), policy=policy)
     assert conc.name in r.action_uses
     assert sum(r.spell_slots_spent.values()) == 1
-    # Combate corto (<10 rondas): la concentración de faerie-fire (1 min)
-    # sigue vigente al final.
     assert ek.conditions.has(Condition.CONCENTRATION)
 
 
@@ -326,12 +312,6 @@ def test_la_oleada_de_accion_del_ek_no_lanza_hechizos():
 
 
 class _RngEspia:
-    """rng de test: guiona ``randrange`` y registra cada ``n`` visto.
-
-    El resto es neutro: ``random()=1.0`` (fuera utilitaria y Temerario),
-    ``randint(1, 20)=15`` (impacta) y ``randint(1, n)=1`` con n != 20
-    (dados de daño bajos). Sin guion, ``randrange`` devuelve 0.
-    """
 
     def __init__(self, guion=()):
         self._guion = list(guion)
@@ -353,7 +333,6 @@ class _RngEspia:
 
 
 class _RngQueExplota:
-    """Cualquier consumo de RNG revienta el test."""
 
     def __getattr__(self, nombre):
         raise AssertionError(f"no debía consumirse RNG: {nombre}")
@@ -373,7 +352,6 @@ def test_war_magic_sustituye_un_ataque_por_un_truco_y_consume_ese_ataque():
     lineas = [str(l) for l in ctx.log]
     assert sum("con Fire Bolt" in l for l in lineas) == 1
     assert sum("con Espada larga" in l for l in lineas) == 1
-    # El truco (nivel 0) no gasta espacio.
     assert tuple(ek.spell_slots.actuales) == ek.spell_slots.maximos
 
 
@@ -438,9 +416,6 @@ def test_improved_war_magic_solo_es_elegible_con_dos_ataques_restantes():
 def test_improved_war_magic_consume_dos_ataques_y_gasta_un_espacio():
     ek = _ek(18, cantrips=["fire-bolt"], spells=["magic-missile"])
     victima = _orco(hp=100)
-    # Guion: consulta1 (n=3) elige «hechizo», la sobrecarga del PJ
-    # elige slot 1 (n=3), consulta2 (n=2) «no». El 2º ataque lo
-    # consume el coste 2 (sin consulta).
     rng = _RngEspia(guion=[2, 0, 0])
     ctx = _ctx(ek, [victima], rng=rng)
     multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))
@@ -466,8 +441,6 @@ def test_pick_unico_sobre_las_opciones_equiprobables():
     ctx = _ctx(ek, [_orco()], rng=rng)
     ctx.in_attack_action = True
     accion, coste = _trait(ek).sustituir_ataque_por_hechizo(3, ctx)
-    # Un solo randrange(3): «no»/«truco»/«hechizo» equiprobables; el
-    # grupo de hechizos tiene 1 → sin segundo RNG.
     assert rng.ns == [3]
     assert coste == 2
     assert accion.spell.name == "Magic Missile"
@@ -548,11 +521,9 @@ def test_la_desventaja_solo_se_aplica_con_el_dueno_de_turno_y_se_consume():
                    abilities=Abilities(), attacks=[])
     marca = _trait(ek)
     marca.after_attack_roll(ek, victima, ek.attacks[0], True, ctx=_ctx(ek))
-    # Otro lanzador en su turno: ni desventaja ni consumo de la marca.
     ajeno = _ctx(otro, [ek, victima])
     assert marca.modificar_salvacion("dex", victima, ajeno) == (False, False, 0)
     assert marca.strike_marks == {"Orco": 3}
-    # El dueño de turno sí: desventaja y la marca se consume a la primera.
     propio = _ctx(ek, [victima])
     assert marca.modificar_salvacion("dex", victima, propio) == (False, True, 0)
     assert marca.strike_marks == {}
@@ -567,7 +538,6 @@ def test_la_marca_de_eldritch_strike_caduca_por_ronda():
     vigente = _ctx(ek, [victima])
     vigente.round = 2
     assert marca.modificar_salvacion("dex", victima, vigente) == (False, True, 0)
-    # Ronda 3: la caducidad (1 + 2) ya venció; se borra sin desventaja.
     marca.after_attack_roll(ek, victima, ek.attacks[0], True, ctx=_ctx(ek))
     caducada = _ctx(ek, [victima])
     caducada.round = 3
@@ -648,7 +618,6 @@ def test_la_plantilla_caballero_es_un_eldritch_knight_con_lista_wizard():
 
 
 def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
-    """La 6ª plantilla recibe ``lista`` del cargador (aquí: fixtures)."""
     import main
     from dnd_sim.data import class_spells
     llamadas = []
@@ -670,7 +639,6 @@ def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
 
 
 def test_build_party_sin_plantilla_ek_no_toca_el_cargador(monkeypatch):
-    """Las plantillas 1-5 (default) no cargan lista: cero red, cero cambio."""
     import main
 
     def cargador(index, **kwargs):

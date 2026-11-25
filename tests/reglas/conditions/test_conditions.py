@@ -1,4 +1,4 @@
-"""Condiciones de D&D 5e: reglas de tirada, duración, estado y aplicación."""
+﻿"""Condiciones de D&D 5e: reglas de tirada, duración, estado y aplicación."""
 import json
 import random
 import warnings
@@ -41,16 +41,9 @@ def _load(monkeypatch, index: str, data=None):
 
 
 # --- Fixtures 2024 con data sintética --------------------------------------- #
-# Solo el dragón: la SRD 2024 ya no trae Frightful Presence en la ficha, así
-# que se inyecta la acción para cubrir el parser de ConditionAction dentro del
-# multiataque. (El derribo del lobo y la parálisis del ghoul ya los parsea el
-# texto 2024: se cargan con el fixture real.)
 
 
 def _dragon_sintetico(monkeypatch) -> Monster:
-    """El dragón rojo 2024 ya no trae Frightful Presence: se añade la acción
-    (con su CD estructurada) y su entrada en el multiataque, al estilo de la
-    SRD 2014, para cubrir el parser de ConditionAction dentro del multiataque."""
     data = _data("adult-red-dragon")
     data["actions"].append({
         "name": "Frightful Presence",
@@ -77,9 +70,6 @@ def _dragon_sintetico(monkeypatch) -> Monster:
 
 
 def _ghoul_con_multiataque_de_garras(monkeypatch) -> Monster:
-    """El multiataque 2024 del ghoul hace dos Bite (sin condición): para
-    cubrir en simulación la parálisis que su Claw sí aplica, el test hace
-    que el multiataque use Claw."""
     data = _data("ghoul")
     for accion in data["actions"]:
         if accion.get("name") == "Multiattack":
@@ -100,7 +90,6 @@ from helpers import ctx_5 as _ctx
 
 
 def _duelo(ac: int = 11):
-    """Atacante NPC con +0 a impacto y objetivo PJ con CA 11 -> 50% normal."""
     atacante = Monster(name="Atacante", max_hp=500, ac=10, abilities=Abilities())
     objetivo = _pj("Objetivo", hp=500, ac=ac)
     return atacante, objetivo
@@ -112,7 +101,6 @@ def _ataque(rango: AttackRange = AttackRange.MELEE) -> Attack:
 
 
 def _tasa_de_impacto(attacker, target, atk, n: int = 20000, seed: int = 99) -> float:
-    """Proporción de impactos de un ataque (el objetivo no muere)."""
     rng = random.Random(seed)
     log: list[str] = []
     golpes = 0
@@ -231,7 +219,6 @@ def test_dos_ventajas_y_una_desventaja_se_anulan():
 
 
 def test_melee_or_ranged_elige_uno_de_los_dos_modos():
-    """El rango se decide con ``pick`` en cada ataque (50/50)."""
     atacante, objetivo = _duelo()
     apply_condition(objetivo, Condition.PRONE, _ctx())
     atk = _ataque(AttackRange.MELEE_OR_RANGED)
@@ -245,7 +232,6 @@ def test_melee_or_ranged_elige_uno_de_los_dos_modos():
 
 
 def test_melee_or_ranged_consume_rng_siempre():
-    """Ahora el rango se decide SIEMPRE: consume RNG en cada ataque."""
     atacante, objetivo = _duelo()
     atk = _ataque(AttackRange.MELEE_OR_RANGED)
     rng = random.Random(5)
@@ -277,8 +263,6 @@ def test_critico_automatico_contra_paralizado_a_cuerpo_a_cuerpo():
 
 
 def test_un_1_natural_sigue_fallando_contra_un_paralizado():
-    """El 1 natural siempre falla (pifia); con ventaja, solo si ambos dados
-    son 1 (0,25% en vez del 5% habitual)."""
     atacante, objetivo = _duelo(ac=1)  # CA 1: solo falla por pifia
     log: list[str] = []
     rng = random.Random(3)
@@ -292,8 +276,6 @@ def test_un_1_natural_sigue_fallando_contra_un_paralizado():
             pifias += 1
     assert abs(pifias / 20000 - 0.05) <= 0.02, pifias / 20000
 
-    # Con ventaja (objetivo paralizado) la pifia solo ocurre si ambos dados
-    # son 1: 0,25%.
     apply_condition(objetivo, Condition.PARALYZED, _ctx())
     pifias = 0
     for _ in range(20000):
@@ -306,7 +288,6 @@ def test_un_1_natural_sigue_fallando_contra_un_paralizado():
 
 
 def test_sin_critico_automatico_a_distancia():
-    """A cuerpo a cuerpo todo impacto es crítico; a distancia, solo el natural."""
     atacante, objetivo = _duelo()
     apply_condition(objetivo, Condition.PARALYZED, _ctx())
     log: list[str] = []
@@ -337,7 +318,6 @@ def test_los_indicadores_estaticos_siguen_funcionando_y_se_combinan():
     tasa = _tasa_de_impacto(atacante, objetivo, _ataque())
     assert abs(tasa - 0.75) <= 0.015, tasa
 
-    # Con una condición que da desventaja, se anulan.
     apply_condition(atacante, Condition.POISONED, _ctx())
     tasa = _tasa_de_impacto(atacante, objetivo, _ataque())
     assert abs(tasa - 0.50) <= 0.015, tasa
@@ -388,7 +368,6 @@ def test_petrificado_tiene_resistencia_a_todo():
     apply_condition(inmune, Condition.PETRIFIED, _ctx())
     assert apply_damage_modifiers(9, "fire", inmune) == 0
 
-    # Orden implementado: inmunidad, resistencia, vulnerabilidad (9 -> 4 -> 8).
     vulnerable = Monster(name="Vulnerable", max_hp=100, ac=10, abilities=Abilities(),
                           vulnerabilities={"fire"})
     apply_condition(vulnerable, Condition.PETRIFIED, _ctx())
@@ -428,7 +407,6 @@ def test_repeat_save_con_exito_elimina_la_condicion_al_final_del_turno():
     ctx = _ctx(actor=pj, combatants=[pj])
     apply_condition(pj, Condition.PARALYZED, ctx, duration_rounds=10,
                     repeat_save=RepeatSave(ability="con", dc=5))
-    # Con un bonus alto, la repetición tiene éxito.
     pj.save_overrides["con"] = 30
     end_turn(pj, ctx)
     assert not pj.conditions.has(Condition.PARALYZED)
@@ -530,8 +508,6 @@ def test_el_lobo_derriba_al_impactar_como_dice_el_json_2024(monkeypatch):
     lobo = _load(monkeypatch, "wolf")
     ataque = next(a for a in lobo.attacks if a.name == "Bite")
     rider = ataque.condition_riders[0]
-    # SRD 2024: «it has the Prone condition» — sin salvación; dura 1 ronda
-    # (misma convención que «knocked prone»: se levanta en su turno).
     assert rider.condition is Condition.PRONE
     assert rider.save_ability is None
     assert rider.dc == 0
@@ -540,8 +516,6 @@ def test_el_lobo_derriba_al_impactar_como_dice_el_json_2024(monkeypatch):
 
 
 def test_el_lobo_derriba_en_cada_impacto_sin_salvacion(monkeypatch):
-    """2024: el derribo va en el texto del golpe, no hay salvación que
-    superar ni que fallar."""
     lobo = _load(monkeypatch, "wolf")
     ataque = next(a for a in lobo.attacks if a.name == "Bite")
     objetivo = _pj("Objetivo", hp=500, ac=1)
@@ -556,7 +530,6 @@ def test_el_lobo_derriba_en_cada_impacto_sin_salvacion(monkeypatch):
 
 
 def test_el_lobo_no_derriba_si_el_ataque_falla(monkeypatch):
-    """La condición solo se aplica si el ataque impacta."""
     lobo = _load(monkeypatch, "wolf")
     ataque = next(a for a in lobo.attacks if a.name == "Bite")
     objetivo = _pj("Objetivo", hp=5000, ac=100)  # CA 100: solo el 20 natural impacta
@@ -580,8 +553,6 @@ def test_el_ghoul_paraliza_hasta_el_fin_del_turno_siguiente(monkeypatch):
     ghoul = _load(monkeypatch, "ghoul")
     ataque = next(a for a in ghoul.attacks if a.name == "Claw")
     rider = ataque.condition_riders[0]
-    # SRD 2024: «Failure: ... has the Paralyzed condition until the end of
-    # its next turn» — 1 ronda y sin repetición de salvación.
     assert rider.condition is Condition.PARALYZED
     assert rider.save_ability == "con"
     assert rider.dc == 10
@@ -604,7 +575,6 @@ def test_la_accion_de_condicion_del_dragon_es_un_condition_action(monkeypatch):
 
 
 def test_una_condicion_excluida_avisa_y_no_se_aplica(monkeypatch):
-    """'deafened' está en EXCLUDED_CONDITIONS: avisa y no la aplica."""
     data = _data("ogre")
     data["actions"].append({
         "name": "Mirada",
@@ -621,7 +591,6 @@ def test_una_condicion_excluida_avisa_y_no_se_aplica(monkeypatch):
 
 
 def test_el_hechizado_ahora_si_se_aplica(monkeypatch):
-    """"charmed" ya no está excluida: se modela como condición."""
     data = _data("ogre")
     data["actions"].append({
         "name": "Mirada",

@@ -1,4 +1,4 @@
-"""Métricas de riesgo y percentiles de engine.stats (post-proceso puro)."""
+﻿"""Métricas de riesgo y percentiles de engine.stats (post-proceso puro)."""
 from dnd_sim import Abilities, Attack, PlayerCharacter
 from dnd_sim.engine.stats import _percentil, simulate
 
@@ -15,7 +15,6 @@ def _duelo():
 def test_percentil_es_rango_mas_cercano():
     assert _percentil([], 50) == 0
     assert _percentil([7], 50) == 7
-    # ceil(0.5 * 4) = 2 → segunda posición de la lista ordenada.
     assert _percentil([1, 2, 3, 4], 50) == 2
     assert _percentil([1, 2, 3, 4], 100) == 4
     assert _percentil([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 10) == 1

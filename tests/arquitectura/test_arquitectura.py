@@ -1,4 +1,4 @@
-"""Reglas de arquitectura congeladas en un test.
+﻿"""Reglas de arquitectura congeladas en un test.
 
 Capas, de abajo arriba::
 
@@ -18,13 +18,8 @@ import pathlib
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 PAQUETE = RAIZ / "dnd_sim"
 
-# capa -> nivel (mayor = más arriba). engine y data son paralelos.
 CAPAS = {"core": 0, "model": 1, "rules": 2, "engine": 3, "data": 3}
 
-# Única excepción admitida: ``Combatant`` crea sus condiciones al vuelo y
-# ``conditions`` necesita el tipo de combatiente. Se resuelve importando
-# ``rules.conditions`` desde ``model.combatant`` (una violación consciente,
-# preferible a un import diferido dentro de la clase).
 EXCEPCIONES = {
     ("dnd_sim.model.combatant", "dnd_sim.rules.conditions"),
 }
@@ -33,7 +28,6 @@ EXCEPCIONES = {
 def _modulo_y_paquete(ruta: pathlib.Path) -> tuple[str, str]:
     partes = list(ruta.relative_to(RAIZ).with_suffix("").parts)
     if partes[-1] == "__init__":
-        # ``dnd_sim/rules/__init__.py`` es el módulo ``dnd_sim.rules``
         modulo = ".".join(partes[:-1])
         return modulo, modulo
     return ".".join(partes), ".".join(partes[:-1])
@@ -72,7 +66,6 @@ def test_las_capas_no_se_miran_hacia_arriba():
 
 
 def test_las_excepciones_siguen_existiendo():
-    """La lista de excepciones no puede crecer ni acumular muertos."""
     import ast
 
     vistas: set[tuple[str, str]] = set()
@@ -94,7 +87,6 @@ def test_las_excepciones_siguen_existiendo():
 
 
 def test_los_paquetes_con_fachada_reexportan_su_api():
-    """traits, spells y combat son paquetes cuyo __init__ es la API."""
     import ast
 
     for nombre, esperados in (

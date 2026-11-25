@@ -1,4 +1,4 @@
-"""Muerte al instante: PV sin bajar de 0, estado de muerto y fin del combate.
+﻿"""Muerte al instante: PV sin bajar de 0, estado de muerto y fin del combate.
 
 Lo que cubre este archivo:
 
@@ -32,7 +32,6 @@ from helpers import ctx_2 as _ctx
 
 
 class _BonusQueAnota(CombatAction):
-    """Acción bonus de prueba: anota si llega a ejecutarse."""
 
     def __init__(self, lanzamientos: list) -> None:
         self.name = "Bonus de prueba"
@@ -45,7 +44,6 @@ class _BonusQueAnota(CombatAction):
 
 
 class _RepresaliaMortal(CombatAction):
-    """Reacción de prueba: remata al atacante (lo deja a 0 PV y muerto)."""
 
     def __init__(self) -> None:
         self.name = "Represalia mortal"
@@ -99,9 +97,6 @@ def test_el_daño_que_supera_la_vida_lo_marca_muerto_al_instante():
 
 
 def test_una_criatura_que_se_salva_no_queda_marcada_como_muerta(monkeypatch):
-    # Relentless: 7 daño sobre 7 PV lo deja a 1 PV, sigue viva y sin marcar.
-    # El fixture 2024 ya no declara Relentless (trae «Bloodied Fury»): se
-    # inyecta la entrada sintética con el umbral de la ficha.
     import json
     from pathlib import Path
 
@@ -177,9 +172,7 @@ def test_una_habilidad_bonus_no_se_lanza_si_el_actor_ha_muerto():
                                    action_type=ActionType.BONUS_ACTION,
                                    damage="1d4")
 
-    # El filtro del motor la descarta...
     assert not bonus.can_use(TurnResources(), ctx)
-    # ...y, aunque llegue a ejecutarse, no se lanza.
     bonus.execute(ctx)
     assert enemigo.hp == enemigo.max_hp
 
@@ -199,8 +192,6 @@ def test_el_combate_termina_en_el_mismo_golpe_cuando_cae_el_ultimo_enemigo():
 
 
 def test_no_se_lanzan_mas_habilidades_cuando_el_bando_enemigo_ha_caido():
-    # La acción bonus no debe ejecutarse (ni siquiera contarse) después de
-    # que el ACTION haya dejado al último enemigo muerto.
     lanzamientos: list = []
     pj = _pj()
     pj.actions.append(_BonusQueAnota(lanzamientos))
@@ -214,8 +205,6 @@ def test_no_se_lanzan_mas_habilidades_cuando_el_bando_enemigo_ha_caido():
 
 
 def test_si_el_actor_muere_en_su_turno_no_sigue_actuando():
-    # El PJ ataca, la reacción del enemigo lo remata y ahí mismo se acaba:
-    # ni su acción bonus se lanza ni el combate continúa.
     lanzamientos: list = []
     pj = _pj(hp=20, golpe=30)          # golpe casi siempre certero (CA 10)
     pj.actions.append(_BonusQueAnota(lanzamientos))

@@ -1,4 +1,4 @@
-"""Transfondos: competencias parseadas y aplicadas al personaje."""
+﻿"""Transfondos: competencias parseadas y aplicadas al personaje."""
 import pytest
 
 from dnd_sim import (
@@ -136,7 +136,6 @@ def test_apply_background_sin_competencias_es_inofensivo():
 
 
 def test_el_transfondo_no_toca_las_salvaciones():
-    """5e: las salvaciones salen de la clase, nunca del transfondo."""
     pj = _pj(level=5, abilities=_abilities(str=16))
     pj.apply_background(Background(skill_proficiencies={"athletics"},
                                    tool_proficiencies={"thieves-tools"}))

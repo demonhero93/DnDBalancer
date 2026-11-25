@@ -1,4 +1,4 @@
-"""Clase Fighter (Guerrero): registro, apply y validaciones de base."""
+﻿"""Clase Fighter (Guerrero): registro, apply y validaciones de base."""
 from __future__ import annotations
 
 import json
@@ -26,19 +26,6 @@ from helpers import (RngExplota as _RngExplota, RngMax as _RngMax,
 
 def test_clase_fighter_esta_registrada_con_arcane_archer():
     assert "fighter" in CLASSES
-    # Cambio esperado con Arcane Archer: la tabla deja de estar vacía.
-    # Cambio esperado con Cavalier (2026-11-10, explicado en PASOS):
-    # la clave "cavalier" se añade al registro.
-    # Cambio esperado con Champion (2026-11-11, explicado en PASOS):
-    # la clave "champion" se añade al registro.
-    # Cambio esperado con Psi Warrior (2026-11-12, explicado en PASOS):
-    # la clave "psi_warrior" se añade al registro.
-    # Cambio esperado con Rune Knight (2026-11-13, explicado en PASOS):
-    # la clave "rune_knight" se añade al registro.
-    # Cambio esperado con Samurai (2026-11-15, explicado en PASOS):
-    # la clave "samurai" se añade al registro.
-    # Cambio esperado con Eldritch Knight (2026-11-17, explicado en PASOS):
-    # la clave "eldritch_knight" se añade al registro.
     assert set(CLASSES["fighter"].subclasses) == {"arcane_archer",
                                                   "battle_master",
                                                   "cavalier",
@@ -51,9 +38,6 @@ def test_clase_fighter_esta_registrada_con_arcane_archer():
 
 def test_apply_class_fighter_sin_subclase_equivalente_a_apply_fighter(
         monkeypatch):
-    # Reseed: el estilo se sortea con el Random(0) global de creación, que
-    # avanza con cada PJ del suite; sin reseed, dos draws consecutivos
-    # podrían dar estilos distintos (p. ej. Defense) y falsear la igualdad.
     import random
 
     import dnd_sim.rules.classes.fighter.features as fighter_mod
@@ -93,7 +77,6 @@ def test_apply_fighter_rechaza_habilidades_fuera_de_la_lista():
 
 
 def test_subclase_de_fighter_inexistente_da_value_error():
-    """El registro ya tiene sus 5 claves: cualquier otra falla."""
     with pytest.raises(ValueError, match="no es una subclase"):
         apply_class(_pj(), "fighter", "paladin")
 
@@ -139,7 +122,6 @@ def _trait(pj):
 
 
 def _fighter(**kwargs):
-    """PJ con la clase aplicada (y sin curar por defecto)."""
     pj = _pj(**kwargs)
     apply_fighter(pj)
     return pj
@@ -289,7 +271,6 @@ def test_extra_attack_sustituye_ataques_por_multiataque():
         assert len(multis) == 1
         assert not any(isinstance(a, AttackAction) for a in pj.actions)
         assert sum(e.count for e in multis[0].options[0]) == golpes
-        # Las acciones de clase siguen ahí junto al multiataque.
         assert any(isinstance(a, SecondWindAction) for a in pj.actions)
 
 
@@ -305,7 +286,6 @@ def test_extra_attack_usa_el_atributo_extra_attacks_si_hay_armas():
     pj.weapons = [Attack("Espada larga", "1d8", ability="str")]
     apply_fighter(pj)
     from dnd_sim import MultiattackAction
-    # Con armas equipadas el motor suma desde pj.extra_attacks (2 = 3-1).
     assert pj.extra_attacks == 2
     assert not any(isinstance(a, MultiattackAction) for a in pj.actions)
 
@@ -495,7 +475,6 @@ def test_ataques_estudiados_caduca_al_final_del_siguiente_turno():
     mods = _mods()
     trait.modify_attack_modifiers(mods, pj, enemigo, None, ctx=_ctx(pj))
     assert mods.advantage_sources == ["Ataques Estudiados"]
-    # Marca de nuevo y deja pasar dos turnos: caduca.
     trait.after_attack_roll(pj, enemigo, None, False, ctx=_ctx(pj))
     trait.on_turn_start(pj, _ctx(pj))
     trait.on_turn_start(pj, _ctx(pj))
@@ -545,7 +524,6 @@ def test_estilo_de_combate_explícito_se_respeta():
 
 
 def test_estilo_de_combate_invalido_da_value_error():
-    # «Protection» es ahora un estilo válido (A5): se prueba con uno inventado.
     with pytest.raises(ValueError, match="no es un Estilo de Combate"):
         apply_fighter(_pj(), fighting_style="Estilo inventado")
 
@@ -577,10 +555,8 @@ def test_estilo_dueling_suma_dos_daño_en_cuerpo_a_cuerpo():
     dano = trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                                      atk=one_handed)
     assert dano == 2
-    # A distancia no aplica Dueling.
     assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED,
                                      atk=one_handed) == 0
-    # Con arma a dos manos no aplica.
     assert trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
                                      atk=two_handed) == 0
 
@@ -648,7 +624,6 @@ def test_archery_permite_acertar_donde_sin_el_bonus_se_fallaria(monkeypatch):
     apply_fighter(pj, fighting_style="Archery")
     atk = Attack("Arco largo", "1d8", ability="dex",
                  range_type=AttackRange.RANGED)
-    # d20 fijo en 10: con +2 de Archery entra; sin él, no.
     monkeypatch.setattr(
         atk_mod, "roll_d20",
         lambda rng, mode: D20Result(value=10, rolls=[10],
@@ -663,7 +638,6 @@ def test_archery_permite_acertar_donde_sin_el_bonus_se_fallaria(monkeypatch):
 # --- Great Weapon Fighting -----------------------------------------------------
 
 class _RngBajo:
-    """RNG de test: siempre el mínimo (1d12 → 1)."""
 
     def randint(self, a: int, b: int) -> int:
         return a
@@ -690,7 +664,6 @@ def test_gwf_devuelve_tres_en_golpes_con_arma_a_dos_manos():
                        properties={"two-handed", "heavy"})
     assert trait.damage_dice_upgrades(pj, dos_manos,
                                       AttackRange.MELEE) == 3
-    # No a distancia, ni con arma a una mano, ni con otro estilo.
     assert trait.damage_dice_upgrades(pj, dos_manos,
                                       AttackRange.RANGED) == 0
     assert trait.damage_dice_upgrades(
@@ -782,7 +755,6 @@ def test_plantilla_de_guerrero_de_main_usa_la_clase_fighter():
 # --- Tactical Mind (2) ----------------------------------------------------------
 
 class _RngSi:
-    """RNG de test: pick → última opción («si») y d10 → 10."""
 
     def randint(self, a: int, b: int) -> int:
         return b
@@ -888,7 +860,6 @@ def test_el_gancho_after_failed_check_desde_ability_check_con_ctx():
     assert rasgo.second_wind_usage.available
 
     class _RngSecuencia:
-        """d20 → 1 (falla), pick → «si», d10 → 10."""
 
         def __init__(self):
             self._valores = [1, 10]
@@ -910,7 +881,6 @@ def test_el_gancho_after_failed_check_desde_ability_check_con_ctx():
     rng = _RngSecuencia()
     antes = rasgo.second_wind_usage.uses_left
     salida = ability_check(pj, "str", 20, rng, ctx=_ctx(pj, rng))
-    # d20=1 (falla) → hook gana el +1d10=10; si aún así falla, no gasta.
     assert salida.rolls == [1, 10]
     assert salida.total == 1 + salida.bonus + 10
     assert not salida.success

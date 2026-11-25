@@ -1,4 +1,4 @@
-"""Path of the Beast: forma, mordisco, garras, cola, alma bestial,
+﻿"""Path of the Beast: forma, mordisco, garras, cola, alma bestial,
 fiereza infecciosa y Call the Hunt (Tasha's sobre reglas 2024)."""
 from __future__ import annotations
 
@@ -59,7 +59,6 @@ def _barb(pj) -> BarbarianFeatures:
 
 
 def _forma(pj, form: FormOfTheBeast) -> Attack:
-    """Fuerza la forma (sin tirada) y devuelve su arma natural."""
     trait = _trait(pj)
     trait.form = form
     arma = trait.natural_attacks[form]
@@ -68,7 +67,6 @@ def _forma(pj, form: FormOfTheBeast) -> Attack:
 
 
 def _en_furia(pj, round_=1, seed=0):
-    """Activa la Furia y dispara la elección de forma; devuelve el ctx."""
     ctx = _ctx(pj, round_=round_, seed=seed)
     _barb(pj).activate(round_)
     _trait(pj).on_rage_start(pj, ctx)
@@ -76,11 +74,6 @@ def _en_furia(pj, round_=1, seed=0):
 
 
 def _espiar_attack_roll(monkeypatch):
-    """Sustituye attack_roll por un espía que registra y delega.
-
-    Hay que parchear DOS bindings: el módulo ``engine.combat.attack`` y el
-    re-export del paquete ``engine.combat`` (los import perezosos de
-    actions.py/beast.py resuelven por el paquete)."""
     llamadas = []
     original = attack_mod.attack_roll
 
@@ -116,7 +109,6 @@ def test_antes_del_nivel_3_no_hay_forma():
     ctx = _en_furia(pj)
     assert _trait(pj).form is None
     assert pj.dynamic_weapons == []
-    # ...pero con nivel 3 sí.
     pj2 = _pj(level=3)
     _beast(pj2, level=3)
     _en_furia(pj2)
@@ -228,19 +220,16 @@ def test_furia_extendida_conserve_la_forma_y_expirando_la_pierde():
     _beast(pj)
     ctx1 = _en_furia(pj, round_=1, seed=1)
     barb, trait = _barb(pj), _trait(pj)
-    # Ronda 2 con ataque: se extiende sola; la forma sigue.
     pj.state.attacked_this_turn = True
     ctx2 = _ctx(pj, round_=2, seed=2)
     barb.on_turn_end(pj, ctx2)
     assert barb.rage_active and trait.form is not None
-    # Ronda 3 sin nada: expira y la forma desaparece.
     pj.state.attacked_this_turn = False
     ctx3 = _ctx(pj, round_=3, seed=3)
     barb.on_turn_end(pj, ctx3)
     assert not barb.rage_active
     assert trait.form is None
     assert pj.dynamic_weapons == []
-    # Nueva Furia: forma nueva elegida de nuevo.
     _barb(pj).activate(4)
     trait.on_rage_start(pj, ctx1)
     assert trait.form is not None
@@ -275,15 +264,12 @@ def test_mordisco_dano_y_curacion_bajo_mitad():
     objetivo = _monstruo()
     trait = _trait(pj)
     pb = pj.proficiency
-    # Exactamente la mitad (300/2): no cura.
     pj.hp = 150
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 5)
     assert pj.hp == 150 and trait.bite_heal_round == -1
-    # Por debajo de la mitad: cura el bono de competencia...
     pj.hp = 149
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 5)
     assert pj.hp == 149 + pb
-    # ...pero solo una vez por turno.
     pj.hp = 100
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 5)
     assert pj.hp == 100
@@ -298,7 +284,6 @@ def test_mordisco_no_cura_con_dano_cero():
     pj.hp = 100
     trait.after_dealing_hit(_monstruo(), pj, AttackRange.MELEE, ctx, arma, 0)
     assert pj.hp == 100 and trait.bite_heal_round == -1
-    # Con daño real en el mismo turno sí cura (el 0 no gastó el turno).
     trait.after_dealing_hit(_monstruo(), pj, AttackRange.MELEE, ctx, arma, 5)
     assert pj.hp == 100 + pj.proficiency
 
@@ -342,10 +327,8 @@ def test_garras_ataque_extra_una_vez_por_turno(monkeypatch):
     llamadas = _espiar_attack_roll(monkeypatch)
     accion = next(a for a in pj.actions if isinstance(a, WeaponAttackAction))
     accion.execute(ctx)
-    # 2 golpes (Extra Attack) + 1 extra de garras = 3, sin recursión.
     assert len(llamadas) == 3
     assert all(atk is garras for _, _, atk, _ in llamadas)
-    # Turno siguiente: otro tanto, otra vez solo 3.
     ctx2 = _ctx(pj, [pj, objetivo], round_=2, seed=6)
     accion.execute(ctx2)
     assert len(llamadas) == 6
@@ -387,8 +370,6 @@ def test_garras_dano_cortante_con_furia(monkeypatch):
 
     monkeypatch.setattr(attack_mod, "roll_dice", dados_fijos)
     attack_roll(pj, objetivo, garras, ctx.rng, None, ctx=ctx)
-    # 4 de dados + FUE (3) + Furia (2): el arma natural recibe el daño de
-    # Furia por el mismo camino que cualquier arma de FUE.
     assert objetivo.max_hp - objetivo.hp == 4 + 3 + 2
     assert garras.damage_type.value == "slashing"
     monkeypatch.setattr(attack_mod, "roll_dice", original)
@@ -425,7 +406,6 @@ def test_cola_reacciona_gasta_y_sube_la_ca(monkeypatch):
         pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx, rng=ctx.rng)
     assert bonus == 8 and vistos == ["1d8"]
     assert pj.state.reaction_used  # gasta la reacción
-    # Una sola vez: ya no puede reaccionar.
     assert _trait(pj).defensive_ac_bonus(
         pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx,
         rng=ctx.rng) == 0
@@ -472,7 +452,6 @@ def test_cola_no_se_pregunta_si_el_ataque_ya_fallaba(monkeypatch):
 
 
 def test_cola_baja_la_tasa_efectiva():
-    # CA 17 contra +6: 50% en crudo (d20 >= 11).
     pj, _ = _pj_con_cola(ac=17)
 
     def simular(con_cola, semilla, n=5000):
@@ -503,8 +482,6 @@ def test_cola_baja_la_tasa_efectiva():
 # --- Alma bestial ------------------------------------------------------------
 
 def test_alma_bestial_flag_magical_existe():
-    # El flag ``magical`` existe y por defecto es False: lo consume
-    # Bestial Soul (nivel >= 6) y los tests de magical.py.
     assert Attack("Garras", "1d6").magical is False
 
 
@@ -535,11 +512,9 @@ def test_fiereza_cd_y_uso_por_impacto(monkeypatch):
     monkeypatch.setattr(beast_mod, "saving_throw", spy)
     trait = _trait(pj)
     trait.infectious_uses = trait.infectious_uses_max  # 4 (PB nivel 10)
-    # CD = 8 + mod CON (3) + competencia (4) = 15, y un uso gastado.
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
     assert registros == [("wis", 15)]
     assert trait.infectious_uses == trait.infectious_uses_max - 1
-    # Se agota: ``max`` impactos y ya no tira más.
     while trait.infectious_uses > 0:
         trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
     assert len(registros) == trait.infectious_uses_max
@@ -590,7 +565,6 @@ def test_fiereza_psiquico_resistido_y_sin_duplicar_critico(monkeypatch):
     trait = _trait(pj)
     hp_antes = objetivo.hp
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
-    # 12 de dados (nunca críticos) -> resistencia psíquica -> 6.
     assert dados == [("2d12", False)]
     assert objetivo.hp == hp_antes - 6
 
@@ -635,13 +609,11 @@ def test_fiereza_sin_aliados_o_sin_reaccion_siempre_dano(monkeypatch):
     monkeypatch.setattr(beast_mod, "inflict_damage", cuenta)
     llamadas = _espiar_attack_roll(monkeypatch)
     trait = _trait(pj)
-    # Sin aliados de la víctima:
     victima = _monstruo()
     ctx = _ctx(pj, [pj, victima])
     for _ in range(50):
         victima.state.reaction_used = False
         trait.after_dealing_hit(victima, pj, AttackRange.MELEE, ctx, arma, 7)
-    # Con reacción ya gastada:
     aliado = _monstruo(name="Aliado")
     ctx2 = _ctx(pj, [pj, victima, aliado])
     victima.state.reaction_used = True
@@ -658,7 +630,6 @@ def test_fiereza_victima_contraataca_a_un_aliado_suyo(monkeypatch):
     ctx = _ctx(pj, [pj, victima, aliado])
     monkeypatch.setattr(beast_mod, "saving_throw",
                         lambda *a, **k: SimpleNamespace(success=False))
-    # Fuerza la rama (b): pick devuelve la última opción.
     monkeypatch.setattr(beast_mod, "pick", lambda rng, options: options[-1])
     llamadas = _espiar_attack_roll(monkeypatch)
     _trait(pj).after_dealing_hit(victima, pj, AttackRange.MELEE, ctx, arma, 7)
@@ -669,7 +640,6 @@ def test_fiereza_victima_contraataca_a_un_aliado_suyo(monkeypatch):
 
 
 def test_fuego_amigo_sigue_protegido():
-    """Sin la excepción explícita, atacar al propio bando sigue fallando."""
     a, b = _pj(name="A"), _pj(name="B")
     ctx = _ctx(a, [a, b])
     with pytest.raises(ValueError, match="fuego amigo"):
@@ -690,7 +660,6 @@ def test_call_the_hunt_k_temporales_y_no_apilar():
     assert len(trait.hunt_allies) == k
     assert pj.temp_hp == 5 * k == 10
     assert trait.hunt_uses == trait.hunt_uses_max - 1
-    # No apila con temporales mayores ya presentes.
     pj.temp_hp = 15
     trait.on_rage_end(pj, ctx)
     trait.reset()
@@ -725,14 +694,11 @@ def test_call_the_hunt_bonus_una_vez_por_turno(monkeypatch):
     objetivo = _monstruo()
     assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
                                      False, ctx, ctx.rng) == 6
-    # Una sola vez por turno del aliado.
     assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
                                      False, ctx, ctx.rng) == 0
-    # Turno siguiente (otra ronda): otra vez.
     ctx2 = _ctx(pj, [pj, aliado], round_=2)
     assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
                                      False, ctx2, ctx2.rng) == 6
-    # Sin Furia no da nada (y el rasgo ya se retira al terminar).
     _barb(pj).rage_active = False
     assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
                                      False, ctx2, ctx2.rng) == 0
@@ -752,7 +718,6 @@ def test_call_the_hunt_termina_con_la_furia_y_en_reset():
     assert not any(t.__class__.__name__ == "CallTheHuntBonus"
                    for t in aliado.traits)
     assert pj.temp_hp == 0
-    # reset(): usos restaurados y bonus retirados si quedara alguno.
     trait.on_rage_start(pj, ctx)  # vuelve a elegir aliado
     trait.reset()
     assert trait.hunt_uses == trait.hunt_uses_max
@@ -829,8 +794,6 @@ def test_ataque_natural_recibe_brutal_strike_como_cualquier_arma():
     mods = AttackModifiers()
     barb.modify_attack_modifiers(mods, pj, objetivo, AttackRange.MELEE,
                                  ctx, ctx.rng, atk=garras)
-    # Renuncia a la ventaja del Temerario -> Brutal pendiente, como con un
-    # arma normal; el extra de daño se paga después por la vía genérica.
     assert barb.brutal_pending
     assert "Ataque Temerario" not in mods.advantage_sources
     assert barb.extra_attack_damage(
@@ -847,14 +810,11 @@ def test_brutal_strike_da_el_d10_en_arma_natural(monkeypatch):
     objetivo = _monstruo()
     ctx = _ctx(pj, [pj, objetivo])
     barb = _barb(pj)
-    # El roll del Brutal vive en features.py (barb_mod), no en beast.py.
     monkeypatch.setattr(barb_mod, "roll_dice",
                         lambda expr, rng, crit=False: 7)
-    # Fuerza el pendiente brutal (como en los tests del bárbaro base).
     barb.brutal_pending = True
     extra = barb.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False,
                                      ctx, ctx.rng, atk=garras)
-    # Daño de Furia (3 en nivel 9) + Brutal (7): vía el hook genérico.
     assert extra == 3 + 7
 
 
@@ -879,7 +839,6 @@ def test_integracion_grupo_de_tres_pjs():
 
 def test_plantilla_barbaro_con_beast(monkeypatch):
     import main
-    # PARTY_TEMPLATES es una lista: se reemplaza la entrada con setattr.
     plantillas = list(main.PARTY_TEMPLATES)
     plantilla = dict(plantillas[4])
     assert plantilla["class_name"] == "barbarian"

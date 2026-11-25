@@ -1,4 +1,4 @@
-"""Invisibility del duergar: invisible = ventaja al atacar y desventaja al ser atacado.
+﻿"""Invisibility del duergar: invisible = ventaja al atacar y desventaja al ser atacado.
 
 La condición «invisible» salió del catálogo de no modeladas (ocultación)
 y pasa a modelarse en los dos sentidos de la 5e: da **ventaja** al propio
@@ -64,10 +64,8 @@ def test_el_duergar_carga_su_invisibility_como_accion_de_estado(monkeypatch):
     invis = _accion(duergar, "Invisibility")
     assert isinstance(invis, SpellStateAction)
     assert invis.effect.condition is Condition.INVISIBLE
-    # «Until it attacks»: duración por evento, no por rondas.
     assert invis.effect.duration_rounds is None
     assert invis.effect.target == "self"
-    # «recharge after rest»: un uso por combate.
     assert invis.usage.kind is UsageKind.PER_DAY
     assert invis.usage.uses_left == 1
 
@@ -114,7 +112,6 @@ def test_ventaja_y_desventaja_de_invisible_y_derribado_se_cancelan():
     ctx = _ctx(objetivo, [atacante, objetivo])
     apply_condition(objetivo, Condition.INVISIBLE, ctx, duration_rounds=None)
     apply_condition(objetivo, Condition.PRONE, ctx, duration_rounds=None)
-    # Derribado a cuerpo a cuerpo da ventaja; invisible, desventaja.
     mods = attack_modifiers(atacante, objetivo, atacante.attacks[0])
     assert mods.mode is RollMode.NORMAL
 
@@ -132,8 +129,6 @@ def test_atacar_siendo_invisible_da_ventaja():
 
 
 def test_dos_invisibles_se_atacan_con_normalidad():
-    # El atacante invisible tiene ventaja; el objetivo invisible da
-    # desventaja. Los dos efectos se anulan -> tirada normal.
     atacante = _pj(name="Atacante")
     objetivo = _pj(name="Objetivo")
     ctx = _ctx(objetivo, [atacante, objetivo])
@@ -144,8 +139,6 @@ def test_dos_invisibles_se_atacan_con_normalidad():
 
 
 def test_el_primer_ataque_del_invisible_usa_ventaja_y_luego_pierde_la_invisibilidad(monkeypatch):
-    # El ataque que rompe la invisibilidad se resuelve con ventaja y, tras
-    # él, el atacante ya no está invisible.
     duergar = _duergar(monkeypatch)
     objetivo = _pj()
     ctx = _ctx(duergar, [duergar, objetivo])
@@ -163,14 +156,11 @@ def test_el_primer_ataque_del_invisible_usa_ventaja_y_luego_pierde_la_invisibili
     ctx.log.clear()
     attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
                 random.Random(5), ctx.log, ctx=ctx)
-    # El modo de la tirada fue de ventaja...
     assert modos and modos[0] is RollMode.ADVANTAGE
-    # ...y tras el ataque dejó de estar invisible.
     assert not duergar.conditions.has(Condition.INVISIBLE)
 
 
 def test_el_segundo_ataque_del_duergar_ya_no_tiene_ventaja(monkeypatch):
-    # Rompida la invisibilidad, un ataque posterior es normal.
     duergar = _duergar(monkeypatch)
     objetivo = _pj(hp=200)
     ctx = _ctx(duergar, [duergar, objetivo])
@@ -200,8 +190,6 @@ def test_atacar_deja_de_ser_invisible(monkeypatch):
     ctx = _ctx(duergar, [duergar, objetivo])
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
     ctx.log.clear()
-    # Semilla 5: primer d20 = 20 (impacto garantizado; da igual: «until it
-    # attacks» lo pierde aunque falle).
     attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
                 random.Random(5), ctx.log, ctx=ctx)
     assert not duergar.conditions.has(Condition.INVISIBLE)
@@ -220,8 +208,6 @@ def test_el_duergar_visible_no_pierde_nada_al_atacar(monkeypatch):
 # --- Termina al lanzar un hechizo ------------------------------------------- #
 
 def test_usar_enlarge_rompe_la_invisibilidad(monkeypatch):
-    # «[Invisibility] ends if ... the duergar uses its Enlarge/Reduce
-    # ability»: al agrandarse pierde la invisibilidad.
     duergar = _duergar(monkeypatch)
     ctx = _ctx(duergar, [duergar])
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
@@ -234,8 +220,6 @@ def test_usar_enlarge_rompe_la_invisibilidad(monkeypatch):
 
 
 def test_refrescar_invisibility_no_deja_al_duergar_visible(monkeypatch):
-    # Lanzar Invisibility estando ya invisible lo refresca: termina la
-    # anterior y aplica la nueva, así que sigue invisible.
     duergar = _duergar(monkeypatch)
     ctx = _ctx(duergar, [duergar])
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
@@ -244,8 +228,6 @@ def test_refrescar_invisibility_no_deja_al_duergar_visible(monkeypatch):
 
 
 def test_lanzar_un_hechizo_de_dano_rompe_la_invisibilidad():
-    # La regla es general a toda acción de hechizo, no solo a Enlarge:
-    # un hechizo de daño también rompe la invisibilidad del lanzador.
     lanzador = _pj(name="Lanzador")
     objetivo = _pj(name="Objetivo")
     ctx = _ctx(lanzador, [lanzador, objetivo])
@@ -263,7 +245,6 @@ def test_lanzar_un_hechizo_sin_invisibilidad_no_registra_nada(monkeypatch):
     ctx = _ctx(duergar, [duergar])
     ctx.log.clear()
     _accion(duergar, "Enlarge").execute(ctx)
-    # No estaba invisible: no debe aparecer ninguna línea al respecto.
     assert not any("invisible" in l for l in ctx.log)
 
 

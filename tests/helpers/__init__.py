@@ -1,4 +1,4 @@
-"""Constructores y utilidades de test compartidos.
+﻿"""Constructores y utilidades de test compartidos.
 
 Una sola fábrica por concepto (O16): los perfiles de `abilities`, `pj`,
 `aliado` y `contexto` conservan los valores que antes estaban copiados
@@ -38,7 +38,6 @@ _ABILITIES = {
 
 
 def abilities(perfil: str = "neutro", **kwargs) -> Abilities:
-    """Habilidades con el perfil pedido y overrides por característica."""
     base = dict(_ABILITIES[perfil])
     base.update(kwargs)
     return Abilities(**base)
@@ -151,14 +150,12 @@ _PJ = {
 
 
 def pj(perfil: str = "thor", **kwargs) -> PlayerCharacter:
-    """PJ con los valores del perfil; cada kwarg sustituye el valor."""
     defaults = _PJ[perfil]()
     defaults.update(kwargs)
     return PlayerCharacter(**defaults)
 
 
 def pj_death(hp: int = 50, golpe: int = 30) -> PlayerCharacter:
-    """Golpe siempre certero (bono enorme) para que el desenlace sea fijo."""
     return PlayerCharacter(
         name="Guerrero", max_hp=hp, ac=18, proficiency=2,
         abilities=abilities("fisico_dx"),
@@ -168,7 +165,6 @@ def pj_death(hp: int = 50, golpe: int = 30) -> PlayerCharacter:
 
 def pj_guerrero500(name: str = "Guerrero", hp: int = 500,
                    ac: int = 11) -> PlayerCharacter:
-    """Guerrero de pruebas con la armadura y habilidades neutras."""
     return PlayerCharacter(
         name=name, max_hp=hp, ac=ac, proficiency=2,
         abilities=abilities("neutro"), attacks=[])
@@ -176,7 +172,6 @@ def pj_guerrero500(name: str = "Guerrero", hp: int = 500,
 
 def pj_con_espada(name: str = "Guerrero", hp: int = 60, ac: int = 15,
                   ability: str = "str") -> PlayerCharacter:
-    """Guerrero con espada de bono fijo; `ability` elige la característica."""
     return PlayerCharacter(
         name=name, max_hp=hp, ac=ac, proficiency=2,
         abilities=abilities("fisico_dx"),
@@ -185,13 +180,11 @@ def pj_con_espada(name: str = "Guerrero", hp: int = 60, ac: int = 15,
 
 
 def pj_lair(name: str, hp: int = 100, ac: int = 10) -> PlayerCharacter:
-    """PJ sintético para los tests de temporización y semántica."""
     return PlayerCharacter(name=name, max_hp=hp, ac=ac)
 
 
 def pj_legendary(name: str = "Guerrero", hp: int = 100000,
                  ac: int = 18, **kwargs) -> PlayerCharacter:
-    """PJ de prueba (los monstruos siempre vienen de la API)."""
     return PlayerCharacter(
         name=name, max_hp=hp, ac=ac, proficiency=2,
         abilities=abilities("fisico_dx"), attacks=[], **kwargs)
@@ -217,12 +210,10 @@ def pj_guerrero100(name: str = "Guerrero", hp: int = 100, ac: int = 15,
 
 
 def pj_lanzador(hp: int = 200) -> PlayerCharacter:
-    """Mago de prueba: INT 16, PB 2 fija y sin armas."""
     return pj("mago", max_hp=hp)
 
 
 def pj_dano(hp: int = 200) -> PlayerCharacter:
-    """Guerrero CA 10 con espada fija para los tests de daño extra."""
     return pj_con_espada(hp=hp, ac=10)
 
 
@@ -265,7 +256,6 @@ def pj_guerrero_sin_arma(name: str = "Guerrero",
 def aliado(name: str = "Aliado", *, perfil: str = "fisico",
            hp: int | None = None, ac: int = 15, level: int = 5,
            attacks=None) -> PlayerCharacter:
-    """Aliado del mismo equipo; `perfil` elige habilidades y armas."""
     if attacks is None:
         attacks = ([] if perfil == "sin_armas"
                    else [Attack("Daga", "1d4", ability="str")])
@@ -290,13 +280,11 @@ def aliado_espada(name: str = "Aliado") -> PlayerCharacter:
 
 
 def aliado_monstruo(name: str = "Compañero") -> Monster:
-    """Otro NPC vivo: aliado del hobgoblin o del lobo."""
     return Monster(name=name, max_hp=20, ac=12,
                    abilities=Abilities(), attacks=[])
 
 
 def aliado_ns(pj, nombre: str = "Aliado") -> SimpleNamespace:
-    """Aliado mínimo (nombre, vivo y bando) para rasgos que no atacan."""
     return SimpleNamespace(name=nombre, alive=True,
                            combatant_type=pj.combatant_type)
 
@@ -308,7 +296,6 @@ def barbaro(pj: PlayerCharacter) -> BarbarianFeatures:
 def furia(pj: PlayerCharacter, level: int, aplicar, *,
           metodo: str = "on_rage_start", seed: int = 0,
           combatants=None, entorno: str | None = None):
-    """Aplica la subclase, activa Furia y dispara el método del rasgo."""
     if entorno is not None:
         rasgo = aplicar(pj, level, entorno)
     else:
@@ -322,14 +309,12 @@ def furia(pj: PlayerCharacter, level: int, aplicar, *,
 
 
 def furia_de(aplicar, **fijos):
-    """Furia ligada a una subclase; conserva ``_furia(pj, level, seed)``."""
     def ejecutar(pj, level, seed=0, **kwargs):
         return furia(pj, level, aplicar, seed=seed, **fijos, **kwargs)
     return ejecutar
 
 
 def furia_con_entorno(aplicar, *, metodo, entorno="desert"):
-    """Furia con ``entorno`` como tercer argumento (Storm Herald)."""
     def ejecutar(pj, level, entorno_=entorno, seed=0, combatants=None):
         return furia(pj, level, aplicar, metodo=metodo, entorno=entorno_,
                      seed=seed, combatants=combatants)
@@ -344,7 +329,6 @@ _NO_DADO = object()
 def contexto(actor=None, combatants=None, *, seed: int = 0, rng=None,
              round_: int = 1, log=_NO_DADO, verbose: bool = True,
              resources=_NO_DADO, simple: bool = False):
-    """Fábrica única de contextos; `simple` usa SimpleNamespace."""
     rng = rng if rng is not None else random.Random(seed)
     if combatants is None:
         combatants = [actor] if actor is not None else []
@@ -391,7 +375,6 @@ def ctx_min(actor, round_=1, rng=None):
 
 
 def ctx_basico(actor, combatants, rng):
-    """SimpleNamespace mínimo con actor, combatants, rng y log."""
     return SimpleNamespace(actor=actor, combatants=combatants, rng=rng, log=[])
 
 
@@ -412,13 +395,11 @@ def ctx_semilla(actor, combatantes, semilla: int = 1):
 
 
 def ctx_quieto(actor, combatants, rng=None):
-    """Combate silencioso con recursos y semilla 1 (salvaciones mágicas)."""
     return contexto(actor, combatants, seed=1, rng=rng, log=None,
                     verbose=False, resources=TurnResources())
 
 
 def ctx_dano(actor, combatants, rng=None, log=None, semilla: int = 6):
-    """Contexto verboso del daño; la semilla 6 es la del golpe de prueba."""
     return contexto(actor, combatants, seed=semilla, rng=rng,
                     log=([] if log is None else log),
                     verbose=True, resources=TurnResources())
@@ -436,7 +417,6 @@ def ctx_mastery(rng=None, ronda=1, combatants=()):
 
 
 class RngMax:
-    """RNG de test: siempre el máximo (1d10 → 10)."""
 
     def randint(self, a: int, b: int) -> int:
         return b
@@ -470,7 +450,6 @@ def ctx_ataque(pj, *otros):
 
 
 def ctx_runas(*combatantes) -> SimpleNamespace:
-    """Contexto mínimo con ``combatants`` para la consulta."""
     return SimpleNamespace(round=1, actor=combatantes[0],
                            rng=random.Random(1),
                            combatants=list(combatantes), log=[])
@@ -489,7 +468,6 @@ def ctx_curving(pj, rng, enemigos) -> SimpleNamespace:
 # --- salvaciones y RNG ------------------------------------------------------
 
 def stub_salvacion(salva: bool, llamadas=None):
-    """``saving_throw`` falso: éxito/fallo fijo y registro opcional."""
     def stub(target, ability, dc, rng, mode=None, *, kind=None,
              magical=False, **kwargs):
         if llamadas is not None:
@@ -503,7 +481,6 @@ def stub_salvacion(salva: bool, llamadas=None):
 
 def parchear_salvacion(monkeypatch, modulo, *, pasa: bool = True,
                        simple: bool = False, llamadas: list | None = None):
-    """Parchea ``saving_throw`` en el módulo consumidor y registra (hab, CD)."""
     if llamadas is None:
         llamadas = []
 
@@ -520,7 +497,6 @@ def parchear_salvacion(monkeypatch, modulo, *, pasa: bool = True,
 
 
 class RngExplota:
-    """Cualquier acceso al RNG hace fallar el test (guard sin RNG)."""
 
     def __getattr__(self, nombre: str):
         raise AssertionError(f"RNG no debería usarse: {nombre}")
@@ -535,7 +511,6 @@ def load_fixture(monkeypatch, index: str):
 
 
 def _firmas(pj) -> tuple:
-    """(rasgos, acciones, salvaciones, habilidades, CA) para comparar."""
     return (
         [type(t).__name__ for t in pj.traits],
         [type(a).__name__ for a in pj.actions],
@@ -546,7 +521,6 @@ def _firmas(pj) -> tuple:
 
 
 class _RngSi:
-    """randrange siempre el último elemento («si» / última opción)."""
 
     def randrange(self, n: int) -> int:
         return n - 1
@@ -559,14 +533,12 @@ class _RngSi:
 
 
 class _RngNo:
-    """randrange siempre 0 («no»)."""
 
     def randrange(self, n: int) -> int:
         return 0
 
 
 class _RngFalla:
-    """«si» a la decisión, última opción conocida y d20 siempre 1."""
 
     def randrange(self, n: int) -> int:
         return n - 1

@@ -1,4 +1,4 @@
-"""Features de la subclase Path of the World Tree del bárbaro (PHB 2024).
+﻿"""Features de la subclase Path of the World Tree del bárbaro (PHB 2024).
 
 Cubre la tabla de rasgos, Vitality Surge (PV temporales), Life-Giving
 Force (curación con pick y sin candidatos sin RNG), Battering Roots
@@ -38,7 +38,6 @@ _aliado = partial(_aliado_factory, perfil="sin_armas")
 
 
 def _wild(pj, level):
-    """Aplica clase + subclase y devuelve el rasgo."""
     apply_barbarian(pj, level=level)
     return apply_world_tree(pj, level=level)
 
@@ -51,7 +50,6 @@ _furia = furia_de(_wild)
 
 
 def _elige_candidato():
-    """pick que devuelve el primer candidato no-None (para curar)."""
     def espia(rng, opciones):
         for opcion in opciones:
             if opcion is not None:
@@ -61,7 +59,6 @@ def _elige_candidato():
 
 
 def _decision(valor):
-    """pick forzado para la decisión ("no", "si")."""
     def espia(rng, opciones):
         if opciones == ("no", "si"):
             return valor
@@ -102,7 +99,6 @@ def test_apply_anade_trait_sin_accion_propia():
 
 def test_apply_class_registra_world_tree():
     assert "world_tree" in BARBARIAN_CLASS.subclasses
-    # No confunde con las otras subclases de Bárbaro.
     for clave in ("wild_heart", "wild_magic", "beast", "giant"):
         assert clave in BARBARIAN_CLASS.subclasses
     pj = _pj(level=5)
@@ -300,12 +296,10 @@ def test_topple_solo_con_armas_pesadas_o_versatiles(monkeypatch):
     objetivo = _mon()
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    # Sin propiedades: no se activa.
     arbol.extra_attack_damage(
         pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng,
         atk=Attack("Daga", "1d4", ability="str"))
     assert llamadas == []
-    # Versatile: sí.
     arbol.extra_attack_damage(
         pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng,
         atk=Attack("Lanza", "1d6", ability="str", properties={"versatile"}))
@@ -337,12 +331,10 @@ def test_topple_solo_en_turno_propio(monkeypatch):
     atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"})
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    # Reacción: no.
     ctx.is_reaction = True
     arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
                               ctx=ctx, rng=ctx.rng, atk=atk)
     ctx.is_reaction = False
-    # Turno ajeno (ctx.actor != atacante): no.
     enemigo = _mon("Troll")
     ctx.actor = enemigo
     arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
@@ -428,7 +420,6 @@ def test_los_nuevos_campos_de_attack_no_cambian_las_fichas_existentes():
 # --- Determinismo -----------------------------------------------------------------
 
 def test_la_misma_semilla_curra_lo_mismo(monkeypatch):
-    # Sin monkeypatch: elección y dados reales con la misma semilla.
     pj1, aliado1 = _pj(level=5), _aliado(level=5, hp=100)
     arbol1, _b1, ctx1 = _furia(pj1, 5, seed=42)
     ctx1.combatants = [pj1, aliado1, _aliado(level=5, hp=200)]

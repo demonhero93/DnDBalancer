@@ -1,4 +1,4 @@
-"""Tests de la subclase Samurai (XGE, Guerrero).
+﻿"""Tests de la subclase Samurai (XGE, Guerrero).
 
 Solo cubren lo que existe: en A1, las tablas de ``core/classes.py``; en
 A2, el esqueleto, el registro y los datos sin efecto; en A3, Fighting
@@ -60,8 +60,6 @@ def test_tabla_fighting_spirit_temp_hp_por_nivel():
 def test_pool_samurai_bonus_skills_son_las_cuatro_de_xge():
     assert SAMURAI_BONUS_SKILLS == (
         "history", "insight", "performance", "persuasion")
-    # Las cuatro existen en la tabla de habilidades del proyecto
-    # (Interpretación = "performance").
     for skill in SAMURAI_BONUS_SKILLS:
         assert skill in SKILL_ABILITIES
 
@@ -163,14 +161,11 @@ def test_el_elegant_courtier_elige_int_o_cha_si_ya_tiene_sab():
     pj.save_proficiencies = set(pj.save_proficiencies) | {"wis"}
     trait = apply_samurai(pj, level=7)
     assert trait.courtier_save in ("int", "cha")
-    # Sin duplicados: la salvación concedida es la nueva y solo una.
     assert set(pj.save_proficiencies) == {
         "str", "con", "wis", trait.courtier_save}
 
 
 def test_tireless_spirit_no_recupera_usos_al_tirar_iniciativa():
-    # Dato sin efecto por diseño: cada combate empieza con los 3 usos
-    # completos (mismo criterio que Ever-Ready Shot del Arcane Archer).
     pj = _pj(level=10)
     apply_fighter(pj, level=10, fighting_style="Archery")
     trait = apply_samurai(pj, level=10)
@@ -180,15 +175,10 @@ def test_tireless_spirit_no_recupera_usos_al_tirar_iniciativa():
 
 
 def test_el_bonificador_social_de_elegant_courtier_es_dato_sin_efecto():
-    # El rasgo no sobrescribe modify_check_modifiers: Perspicacia y
-    # Persuasión no reciben bono del mod SAB en el sim (sin
-    # pruebas sociales en combate).
     assert "modify_check_modifiers" not in SamuraiFeatures.__dict__
 
 
 def test_el_idioma_alternativo_del_bonus_proficiency_es_dato_sin_efecto():
-    """El enunciado ofrece idioma en vez de habilidad: sin modelo de
-    idiomas solo se congela la elección de habilidad."""
     pj = _pj(level=3)
     apply_fighter(pj, level=3, fighting_style="Archery")
     aplicadas = set(pj.skill_proficiencies or set())
@@ -216,8 +206,6 @@ def _samurai(level: int = 3) -> tuple[PlayerCharacter, SamuraiFeatures]:
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style="Archery")
     trait = apply_samurai(pj, level=level)
-    # Sin maestría en el arma de test: Sap marcaría desventaja tras un
-    # impacto y contaminaría el estado de ventaja del ataque adicional.
     for ataque in pj.attacks:
         ataque.mastery = ""
     return pj, trait
@@ -289,7 +277,6 @@ def test_los_pv_temporales_son_5_10_15_segun_nivel_sin_acumulacion(monkeypatch):
         trait.on_turn_start(pj, _ctx(pj))
         assert pj.temp_hp == esperado
         assert trait.spirit_activo
-    # Sin acumulación: se queda el mayor (patrón Vitality Surge).
     pj, trait = _samurai(3)
     pj.temp_hp = 12
     _si(monkeypatch)
@@ -382,8 +369,6 @@ def test_en_run_combat_fighting_spirit_se_activa_y_da_ventaja(monkeypatch):
 
     monkeypatch.setattr(attack_mod, "roll_d20", _cap)
     run_combat([pj, otro], random.Random(7), max_rounds=6)
-    # Se activó en los tres primeros turnos del dueño (pick siempre
-    # «sí») y sus ataques rindieron con ventaja en el mismo turno.
     assert trait.spirit_uses.uses_left == 0
     assert RollMode.ADVANTAGE in capturados
 
@@ -450,9 +435,6 @@ def test_con_ventaja_puede_renunciar_y_hace_un_ataque_adicional(
 
     monkeypatch.setattr(attack_mod, "attack_modifiers", _cap_am)
     attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=ctx)
-    # La principal renunció (modo normal); el adicional corre su propio
-    # estado de ventaja (Fighting Spirit sigue activo) contra el mismo
-    # objetivo. Un solo pick: el de la renuncia.
     assert capturados == [RollMode.NORMAL, RollMode.ADVANTAGE]
     assert objetivos == [orco, orco]
     assert llamadas == [("no", "sí")]
@@ -485,12 +467,10 @@ def test_rapid_strike_se_usa_una_vez_por_turno_y_el_flag_se_reinicia(
     capturados = _capturador(monkeypatch)
     llamadas = _contador_pick(monkeypatch)
     attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=ctx)
-    # Mismo turno, segundo ataque: el flag bloquea otra renuncia.
     attack_roll(pj, orco, pj.attacks[0], random.Random(3), ctx=ctx)
     assert llamadas == [("no", "sí")]
     assert capturados == [RollMode.NORMAL, RollMode.ADVANTAGE,
                           RollMode.ADVANTAGE]
-    # Nuevo turno: on_turn_start limpia el flag y vuelve a poder.
     trait.on_turn_start(pj, _ctx_ataque(pj, orco))
     attack_roll(pj, orco, pj.attacks[0], random.Random(4), ctx=ctx)
     assert llamadas == [("no", "sí"), ("no", "sí")]
@@ -510,11 +490,7 @@ def test_no_vale_para_ataques_de_reaccion_ni_con_hechizos(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     capturados = _capturador(monkeypatch)
-    # Reacción: ctx.is_reaction corta antes del pick (tira con la
-    # ventaja que ya tiene, sin renunciar).
     attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=ctx_r)
-    # Hechizo: con ventaja (attacks_with_advantage) el rasgo rechaza el
-    # ataque mágico antes del pick: una sola tirada, sin renuncia.
     pj.attacks_with_advantage = True
     hechizo = Attack("Destello", "1d8", ability="int")
     hechizo.spell_attack = True
@@ -539,8 +515,6 @@ def test_el_ataque_adicional_no_gasta_los_ataques_de_la_accion(
     multi = [a for a in pj.actions
              if isinstance(a, MultiattackAction)][0]
     multi.execute(ctx)
-    # Nivel 15: 3 golpes de la acción + 1 adicional = 4 tiradas, y una
-    # sola renuncia (flag por turno): la acción no pierde golpes.
     assert len(capturados) == 4
     assert llamadas == [("no", "sí")]
 
@@ -567,13 +541,6 @@ def test_en_nivel_catorce_no_actua(monkeypatch):
 
 
 def test_el_cuerpo_de_turno_extraido_no_cambia_run_combat():
-    """Equivalencia A5: misma semilla → mismo combate, byte a byte.
-
-    El cuerpo del turno pasó de estar inline en el bucle de rondas a
-    ``_turno()`` (mismo orden, mismas llamadas, cero RNG nuevo). El
-    snapshot de abajo es el que daba el código ANTES del refactor; si
-    este test falla, el orden de RNG cambió.
-    """
     habilidades = Abilities(str=16, dex=14, con=16, int=14, wis=12,
                             cha=10)
     camila = PlayerCharacter(name="Camila", max_hp=70, ac=15, level=5,
@@ -636,12 +603,9 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(
         raise AssertionError("elegibilidad sin RNG: no hay pick")
 
     def _crear(nivel):
-        # Crear siempre con pick «sí» (Bonus Proficiency lo usa al
-        # aplicar); el pick que revienta se pone DESPUÉS, en cada sonda.
         monkeypatch.setattr(sm_mod, "pick", lambda rng, seq: "sí")
         return _samurai(nivel)
 
-    # Nivel 17: ni se consulta.
     pj, trait = _crear(17)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
@@ -650,7 +614,6 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(
         pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente and trait.sbd_uses.uses_left == 1
 
-    # Nivel 18 sin usos: gastado el único con una activación previa.
     pj, trait = _crear(18)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
@@ -663,7 +626,6 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(
         pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente and trait.sbd_uses.uses_left == 0
 
-    # Reacción ya usada / incapacitado: cortan antes del pick.
     for prepara in (
             lambda p, c: setattr(p.state, "reaction_used", True),
             lambda p, c: apply_condition(p, Condition.INCAPACITATED, c),
@@ -678,7 +640,6 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(
         assert not pj.en_pie_pendiente
         assert trait.sbd_uses.uses_left == 1
 
-    # Sin ctx o sin rng: sin contexto no se aplica (y sin RNG).
     pj, trait = _crear(18)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
@@ -702,7 +663,6 @@ def test_el_dano_adicional_remata_a_un_pendiente(monkeypatch):
     trait.on_reduced_to_zero_hp(
         pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert pj.en_pie_pendiente
-    # Otro golpe con los PV ya a 0: cancela el turno extra y muere.
     inflict_damage(pj, 5, damage_type="bludgeoning", source=orco,
                    ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente
@@ -720,8 +680,6 @@ def test_el_dano_desde_pv_positivos_libera_el_flag_obsoleto(monkeypatch):
     _si(monkeypatch)
     trait.on_reduced_to_zero_hp(
         pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
-    # Cura entre medias (resolución perezosa): el flag queda obsoleto
-    # y el siguiente daño lo limpia sin matar.
     pj.hp = 20
     inflict_damage(pj, 3, damage_type="bludgeoning", source=orco,
                    ctx=ctx, rng=ctx.rng)
@@ -743,10 +701,6 @@ def test_en_run_combat_strength_before_death_da_un_turno_extra(monkeypatch):
     trait = apply_samurai(camila, level=18)
     for a in camila.attacks:
         a.mastery = ""
-    # Nota: run_combat llama a reset() al empezar, que restaura los usos
-    # (los `uses_left` manuales no sobreviven); el orco va a 200 PV para
-    # que NO muera antes: las 3 cargas de Fighting Spirit cubren las
-    # rondas 1-3 con PV temporales y el drop llegue en la 4.
     orco = Monster("Orco", max_hp=200, ac=10, abilities=habilidades,
                    attacks=[Attack("Hacha", "1d8", ability="str")])
     monkeypatch.setattr(sm_mod, "pick", lambda rng, seq: "sí")
@@ -757,13 +711,9 @@ def test_en_run_combat_strength_before_death_da_un_turno_extra(monkeypatch):
         return list(cs)
 
     monkeypatch.setattr(enc, "roll_initiative", _orden_fijo)
-    # verbose=True: solo así el motor llena el log (sin RNG de más).
     res = run_combat([camila, orco], random.Random(2), verbose=True)
     texto = "\n".join(res.log)
     assert "Strength Before Death" in texto
-    # La marca está en el turno del ORCO y, tras ella, el turno extra
-    # de Camila ataca antes de morir: los ataques de Camila posteriores
-    # a la marca prueban que el turno extra se ejecutó.
     marca = texto.index("Strength Before Death")
     assert "Camila ->" in texto[marca:]
     assert res.survivors.get("Camila", 0) == 0
@@ -771,9 +721,6 @@ def test_en_run_combat_strength_before_death_da_un_turno_extra(monkeypatch):
 
 
 def test_sin_salvaciones_de_muerte_sbd_es_la_aproximacion():
-    """Sin salvaciones de muerte en el modelo (mismo criterio que
-    Defy Death del Champion): SBD difiere el turno y el que acaba a
-    0 PV en él muere; no hay tiradas de salvación que perder."""
     pj, trait = _samurai(18)
     assert trait.sbd_uses.uses_left == 1
     assert not hasattr(pj, "death_saves")

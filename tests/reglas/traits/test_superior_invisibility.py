@@ -1,4 +1,4 @@
-"""Superior Invisibility de la pixie: invisible que no se pierde al atacar.
+﻿"""Superior Invisibility de la pixie: invisible que no se pierde al atacar.
 
 La ficha de la pixie no está ni en la caché de la API ni en dnd5eapi.co, así
 que el rasgo se prueba con el texto del SRD. Difiere del hechizo
@@ -26,7 +26,6 @@ from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.spells import SpellFixedDamageAction, SpellStateAction
 from dnd_sim.rules.traits import SuperiorInvisibility
 
-# Texto real del SRD (la API no sirve «pixie»).
 PIXIE_SRD = (
     "The pixie magically turns invisible until its concentration ends (as "
     "if concentrating on a spell). Any equipment the pixie wears or carries "
@@ -74,12 +73,9 @@ def test_el_monstruo_recibe_su_accion_al_construirse():
     accion = _accion(pixie, "Superior Invisibility")
     assert isinstance(accion, SpellStateAction)
     assert accion.effect.condition is Condition.INVISIBLE
-    # Hasta que acabe la concentración: duración por evento, no por rondas.
     assert accion.effect.duration_rounds is None
     assert accion.effect.target == "self"
-    # «ends if the target attacks or casts a spell» NO aplica aquí.
     assert accion.effect.break_on_attack is False
-    # Es una acción a voluntad, como en la ficha.
     assert accion.usage is None
 
 
@@ -94,8 +90,6 @@ def test_ejecutarla_aplica_el_estado():
 # --- Diferencia con el hechizo Invisibility --------------------------------- #
 
 def test_atacar_con_ventaja_y_no_pierde_la_invisibilidad(monkeypatch):
-    # El ataque sale con ventaja y, a diferencia del duergar, la
-    # invisibilidad se queda: «until its concentration ends».
     pixie = _pixie()
     objetivo = _pj()
     ctx = _ctx(pixie, [pixie, objetivo])
@@ -131,8 +125,6 @@ def test_lanzar_un_hechizo_tampoco_la_pierde():
 
 
 def test_no_se_ofrece_si_ya_es_invisible():
-    # Una vez invisible ya no se pierde, así que re-aplicarla no haría nada
-    # y solo gastaría la acción: can_use deja de ofrecerla.
     pixie = _pixie()
     ctx = _ctx(pixie, [pixie])
     accion = _accion(pixie, "Superior Invisibility")
@@ -145,11 +137,9 @@ def test_no_se_ofrece_si_ya_es_invisible():
 def test_remove_invisibility_on_action_respeta_el_flag():
     objetivo = _pj()
     ctx = _ctx(objetivo, [objetivo])
-    # La estándar (por defecto) sí termina al atacar...
     apply_condition(objetivo, Condition.INVISIBLE, ctx, duration_rounds=None)
     assert remove_invisibility_on_action(objetivo) is True
     assert not objetivo.conditions.has(Condition.INVISIBLE)
-    # ...la Superior, no.
     apply_condition(objetivo, Condition.INVISIBLE, ctx, duration_rounds=None,
                     break_on_attack=False)
     assert remove_invisibility_on_action(objetivo) is False
@@ -159,7 +149,6 @@ def test_remove_invisibility_on_action_respeta_el_flag():
 # --- Integración con el motor ----------------------------------------------- #
 
 def test_un_combate_completo_puede_volverse_invisible():
-    # Política aleatoria: se prueban semillas hasta que elige la acción.
     for semilla in range(1, 21):
         pixie = _pixie()
         res = run_combat([_pj(), pixie], random.Random(semilla), verbose=True,

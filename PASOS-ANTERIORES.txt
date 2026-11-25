@@ -1069,15 +1069,19 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         con ids en Champion (datos sin efecto) y Battle Master (Rally).
    Ficheros: 40 ficheros de tests; tests/helpers/__init__.py; TODO.md;
         PASOS-ANTERIORES.txt.
-   Antes ? despues: 27894 ? 27746 líneas; 1729 tests recolectados sin
+   Antes ? despues: 27894 ? 26507 líneas; 1729 tests recolectados sin
         cambios. `test_cavalier` fija fighting_style="Archery" porque
         _RNG_CREACION elegía Defense y hacía el test dependiente del orden.
+        Recorte autorizado: 1239 líneas de docstrings de función/clase y
+        comentarios de línea completa en 62 ficheros de tests; se conservan
+        docstrings de módulo, separadores `# ---` y TODO/noqa.
    Verificacion: verificar.py completo 8 OK; suite 1729; dorado datos 371;
         capas solo la excepción conocida. `espia` se queda anidado (30 usos).
-   Commit: "O16: centralizar fábricas de tests" (hash en git log).
-   Decisiones: la meta de ~26500 líneas no se alcanza sin recortar
-        docstrings o cobertura; se deja abierta en TODO con la cifra.
-        Partir test_beast (890) pospuesto: añade setup y líneas.
+   Commit: "O16: centralizar fábricas de tests" y
+        "O16b: recortar docstrings y comentarios de tests" (hashes en git log).
+   Decisiones: la meta de ~26500 se alcanza recortando documentación de
+        tests, no cobertura (1729 intactos). Partir test_beast (890)
+        descartado: añadía setup y líneas sin bajar el recuento.
    Revertir: git revert <commit O16>.
 
 ESTADO ACTUAL
@@ -1089,7 +1093,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O15 cerrados; O16 parcial (fábricas yes, métrica de líneas no).
+   - O0-O16 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

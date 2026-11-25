@@ -1,4 +1,4 @@
-"""Habilidades (Atletismo, Arcana...): registro, bonos y tiradas."""
+﻿"""Habilidades (Atletismo, Arcana...): registro, bonos y tiradas."""
 import json
 import random
 from pathlib import Path
@@ -115,7 +115,6 @@ def test_skill_bonus_delegado_por_rules_checks():
 
 
 class _SoloMod:
-    """Objetivo duck-typed sin ``skill_bonus``."""
 
     abilities = _abilities(str=16)
 
@@ -146,7 +145,6 @@ def test_skill_check_sin_competencia_usa_solo_el_mod():
 
 
 def test_ability_check_no_suma_competencia_de_habilidad():
-    """Una prueba de característica pura no hereda la de la habilidad."""
     pj = _pj(level=5, abilities=_abilities(str=16),
              skill_proficiencies={"athletics"})
     assert ability_check_bonus(pj, "str") == 3
@@ -168,10 +166,8 @@ def test_check_modifiers_pasa_la_habilidad_a_los_rasgos():
 
 def test_loader_parsea_las_habilidades_de_la_ficha(monkeypatch):
     gladiador = _load_fixture(monkeypatch, "gladiator")
-    # El gladiador 2024 trae Athletics y Performance (antes Intimidation).
     assert {"athletics", "performance"} <= gladiador.skill_proficiencies
     assert isinstance(gladiador.skill_overrides["athletics"], int)
-    # El total de ficha manda sobre mod + competencia.
     assert (gladiador.skill_bonus("athletics")
             == gladiador.skill_overrides["athletics"])
 
@@ -221,9 +217,7 @@ def test_las_salvaciones_de_los_pj_salen_de_la_clase():
     import main
     guerrero = main._build_party(1)[0]
     assert guerrero.save_proficiencies == {"str", "con"}
-    # Nivel 5: PB +3. FUE 16: mod +3 -> salvación +6.
     assert guerrero.saving_throw_bonus("str") == 6
-    # DES no es salvación de clase: solo el mod (dex 12 -> +1).
     assert guerrero.saving_throw_bonus("dex") == 1
 
 
@@ -233,6 +227,5 @@ def test_las_habilidades_de_los_pj_salen_de_la_clase():
     assert "athletics" in party["Guerrero"].skill_proficiencies
     assert "stealth" in party["Pícaro"].skill_proficiencies
     assert party["Pícaro"].skill_expertise == {"stealth", "sleight-of-hand"}
-    # Expertise del Pícaro: dex 16 (mod +3) + 2xPB 3 -> +9.
     assert party["Pícaro"].skill_bonus("stealth") == 9
     assert party["Clérigo"].save_proficiencies == {"wis", "cha"}

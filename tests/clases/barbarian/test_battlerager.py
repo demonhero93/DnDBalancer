@@ -153,14 +153,12 @@ def test_reckless_abandon_minimo_uno():
 
 
 def test_reckless_abandon_condiciones():
-    # Sin Furia no concede.
     pj = _pj()
     _barrer(pj, level=6)
     _bj(pj).modify_attack_modifiers(
         AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
     )
     assert pj.temp_hp == 0
-    # Nivel < 6 tampoco.
     pj2 = _pj()
     _barrer(pj2, level=5)
     _barb(pj2).rage_active = True
@@ -168,7 +166,6 @@ def test_reckless_abandon_condiciones():
         AttackModifiers(), pj2, None, AttackRange.MELEE, atk=_ataque()
     )
     assert pj2.temp_hp == 0
-    # Los ataques de DES no son de Reckless.
     pj3 = _pj()
     _barrer(pj3, level=6)
     _barb(pj3).rage_active = True
@@ -199,10 +196,8 @@ def test_temporales_desaparecen_al_terminar_furia():
         AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
     )
     assert pj.temp_hp == 3
-    # Con Furia activa, los temporales aguantan.
     _bj(pj).on_turn_end(pj, None)
     assert pj.temp_hp == 3
-    # La Furia termina → caen.
     barb.rage_active = False
     _bj(pj).on_turn_end(pj, None)
     assert pj.temp_hp == 0
@@ -258,7 +253,6 @@ def test_spike_action_execute_con_dano_de_furia():
     antes = orco.hp
     _accion_puas(pj).execute(ctx)
     perdido = antes - orco.hp
-    # Mínimo: 1 (dado) + 3 (FUE 16) + 2 (daño de Furia, nivel 5).
     assert perdido >= 6
     assert pj.state.attacked_this_turn  # extiende la Furia al acabar el turno
 
@@ -282,20 +276,17 @@ def test_retribucion_melee_devuelve_tres():
 
 
 def test_retribucion_condiciones():
-    # Sin Furia.
     pj = _pj()
     orco = _monstruo()
     _barrer(pj, level=14)
     _bj(pj).after_being_hit(pj, orco, AttackRange.MELEE, _ctx(pj))
     assert orco.hp == orco.max_hp
-    # Nivel < 14 con Furia.
     pj2 = _pj()
     orco2 = _monstruo()
     _barrer(pj2, level=13)
     _barb(pj2).rage_active = True
     _bj(pj2).after_being_hit(pj2, orco2, AttackRange.MELEE, _ctx(pj2))
     assert orco2.hp == orco2.max_hp
-    # A distancia no.
     pj3 = _pj()
     orco3 = _monstruo()
     _barrer(pj3, level=14)

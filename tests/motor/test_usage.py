@@ -1,4 +1,4 @@
-"""Usos limitados y recarga de acciones."""
+﻿"""Usos limitados y recarga de acciones."""
 import json
 import random
 import statistics
@@ -23,7 +23,6 @@ from helpers import _load_fixture as _load_fixture
 
 
 def _breath(monkeypatch, index: str = "adult-red-dragon"):
-    """Monstruo del fixture + su acción de Aliento de fuego."""
     monster = _load_fixture(monkeypatch, index)
     for action in monster.actions:
         if isinstance(action, AreaSaveAction) and action.name == "Fire Breath":
@@ -40,7 +39,6 @@ def _player(name: str = "Guerrero", hp: int = 100000) -> PlayerCharacter:
 
 
 class _FixedRandom:
-    """RNG de mentira que siempre devuelve el mismo valor (y cuenta llamadas)."""
 
     def __init__(self, value: int):
         self.value = value
@@ -158,7 +156,6 @@ def test_media_de_turnos_hasta_recargar():
         while not usage.try_recharge(rng):
             n += 1
         turnos.append(n)
-    # Geométrica con p = 1/3 -> media 3 turnos.
     assert abs(statistics.mean(turnos) - 3.0) < 0.15
 
 
@@ -204,7 +201,6 @@ def test_begin_turn_no_tira_nada_si_estan_cargadas(monkeypatch):
 # --- Comportamiento en combate --------------------------------------------- #
 
 def _eventos(log):
-    """Extrae del log los eventos de aliento y de recarga."""
     usa = []
     recarga = []
     for i, line in enumerate(log):
@@ -245,12 +241,6 @@ def test_aliento_se_usa_en_una_fraccion_plausible_de_turnos(monkeypatch):
 
 
 def test_politica_elige_el_aliento_aproximadamente_un_tercio_cuando_esta_cargado(monkeypatch):
-    """Con el aliento cargado el pick es uniforme entre ~3 candidatas.
-
-    La ficha 2024 añade hechizos de acción (Scorching Ray, Fireball) a las
-    candidatas: con Multiattack + Fire Breath + Scorching Ray el aliento
-    sale 1 de cada 3 veces (1 de 4 cuando Fireball también es candidata).
-    """
     import dnd_sim.engine.combat.encounter as combat_mod
 
     monster = _load_fixture(monkeypatch, "adult-red-dragon")
@@ -290,13 +280,11 @@ def test_dos_combates_seguidos_empiezan_con_el_aliento_cargado(monkeypatch):
                 return a
         return ctx.available_actions[0]
 
-    # El primer combate gasta el aliento.
     res = run_combat([jugador, monster], random.Random(4), verbose=True, max_rounds=10,
                      policy=_breath_first)
     usa, _ = _eventos(res.log)
     assert usa, "el primer combate debería usar el aliento"
 
-    # El segundo combate empieza con el aliento cargado (reset).
     res2 = run_combat([jugador, monster], random.Random(4), verbose=True, max_rounds=10,
                       policy=_breath_first)
     usa2, _ = _eventos(res2.log)
