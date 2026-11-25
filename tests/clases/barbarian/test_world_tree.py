@@ -25,19 +25,16 @@ from dnd_sim.rules.classes.barbarian.subclasses.world_tree import (
 from dnd_sim.rules.conditions import Condition
 
 
+from functools import partial
+
 from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
-from helpers import pj_1 as _pj, mon_1 as _mon
+from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion
+from helpers import aliado as _aliado_factory
 
 
-
-
-def _aliado(level: int = 5, hp: int = 100) -> PlayerCharacter:
-    aliado = PlayerCharacter(name="Aliado", max_hp=500, ac=15, level=level,
-                             abilities=_abilities())
-    aliado.hp = hp
-    return aliado
+_aliado = partial(_aliado_factory, perfil="sin_armas")
 
 
 def _wild(pj, level):
@@ -50,14 +47,7 @@ def _wild(pj, level):
 
 
 
-def _furia(pj, level, seed=0):
-    """World Tree aplicado, Furia activa y on_rage_start ejecutado."""
-    arbol = _wild(pj, level)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, [pj], seed)
-    arbol.on_rage_start(pj, ctx)
-    return arbol, barb, ctx
+_furia = furia_de(_wild)
 
 
 def _elige_candidato():
@@ -79,16 +69,7 @@ def _decision(valor):
     return espia
 
 
-def _salvacion(salva: bool, llamadas=None):
-    def stub(target, ability, dc, rng, mode=None, *, kind=None,
-             magical=False):
-        if llamadas is not None:
-            llamadas.append((ability, dc))
-        total = 30 if salva else 1
-        return SaveResult(ability=ability, dc=dc, rolls=[total], bonus=0,
-                          total=total, success=salva,
-                          mode=RollMode.NORMAL)
-    return stub
+_salvacion = stub_salvacion
 
 
 # --- Tabla y aplicación ------------------------------------------------------

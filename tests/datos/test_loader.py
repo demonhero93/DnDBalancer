@@ -6,7 +6,9 @@ import pytest
 
 from dnd_sim.model.actions import AttackEntry, MultiattackAction
 from dnd_sim.engine.combat import run_combat
-from dnd_sim.model.combatant import Combatant, PlayerCharacter
+from dnd_sim.model.combatant import PlayerCharacter
+
+from helpers import load_fixture as _load_fixture
 
 import pytest
 
@@ -108,12 +110,6 @@ def test_monster_without_valid_attacks_raises(monkeypatch):
 
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
-
-
-def _load_fixture(monkeypatch, index: str) -> Combatant:
-    data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
-    monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: data)
-    return load_monster(index)
 
 
 def test_load_monster_maps_owlbear_multiattack(monkeypatch):

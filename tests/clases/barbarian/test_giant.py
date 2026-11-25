@@ -12,6 +12,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from functools import partial
+
 from dnd_sim import (
     Abilities, Attack, BarbarianFeatures, GiantFeatures, Monster,
     PlayerCharacter, RollMode, D20Result, apply_barbarian, apply_class,
@@ -29,7 +31,8 @@ from dnd_sim.rules.saves import SaveResult
 from dnd_sim.engine.combat import attack_roll
 
 
-from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
+from helpers import (abilities_1 as _abilities, barbaro_1 as _barbaro,
+                     ctx_1 as _ctx, furia_de, stub_salvacion)
 
 
 from helpers import pj_1 as _pj, mon_1 as _mon
@@ -47,20 +50,10 @@ def _giant(pj, level):
 
 
 
-def _furia(pj, level, seed=0):
-    """Giant aplicado, Furia activa y on_rage_start ejecutado."""
-    giant = _giant(pj, level)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, [pj], seed)
-    giant.on_rage_start(pj, ctx)
-    return giant, barb, ctx
+_furia = furia_de(_giant)
 
 
-def _siempre_falla(target, ability, dc, rng, mode=None, *, kind=None,
-                   magical=False, **kw) -> SaveResult:
-    return SaveResult(ability=ability, dc=dc, rolls=[1], bonus=0, total=1,
-                      success=False, mode=RollMode.NORMAL)
+_siempre_falla = stub_salvacion(False)
 
 
 # --- Tabla y aplicación ------------------------------------------------------

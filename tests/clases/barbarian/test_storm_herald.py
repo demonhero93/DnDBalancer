@@ -8,6 +8,7 @@ reacción, niveles inferiores y reproducibilidad con semilla fija.
 from __future__ import annotations
 
 import random
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -29,19 +30,11 @@ from dnd_sim.rules.saves import SaveResult
 from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
-from helpers import pj_1 as _pj
+from helpers import aliado as _aliado, furia_con_entorno, pj_1 as _pj
 
 
 def _mon(name: str = "Orco", **kw) -> Monster:
     return Monster(name=name, max_hp=500, ac=12, abilities=_abilities(), **kw)
-
-
-def _aliado(name: str = "Aliado") -> PlayerCharacter:
-    """Aliado del bárbaro: mismo equipo, derivado del tipo de combatiente."""
-    return PlayerCharacter(
-        name=name, max_hp=500, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Daga", "1d4", ability="str")],
-    )
 
 
 def _herald(pj, level, entorno="desert") -> StormHeraldFeatures:
@@ -54,14 +47,7 @@ def _herald(pj, level, entorno="desert") -> StormHeraldFeatures:
 
 
 
-def _furia(pj, level, entorno="desert", seed=0, combatants=None):
-    """Rasgo, bárbaro y ctx con Furia activa y aura ya activada."""
-    herald = _herald(pj, level, entorno)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, combatants if combatants is not None else [pj], seed)
-    herald.activar_aura(pj, ctx)
-    return herald, barb, ctx
+_furia = furia_con_entorno(_herald, metodo="activar_aura")
 
 
 def _fijar_salvacion(monkeypatch, exito: bool) -> None:

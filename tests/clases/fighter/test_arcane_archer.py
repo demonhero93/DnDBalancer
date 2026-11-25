@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -25,19 +26,13 @@ from dnd_sim.rules.traits.base import AtaqueSustituido
 from dnd_sim.model.actions import TurnResources
 
 
-from helpers import abilities_3 as _abilities
+from helpers import abilities_3 as _abilities, pj as _pj_factory
 
-
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Legolas", max_hp=70, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Arco corto", "1d6", ability="dex", range_type="ranged")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
+_pj = partial(_pj_factory, "legolas")
 
 
 from helpers import _firmas as _firmas, _RngSi as _RngSi, _RngNo as _RngNo, _RngFalla as _RngFalla
+from helpers import RngExplota as _RngExplota, ctx_curving as _ctx_curving
 
 
 def _trait(pj) -> ArcaneArcherFeatures:
@@ -167,15 +162,6 @@ def test_arcane_archer_lore_guarda_el_truco_como_dato():
 
 # --- Arcane Shot: usos y decisión ---------------------------------------------
 
-
-
-
-
-class _RngExplota:
-    """Cualquier acceso a RNG hace fallar el test."""
-
-    def __getattr__(self, name: str):
-        raise AssertionError(f"RNG no debería usarse: {name}")
 
 
 
@@ -817,11 +803,6 @@ def _curving(pj) -> CurvingShotAction:
         if isinstance(accion, CurvingShotAction):
             return accion
     raise AssertionError("falta CurvingShotAction")
-
-
-def _ctx_curving(pj, rng, enemigos) -> SimpleNamespace:
-    return SimpleNamespace(actor=pj, rng=rng,
-                           combatants=[pj, *enemigos], log=None)
 
 
 def test_magic_arrow_vuelve_magico_el_arco_desde_el_nivel_7():

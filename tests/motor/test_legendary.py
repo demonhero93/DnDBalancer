@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from dnd_sim import Abilities, Condition, Monster, PlayerCharacter
+from dnd_sim import Abilities, Condition, Monster
 from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.rules.area import AreaSaveAction
 from dnd_sim.engine.combat import run_combat
@@ -24,6 +24,8 @@ from dnd_sim.rules.legendary import (
 from dnd_sim.rules.saves import SaveDamage, saving_throw
 from dnd_sim.engine.stats import simulate
 from dnd_sim.rules.usage import begin_turn
+
+from helpers import pj_legendary as _pj
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 
@@ -59,15 +61,6 @@ def _dragon_con_ala_legendaria() -> dict:
                     "damage_dice": "2d6+8"}],
     })
     return data
-
-
-def _pj(name: str = "Guerrero", hp: int = 100000, ac: int = 18, **kwargs) -> PlayerCharacter:
-    """PJ de prueba (los monstruos siempre vienen de la API)."""
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[], **kwargs,
-    )
 
 
 def _legendaria(nombre: str, coste: int, accion) -> LegendaryAction:

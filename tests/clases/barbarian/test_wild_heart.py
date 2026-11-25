@@ -8,6 +8,7 @@ inferiores y la reproducibilidad.
 from __future__ import annotations
 
 import random
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -36,16 +37,7 @@ _LEON = "León (Corazón Salvaje)"
 from helpers import abilities_1 as _abilities, ctx_1 as _ctx, barbaro_1 as _barbaro
 
 
-from helpers import pj_1 as _pj, mon_1 as _mon
-
-
-
-
-def _aliado(name: str = "Aliado") -> PlayerCharacter:
-    return PlayerCharacter(name=name, max_hp=400, ac=14, level=5,
-                           abilities=_abilities(),
-                           attacks=[Attack("Espada larga", "1d8",
-                                           ability="str")])
+from helpers import aliado_espada as _aliado, furia_de, pj_1 as _pj, mon_1 as _mon
 
 
 
@@ -58,14 +50,7 @@ def _wild(pj, level):
 
 
 
-def _furia(pj, level, seed=0):
-    """Wild Heart aplicado, Furia activa y on_rage_start ejecutado."""
-    trait = _wild(pj, level)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, [pj], seed)
-    trait.on_rage_start(pj, ctx)
-    return trait, barb, ctx
+_furia = furia_de(_wild)
 
 
 def _pick_fijo(rage="bear", power="ram", decision="si"):

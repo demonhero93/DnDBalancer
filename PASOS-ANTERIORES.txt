@@ -1062,6 +1062,24 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         del paquete y las capas).
    Revertir: `git revert <commit O15>`.
 
+2026-11-25 ? O16: segunda pasada de tests
+   Que: fábricas únicas en tests/helpers/ para pj*, abilities*, _ctx,
+        _aliado, _furia, _salvacion, _load_fixture y _RngExplota; los
+        tests importan alias o partial sin definirlos. Parametrización
+        con ids en Champion (datos sin efecto) y Battle Master (Rally).
+   Ficheros: 40 ficheros de tests; tests/helpers/__init__.py; TODO.md;
+        PASOS-ANTERIORES.txt.
+   Antes ? despues: 27894 ? 27746 líneas; 1729 tests recolectados sin
+        cambios. `test_cavalier` fija fighting_style="Archery" porque
+        _RNG_CREACION elegía Defense y hacía el test dependiente del orden.
+   Verificacion: verificar.py completo 8 OK; suite 1729; dorado datos 371;
+        capas solo la excepción conocida. `espia` se queda anidado (30 usos).
+   Commit: "O16: centralizar fábricas de tests" (hash en git log).
+   Decisiones: la meta de ~26500 líneas no se alcanza sin recortar
+        docstrings o cobertura; se deja abierta en TODO con la cifra.
+        Partir test_beast (890) pospuesto: añade setup y líneas.
+   Revertir: git revert <commit O16>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -1071,7 +1089,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O15 cerrados; 10 funciones >80 restantes fuera del alcance de O14.
+   - O0-O15 cerrados; O16 parcial (fábricas yes, métrica de líneas no).
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

@@ -11,12 +11,12 @@ import json
 import random
 from pathlib import Path
 
-from dnd_sim import Abilities, PlayerCharacter
-from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.model.attack import Attack, ExtraDamage
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.damage import DamageRecorder, DamageType
+
+from helpers import ctx_dano as _ctx, pj_dano as _pj
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
@@ -42,22 +42,6 @@ def _dragon(monkeypatch) -> object:
     data = _datos("adult-red-dragon")
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("adult-red-dragon")
-
-
-def _pj(hp: int = 200) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=hp, ac=10, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Espada", damage="1d8", ability="str",
-                        attack_bonus=5, damage_bonus=3)],
-    )
-
-
-def _ctx(actor, combatants, rng=None, log=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(SEED_GOLPE), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=log if log is not None else [], verbose=True,
-                         resources=TurnResources())
 
 
 def _warhammer(azer) -> Attack:

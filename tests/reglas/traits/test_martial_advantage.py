@@ -48,18 +48,7 @@ def _espada(hobgoblin):
     return next(a for a in hobgoblin.attacks if a.name == "Longsword")
 
 
-def _pj(ac: int = 15) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=60, ac=ac, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[],
-    )
-
-
-def _aliado() -> Monster:
-    """Otro NPC vivo: aliado del hobgoblin."""
-    return Monster(name="Compañero", max_hp=20, ac=12,
-                   abilities=Abilities(), attacks=[])
+from helpers import pj_guerrero_sin_armas as _pj, aliado_monstruo as _aliado
 
 
 from helpers import ctx_6 as _ctx

@@ -40,19 +40,11 @@ def _spell_data(index: str) -> dict:
     return json.loads((SPELLS / f"{index}.json").read_text(encoding="utf-8"))
 
 
-def _pj(name: str = "Guerrero", hp: int = 100, ac: int = 15, **kwargs) -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[], **kwargs,
-    )
-
-
 def _npc(name: str = "Lanzador", hp: int = 100) -> Monster:
     return Monster(name=name, max_hp=hp, ac=12, abilities=Abilities(), attacks=[])
 
 
-from helpers import ctx_3 as _ctx
+from helpers import ctx_3 as _ctx, pj_guerrero100 as _pj
 
 
 def _spellcasting(level: int = 18) -> Spellcasting:

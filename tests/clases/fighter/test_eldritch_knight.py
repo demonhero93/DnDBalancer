@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+from functools import partial
 from pathlib import Path
 
 from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
@@ -66,14 +67,9 @@ def test_eldritch_knight_cantrips_es_cero_dos_o_tres():
 # --- A2: esqueleto, registro y vías ------------------------------------------ #
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Aldric", max_hp=30, ac=16, level=3,
-        abilities=Abilities(str=16, dex=14, con=16, int=16, wis=12, cha=10),
-        attacks=[Attack("Espada larga", "1d8", ability="str")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
+from helpers import pj as _pj_factory
+
+_pj = partial(_pj_factory, "aldric")
 
 
 def _lista():

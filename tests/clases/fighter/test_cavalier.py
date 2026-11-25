@@ -27,13 +27,13 @@ from dnd_sim.core.enums import AttackRange
 from dnd_sim.core.skills import SKILL_ABILITIES
 from dnd_sim.rules.classes import apply_fighter
 from dnd_sim.rules.classes.fighter import CavalierFeatures, apply_cavalier
+import dnd_sim.rules.classes.fighter.subclasses.cavalier as _cav_mod
 
+from functools import partial
 
-class _RngExplota:
-    """Cualquier acceso al RNG revienta el test (guards sin RNG)."""
+from helpers import RngExplota as _RngExplota, parchear_salvacion
 
-    def __getattr__(self, nombre: str):
-        raise AssertionError(f"RNG tocado: {nombre}")
+_salvacion = partial(parchear_salvacion, modulo=_cav_mod, simple=True)
 
 
 def _cargar_main():
@@ -61,8 +61,10 @@ def _trait(pj) -> CavalierFeatures:
     raise AssertionError("falta CavalierFeatures")
 
 
-def _cavalier(level: int = 5, fighting_style: str | None = None,
+def _cavalier(level: int = 5, fighting_style: str | None = "Archery",
               **kwargs) -> tuple:
+    # Estilo fijo: ``None`` lo elegía con _RNG_CREACION (historial del
+    # proceso) y Defense subía la CA, volviendo el test dependiente del orden.
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style=fighting_style)
     trait = apply_cavalier(pj, level=level, **kwargs)
@@ -1003,18 +1005,6 @@ def _ataque_carga(rango=AttackRange.MELEE) -> Attack:
     return Attack("Espada larga", "1d8", ability="str", range_type=rango)
 
 
-def _salvacion(monkeypatch, exito: bool = True) -> list:
-    """``saving_throw`` parcheado: registra (habilidad, CD) y devuelve ``exito``."""
-    import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
-
-    llamadas: list = []
-    monkeypatch.setattr(
-        cav_mod, "saving_throw",
-        lambda tgt, ab, cd, rng: (llamadas.append((ab, cd)),
-                                  SimpleNamespace(success=exito))[1])
-    return llamadas
-
-
 def test_ferocious_charger_p_cero_no_carga_sin_rng(monkeypatch):
     from dnd_sim.rules.conditions import Condition
 
@@ -1039,7 +1029,7 @@ def test_ferocious_charger_p_uno_carga_siempre_con_impacto_cuerpo_a_cuerpo(
 
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1053,7 +1043,7 @@ def test_ferocious_charger_p_uno_carga_siempre_con_impacto_cuerpo_a_cuerpo(
 def test_ferocious_charger_una_sola_evaluacion_por_turno(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1070,7 +1060,7 @@ def test_ferocious_charger_salvacion_fallida_derriba_y_exitosa_no(
 
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    _salvacion(monkeypatch, exito=True)
+    _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1079,7 +1069,7 @@ def test_ferocious_charger_salvacion_fallida_derriba_y_exitosa_no(
     assert not objetivo.conditions.has(Condition.PRONE)
     # Salvación fallada en una evaluación nueva: PRONE con EscapeCheck.
     trait.carga_evaluada = False
-    _salvacion(monkeypatch, exito=False)
+    _salvacion(monkeypatch, pasa=False)
     trait.after_attack_roll(pj, objetivo, _ataque_carga(), True,
                             ctx=ctx, rng=random.Random(1))
     assert objetivo.conditions.has(Condition.PRONE)
@@ -1089,7 +1079,7 @@ def test_ferocious_charger_solo_cuerpo_a_cuerpo_y_solo_tras_impactar(
         monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1113,7 +1103,7 @@ def test_ferocious_charger_solo_cuerpo_a_cuerpo_y_solo_tras_impactar(
 def test_ferocious_charger_cd_es_ocho_mas_pb_mas_fuerza(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1142,7 +1132,7 @@ def test_ferocious_charger_nivel_14_no_actua_sin_rng(monkeypatch):
 def test_ferocious_charger_el_flag_se_reinicia_cada_turno(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
     pj, trait, objetivo, ctx = _carga()
     trait.charge_probability = 1.0
@@ -1160,7 +1150,7 @@ def test_ferocious_charger_el_flag_se_reinicia_cada_turno(monkeypatch):
 def test_ferocious_charger_con_p_medio_tira_un_random(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 
-    llamadas = _salvacion(monkeypatch, exito=True)
+    llamadas = _salvacion(monkeypatch, pasa=True)
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
 
     class _RngControl:

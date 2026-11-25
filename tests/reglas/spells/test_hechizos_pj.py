@@ -237,20 +237,12 @@ def test_la_lista_se_guarda_en_cache_y_la_segunda_vez_no_toca_la_red(
 
 # --- A4: componente de lanzamiento de PJ ------------------------------------ #
 
-def _pj_lanzador(hp: int = 200) -> PlayerCharacter:
-    """INT 16 (+3) y PB 2 fijos (``level`` None: no se rederiva la PB)."""
-    return PlayerCharacter(
-        name="Mago", max_hp=hp, ac=12,
-        abilities=Abilities(int=16, dex=14, con=12, wis=10, cha=8),
-        proficiency=2, attacks=[])
-
-
 def _enemigo(hp: int = 60) -> Monster:
     return Monster(name="Orco", max_hp=hp, ac=12, abilities=Abilities(),
                    attacks=[])
 
 
-from helpers import ctx_4 as _ctx
+from helpers import ctx_4 as _ctx, pj_lanzador as _pj_lanzador
 
 
 def _hechizo(index: str, nivel_lanzador: int = 5):

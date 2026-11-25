@@ -89,13 +89,11 @@ def _ghoul_con_multiataque_de_garras(monkeypatch) -> Monster:
     return _load(monkeypatch, "ghoul", data)
 
 
-def _pj(name: str = "Guerrero", hp: int = 500, ac: int = 11) -> PlayerCharacter:
-    """PJ de prueba (no es un monstruo: los monstruos vienen de la API)."""
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
-        attacks=[],
-    )
+from functools import partial
+
+from helpers import pj_guerrero500
+
+_pj = pj_guerrero500
 
 
 from helpers import ctx_5 as _ctx

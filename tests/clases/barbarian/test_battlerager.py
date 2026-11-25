@@ -26,22 +26,11 @@ from dnd_sim.rules.damage import inflict_damage
 from dnd_sim.rules.roll_modifiers import AttackModifiers
 
 
-def _abilities(**kwargs):
-    scores = dict(str=10, dex=10, con=10, int=10, wis=10, cha=10)
-    scores.update(kwargs)
-    return Abilities(**scores)
+from functools import partial
 
+from helpers import abilities_2 as _abilities, pj as _pj_factory
 
-def _pj(**kwargs):
-    kwargs.setdefault("name", "Thor")
-    kwargs.setdefault("max_hp", 300)
-    kwargs.setdefault("ac", 15)
-    kwargs.setdefault("level", 5)
-    kwargs.setdefault("abilities", _abilities(str=16, dex=14, con=16))
-    kwargs.setdefault(
-        "attacks", [Attack("Hacha de batalla", "1d12", ability="str")]
-    )
-    return PlayerCharacter(**kwargs)
+_pj = partial(_pj_factory, "thor300")
 
 
 def _monstruo(**kwargs):
@@ -62,24 +51,11 @@ def _bj(pj):
     return next(t for t in pj.traits if isinstance(t, BattleragerFeatures))
 
 
-def _barb(pj):
-    return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
+from helpers import ctx_turno as _ctx, barbaro_1 as _barb
 
 
 def _ataque(ability="str"):
     return Attack("Hacha de batalla", "1d12", ability=ability)
-
-
-def _ctx(actor, combatants=None, round_=1, seed=0):
-    return SimpleNamespace(
-        actor=actor,
-        combatants=combatants if combatants is not None else [actor],
-        round=round_,
-        rng=random.Random(seed),
-        log=[],
-        resources=TurnResources(),
-        verbose=False,
-    )
 
 
 # --- Tabla y aplicación -------------------------------------------------------

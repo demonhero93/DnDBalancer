@@ -20,19 +20,13 @@ from dnd_sim.rules.classes.barbarian.subclasses import beast as beast_mod
 from dnd_sim.rules.roll_modifiers import AttackModifiers
 
 
-def _abilities(**kwargs) -> Abilities:
-    base = dict(str=16, dex=14, con=16, int=10, wis=10, cha=10)
-    base.update(kwargs)
-    return Abilities(**base)
+from functools import partial
+
+from helpers import (abilities, ctx_turno as _ctx, pj as _pj_factory)
 
 
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Thor", max_hp=300, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Hacha de batalla", "1d12", ability="str")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
+_abilities = partial(abilities, str=16, dex=14, con=16)
+_pj = partial(_pj_factory, "thor300")
 
 
 def _monstruo(**kwargs) -> Monster:
@@ -62,15 +56,6 @@ def _trait(pj) -> BeastFeatures:
 
 def _barb(pj) -> BarbarianFeatures:
     return next(t for t in pj.traits if isinstance(t, BarbarianFeatures))
-
-
-def _ctx(actor, combatants=None, round_=1, seed=0):
-    return SimpleNamespace(
-        actor=actor,
-        combatants=[actor] if combatants is None else combatants,
-        round=round_, rng=random.Random(seed), log=[],
-        resources=TurnResources(), verbose=False,
-    )
 
 
 def _forma(pj, form: FormOfTheBeast) -> Attack:

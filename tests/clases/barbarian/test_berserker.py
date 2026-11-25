@@ -48,10 +48,7 @@ def _berserker(pj, level):
 
 
 
-def _ctx(combatants, round_=1, seed=0, actor=None):
-    return SimpleNamespace(combatants=list(combatants), round=round_,
-                           rng=random.Random(seed), log=[],
-                           **({"actor": actor} if actor is not None else {}))
+from helpers import ctx_berserker as _ctx
 
 
 def _furia_lista(pj, level=5):

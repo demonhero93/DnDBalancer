@@ -39,12 +39,10 @@ def _lich(monkeypatch):
     return load_monster("lich")
 
 
-def _pj() -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Clerigo", max_hp=30, ac=15, proficiency=2,
-        abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-        attacks=[],
-    )
+from functools import partial
+from helpers import pj
+
+_pj = partial(pj, "clerigo")
 
 
 # --- Carga de la ficha ------------------------------------------------------ #

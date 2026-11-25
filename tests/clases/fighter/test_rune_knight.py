@@ -100,6 +100,7 @@ def test_pool_runas_tiene_las_seis_claves():
 
 
 from helpers import abilities_4 as _abilities, pj_3 as _pj
+from helpers import ctx_runas as _ctx
 
 
 
@@ -201,13 +202,6 @@ def test_sin_la_subclase_rune_knight_no_se_consume_rng(monkeypatch):
 
 
 # --- A3: consulta perezosa de salvaciones y pruebas --------------------------
-
-
-def _ctx(*combatantes) -> SimpleNamespace:
-    """Contexto mínimo con ``combatants`` para la consulta."""
-    return SimpleNamespace(round=1, actor=combatantes[0],
-                           rng=random.Random(1),
-                           combatants=list(combatantes), log=[])
 
 
 class _EspiaSalvacion:

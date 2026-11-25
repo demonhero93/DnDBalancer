@@ -19,6 +19,9 @@ from helpers import abilities_3 as _abilities, pj_6 as _pj
 
 
 from helpers import _firmas as _firmas
+from helpers import (RngExplota as _RngExplota, RngMax as _RngMax,
+                     aliado_ns as _aliado, ctx_fighter as _ctx,
+                     ctx_recursos as _ctx_recursos)
 
 
 def test_clase_fighter_esta_registrada_con_arcane_archer():
@@ -122,23 +125,6 @@ def test_features_de_clase_coinciden_con_la_fixture():
         assert FIGHTER_FEATURES[nivel] == esperadas, f"nivel {nivel}"
 
 
-class _RngMax:
-    """RNG de test: siempre el máximo (1d10 → 10)."""
-
-    def randint(self, a: int, b: int) -> int:
-        return b
-
-    def random(self) -> float:
-        return 1.0
-
-
-def _ctx(pj, rng=None):
-    from types import SimpleNamespace
-
-    return SimpleNamespace(actor=pj, rng=rng or _RngMax(), round=1,
-                           resources=None)
-
-
 def _second_wind(pj):
     from dnd_sim.rules.classes.fighter import SecondWindAction
 
@@ -211,14 +197,6 @@ def _action_surge(pj):
 
     return next(a for a in pj.actions
                 if isinstance(a, ActionSurgeAction))
-
-
-def _ctx_recursos(pj, **kwargs):
-    from dnd_sim.model.actions import TurnResources
-
-    ctx = _ctx(pj)
-    ctx.resources = TurnResources(**kwargs)
-    return ctx
 
 
 def test_action_surge_usos_por_nivel_son_1_y_2():
@@ -993,19 +971,6 @@ def test_maestria_de_armas_sin_entrada_en_la_tabla_no_explota():
 
 # --- Tactical Master (9) -------------------------------------------------------
 
-class _RngExplota:
-    """RNG que revienta si se consume (para probar «sin RNG»)."""
-
-    def randint(self, a: int, b: int) -> int:
-        raise AssertionError("no debería consumir RNG")
-
-    def randrange(self, n: int) -> int:
-        raise AssertionError("no debería consumir RNG")
-
-    def random(self) -> float:
-        raise AssertionError("no debería consumir RNG")
-
-
 def test_tactical_master_no_sustituye_bajo_el_nivel_9():
     pj = _fighter(level=8)
     rasgo = _trait(pj)
@@ -1072,13 +1037,6 @@ def test_la_sustitucion_de_tactical_master_solo_dura_ese_ataque():
 
 
 # --- Protection / Interception (reacción) (A5) ---------------------------------
-
-def _aliado(pj, nombre: str = "Aliado"):
-    from types import SimpleNamespace
-
-    return SimpleNamespace(name=nombre, alive=True,
-                           combatant_type=pj.combatant_type)
-
 
 def _enemigo(nombre: str = "Enemigo"):
     from types import SimpleNamespace

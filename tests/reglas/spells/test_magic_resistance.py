@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,10 @@ from dnd_sim.rules.roll_modifiers import save_modifiers
 from dnd_sim.rules.saves import SaveDamage, apply_save_damage, saving_throw
 from dnd_sim.rules.spells.casting import Spellcasting, spell_action
 
+from helpers import ctx_quieto as _ctx, pj
+
+_pj = partial(pj, "pj50")
+
 CD = 11
 N = 20_000
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "spells"
@@ -42,19 +47,6 @@ def _tasa(target, magical, n=N):
     exitos = sum(1 for _ in range(n)
                  if saving_throw(target, "dex", CD, rng, magical=magical).success)
     return exitos / n
-
-
-def _pj(**kwargs):
-    kwargs.setdefault("name", "PJ")
-    kwargs.setdefault("max_hp", 50)
-    kwargs.setdefault("ac", 10)
-    return PlayerCharacter(**kwargs)
-
-
-def _ctx(actor, combatants, rng=None):
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=None, verbose=False, resources=TurnResources())
 
 
 def _spell_data(index: str) -> dict:

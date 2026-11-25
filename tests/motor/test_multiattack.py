@@ -8,7 +8,7 @@ import pytest
 
 from dnd_sim.model.actions import AttackAction, MultiattackAction
 from dnd_sim.engine.combat import run_combat
-from dnd_sim.model.combatant import PlayerCharacter
+from helpers import pj_multiattack as _pj
 from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.usage import UsageKind
 
@@ -23,15 +23,6 @@ def _load(monkeypatch, index: str, data=None):
     payload = data if data is not None else _data(index)
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: payload)
     return load_monster(index)
-
-
-def _pj(name: str = "Guerrero", hp: int = 900) -> PlayerCharacter:
-    from dnd_sim.core.abilities import Abilities
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=15, proficiency=2,
-        abilities=Abilities(str=14, dex=14, con=14, int=10, wis=10, cha=10),
-        attacks=[],
-    )
 
 
 def _raw_multiattack(data: dict) -> dict:

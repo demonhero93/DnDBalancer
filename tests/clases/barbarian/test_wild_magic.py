@@ -9,6 +9,7 @@ reproducibilidad con semilla fija.
 from __future__ import annotations
 
 import random
+from functools import partial
 from types import SimpleNamespace
 
 from dnd_sim import (
@@ -31,7 +32,7 @@ from dnd_sim.rules.traits.base import HOOK_NAMES, hooks
 from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
-from helpers import pj_1 as _pj, mon_1 as _mon
+from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion
 
 
 
@@ -46,14 +47,7 @@ def _wild(pj, level):
 
 
 
-def _furia(pj, level, seed=0):
-    """Wild Magic aplicado, Furia activa y on_rage_start ejecutado."""
-    magia = _wild(pj, level)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, [pj], seed)
-    magia.on_rage_start(pj, ctx)
-    return magia, barb, ctx
+_furia = furia_de(_wild)
 
 
 def _con_efecto(nombre, decision=None, segunda=False):
@@ -95,14 +89,7 @@ def _con_cola(efectos, decision=None, segunda=False):
     return espia
 
 
-def _salvacion(salva: bool):
-    def stub(target, ability, dc, rng, mode=None, *, kind=None,
-             magical=False):
-        total = 30 if salva else 1
-        return SaveResult(ability=ability, dc=dc, rolls=[total], bonus=0,
-                          total=total, success=salva,
-                          mode=RollMode.NORMAL)
-    return stub
+_salvacion = stub_salvacion
 
 
 # --- Tabla y aplicación ------------------------------------------------------

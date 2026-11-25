@@ -25,6 +25,8 @@ from dnd_sim.rules.roll_modifiers import AttackRange, attack_modifiers
 from dnd_sim.core.targeting import valid_targets
 from dnd_sim.rules.traits import DamageTransfer
 
+from helpers import ctx_attach as _ctx
+
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
@@ -50,30 +52,12 @@ def _cloaker(monkeypatch) -> Monster:
     return load_monster("cloaker")
 
 
-def _pj(name: str = "Guerrero", hp: int = 60, ac: int = 15,
-        con_ataque: bool = False) -> PlayerCharacter:
-    ataques = []
-    if con_ataque:
-        ataques = [Attack(name="Espada", damage="1d8", ability="str",
-                          attack_bonus=5, damage_bonus=3)]
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=ataques,
-    )
+from helpers import ctx_attach as _ctx, pj_attach as _pj
 
 
 def _enganche(cloaker) -> Attack:
     # El ataque que engancha se llama Attach en la ficha 2024 (Bite en 2014).
     return next(a for a in cloaker.attacks if a.name == "Attach")
-
-
-def _ctx(actor, combatants, seed: int = 1, log: list | None = None) -> CombatContext:
-    return CombatContext(
-        rng=random.Random(seed), actor=actor, combatants=list(combatants),
-        round=1, log=log if log is not None else [], verbose=True,
-        resources=TurnResources(),
-    )
 
 
 def _atacar(cloaker, objetivo, seed: int, con_ventaja: bool = False) -> list:

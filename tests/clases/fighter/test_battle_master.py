@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -22,16 +23,9 @@ from dnd_sim.rules.classes.fighter import (
 )
 
 
-from helpers import abilities_3 as _abilities
+from helpers import abilities_3 as _abilities, pj as _pj_factory
 
-
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Rolando", max_hp=70, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Espada larga", "1d8", ability="str")],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
+_pj = partial(_pj_factory, "rolando")
 
 
 from helpers import _firmas as _firmas, _RngSi as _RngSi, _RngNo as _RngNo, _RngFalla as _RngFalla
@@ -1483,34 +1477,22 @@ def test_rally_es_elegible_con_bonus_libre_y_decision_aleatoria():
     assert accion.can_use(TurnResources(), ctx_no) is False
 
 
-def test_rally_sin_la_maniobra_conocida_es_inelegible_sin_rng():
+@pytest.mark.parametrize(
+    ("maniobras", "sin_dados", "con_aliados"),
+    [(("Parry",), False, True), (("Rally",), True, True),
+     (("Rally",), False, False)],
+    ids=["sin-la-maniobra", "sin-dados", "sin-aliados"],
+)
+def test_rally_es_inelegible_sin_rng(maniobras, sin_dados, con_aliados):
     from dnd_sim.model.actions import TurnResources
 
-    pj, trait, aliado, _, _ = _commanda(maneuvers=("Parry",))
+    pj, trait, aliado, enemigo, _ = _commanda(maneuvers=maniobras)
+    if sin_dados:
+        trait.dados_restantes = 0
     accion = _accion_rally(pj)
-    ctx = SimpleNamespace(actor=pj, rng=_ExplotaSiUsaRng(),
-                          combatants=[pj, aliado])
-    assert accion.can_use(TurnResources(), ctx) is False
-
-
-def test_rally_sin_datos_es_inelegible_sin_rng():
-    from dnd_sim.model.actions import TurnResources
-
-    pj, trait, aliado, _, _ = _commanda(maneuvers=("Rally",))
-    accion = _accion_rally(pj)
-    trait.dados_restantes = 0
-    ctx = SimpleNamespace(actor=pj, rng=_ExplotaSiUsaRng(),
-                          combatants=[pj, aliado])
-    assert accion.can_use(TurnResources(), ctx) is False
-
-
-def test_rally_sin_aliados_es_inelegible_sin_rng():
-    from dnd_sim.model.actions import TurnResources
-
-    pj, trait, _, enemigo, _ = _commanda(maneuvers=("Rally",))
-    accion = _accion_rally(pj)
-    ctx = SimpleNamespace(actor=pj, rng=_ExplotaSiUsaRng(),
-                          combatants=[pj, enemigo])
+    ctx = SimpleNamespace(
+        actor=pj, rng=_ExplotaSiUsaRng(),
+        combatants=[pj, aliado] if con_aliados else [pj, enemigo])
     assert accion.can_use(TurnResources(), ctx) is False
 
 

@@ -14,26 +14,16 @@ from dnd_sim.core.randomness import sample
 from dnd_sim.rules.saves import SaveDamage, SaveResult
 from dnd_sim.core.dice import RollMode
 
+from helpers import ctx_combat as _ctx, pj_area as _pj
+
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
 
-def _pj(name: str, hp: int = 100, **kwargs) -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=15, proficiency=2,
-        abilities=Abilities(str=14, dex=14, con=14, int=10, wis=10, cha=10),
-        attacks=[], **kwargs,
-    )
-
 
 def _npc(name: str = "Cebo", hp: int = 100) -> Monster:
     return Monster(name=name, max_hp=hp, ac=12, abilities=Abilities(), attacks=[])
-
-
-def _ctx(actor, combatants, rng=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor, combatants=list(combatants),
-                         round=1, log=[], verbose=True, resources=TurnResources())
 
 
 def _area_action(effect, targeting=None, name="Aliento de fuego") -> AreaSaveAction:

@@ -70,6 +70,7 @@ def test_pool_samurai_bonus_skills_son_las_cuatro_de_xge():
 
 
 from helpers import abilities_4 as _abilities, pj_3 as _pj
+from helpers import ctx_samurai as _ctx, ctx_ataque as _ctx_ataque
 
 
 
@@ -220,16 +221,6 @@ def _samurai(level: int = 3) -> tuple[PlayerCharacter, SamuraiFeatures]:
     for ataque in pj.attacks:
         ataque.mastery = ""
     return pj, trait
-
-
-def _ctx(pj: PlayerCharacter, *otros: PlayerCharacter):
-    from types import SimpleNamespace
-
-    return SimpleNamespace(
-        round=1, actor=pj, rng=random.Random(1),
-        combatants=[pj, *otros], log=[], verbose=False,
-        resources=TurnResources(), is_reaction=False, skip_turn=False,
-    )
 
 
 def _si(monkeypatch):
@@ -413,12 +404,6 @@ def test_sin_la_subclase_los_ataques_no_consumen_rng_de_samurai(
 
 
 # --- A4: Rapid Strike --------------------------------------------------------
-
-
-def _ctx_ataque(pj, *otros):
-    ctx = _ctx(pj, *otros)
-    ctx.in_attack_action = True
-    return ctx
 
 
 def _capturador(monkeypatch):

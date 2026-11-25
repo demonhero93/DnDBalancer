@@ -35,20 +35,7 @@ def _load(monkeypatch, index: str, data=None):
     return load_monster(index)
 
 
-def _pj(name: str = "Guerrero", hp: int = 500, ac: int = 11, **kwargs) -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
-        attacks=[], **kwargs,
-    )
-
-
-def _ctx(actor=None, combatants=(), rng=None, log=None, resources=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=log if log is not None else [],
-                         verbose=True,
-                         resources=resources if resources is not None else TurnResources())
+from helpers import ctx_5 as _ctx, pj_guerrero500 as _pj
 
 
 def _duelo(ac: int = 11):

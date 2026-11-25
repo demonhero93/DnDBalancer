@@ -37,10 +37,7 @@ def _arma(mastery: str, nombre: str = "Espada larga") -> Attack:
     return Attack(nombre, "1d8", ability="str", mastery=mastery)
 
 
-def _ctx(rng=None, ronda=1, combatants=()):
-    return SimpleNamespace(round=ronda, rng=rng or random.Random(1),
-                           log=list(), combatants=list(combatants),
-                           resources=None)
+from helpers import ctx_mastery as _ctx
 
 
 class _RngSiFalla:

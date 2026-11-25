@@ -43,13 +43,7 @@ def _duergar(monkeypatch) -> Monster:
     return load_monster("duergar")
 
 
-def _pj(name: str = "Guerrero", hp: int = 60, ac: int = 15) -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=ac, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Espada", damage="1d8", ability="str",
-                        attack_bonus=5, damage_bonus=3)],
-    )
+from helpers import pj_con_espada as _pj
 
 
 from helpers import ctx_3 as _ctx

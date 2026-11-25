@@ -8,6 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from functools import partial
+
 from dnd_sim import (
     Abilities, Attack, AttackModifiers, BarbarianFeatures, CheckModifiers,
     ExtendRageAction, PlayerCharacter, RageAction, RollMode, SaveModifiers,
@@ -22,19 +24,9 @@ from dnd_sim.rules.classes.barbarian import features as barb_mod
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
-from helpers import abilities_2 as _abilities
+from helpers import abilities_2 as _abilities, ctx_min as _ctx, pj
 
-
-def _pj(**kwargs) -> PlayerCharacter:
-    kwargs.setdefault("name", "Thor")
-    kwargs.setdefault("max_hp", 80)
-    kwargs.setdefault("ac", 12)
-    kwargs.setdefault("abilities", _abilities())
-    kwargs.setdefault(
-        "attacks",
-        [Attack("Hacha de batalla", "1d12", ability="str")],
-    )
-    return PlayerCharacter(**kwargs)
+_pj = partial(pj, "thor80_neutro", level=None)
 
 
 def _trait(pj, level: int) -> BarbarianFeatures:
@@ -42,11 +34,6 @@ def _trait(pj, level: int) -> BarbarianFeatures:
     trait.owner = pj
     pj.traits.append(trait)
     return trait
-
-
-def _ctx(actor, round_: int = 1, rng: random.Random | None = None):
-    return SimpleNamespace(actor=actor, round=round_,
-                           rng=rng or random.Random(1), log=[], resources=None)
 
 
 # --- Tablas de clase ---------------------------------------------------------

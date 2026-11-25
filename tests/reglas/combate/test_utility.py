@@ -22,29 +22,20 @@ from dnd_sim.rules.saves import SaveResult
 from dnd_sim.rules.usage import begin_turn
 
 
-from helpers import abilities_1 as _abilities
+from helpers import (
+    abilities_1 as _abilities, ctx_basico as _ctx, pj, stub_salvacion,
+)
+from functools import partial
 
 
-def _pj(name: str = "Thor") -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=50, ac=12, level=2, abilities=_abilities(),
-        attacks=[Attack("Hacha", "1d12", ability="str")],
-    )
+_pj = partial(pj, "thor_reckless")
 
 
 def _mon(name: str = "Goblin") -> Monster:
     return Monster(name=name, max_hp=30, ac=12, abilities=_abilities())
 
 
-def _ctx(actor, combatants, rng):
-    return SimpleNamespace(actor=actor, combatants=combatants, rng=rng, log=[])
-
-
-def _siempre_falla(target, ability, dc, rng, mode=None, *, kind=None,
-                   magical=False, **kw) -> SaveResult:
-    # Salvación determinista: el resultado no depende de los dados.
-    return SaveResult(ability=ability, dc=dc, rolls=[1], bonus=0, total=1,
-                      success=False, mode=RollMode.NORMAL)
+_siempre_falla = stub_salvacion(False)
 
 
 # --- Puerta de decisión ------------------------------------------------------ #

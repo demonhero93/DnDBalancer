@@ -12,25 +12,16 @@ Lo que cubre este archivo:
 """
 import random
 
-from dnd_sim import Abilities, Monster, PlayerCharacter
+from dnd_sim import Abilities, Monster
 from dnd_sim.core.targeting import combat_finished, living_teams
 from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.actions import ActionType, CombatAction, CombatContext, TurnResources
-from dnd_sim.model.attack import Attack
 from dnd_sim.rules.damage import inflict_damage
+
+from helpers import pj_death as _pj
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
-def _pj(hp: int = 50, golpe: int = 30) -> PlayerCharacter:
-    """Golpe siempre certero (bono enorme) para que el desenlace sea fijo."""
-    return PlayerCharacter(
-        name="Guerrero", max_hp=hp, ac=18, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Espada", damage="1d8", ability="str",
-                        attack_bonus=golpe, damage_bonus=10)],
-    )
-
 
 def _npc(hp: int = 5, ac: int = 10, actions=()) -> Monster:
     return Monster(name="Goblin", max_hp=hp, ac=ac, attacks=[],

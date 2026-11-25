@@ -38,21 +38,11 @@ def _mordisco(lobo) -> Attack:
     return next(a for a in lobo.attacks if a.name == "Bite")
 
 
-def _pj(hp: int = 40) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=hp, ac=15, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[],
-    )
+from functools import partial
+from helpers import (aliado_monstruo as _aliado, ctx_6 as _ctx,
+                     pj_guerrero_sin_armas)
 
-
-def _aliado() -> Monster:
-    """Otro NPC vivo: aliado del lobo y no hostil para él."""
-    return Monster(name="Compañero", max_hp=20, ac=12,
-                   abilities=Abilities(), attacks=[])
-
-
-from helpers import ctx_6 as _ctx
+_pj = partial(pj_guerrero_sin_armas, hp=40)
 
 
 def _mods_con_estado(lobo, objetivo, aliados, semilla: int = 1):

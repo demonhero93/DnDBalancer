@@ -6,8 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O15 completo: `attack.py` 1103 -> 463. Siguiente: pendientes conocidos
-de abajo; O11 deja dos acciones LSP opcionales sin aprobar.
+O15 completo: `attack.py` 1103 -> 463. O16 centraliza las fábricas de
+tests y deja 27746 líneas (objetivo ~26500): decidir si se recorta
+documentación/duplicados o se acepta la métrica; ver TODO de O16.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -56,6 +57,19 @@ O15 · `engine/combat/attack.py` por hermanos — [x] (2026-11-24; ver PASOS)
 - [x] Símbolos parcheados por tests siguen en `attack.py` (regla 6.2).
 - [x] `attack.py` 1103 → 463; `attack_roll` 72; 4 módulos ASCII nuevos.
 - [x] `ARCHITECTURE.md` y `MAPA.md` actualizados; test de arquitectura intacto.
+
+O16 · Tests: segunda pasada — [ ] (2026-11-25; parcial, ver PASOS)
+- [x] `pj*`, `abilities*`, `_ctx`, `_aliado`, `_furia`, `_salvacion`,
+  `_load_fixture` y `_RngExplota` viven solo en `tests/helpers/`;
+  `espia` sigue anidado por diseño.
+- [x] `pytest.mark.parametrize` con ids en Champion (datos) y
+  Battle Master (Rally); recuento global 1729 intacto.
+- [ ] Líneas de tests: 27746 (inicio 27894) frente a ~26500. Para bajar
+  ~1246 habría que recortar docstrings/comentarios o cobertura; el
+  recuento y la documentación son invariantes. Decisión pendiente.
+- [ ] Partir `test_beast.py` (890): añade imports/setup y sube líneas;
+  pospuesto hasta resolver la métrica. `test_berserker` (600) y
+  `test_world_tree` (443) quedan por debajo de ~600.
 
 ## DUDAS DE REGLA
 

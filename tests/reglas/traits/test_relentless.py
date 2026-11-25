@@ -49,18 +49,10 @@ def _jabali(monkeypatch) -> Monster:
 from helpers import ctx_2 as _ctx
 
 
-def _pj() -> PlayerCharacter:
-    """Con 1d4 de daño nunca supera el umbral de 7.
+from functools import partial
+from helpers import pj
 
-    Los PV son altos para que aguante el Gore 2024 (1d6+1 + 1d6) el
-    tiempo de rematar al jabalí.
-    """
-    return PlayerCharacter(
-        name="Guerrero", max_hp=150, ac=15, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Daga", damage="1d4", ability="str",
-                        attack_bonus=5, damage_bonus=0)],
-    )
+_pj = partial(pj, "relentless")
 
 
 # --- Carga de la ficha ------------------------------------------------------ #

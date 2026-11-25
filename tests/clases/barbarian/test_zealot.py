@@ -32,18 +32,19 @@ from dnd_sim.rules.classes.barbarian.subclasses.zealot import (
 from dnd_sim.rules.traits.base import HOOK_NAMES, hooks
 
 
+from functools import partial
+
+from helpers import furia_de
+from helpers import aliado as _aliado_factory
+from helpers import ctx_turno as _ctx
 from helpers import abilities_1 as _abilities, pj_1 as _pj, mon_1 as _mon, barbaro_1 as _barbaro
 
 
+_aliado = partial(_aliado_factory, perfil="sin_armas")
 
 
 
 
-def _aliado(level: int = 5, hp: int = 100) -> PlayerCharacter:
-    aliado = PlayerCharacter(name="Aliado", max_hp=500, ac=15, level=level,
-                             abilities=_abilities())
-    aliado.hp = hp
-    return aliado
 
 
 def _zeal(pj, level):
@@ -58,23 +59,7 @@ def _trait(pj) -> ZealotFeatures:
     return next(t for t in pj.traits if isinstance(t, ZealotFeatures))
 
 
-def _ctx(actor, combatants, seed=0):
-    return SimpleNamespace(
-        actor=actor,
-        combatants=list(combatants),
-        round=1, rng=random.Random(seed), log=[],
-        resources=TurnResources(), verbose=False,
-    )
-
-
-def _furia(pj, level, seed=0):
-    """Zealot aplicado, Furia activa y on_rage_start ejecutado."""
-    zeal = _zeal(pj, level)
-    barb = _barbaro(pj)
-    barb.activate(1)
-    ctx = _ctx(pj, [pj], seed)
-    zeal.on_rage_start(pj, ctx)
-    return zeal, barb, ctx
+_furia = furia_de(_zeal)
 
 
 def _decision(valor):

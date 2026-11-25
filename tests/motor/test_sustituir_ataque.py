@@ -8,35 +8,23 @@ from __future__ import annotations
 
 import random
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter
+from dnd_sim import Abilities, Monster
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.engine.combat.attack import _sustituir_ataque
 from dnd_sim.rules.traits.base import AtaqueSustituido, Trait
 
 
-from helpers import abilities_3 as _abilities
+from functools import partial
 
+from helpers import abilities_3 as _abilities, pj as _pj_factory
+from helpers import RngExplota as _RngExplota
 
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(
-        name="Legolas", max_hp=70, ac=15, level=5, abilities=_abilities(),
-        attacks=[Attack("Arco corto", "1d6", ability="dex",
-                        range_type=AttackRange.RANGED)],
-    )
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
+_pj = partial(_pj_factory, "legolas_ranged")
 
 
 def _blanco() -> Monster:
     return Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
-
-
-class _RngExplota:
-    """Cualquier consulta al RNG revienta el test."""
-
-    def __getattr__(self, nombre: str):
-        raise AssertionError(f"RNG consultado: {nombre}")
 
 
 class _RasgoSinSustitucion(Trait):

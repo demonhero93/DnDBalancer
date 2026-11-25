@@ -344,24 +344,19 @@ def test_sin_subclase_el_walker_del_motor_no_consulta_ni_tira_rng(monkeypatch):
 # --- A4: Telekinetic Thrust ---------------------------------------------------
 
 
-def _salvacion(monkeypatch, llamadas: list, *, pasa: bool) -> None:
-    """saving_throw parcheado en el módulo consumidor (psi_warrior)."""
-    import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
+from functools import partial
 
-    def _fake(target, ability, dc, rng, mode=None, **kwargs):
-        llamadas.append((ability, dc))
-        return SaveResult(ability=ability, dc=dc, rolls=[1], bonus=0,
-                          total=1, success=pasa,
-                          mode=mode or RollMode.NORMAL)
+import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as _psi_mod
+from helpers import parchear_salvacion
 
-    monkeypatch.setattr(psi_mod, "saving_throw", _fake)
+_salvacion = partial(parchear_salvacion, modulo=_psi_mod)
 
 
 def test_el_telekinetic_thrust_pide_salvacion_de_fue_con_cd_8_mas_pb_mas_int(
         monkeypatch):
     llamadas: list = []
     _parchea_golpe(monkeypatch)
-    _salvacion(monkeypatch, llamadas, pasa=False)
+    _salvacion(monkeypatch, llamadas=llamadas, pasa=False)
     pj, trait, enemigo, ctx = _bajo_golpe(level=7)
     _ataca(pj, enemigo, ctx)
     assert llamadas == [("str", 8 + pj.proficiency + 2)]  # mod INT = +2
@@ -372,7 +367,7 @@ def test_el_telekinetic_thrust_pide_salvacion_de_fue_con_cd_8_mas_pb_mas_int(
 def test_el_telekinetic_thrust_no_derriba_si_la_salvacion_pasa(monkeypatch):
     llamadas: list = []
     _parchea_golpe(monkeypatch)
-    _salvacion(monkeypatch, llamadas, pasa=True)
+    _salvacion(monkeypatch, llamadas=llamadas, pasa=True)
     pj, trait, enemigo, ctx = _bajo_golpe(level=7)
     _ataca(pj, enemigo, ctx)
     assert len(llamadas) == 1
@@ -906,7 +901,7 @@ def test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(
     tiradas = _parchea_golpe(monkeypatch)
     # Sin derribo: si Telekinetic Thrust tumbara al orco, el segundo
     # ataque tiraría con ventaja y el D20 fijo no llevaría dos dados.
-    _salvacion(monkeypatch, [], pasa=True)
+    _salvacion(monkeypatch, llamadas=[], pasa=True)
     # Reacción gastada: Protective Field (nivel 6+) también decide con
     # el mismo «no»/«sí» y ensuciaría el recuento de tiradas de strike.
     pj.state.reaction_used = True
@@ -979,7 +974,7 @@ def test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto(
     """Sin movimiento: Thrust solo derriba (decision A4, enunciado)."""
     llamadas: list = []
     _parchea_golpe(monkeypatch)
-    _salvacion(monkeypatch, llamadas, pasa=False)
+    _salvacion(monkeypatch, llamadas=llamadas, pasa=False)
     pj, trait, enemigo, ctx = _bajo_golpe(level=7)
     _ataca(pj, enemigo, ctx)
     assert enemigo.conditions.has(Condition.PRONE)

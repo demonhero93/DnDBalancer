@@ -111,20 +111,18 @@ def test_apply_champion_por_debajo_del_nivel_3_da_value_error():
         apply_class(_pj(level=2), "fighter", "champion")
 
 
-def test_heroic_warrior_es_dato_sin_efecto():
-    """Sin Inspiración Heroica en el modelo: solo el dato congelado."""
-    pj, trait = _champion(level=10)
-    assert trait.heroic_warrior is True
-    # Ni salvaciones, habilidades ni CA cambian; no hay inspiración.
-    assert not hasattr(pj, "inspiration")
-
-
-def test_defy_death_es_dato_sin_efecto():
-    """Sin salvaciones de muerte en el modelo: solo el dato congelado."""
-    pj, trait = _champion(level=18)
-    assert trait.defy_death is True
-    # Un PJ a 0 PG muere o queda fuera: no existe el atributo.
-    assert not hasattr(pj, "death_saves")
+@pytest.mark.parametrize(
+    ("campo", "nivel", "atributo_ausente"),
+    [("heroic_warrior", 10, "inspiration"),
+     ("defy_death", 18, "death_saves")],
+    ids=["heroic-warrior-sin-inspiracion", "defy-death-sin-salvaciones"],
+)
+def test_rasgos_sin_modelo_son_dato_sin_efecto(
+        campo, nivel, atributo_ausente):
+    """Sin Inspiración Heroica ni salvaciones de muerte: solo el dato."""
+    pj, trait = _champion(level=nivel)
+    assert getattr(trait, campo) is True
+    assert not hasattr(pj, atributo_ausente)
 
 
 def test_sin_subclase_no_hay_rasgo_ni_datos_de_champion():

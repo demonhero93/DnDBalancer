@@ -21,23 +21,10 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 # --- Utilidades ------------------------------------------------------------- #
 
 from helpers import abilities_2 as _abilities
+from helpers import ctx_skills as _ctx, pj
+from functools import partial
 
-
-def _pj(**kwargs) -> PlayerCharacter:
-    kwargs.setdefault("name", "Pícaro")
-    kwargs.setdefault("max_hp", 50)
-    kwargs.setdefault("ac", 11)
-    kwargs.setdefault("abilities", _abilities())
-    kwargs.setdefault("attacks", [])
-    return PlayerCharacter(**kwargs)
-
-
-def _ctx(actor=None, rng=None, log=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=[actor] if actor else [], round=1,
-                         log=log if log is not None else [],
-                         verbose=True,
-                         resources=TurnResources())
+_pj = partial(pj, "picaro")
 
 
 from helpers import _load_fixture as _load_fixture

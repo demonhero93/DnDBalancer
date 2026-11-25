@@ -28,6 +28,8 @@ from dnd_sim.model.combatant import Monster, PlayerCharacter
 from dnd_sim.rules import saves as saves_mod
 from dnd_sim.rules.legendary import LairAction, LegendaryState, lair_phase
 
+from helpers import ctx_combat_quieto as _ctx, pj_lair as _pj
+
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "lairs"
 
 
@@ -48,17 +50,6 @@ def _enemigo(name="Blanco", hp=100):
     # OJO: Monster.__post_init__ fuerza combatant_type=NPC, así que el
     # bando "PJ" solo lo da PlayerCharacter.
     return PlayerCharacter(name=name, max_hp=hp, ac=10)
-
-
-def _pj(name, hp=100, ac=10):
-    """PJ sintético para los tests de temporización y semántica."""
-    return PlayerCharacter(name=name, max_hp=hp, ac=ac)
-
-
-def _ctx(owner, combatants, rng=None, round=1, log=None, resources=None):
-    return CombatContext(
-        rng=rng or random.Random(1), actor=owner, combatants=combatants,
-        round=round, log=log, verbose=False, resources=resources)
 
 
 class _Stub:

@@ -54,14 +54,7 @@ def _gladiador(monkeypatch) -> Monster:
     return load_monster("gladiator")
 
 
-def _pj(ataques: list[Attack] | None = None) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=60, ac=15, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=ataques if ataques is not None else [
-            Attack(name="Espada", damage="1d8", ability="str",
-                   attack_bonus=5, damage_bonus=3)],
-    )
+from helpers import pj_parry as _pj
 
 
 def _arquero_parry() -> Monster:

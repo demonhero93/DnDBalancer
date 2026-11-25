@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,10 @@ from dnd_sim.engine.combat import _tag_modificadores, attack_roll
 from dnd_sim.model.actions import (AttackAction, SaveAction, TurnResources)
 from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
 from dnd_sim.rules.spells import Spellcasting, spell_action
+
+from helpers import ctx_quieto as _ctx, pj
+
+_pj = partial(pj, "thor100")
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 SPELLS = FIXTURES / "spells"
@@ -38,18 +43,6 @@ def _spell_data(index: str) -> dict:
 def _spellcasting(level: int = 1) -> Spellcasting:
     return Spellcasting(ability="int", save_dc=20, attack_bonus=12, level=level)
 
-
-def _pj(**kwargs) -> PlayerCharacter:
-    defaults = dict(name="Thor", max_hp=100, ac=15, level=5,
-                    proficiency=2,
-                    abilities=Abilities(str=16, dex=12, con=14, int=10,
-                                        wis=12, cha=8),
-                    attacks=[Attack("Espada larga", "1d8", ability="str")])
-    defaults.update(kwargs)
-    return PlayerCharacter(**defaults)
-
-
-# --- A1: apply_damage_modifiers -------------------------------------------- #
 
 def test_resistencia_a_bps_del_ghost_aplica_tambien_al_dano_magico():
     """SRD 5.2.1: el ghost resiste B/P/S sin cualificador «nonmagical»."""
@@ -325,10 +318,3 @@ def test_ataque_magico_contra_un_bárbaro_en_furia_se_reduce_a_la_mitad():
     perdido = hp_antes - pj.hp
     assert 2 <= perdido <= 8, \
         f"esperaba el ½ de 4-12 (2-7): {perdido}"
-
-
-def _ctx(actor, combatants, rng=None):
-    from dnd_sim.model.actions import CombatContext
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatants), round=1,
-                         log=None, verbose=False, resources=TurnResources())

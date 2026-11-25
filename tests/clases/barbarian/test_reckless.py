@@ -16,14 +16,11 @@ from dnd_sim import (
 from dnd_sim.core.dice import roll_d20
 
 
-from helpers import abilities_1 as _abilities
+from functools import partial
 
+from helpers import abilities_1 as _abilities, ctx_reckless as _ctx, pj
 
-def _pj() -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Thor", max_hp=50, ac=12, level=2, abilities=_abilities(),
-        attacks=[Attack("Hacha", "1d12", ability="str")],
-    )
+_pj = partial(pj, "thor_reckless")
 
 
 def _trait(level: int = 2, probability: float | None = None):
@@ -34,11 +31,6 @@ def _trait(level: int = 2, probability: float | None = None):
     trait.owner = pj
     pj.traits.append(trait)
     return trait, pj
-
-
-def _ctx(pj, rng, actor=None):
-    return SimpleNamespace(actor=pj if actor is None else actor, round=1,
-                           rng=rng, log=[])
 
 
 def _decide(trait, pj, rng, atk=None):

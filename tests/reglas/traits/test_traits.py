@@ -41,18 +41,7 @@ def _sahuagin(monkeypatch) -> Monster:
     return load_monster("sahuagin")
 
 
-def _pj(name: str = "Guerrero", hp: int = 30) -> PlayerCharacter:
-    return PlayerCharacter(
-        name=name, max_hp=hp, ac=15, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[],
-    )
-
-
-def _ctx(actor, combatantes, rng=None) -> CombatContext:
-    return CombatContext(rng=rng or random.Random(1), actor=actor,
-                         combatants=list(combatantes), round=1,
-                         log=[], verbose=True, resources=TurnResources())
+from helpers import ctx_5 as _ctx, pj_guerrero_sin_arma as _pj
 
 
 def _ataque_melee() -> Attack:

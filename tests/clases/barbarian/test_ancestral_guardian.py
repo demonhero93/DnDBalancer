@@ -32,14 +32,9 @@ from dnd_sim.core.dice import roll_dice
 import dnd_sim.engine.combat.attack as attack_mod
 
 
-from helpers import abilities_2 as _abilities, pj_5 as _pj, monstruo_1 as _monstruo, barbaro_1 as _barbaro
-
-
-
-
-def _aliado(**kwargs) -> PlayerCharacter:
-    kwargs.setdefault("name", "Ally")
-    return _pj(**kwargs)
+from helpers import (aliado_thor as _aliado, ctx_simple as _ctx,
+                     abilities_2 as _abilities, pj_5 as _pj,
+                     monstruo_1 as _monstruo, barbaro_1 as _barbaro)
 
 
 
@@ -50,11 +45,6 @@ def _escudo(pj, level):
     return apply_ancestral_guardian(pj, level=level)
 
 
-
-
-def _ctx(combatants, round_=1, seed=0):
-    return SimpleNamespace(combatants=list(combatants), round=round_,
-                           rng=random.Random(seed), log=[])
 
 
 # --- Tabla y aplicación ------------------------------------------------------

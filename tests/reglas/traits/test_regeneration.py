@@ -39,19 +39,7 @@ def _troll(monkeypatch):
     return load_monster("troll")
 
 
-def _pj(hp: int = 300) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Guerrero", max_hp=hp, ac=16, proficiency=2,
-        abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-        attacks=[Attack(name="Espada", damage="1d8", ability="str",
-                        attack_bonus=5, damage_bonus=3)],
-    )
-
-
-def _ctx(actor, combatantes) -> CombatContext:
-    return CombatContext(rng=random.Random(1), actor=actor,
-                         combatants=list(combatantes), round=1,
-                         log=[], verbose=True, resources=TurnResources())
+from helpers import ctx_5 as _ctx, pj_regeneracion as _pj
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
