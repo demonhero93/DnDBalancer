@@ -1,486 +1,58 @@
 RESUMEN DE LOS PASOS ANTERIORES — DnDBalancer / dnd_sim
 =========================================================
-Documento de contexto (para humanos y para IA). Última revisión: 2026-11-22.
+Documento de contexto (para humanos y para IA). Última revisión: 2026-11-26.
 Fuente: historial git + ARCHITECTURE.md. Versión compacta.
 
-1. NÚCLEO DE SIMULACIÓN (2026-10-15)
-   - f33c0c2: tiradas de salvación y de ataque (roll_saving_throw,
-     roll_attack) con tests en tests/test_combat.py.
-   - 2b5d6b3: dnd_sim/actions.py (acciones de combate).
+RESUMEN GENERAL (2026-10-15 a 2026-11-16)
+   Etapas cerradas hace más de una semana. El detalle por commit vive en
+   `git log`; aquí solo queda lo que explica el código actual.
 
-2. BATERÍA DE TESTS DE REGLAS 5e (2026-10-20 / 10-21)
-   - 7421142: efectos de área, multiataques, uso de acciones.
-   - 5dceefe: condiciones 5e y mecánicas generales.
-   - 516290b: mecánicas de hechizos e interacciones.
+1. Base del simulador (octubre 2026)
+   - Núcleo: tiradas de ataque y salvación, acciones de combate, daño,
+     condiciones 5e y batería de tests de reglas.
+   - Hechizos, rasgos de monstruo (Regeneration, Pack Tactics, Parry,
+     Legendary/Lair, inmunidades, resistencia a la magia) y datos en
+     data/ con fixtures JSON.
+   - Reorganización en capas (core < model < rules < engine/data <
+     fachada), paquetes con fachada (traits/, spells/, classes/,
+     combat/) y arquitectura congelada por tests/arquitectura.
+   - Registro genérico de clases en rules/classes/base.py: CLASSES,
+     register_class, apply_class (valida clase, subclase y nivel).
 
-3. HECHIZOS, RASGOS Y DAÑO (2026-10-23)
-   - af5c4e0: hechizos, rasgos de monstruos, daño adicional de armas.
-   - a1a436e: fix invisible (ventaja al atacar/lanzar se rompía).
+2. Bárbaro: 10 subclases congeladas
+   Berserker, Wild Heart (Totem), Ancestral Guardian, Storm Herald,
+   Zealot, Wild Magic, Giant, World Tree, Beast y Battlerager.
+   - Ataque Temerario = decisión aleatoria por turno (0.5), nunca fija.
+   - Maestrías de arma (3 fijas) y utilidades con probabilidad 0.05.
 
-4. RASGOS DE MONSTRUO (2026-10-25)
-   - 93645a7: Regeneration, Pack Tactics, Martial Advantage, Turn Resistance.
-   - b724e4b: Parry, Relentless, Undead Fortitude, Superior Invisibility.
+3. Guerrero: 8 subclases congeladas
+   Champion, Battle Master, Cavalier, Arcane Archer, Psi Warrior,
+   Rune Knight, Samurai, Eldritch Knight.
+   - Base: Second Wind, Action Surge, Extra Attack, Indomitable,
+     Studied Attacks, 7 estilos de combate, Weapon Mastery
+     (rules/mastery.py) y puntos de decisión con `pick`.
+   - Subclases: 16 maniobras (Battle Master), marca + Warding Maneuver
+     (Cavalier), 8 Arcane Shots (Arcane Archer), dados psiónicos (Psi
+     Warrior), 6 runas + ganchos on_any_turn_* (Rune Knight), Fighting
+     Spirit + Strength Before Death (Samurai), tercio de mago INT
+     (Eldritch Knight).
+   - Hitos de motor: rango de crítico ampliado, repetición de d20,
+     redirección de ataques, walkers por rasgo en attack.py, turnos
+     extra y reacción compartida por ronda.
 
-5. LIMPIEZA Y REORGANIZACIÓN POR CAPAS (2026-10-25)
-   - f7cc46c: limpieza de imports; nacen dnd_sim/core/ y dnd_sim/data/.
-   - ba00c83: reorganización en capas (core, model, rules, engine, data).
-   - f6f9710: traits.py (1016 líneas) partido en rules/traits/.
-   - 15d1bd2: spells.py (818) y combat.py (652) partidos en paquetes.
-   - 6cc4368: ARCHITECTURE.md, tests/test_arquitectura.py y fachada
-     dnd_sim/__init__.py ordenada por capa.
-   - 8d4e31e: grafo de Graphify regenerado.
+4. Hechizos de PJ (2026-11-16)
+   - core/spellcasting.py (tablas 2024, SpellSlots), listas por clase
+     con caché en disco, PCSpellcasting, preparación con pick/kwargs,
+     concentración completa, sobrecarga y CombatResult.spell_slots_spent.
+   - Límites congelados: sin rituales, utilidad, buffs, reacciones,
+     Pact Magic ni preparación entre combates.
 
-6. DATOS Y TESTS RECIENTES (2026-10-27 / 10-29)
-   - 2bcaba3: ficheros de datos de hechizos y tests de muerte.
-   - 99ebee7: tests de subclase Battlerager, bonos de competencia, razas.
-
-7. REGISTRO DE CLASES Y PATH OF THE BEAST (2026-10-30)
-   - Registro genérico en rules/classes/base.py: CLASSES, register_class,
-     apply_class(pj, clase, subclase, **kwargs) con validación de
-     existencia y nivel ANTES de aplicar.
-   - Paquete rules/classes/barbarian/ (features.py + subclasses/):
-     ancestral_guardian, battlerager y beast reubicados; API pública
-     idéntica. Path of the Beast en subclasses/beast.py (Bestial Soul
-     PENDIENTE: exige flag `magical` en Attack).
-   - Hooks nuevos: on_rage_start, on_rage_end, after_attack_roll,
-     after_dealing_hit; allow_friendly en attack_roll;
-     Combatant.dynamic_weapons.
-   - Tests: test_clases.py (10), test_beast.py (50). Suite: 671 passed.
-   - Commits: ff30aac, 667bc0a, 37b2806.
-
-8. TEMERARIO, BERSERKER Y UTILITARIAS (2026-11-02)
-   - Ataque Temerario aleatorio: RECKLESS_USE_PROBABILITY = 0.5 en
-     barbarian/features.py + CLI --reckless-p; una decisión por turno
-     propio en la primera tirada de ataque de FUE; efecto en
-     roll_modifiers con fuente "Ataque Temerario".
-   - Berserker retocado: Frenzy paga en la primera acertada que
-     cualifica; Intimidating Presence elige con pick "gratis"/"furia";
-     Retaliation con guardas; Mindless Rage purga todas las instancias.
-     tests/test_berserker.py (39).
-   - rules/utility.py: UTILITY_ACTION_PROBABILITY = 0.05 + CLI
-     --utility-p. Dodge (ACTION, estado dodging), Agarrar/Empujar
-     sustituyen UN ataque (salvación FUE/DES vs 8+FUE+PB; → GRAPPLED o
-     PRONE con escape). Condición GRAPPLED con regla PHB 2024 en
-     roll_modifiers.
-   - tests/test_reckless.py (11), tests/test_utility.py (17). 7 tests
-     anclados a p=0. Límite de tamaño de Agarrar: Combatant.size.
-   - Suite: 817 passed.
-
-9. PATH OF THE GIANT (2026-11-02)
-   - Combatant.size_base (restaura tamaño en Furia/reset);
-     guardia de rango en BarbarianFeatures.extra_attack_damage.
-   - giant.py: GIANT_FEATURES {3, 6, 10, 14}, GiantFeatures,
-     MightyImpelAction; registro "giant"; test_giant.py (21).
-   - Suite: 838 passed.
-
-10. PATH OF THE STORM HERALD (2026-11-03)
-    - storm_herald.py: STORM_HERALD_FEATURES, ENTORNOS
-      (desert/sea/tundra), tablas 2/3/4/5/6 y 1d6..4d6,
-      STORM_AURA_COVERAGE_PROBABILITY = 1.0, helpers de aura,
-      StormHeraldFeatures (Storm Soul permanente; aura en
-      on_rage_start; Shielding Storm lista de fuente propia; Raging
-      Storm patrón Retaliation) y StormAuraAction (usage=None).
-    - Registro: 3 claves storm_herald_desert/sea/tundra (closures:
-      apply_class solo pasa level). tests/test_storm_herald.py (28).
-    - Suite: 866 passed.
-
-11. PATH OF THE WILD HEART (2026-11-03)
-    - Hook nuevo grant_attack_modifiers en Trait + HOOK_NAMES,
-      despachado en roll_modifiers (bloque 5b, patrón
-      reduce_damage_to_allies; commit 4c90b58).
-    - wild_heart.py: WILD_HEART_FEATURES, RAGE_OPTIONS (bear/eagle/wolf),
-      POWER_OPTIONS (lion/ram; Falcon excluida), ASPECTOS, trait
-      WildHeartFeatures (opciones con pick en on_rage_start). Sin
-      acción propia. tests/test_wild_heart.py (30).
-    - Commits: 68c97cc, 1df57f0. Suite: 896 passed.
-
-12. PATH OF WILD MAGIC (2026-11-04)
-    - TCE 2020; hook after_failed_save (despacho en
-      saves.registrar_resistencia; commit de hooks en f7e696a no: en (c)).
-    - wild_magic.py: WILD_SURGE_TABLE de 8 efectos; WildSurgeAction;
-      registro "wild_magic". tests/test_wild_magic.py (30).
-    - Commit 5adca98. Suite: 926 tests.
-
-13. PATH OF THE WORLD TREE (2026-11-04)
-    - PHB 2024. Campo Attack.properties/mastery (commit 89b2c67).
-    - world_tree.py: WORLD_TREE_FEATURES; on_rage_start Vitality
-      Surge; on_turn_start Life-Giving Force; extra_attack_damage
-      Battering Roots (Topple CON). Branches/Travel dato sin efecto.
-    - Registro "world_tree". tests/test_world_tree.py (27).
-    - Commits: bb4e10c, 06ab704. Suite: 953 passed.
-
-14. PATH OF THE ZEALOT (2026-11-04)
-    - Hooks: grant_save_modifiers (bloque 5b de save_modifiers) y
-      after_failed_save con poder devolver SaveResult. Commit f7e696a.
-    - zealot.py: ZEALOT_FEATURES, ZealotFeatures (Divine Fury,
-      WarriorHealAction, Fanatical Focus, ZealousPresenceAction,
-      Rage of the Gods + Revivification), apply_zealot.
-    - Registro "zealot". Commit 45906c3. tests/test_zealot.py en 67f9bb3.
-
-15. CLASE FIGHTER (GUERRERO) (2026-11-05)
-    - PHB 2024; clave "fighter" SIN alias. Plan en TODO.md (histórico).
-    - (1)(2) Estructura: rules/classes/fighter/ (features.py:
-      FighterFeatures + apply_fighter con salvaciones FUE+CON y
-      FIGHTER_SKILLS), core/classes.py (FIGHTER_SKILLS de 9,
-      FIGHTER_FEATURES 1-20, fighter_extra_attacks_for 1/5/11/20),
-      tests/test_fighter.py. Commit 09ea36e. Suite: 1017 passed.
-    - (3) Second Wind: second_wind_uses 2/3/4, SecondWindAction
-      (bonus, 1d10+nivel), usos en el rasgo (Tactical Mind comparte
-      contador). +5 tests.
-    - (4) Action Surge: action_surge_uses 1/2, flag
-      surge_used_this_turn; 3ª pasada de ACTION en encounter.py
-      (_pasada). Commit e1ef58e. Suite: 1032.
-    - (5) Extra Attack: fighter_extra_attacks_for (extra_attacks o
-      Multiattack). Commit 27d8bb2.
-    - (6) Indomitable (9): after_failed_save patrón Fanatical Focus,
-      usos 1/2/3. Commit 81fa1e3. Suite: 1043.
-    - (7) Studied Attacks (13): after_attack_roll marca + ventaja
-      caduca en 2 turnos propios. Commit 02448f9. Suite: 1050.
-    - (8) Estilos de Combate: FIGHTER_STYLES con pick en apply_fighter.
-      (8a) Defense/Dueling/Thrown. Commit 3d97afc. (8b) Archery con
-      campo AttackModifiers.bonus. Commit 3a7bf6b. (8c) GWF con kwarg
-      floor en roll_dice + hook damage_dice_upgrades. Commit 2d3746c.
-      Suite: 1064.
-    - (9) Weapon Mastery (1): weapon_mastery_count 3/4/5/6 +
-      trait.maestrias (dato). Tactical Mind/Shift/Master, ASI, Don
-      Épico, estilos restantes: dato sin efecto. Commit 8ca3e5e.
-      Suite: 1069.
-    - (10) Plantilla «Guerrero» de main.py con class_name="fighter".
-      Commit 8605d28. (11) Fixture fighter_levels.json.
-      Commit 27532b9. (12) Docs. (13) Verificación: 1071 passed,
-      grafo 3219 nodos.
-
-CIERRE DE PENDIENTES DEL FIGHTER (2026-11-06)
-  - (A1) Tactical Mind: hook after_failed_check (checks.py gana
-    ctx + _avisar_fallo_prueba; callers con ctx: conditions, attach).
-    +1d10 y gasto de Tomar Aliento solo si la tirada final pasa.
-    Commit 696ec3a. Suite: 1077.
-  - (A2) Motor de maestrías: rules/mastery.py (MAESTRIAS de 34 armas
-    EN+ES, resolver_maestria, al_acertar Topple/Vex/Sap, al_fallar
-    Graze; Push/Slow en EFECTOS_SIN_EFECTO con # TODO). Consumo en
-    roll_modifiers bloque 5c (consumir_marcas). CombatState gana
-    maestria_ventaja/maestria_desventaja. Commit 658ceaa.
-    test_mastery.py (13). Suite: 1090.
-  - (A3) Asignación: apply_fighter marca atk.mastery in-place con
-    maestria_de. Bárbaro y monstruos intactos. Commit 731fbcf.
-    Suite: 1094.
-  - (A4) Tactical Master (9): sustituir_maestria pick
-    (base/push/sap/slow). Commit 4e8d952. Suite: 1099.
-  - (A5) Protection e Interception: FIGHTER_STYLES pasa a 7; campo
-    tiene_escudo. Cambio de test explicado (estilo inválido
-    "Protection" → "Estilo inventado"). Commit ec86641.
-    Suite: 1111.
-  - (B) Decisiones: asi_levels y epic_boon_level (dato); TODO.md
-    «datos sin efecto» → «pendientes reales» (solo Cleave, Nick, TWF,
-    Push/Slow, subclases). Commit 4f56e55.
-  - Docs: ARCHITECTURE recalculada (81 módulos/17577, tests
-    50/17848/1112), HOOK_NAMES 25 hooks.
-
-MAESTRÍA CON ARMAS DEL BÁRBARO (2026-11-06)
-  - apply_barbarian gana rng; elige 3 armas con sample y marca
-    atk.mastery. Campo maestrias en BarbarianFeatures. Recuento fijo
-    3 (PHB 2024). TODO.md: borrado «Maestrías del bárbaro».
-    tests/test_barbarian.py +4 (total 43). Suite: 1116. Commit 8fb088c.
-
-ARCANE ARCHER (2026-11-06)
-  - (1) arcane_archer.py: ARCANE_SHOTS (6), ARCANE_ARCHER_SKILLS,
-    apply_arcane_archer (exige FighterFeatures; Lore con pick;
-    opciones con sample o kwarg). Registro "arcane_archer" + entrada
-    test_arquitectura. Tests de freeze tocados (explicados).
-    test_arcane_archer.py (12). Commit b222ed3. Suite: 1128.
-  - (2) Arcane Shot base: arcane_shot_usage PER_DAY, pick «no/sí»,
-    2d6/4d6 desde 18. Commit e5cb3cd. Suite: 1139.
-  - (3) Opciones con salvación: CD 8+PB+INT; Banishing/Beguiling/
-    Enfeebling/Shadow; campo CombatState.enfeeble_hasta_ronda.
-    Commit de50501. Suite: 1150.
-  - (4) Bursting Arrow: vecinos con valid_targets, 2d6 compartidos.
-    Commit a13698f. Suite: 1152.
-  - (5) Magic Arrow (arcos magical=True) + Curving Shot (7):
-    CurvingShotAction. Commit 4dbc3b8. Suite: 1166.
-  - (6) Piercing/Seeking: SIN código; fuera del pool por reemplazar
-    la tirada de ataque (no hay gancho previo a attack_roll).
-    Commit 444e707.
-  - (7) Tests de integración run_combat semilla fija.
-    Commit 9fdc2ad. Suite: 1168.
-  - (8) Docs Commit b546887. (9) Verificación: grafo 3475 nodos.
-
-ARCANE ARCHER: PIERCING Y SEEKING (2026-11-08)
-  - (1) daño_base_arma en engine/combat/attack.py (extrae raw_dmg
-    sin cambio de RNG). Commit ba5c843. Suite: 1168.
-  - (2) AtaqueSustituido + helper _sustituir_ataque (duck-typing,
-    paso 2b de attack_roll, SIN d20/after_attack_roll/maestrías).
-    tests/test_sustituir_ataque.py (3). Commit d0524ac. Suite: 1171.
-  - (3) Pool de 8 opciones + decisión única ANTES de la tirada:
-    sustituir_ataque en el rasgo; extra_attack_damage solo aplica la
-    pendiente. Tests tocados explicados. Commit c97ce88.
-    Suite: 1178.
-  - (4) Piercing Arrow: _ejecutar_piercing (k con pick 1-3) +
-    _danar_con_salvacion (salvación DES por objetivo). Fix de test
-    con reseed. Commit b4c0aa3. Suite: 1190.
-  - (5) Seeking Arrow: _ejecutar_seeking (código en b4c0aa3).
-    Commit bbf714e. Suite: 1191.
-  - (6) Ever-Ready Shot cerrado como decisión de diseño (test
-    freeze). Commit c614c41. Suite: 1192.
-  - (7) Docs y verificación: grafo 3563 nodos. Commit 02ee052.
-
-BATTLE MASTER (SESIÓN 1) (2026-11-09)
-  - (1) Tablas superiority_dice_count/sides, maneuvers_known_count,
-    pool BATTLE_MASTER_MANEUVERS (11). test_battle_master.py (4).
-  - (2) battle_master.py: BattleMasterFeatures + apply_battle_master
-    (kwarg maneuvers). Registro "battle_master". Tests de freeze
-    tocados. Suite: 1212.
-  - (3) Punto de decisión único _decidir_maniobra (paso 6b de
-    attack_roll) + extra_attack_damage gasta el dado; Relentless (15).
-    12 tests. Suite: 1224.
-  - (4) Maniobras con salvación (CD 8+PB+max(FUE,DES)): Menacing,
-    Goading (marca CombatState.goading), Trip, Disarming/Pushing solo
-    log # TODO. Campo goading en CombatState. Suite: 1234.
-  - (5) Marcas Distracting/Goading/Feinting en consumir_marcas;
-    FeintingAttackAction. Suite: 1244.
-  - (6) Precision Attack (convierte fallo) y Sweeping (segundo
-    enemigo). Helper _tirar_dado compartido con Relentless.
-    Suite: 1253.
-  - (7) Cierre de pool: Bait and Switch y Evasive Footwork FUERA.
-  - (B) Decisiones: Precision no reconsulta Parry; caducias de
-    marcas; dato sin efecto (Know Your Enemy, Disarming, Pushing,
-    Maneuvering/Lunging). Ampliación del pool en sesión 2 cambiará
-    el sample → reseedar.
-  - Verificación: 1254 passed; grafo 3720 nodos.
-
-BATTLE MASTER (SESIÓN 2) (2026-11-09)
-  - (1) Pool 11 → 14: + Commander's Strike, Parry, Riposte (test de
-    freeze tocado). Suite: 1255.
-  - (2) Parry (A2): hook duck-typing reducir_dano_recibido sobre el
-    OBJETIVO (antes de inflict_damage; sin HOOK_NAMES). 14 tests.
-    Suite: 1269.
-  - (3) Riposte (A3): helper _reaccionar_al_fallo tras el fallo de
-    attack_roll; daño extra vía ctx.dano_reaccion en daño_base_arma.
-    12 tests. Suite: 1281.
-  - (4) Commander's Strike (A4): sustituir_ataque del Battle Master;
-    gasta UN dado del dueño + reacción del aliado; ataque aliado con
-    is_reaction. SESGO documentado: decisión previa a la tirada.
-    battle_master.py → 752 líneas; paquete battle_master/ POSPUESTO
-    (17 tests parchean bm_mod). Suite: 1293.
-  - (5) Rally (B1): BattleMasterRallyAction; PV temporales = max(1,
-    dado + mod CAR). Pool 14 → 15. battle_master.py → 819 líneas.
-    Suite: 1304.
-  - (6) Bait and Switch FUERA (B2): no existe CA temporal con
-    caducidad. Pool sin cambio (15).
-  - (7) Ambush (B3): bonus_iniciativa() duck-typing en
-    roll_initiative (dado a la iniciativa; Sigilo = dato sin efecto).
-    Pool 15 → 16. Suite: 1310.
-  - (8) Commanding Presence FUERA (B4): el motor no tira Carisma.
-    Pool 16.
-
-CAVALIER (2026-11-10)
-  - (A1) Tablas cavalier_mark_uses / warding_maneuver_uses /
-    cavalier_mark_extra_damage + CAVALIER_BONUS_SKILLS +
-    CHARGE_MOVE_PROBABILITY = 0.5 + CLI --charge-p (duck-typing en
-    _build_party). Suite: 1316.
-  - (A2) cavalier.py: CavalierFeatures + apply_cavalier. Registro
-    "cavalier". 3 tests de freeze tocados. Suite: 1326.
-  - (A3) Unwavering Mark: campo marca_cavalier (caducidad + ref);
-    desventaja vía consumir_marcas; marca tras impactar en
-    after_attack_roll. Suite: 1337.
-  - (A4) Ataque especial: _avisar_ataque_especial_marca en
-    inflict_damage + CavalierMarkAttackAction (bonus, ventaja
-    forzada, daño extra nivel//2). Suite: 1348.
-  - (A5) Warding Maneuver: hook defensa_ante_ataque en HOOK_NAMES;
-    _defensa_del_bando (CA extra + resistencia temporal, crítico
-    impacta pero resiste). Suite: 1362.
-  - (A6) Hold the Line: _oportunidad_contra_bando al final de
-    attack_roll (reinterpretación sin movimiento); reacción patrón
-    Retaliation. Suite: 1371.
-  - (A7) Vigilant Defender: reacción especial por ronda
-    (especial_usada_en_ronda) solo para Hold the Line. Suite: 1377.
-  - (A8) Ferocious Charger: _evaluar_carga en after_attack_roll;
-    CHARGE_MOVE_PROBABILITY + pick «no/sí» + salvación FUE CD
-    8+PB+FUE → PRONE. Suite: 1386.
-  - (B) Decisiones: test freeze de 5 ft de Warding; 2 tests existentes
-    pasan a fighting_style="Archery" (daño exacto no dependía del
-    estilo aleatorio). Pendientes reales en TODO.md. Suite: 1387.
-  - Verificación: 1387 passed; grafo 3994 nodos.
-    ARGUMENTOS-CLI.md sigue sin commitear (trabajo ajeno).
-
-CHAMPION (2026-11-11)
-  - (A1) champion_crit_threshold (20/19/18) + heroic_rally_amount.
-    tests/test_champion.py.
-  - (A2) champion.py: ChampionFeatures + apply_champion (kwarg
-    additional_fighting_style). Registro "champion". 4 tests de
-    freeze tocados. Suite: 1396.
-  - (A3) Rango crítico: helpers umbral_critico/evaluar_d20 en
-    roll_modifiers (refactor sin cambio de RNG) + campo
-    Attack.spell_attack (casting.py lo pone a True). Suite: 1405.
-  - (A4) Remarkable Athlete: ventaja_iniciativa() duck-typing en
-    roll_initiative + ventaja en Atletismo; movimiento tras crítico =
-    dato (# TODO). Suite: 1415.
-  - (A5) Additional Fighting Style: refactor FighterFeatures.estilos
-    (6 hooks por membresía) + pick en apply_champion. Suite: 1424.
-  - (A6) Heroic Rally: on_turn_start Bloodied, cura recortada.
-    Suite: 1432.
-  - (B) Docs: candidatas → solo Eldritch Knight y Psi Warrior;
-    condiciones de reabrir. (8) Docs: ARCHITECTURE 85 módulos/
-    20584; sección Champion. (9) Verificación: 1432 passed;
-    grafo 4087 nodos.
-
-PSI WARRIOR (2026-11-12)
-  - (A1) psionic_dice_count (2 × PB), psionic_die_sides,
-    bulwark_targets. tests/test_psi_warrior.py.
-  - (A2) psi_warrior.py: PsiWarriorFeatures + apply_psi_warrior.
-    Registro "psi_warrior". 4 tests de freeze tocados. Sin
-    _RNG_CREACION (no elige nada al crear). Suite: 1443.
-  - (A3) Psionic Strike: walker _dano_extra_de_rasgo en attack.py
-    (tras inflict_damage principal); dado + mod INT una vez por
-    turno. Suite: 1452.
-  - (A4) Telekinetic Thrust: salvación FUE CD 8+PB+INT → PRONE.
-    Suite: 1456.
-  - (A5) Protective Field: walker _proteccion_psionica (fase 1a de
-    inflict_damage, TODOS los combatientes incluido el target);
-    reducción max(1, dado + mod INT), reacción compartida.
-    Suite: 1464.
-  - (A6) Guarded Mind: resistencia psíquica + purga Hechizado/
-    Asustado. Fix: nivel 10 (no 15). Suite: 1472 → 1482.
-  - (A7) Bulwark of Force: CombatState.cobertura_bulwark; +2 CA y
-    +2 salvaciones DES. Suite: 1482.
-  - (A8) Telekinetic Master: TelekineticMasterAction +
-    TelekineticMasterAttackAction; concentración SIMPLE (sin
-    salvaciones de CON: pendiente real). Suite: 1493.
-  - (B) Fix Protective Field (gate nivel 3 + guard de aliado);
-    3 tests de límites. Suite: 1499.
-  - Docs y Verificación: 1499 passed; grafo 4262 nodos.
-
-RUNE KNIGHT (2026-11-13)
-  - (A1) Tablas runes_known_count, giants_might_die_sides,
-    rune_uses, runic_shield_uses, giants_might_uses, pool RUNES (6).
-    tests/test_rune_knight.py. Suite: 1505.
-  - (A2) rune_knight.py: RuneKnightFeatures + apply_rune_knight
-    (kwarg runes). Registro "rune_knight". 3 tests de freeze tocados.
-    Suite: 1513.
-  - (A3) Consulta perezosa modificar_salvacion/modificar_prueba en
-    roll_modifiers (duck-typing; complementa a los hooks existentes;
-    fusionar_modo). Suite: 1522.
-  - (A4) GiantsMightAction: tamaño large/huge, ventaja FUE, daño
-    extra 1d6/8/10. Suite: 1531.
-  - (A5) Runic Shield: walker _repetir_d20_del_bando + repetir_d20
-    (re-tirada de UN d20 tras impactar). Suite: 1541.
-  - (A6) Ganchos on_any_turn_start/on_any_turn_end en Trait
-    (HOOK_NAMES 26 → 28). Suite: 1545.
-  - (A7) Runas Hill y Frost (RuneInvokeAction): Frost +2 FUE/CON;
-    Hill B/P/C con lista de fuente propia + pasiva de veneno;
-    ventaja Hill en salvaciones de veneno = dato sin efecto.
-    Suite: 1552.
-  - (A8) Fire Rune: extra_attack_damage 2d6 fuego + salvación FUE;
-    CombatState.fire_runa/fire_runa_hasta; RESTRAINED sin escape;
-    ganchos on_any_turn_start/end. Suite: 1562.
-  - (A9) Stone Rune: on_any_turn_end → Hechizado+Incapacitado
-    (stone_de/stone_pg); retirada por daño. Suite: 1572.
-  - (A10) Storm Rune: RuneInvokeAction + hook grant_attack_modifiers
-    (ventaja/desventaja por alianza vía is_hostile_to). Suite: 1581.
-  - (A11) Cloud Rune: walker _redirigir_del_bando + redirigir_ataque
-    (CA recalculada contra el nuevo objetivo). Suite: 1590.
-  - (A12) Master of Runes: efectos ya en tablas A1; 4 tests de
-    cierre (frontera 14/15, 3 invocaciones, integración run_combat).
-    Suite: 1594.
-  - (B) 5 tests freeze de límites (velocidad/alcance, distancias,
-    pruebas Storm, runas despertadas, ventaja Hill veneno).
-    Suite: 1599.
-  - (14)(15) Docs y Verificación: ARCHITECTURE 87 módulos/22372;
-    tests 57/25462/1599; sección «Rune Knight (TCE)»; grafo 4538
-    nodos.
-
-SAMURAI (2026-11-15)
-  - (A1) Tablas fighting_spirit_uses (3 desde nivel 3),
-    fighting_spirit_temp_hp (0/5/10/15), SAMURAI_BONUS_SKILLS.
-    tests/test_samurai.py (3). Suite: 1602.
-  - (A2) samurai.py: SamuraiFeatures + apply_samurai; registro
-    "samurai" + reexports. 3 tests de registro freeze tocados (patrón
-    «Cambio esperado», mismo dict subclases). Suite: 1613.
-  - (A3) Fighting Spirit: activación previa en on_turn_start (pick
-    «no/sí»); acción adicional marcada en ctx.resources; PV temp sin
-    acumular; ventaja en modify_attack_modifiers solo con arma y no
-    hechizo; flag apagado en on_any_turn_end. Suite: 1623.
-  - (A4) Rapid Strike: walker _renunciar_ventaja en attack.py (tras
-    modifiers.mode, antes del d20; sin HOOK_NAMES) + ataque adicional
-    al final de attack_roll; Trait renunciar_ventaja con guards sin
-    RNG y un pick. Suite: 1629.
-  - (A5) _turno(actor) extraído en encounter.py (cero cambio de RNG;
-    snapshot semilla 42 fijado en tests). Suite: 1630.
-  - (A6) Strength Before Death: cola CombatState.
-    turnos_extra_pendientes + flag Combatant.en_pie_pendiente;
-    on_reduced_to_zero_hp con pick; _procesar_turnos_extra al final de
-    _turno; _liberar_turno_extra en rules/damage.py. Suite: 1636.
-  - (B) Decisiones congeladas: idioma alternativo, salvaciones de
-    muerte (SBD = aproximación diferida), bonificador social, Tireless
-    Spirit; bloque en TODO.md. Suite: 1638.
-  - (Docs) ARCHITECTURE (88 módulos/22924; tests 58/26273/1638) +
-    bloque SAMURAI en PASOS. (Verificación) 3 + 1638, capas solo la
-    excepción única, grafo 4639 nodos / 16949 aristas / 175
-    comunidades. Suite: 1638.
-
-HECHIZOS DE PJ (sesión 1) (2026-11-16)
-  - (A1) core/spellcasting.py: tablas FULL/HALF/THIRD_SLOTS 2024,
-    spell_slots_for (Brujo pact → ValueError), SpellcastingDef.
-    tests/test_hechizos_pj.py (7). Suite: 1645.
-  - (A2) SpellSlots (max/actuales, can_cast, niveles_disponibles,
-    spend, reset) + campo Combatant.spell_slots (default None)
-    restaurado en reset. Suite: 1651.
-  - (A3) data/class_spells.py: _fetch_class_spells con caché en
-    cache/classes/ + load_class_spell_list (ClassSpellList definido en
-    rules/spells/casting.py); fixture tests/fixtures/classes/
-    wizard.json. Suite: 1654.
-  - (A4) rules/spells: preparation.py (hechizo_soportado) +
-    caster.py (PCSpellcasting, estadisticas_lanzador, PJSpellAction
-    con pick de sobrecarga); concentración COMPLETADA (CON al daño,
-    Incapacitado rompe, muerte la quita). 12 tests. Suite: 1666.
-  - (A5) preparar_hechizos(...): sample uniforme + kwargs explícitos
-    validados (ValueError) sin RNG. Suite: 1677.
-  - (A6) ClassDef/SubclassDef.gana spellcasting: SpellcastingDef |
-    None + aplicar_lanzamiento; clase falsa SOLO de test. Suite: 1680.
-  - (A7) encounter.py: _pasada(action_type, *, permitir_magia=True);
-    la Oleada extra llama _pasada(ACTION, permitir_magia=False) y
-    filtra es_accion_magia. Suite: 1682.
-  - (A8) CombatResult.spell_slots_spent; action_uses ya cubría los
-    hechizos; stats.py no se tocó. Suite: 1683.
-  - (B) Límites documentados en ARCHITECTURE + «Hechizos de PJ:
-    pendientes reales» y receta en TODO.md.
-
-ELDRITCH KNIGHT (2026-11-16)
-  - (A1) Tablas eldritch_knight_prepared (PHB 3-20, dato del
-    maintainer) y eldritch_knight_cantrips en core/classes.py.
-    tests/test_eldritch_knight.py (3). Suite: 1686.
-  - (A2) fighter/subclasses/eldritch_knight.py (ELDRITCH_KNIGHT_
-    SPELLS: tercio, INT, wizard, escuelas=None — decisión del
-    maintainer) + registro "eldritch_knight" + reexports; apply_class
-    gana reenvío perezoso de kwargs de subclase (base.py). 3 tests de
-    registro freeze tocados. Suite: 1693.
-  - (A3) 6 tests de integración run_combat (CD/ataque INT,
-    sobrecarga, concentración, Oleada sin magia); cero cambio de
-    producción. Suite: 1699.
-  - (A4) War Magic: punto de consulta perezoso
-    _sustituir_ataque_por_hechizo en model/actions.py (duck-typing,
-    envuelto en _en_accion_de_ataque en los DOS bucles de ataque,
-    orden antes que la utilitaria); gates + pick «no»/«truco» en
-    EldritchKnightFeatures; coste 1. Suite: 1705.
-  - (A5) Improved War Magic: grupos (truco coste 1 / hechizo nivel
-    1-2 coste 2) en UN pick equiprobable; restantes = total -
-    consumidos (la multi del fighter es count=1 por golpe: antes
-    restantes era siempre 1). Suite: 1711.
-  - (A6) Eldritch Strike: strike_marks[nombre] = ronda + 2 tras
-    impacto con arma (after_attack_roll, patrón Vex); desventaja en
-    modificar_salvacion solo con el dueño (gate ctx.actor is owner),
-    consume a la primera, caducidad por ronda; reset() la limpia.
-    Suite: 1723.
-  - (A7) Plantilla CLI «Caballero» (6ª de PARTY_TEMPLATES, al final)
-    + _build_party carga lista perezosa solo con spell_list (caché en
-    disco; sin red en tests). Suite: 1726.
-  - (B) Decisiones (reabrir SOLO si el maintainer las contradice):
-    tabla PHB, SIN restricción de escuelas (reactivar evocación/
-    abjuración = pasar escuelas=), War Magic PHB 2024, Improved con
-    pick equiprobable, caducidad ronda+2. EK hecha → 8/8 subclases.
-    Suite: 1726.
-  - (Docs) ARCHITECTURE 93/24079 + tests 60/27711/1726 + sección
-    «Eldritch Knight (PHB 2024)»; entradas (A1)-(Docs) en PASOS.
-    Suite: 1726.
+5. Cifras al cierre de la etapa (2026-11-17)
+   - dnd_sim 93 módulos / 24.079 líneas; tests 60 ficheros / 27.711
+     líneas / 1.726 en verde; grafo Graphify regenerado.
+   - Invariantes: refactor puro sin cambiar el orden de consumo de RNG;
+     snapshots con semilla fija; capas con la única excepción
+     model → rules.conditions.
 
 O0 — MEDICIÓN Y RED DE SEGURIDAD (2026-11-22)
   Qué:          línea base del plan de optimización + red de seguridad
