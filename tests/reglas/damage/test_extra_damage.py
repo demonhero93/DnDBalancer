@@ -11,7 +11,7 @@ import json
 import random
 from pathlib import Path
 
-from dnd_sim.model.attack import Attack, ExtraDamage
+from dnd_sim.model.attack import Attack
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.damage import DamageRecorder, DamageType

@@ -27,7 +27,6 @@ from dnd_sim.engine.combat.encounter import roll_initiative, run_combat
 from dnd_sim.model.actions import (
     ActionType,
     MultiattackAction,
-    TurnResources,
 )
 from dnd_sim.rules.classes import CLASSES, apply_fighter
 from dnd_sim.rules.classes.fighter import SamuraiFeatures, apply_samurai
@@ -698,7 +697,7 @@ def test_en_run_combat_strength_before_death_da_un_turno_extra(monkeypatch):
         name="Camila", max_hp=1, ac=10, level=18, abilities=habilidades,
         attacks=[Attack("Espada larga", "1d8", ability="str")])
     apply_fighter(camila, level=18, fighting_style="Archery")
-    trait = apply_samurai(camila, level=18)
+    apply_samurai(camila, level=18)
     for a in camila.attacks:
         a.mastery = ""
     orco = Monster("Orco", max_hp=200, ac=10, abilities=habilidades,

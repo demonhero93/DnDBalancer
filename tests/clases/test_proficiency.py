@@ -1,7 +1,7 @@
 ﻿"""Bono de competencia por nivel (proficiency bonus) de los PJ."""
 import random
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter
+from dnd_sim import Attack, Monster
 from dnd_sim.core.proficiency import MAX_LEVEL, MIN_LEVEL, proficiency_bonus
 from dnd_sim.rules.checks import ability_check, ability_check_bonus
 

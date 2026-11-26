@@ -1,22 +1,17 @@
 ﻿"""Tests de la subclase Battlerager del bárbaro (SCAG)."""
 from __future__ import annotations
 
-import random
-from types import SimpleNamespace
 
 import pytest
 
 from dnd_sim import (
-    Abilities,
     Attack,
     Monster,
-    PlayerCharacter,
     apply_barbarian,
     apply_battlerager,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.model.actions import ActionType, TurnResources
-from dnd_sim.rules.classes.barbarian import BarbarianFeatures
 from dnd_sim.rules.classes.barbarian.subclasses.battlerager import (
     BATTLERAGER_FEATURES,
     BattleragerFeatures,

@@ -224,7 +224,6 @@ def test_el_proyectil_magico_dana_completo_al_ghost():
 def test_bestial_solo_marca_las_armas_magicas_desde_el_nivel_6():
     pj5 = _pj(level=5)
     apply_barbarian(pj5, level=5)
-    from dnd_sim import BeastFeatures
     trait5 = apply_beast(pj5, level=5)
     assert all(a.magical is False
                for a in trait5.natural_attacks.values())

@@ -1,10 +1,8 @@
 ﻿"""Multiataque: opciones de la API, alternativas y número de ataques por turno."""
 import json
 import random
-from collections import Counter
 from pathlib import Path
 
-import pytest
 
 from dnd_sim.model.actions import AttackAction, MultiattackAction
 from dnd_sim.engine.combat import run_combat
@@ -195,7 +193,6 @@ def test_el_dragon_hace_tres_ataques_por_turno(monkeypatch):
 # --- El búho: formato "actions" con un solo ataque (Rend x2) --------------- #
 
 def test_multiattack_del_owlbear_no_cambia(monkeypatch):
-    from dnd_sim.model.actions import AttackEntry
 
     owlbear = _load(monkeypatch, "owlbear")
     entradas = [[(e.attack_name, e.count) for e in alt]

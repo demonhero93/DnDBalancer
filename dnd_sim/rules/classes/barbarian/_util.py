@@ -1,6 +1,6 @@
 """Utilidades compartidas de las subclases del Barbarian.
 
-`_de`, `_orden_tamano` y `_TAMANOS` se comparten desde
+`_de` y `_orden_tamano` se comparten desde
 :mod:`dnd_sim.rules.classes.common`; aquí se conserva `_orden_de` para
 los imports existentes y `_furia_de` para las subclases bárbaras.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..common import _TAMANOS, _de, _orden_tamano as _orden_de
+from ..common import _de, _orden_tamano as _orden_de
 from .features import RageAction
 
 

@@ -1,7 +1,6 @@
 """Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune)."""
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Any
 
 

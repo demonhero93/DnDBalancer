@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import (Abilities, Attack, AttackRange, BarbarianFeatures,
+from dnd_sim import (Attack, AttackRange, BarbarianFeatures,
                      BeastFeatures, FormOfTheBeast, Monster,
-                     PlayerCharacter, apply_barbarian, apply_beast,
+                     apply_barbarian, apply_beast,
                      apply_class, apply_condition, load_monster,
                      run_combat, Condition)
 from dnd_sim.engine.combat import attack as attack_mod
@@ -97,7 +97,6 @@ def test_apply_beast_sin_clase_da_value_error():
 
 
 def test_apply_class_nivel_2_da_value_error():
-    from dnd_sim import PlayerCharacter  # noqa: F811
     pj = _pj(level=2)
     with pytest.raises(ValueError, match="nivel >= 3"):
         apply_class(pj, "barbarian", "beast")
@@ -106,7 +105,7 @@ def test_apply_class_nivel_2_da_value_error():
 def test_antes_del_nivel_3_no_hay_forma():
     pj = _pj(level=2)
     _beast(pj, level=2)
-    ctx = _en_furia(pj)
+    _en_furia(pj)
     assert _trait(pj).form is None
     assert pj.dynamic_weapons == []
     pj2 = _pj(level=3)
@@ -205,7 +204,7 @@ def test_rage_action_dispara_la_eleccion_de_forma():
 def test_extend_rage_no_reelige_forma():
     pj = _pj()
     _beast(pj)
-    ctx = _en_furia(pj, round_=1, seed=9)
+    _en_furia(pj, round_=1, seed=9)
     forma = _trait(pj).form
     arma = list(pj.dynamic_weapons)
     ext = next(a for a in pj.actions if a.name == "Mantener la Furia")
@@ -442,7 +441,6 @@ def test_cola_no_reacciona_a_distancia_ni_incapacitada():
 def test_cola_no_se_pregunta_si_el_ataque_ya_fallaba(monkeypatch):
     pj, _ = _pj_con_cola()
     atacante = _monstruo(attack_bonus=-15)
-    objetivo = _monstruo()  # sufre el ataque... aquí el que recibe es el PJ
     ctx = _ctx(atacante, [atacante, pj])
     tiradas = []
     monkeypatch.setattr(beast_mod, "roll_dice",

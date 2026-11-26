@@ -20,7 +20,7 @@ import json
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable
+from typing import Callable
 
 from ..rules.spells import ClassSpellList, Spellcasting
 from .api_client import (API_BASE_URL, DEFAULT_TIMEOUT,

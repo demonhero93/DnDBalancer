@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from dnd_sim import Abilities, Attack, PlayerCharacter, apply_class
+from dnd_sim import apply_class
 from dnd_sim.rules.classes import (
     CLASSES,
     ClassDef,
@@ -16,7 +16,7 @@ from dnd_sim.rules.classes.barbarian.subclasses import (
 )
 
 
-from helpers import abilities_3 as _abilities, pj_6 as _pj
+from helpers import pj_6 as _pj
 
 
 

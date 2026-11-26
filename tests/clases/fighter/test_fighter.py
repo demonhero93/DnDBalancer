@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from dnd_sim import Abilities, Attack, PlayerCharacter, apply_class
+from dnd_sim import Attack, PlayerCharacter, apply_class
 from dnd_sim.rules.classes import CLASSES, apply_fighter
 from dnd_sim.rules.classes.fighter import FighterFeatures
 
@@ -19,8 +19,7 @@ from helpers import abilities_3 as _abilities, pj_6 as _pj
 
 
 from helpers import _firmas as _firmas
-from helpers import (RngExplota as _RngExplota, RngMax as _RngMax,
-                     aliado_ns as _aliado, ctx_fighter as _ctx,
+from helpers import (RngExplota as _RngExplota, aliado_ns as _aliado, ctx_fighter as _ctx,
                      ctx_recursos as _ctx_recursos)
 
 
@@ -680,7 +679,6 @@ def test_el_motor_pasa_el_piso_de_gwf_a_roll_dice(monkeypatch):
 
     from dnd_sim import Monster
     from dnd_sim.core.dice import D20Result, RollMode
-    from dnd_sim.core.enums import AttackRange
     from dnd_sim.engine.combat import attack as atk_mod
 
     pj = _pj()

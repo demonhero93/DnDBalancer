@@ -12,13 +12,11 @@ reproducibilidad con semilla fija.
 from __future__ import annotations
 
 import random
-from types import SimpleNamespace
 
 import pytest
 
 from dnd_sim import (
-    Abilities, Attack, BarbarianFeatures, Monster, PlayerCharacter,
-    RollMode, SaveResult, TurnResources, apply_barbarian, apply_class,
+    RollMode, SaveResult, apply_barbarian, apply_class,
     attack_modifiers, rage_damage, saving_throw,
 )
 from dnd_sim.core.enums import AttackRange
@@ -37,7 +35,7 @@ from functools import partial
 from helpers import furia_de
 from helpers import aliado as _aliado_factory
 from helpers import ctx_turno as _ctx
-from helpers import abilities_1 as _abilities, pj_1 as _pj, mon_1 as _mon, barbaro_1 as _barbaro
+from helpers import pj_1 as _pj, mon_1 as _mon, barbaro_1 as _barbaro
 
 
 _aliado = partial(_aliado_factory, perfil="sin_armas")
@@ -313,7 +311,7 @@ def test_warrior_curacion_gasta_un_dado_y_suma_pv(monkeypatch):
 
 def test_warrior_curacion_no_supera_el_maximo(monkeypatch):
     pj = _pj(5)
-    zeal = _zeal(pj, 5)
+    _zeal(pj, 5)
     pj.hp = 495
     ctx = _ctx(pj, [pj])
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: list(opciones)[0])
@@ -481,7 +479,6 @@ def _presencia(level=10, seed=0, aliados=True):
     pj = _pj(level)
     zeal = _zeal(pj, level)
     orco = _mon()
-    enemigos = [orco] if not aliados else []
     aliado = _aliado(level) if aliados else None
     combatantes = [pj, orco] + ([aliado] if aliado else [])
     ctx = _ctx(pj, combatantes, seed)
@@ -639,7 +636,6 @@ def test_forma_una_vez_por_combate(monkeypatch):
 def test_forma_se_vuelve_a_ofrecer_si_dice_que_no(monkeypatch):
     pj, zeal, barb, ctx = _forma()
     llamadas = []
-    real = ze.pick
     def espia(rng, opciones):
         llamadas.append(tuple(opciones))
         return "no"
@@ -653,7 +649,6 @@ def test_forma_se_vuelve_a_ofrecer_si_dice_que_no(monkeypatch):
 
 
 def test_forma_revocada_al_terminar_la_furia(monkeypatch):
-    from dnd_sim import DamageType
     pj, zeal, barb, ctx = _forma()
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)

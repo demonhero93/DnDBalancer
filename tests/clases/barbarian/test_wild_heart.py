@@ -8,14 +8,11 @@ inferiores y la reproducibilidad.
 from __future__ import annotations
 
 import random
-from functools import partial
-from types import SimpleNamespace
 
 import pytest
 
 from dnd_sim import (
-    Abilities, Attack, BarbarianFeatures, D20Result, Monster,
-    PlayerCharacter, RollMode, apply_barbarian, apply_class,
+    Attack, D20Result, PlayerCharacter, RollMode, apply_barbarian, apply_class,
     parse_damage_type,
 )
 from dnd_sim.core.enums import AttackRange

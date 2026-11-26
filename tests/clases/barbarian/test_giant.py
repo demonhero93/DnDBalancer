@@ -8,15 +8,12 @@ límite de tamaño de Agarrar y la reproducibilidad con semilla fija.
 from __future__ import annotations
 
 import random
-from types import SimpleNamespace
 
 import pytest
 
-from functools import partial
 
 from dnd_sim import (
-    Abilities, Attack, BarbarianFeatures, GiantFeatures, Monster,
-    PlayerCharacter, RollMode, D20Result, apply_barbarian, apply_class,
+    Attack, GiantFeatures, RollMode, D20Result, apply_barbarian, apply_class,
     rage_damage,
 )
 from dnd_sim.core.enums import AttackRange
@@ -27,11 +24,10 @@ from dnd_sim.rules.classes.barbarian.subclasses.giant import (
     GIANT_FEATURES, MightyImpelAction, apply_giant,
 )
 from dnd_sim.rules.conditions import Condition, apply_condition
-from dnd_sim.rules.saves import SaveResult
 from dnd_sim.engine.combat import attack_roll
 
 
-from helpers import (abilities_1 as _abilities, barbaro_1 as _barbaro,
+from helpers import (barbaro_1 as _barbaro,
                      ctx_1 as _ctx, furia_de, stub_salvacion)
 
 
@@ -287,7 +283,7 @@ def test_mighty_impel_lanza_al_agarrado(monkeypatch):
                         lambda expr, rng, crit=False: 10)
     pj = _pj(level=10)
     apply_barbarian(pj, level=10)
-    giant = apply_giant(pj, level=10)
+    apply_giant(pj, level=10)
     _barbaro(pj).activate(1)
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=5)

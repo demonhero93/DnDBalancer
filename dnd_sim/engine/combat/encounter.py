@@ -114,10 +114,6 @@ def _invoke_policy(policy, ctx: CombatContext, candidates: list):
         params = list(sig.parameters.values())
     except (TypeError, ValueError):
         params = []
-    n_required = sum(1 for p in params if p.default is inspect.Parameter.empty and p.kind in (
-        inspect.Parameter.POSITIONAL_ONLY,
-        inspect.Parameter.POSITIONAL_OR_KEYWORD,
-    ))
     # Preferimos la convención más común del motor: policy(ctx).
     if len(params) <= 1:
         return policy(ctx)

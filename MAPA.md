@@ -35,9 +35,9 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/attack.py · 463 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
 - dnd_sim/engine/combat/attack_damage.py · 250 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
-- dnd_sim/engine/combat/attack_defense.py · 81 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
+- dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
 - dnd_sim/engine/combat/attack_effects.py · 191 · Riders de condición y disparadores de rasgos tras el impacto. · —
-- dnd_sim/engine/combat/encounter.py · 465 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
+- dnd_sim/engine/combat/encounter.py · 461 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
 - dnd_sim/model/actions.py · 495 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
@@ -73,8 +73,9 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/actions.py · 128 · Acciones bonus de Rune Knight (Giant's Might e invocación de runas). · GiantsMightAction, RuneInvokeAction
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
-- dnd_sim/rules/conditions.py · 654 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
-- dnd_sim/rules/damage.py · 508 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
+- dnd_sim/rules/conditions.py · 653 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
+- dnd_sim/rules/damage.py · 435 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
+- dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
 - dnd_sim/rules/legendary.py · 462 · Acciones legendarias y resistencia legendaria (D&D 5e). · DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction, LairAction, LegendaryState, legendary_phase
 - dnd_sim/rules/mastery.py · 287 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
 - dnd_sim/rules/roll_modifiers.py · 610 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
@@ -97,7 +98,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/classes/__init__.py · 73 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
 - dnd_sim/engine/__init__.py · 5 · Capa **engine**: orquestacion de la simulacion. · —
-- dnd_sim/engine/combat/__init__.py · 7 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
+- dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
 - dnd_sim/model/__init__.py · 6 · Capa **model**: dataclasses del dominio (combatientes, acciones). · —
 - dnd_sim/rules/__init__.py · 7 · Capa **rules**: reglas del D&D 5e. · —
 - dnd_sim/rules/classes/__init__.py · 68 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —

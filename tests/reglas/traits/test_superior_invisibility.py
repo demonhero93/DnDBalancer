@@ -10,12 +10,10 @@ Como la ficha la trae como acción de la criatura (el motor solo construye
 acciones desde el campo ``actions``), el rasgo la aporta con el hook
 ``extra_actions``, que ``Monster`` consulta al construirse.
 """
-import json
 import random
-from pathlib import Path
 
-from dnd_sim import Abilities, Monster, PlayerCharacter
-from dnd_sim.model.actions import CombatContext, TurnResources
+from dnd_sim import Abilities, Monster
+from dnd_sim.model.actions import TurnResources
 from dnd_sim.model.attack import Attack
 from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.rules.conditions import (

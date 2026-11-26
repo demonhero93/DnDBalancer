@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 
-from dnd_sim import Abilities, Monster
+from dnd_sim import Monster
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.engine.combat.attack import _sustituir_ataque

@@ -12,12 +12,8 @@ from types import SimpleNamespace
 import pytest
 
 from dnd_sim import (
-    Abilities,
     Attack,
-    BarbarianFeatures,
     BerserkerFeatures,
-    Monster,
-    PlayerCharacter,
     apply_barbarian,
     apply_berserker,
 )
@@ -33,7 +29,7 @@ from dnd_sim.rules.classes.barbarian.subclasses.berserker import (
 from dnd_sim.rules.conditions import Condition, apply_condition
 
 
-from helpers import abilities_2 as _abilities, pj_5 as _pj, monstruo_1 as _monstruo, barbaro_1 as _barbaro
+from helpers import pj_5 as _pj, monstruo_1 as _monstruo, barbaro_1 as _barbaro
 
 
 

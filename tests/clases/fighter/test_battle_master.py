@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     BATTLE_MASTER_MANEUVERS,
     FIGHTER_SKILLS,
@@ -1019,7 +1019,6 @@ def test_feinting_sin_datos_es_inelegible_sin_rng():
 
 
 def test_feinting_encola_la_ventaja_y_el_dado_si_impacta():
-    from dnd_sim.model.actions import TurnResources
 
     pj, trait, objetivo, ctx = _atacado(maneuvers=("Goading Attack",))
     accion = _accion_feinting(pj)
@@ -1551,7 +1550,6 @@ def _d20_fijo(monkeypatch, valor: int = 10) -> None:
 
 
 def test_ambush_suma_un_dado_a_la_tirada_de_iniciativa(monkeypatch):
-    import dnd_sim.engine.combat.encounter as enc_mod
     import dnd_sim.rules.classes.fighter.subclasses.battle_master.features as bm_mod
     from dnd_sim.engine.combat.encounter import roll_initiative
 

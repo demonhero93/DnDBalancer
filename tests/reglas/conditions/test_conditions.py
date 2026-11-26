@@ -8,17 +8,14 @@ from pathlib import Path
 import pytest
 
 from dnd_sim import (
-    Abilities, Attack, Condition, ConditionTracker, Monster, PlayerCharacter,
-    RollMode, apply_condition, attack_modifiers, load_monster,
+    Abilities, Attack, Condition, ConditionTracker, Monster, RollMode, apply_condition, attack_modifiers, load_monster,
 )
-from dnd_sim.model.actions import CombatContext, TurnResources
-from dnd_sim.rules.area import AreaTargeting
 from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.rules.conditions import (
-    ConditionAction, ConditionEffect, ConditionInstance, EXCLUDED_CONDITIONS, RepeatSave, end_turn
+    ConditionAction, ConditionInstance, EXCLUDED_CONDITIONS, RepeatSave, end_turn
 )
 from dnd_sim.rules.damage import apply_damage_modifiers
-from dnd_sim.data.condition_parser import parse_condition_effects, parse_range_type
+from dnd_sim.data.condition_parser import parse_range_type
 from dnd_sim.rules.roll_modifiers import (
     AttackRange, resolve_attack_range, save_modifiers
 )
@@ -79,7 +76,6 @@ def _ghoul_con_multiataque_de_garras(monkeypatch) -> Monster:
     return _load(monkeypatch, "ghoul", data)
 
 
-from functools import partial
 
 from helpers import pj_guerrero500
 

@@ -11,8 +11,8 @@ import pytest
 from functools import partial
 
 from dnd_sim import (
-    Abilities, Attack, AttackModifiers, BarbarianFeatures, CheckModifiers,
-    ExtendRageAction, PlayerCharacter, RageAction, RollMode, SaveModifiers,
+    Attack, AttackModifiers, BarbarianFeatures, CheckModifiers,
+    ExtendRageAction, RageAction, RollMode, SaveModifiers,
     ability_check, apply_barbarian, rage_damage, rage_uses, saving_throw,
     skill_check,
 )

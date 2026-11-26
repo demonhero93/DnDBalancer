@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     RUNES,
     giants_might_die_sides,

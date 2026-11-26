@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     CAVALIER_BONUS_SKILLS,
     CHARGE_MOVE_PROBABILITY,
@@ -397,7 +397,7 @@ def _pick_sin_decision(rng, seq):
 
 
 def _parchea_ataque(monkeypatch, valor_d20=15, dados=1, modos=None):
-    from dnd_sim.core.dice import D20Result, RollMode
+    from dnd_sim.core.dice import D20Result
     from dnd_sim.engine.combat import attack as atk_mod
 
     monkeypatch.setattr(
@@ -476,7 +476,6 @@ def test_no_es_elegible_sin_flag_sin_bonus_libre_sin_ataque_o_sin_marcado():
 
 def test_el_ataque_especial_tira_con_ventaja(monkeypatch):
     from dnd_sim.core.dice import RollMode
-    from dnd_sim.engine.combat import attack as atk_mod
 
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
 

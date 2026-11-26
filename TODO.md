@@ -6,8 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O16 completo: fábricas centralizadas en `tests/helpers/` y 26507 líneas
-de tests (objetivo ~26500). Siguiente: pendientes conocidos o nueva fase.
+O17 completo: imports/variables muertos eliminados (ruff + vulture) y
+walkers de mitigación en `rules/damage_mitigation.py`. Siguiente:
+pendientes conocidos o nueva fase.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -69,6 +70,20 @@ O16 · Tests: segunda pasada — [x] (2026-11-25; ver PASOS)
 - [x] `test_beast.py` no se partió: con la métrica ya cumplida, trocear
   añadía imports/setup y líneas. `test_berserker` (600) y
   `test_world_tree` (443) quedan por debajo de ~600.
+
+O17 · Limpieza mecánica y `rules/damage.py` — [x] (2026-11-26; ver PASOS)
+- [x] `ruff F401,F841`: 205 imports y 18 variables muertas en tests;
+  fuente: `Any`, `SimpleNamespace`, `UsageKind`, `_TAMANOS`, `Combatant`,
+  `TYPE_CHECKING` y `n_required`. Fachadas con `# noqa: F401` (reexport
+  real, probado por consumidores/`__all__`).
+- [x] `vulture`: sin hallazgos reales; `tipo_dano` es parámetro del
+  contrato `proteccion_psionica` y `lairs_dir` activa un fixture pytest.
+- [x] `__all__` de `dnd_sim`: `resolve_maestria` no existía; corregido a
+  `resolver_maestria`.
+- [x] `damage.py` 508 → 435; `_mitigacion_de_otros`,
+  `_proteccion_psionica` y `_liberar_turno_extra` a
+  `rules/damage_mitigation.py` (92 líneas). Sigue >400: núcleo genérico
+  de daño; excepción orientativa anotada. Sin ciclos ni RNG nuevo.
 
 ## DUDAS DE REGLA
 

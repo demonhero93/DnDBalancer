@@ -193,7 +193,7 @@ __all__ = [
     "parse_damage_type", "parse_race", "pick",
     "print_report",
     "proficiency_bonus", "rage_damage", "rage_uses", "random_policy",
-    "resolve_attack_range", "resolve_maestria", "resolve_roll_mode",
+    "resolve_attack_range", "resolver_maestria", "resolve_roll_mode",
     "resolve_save_damage", "roll_d20", "roll_dice", "run_combat", "sample",
     "save_modifiers", "saving_throw", "select_area_targets", "skill_ability",
     "skill_bonus", "skill_check", "simulate",

@@ -5,7 +5,7 @@
   reserva única de dados (2 × PB) compartida por todos los rasgos;
   un combate = un día descansado (`reset` los rellena).
 - **Protective Field (3)**: walker NUEVO `_proteccion_psionica` en la
-  fase 1a de `rules/damage.py` (entre `reduce_damage_to_allies` y los
+  fase 1a de `rules/damage_mitigation.py` (entre `reduce_damage_to_allies` y los
   PV temporales), que recorre TODOS los combatientes incluido el
   target; duck-typing por `getattr`, sin entrada en `HOOK_NAMES`.
   Guards sin RNG (nivel ≥ 3, daño > 0, objetivo = dueño o aliado

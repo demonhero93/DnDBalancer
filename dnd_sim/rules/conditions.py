@@ -11,13 +11,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ..model.actions import ActionType, CombatAction, actor_is_alive
 from ..core.targeting import valid_targets
 
-if TYPE_CHECKING:
-    from ..model.combatant import Combatant
+
 
 
 class Condition(Enum):

@@ -1,7 +1,7 @@
 ﻿"""Razas: competencias y hechizos parseados y aplicados al personaje."""
 import pytest
 
-from dnd_sim import Abilities, PlayerCharacter, Race, load_race, parse_race
+from dnd_sim import Race, load_race, parse_race
 
 
 # --- Utilidades ------------------------------------------------------------- #

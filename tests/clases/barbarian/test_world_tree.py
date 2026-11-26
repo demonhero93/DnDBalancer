@@ -8,12 +8,9 @@ reproducibilidad con semilla fija.
 """
 from __future__ import annotations
 
-import random
-from types import SimpleNamespace
 
 from dnd_sim import (
-    Abilities, Attack, BarbarianFeatures, Monster, PlayerCharacter,
-    RollMode, SaveResult, apply_barbarian, apply_class, rage_damage,
+    Attack, apply_barbarian, apply_class, rage_damage,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.core.randomness import pick as pick_real
@@ -27,7 +24,7 @@ from dnd_sim.rules.conditions import Condition
 
 from functools import partial
 
-from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
+from helpers import barbaro_1 as _barbaro, ctx_1 as _ctx
 
 
 from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion

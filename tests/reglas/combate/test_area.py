@@ -1,15 +1,13 @@
 ﻿"""Áreas de efecto: selección de objetivos y daño compartido."""
-import json
 import random
 from collections import Counter
 from pathlib import Path
 
-import pytest
 
 from dnd_sim.core.abilities import Abilities
-from dnd_sim.model.actions import ActionType, CombatContext, TurnResources
+from dnd_sim.model.actions import ActionType
 from dnd_sim.rules.area import AreaSaveAction, AreaTargeting, select_area_targets
-from dnd_sim.model.combatant import Monster, PlayerCharacter
+from dnd_sim.model.combatant import Monster
 from dnd_sim.core.randomness import sample
 from dnd_sim.rules.saves import SaveDamage, SaveResult
 from dnd_sim.core.dice import RollMode
@@ -239,11 +237,6 @@ def test_damage_taken_se_dispara_una_vez_por_objetivo(monkeypatch):
 
 
 def test_el_orden_del_rng_es_estable_con_semilla():
-    pjs = [_pj(f"PJ{i}") for i in range(3)]
-    actor = _npc()
-    accion = _area_action(SaveDamage(ability="dex", dc=10, damage="2d6",
-                                     damage_type="fire", on_success="half"))
-
     def _correr():
         objetivos = [_pj(f"PJ{i}") for i in range(3)]
         act = _npc()

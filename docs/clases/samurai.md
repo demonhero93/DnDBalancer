@@ -25,7 +25,7 @@
   final de `_turno` (antes de la guarida) y juega el turno extra con
   la MISMA función `_turno`; sin curación acaba a 0 → `mark_dead`.
   Daño adicional durante el pendiente lo retira de la cola y lo mata
-  (`_liberar_turno_extra` en `rules/damage.py`); curación por encima
+  (`_liberar_turno_extra` en `rules/damage_mitigation.py`); curación por encima
   de 0 lo libera. Sin salvaciones de muerte (aproximación); no se
   encadena (1 uso por combate).
 - **Datos sin efecto (freeze en `tests/clases/fighter/test_samurai.py`)**: idioma

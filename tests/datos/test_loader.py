@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dnd_sim.model.actions import AttackEntry, MultiattackAction
+from dnd_sim.model.actions import MultiattackAction
 from dnd_sim.engine.combat import run_combat
 from dnd_sim.model.combatant import PlayerCharacter
 

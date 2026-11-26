@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from .attack import Attack
     # Solo en anotaciones: traer ``usage`` a nivel de módulo convertiría
     # model -> rules en una dependencia de importación real.
-    from ..rules.usage import ActionUsage, UsageKind
+    from ..rules.usage import ActionUsage
 
 
 class ActionType(Enum):

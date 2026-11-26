@@ -10,8 +10,7 @@ import json
 import random
 from pathlib import Path
 
-from dnd_sim import Abilities, Monster, PlayerCharacter
-from dnd_sim.model.actions import CombatContext, TurnResources
+from dnd_sim import Monster
 from dnd_sim.model.attack import Attack
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.data.loader import load_monster
@@ -98,7 +97,6 @@ def test_ataque_a_distancia_no_dispara_la_represalia(monkeypatch):
     azer = _azer(monkeypatch)
     pj = _pj()
     ctx = _ctx(azer, [azer, pj])
-    hp_antes = pj.hp
     attack_roll(pj, azer, _ataque_ranged(), random.Random(5), ctx.log, ctx=ctx)
     assert not any("cuerpo ardiente" in l for l in ctx.log)
 

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     bulwark_targets,
     psionic_dice_count,
@@ -37,7 +37,7 @@ from dnd_sim.rules.conditions import (
     remove_condition,
 )
 from dnd_sim.rules.roll_modifiers import effective_ac
-from dnd_sim.rules.saves import SaveResult, saving_throw
+from dnd_sim.rules.saves import saving_throw
 
 
 # --- A1: tablas --------------------------------------------------------------

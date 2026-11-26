@@ -90,7 +90,7 @@ from ...mastery import maestria_de
 from ...saves import SaveResult, saving_throw
 from ...traits.base import Trait
 from ...usage import ActionUsage, UsageKind
-from ..common import _cobertura, _contexto, _de, _es_aliado_vivo
+from ..common import _cobertura, _contexto, _de, _es_aliado_vivo  # noqa: F401  (reexport)
 
 #: RNG con semilla fija para elegir el Estilo de Combate cuando el
 #: llamante no pasa ``rng``: crea el personaje siempre igual (reproducible).

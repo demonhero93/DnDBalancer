@@ -10,10 +10,9 @@ import json
 import random
 from pathlib import Path
 
-from dnd_sim import Abilities, PlayerCharacter
-from dnd_sim.model.actions import ActionType, CombatContext, TurnResources
+from dnd_sim.model.actions import ActionType
 from dnd_sim.rules.attach import (
-    Attach, AttachOnHitEffect, desenganchar, enganchador_de, intentar_desenganche
+    AttachOnHitEffect, desenganchar, enganchador_de, intentar_desenganche
 )
 from dnd_sim.model.attack import Attack
 from dnd_sim.engine.combat import attack_roll, run_combat
@@ -23,7 +22,6 @@ from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.damage import DamageType, inflict_damage
 from dnd_sim.rules.roll_modifiers import AttackRange, attack_modifiers
 from dnd_sim.core.targeting import valid_targets
-from dnd_sim.rules.traits import DamageTransfer
 
 from helpers import ctx_attach as _ctx
 

@@ -1,7 +1,5 @@
 ﻿"""Carga de acciones con uso limitado y clasificación de áreas (loader)."""
 import json
-import random
-import warnings
 from pathlib import Path
 
 import pytest
@@ -15,7 +13,7 @@ from dnd_sim.data.area_classifier import is_area_action
 from dnd_sim.data.loader import load_monster
 from dnd_sim.data.usage_parser import UnknownUsageError, parse_usage
 from dnd_sim.engine.stats import simulate
-from dnd_sim.rules.usage import ActionUsage, UsageKind
+from dnd_sim.rules.usage import UsageKind
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 

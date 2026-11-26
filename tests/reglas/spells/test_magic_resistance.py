@@ -14,11 +14,10 @@ from pathlib import Path
 import pytest
 
 from dnd_sim import (Abilities, Attack, BarbarianFeatures, FormOfTheBeast,
-                     Monster, PlayerCharacter, apply_barbarian, apply_beast,
+                     Monster, apply_barbarian, apply_beast,
                      load_monster)
 from dnd_sim.core.dice import RollMode
 from dnd_sim.data.spell_parser import parse_spell
-from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.rules import saves as saves_mod
 from dnd_sim.rules.conditions import (Condition, ConditionEffect,
                                       ConditionInstance, end_turn)

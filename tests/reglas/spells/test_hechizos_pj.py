@@ -17,7 +17,7 @@ from dnd_sim.core.spellcasting import (
     spell_slots_for,
 )
 from dnd_sim.data.spell_parser import parse_spell
-from dnd_sim.model.actions import ActionType, CombatContext, TurnResources
+from dnd_sim.model.actions import ActionType
 from dnd_sim.rules.conditions import Condition, apply_condition
 from dnd_sim.rules.spells import (
     PCSpellcasting, PJSpellAction, Spellcasting, aplicar_lanzamiento,

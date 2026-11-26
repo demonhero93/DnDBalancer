@@ -1084,6 +1084,31 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         descartado: añadía setup y líneas sin bajar el recuento.
    Revertir: git revert <commit O16>.
 
+2026-11-26 ? O17: limpieza mecanica y walkers de damage
+   Que: ruff F401,F841 sobre dnd_sim y tests; vulture a confianza 80.
+        Eliminados 205 imports y 18 variables muertas de tests, y en
+        fuente Any, SimpleNamespace, UsageKind, _TAMANOS, Combatant,
+        TYPE_CHECKING y n_required. Fachadas conservan reexports con
+        # noqa: F401. Corregido __all__ de dnd_sim (resolver_maestria).
+        Extraidos _mitigacion_de_otros, _proteccion_psionica y
+        _liberar_turno_extra a rules/damage_mitigation.py.
+   Ficheros: dnd_sim/rules/damage.py; dnd_sim/rules/damage_mitigation.py;
+        dnd_sim/__init__.py; engine/combat/__init__.py, attack_defense.py,
+        encounter.py; data/class_spells.py; model/actions.py;
+        rules/conditions.py; rules/classes/{barbarian,fighter}; 63 ficheros
+        de tests; docs/clases/{psi_warrior,samurai}.md; docs/puntos_de_extension.md;
+        MAPA.md; TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
+   Antes ? despues: damage.py 508 ? 435 (+92 en el hermano); 268 avisos
+        ruff ? 0; vulture solo 14 falsos positivos documentados.
+   Verificacion: area 276 OK; dorado datos OK; verificar.py completo 8 OK
+        (1729 tests); graphify 4716 nodos / 16793 aristas / 151 comunidades.
+   Commit: "O17: limpiar imports muertos y extraer mitigaciones de damage"
+        (hash en git log).
+   Decisiones: vulture no se aplica a parametros de contrato ni fixtures;
+        damage.py sigue >400 por el nucleo generico (excepcion orientativa).
+        Sin cambios de RNG ni de API publica.
+   Revertir: git revert <commit O17>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
@@ -1093,7 +1118,7 @@ ESTADO ACTUAL
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O16 cerrados.
+   - O0-O17 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

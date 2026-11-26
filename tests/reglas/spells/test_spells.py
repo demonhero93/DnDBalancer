@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from dnd_sim import Abilities, Monster, PlayerCharacter
+from dnd_sim import Abilities, Monster
 from dnd_sim.model.actions import (
     ActionType, AttackAction, CombatContext, SaveAction, TurnResources
 )

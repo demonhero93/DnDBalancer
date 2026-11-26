@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from ..base import ClassDef, SubclassDef, register_class
 from .features import BarbarianFeatures, ExtendRageAction, RageAction, apply_barbarian
-from .subclasses import (
+from .subclasses import (  # noqa: F401  (reexport de la API del paquete)
     ANCESTRAL_FEATURES,
     BATTLERAGER_FEATURES,
     BERSERKER_FEATURES,

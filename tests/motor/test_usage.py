@@ -4,7 +4,6 @@ import random
 import statistics
 from pathlib import Path
 
-import pytest
 
 from dnd_sim.core.abilities import Abilities
 from dnd_sim.model.actions import CombatContext, TurnResources

@@ -10,7 +10,6 @@ import json
 import random
 from pathlib import Path
 
-from dnd_sim import Abilities, PlayerCharacter
 from dnd_sim.data.loader import load_monster
 from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.roll_modifiers import save_modifiers

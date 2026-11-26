@@ -22,7 +22,7 @@ from dnd_sim import load_monster
 from dnd_sim.data import lair_loader
 from dnd_sim.engine.combat import encounter as encounter_mod
 from dnd_sim.engine.combat import run_combat
-from dnd_sim.model.actions import CombatContext, TurnResources
+from dnd_sim.model.actions import TurnResources
 from dnd_sim.model.combatant import Monster, PlayerCharacter
 from dnd_sim.rules import saves as saves_mod
 from dnd_sim.rules.legendary import LairAction, LegendaryState, lair_phase

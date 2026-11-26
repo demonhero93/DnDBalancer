@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import arcane_shot_options_known, arcane_shot_uses
 from dnd_sim.core.enums import AttackRange, parse_damage_type
 from dnd_sim.core.proficiency import proficiency_bonus

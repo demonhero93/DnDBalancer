@@ -12,12 +12,8 @@ from types import SimpleNamespace
 import pytest
 
 from dnd_sim import (
-    Abilities,
     AncestralGuardianFeatures,
     Attack,
-    BarbarianFeatures,
-    Monster,
-    PlayerCharacter,
     apply_ancestral_guardian,
     apply_barbarian,
     inflict_damage,
@@ -33,7 +29,7 @@ import dnd_sim.engine.combat.attack as attack_mod
 
 
 from helpers import (aliado_thor as _aliado, ctx_simple as _ctx,
-                     abilities_2 as _abilities, pj_5 as _pj,
+                     pj_5 as _pj,
                      monstruo_1 as _monstruo, barbaro_1 as _barbaro)
 
 
@@ -272,7 +268,7 @@ def test_spirit_shield_escala_con_nivel():
 
 def test_inflict_damage_pasa_por_la_fase_1b():
     pj, aliado = _pj(), _aliado()
-    sub = _escudo(pj, level=6)
+    _escudo(pj, level=6)
     _barbaro(pj).rage_active = True
     ctx = _ctx([pj, aliado], seed=4)
 
@@ -288,7 +284,7 @@ def test_inflict_damage_pasa_por_la_fase_1b():
 def test_vengeful_ancestors_devuelve_lo_evitado_al_atacante():
     pj, aliado = _pj(), _aliado()
     enemigo = _monstruo()
-    sub = _escudo(pj, level=14)
+    _escudo(pj, level=14)
     _barbaro(pj).rage_active = True
     ctx = _ctx([pj, aliado, enemigo], seed=9)
 

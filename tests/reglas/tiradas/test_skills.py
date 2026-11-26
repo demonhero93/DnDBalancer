@@ -1,17 +1,15 @@
 ﻿"""Habilidades (Atletismo, Arcana...): registro, bonos y tiradas."""
-import json
 import random
 from pathlib import Path
 
 import pytest
 
 from dnd_sim import (
-    Abilities, Condition, EscapeCheck, PlayerCharacter, apply_condition,
-    begin_turn, load_monster, normalize_skill, skill_ability, skill_check,
+    Condition, EscapeCheck, apply_condition,
+    begin_turn, normalize_skill, skill_ability, skill_check,
 )
 from dnd_sim.core.skills import SKILL_ABILITIES
 from dnd_sim.data.escape_parser import parse_escape
-from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.rules.checks import ability_check_bonus, skill_bonus
 from dnd_sim.rules.roll_modifiers import RollMode, check_modifiers
 

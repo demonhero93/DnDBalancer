@@ -8,13 +8,12 @@ import pytest
 
 from dnd_sim import (
     Abilities, Attack, Condition, ConditionEffect, EscapeCheck, Monster,
-    PlayerCharacter, RollMode, apply_condition, ability_check, attack_modifiers,
+    RollMode, apply_condition, ability_check, attack_modifiers,
     effective_ac, load_monster, resolve_attack_range,
 )
-from dnd_sim.model.actions import ActionType, CombatContext, TurnResources
-from dnd_sim.rules.checks import ability_check_bonus
+from dnd_sim.model.actions import ActionType
 from dnd_sim.engine.combat import attack_roll, run_combat
-from dnd_sim.rules.conditions import ConditionAction, ConditionInstance, attempt_escapes
+from dnd_sim.rules.conditions import ConditionAction, attempt_escapes
 from dnd_sim.data.escape_parser import parse_escape
 from dnd_sim.rules.roll_modifiers import AttackRange, check_modifiers
 from dnd_sim.engine.stats import simulate
@@ -118,7 +117,6 @@ def test_sin_autoexito_ni_autofallo_en_pruebas():
     objetivo.save_overrides.clear()
     objetivo.abilities = Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10)
     checks = []
-    original = ability_check_bonus
 
     def _bonus(target, ability):
         return -30
@@ -192,7 +190,6 @@ def test_la_telaraña_no_aplica_la_condicion_si_la_salvacion_supera(monkeypatch)
 
 
 def test_el_escape_se_intenta_al_inicio_del_turno(monkeypatch):
-    araña = _load(monkeypatch, "giant-spider")
     objetivo = _pj("Objetivo", hp=500)
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
@@ -348,7 +345,6 @@ def test_el_escape_con_ventaja_condicionada_por_envenenamiento():
     apply_condition(objetivo, Condition.POISONED, _ctx())
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
-    ctx = _ctx(actor=objetivo, combatants=[objetivo], rng=random.Random(2))
     objetivo.checks_with_advantage = {"str"}   # ventaja + desventaja -> normal
     rng = random.Random(3)
     exitos = sum(1 for _ in range(20000)
@@ -387,7 +383,6 @@ def test_el_fixture_de_la_constriccion_tiene_escape_y_avisa_de_grappled(monkeypa
 
 
 def test_un_pj_restringido_intenta_escapar_igual_que_un_monstruo(monkeypatch):
-    araña = _load(monkeypatch, "giant-spider")
     objetivo = _pj("Objetivo", hp=500)
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)

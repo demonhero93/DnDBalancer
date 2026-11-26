@@ -10,15 +10,14 @@ import random
 from types import SimpleNamespace
 
 from dnd_sim import (
-    Abilities, Attack, AttackModifiers, BarbarianFeatures, PlayerCharacter,
-    RollMode,
+    Attack, AttackModifiers, BarbarianFeatures, RollMode,
 )
 from dnd_sim.core.dice import roll_d20
 
 
 from functools import partial
 
-from helpers import abilities_1 as _abilities, ctx_reckless as _ctx, pj
+from helpers import ctx_reckless as _ctx, pj
 
 _pj = partial(pj, "thor_reckless")
 

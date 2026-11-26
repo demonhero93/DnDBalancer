@@ -7,21 +7,17 @@ reacción, niveles inferiores y reproducibilidad con semilla fija.
 """
 from __future__ import annotations
 
-import random
-from functools import partial
-from types import SimpleNamespace
 
 import pytest
 
 from dnd_sim import (
-    Abilities, Attack, BarbarianFeatures, Monster, PlayerCharacter,
-    RollMode, StormAuraAction, StormHeraldFeatures, apply_barbarian,
+    Monster, RollMode, StormAuraAction, StormHeraldFeatures, apply_barbarian,
     apply_class, apply_storm_herald,
 )
 from dnd_sim.core.enums import AttackRange, parse_damage_type
 from dnd_sim.rules.classes.base import CLASSES
 from dnd_sim.rules.classes.barbarian.subclasses.storm_herald import (
-    STORM_HERALD_FEATURES, ENTORNOS,
+    STORM_HERALD_FEATURES,
 )
 from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.saves import SaveResult

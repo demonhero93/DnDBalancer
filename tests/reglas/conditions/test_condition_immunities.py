@@ -1,16 +1,13 @@
 ﻿"""Inmunidades a condiciones: campo estático, hook blocks_condition y loader."""
-import random
 import warnings
 
 from dnd_sim import (
-    Abilities, Condition, Monster, PlayerCharacter, apply_condition, load_monster,
+    Condition, Monster, apply_condition, load_monster,
 )
-from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.rules.conditions import ConditionAction, ConditionEffect
 from dnd_sim.rules.traits import Trait
 
 
-from functools import partial
 
 from helpers import pj_guerrero500
 

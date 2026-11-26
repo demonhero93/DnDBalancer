@@ -10,7 +10,7 @@ import random
 from types import SimpleNamespace
 
 from dnd_sim import (
-    Abilities, Attack, Monster, PlayerCharacter, RollMode, run_combat,
+    Attack, Monster, run_combat,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules import utility
@@ -18,7 +18,6 @@ from dnd_sim.rules.conditions import (
     Condition, ConditionInstance, apply_condition,
 )
 from dnd_sim.rules.roll_modifiers import attack_modifiers, save_modifiers
-from dnd_sim.rules.saves import SaveResult
 from dnd_sim.rules.usage import begin_turn
 
 

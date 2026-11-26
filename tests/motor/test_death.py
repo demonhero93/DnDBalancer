@@ -15,7 +15,7 @@ import random
 from dnd_sim import Abilities, Monster
 from dnd_sim.core.targeting import combat_finished, living_teams
 from dnd_sim.engine.combat import attack_roll, run_combat
-from dnd_sim.model.actions import ActionType, CombatAction, CombatContext, TurnResources
+from dnd_sim.model.actions import ActionType, CombatAction, TurnResources
 from dnd_sim.rules.damage import inflict_damage
 
 from helpers import pj_death as _pj

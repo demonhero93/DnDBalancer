@@ -12,7 +12,7 @@ import random
 from functools import partial
 from pathlib import Path
 
-from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
+from dnd_sim import Abilities, Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     eldritch_knight_cantrips,
     eldritch_knight_prepared,
@@ -20,9 +20,7 @@ from dnd_sim.core.classes import (
 from dnd_sim.data.spell_parser import parse_spell
 from dnd_sim.engine.combat import run_combat
 from dnd_sim.model.actions import (
-    CombatContext,
     MultiattackAction,
-    TurnResources,
     _sustituir_ataque_por_hechizo,
 )
 from dnd_sim.rules.classes import CLASSES, apply_fighter
