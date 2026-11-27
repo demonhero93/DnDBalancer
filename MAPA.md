@@ -60,10 +60,10 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 232 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
 - dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 473 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
 - dnd_sim/rules/classes/base.py · 136 · Registro genérico de clases y subclases jugables. · SubclassDef, ClassDef, normalize_class_name, register_class, apply_class
-- dnd_sim/rules/classes/common.py · 66 · Utilidades puras compartidas por las clases y sus subclases. · —
+- dnd_sim/rules/classes/common.py · 94 · Utilidades puras compartidas por las clases y sus subclases. · asignar_maestrias
 - dnd_sim/rules/classes/fighter/_util.py · 12 · Utilidades compartidas de las subclases del Fighter. · —
 - dnd_sim/rules/classes/fighter/actions.py · 133 · Acciones bonus de la clase Fighter (Guerrero). · SecondWindAction, ActionSurgeAction
-- dnd_sim/rules/classes/fighter/features.py · 581 · Clase Fighter (Guerrero, PHB 2024), sin subclases. · FighterFeatures, apply_fighter
+- dnd_sim/rules/classes/fighter/features.py · 567 · Clase Fighter (Guerrero, PHB 2024), sin subclases. · FighterFeatures, apply_fighter
 - dnd_sim/rules/classes/fighter/subclasses/arcane_archer.py · 636 · Subclase Arcane Archer (Arquero Arcano, XGE) del Fighter. · ArcaneArcherFeatures, CurvingShotAction, apply_arcane_archer
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/actions.py · 123 · Acciones bonus de Battle Master (Feinting y Rally). · FeintingAttackAction, BattleMasterRallyAction
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/features.py · 580 · Rasgo Battle Master: maniobras, dados de superioridad y decisiones. · BattleMasterFeatures

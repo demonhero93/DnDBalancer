@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...core.randomness import sample
+from ..mastery import maestria_de
+
 _TAMANOS = ("tiny", "small", "medium", "large", "huge", "gargantuan")
 
 
@@ -64,3 +67,28 @@ def _armas_propias(criatura: Any) -> tuple:
         list(getattr(criatura, "weapons", None) or [])
         + list(getattr(criatura, "dynamic_weapons", None) or []))
     return tuple(ataques)
+
+
+def asignar_maestrias(pj: Any, rng: Any, cantidad: int) -> list[str]:
+    """Elige ``cantidad`` armas del pool y marca su clave de maestría.
+
+    El pool es ``weapons`` o, si el PJ no los usa, sus ``attacks``; la
+    selección usa :func:`~dnd_sim.core.randomness.sample` (sin RNG si
+    ``cantidad`` cubre el pool). Los ataques elegidos reciben en
+    ``mastery`` la clave de la tabla; los no elegidos no se tocan y un
+    nombre fuera de la tabla queda sin maestría y sin error. Devuelve los
+    nombres elegidos (orden de la selección).
+    """
+    pool = (list(getattr(pj, "weapons", None) or [])
+            or list(getattr(pj, "attacks", None) or []))
+    if int(cantidad) <= 0 or not pool:
+        return []
+    elegidas = [atk.name for atk in sample(rng, pool, cantidad)]
+    nombres = set(elegidas)
+    for lista in (getattr(pj, "attacks", None),
+                  getattr(pj, "weapons", None)):
+        for atk in lista or ():
+            clave = maestria_de(atk.name)
+            if clave and atk.name in nombres:
+                atk.mastery = clave
+    return elegidas

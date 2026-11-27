@@ -79,14 +79,14 @@ from ....core.dice import roll_dice
 from ....core.enums import AttackRange
 from ....core.log import log_line as _log_line
 from ....core.proficiency import proficiency_bonus
-from ....core.randomness import pick, sample
+from ....core.randomness import pick
 from ....core.skills import normalize_skill
 from ....model.actions import (
     AttackEntry,
     MultiattackAction,
 )
+from ..common import asignar_maestrias
 from ...checks import CheckResult
-from ...mastery import maestria_de
 from ...saves import SaveResult, saving_throw
 from ...traits.base import Trait
 from ...usage import ActionUsage, UsageKind
@@ -540,23 +540,9 @@ def apply_fighter(pj: Any, skills: tuple[str, ...] = (),
     # de la tabla en el objeto Attack (mutación in-place: las acciones
     # guardan el mismo objeto). Pool de ``weapons`` o, si el PJ no los
     # usa, de sus ataques; sin ninguno, lista vacía.
-    pool = list(pj.weapons or []) or list(pj.attacks or [])
-    trait.maestrias = [
-        atk.name for atk in sample(
-            rng if rng is not None else _RNG_CREACION,
-            pool,
-            weapon_mastery_count(lvl),
-        )
-    ]
-    # Los ataques elegidos reciben su propiedad (Topple, Sap...). Los no
-    # elegidos NO se tocan (un arma que ya traiga clave la conserva) y un
-    # nombre fuera de la tabla queda sin maestría y sin error.
-    elegidas = set(trait.maestrias)
-    for lista in (pj.attacks, pj.weapons):
-        for atk in lista or ():
-            clave = maestria_de(atk.name)
-            if clave and atk.name in elegidas:
-                atk.mastery = clave
+    trait.maestrias = asignar_maestrias(
+        pj, rng if rng is not None else _RNG_CREACION,
+        weapon_mastery_count(lvl))
     if estilo == "Defense":
         # Defense (+1 CA): el modelo no guarda armadura equipada, se da
         # por supuesta (mismo criterio que Battlerager con su armadura).
