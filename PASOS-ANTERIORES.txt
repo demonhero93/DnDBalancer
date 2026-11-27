@@ -709,6 +709,35 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         fachada compartida. Sin subclases: subclasses/ vacio y registrado.
    Revertir: git revert <commit O18a>.
 
+2026-11-27 ? O18b: competencias y datos del picaro
+   Que: extraido ``asignar_maestrias`` de Fighter a
+        rules/classes/common.py (mismo sample y orden de asignacion, RNG
+        intacto). RogueFeatures gana asi_levels, epic_boon_level,
+        expertise, maestrias y poisoner_kit; apply_rogue valida o elige
+        Expertise (2 hasta nivel 5, 4 desde 6; solo sobre habilidades
+        competentes), asigna 2 maestrias y anade Sabiduria/Carisma a las
+        salvaciones en nivel 15 (Slippery Mind). Reliable Talent se
+        aplica como suelo del total en modify_check_modifiers (d20
+        minimo 10, sin RNG extra) y los datos sin efecto quedan
+        congelados con test.
+   Ficheros: dnd_sim/rules/classes/common.py; fighter/features.py;
+        rogue/features.py; tests/clases/rogue/test_rogue.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1744 -> 1753 tests; Fighter conserva su secuencia
+        de RNG y sus firmas; 0 lineas de comportamiento no-Rogue cambian.
+   Verificacion: fighter+rogue 662 OK; arquitectura 3 OK; capas solo la
+        excepcion conocida; verificar.py suite/capas/dorado/puntos OK;
+        "dorado datos" sigue fallando por el cache goblin-boss ajeno a
+        O18 (no se regenera baseline).
+   Commit: "O18b: extraer asignar_maestrias a rules/classes/common.py" y
+        "O18b: competencias y datos del Picaro" (hashes en git log).
+   Decisiones: Expertise automatica con sample sobre habilidades
+        competentes (sin RNG si el cupo cubre el pool). Reliable Talent
+        como minimum_total es equivalente exacto a max(d20,10)+bono.
+        Slippery Mind se aplica al crear el rasgo, no como hook.
+   Revertir: git revert <commits O18b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

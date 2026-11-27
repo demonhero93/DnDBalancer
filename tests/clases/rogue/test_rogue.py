@@ -29,11 +29,18 @@ def test_clase_rogue_esta_registrada_sin_subclases():
     assert CLASSES["rogue"].subclasses == {}
 
 
-def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue():
+def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(
+        monkeypatch):
+    import random
+
+    import dnd_sim.rules.classes.rogue.features as rogue_mod
+
     a = pj_picaro()
     b = pj_picaro()
-    apply_class(a, "rogue")
-    apply_rogue(b)
+    monkeypatch.setattr(rogue_mod, "_RNG_CREACION", random.Random(0))
+    apply_class(a, "rogue", skills=("stealth", "perception"))
+    monkeypatch.setattr(rogue_mod, "_RNG_CREACION", random.Random(0))
+    apply_rogue(b, skills=("stealth", "perception"))
     assert _firmas(a) == _firmas(b)
 
 
@@ -111,3 +118,88 @@ def test_tablas_de_nivel_del_rogue():
     assert ROGUE_SUBCLASS_FEATURE_LEVELS == (3, 9, 13, 17)
     assert "stealth" in ROGUE_SKILLS and "sleight-of-hand" in ROGUE_SKILLS
     assert len(ROGUE_SKILLS) == 10
+
+
+# --- O18b: competencias y datos -------------------------------------------
+
+def test_apply_rogue_elige_dos_expertise_al_azar_entre_las_competentes():
+    pj = pj_picaro(level=5)
+    trait = apply_rogue(pj, skills=("stealth", "perception", "insight"))
+    assert len(trait.expertise) == 2
+    assert set(trait.expertise) <= {"stealth", "perception", "insight"}
+    assert set(trait.expertise) == pj.skill_expertise
+
+
+def test_apply_rogue_desde_nivel_6_permite_cuatro_expertise():
+    pj = pj_picaro(level=6)
+    trait = apply_rogue(
+        pj, skills=("stealth", "perception", "insight", "deception"),
+        expertise=("stealth", "perception", "insight", "deception"))
+    assert len(trait.expertise) == 4
+
+
+def test_apply_rogue_rechaza_expertise_sin_competencia_previa():
+    with pytest.raises(ValueError, match="requiere competencia previa"):
+        apply_rogue(pj_picaro(), skills=("stealth",),
+                    expertise=("perception",))
+
+
+def test_apply_rogue_rechaza_expertise_por_encima_del_cupo():
+    with pytest.raises(ValueError, match="Expertise permite 2"):
+        apply_rogue(pj_picaro(level=5),
+                    skills=("stealth", "perception", "insight"),
+                    expertise=("stealth", "perception", "insight"))
+
+
+def test_apply_rogue_asigna_maestria_a_dos_armas_o_menos():
+    pj = pj_picaro()
+    trait = apply_rogue(pj)
+    assert trait.maestrias == ["Daga"]
+    assert pj.attacks[0].mastery == "nick"
+
+
+def test_reliable_talent_aplica_suelo_10_en_habilidades_competentes():
+    from dnd_sim.rules.roll_modifiers import CheckModifiers
+
+    pj = pj_picaro(level=7)
+    trait = apply_rogue(pj, skills=("stealth",), expertise=("stealth",))
+    mods = CheckModifiers()
+    trait.modify_check_modifiers(mods, pj, "dex", "stealth")
+    assert mods.minimum_total == 10 + pj.skill_bonus("stealth")
+
+
+def test_reliable_talent_no_aplica_antes_del_nivel_7_ni_sin_competencia():
+    from dnd_sim.rules.roll_modifiers import CheckModifiers
+
+    pj = pj_picaro(level=6)
+    trait = apply_rogue(pj, skills=("stealth",))
+    mods = CheckModifiers()
+    trait.modify_check_modifiers(mods, pj, "dex", "stealth")
+    assert mods.minimum_total is None
+
+    pj2 = pj_picaro(level=7)
+    trait2 = apply_rogue(pj2, skills=("stealth",))
+    mods2 = CheckModifiers()
+    trait2.modify_check_modifiers(mods2, pj2, "dex", "arcana")
+    assert mods2.minimum_total is None
+
+
+def test_slippery_mind_anade_salvaciones_de_sabiduria_y_carisma():
+    pj = pj_picaro(level=14)
+    apply_rogue(pj)
+    assert pj.save_proficiencies == {"dex", "int"}
+    pj15 = pj_picaro(level=15)
+    apply_rogue(pj15)
+    assert pj15.save_proficiencies == {"dex", "int", "wis", "cha"}
+
+
+def test_datos_sin_efecto_del_picaro_estan_congelados():
+    from dnd_sim.core.classes import ROGUE_CUNNING_ACTIONS
+
+    # Thieves' Cant, armadura ligera y competencias de arma no tienen
+    # mecánica; Dash y Disengage se congelan como dato hasta que exista
+    # movimiento (TODO.md).
+    assert "dash" in ROGUE_CUNNING_ACTIONS
+    assert "disengage" in ROGUE_CUNNING_ACTIONS
+    assert "Thieves' Cant" in ROGUE_FEATURES[1]
+    assert "Weapon Mastery" in ROGUE_FEATURES[1]

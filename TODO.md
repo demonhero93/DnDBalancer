@@ -90,7 +90,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   habilidades, herramientas), `subclasses/` vacío y fachada. Tests de
   tablas, registro y "sin subclase". Cierre: verde y `apply_class`
   equivale a `apply_rogue`.
-- [ ] O18b · Competencias y datos: Expertise, Weapon Mastery
+- [x] O18b · Competencias y datos: Expertise, Weapon Mastery
   (extrayendo el helper a `rules/classes/common.py` en commit propio),
   Reliable Talent, Slippery Mind y datos sin efecto con tests. Cierre:
   verde, RNG de Fighter idéntico y helpers compartidos.
