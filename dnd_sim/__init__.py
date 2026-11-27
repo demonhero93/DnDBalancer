@@ -78,6 +78,7 @@ from .rules.classes.fighter import (
     apply_samurai,
 )
 from .rules.classes.base import apply_class
+from .rules.classes.rogue import RogueFeatures, apply_rogue
 from .rules.checks import (CheckResult, ability_check, ability_check_bonus,
                            skill_bonus, skill_check)
 from .rules.conditions import (
@@ -158,7 +159,8 @@ __all__ = [
     "PsiWarriorFeatures",
     "RANGED_COVER_AC_BONUS",
     "Race", "RageAction", "Regeneration", "Relentless", "RepeatSave",
-    "RollMode", "RuneKnightFeatures", "SamuraiFeatures", "SaveAction",
+    "RollMode", "RogueFeatures", "RuneKnightFeatures", "SamuraiFeatures",
+    "SaveAction",
     "SaveDamage", "SaveDamageOutcome", "SaveModifiers", "SaveResult",
     "SecondWindAction", "Spell",
     "SpellAction", "SpellAttackAction", "SpellFixedDamageAction",
@@ -178,6 +180,7 @@ __all__ = [
     "apply_arcane_archer", "apply_condition", "apply_eldritch_knight",
     "apply_fighter", "apply_giant",
     "apply_psi_warrior", "apply_rune_knight", "apply_samurai",
+    "apply_rogue",
     "apply_storm_herald",
     "apply_wild_heart", "apply_wild_magic", "apply_world_tree",
     "apply_zealot",

@@ -681,6 +681,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Sin cambios de RNG ni de API publica.
    Revertir: git revert <commit O17>.
 
+2026-11-27 ? O18a: esqueleto de la clase Rogue
+   Que: tablas y funciones puras del picaro en core/classes/rogue.py
+        (dados de Sneak Attack, Expertise, maestrias, Cunning Strike,
+        Stroke of Luck, ASI/don epico/subclase, habilidades, costes de
+        Cunning Strike); registro de la clase sin subclases; apply_rogue
+        minimo (salvaciones DES/INT, herramientas de ladron y habilidades
+        validadas); paquete subclasses vacio con receta; fachadas de core,
+        rules y dnd_sim.
+   Ficheros: dnd_sim/core/classes/rogue.py (nuevo);
+        dnd_sim/core/classes/__init__.py; dnd_sim/rules/classes/rogue/
+        {__init__,features}.py y subclasses/__init__.py (nuevos);
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/helpers/__init__.py (pj_picaro); tests/clases/rogue/test_rogue.py;
+        TODO.md; MAPA.md; graphify-out/.
+   Antes -> despues: 0 -> 15 tests nuevos; 1729 -> 1744 recolectados.
+        Modulos 109 -> 112; ninguna linea existente cambia de salida.
+   Verificacion: arquitectura 3 OK; area 15 OK; capas solo la excepcion
+        conocida; verificar.py suite/capas/dorado/puntos OK. "dorado datos"
+        falla por cache/monsters/goblin-boss.json: fichero de cache nuevo
+        (26-11) sin entrada en tools/dorado_datos.json, anterior a O18; no
+        se regenera el baseline (limite de la tarea).
+   Commit: "O18a: esqueleto de la clase Rogue (Picaro)" (hash en git log).
+   Decisiones: RogueFeatures vive en rules/classes/rogue/features.py (core
+        no puede importar Trait; la fachada de core solo expone tablas y
+        funciones puras). Constantes ROGUE_* para no colisionar en la
+        fachada compartida. Sin subclases: subclasses/ vacio y registrado.
+   Revertir: git revert <commit O18a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

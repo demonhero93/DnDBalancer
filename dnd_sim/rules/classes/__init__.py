@@ -47,6 +47,7 @@ from .fighter import (
     apply_rune_knight,
     apply_samurai,
 )
+from .rogue import ROGUE_CLASS, RogueFeatures, apply_rogue
 
 __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "ActionSurgeAction",
@@ -64,5 +65,6 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "apply_beast", "apply_class", "apply_eldritch_knight",
            "apply_fighter", "apply_psi_warrior",
            "apply_rune_knight", "apply_samurai",
+           "ROGUE_CLASS", "RogueFeatures", "apply_rogue",
            "normalize_class_name",
            "register_class"]

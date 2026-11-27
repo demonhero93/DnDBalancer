@@ -6,9 +6,8 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O17 completo: imports/variables muertos eliminados (ruff + vulture) y
-walkers de mitigación en `rules/damage_mitigation.py`. Siguiente:
-pendientes conocidos o nueva fase.
+O18: clase Rogue (Pícaro) PHB 2024, niveles 1-20 sin subclase, con la
+estructura de subclases lista y probada. Pasos O18a-O18h abajo.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -84,6 +83,33 @@ O17 · Limpieza mecánica y `rules/damage.py` — [x] (2026-11-26; ver PASOS)
   `_proteccion_psionica` y `_liberar_turno_extra` a
   `rules/damage_mitigation.py` (92 líneas). Sigue >400: núcleo genérico
   de daño; excepción orientativa anotada. Sin ciclos ni RNG nuevo.
+
+O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
+- [x] O18a · Esqueleto: `core/classes/rogue.py` (tablas y funciones
+  puras), registro de la clase, `apply_rogue` mínimo (salvaciones,
+  habilidades, herramientas), `subclasses/` vacío y fachada. Tests de
+  tablas, registro y "sin subclase". Cierre: verde y `apply_class`
+  equivale a `apply_rogue`.
+- [ ] O18b · Competencias y datos: Expertise, Weapon Mastery
+  (extrayendo el helper a `rules/classes/common.py` en commit propio),
+  Reliable Talent, Slippery Mind y datos sin efecto con tests. Cierre:
+  verde, RNG de Fighter idéntico y helpers compartidos.
+- [ ] O18c · Sneak Attack: condiciones, una vez por turno, dados por
+  nivel, crítico, tipo de daño, log e integración en
+  `engine/combat/attack_damage.py`. Cierre: verde y sin RNG para
+  no-Pícaro.
+- [ ] O18d · Acciones de turno: Cunning Action (Hide) y Steady Aim.
+  Cierre: verde, solo Hide se ofrece y Steady Aim reutiliza marcas.
+- [ ] O18e · Defensa: Uncanny Dodge, Evasion y Elusive. Cierre: verde,
+  reacción compartida y sin cambios para no-Pícaro.
+- [ ] O18f · Cunning Strike + Improved Cunning Strike: Poison y Trip,
+  hasta dos efectos. Cierre: verde, dados pagados antes de tirar.
+- [ ] O18g · Devious Strikes (Daze, Knock Out, Obscure) + Stroke of
+  Luck. Cierre: verde, usos por combate y ataque convertido en crítico.
+- [ ] O18h · Cierre y preparación de subclases: test de contrato con
+  subclase falsa, `docs/clases/rogue.md` con receta, TODO de
+  subclases/diferidos, AGENTS.md §6, PASOS, MAPA y puntos de extensión.
+  Cierre: verde, documentación sincronizada y "O0-O18 cerrados".
 
 ## DUDAS DE REGLA
 

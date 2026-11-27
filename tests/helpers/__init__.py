@@ -163,6 +163,15 @@ def pj_death(hp: int = 50, golpe: int = 30) -> PlayerCharacter:
                         attack_bonus=golpe, damage_bonus=10)])
 
 
+def pj_picaro(level: int = 5, hp: int = 50, ac: int = 14,
+              **kwargs) -> PlayerCharacter:
+    return PlayerCharacter(
+        name="Pícaro", max_hp=hp, ac=ac, level=level,
+        abilities=abilities("fisico14"),
+        attacks=[Attack("Daga", "1d4", ability="dex",
+                        properties={"finesse"})], **kwargs)
+
+
 def pj_guerrero500(name: str = "Guerrero", hp: int = 500,
                    ac: int = 11) -> PlayerCharacter:
     return PlayerCharacter(

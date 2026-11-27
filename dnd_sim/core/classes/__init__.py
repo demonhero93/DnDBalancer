@@ -16,6 +16,15 @@ __all__ = [
     "FIGHTER_STYLES",
     "MAX_LEVEL",
     "MIN_LEVEL",
+    "ROGUE_ASI_LEVELS",
+    "ROGUE_CUNNING_ACTIONS",
+    "ROGUE_CUNNING_STRIKES",
+    "ROGUE_EPIC_BOON_LEVEL",
+    "ROGUE_FEATURES",
+    "ROGUE_SAVES",
+    "ROGUE_SKILLS",
+    "ROGUE_SUBCLASS_FEATURE_LEVELS",
+    "ROGUE_SUBCLASS_LEVEL",
     "SAMURAI_BONUS_SKILLS",
     "action_surge_uses",
     "arcane_shot_options_known",
@@ -24,6 +33,8 @@ __all__ = [
     "cavalier_mark_extra_damage",
     "cavalier_mark_uses",
     "champion_crit_threshold",
+    "cunning_strike_max_effects",
+    "expertise_count",
     "extra_attacks_for",
     "eldritch_knight_cantrips",
     "eldritch_knight_prepared",
@@ -39,10 +50,13 @@ __all__ = [
     "psionic_die_sides",
     "rage_damage",
     "rage_uses",
+    "rogue_weapon_mastery_count",
     "rune_uses",
     "runes_known_count",
     "runic_shield_uses",
     "second_wind_uses",
+    "sneak_attack_dice",
+    "stroke_of_luck_uses",
     "superiority_die_sides",
     "superiority_dice_count",
     "warding_maneuver_uses",
@@ -60,11 +74,34 @@ _BARBARIAN_EXPORTS = frozenset({
 })
 
 
+_ROGUE_EXPORTS = frozenset({
+    "ROGUE_ASI_LEVELS",
+    "ROGUE_CUNNING_ACTIONS",
+    "ROGUE_CUNNING_STRIKES",
+    "ROGUE_EPIC_BOON_LEVEL",
+    "ROGUE_FEATURES",
+    "ROGUE_SAVES",
+    "ROGUE_SKILLS",
+    "ROGUE_SUBCLASS_FEATURE_LEVELS",
+    "ROGUE_SUBCLASS_LEVEL",
+    "cunning_strike_max_effects",
+    "expertise_count",
+    "rogue_weapon_mastery_count",
+    "sneak_attack_dice",
+    "stroke_of_luck_uses",
+})
+
+
 def __getattr__(name: str):
     """Carga perezosamente el modulo que define cada nombre publico."""
     if name not in __all__ and name != "_clamp":
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    modulo = "barbarian" if name in _BARBARIAN_EXPORTS else "fighter"
+    if name in _ROGUE_EXPORTS:
+        modulo = "rogue"
+    elif name in _BARBARIAN_EXPORTS:
+        modulo = "barbarian"
+    else:
+        modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
 
 
