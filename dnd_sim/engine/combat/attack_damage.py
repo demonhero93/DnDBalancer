@@ -141,8 +141,17 @@ def _resolver_dano_y_efectos(
     # Import diferido: los tests parchean estos nombres en ``attack``.
     from .attack import (_mode_tag, _reducir_dano_recibido,
                          apply_damage_modifiers, inflict_damage)
+    # Modo neto de la tirada para rasgos que dependen de él (Sneak
+    # Attack: ventaja/desventaja). Estado transitorio del contexto: se
+    # escribe justo antes del daño y se limpia después.
+    if ctx is not None:
+        ctx.ataque_con_ventaja = mode == RollMode.ADVANTAGE
+        ctx.ataque_con_desventaja = mode == RollMode.DISADVANTAGE
     raw_dmg = daño_base_arma(attacker, target, atk, rango, crit=crit,
                              ctx=ctx, rng=rng, log=log)
+    if ctx is not None:
+        ctx.ataque_con_ventaja = False
+        ctx.ataque_con_desventaja = False
     dt = atk.damage_type
     # Única fuente de inmunidad/resistencia/vulnerabilidad (y de la
     # resistencia por estar petrificado): la regla se aplicaba **dos

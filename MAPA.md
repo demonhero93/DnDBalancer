@@ -35,7 +35,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
 - dnd_sim/engine/combat/attack.py · 463 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
-- dnd_sim/engine/combat/attack_damage.py · 250 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
+- dnd_sim/engine/combat/attack_damage.py · 259 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
 - dnd_sim/engine/combat/attack_effects.py · 191 · Riders de condición y disparadores de rasgos tras el impacto. · —
 - dnd_sim/engine/combat/encounter.py · 461 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
@@ -74,7 +74,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/actions.py · 128 · Acciones bonus de Rune Knight (Giant's Might e invocación de runas). · GiantsMightAction, RuneInvokeAction
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
-- dnd_sim/rules/classes/rogue/features.py · 179 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
+- dnd_sim/rules/classes/rogue/features.py · 233 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/conditions.py · 653 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 435 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —

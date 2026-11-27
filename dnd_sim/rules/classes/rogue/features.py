@@ -43,11 +43,15 @@ from ....core.classes.rogue import (
     ROGUE_SKILLS,
     expertise_count,
     rogue_weapon_mastery_count,
+    sneak_attack_dice,
 )
+from ....core.dice import roll_dice
+from ....core.enums import AttackRange
 from ....core.randomness import sample
 from ....core.skills import normalize_skill
 from ...roll_modifiers import CheckModifiers
 from ...traits.base import Trait
+from ...traits.offense import _condicion_posicional
 from ..common import asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
@@ -69,7 +73,48 @@ class RogueFeatures(Trait):
     maestrias: list[str] = field(default_factory=list)
     # Cunning Strike Poison exige kit de envenenador (parámetro explícito).
     poisoner_kit: bool = False
+    # «Una vez por turno» de Sneak Attack: se reinicia al empezar el
+    # turno de CUALQUIER criatura (``on_any_turn_start``).
+    sneak_used_this_turn: bool = False
     owner: Any = field(default=None, repr=False, compare=False)
+
+    def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Sneak Attack: el límite es «una vez por turno» de la ronda."""
+        self.sneak_used_this_turn = False
+
+    def reset(self) -> None:
+        """Un combate nuevo: el flag por turno vuelve a estar libre."""
+        self.sneak_used_this_turn = False
+
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
+        """Sneak Attack (1): +Xd6 una vez por turno si se cumple la regla.
+
+        Requisitos: ataque con arma Finesse o a distancia, dueño del
+        rasgo, flag del turno libre, sin Desventaja y con Ventaja neta o
+        un aliado capaz del atacante (convención ``_condicion_posicional``
+        de Martial Advantage/Pack Tactics). Los dados se duplican en
+        crítico (``roll_dice(..., crit=crit)``) y el motor los suma al
+        daño del arma, así que conservan su tipo. Sin condiciones no se
+        consulta el RNG.
+        """
+        if (attacker is not self.owner or self.sneak_used_this_turn
+                or rng is None or target is None):
+            return 0
+        if not _es_arma_apta(atk, rango):
+            return 0
+        if not getattr(target, "alive", True):
+            return 0
+        ventaja = bool(getattr(ctx, "ataque_con_ventaja", False))
+        desventaja = bool(getattr(ctx, "ataque_con_desventaja", False))
+        if desventaja:
+            return 0
+        if not ventaja and not _condicion_posicional(attacker, ctx, rng):
+            return 0
+        self.sneak_used_this_turn = True
+        dados = sneak_attack_dice(self.level)
+        return int(roll_dice(f"{dados}d6", rng, crit=crit))
 
     def modify_check_modifiers(self, mods: CheckModifiers, target: Any,
                                ability: str, skill: str | None = None,
@@ -99,6 +144,15 @@ def _rasgo(actor: Any) -> RogueFeatures | None:
         if isinstance(trait, RogueFeatures):
             return trait
     return None
+
+
+def _es_arma_apta(atk: Any, rango: Any) -> bool:
+    """¿El ataque usa arma Finesse o es a distancia? (Sneak Attack)."""
+    if atk is None or bool(getattr(atk, "spell_attack", False)):
+        return False
+    props = {str(p).strip().lower()
+             for p in (getattr(atk, "properties", None) or ())}
+    return "finesse" in props or rango == AttackRange.RANGED
 
 
 def _validar_habilidades(skills) -> set[str]:

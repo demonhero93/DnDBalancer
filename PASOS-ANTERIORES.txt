@@ -738,6 +738,36 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Slippery Mind se aplica al crear el rasgo, no como hook.
    Revertir: git revert <commits O18b>.
 
+2026-11-27 ? O18c: Sneak Attack del picaro
+   Que: Sneak Attack una vez por turno con flag reiniciado en
+        on_any_turn_start de CUALQUIER criatura; requiere arma Finesse o
+        ataque a distancia, Ventaja neta o aliado capaz (misma
+        convencion _condicion_posicional de Martial Advantage/Pack
+        Tactics) y no Desventaja; dados ceil(nivel/2)d6, duplicados en
+        critico por roll_dice(crit=crit); el motor suma el daño al arma
+        (mismo tipo) por el camino extra_attack_damage. attack_damage
+        expone el modo neto de la tirada como estado transitorio del
+        contexto (ataque_con_ventaja/desventaja) y lo limpia tras el
+        daño. Sin condiciones no se consume RNG.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/engine/combat/attack_damage.py;
+        tests/clases/rogue/test_sneak_attack.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1753 -> 1764 tests; 0 cambios de RNG o API para
+        combatientes no-Rogue (los atributos del ctx solo los lee el
+        picaro).
+   Verificacion: rogue 35 OK; arquitectura 3 OK; capas solo la excepcion
+        conocida; verificar.py suite/capas/dorado/puntos OK; "dorado
+        datos" sigue fallando por el cache goblin-boss ajeno a O18.
+   Commit: "O18c: Sneak Attack del Picaro" (hash en git log).
+   Decisiones: la Ventaja se detecta por el modo NETO ya resuelto
+        (ventaja+desventaja = normal). El estado transitorio vive en
+        ctx (no en el modelo) para no tocar CombatState ni su reset.
+        Un ataque con arma Finesse debe declarar properties={"finesse"};
+        el modelo no tenia campo y no se añade.
+   Revertir: git revert <commit O18c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

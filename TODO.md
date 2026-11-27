@@ -94,7 +94,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   (extrayendo el helper a `rules/classes/common.py` en commit propio),
   Reliable Talent, Slippery Mind y datos sin efecto con tests. Cierre:
   verde, RNG de Fighter idéntico y helpers compartidos.
-- [ ] O18c · Sneak Attack: condiciones, una vez por turno, dados por
+- [x] O18c · Sneak Attack: condiciones, una vez por turno, dados por
   nivel, crítico, tipo de daño, log e integración en
   `engine/combat/attack_damage.py`. Cierre: verde y sin RNG para
   no-Pícaro.
