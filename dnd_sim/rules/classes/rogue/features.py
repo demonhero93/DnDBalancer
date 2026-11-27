@@ -76,7 +76,15 @@ class RogueFeatures(Trait):
     # «Una vez por turno» de Sneak Attack: se reinicia al empezar el
     # turno de CUALQUIER criatura (``on_any_turn_start``).
     sneak_used_this_turn: bool = False
+    # Steady Aim (3): ventaja encolada para el siguiente ataque; caduca
+    # al empezar el turno propio (patrón Feinting Attack).
+    ventaja_pendiente: bool = False
     owner: Any = field(default=None, repr=False, compare=False)
+
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Steady Aim caduca al empezar el turno propio."""
+        if actor is self.owner:
+            self.ventaja_pendiente = False
 
     def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Sneak Attack: el límite es «una vez por turno» de la ronda."""
@@ -85,6 +93,16 @@ class RogueFeatures(Trait):
     def reset(self) -> None:
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
         self.sneak_used_this_turn = False
+        self.ventaja_pendiente = False
+
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
+        """Steady Aim (3): concede Ventaja al siguiente ataque y la gasta."""
+        if attacker is not self.owner or not self.ventaja_pendiente:
+            return
+        self.ventaja_pendiente = False
+        mods.advantage_sources.append("Puntería Firme")
 
     def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
                             crit: bool = False, ctx: Any = None,
@@ -226,7 +244,15 @@ def apply_rogue(pj, skills=(), level=None, rng=None, expertise=(),
     )
     trait.maestrias = asignar_maestrias(
         pj, azar, rogue_weapon_mastery_count(lvl))
+    # Import diferido: actions.py importa este módulo en su nivel.
+    from .actions import CunningHideAction, SteadyAimAction
+    acciones = []
+    if lvl >= 2:  # Cunning Action.
+        acciones.append(CunningHideAction())
+    if lvl >= 3:  # Steady Aim.
+        acciones.append(SteadyAimAction())
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    pj.actions = list(pj.actions) + acciones
     return trait
 
 

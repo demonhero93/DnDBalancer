@@ -768,6 +768,33 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         el modelo no tenia campo y no se añade.
    Revertir: git revert <commit O18c>.
 
+2026-11-27 ? O18d: Cunning Action (Hide) y Steady Aim
+   Que: acciones bonus de la clase en rules/classes/rogue/actions.py.
+        Esconderse (nivel 2) solo se ofrece si el picaro no esta ya
+        Invisible; prueba de Sigilo CD 15 con skill_check (incluye
+        Expertise y Reliable Talent) y, si acierta, aplica Invisible con
+        break_on_attack=False (estado de Superior Invisibility). Punteria
+        Firme (nivel 3) reutiliza el mecanismo de Feinting Attack
+        (ventaja_pendiente): concede Ventaja en modify_attack_modifiers y
+        caduca en on_turn_start. Dash y Disengage siguen como dato sin
+        efecto (sin movimiento) y no se ofrecen.
+   Ficheros: dnd_sim/rules/classes/rogue/actions.py (nuevo);
+        rogue/features.py; rogue/__init__.py; rules/classes/__init__.py;
+        dnd_sim/__init__.py; tests/clases/rogue/test_cunning_action.py;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1764 -> 1772 tests; apply_rogue anade 0/1/2 acciones
+        segun nivel; ningun combatiente no-Rogue cambia.
+   Verificacion: rogue 43 OK; arquitectura 3 OK; capas solo la excepcion
+        conocida; verificar.py suite/capas/dorado/puntos OK; "dorado
+        datos" sigue fallando por el cache goblin-boss ajeno a O18.
+   Commit: "O18d: Cunning Action y Steady Aim del Picaro" (hash en git log).
+   Decisiones: Esconderse usa el estado Invisible existente (sin
+        cobertura/oscuridad por falta de posiciones). Steady Aim replica
+        el patron de Feinting Attack, incluida su caducidad; Velocidad 0
+        es dato sin efecto. No se ofrece ninguna opcion que no aporte.
+   Revertir: git revert <commit O18d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

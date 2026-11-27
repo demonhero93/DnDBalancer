@@ -98,7 +98,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   nivel, crítico, tipo de daño, log e integración en
   `engine/combat/attack_damage.py`. Cierre: verde y sin RNG para
   no-Pícaro.
-- [ ] O18d · Acciones de turno: Cunning Action (Hide) y Steady Aim.
+- [x] O18d · Acciones de turno: Cunning Action (Hide) y Steady Aim.
   Cierre: verde, solo Hide se ofrece y Steady Aim reutiliza marcas.
 - [ ] O18e · Defensa: Uncanny Dodge, Evasion y Elusive. Cierre: verde,
   reacción compartida y sin cambios para no-Pícaro.

@@ -13,6 +13,7 @@ Trickster, Assassin, Soulknife, Thief...) está en
 from __future__ import annotations
 
 from ..base import ClassDef, register_class
+from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
@@ -22,4 +23,5 @@ ROGUE_CLASS = register_class(ClassDef(
     subclasses={},
 ))
 
-__all__ = ["ROGUE_CLASS", "RogueFeatures", "apply_rogue"]
+__all__ = ["CunningHideAction", "ROGUE_CLASS", "RogueFeatures",
+           "SteadyAimAction", "apply_rogue"]

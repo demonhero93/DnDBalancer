@@ -78,7 +78,8 @@ from .rules.classes.fighter import (
     apply_samurai,
 )
 from .rules.classes.base import apply_class
-from .rules.classes.rogue import RogueFeatures, apply_rogue
+from .rules.classes.rogue import (CunningHideAction, RogueFeatures,
+                                  SteadyAimAction, apply_rogue)
 from .rules.checks import (CheckResult, ability_check, ability_check_bonus,
                            skill_bonus, skill_check)
 from .rules.conditions import (
@@ -144,7 +145,8 @@ __all__ = [
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",
     "CombatResult", "CombatState", "Combatant", "CombatantType", "Condition",
     "ConditionAction", "ConditionEffect", "ConditionInstance",
-    "ConditionTracker", "D20Result", "DEFAULT_LEGENDARY_POINTS",
+    "ConditionTracker", "CunningHideAction", "D20Result",
+    "DEFAULT_LEGENDARY_POINTS",
     "DamageTransfer", "DamageType", "EXCLUDED_CONDITIONS", "EscapeCheck",
     "EldritchKnightFeatures", "ExtendRageAction", "FighterFeatures", "FormOfTheBeast", "GiantFeatures",
     "HealAction",
@@ -165,6 +167,7 @@ __all__ = [
     "SecondWindAction", "Spell",
     "SpellAction", "SpellAttackAction", "SpellFixedDamageAction",
     "SpellStateAction", "Spellcasting", "SpikedArmorAction", "StateEffect",
+    "SteadyAimAction",
     "StormAuraAction", "StormHeraldFeatures",
     "SuperiorInvisibility",
     "Trait", "TurnResistance", "TurnResources", "UndeadFortitude",
