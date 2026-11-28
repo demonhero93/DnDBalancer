@@ -175,6 +175,29 @@ def _decidir_maniobra(attacker: Any, target: Any, atk: Any, rango: Any, *,
     return hit, total
 
 
+def _golpe_de_suerte(attacker: Any, target: Any, atk: Any, rango: Any, *,
+                     roll: int, total: int, ca: int, hit: bool,
+                     ctx: Any, rng: Any, log: Any):
+    """Stroke of Luck (Pícaro, 20): convierte un fallo en un 20 natural.
+
+    Duck-typing: el primer rasgo que define
+    ``golpe_de_suerte(attacker, target, atk, rango, *, roll, total, ca,
+    hit, ctx, rng, log)`` devuelve ``(hit, total, crit)`` o ``None``.
+    Se consulta tras ``_decidir_maniobra`` y antes del crítico
+    automático. Sin rasgo que lo defina, ni consulta ni RNG.
+    """
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "golpe_de_suerte", None)
+        if metodo is None:
+            continue
+        resultado = metodo(attacker, target, atk, rango, roll=roll,
+                           total=total, ca=ca, hit=hit, ctx=ctx, rng=rng,
+                           log=log)
+        if resultado is not None:
+            return resultado
+    return None
+
+
 def _reducir_dano_recibido(target: Any, attacker: Any, rango: Any, dmg: int,
                            *, ctx: Any, rng: Any, log: Any) -> int:
     """Primer resultado de ``reducir_dano_recibido`` de los rasgos del OBJETIVO.
@@ -340,6 +363,13 @@ def _resolver_defensas(
     hit, total = _decidir_maniobra(attacker, target, atk, rango,
                                    roll=roll, total=total, ca=ca_efectiva,
                                    hit=hit, ctx=ctx, rng=rng, log=log)
+    # Golpe de Suerte (Pícaro, 20): un fallo puede convertirse en 20
+    # natural (crítico si impacta). Sin rasgo, ni consulta ni RNG.
+    suerte = _golpe_de_suerte(attacker, target, atk, rango, roll=roll,
+                              total=total, ca=ca_efectiva, hit=hit,
+                              ctx=ctx, rng=rng, log=log)
+    if suerte is not None:
+        hit, total, crit = suerte
     # Crítico automático (objetivo paralizado o inconsciente a cuerpo a
     # cuerpo): el impacto es crítico aunque el d20 esté fuera del rango
     # crítico; un 1 natural sigue fallando.

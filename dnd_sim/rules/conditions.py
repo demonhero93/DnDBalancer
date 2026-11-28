@@ -164,6 +164,9 @@ class ConditionInstance:
     # Resistencia mágica les aplica. Documentación única del significado:
     # dnd_sim/model/combatant.py.
     magical: bool = False
+    # La condición termina en cuanto el afectado recibe daño (Knock Out
+    # del Pícaro: «until it takes any damage»).
+    ends_on_damage: bool = False
 
 
 @dataclass
@@ -275,7 +278,8 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
                     repeat_save: RepeatSave | None = None,
                     escape: EscapeCheck | None = None,
                     break_on_attack: bool = True,
-                    magical: bool = False) -> ConditionInstance:
+                    magical: bool = False,
+                    ends_on_damage: bool = False) -> ConditionInstance:
     """Aplica una condición a un objetivo y la registra en el log.
 
     Si el objetivo ya tiene esa condición, se añade otra instancia (cada
@@ -305,6 +309,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
         escape=escape,
         break_on_attack=bool(break_on_attack),
         magical=bool(magical),
+        ends_on_damage=bool(ends_on_damage),
     )
     tracker.add(instance)
 
@@ -357,6 +362,26 @@ def remove_condition(target: Any, condition: Any, ctx: Any = None) -> bool:
     if quitadas:
         _log_line(ctx, f"{getattr(target, 'name', target)} deja de estar "
                        f"{_label(condition)}")
+    return quitadas
+
+
+def remove_conditions_ended_by_damage(target: Any,
+                                      ctx: Any = None) -> bool:
+    """Elimina las instancias marcadas con ``ends_on_damage``.
+
+    Knock Out del Pícaro: «Unconscious ... until it takes any damage».
+    Solo toca instancias con ese flag; el resto del combate no cambia.
+    """
+    tracker = getattr(target, "conditions", None)
+    if tracker is None:
+        return False
+    quitadas = False
+    for instance in list(tracker.instances):
+        if getattr(instance, "ends_on_damage", False):
+            tracker.remove_instance(instance)
+            quitadas = True
+            _log_line(ctx, f"{getattr(target, 'name', target)} deja de estar "
+                           f"{_label(instance.condition)} (recibe daño)")
     return quitadas
 
 

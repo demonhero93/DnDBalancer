@@ -89,6 +89,11 @@ class RogueFeatures(Trait):
     # del Sneak Attack de este ataque.
     _cunning_pendiente: tuple[str, ...] = field(
         default=(), repr=False, compare=False)
+    # Daze: objetivos que deben limitar su siguiente turno.
+    _daze_targets: list = field(default_factory=list, repr=False,
+                                compare=False)
+    # Stroke of Luck (20): un uso por combate.
+    stroke_used: bool = False
     owner: Any = field(default=None, repr=False, compare=False)
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -97,14 +102,32 @@ class RogueFeatures(Trait):
             self.ventaja_pendiente = False
 
     def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
-        """Sneak Attack: el límite es «una vez por turno» de la ronda."""
+        """Sneak Attack se reinicia; Daze limita el turno del objetivo."""
         self.sneak_used_this_turn = False
+        if actor not in self._daze_targets:
+            return
+        self._daze_targets.remove(actor)
+        resources = getattr(ctx, "resources", None)
+        rng = getattr(ctx, "rng", None)
+        if resources is None or rng is None:
+            return
+        conserva = pick(rng, ("mover", "accion", "bonus"))
+        if conserva != "mover":
+            resources.movement_used = True
+        if conserva != "accion":
+            resources.action_used = True
+        if conserva != "bonus":
+            resources.bonus_action_used = True
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} está Aturdido "
+                       f"por Daze: solo conserva {conserva}")
 
     def reset(self) -> None:
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
         self.sneak_used_this_turn = False
         self.ventaja_pendiente = False
         self._cunning_pendiente = ()
+        self._daze_targets = []
+        self.stroke_used = False
 
     def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
                                 rango: Any, ctx: Any = None,
@@ -162,7 +185,10 @@ class RogueFeatures(Trait):
             return ()
         dados = sneak_attack_dice(self.level)
         disponibles = []
-        for nombre in ("poison", "trip"):
+        nombres = ["poison", "trip"]
+        if self.level >= 14:  # Devious Strikes.
+            nombres += ["daze", "obscure", "knock_out"]
+        for nombre in nombres:
             coste = ROGUE_CUNNING_STRIKES[nombre]
             if coste > dados:
                 continue
@@ -230,6 +256,90 @@ class RogueFeatures(Trait):
                 escape=EscapeCheck(abilities=("str", "dex"), dc=10,
                                    consumes_action=False))
             _log_line(ctx, f"{target.name} cae Derribado (CD {dc})")
+        elif efecto == "daze":
+            sr = saving_throw(target, "con", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if sr.success:
+                return
+            self._daze_targets.append(target)
+            _log_line(ctx, f"{target.name} queda Aturdido por Daze "
+                           f"(CD {dc})")
+        elif efecto == "obscure":
+            sr = saving_throw(target, "dex", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if sr.success:
+                return
+            apply_condition(target, Condition.BLINDED, ctx, source=owner,
+                            duration_rounds=1)
+            _log_line(ctx, f"{target.name} queda Cegado (CD {dc})")
+        elif efecto == "knock_out":
+            sr = saving_throw(target, "con", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if sr.success:
+                return
+            apply_condition(
+                target, Condition.UNCONSCIOUS, ctx, source=owner,
+                duration_rounds=10, repeat_save=RepeatSave("con", dc),
+                ends_on_damage=True)
+            _log_line(ctx, f"{target.name} queda Inconsciente (CD {dc})")
+
+    def golpe_de_suerte(self, attacker: Any, target: Any, atk: Any,
+                        rango: Any, *, roll: int, total: int, ca: int,
+                        hit: bool, ctx: Any = None, rng: Any = None,
+                        log: Any = None):
+        """Stroke of Luck (20): convierte un ataque fallido en un 20.
+
+        Devuelve ``(hit, total, crit)`` o ``None``. Un ataque convertido
+        en 20 es crítico si impacta. Un uso por combate; sin RNG si no
+        es elegible.
+        """
+        if (attacker is not self.owner or hit or self.level < 20
+                or self.stroke_used or rng is None):
+            return None
+        if pick(rng, ("no", "si")) == "no":
+            return None
+        self.stroke_used = True
+        nuevo_total = int(total) - int(roll) + 20
+        nuevo_hit = nuevo_total >= int(ca)
+        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} usa Golpe "
+                       f"de Suerte: 20 natural")
+        return (nuevo_hit, nuevo_total, bool(nuevo_hit))
+
+    def after_failed_check(self, target: Any, ability: Any, result: Any,
+                           ctx: Any = None):
+        """Stroke of Luck (20): convierte una prueba fallida en un 20."""
+        if (target is not self.owner or self.level < 20
+                or self.stroke_used or ctx is None):
+            return None
+        rng = getattr(ctx, "rng", None)
+        if rng is None or pick(rng, ("no", "si")) == "no":
+            return None
+        self.stroke_used = True
+        total = 20 + int(result.bonus)
+        _log_line(ctx, f"{getattr(target, 'name', target)} usa Golpe de "
+                       f"Suerte en una prueba: 20 natural")
+        return type(result)(
+            ability=result.ability, dc=result.dc, rolls=[20],
+            bonus=result.bonus, total=total, success=total >= result.dc,
+            mode=result.mode, skill=getattr(result, "skill", None))
+
+    def after_failed_save(self, target: Any, ability: Any, result: Any,
+                          ctx: Any = None):
+        """Stroke of Luck (20): convierte una salvación fallida en un 20."""
+        if (target is not self.owner or self.level < 20
+                or self.stroke_used or ctx is None):
+            return None
+        rng = getattr(ctx, "rng", None)
+        if rng is None or pick(rng, ("no", "si")) == "no":
+            return None
+        self.stroke_used = True
+        total = 20 + int(result.bonus)
+        _log_line(ctx, f"{getattr(target, 'name', target)} usa Golpe de "
+                       f"Suerte en una salvación: 20 natural")
+        return type(result)(
+            ability=result.ability, dc=result.dc, rolls=[20],
+            bonus=result.bonus, total=total, success=total >= result.dc,
+            mode=result.mode)
 
     def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
                               *, ctx: Any = None, rng: Any = None,

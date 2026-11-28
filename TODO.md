@@ -104,7 +104,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   reacción compartida y sin cambios para no-Pícaro.
 - [x] O18f · Cunning Strike + Improved Cunning Strike: Poison y Trip,
   hasta dos efectos. Cierre: verde, dados pagados antes de tirar.
-- [ ] O18g · Devious Strikes (Daze, Knock Out, Obscure) + Stroke of
+- [x] O18g · Devious Strikes (Daze, Knock Out, Obscure) + Stroke of
   Luck. Cierre: verde, usos por combate y ataque convertido en crítico.
 - [ ] O18h · Cierre y preparación de subclases: test de contrato con
   subclase falsa, `docs/clases/rogue.md` con receta, TODO de

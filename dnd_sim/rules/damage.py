@@ -407,6 +407,12 @@ def inflict_damage(target: "Combatant", amount: int,
         _salvar_a_cero(target, hp_antes, amt, dt, source, crit, ctx, rng)
     _notify_damage_dealt(source, target, amt, dt, magical=magical)
     _notify_damage_taken(target, amt, dt, source)
+    # Condiciones que terminan al recibir daño (Knock Out del Pícaro:
+    # «Unconscious ... until it takes any damage»). Sin instancias con
+    # el flag, no hace nada.
+    if original > 0 and amt > 0:
+        from .conditions import remove_conditions_ended_by_damage
+        remove_conditions_ended_by_damage(target, ctx)
     # Unwavering Mark (Cavalier): el marcado causó daño a un tercero →
     # arma el ataque especial de su marcador. Cubre también el daño de
     # salvación y de área: todos pasan por aquí con ``source``.

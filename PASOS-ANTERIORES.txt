@@ -848,6 +848,37 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Topple. Withdraw sigue fuera del pick (dato sin efecto).
    Revertir: git revert <commit O18f>.
 
+2026-11-28 ? O18g: Devious Strikes y Stroke of Luck
+   Que: desde nivel 14, Cunning Strike ofrece Daze (2d6), Obscure (3d6)
+        y Knock Out (6d6), con las mismas reglas de coste y de hasta dos
+        efectos. Daze: CON o el objetivo conserva solo mover/accion/
+        bonus en su siguiente turno (pick uniforme y flags de
+        TurnResources). Obscure: DES o Cegado 1 ronda. Knock Out: CON o
+        Inconsciente 10 rondas con repeticion de CON y fin al recibir
+        daño (nuevo ends_on_damage en ConditionInstance, retirado por
+        remove_conditions_ended_by_damage desde inflict_damage). Stroke
+        of Luck (20): un uso por combate para convertir en 20 una prueba,
+        salvacion o ataque fallido; el ataque convertido impacta y es
+        critico (helper _golpe_de_suerte en attack.py, duck-typing).
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/conditions.py; dnd_sim/rules/damage.py;
+        dnd_sim/engine/combat/attack.py;
+        tests/clases/rogue/test_devious_strikes.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1797 -> 1809 tests; no-Picaro sin cambios ni RNG
+        nuevo (ends_on_damage por defecto False).
+   Verificacion: rogue 80 OK; suite completa 1809 OK; arquitectura 3 OK;
+        capas solo la excepcion conocida; verificar.py
+        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
+        el cache goblin-boss ajeno a O18.
+   Commit: "O18g: Devious Strikes y Stroke of Luck" (hash en git log).
+   Decisiones: Daze se aplica en on_any_turn_start del objetivo porque
+        los monstruos no llevan RogueFeatures. El fin al daño es un flag
+        retrocompatible de ConditionInstance. Stroke of Luck en ataque
+        se consulta tras decidir maniobras y antes del critico automatico.
+   Revertir: git revert <commit O18g>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
