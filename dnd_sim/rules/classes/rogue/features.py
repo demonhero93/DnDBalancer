@@ -38,9 +38,11 @@ from ....core.backgrounds import normalize_tool
 from ....core.classes.rogue import (
     MIN_LEVEL,
     ROGUE_ASI_LEVELS,
+    ROGUE_CUNNING_STRIKES,
     ROGUE_EPIC_BOON_LEVEL,
     ROGUE_SAVES,
     ROGUE_SKILLS,
+    cunning_strike_max_effects,
     expertise_count,
     rogue_weapon_mastery_count,
     sneak_attack_dice,
@@ -50,12 +52,13 @@ from ....core.enums import AttackRange
 from ....core.log import log_line as _log_line
 from ....core.randomness import pick, sample
 from ....core.skills import normalize_skill
-from ...conditions import Condition
+from ...conditions import Condition, EscapeCheck, RepeatSave, apply_condition
 from ...roll_modifiers import CheckModifiers
+from ...saves import registrar_resistencia, saving_throw
 from ...traits.base import Trait
 from ...traits.defense import _ve_al_atacante
 from ...traits.offense import _condicion_posicional
-from ..common import asignar_maestrias
+from ..common import _orden_tamano, asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
 
@@ -82,6 +85,10 @@ class RogueFeatures(Trait):
     # Steady Aim (3): ventaja encolada para el siguiente ataque; caduca
     # al empezar el turno propio (patrón Feinting Attack).
     ventaja_pendiente: bool = False
+    # Cunning Strike (5): efectos elegidos que se aplican tras el daño
+    # del Sneak Attack de este ataque.
+    _cunning_pendiente: tuple[str, ...] = field(
+        default=(), repr=False, compare=False)
     owner: Any = field(default=None, repr=False, compare=False)
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -97,6 +104,7 @@ class RogueFeatures(Trait):
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
         self.sneak_used_this_turn = False
         self.ventaja_pendiente = False
+        self._cunning_pendiente = ()
 
     def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
                                 rango: Any, ctx: Any = None,
@@ -133,9 +141,95 @@ class RogueFeatures(Trait):
             return 0
         if not ventaja and not _condicion_posicional(attacker, ctx, rng):
             return 0
+        efectos = self._elegir_cunning_strike(target, rng)
+        pagados = sum(ROGUE_CUNNING_STRIKES[e] for e in efectos)
         self.sneak_used_this_turn = True
-        dados = sneak_attack_dice(self.level)
+        self._cunning_pendiente = efectos
+        dados = sneak_attack_dice(self.level) - pagados
+        if dados <= 0:
+            return 0
         return int(roll_dice(f"{dados}d6", rng, crit=crit))
+
+    def _elegir_cunning_strike(self, target: Any,
+                               rng: Any) -> tuple[str, ...]:
+        """Elige el efecto (o pareja, nivel 11+) de Cunning Strike.
+
+        Opciones elegibles: «sin efecto» más cada efecto cuyo coste quepa
+        en los dados disponibles; Poison exige kit y Trip exige objetivo
+        Large o menor. Con una sola opción no se consume RNG.
+        """
+        if self.level < 5:
+            return ()
+        dados = sneak_attack_dice(self.level)
+        disponibles = []
+        for nombre in ("poison", "trip"):
+            coste = ROGUE_CUNNING_STRIKES[nombre]
+            if coste > dados:
+                continue
+            if nombre == "poison" and not self.poisoner_kit:
+                continue
+            if (nombre == "trip"
+                    and _orden_tamano(target) > _orden_tamano("large")):
+                continue
+            disponibles.append(nombre)
+        opciones: list[tuple[str, ...]] = [()]
+        opciones += [(nombre,) for nombre in disponibles]
+        if cunning_strike_max_effects(self.level) >= 2:
+            for i, primero in enumerate(disponibles):
+                for segundo in disponibles[i + 1:]:
+                    coste = (ROGUE_CUNNING_STRIKES[primero]
+                             + ROGUE_CUNNING_STRIKES[segundo])
+                    if coste <= dados:
+                        opciones.append((primero, segundo))
+        return tuple(pick(rng, opciones))
+
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
+        """Cunning Strike: aplica los efectos pagados tras el daño.
+
+        Solo si el ataque causó daño y el objetivo sigue en pie; el
+        efecto ocurre justo después del daño del Sneak Attack.
+        """
+        if attacker is not self.owner:
+            return
+        efectos = self._cunning_pendiente
+        self._cunning_pendiente = ()
+        if (not efectos or int(damage or 0) <= 0
+                or not getattr(target, "alive", True)):
+            return
+        rng = getattr(ctx, "rng", None) if ctx is not None else None
+        if rng is None:
+            return
+        for efecto in efectos:
+            self._aplicar_cunning_strike(efecto, target, ctx, rng)
+
+    def _aplicar_cunning_strike(self, efecto: str, target: Any,
+                                ctx: Any, rng: Any) -> None:
+        """Resuelve un efecto de Cunning Strike (salvación y estado)."""
+        owner = self.owner
+        dc = 8 + int(owner.abilities.mod("dex")) + int(
+            getattr(owner, "proficiency", 2) or 0)
+        if efecto == "poison":
+            sr = saving_throw(target, "con", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if sr.success:
+                return
+            apply_condition(target, Condition.POISONED, ctx, source=owner,
+                            duration_rounds=10,
+                            repeat_save=RepeatSave("con", dc))
+            _log_line(ctx, f"{target.name} queda Envenenado "
+                           f"(CD {dc})")
+        elif efecto == "trip":
+            sr = saving_throw(target, "dex", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if sr.success:
+                return
+            apply_condition(
+                target, Condition.PRONE, ctx, source=owner,
+                escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                   consumes_action=False))
+            _log_line(ctx, f"{target.name} cae Derribado (CD {dc})")
 
     def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
                               *, ctx: Any = None, rng: Any = None,

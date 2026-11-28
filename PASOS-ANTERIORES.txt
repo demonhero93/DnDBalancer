@@ -820,6 +820,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         advantage_sources y deja intactas las de Desventaja.
    Revertir: git revert <commit O18e>.
 
+2026-11-28 ? O18f: Cunning Strike e Improved Cunning Strike
+   Que: desde nivel 5, tras un Sneak Attack, se elige con pick uniforme
+        entre "sin efecto" y los efectos elegibles (Poison y Trip). Los
+        dados pagados se restan ANTES de tirar y el critico duplica los
+        restantes; desde nivel 11 se pueden pagar dos efectos distintos.
+        Poison exige poisoner_kit y aplica Envenenado 10 rondas con
+        repeticion de salvacion de CON al final de cada turno; Trip exige
+        objetivo Large o menor y aplica Derribado con prueba de escape
+        (patron Topple). CD = 8 + mod DES + competencia. Los efectos se
+        aplican en after_dealing_hit solo si hubo daño y el objetivo
+        sigue en pie.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        tests/clases/rogue/test_cunning_strike.py;
+        tests/clases/rogue/test_sneak_attack.py (objetivo Enorme para
+        aislar el critico del pick de Cunning Strike); TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1785 -> 1797 tests; sin cambios para no-Picaro.
+   Verificacion: rogue 68 OK; suite completa 1797 OK; arquitectura 3 OK;
+        capas solo la excepcion conocida; verificar.py
+        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
+        el cache goblin-boss ajeno a O18.
+   Commit: "O18f: Cunning Strike e Improved Cunning Strike" (hash en git log).
+   Decisiones: el pick se hace antes de tirar el daño (regla PHB); con
+        una sola opcion no consume RNG. Trip usa la prueba de escape de
+        Topple. Withdraw sigue fuera del pick (dato sin efecto).
+   Revertir: git revert <commit O18f>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

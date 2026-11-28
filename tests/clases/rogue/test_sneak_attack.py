@@ -92,7 +92,7 @@ def test_sneak_attack_se_reinicia_al_empezar_cualquier_turno():
 def test_sneak_attack_duplica_dados_en_critico():
     pj_picaro_ = pj_picaro(level=5)
     trait = apply_rogue(pj_picaro_)
-    objetivo = aliado_monstruo()
+    objetivo = Monster(name="Enorme", max_hp=500, ac=10, size="huge")
     ctx = _ctx(pj_picaro_, [pj_picaro_, objetivo], ventaja=True)
     normal = _golpe(trait, pj_picaro_, objetivo, ctx, rng=RngMax())
     trait.sneak_used_this_turn = False
