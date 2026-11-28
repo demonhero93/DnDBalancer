@@ -1,0 +1,89 @@
+"""Subclase Assassin (Asesino, PHB 2024) del Pícaro.
+
+Rasgos por nivel (Rogue 3 / 9 / 13 / 17):
+
+- **Assassinate** (3): ventaja en Iniciativa
+  (``ventaja_iniciativa()``, mismo enganche que Feral Instinct) y,
+  durante la primera ronda, ventaja en los ataques contra criaturas
+  que aún no han tenido su turno; si el Sneak Attack impacta en esa
+  ronda, daño extra del tipo del arma igual al nivel de Pícaro.
+- **Assassin's Tools** (3): Disguise Kit y Poisoner's Kit, con
+  competencia. El Poisoner's Kit habilita la opción Poison de Cunning
+  Strike (mismo flag ``RogueFeatures.poisoner_kit``).
+- **Infiltration Expertise** (9): Masterful Mimicry y Roving Aim son
+  dato sin efecto (sin exploración ni movimiento en el simulador).
+- **Envenom Weapons** (13): la opción Poison de Cunning Strike añade
+  2d6 de veneno en la salvación inicial fallida y en cada repetición
+  fallida; ignora la resistencia al veneno, no la inmunidad.
+- **Death Strike** (17): si el Sneak Attack impacta en la primera
+  ronda, salvación de Constitución (CD de Cunning Strike); al fallar
+  se duplica todo el daño del ataque antes de resistencias.
+
+Ningún rasgo introduce decisiones nuevas: todo es automático y sin
+``pick``. El único RNG extra es la ventaja de Iniciativa del Assassin.
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+from typing import Any
+
+from .....core.backgrounds import normalize_tool
+from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
+from ...common import _de
+from ..features import RogueFeatures
+from ....traits.base import Trait
+
+_RNG_CREACION = random.Random(0)
+
+#: Herramientas que concede Assassin's Tools (3).
+ASSASSIN_TOOLS: tuple[str, ...] = ("Disguise Kit", "Poisoner's Kit")
+
+
+@dataclass
+class AssassinFeatures(Trait):
+    """Rasgos de la subclase Assassin.
+
+    ``level`` es el nivel de Pícaro; los hooks comprueban que el actor
+    es ``owner`` y el nivel mínimo de cada rasgo.
+    """
+
+    level: int = ROGUE_SUBCLASS_LEVEL
+    owner: Any = field(default=None, repr=False, compare=False)
+
+
+def apply_assassin(pj: Any, level: int | None = None,
+                   rng: random.Random | None = None) -> AssassinFeatures:
+    """Aplica la subclase Assassin a un PJ Pícaro.
+
+    Exige que ``pj`` ya tenga :class:`RogueFeatures`
+    (:func:`apply_rogue`) y nivel >= 3. Activa el Poisoner's Kit en el
+    rasgo base (habilita Poison de Cunning Strike) y añade Disguise Kit
+    y Poisoner's Kit a las competencias de herramienta. ``rng`` se
+    acepta por el patrón de las demás subclases y no se usa: la
+    subclase no elige nada al crearse.
+    """
+    _ = rng
+    rogue = _de(pj, RogueFeatures)
+    if rogue is None:
+        raise ValueError(
+            "Primero aplica la clase pícaro con apply_rogue(pj)."
+        )
+    lvl = level if level is not None else getattr(pj, "level", None)
+    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
+    if lvl < ROGUE_SUBCLASS_LEVEL:
+        raise ValueError(
+            f"Assassin requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}."
+        )
+    rogue.poisoner_kit = True
+    pj.tool_proficiencies = (
+        set(getattr(pj, "tool_proficiencies", None) or set())
+        | {normalize_tool(nombre) for nombre in ASSASSIN_TOOLS}
+    )
+    trait = AssassinFeatures(name="Assassin", level=lvl)
+    trait.owner = pj
+    pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    return trait
+
+
+__all__ = ["ASSASSIN_TOOLS", "AssassinFeatures", "apply_assassin"]

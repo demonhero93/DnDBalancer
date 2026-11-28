@@ -112,6 +112,31 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [x] (2026-11-28; ver PASOS)
   subclases/diferidos, AGENTS.md §6, PASOS, MAPA y puntos de extensión.
   Cierre: verde, documentación sincronizada y "O0-O18 cerrados".
 
+O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
+- [x] O19a · Esqueleto: `AssassinFeatures`, `apply_assassin` (errores de
+  clase y nivel), registro en Rogue, fachada, Assassin's Tools
+  (Poisoner's Kit habilita Poison). Tests de alta, equivalencia con
+  `apply_class` y activación por nivel. Cierre: verde y Rogue base
+  idéntico.
+- [ ] O19b · Assassinate (iniciativa): Ventaja en iniciativa con el
+  enganche de Feral Instinct. Cierre: verde y solo cambia el RNG del
+  Assassin.
+- [ ] O19c · Assassinate (primera ronda): seguimiento de «ha tenido
+  turno», Ventaja en ronda 1 y daño extra fijo = nivel con Sneak
+  Attack. Cierre: verde, sin duplicar en crítico ni con dados de
+  Cunning Strike agotados.
+- [ ] O19d · Infiltration Expertise: Masterful Mimicry y Roving Aim
+  como dato sin efecto. Cierre: verde con un test por rasgo.
+- [ ] O19e · Envenom Weapons: 2d6 en cada salvación fallida (inicial y
+  repeticiones), ignora resistencia pero no inmunidad, efecto aparte.
+  Cierre: verde.
+- [ ] O19f · Death Strike: salvación de CON, duplicado de todo el daño
+  del ataque antes de resistencias, solo en ronda 1 con Sneak Attack,
+  no duplica Envenom. Cierre: verde y orden congelado por test.
+- [ ] O19g · Cierre: escenario Assassin en `tools/dorado.py`,
+  `docs/clases/assassin.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
+  TODO, MAPA y puntos de extensión. Cierre: verde y O0-O19 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

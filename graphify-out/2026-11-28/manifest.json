@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795845203.3624547,
-    "seen": 1795845477.6852927,
-    "ast_hash": "d0550ee580628019e84920e0f0e37c15",
+    "mtime": 1795845657.9759827,
+    "seen": 1795845679.897693,
+    "ast_hash": "8ea725dd3c66ea815ef950b07998d1d5",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795845206.9606662,
-    "seen": 1795845477.6852927,
-    "ast_hash": "7646a8e5a39b26916964fe3aa956069e",
+    "mtime": 1795845631.1435144,
+    "seen": 1795845679.897693,
+    "ast_hash": "9c162b49e9a902512b0b31232a745256",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795539752.646018,
-    "seen": 1795539840.4589198,
-    "ast_hash": "8dd26f7bce7a891313d62e0bfdc7ac09",
+    "mtime": 1795845643.2235768,
+    "seen": 1795845679.897693,
+    "ast_hash": "9c21f12166d8f3110e0c902563e0ccf1",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -1572,8 +1572,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795845459.469952,
-    "seen": 1795845477.6852927,
+    "mtime": 1795845661.8877828,
+    "seen": 1795845679.897693,
     "ast_hash": "fcb2f30de2405637bcbabe176e36d987",
     "semantic_hash": ""
   },
@@ -1686,8 +1686,8 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1795845460.4741185,
-    "seen": 1795845477.6852927,
+    "mtime": 1795845662.870288,
+    "seen": 1795845679.897693,
     "ast_hash": "500a9122d4fa3811ae1e13d48500584f",
     "semantic_hash": ""
   },
@@ -1821,6 +1821,18 @@
     "mtime": 1795845356.6668208,
     "seen": 1795845477.6852927,
     "ast_hash": "17748611f7670d477f68423cf62ed383",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_subclases.py": {
+    "mtime": 1795845509.4489868,
+    "seen": 1795845679.897693,
+    "ast_hash": "eaa9e6821f0f6bff2a25aea85dcce4af",
+    "semantic_hash": ""
+  },
+  "docs/clases/rogue.md": {
+    "mtime": 1795845552.081425,
+    "seen": 1795845679.897693,
+    "ast_hash": "23391cca9ecdbeaf304e628b51eb1ae1",
     "semantic_hash": ""
   }
 }

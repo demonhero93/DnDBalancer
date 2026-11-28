@@ -23,10 +23,10 @@ from dnd_sim.rules.classes.rogue import ROGUE_CLASS, RogueFeatures
 from helpers import _firmas, pj_picaro
 
 
-def test_clase_rogue_esta_registrada_sin_subclases():
+def test_clase_rogue_esta_registrada_con_assassin():
     assert "rogue" in CLASSES
     assert CLASSES["rogue"] is ROGUE_CLASS
-    assert CLASSES["rogue"].subclasses == {}
+    assert set(CLASSES["rogue"].subclasses) == {"assassin"}
 
 
 def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(
@@ -82,7 +82,7 @@ def test_apply_rogue_sin_subclase_es_valido_a_cualquier_nivel():
 
 def test_subclase_de_rogue_inexistente_da_value_error():
     with pytest.raises(ValueError, match="no es una subclase"):
-        apply_class(pj_picaro(), "rogue", "assassin")
+        apply_class(pj_picaro(), "rogue", "soulknife")
 
 
 def test_sneak_attack_dados_por_nivel():

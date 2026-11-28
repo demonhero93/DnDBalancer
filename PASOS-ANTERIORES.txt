@@ -904,6 +904,35 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         no como deuda oculta.
    Revertir: git revert <commit O18h>.
 
+2026-11-28 ? O19a: esqueleto de la subclase Assassin
+   Que: AssassinFeatures y apply_assassin (exige RogueFeatures y nivel
+        >= 3, errores de apply_champion), registro "assassin" en
+        ROGUE_CLASS, reexport por capas y fachada. Assassin's Tools
+        activa rogue.poisoner_kit (habilita Poison de Cunning Strike)
+        y añade Disguise Kit y Poisoner's Kit a las competencias.
+        apply_class(pj, "rogue", "assassin") equivale a apply_assassin.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_assassin.py;
+        tests/clases/rogue/test_rogue.py y test_subclases.py (solo las
+        aserciones que asumian el registro vacio); tools/dorado.json
+        (entrada nueva, hashes previos intactos); TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; graphify-out/.
+   Antes -> despues: 1813 -> 1820 tests; Rogue base sin cambios.
+   Verificacion: rogue 91 OK; suite 1820 OK; arquitectura OK; capas solo
+        la excepcion conocida; dorado OK (solo se anadio la entrada
+        subclase_rogue_assassin); "dorado datos" sigue fallando por el
+        cache goblin-boss ajeno a O19.
+   Commit: "O19a: esqueleto de la subclase Assassin" (hash en git log).
+   Decisiones: apply_assassin acepta rng por patron pero no lo usa (la
+        subclase no elige nada al crearse). Los tests que afirmaban
+        ROGUE_CLASS.subclasses == {} pasan a comprobar la clave
+        "assassin"; la subclase desconocida de prueba pasa a
+        "soulknife".
+   Revertir: git revert <commit O19a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

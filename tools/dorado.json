@@ -1985,5 +1985,96 @@
       "NPC": 0.55,
       "PJ": 0.45
     }
+  },
+  "subclase_rogue_assassin": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 2.4133333333333336,
+      "Arco corto": 6.453333333333333,
+      "Espada larga": 6.526666666666666,
+      "Esquivar": 1.3733333333333333,
+      "Multiattack": 13.283333333333333,
+      "Puntería Firme": 5.84
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 724,
+      "Arco corto": 1936,
+      "Espada larga": 1958,
+      "Esquivar": 412,
+      "Multiattack": 3985,
+      "Puntería Firme": 1752
+    },
+    "any_pj_downed_rate": 0.8133333333333334,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 8.406666666666666,
+    "conditions_applied_avg": {
+      "grappled": 0.1,
+      "invisible": 0.78,
+      "poisoned": 0.16,
+      "prone": 0.32666666666666666
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 50.86,
+      "rogue [assassin]": 67.73333333333333
+    },
+    "damage_received_avg": {
+      "Gladiator": 67.73333333333333,
+      "rogue [assassin]": 50.86
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.17666666666666667,
+      "prone": 0.45
+    },
+    "escape_successes_avg": {
+      "grappled": 0.08666666666666667,
+      "prone": 0.31666666666666665
+    },
+    "hp_left_avg": {
+      "Gladiator": 45.196666666666665,
+      "rogue [assassin]": 2.7266666666666666
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 40.354166666666664,
+      "rogue [assassin]": 5.453333333333333
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "rogue [assassin]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "rogue [assassin]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "rogue [assassin]": 0.8133333333333334
+    },
+    "rounds_avg": 14.183333333333334,
+    "rounds_max": 27,
+    "rounds_median": 14.0,
+    "rounds_p10": 9,
+    "rounds_p50": 14,
+    "rounds_p90": 19,
+    "rounds_p99": 24,
+    "rounds_std": 4.194010279222289,
+    "teams": {
+      "Gladiator": "NPC",
+      "rogue [assassin]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.8133333333333334,
+      "PJ": 0.18666666666666668
+    }
   }
 }
