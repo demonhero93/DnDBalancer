@@ -879,16 +879,43 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         se consulta tras decidir maniobras y antes del critico automatico.
    Revertir: git revert <commit O18g>.
 
+2026-11-28 ? O18h: cierre del Picaro y preparacion de subclases
+   Que: test de contrato de subclases con una subclase falsa registrada
+        en caliente (aplica desde nivel 3, rechazo por debajo y subclase
+        desconocida con la lista, registro limpio al terminar).
+        docs/clases/rogue.md con la base 1-20 y la receta de subclase.
+        TODO: O18 cerrado, siguiente abierto y seccion "Picaro:
+        pendientes reales" (4 subclases PHB 2024 sin implementar,
+        datos sin efecto, poisoner_kit como kwarg, Stroke of Luck por
+        combate). AGENTS.md §3.5 y §6: rogue en fachadas, tablas y
+        clases congeladas. ESTADO ACTUAL actualizado.
+   Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
+        TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1809 -> 1813 tests; sin cambios de codigo.
+   Verificacion: subclases 4 OK; suite completa 1813 OK; arquitectura
+        3 OK; capas solo la excepcion conocida; verificar.py
+        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
+        el cache goblin-boss ajeno a O18.
+   Commit: "O18h: cierre del Picaro y preparacion de subclases" (hash en
+        git log).
+   Decisiones: no se implementa ninguna subclase; el contrato congela
+        el registro vacio. Las 4 subclases quedan como pendiente real,
+        no como deuda oculta.
+   Revertir: git revert <commit O18h>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
-   - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers
-     comunes en rules/classes/common.py.
+   - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
+     base 1-20 (sin subclases); helpers comunes en
+     rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
+   - Pícaro: docs/clases/rogue.md; subclases pendientes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O17 cerrados.
+   - O0-O18 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

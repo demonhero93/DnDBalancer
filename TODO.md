@@ -6,8 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O18: clase Rogue (Pícaro) PHB 2024, niveles 1-20 sin subclase, con la
-estructura de subclases lista y probada. Pasos O18a-O18h abajo.
+O0-O18 cerrados. Siguiente: subclases del Pícaro (no hay ninguna
+implementada todavía; ver "Pícaro: pendientes reales") o nueva clase
+del PHB 2024.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -84,7 +85,7 @@ O17 · Limpieza mecánica y `rules/damage.py` — [x] (2026-11-26; ver PASOS)
   `rules/damage_mitigation.py` (92 líneas). Sigue >400: núcleo genérico
   de daño; excepción orientativa anotada. Sin ciclos ni RNG nuevo.
 
-O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
+O18 · Clase Rogue (Pícaro) PHB 2024 — [x] (2026-11-28; ver PASOS)
 - [x] O18a · Esqueleto: `core/classes/rogue.py` (tablas y funciones
   puras), registro de la clase, `apply_rogue` mínimo (salvaciones,
   habilidades, herramientas), `subclasses/` vacío y fachada. Tests de
@@ -106,7 +107,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   hasta dos efectos. Cierre: verde, dados pagados antes de tirar.
 - [x] O18g · Devious Strikes (Daze, Knock Out, Obscure) + Stroke of
   Luck. Cierre: verde, usos por combate y ataque convertido en crítico.
-- [ ] O18h · Cierre y preparación de subclases: test de contrato con
+- [x] O18h · Cierre y preparación de subclases: test de contrato con
   subclase falsa, `docs/clases/rogue.md` con receta, TODO de
   subclases/diferidos, AGENTS.md §6, PASOS, MAPA y puntos de extensión.
   Cierre: verde, documentación sincronizada y "O0-O18 cerrados".
@@ -223,6 +224,27 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
   salvaciones de veneno): sin posiciones ni movimiento, ningún efecto
   mide distancia. Reabrir solo si existe sistema de movimiento/
   posiciones o salvaciones tipadas.
+
+## Pícaro: pendientes reales
+
+- **Subclases pendientes**: ninguna de las 4 del PHB 2024 registrada
+  (`ROGUE_CLASS.subclasses` vacío a propósito). Faltan Arcane Trickster,
+  Assassin, Soulknife y Swashbuckler; la receta está en
+  `docs/clases/rogue.md` y el contrato de registro (nivel 3, subclase
+  desconocida) ya está congelado en `tests/clases/rogue/test_subclases.py`.
+- **Datos sin efecto congelados** (reabrir SOLO si el sim modela la
+  mecánica; tests en `tests/clases/rogue/`):
+  - Thieves' Cant: sin modelo de idiomas.
+  - Cunning Action Dash/Disengage y Cunning Strike Withdraw: sin
+    movimiento/posiciones.
+  - Cunning Action Hide ignora cobertura: sin posiciones; aplica
+    Invisible con `break_on_attack=False`.
+- **Poisoner's Kit**: `apply_rogue(poisoner_kit=True)` es un kwarg de
+  creación; no hay inventario ni objeto que lo conceda. Sin el kwarg,
+  Poison no se ofrece en Cunning Strike.
+- **Stroke of Luck**: un uso por combate; recuperarlo con un descanso
+  corto queda fuera hasta que existan descansos (criterio Ever-Ready
+  Shot).
 
 ## Fighter: cómo añadir una subclase
 
