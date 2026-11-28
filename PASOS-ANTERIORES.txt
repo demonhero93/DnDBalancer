@@ -795,6 +795,31 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         es dato sin efecto. No se ofrece ninguna opcion que no aporte.
    Revertir: git revert <commit O18d>.
 
+2026-11-28 ? O18e: defensas del picaro
+   Que: Esquiva Asombrosa (5) en reducir_dano_recibido: reaccion libre,
+        ve al atacante y daño > 0, pick no/si, mitad con redondeo hacia
+        abajo y reaccion compartida del turno. Evasion (7) como
+        duck-typing en rules/saves.py: salvacion de DES con on_success
+        half, exito 0 y fallo mitad, salvo Incapacitated. Elusive (18)
+        como duck-typing al final de attack_modifiers: descarta las
+        fuentes de Ventaja contra el picaro antes de la cancelacion y
+        mantiene la Desventaja. Sin rasgo que defina los metodos, flujo
+        identico y sin RNG.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/saves.py; dnd_sim/rules/roll_modifiers.py;
+        tests/clases/rogue/test_rogue_defense.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1772 -> 1785 tests; 0 cambios para no-Picaro.
+   Verificacion: defensa 13 OK; arquitectura 3 OK; capas solo la
+        excepcion conocida; verificar.py suite/capas/dorado/puntos OK;
+        "dorado datos" sigue fallando por el cache goblin-boss ajeno a O18.
+   Commit: "O18e: defensas del Picaro" (hash en git log).
+   Decisiones: Uncanny Dodge comparte state.reaction_used con el resto
+        de reacciones. Evasion solo para DES y mitad. Elusive limpia
+        advantage_sources y deja intactas las de Desventaja.
+   Revertir: git revert <commit O18e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8); helpers

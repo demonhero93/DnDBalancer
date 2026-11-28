@@ -47,10 +47,13 @@ from ....core.classes.rogue import (
 )
 from ....core.dice import roll_dice
 from ....core.enums import AttackRange
-from ....core.randomness import sample
+from ....core.log import log_line as _log_line
+from ....core.randomness import pick, sample
 from ....core.skills import normalize_skill
+from ...conditions import Condition
 from ...roll_modifiers import CheckModifiers
 from ...traits.base import Trait
+from ...traits.defense import _ve_al_atacante
 from ...traits.offense import _condicion_posicional
 from ..common import asignar_maestrias
 
@@ -133,6 +136,61 @@ class RogueFeatures(Trait):
         self.sneak_used_this_turn = True
         dados = sneak_attack_dice(self.level)
         return int(roll_dice(f"{dados}d6", rng, crit=crit))
+
+    def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
+                              *, ctx: Any = None, rng: Any = None,
+                              log: Any = None) -> int:
+        """Uncanny Dodge (5): reacción para reducir a la mitad el daño.
+
+        Requiere reacción libre, ver al atacante y daño > 0; la decisión
+        es ``pick`` «no»/«sí» (cero RNG si no es elegible). Comparte la
+        reacción del turno con las demás reacciones del PJ. Redondeo
+        hacia abajo.
+        """
+        owner = self.owner
+        if (self.level < 5 or owner is None or attacker is owner
+                or int(dmg) <= 0 or rng is None):
+            return int(dmg)
+        estado = getattr(owner, "state", None)
+        if estado is None or bool(getattr(estado, "reaction_used", False)):
+            return int(dmg)
+        if not _ve_al_atacante(attacker):
+            return int(dmg)
+        if pick(rng, ("no", "si")) == "no":
+            return int(dmg)
+        estado.reaction_used = True
+        reducido = int(dmg) // 2
+        _log_line(ctx, f"{owner.name} usa Esquiva Asombrosa: "
+                       f"{int(dmg)} -> {reducido} daño")
+        return reducido
+
+    def evasion(self, ability: Any, on_success: Any) -> bool:
+        """Evasion (7): salvación de DES con mitad de daño, sin Incapacitated."""
+        if self.level < 7 or str(ability).lower() != "dex":
+            return False
+        if str(on_success).lower() != "half":
+            return False
+        owner = self.owner
+        tracker = getattr(owner, "conditions", None)
+        try:
+            if tracker is not None and tracker.has(Condition.INCAPACITATED):
+                return False
+        except Exception:
+            pass
+        return True
+
+    def eludir_ventaja(self) -> bool:
+        """Elusive (18): sin Ventaja contra el pícaro salvo Incapacitated."""
+        if self.level < 18:
+            return False
+        owner = self.owner
+        tracker = getattr(owner, "conditions", None)
+        try:
+            if tracker is not None and tracker.has(Condition.INCAPACITATED):
+                return False
+        except Exception:
+            pass
+        return True
 
     def modify_check_modifiers(self, mods: CheckModifiers, target: Any,
                                ability: str, skill: str | None = None,

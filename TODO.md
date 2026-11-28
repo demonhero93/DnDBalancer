@@ -100,7 +100,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [ ] (2026-11-27; ver PASOS)
   no-Pícaro.
 - [x] O18d · Acciones de turno: Cunning Action (Hide) y Steady Aim.
   Cierre: verde, solo Hide se ofrece y Steady Aim reutiliza marcas.
-- [ ] O18e · Defensa: Uncanny Dodge, Evasion y Elusive. Cierre: verde,
+- [x] O18e · Defensa: Uncanny Dodge, Evasion y Elusive. Cierre: verde,
   reacción compartida y sin cambios para no-Pícaro.
 - [ ] O18f · Cunning Strike + Improved Cunning Strike: Poison y Trip,
   hasta dos efectos. Cierre: verde, dados pagados antes de tirar.

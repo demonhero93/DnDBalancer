@@ -355,6 +355,24 @@ def _mods_rasgos(mods: AttackModifiers, attacker: Any, target: Any,
         consumir_marcas(mods, attacker, target, ctx)
 
 
+def _eludir_ventaja(target: Any) -> bool:
+    """¿El objetivo descarta la Ventaja contra él (Elusive)?
+
+    Duck-typing: el rasgo define ``eludir_ventaja() -> bool``. Sin rasgo
+    que lo defina, ``False`` y ningún RNG.
+    """
+    for rasgo in (getattr(target, "traits", None) or ()):
+        metodo = getattr(rasgo, "eludir_ventaja", None)
+        if metodo is None:
+            continue
+        try:
+            if metodo():
+                return True
+        except Exception:
+            pass
+    return False
+
+
 def attack_modifiers(attacker: Any, target: Any, attack: Any,
                      rango: Any = None, *, ctx: Any = None,
                      rng: Any = None) -> AttackModifiers:
@@ -383,6 +401,11 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
     _mods_atacante(mods, attacker, target, cond_atacante)
     _mods_objetivo(mods, target, cond_objetivo, rango)
     _mods_rasgos(mods, attacker, target, attack, rango, ctx, rng)
+
+    # Elusive (Pícaro, 18): contra el pícaro no hay Ventaja; se descarta
+    # ANTES de la cancelación con Desventaja (la Desventaja se mantiene).
+    if _eludir_ventaja(target):
+        mods.advantage_sources.clear()
 
     # 6. Crítico automático: contra un objetivo paralizado o inconsciente,
     #    todo ataque cuerpo a cuerpo que impacte es crítico.

@@ -267,6 +267,24 @@ def _outcome_tag(save: SaveResult, on_success: str) -> str:
     return "completo"
 
 
+def _evasion_de(target: Any, ability: Any, on_success: Any) -> bool:
+    """¿Algún rasgo del objetivo activa Evasion para este efecto?
+
+    Duck-typing (patrón ``_reducir_dano_recibido``): el rasgo define
+    ``evasion(ability, on_success) -> bool``. Sin rasgo que lo defina,
+    ``False`` y ningún RNG.
+    """
+    for rasgo in (getattr(target, "traits", None) or ()):
+        metodo = getattr(rasgo, "evasion", None)
+        if metodo is None:
+            continue
+        try:
+            return bool(metodo(ability, on_success))
+        except Exception:
+            return False
+    return False
+
+
 def apply_save_damage(source: Any, target: Any, effect: SaveDamage,
                        rolled_damage: int, ctx: Any, on_resolved=None) -> SaveDamageOutcome:
     """Núcleo del daño con salvación: el daño **ya está tirado**.
@@ -307,8 +325,13 @@ def apply_save_damage(source: Any, target: Any, effect: SaveDamage,
                       magical=eff.magical, ctx=ctx)
     sr = registrar_resistencia(ctx, target, sr)
 
-    # 2. Aplicar el éxito de la salvación.
-    if sr.success:
+    # 2. Aplicar el éxito de la salvación. Evasion (Pícaro, 7): si el
+    #    efecto permite salvación de DES para mitad, éxito = 0 y fallo =
+    #    mitad. Sin rasgo que lo defina, el flujo es idéntico.
+    if (eff.on_success == "half"
+            and _evasion_de(target, eff.ability, eff.on_success)):
+        dmg_after_save = 0 if sr.success else raw_damage // 2
+    elif sr.success:
         if eff.on_success == "half":
             dmg_after_save = raw_damage // 2
         else:
