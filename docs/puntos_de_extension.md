@@ -58,7 +58,7 @@ como el par de ganchos de turno, se resuelven desde el AST.
 | `sustituir_ataque_por_hechizo` | `getattr` | `dnd_sim/model/actions.py:_sustituir_ataque_por_hechizo:209` | `EldritchKnightFeatures` (dnd_sim/rules/classes/fighter/subclasses/eldritch_knight.py:88) |
 | `sustituir_maestria` | `getattr` | `dnd_sim/rules/mastery.py:resolver_maestria:108` | `FighterFeatures` (dnd_sim/rules/classes/fighter/features.py:417) |
 | `umbral_critico` | `getattr` | `dnd_sim/rules/roll_modifiers.py:umbral_critico:84` | `ChampionFeatures` (dnd_sim/rules/classes/fighter/subclasses/champion.py:82) |
-| `ventaja_iniciativa` | `getattr` | `dnd_sim/engine/combat/encounter.py:roll_initiative:83` | `ChampionFeatures` (dnd_sim/rules/classes/fighter/subclasses/champion.py:101) |
+| `ventaja_iniciativa` | `getattr` | `dnd_sim/engine/combat/encounter.py:roll_initiative:83` | `AssassinFeatures` (dnd_sim/rules/classes/rogue/subclasses/assassin.py:54), `ChampionFeatures` (dnd_sim/rules/classes/fighter/subclasses/champion.py:101) |
 
 `HOOK_NAMES` define los ganchos de rasgo validados por
 `dnd_sim.rules.traits.hooks`. Los puntos encontrados por `getattr`

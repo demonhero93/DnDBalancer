@@ -1989,55 +1989,55 @@
   "subclase_rogue_assassin": {
     "action_limits": {},
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 2.4133333333333336,
-      "Arco corto": 6.453333333333333,
-      "Espada larga": 6.526666666666666,
-      "Esquivar": 1.3733333333333333,
-      "Multiattack": 13.283333333333333,
-      "Puntería Firme": 5.84
+      "Acción Astuta: Esconderse": 2.473333333333333,
+      "Arco corto": 6.5,
+      "Espada larga": 6.583333333333333,
+      "Esquivar": 1.34,
+      "Multiattack": 13.37,
+      "Puntería Firme": 5.906666666666666
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 724,
-      "Arco corto": 1936,
-      "Espada larga": 1958,
-      "Esquivar": 412,
-      "Multiattack": 3985,
-      "Puntería Firme": 1752
+      "Acción Astuta: Esconderse": 742,
+      "Arco corto": 1950,
+      "Espada larga": 1975,
+      "Esquivar": 402,
+      "Multiattack": 4011,
+      "Puntería Firme": 1772
     },
-    "any_pj_downed_rate": 0.8133333333333334,
+    "any_pj_downed_rate": 0.83,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 8.406666666666666,
+    "attacks_vs_at_range_avg": 8.71,
     "conditions_applied_avg": {
-      "grappled": 0.1,
-      "invisible": 0.78,
-      "poisoned": 0.16,
-      "prone": 0.32666666666666666
+      "grappled": 0.11333333333333333,
+      "invisible": 0.8,
+      "poisoned": 0.16666666666666666,
+      "prone": 0.35333333333333333
     },
     "damage_dealt_avg": {
-      "Gladiator": 50.86,
-      "rogue [assassin]": 67.73333333333333
+      "Gladiator": 50.836666666666666,
+      "rogue [assassin]": 68.04
     },
     "damage_received_avg": {
-      "Gladiator": 67.73333333333333,
-      "rogue [assassin]": 50.86
+      "Gladiator": 68.04,
+      "rogue [assassin]": 50.836666666666666
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.17666666666666667,
-      "prone": 0.45
+      "grappled": 0.27,
+      "prone": 0.5
     },
     "escape_successes_avg": {
-      "grappled": 0.08666666666666667,
-      "prone": 0.31666666666666665
+      "grappled": 0.1,
+      "prone": 0.3466666666666667
     },
     "hp_left_avg": {
-      "Gladiator": 45.196666666666665,
-      "rogue [assassin]": 2.7266666666666666
+      "Gladiator": 44.93666666666667,
+      "rogue [assassin]": 2.47
     },
     "hp_left_pct_avg": {
-      "Gladiator": 40.354166666666664,
-      "rogue [assassin]": 5.453333333333333
+      "Gladiator": 40.12202380952381,
+      "rogue [assassin]": 4.94
     },
     "hp_max": {
       "Gladiator": 112,
@@ -2057,24 +2057,24 @@
     "multi_pj_downed_rate": 0.0,
     "n": 300,
     "pj_downed_rate": {
-      "rogue [assassin]": 0.8133333333333334
+      "rogue [assassin]": 0.83
     },
-    "rounds_avg": 14.183333333333334,
-    "rounds_max": 27,
+    "rounds_avg": 14.266666666666667,
+    "rounds_max": 28,
     "rounds_median": 14.0,
     "rounds_p10": 9,
     "rounds_p50": 14,
-    "rounds_p90": 19,
+    "rounds_p90": 20,
     "rounds_p99": 24,
-    "rounds_std": 4.194010279222289,
+    "rounds_std": 4.260933648339945,
     "teams": {
       "Gladiator": "NPC",
       "rogue [assassin]": "PJ"
     },
     "turns_lost_incapacitated_avg": {},
     "win_rate": {
-      "NPC": 0.8133333333333334,
-      "PJ": 0.18666666666666668
+      "NPC": 0.83,
+      "PJ": 0.17
     }
   }
 }

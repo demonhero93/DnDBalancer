@@ -118,7 +118,7 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
   (Poisoner's Kit habilita Poison). Tests de alta, equivalencia con
   `apply_class` y activación por nivel. Cierre: verde y Rogue base
   idéntico.
-- [ ] O19b · Assassinate (iniciativa): Ventaja en iniciativa con el
+- [x] O19b · Assassinate (iniciativa): Ventaja en iniciativa con el
   enganche de Feral Instinct. Cierre: verde y solo cambia el RNG del
   Assassin.
 - [ ] O19c · Assassinate (primera ronda): seguimiento de «ha tenido

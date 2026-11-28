@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795845657.9759827,
-    "seen": 1795845679.897693,
-    "ast_hash": "8ea725dd3c66ea815ef950b07998d1d5",
+    "mtime": 1795846524.5841975,
+    "seen": 1795846727.6301897,
+    "ast_hash": "a231fce6e3aabe4baa551d3c52457442",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795846097.0451603,
-    "seen": 1795846412.353601,
-    "ast_hash": "bd6093a47ffb60f1dc64022c2d785e3d",
+    "mtime": 1795846527.7657228,
+    "seen": 1795846727.6301897,
+    "ast_hash": "4d71643c4f32bd32f59c15c4665de74f",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1795846390.0038137,
-    "seen": 1795846412.353601,
-    "ast_hash": "b9d6cbe32220e9e3daa4e9f436b50c51",
+    "mtime": 1795846709.0665138,
+    "seen": 1795846727.6301897,
+    "ast_hash": "d0a0ca40426832bbad5e47827c3aa6a7",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1795846394.3817399,
-    "seen": 1795846412.353601,
-    "ast_hash": "1d33062939d4ab4568f68a038b9eaaea",
+    "mtime": 1795846709.5477228,
+    "seen": 1795846727.6301897,
+    "ast_hash": "772f6e5a234fd4eaa7b4bf785f6db957",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1836,15 +1836,21 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/assassin.py": {
-    "mtime": 1795846183.3839502,
-    "seen": 1795846412.353601,
-    "ast_hash": "1de1665a1e39cb07e626d87a1f90e937",
+    "mtime": 1795846540.3121018,
+    "seen": 1795846727.6301897,
+    "ast_hash": "7afe5b066bf1c0908ac2649f40ea17a4",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_assassin.py": {
     "mtime": 1795846168.12882,
     "seen": 1795846412.353601,
     "ast_hash": "a739771840ac5f5ba2df0b9d8150e22f",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_assassin_iniciativa.py": {
+    "mtime": 1795846561.7193093,
+    "seen": 1795846727.6301897,
+    "ast_hash": "7e04c81eb966203754c42b4b1274e2b0",
     "semantic_hash": ""
   }
 }

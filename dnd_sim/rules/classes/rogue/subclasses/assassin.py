@@ -51,6 +51,15 @@ class AssassinFeatures(Trait):
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
 
+    def ventaja_iniciativa(self) -> bool:
+        """Assassinate (3): Iniciativa con ventaja.
+
+        Enganche duck-typing de ``roll_initiative`` (el mismo que Feral
+        Instinct y Remarkable Athlete). Sin decisión ni RNG propio: la
+        ventaja solo cambia cómo se tira el d20 del Assassin.
+        """
+        return self.level >= ROGUE_SUBCLASS_LEVEL
+
 
 def apply_assassin(pj: Any, level: int | None = None,
                    rng: random.Random | None = None) -> AssassinFeatures:

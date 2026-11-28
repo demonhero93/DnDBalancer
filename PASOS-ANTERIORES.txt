@@ -933,6 +933,27 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         "soulknife".
    Revertir: git revert <commit O19a>.
 
+2026-11-28 ? O19b: Assassinate (iniciativa)
+   Que: AssassinFeatures.ventaja_iniciativa() devuelve True desde nivel
+        3 y usa el enganche duck-typing que ya existia en
+        roll_initiative (Feral Instinct/Remarkable Athlete): dos d20 y
+        el mayor, solo para el Assassin. Sin decision ni RNG propio
+        fuera de esa segunda tirada.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
+        tests/clases/rogue/test_assassin_iniciativa.py; tools/dorado.json
+        (solo cambia la entrada subclase_rogue_assassin); TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1820 -> 1823 tests; resto de combatientes sin
+        cambios de rasgos.
+   Verificacion: rogue 94 OK; suite 1823 OK; arquitectura OK; capas solo
+        la excepcion conocida; dorado OK; puntos OK; "dorado datos" sigue
+        fallando por el cache goblin-boss ajeno a O19.
+   Commit: "O19b: Assassinate (iniciativa)" (hash en git log).
+   Decisiones: se reutiliza el enganche existente; no se anade hook ni
+        se toca encounter.py.
+   Revertir: git revert <commit O19b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
