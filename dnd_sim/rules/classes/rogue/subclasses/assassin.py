@@ -44,6 +44,9 @@ _RNG_CREACION = random.Random(0)
 #: Herramientas que concede Assassin's Tools (3).
 ASSASSIN_TOOLS: tuple[str, ...] = ("Disguise Kit", "Poisoner's Kit")
 
+#: Nivel de Infiltration Expertise (9).
+INFILTRATION_LEVEL = 9
+
 
 @dataclass
 class AssassinFeatures(Trait):
@@ -55,6 +58,24 @@ class AssassinFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+
+    @property
+    def masterful_mimicry(self) -> bool:
+        """Infiltration Expertise (9): dato sin efecto.
+
+        El simulador no modela disfraces ni exploración; se conserva el
+        dato para la ficha y los tests, sin hook ni RNG.
+        """
+        return self.level >= INFILTRATION_LEVEL
+
+    @property
+    def roving_aim(self) -> bool:
+        """Infiltration Expertise (9): dato sin efecto.
+
+        El simulador no tiene movimiento ni distancias; se conserva el
+        dato sin hook ni RNG.
+        """
+        return self.level >= INFILTRATION_LEVEL
 
     def ventaja_iniciativa(self) -> bool:
         """Assassinate (3): Iniciativa con ventaja.

@@ -982,6 +982,24 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         metodo duck-typed dano_de_asesino, sin hook nuevo.
    Revertir: git revert <commit O19c>.
 
+2026-11-29 ? O19d: Infiltration Expertise
+   Que: nivel 9 de Assassin. Masterful Mimicry y Roving Aim se exponen
+        como propiedades de la ficha (dato sin efecto): el simulador no
+        modela disfraces ni movimiento. Sin hook, sin cambio de salida y
+        sin RNG nuevo.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
+        tests/clases/rogue/test_assassin_infiltracion.py; TODO.md;
+        PASOS-ANTERIORES.txt.
+   Antes -> despues: 1834 -> 1837 tests; 0 cambios de comportamiento.
+   Verificacion: infiltracion 3 OK; suite 1837 OK; arquitectura OK;
+        capas solo la excepcion conocida; dorado OK; mapa y puntos
+        regenerados; "dorado datos" sigue fallando por el cache
+        goblin-boss ajeno.
+   Commit: "O19d: Infiltration Expertise" (hash en git log).
+   Decisiones: ambos rasgos son datos sin efecto (no hay movimiento ni
+        disfraces en el modelo); se congelan con test para no perderlos.
+   Revertir: git revert <commit O19d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
