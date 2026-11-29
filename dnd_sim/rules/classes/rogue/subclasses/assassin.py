@@ -29,7 +29,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.backgrounds import normalize_tool
-from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
+from .....core.classes.rogue import (
+    MAX_LEVEL,
+    MIN_LEVEL,
+    ROGUE_SUBCLASS_LEVEL,
+    assassinate_extra_damage,
+)
 from ...common import _de
 from ..features import RogueFeatures
 from ....traits.base import Trait
@@ -59,6 +64,44 @@ class AssassinFeatures(Trait):
         ventaja solo cambia cómo se tira el d20 del Assassin.
         """
         return self.level >= ROGUE_SUBCLASS_LEVEL
+
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
+        """Assassinate (3): ventaja en ronda 1 contra quien no ha actuado.
+
+        La criatura «aún no ha tenido su turno» si no está en
+        ``ctx.turn_taken`` (el motor la marca al empezar su turno
+        normal). Sin contexto o fuera de la ronda 1 no se añade nada y
+        no se consume RNG.
+        """
+        if attacker is not self.owner or self.level < ROGUE_SUBCLASS_LEVEL:
+            return
+        if ctx is None or int(getattr(ctx, "round", 0) or 0) != 1:
+            return
+        if any(c is target for c in getattr(ctx, "turn_taken", ()) or ()):
+            return
+        mods.advantage_sources.append("Assassinate")
+
+    def dano_de_asesino(self, target: Any, atk: Any, rango: Any, dmg: int, *,
+                        crit: bool = False, ctx: Any = None,
+                        rng: Any = None, log: Any = None):
+        """Assassinate (3): daño extra fijo si el Sneak Attack se aplicó.
+
+        Se consulta tras el daño base del arma (que ya incluye los dados
+        de Sneak Attack) y antes de resistencias. Devuelve
+        ``(extra, duplicar)`` o ``None``; Death Strike (17) añadirá el
+        duplicado en O19f. El extra es una cifra, no dados: el crítico
+        no lo duplica.
+        """
+        if self.level < ROGUE_SUBCLASS_LEVEL or ctx is None:
+            return None
+        if int(getattr(ctx, "round", 0) or 0) != 1:
+            return None
+        rogue = _de(self.owner, RogueFeatures)
+        if rogue is None or not rogue.sneak_aplicado:
+            return None
+        return (assassinate_extra_damage(self.level), False)
 
 
 def apply_assassin(pj: Any, level: int | None = None,

@@ -82,6 +82,9 @@ class RogueFeatures(Trait):
     # «Una vez por turno» de Sneak Attack: se reinicia al empezar el
     # turno de CUALQUIER criatura (``on_any_turn_start``).
     sneak_used_this_turn: bool = False
+    # ¿El Sneak Attack se aplicó en el ataque que se está resolviendo?
+    # Lo leen las subclases (Assassinate) sin recalcular la regla.
+    sneak_aplicado: bool = field(default=False, repr=False, compare=False)
     # Steady Aim (3): ventaja encolada para el siguiente ataque; caduca
     # al empezar el turno propio (patrón Feinting Attack).
     ventaja_pendiente: bool = False
@@ -124,6 +127,7 @@ class RogueFeatures(Trait):
     def reset(self) -> None:
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
         self.sneak_used_this_turn = False
+        self.sneak_aplicado = False
         self.ventaja_pendiente = False
         self._cunning_pendiente = ()
         self._daze_targets = []
@@ -154,6 +158,7 @@ class RogueFeatures(Trait):
         if (attacker is not self.owner or self.sneak_used_this_turn
                 or rng is None or target is None):
             return 0
+        self.sneak_aplicado = False
         if not _es_arma_apta(atk, rango):
             return 0
         if not getattr(target, "alive", True):
@@ -164,6 +169,7 @@ class RogueFeatures(Trait):
             return 0
         if not ventaja and not _condicion_posicional(attacker, ctx, rng):
             return 0
+        self.sneak_aplicado = True
         efectos = self._elegir_cunning_strike(target, rng)
         pagados = sum(ROGUE_CUNNING_STRIKES[e] for e in efectos)
         self.sneak_used_this_turn = True

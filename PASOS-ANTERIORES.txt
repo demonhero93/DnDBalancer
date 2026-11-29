@@ -954,6 +954,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         se toca encounter.py.
    Revertir: git revert <commit O19b>.
 
+2026-11-29 ? O19c: Assassinate (primera ronda)
+   Que: el motor marca en ctx.turn_taken cada combatiente que empieza su
+        turno normal (los turnos extra no cuentan). Assassinate anade
+        Ventaja en ronda 1 contra quien aun no esta en esa lista, sin
+        RNG. Si el Sneak Attack se aplico, el ataque suma un extra fijo
+        igual al nivel del Picaro, antes de resistencias y sin duplicarse
+        en critico ni depender de los dados que gaste Cunning Strike.
+   Ficheros: dnd_sim/core/classes/rogue.py; core/classes/__init__.py;
+        model/actions.py; engine/combat/encounter.py;
+        engine/combat/attack_damage.py; rules/classes/rogue/features.py;
+        rules/classes/rogue/subclasses/assassin.py;
+        tests/clases/rogue/test_assassin_primera_ronda.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1823 -> 1834 tests; Rogue base y no-Picaro sin
+        cambios; solo cambia el escenario dorado del Assassin.
+   Verificacion: primera_ronda 11 OK; suite 1834 OK; arquitectura OK;
+        capas solo la excepcion conocida; dorado OK (regenerado solo
+        subclase_rogue_assassin); mapa OK; puntos OK; "dorado datos"
+        sigue fallando por el cache goblin-boss ajeno.
+   Commit: "O19c: Assassinate (primera ronda)" (hash en git log).
+   Decisiones: turn_taken es lista por identidad en CombatContext y en
+        _EstadoCombate; _turno(turno_extra=True) no marca. El extra se
+        inyecta en raw_dmg antes de apply_damage_modifiers para que
+        Death Strike pueda duplicar todo el ataque en O19f. Se usa un
+        metodo duck-typed dano_de_asesino, sin hook nuevo.
+   Revertir: git revert <commit O19c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

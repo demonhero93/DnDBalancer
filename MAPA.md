@@ -6,7 +6,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/backgrounds.py · 35 · Transfondos (backgrounds): datos puros de sus competencias. · normalize_tool, Background
 - dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
 - dnd_sim/core/classes/fighter.py · 425 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
-- dnd_sim/core/classes/rogue.py · 110 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
+- dnd_sim/core/classes/rogue.py · 118 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
 - dnd_sim/core/combat_state.py · 134 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
 - dnd_sim/core/dice.py · 81 · Tiradas de dados. · RollMode, D20Result, roll_dice, doblar_dados, roll_d20, d20
 - dnd_sim/core/enums.py · 56 · Enums puros del dominio: tipo de daño y alcance de un ataque. · DamageType, parse_damage_type, AttackRange
@@ -35,13 +35,13 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
 - dnd_sim/engine/combat/attack.py · 493 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
-- dnd_sim/engine/combat/attack_damage.py · 259 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
+- dnd_sim/engine/combat/attack_damage.py · 293 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
 - dnd_sim/engine/combat/attack_effects.py · 191 · Riders de condición y disparadores de rasgos tras el impacto. · —
-- dnd_sim/engine/combat/encounter.py · 461 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
+- dnd_sim/engine/combat/encounter.py · 471 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
-- dnd_sim/model/actions.py · 495 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
+- dnd_sim/model/actions.py · 499 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
 - dnd_sim/model/combatant.py · 577 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
@@ -75,8 +75,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
 - dnd_sim/rules/classes/rogue/actions.py · 107 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
-- dnd_sim/rules/classes/rogue/features.py · 521 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
-- dnd_sim/rules/classes/rogue/subclasses/assassin.py · 98 · Subclase Assassin (Asesino, PHB 2024) del Pícaro. · AssassinFeatures, apply_assassin
+- dnd_sim/rules/classes/rogue/features.py · 527 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
+- dnd_sim/rules/classes/rogue/subclasses/assassin.py · 141 · Subclase Assassin (Asesino, PHB 2024) del Pícaro. · AssassinFeatures, apply_assassin
 - dnd_sim/rules/conditions.py · 678 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 441 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
@@ -99,7 +99,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
 - dnd_sim/__init__.py · 210 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
-- dnd_sim/core/classes/__init__.py · 110 · Fachada pública de las tablas de clases, separadas por clase. · —
+- dnd_sim/core/classes/__init__.py · 112 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
 - dnd_sim/engine/__init__.py · 5 · Capa **engine**: orquestacion de la simulacion. · —
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —

@@ -127,6 +127,10 @@ class CombatContext:
     legendary_stats: dict | None = None
     # El motor marca aquí los turnos que se pierden por incapacitación.
     skip_turn: bool = False
+    # Combatientes que ya han empezado su primer turno del combate
+    # (Assassinate: «aún no ha tenido su turno»). Referencia compartida
+    # con el estado del combate; los turnos extra no lo modifican.
+    turn_taken: list = field(default_factory=list)
     # True solo en ataques de reacción (Retaliation, Fiereza infecciosa...):
     # los rasgos con decisión por turno (Ataque Temerario) no deciden ni
     # reciben su efecto fuera del turno propio. Lo ponen las llamadas de

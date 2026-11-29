@@ -131,6 +131,30 @@ def _dano_extra_de_arma(attacker: Any, target: Any, atk: Any, rng: Any,
     return extra_total, extra_partes
 
 
+def _dano_de_asesino(attacker: Any, target: Any, atk: Any, rango: Any,
+                     dmg: int, *, crit: bool, ctx: Any, rng: Any,
+                     log: Any):
+    """Assassinate (Pícaro/Assassin): extra fijo y posible duplicado.
+
+    Duck-typing (patrón ``_dano_extra_de_rasgo``): el primer rasgo del
+    atacante que define ``dano_de_asesino(target, atk, rango, dmg, *,
+    crit, ctx, rng, log)`` devuelve ``(extra, duplicar)`` o ``None``.
+    Se consulta tras el daño base del arma (Sneak Attack incluido) y
+    ANTES de inmunidad/resistencia/vulnerabilidad, que es el orden de
+    Death Strike (duplicar todo el daño del ataque y luego mitigar).
+    Sin rasgo que lo defina, ni consulta ni RNG.
+    """
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "dano_de_asesino", None)
+        if not callable(metodo):
+            continue
+        resultado = metodo(target, atk, rango, dmg, crit=crit, ctx=ctx,
+                           rng=rng, log=log)
+        if resultado is not None:
+            return resultado
+    return None
+
+
 def _resolver_dano_y_efectos(
         attacker: Combatant, target: Combatant, atk: Attack, rango: Any,
         crit: bool, roll: int, result: Any, bonus: int, total: int,
@@ -152,6 +176,16 @@ def _resolver_dano_y_efectos(
     if ctx is not None:
         ctx.ataque_con_ventaja = False
         ctx.ataque_con_desventaja = False
+    # Assassinate / Death Strike (Assassin): extra fijo y, si procede,
+    # duplicado de TODO el daño del ataque, siempre antes de las
+    # resistencias del objetivo.
+    asesino = _dano_de_asesino(attacker, target, atk, rango, raw_dmg,
+                               crit=crit, ctx=ctx, rng=rng, log=log)
+    if asesino is not None:
+        extra, duplicar = asesino
+        raw_dmg += int(extra)
+        if duplicar:
+            raw_dmg *= 2
     dt = atk.damage_type
     # Única fuente de inmunidad/resistencia/vulnerabilidad (y de la
     # resistencia por estar petrificado): la regla se aplicaba **dos

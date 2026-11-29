@@ -195,6 +195,9 @@ class _EstadoCombate:
     legendary_stats: dict = field(
         default_factory=lambda: {"actions": {}, "points": 0, "resistances": 0})
     accion_ejecutada: bool = False
+    # Combatientes que ya empezaron su primer turno (Assassinate). Se
+    # reinicia con el estado, es decir, en cada combate Monte Carlo.
+    turn_taken: list = field(default_factory=list)
 
     def contexto(self, actor: Combatant) -> CombatContext:
         """Contexto de un turno o de la fase de guarida (mismo round)."""
@@ -208,6 +211,7 @@ class _EstadoCombate:
             escape_successes=self.escape_successes,
             attacks_at_range=self.attacks_at_range,
             legendary_stats=self.legendary_stats,
+            turn_taken=self.turn_taken,
         )
 
 
@@ -269,7 +273,8 @@ def _pasada(estado: _EstadoCombate, actor: Combatant, resources,
     return True
 
 
-def _turno(estado: _EstadoCombate, actor: Combatant) -> bool:
+def _turno(estado: _EstadoCombate, actor: Combatant,
+           turno_extra: bool = False) -> bool:
     """Ejecuta el turno completo de ``actor``.
 
     Es el cuerpo de antes, extraído del bucle de rondas en A5 para
@@ -284,6 +289,11 @@ def _turno(estado: _EstadoCombate, actor: Combatant) -> bool:
     """
     if not actor.alive:
         return True
+    # «Ha tenido su turno» (Assassinate): se marca al empezar el turno
+    # normal. Los turnos extra (Strength Before Death) no cuentan como
+    # un turno nuevo ni antes ni después del propio.
+    if not turno_extra and not any(c is actor for c in estado.turn_taken):
+        estado.turn_taken.append(actor)
     enemies = valid_targets(actor, combatants=estado.order)
     if not enemies:
         return False
@@ -376,7 +386,7 @@ def _procesar_turnos_extra(estado: _EstadoCombate) -> None:
                 # Curado mientras esperaba: sale sin turno extra.
                 pendiente.en_pie_pendiente = False
                 continue
-            _turno(estado, pendiente)
+            _turno(estado, pendiente, turno_extra=True)
             if combat_finished(estado.order):
                 return
             if int(getattr(pendiente, "hp", 0) or 0) > 0:

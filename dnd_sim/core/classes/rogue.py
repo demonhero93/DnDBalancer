@@ -79,6 +79,14 @@ def cunning_strike_max_effects(level: int) -> int:
     return 2 if _clamp(level) >= 11 else 1
 
 
+def assassinate_extra_damage(level: int) -> int:
+    """Assassinate (3): daño extra en ronda 1 = nivel de Pícaro.
+
+    Es una cifra fija (no dados), así que el crítico no la duplica.
+    """
+    return _clamp(level)
+
+
 def stroke_of_luck_uses(level: int) -> int:
     """Usos de Stroke of Luck por combate (1 desde el nivel 20)."""
     return 1 if _clamp(level) >= 20 else 0
