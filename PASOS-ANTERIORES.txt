@@ -1027,6 +1027,31 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         crear ciclo con damage.py. Sin el rasgo no se consume RNG.
    Revertir: git revert <commit O19e>.
 
+2026-11-29 ? O19f: Death Strike
+   Que: nivel 17 de Assassin. Si el Sneak Attack se aplico en la ronda
+        1, el objetivo hace una salvacion de CON (CD 8 + mod DES +
+        competencia) y, si falla, TODO el daño del ataque se duplica
+        antes de inmunidad/resistencia/vulnerabilidad. El extra fijo de
+        Assassinate entra en el bruto y tambien se duplica; el veneno de
+        Envenom Weapons se aplica despues, aparte, y no se duplica.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
+        tests/clases/rogue/test_assassin_death_strike.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1845 -> 1854 tests; sin cambios para otras clases
+        (el metodo solo existe en Assassin y exige nivel 17).
+   Verificacion: death_strike 9 OK; rogue 125 OK; suite 1854 OK;
+        arquitectura OK; capas solo la excepcion conocida; dorado OK;
+        mapa y puntos OK; "dorado datos" sigue fallando por el cache
+        goblin-boss ajeno.
+   Commit: "O19f: Death Strike" (hash en git log).
+   Decisiones: el duplicado se expone en el segundo valor de
+        dano_de_asesino, que attack_damage ya aplicaba antes de
+        apply_damage_modifiers; no se toca el orden. La salvacion usa
+        saving_throw + registrar_resistencia (Resistencia legendaria).
+        Sin RNG si el rasgo no es elegible.
+   Revertir: git revert <commit O19f>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

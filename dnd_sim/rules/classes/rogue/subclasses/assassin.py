@@ -35,7 +35,9 @@ from .....core.classes.rogue import (
     ROGUE_SUBCLASS_LEVEL,
     assassinate_extra_damage,
 )
+from .....core.log import log_line as _log_line
 from ...common import _de
+from ....saves import registrar_resistencia, saving_throw
 from ..features import RogueFeatures
 from ....traits.base import Trait
 
@@ -43,6 +45,9 @@ _RNG_CREACION = random.Random(0)
 
 #: Herramientas que concede Assassin's Tools (3).
 ASSASSIN_TOOLS: tuple[str, ...] = ("Disguise Kit", "Poisoner's Kit")
+
+#: Nivel de Death Strike (17).
+DEATH_STRIKE_LEVEL = 17
 
 #: Nivel de Infiltration Expertise (9).
 INFILTRATION_LEVEL = 9
@@ -110,13 +115,16 @@ class AssassinFeatures(Trait):
     def dano_de_asesino(self, target: Any, atk: Any, rango: Any, dmg: int, *,
                         crit: bool = False, ctx: Any = None,
                         rng: Any = None, log: Any = None):
-        """Assassinate (3): daño extra fijo si el Sneak Attack se aplicó.
+        """Assassinate (3) y Death Strike (17) tras el daño base.
 
         Se consulta tras el daño base del arma (que ya incluye los dados
         de Sneak Attack) y antes de resistencias. Devuelve
-        ``(extra, duplicar)`` o ``None``; Death Strike (17) añadirá el
-        duplicado en O19f. El extra es una cifra, no dados: el crítico
-        no lo duplica.
+        ``(extra, duplicar)`` o ``None``. El extra es una cifra, no
+        dados: el crítico no lo duplica. Death Strike exige nivel 17,
+        ronda 1 y Sneak Attack aplicado; el objetivo hace una salvación
+        de CON (CD 8 + DES + competencia) y, si falla, se duplica todo
+        el daño del ataque antes de resistencias. El veneno de Envenom
+        Weapons se aplica aparte y no se duplica.
         """
         if self.level < ROGUE_SUBCLASS_LEVEL or ctx is None:
             return None
@@ -125,7 +133,20 @@ class AssassinFeatures(Trait):
         rogue = _de(self.owner, RogueFeatures)
         if rogue is None or not rogue.sneak_aplicado:
             return None
-        return (assassinate_extra_damage(self.level), False)
+        extra = assassinate_extra_damage(self.level)
+        duplicar = False
+        if self.level >= DEATH_STRIKE_LEVEL and rng is not None:
+            owner = self.owner
+            dc = (8 + int(owner.abilities.mod("dex"))
+                  + int(getattr(owner, "proficiency", 2) or 0))
+            sr = saving_throw(target, "con", dc, rng, ctx=ctx)
+            sr = registrar_resistencia(ctx, target, sr)
+            if not sr.success:
+                duplicar = True
+                _log_line(ctx, f"{getattr(target, 'name', target)} falla la "
+                               f"salvación de CON de Death Strike (CD {dc}): "
+                               f"el daño del ataque se duplica")
+        return (extra, duplicar)
 
 
 def apply_assassin(pj: Any, level: int | None = None,

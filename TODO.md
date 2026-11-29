@@ -130,7 +130,7 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
 - [x] O19e · Envenom Weapons: 2d6 en cada salvación fallida (inicial y
   repeticiones), ignora resistencia pero no inmunidad, efecto aparte.
   Cierre: verde.
-- [ ] O19f · Death Strike: salvación de CON, duplicado de todo el daño
+- [x] O19f · Death Strike: salvación de CON, duplicado de todo el daño
   del ataque antes de resistencias, solo en ronda 1 con Sneak Attack,
   no duplica Envenom. Cierre: verde y orden congelado por test.
 - [ ] O19g · Cierre: escenario Assassin en `tools/dorado.py`,
