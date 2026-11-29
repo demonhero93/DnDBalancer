@@ -1052,18 +1052,44 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Sin RNG si el rasgo no es elegible.
    Revertir: git revert <commit O19f>.
 
+2026-11-29 ? O19g: cierre del Assassin
+   Que: cierre de O19. docs/clases/assassin.md documenta los cinco
+        rasgos y sus decisiones. El escenario dorado
+        subclase_rogue_assassin pasa a usar de verdad la plantilla del
+        Picaro (antes caia en la plantilla del Guerrero por no tener
+        class_name); su entrada de tools/dorado.json se regenera. AGENTS
+        §6 y ARCHITECTURE reflejan Picaro base + Assassin y el paquete
+        rogue en las fachadas. TODO deja O19 cerrado y lista las tres
+        subclases restantes.
+   Ficheros: docs/clases/assassin.md; tools/dorado.py;
+        tools/dorado.json; AGENTS.md; ARCHITECTURE.md; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1854 tests; 22 escenarios dorados (solo cambia
+        subclase_rogue_assassin); resto de hashes intactos.
+   Verificacion: suite 1854 OK; arquitectura OK; capas solo la excepcion
+        conocida; dorado --comparar OK; mapa y puntos OK; "dorado datos"
+        sigue fallando por el cache goblin-boss ajeno.
+   Commit: "O19g: cierre del Assassin" (hash en git log).
+   Decisiones: el escenario dorado usa la plantilla Picaro (Daga, nivel
+        5) en vez de la del Guerrero; es el unico cambio de baseline y
+        esta justificado por el mapeo de plantillas. Assassin queda como
+        unica subclase del Picaro; las otras tres siguen en TODO.
+   Revertir: git revert <commit O19g>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 (sin subclases); helpers comunes en
+     base 1-20 + Assassin (1 subclase); helpers comunes en
      rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
-   - Pícaro: docs/clases/rogue.md; subclases pendientes en TODO.md.
+   - Pícaro: docs/clases/rogue.md y docs/clases/assassin.md; subclases
+     restantes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O18 cerrados.
+   - O0-O19 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

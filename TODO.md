@@ -6,9 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O18 cerrados. Siguiente: subclases del Pícaro (no hay ninguna
-implementada todavía; ver "Pícaro: pendientes reales") o nueva clase
-del PHB 2024.
+O0-O19 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
+Trickster, Soulknife y Swashbuckler; ver "Pícaro: pendientes reales")
+o nueva clase del PHB 2024.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -112,7 +112,7 @@ O18 · Clase Rogue (Pícaro) PHB 2024 — [x] (2026-11-28; ver PASOS)
   subclases/diferidos, AGENTS.md §6, PASOS, MAPA y puntos de extensión.
   Cierre: verde, documentación sincronizada y "O0-O18 cerrados".
 
-O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
+O19 · Subclase Assassin (Pícaro) PHB 2024 — [x]
 - [x] O19a · Esqueleto: `AssassinFeatures`, `apply_assassin` (errores de
   clase y nivel), registro en Rogue, fachada, Assassin's Tools
   (Poisoner's Kit habilita Poison). Tests de alta, equivalencia con
@@ -133,7 +133,7 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
 - [x] O19f · Death Strike: salvación de CON, duplicado de todo el daño
   del ataque antes de resistencias, solo en ronda 1 con Sneak Attack,
   no duplica Envenom. Cierre: verde y orden congelado por test.
-- [ ] O19g · Cierre: escenario Assassin en `tools/dorado.py`,
+- [x] O19g · Cierre: escenario Assassin en `tools/dorado.py`,
   `docs/clases/assassin.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O19 cerrados.
 
@@ -252,9 +252,8 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 
 ## Pícaro: pendientes reales
 
-- **Subclases pendientes**: ninguna de las 4 del PHB 2024 registrada
-  (`ROGUE_CLASS.subclasses` vacío a propósito). Faltan Arcane Trickster,
-  Assassin, Soulknife y Swashbuckler; la receta está en
+- **Subclases pendientes**: Assassin ya está implementada y registrada.
+  Faltan Arcane Trickster, Soulknife y Swashbuckler; la receta está en
   `docs/clases/rogue.md` y el contrato de registro (nivel 3, subclase
   desconocida) ya está congelado en `tests/clases/rogue/test_subclases.py`.
 - **Datos sin efecto congelados** (reabrir SOLO si el sim modela la

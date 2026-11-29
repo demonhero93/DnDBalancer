@@ -97,13 +97,20 @@ def _combatiente_subclase(escenario: dict) -> object:
     import main
 
     clase = escenario["class_name"]
-    plantilla_nombre = {"barbarian": "Barbaro", "fighter": "Guerrero"}.get(clase)
-    plantilla = next(
-        (t for t in main.PARTY_TEMPLATES
-         if t.get("class_name") == clase
-         and (plantilla_nombre is None or t["name"] == plantilla_nombre)),
-        None,
-    )
+    plantilla_nombre = {"barbarian": "Barbaro", "fighter": "Guerrero",
+                        "rogue": "Pícaro"}.get(clase)
+    plantilla = None
+    if plantilla_nombre is not None:
+        plantilla = next(
+            (t for t in main.PARTY_TEMPLATES if t["name"] == plantilla_nombre),
+            None,
+        )
+    else:
+        plantilla = next(
+            (t for t in main.PARTY_TEMPLATES
+             if t.get("class_name") == clase),
+            None,
+        )
     perfil_especifico = plantilla is not None
     if plantilla is None:
         plantilla = main.PARTY_TEMPLATES[0]
