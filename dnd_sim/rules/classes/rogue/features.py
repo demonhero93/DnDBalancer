@@ -53,6 +53,7 @@ from ....core.log import log_line as _log_line
 from ....core.randomness import pick, sample
 from ....core.skills import normalize_skill
 from ...conditions import Condition, EscapeCheck, RepeatSave, apply_condition
+from ...damage import apply_damage_modifiers, inflict_damage
 from ...roll_modifiers import CheckModifiers
 from ...saves import registrar_resistencia, saving_throw
 from ...traits.base import Trait
@@ -79,6 +80,9 @@ class RogueFeatures(Trait):
     maestrias: list[str] = field(default_factory=list)
     # Cunning Strike Poison exige kit de envenenador (parámetro explícito).
     poisoner_kit: bool = False
+    # Envenom Weapons (Assassin 13): Poison añade 2d6 de veneno al fallar
+    # la salvación inicial y cada repetición.
+    envenom_weapons: bool = False
     # «Una vez por turno» de Sneak Attack: se reinicia al empezar el
     # turno de CUALQUIER criatura (``on_any_turn_start``).
     sneak_used_this_turn: bool = False
@@ -236,6 +240,22 @@ class RogueFeatures(Trait):
         for efecto in efectos:
             self._aplicar_cunning_strike(efecto, target, ctx, rng)
 
+    def _envenom(self, target: Any, ctx: Any, rng: Any) -> None:
+        """Envenom Weapons (13): 2d6 de veneno al fallar la salvación inicial.
+
+        Ignora la resistencia al veneno, no la inmunidad (ver
+        ``apply_damage_modifiers``). Sin el rasgo no consume RNG.
+        """
+        if not self.envenom_weapons or rng is None:
+            return
+        dados = int(roll_dice("2d6", rng))
+        cantidad = apply_damage_modifiers(dados, "poison", target,
+                                          ignore_resistance=True)
+        inflict_damage(target, cantidad, "poison", source=self.owner,
+                       ctx=ctx, rng=rng)
+        _log_line(ctx, f"{target.name} recibe {cantidad} de veneno extra "
+                       f"(Envenom Weapons)")
+
     def _aplicar_cunning_strike(self, efecto: str, target: Any,
                                 ctx: Any, rng: Any) -> None:
         """Resuelve un efecto de Cunning Strike (salvación y estado)."""
@@ -249,9 +269,11 @@ class RogueFeatures(Trait):
                 return
             apply_condition(target, Condition.POISONED, ctx, source=owner,
                             duration_rounds=10,
-                            repeat_save=RepeatSave("con", dc))
+                            repeat_save=RepeatSave("con", dc),
+                            envenom=self.envenom_weapons)
             _log_line(ctx, f"{target.name} queda Envenenado "
                            f"(CD {dc})")
+            self._envenom(target, ctx, rng)
         elif efecto == "trip":
             sr = saving_throw(target, "dex", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)

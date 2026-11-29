@@ -1000,6 +1000,33 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         disfraces en el modelo); se congelan con test para no perderlos.
    Revertir: git revert <commit O19d>.
 
+2026-11-29 ? O19e: Envenom Weapons
+   Que: con Assassin nivel 13, cada vez que el objetivo falla la
+        salvacion de Poison (la inicial y cada repeticion) recibe 2d6 de
+        veneno extra. Ese dano ignora la resistencia al veneno pero no
+        la inmunidad; el efecto es aparte del dado de Sneak Attack y de
+        los dados pagados por Cunning Strike. La instancia Envenenado
+        recuerda el flag (envenom) para que la repeticion en end_turn
+        aplique el mismo dano.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/subclasses/assassin.py;
+        dnd_sim/rules/conditions.py; dnd_sim/rules/damage.py;
+        tests/clases/rogue/test_assassin_envenom.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1837 -> 1845 tests; sin cambios para Rogue base ni
+        para otras clases (ignore_resistance por defecto False).
+   Verificacion: envenom 8 OK; rogue 116 OK; suite 1845 OK; arquitectura
+        OK; capas solo la excepcion conocida; dorado OK; mapa y puntos
+        OK; "dorado datos" sigue fallando por el cache goblin-boss ajeno.
+   Commit: "O19e: Envenom Weapons" (hash en git log).
+   Decisiones: apply_damage_modifiers gana ignore_resistance, que salta
+        resistencia y petrificado pero mantiene inmunidad y
+        vulnerabilidad. El dano extra de la repeticion vive en
+        rules/conditions.py (end_turn) con imports perezosos para no
+        crear ciclo con damage.py. Sin el rasgo no se consume RNG.
+   Revertir: git revert <commit O19e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

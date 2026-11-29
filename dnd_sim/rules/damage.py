@@ -28,7 +28,8 @@ def _is_petrified(target: "Combatant") -> bool:
 
 def apply_damage_modifiers(amount: int, damage_type: str | DamageType,
                            target: "Combatant", *,
-                           magical: bool = False) -> int:
+                           magical: bool = False,
+                           ignore_resistance: bool = False) -> int:
     """Aplica inmunidad, resistencia y vulnerabilidad del objetivo (en ese orden).
 
     ``magical`` dice si el daño es mágico (hechizos, armas mágicas). Los
@@ -36,6 +37,11 @@ def apply_damage_modifiers(amount: int, damage_type: str | DamageType,
     objetivo solo cuentan si el daño NO es mágico; el resto de reglas no
     cambian con la bandera. Documentación única del significado:
     dnd_sim/model/combatant.py.
+
+    ``ignore_resistance`` salta el paso 2 (y la resistencia de
+    petrificado) pero NO la inmunidad ni la vulnerabilidad: Envenom
+    Weapons del Assassin ignora la resistencia al veneno, no la
+    inmunidad.
     """
     dt = parse_damage_type(damage_type)
     # 1. Inmunidad -> 0.
@@ -49,7 +55,7 @@ def apply_damage_modifiers(amount: int, damage_type: str | DamageType,
     resistencias = set(getattr(target, "resistances", set()) or set())
     if not magical:
         resistencias |= set(getattr(target, "nonmagical_resistances", set()) or set())
-    if dt in resistencias or _is_petrified(target):
+    if not ignore_resistance and (dt in resistencias or _is_petrified(target)):
         amount = amount // 2
     # 3. Vulnerabilidad -> doble.
     if dt in getattr(target, "vulnerabilities", set()):

@@ -127,7 +127,7 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [ ]
   Cunning Strike agotados.
 - [x] O19d · Infiltration Expertise: Masterful Mimicry y Roving Aim
   como dato sin efecto. Cierre: verde con un test por rasgo.
-- [ ] O19e · Envenom Weapons: 2d6 en cada salvación fallida (inicial y
+- [x] O19e · Envenom Weapons: 2d6 en cada salvación fallida (inicial y
   repeticiones), ignora resistencia pero no inmunidad, efecto aparte.
   Cierre: verde.
 - [ ] O19f · Death Strike: salvación de CON, duplicado de todo el daño

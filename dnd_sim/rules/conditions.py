@@ -167,6 +167,10 @@ class ConditionInstance:
     # La condición termina en cuanto el afectado recibe daño (Knock Out
     # del Pícaro: «until it takes any damage»).
     ends_on_damage: bool = False
+    # Al fallar cada salvación de repetición, el afectado recibe 2d6 de
+    # veneno que ignora resistencia pero no inmunidad (Envenom Weapons
+    # del Assassin).
+    envenom: bool = False
 
 
 @dataclass
@@ -279,7 +283,8 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
                     escape: EscapeCheck | None = None,
                     break_on_attack: bool = True,
                     magical: bool = False,
-                    ends_on_damage: bool = False) -> ConditionInstance:
+                    ends_on_damage: bool = False,
+                    envenom: bool = False) -> ConditionInstance:
     """Aplica una condición a un objetivo y la registra en el log.
 
     Si el objetivo ya tiene esa condición, se añade otra instancia (cada
@@ -310,6 +315,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
         break_on_attack=bool(break_on_attack),
         magical=bool(magical),
         ends_on_damage=bool(ends_on_damage),
+        envenom=bool(envenom),
     )
     tracker.add(instance)
 
@@ -500,6 +506,28 @@ def _contar(ctx: Any, atributo: str, nombre: str) -> None:
         pass
 
 
+def _dano_de_envenom(instance: ConditionInstance, target: Any,
+                     ctx: Any) -> None:
+    """Envenom Weapons: 2d6 de veneno al fallar una repetición.
+
+    Ignora la resistencia al veneno (no la inmunidad). Sin RNG en el
+    contexto no se inventa la tirada. Se aplica tras el log del fallo y
+    antes de descontar la duración, en el orden natural de la repetición.
+    """
+    rng = getattr(ctx, "rng", None)
+    if rng is None:
+        return
+    from ..core.dice import roll_dice
+    from .damage import apply_damage_modifiers, inflict_damage
+    dados = int(roll_dice("2d6", rng))
+    cantidad = apply_damage_modifiers(dados, "poison", target,
+                                      ignore_resistance=True)
+    inflict_damage(target, cantidad, "poison", source=instance.source,
+                   ctx=ctx, rng=rng)
+    _log_line(ctx, f"{getattr(target, 'name', target)} recibe {cantidad} "
+                   f"de veneno extra (Envenom Weapons)")
+
+
 def end_turn(actor: Any, ctx: Any) -> None:
     """Final del turno de un combatiente vivo.
 
@@ -541,6 +569,8 @@ def end_turn(actor: Any, ctx: Any) -> None:
                 continue
             _log_line(ctx, f"{nombre} falla la salvación de {habilidad} "
                            f"({sr.total} vs CD {sr.dc}): mantiene {_label(instance.condition)}")
+            if getattr(instance, "envenom", False):
+                _dano_de_envenom(instance, actor, ctx)
             # Escalado (Sleep 2024): al fallar la repetición, la condición
             # pasa a ser otra más grave por el resto de la duración y sin
             # repetición adicional.

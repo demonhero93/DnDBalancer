@@ -47,6 +47,9 @@ ASSASSIN_TOOLS: tuple[str, ...] = ("Disguise Kit", "Poisoner's Kit")
 #: Nivel de Infiltration Expertise (9).
 INFILTRATION_LEVEL = 9
 
+#: Nivel de Envenom Weapons (13).
+ENVENOM_LEVEL = 13
+
 
 @dataclass
 class AssassinFeatures(Trait):
@@ -149,6 +152,7 @@ def apply_assassin(pj: Any, level: int | None = None,
             f"Assassin requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}."
         )
     rogue.poisoner_kit = True
+    rogue.envenom_weapons = lvl >= ENVENOM_LEVEL
     pj.tool_proficiencies = (
         set(getattr(pj, "tool_proficiencies", None) or set())
         | {normalize_tool(nombre) for nombre in ASSASSIN_TOOLS}
