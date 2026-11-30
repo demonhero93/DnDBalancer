@@ -28,9 +28,13 @@ from .....core.classes.rogue import (
     MIN_LEVEL,
     ROGUE_SUBCLASS_LEVEL,
 )
-from ...common import _de
-from ..features import RogueFeatures
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....model.actions import ActionType, CombatAction
+from ...common import _contexto, _de
 from ....traits.base import Trait
+from ....traits.offense import aliados_capaces
+from ..features import RogueFeatures
 
 #: Nivel de Master of Tactics (3).
 MASTER_OF_TACTICS_LEVEL = 3
@@ -58,6 +62,75 @@ class MastermindFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+    # Master of Tactics (3): aliado y enemigo de la ayuda vigente.
+    ayuda_aliado: Any = field(default=None, repr=False, compare=False)
+    ayuda_objetivo: Any = field(default=None, repr=False, compare=False)
+    ayuda_hasta: int = 0
+
+    def reset(self) -> None:
+        """Un combate nuevo empieza sin marca de Master of Tactics."""
+        self._limpiar_ayuda()
+
+    def _limpiar_ayuda(self) -> None:
+        self.ayuda_aliado = None
+        self.ayuda_objetivo = None
+        self.ayuda_hasta = 0
+
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """La ayuda caduca al inicio del siguiente turno del Mastermind."""
+        if actor is self.owner:
+            self._limpiar_ayuda()
+
+    # --- Master of Tactics (3) -------------------------------------------
+
+    def ayuda_activa(self, ctx: Any) -> bool:
+        """¿Sigue vigente la marca de Help y ambos participantes viven?"""
+        if self.ayuda_aliado is None or self.ayuda_objetivo is None:
+            return False
+        if not getattr(self.ayuda_aliado, "alive", False):
+            self._limpiar_ayuda()
+            return False
+        if not getattr(self.ayuda_objetivo, "alive", False):
+            self._limpiar_ayuda()
+            return False
+        if ctx is not None:
+            ronda = int(getattr(ctx, "round", 0) or 0)
+            if ronda > self.ayuda_hasta:
+                self._limpiar_ayuda()
+                return False
+        return True
+
+    def conceder_ayuda(self, aliado: Any, objetivo: Any, ctx: Any) -> None:
+        """Marca al aliado contra ese enemigo (sustituye la ayuda anterior)."""
+        ronda = int(getattr(ctx, "round", 0) or 0) if ctx is not None else 0
+        self.ayuda_aliado = aliado
+        self.ayuda_objetivo = objetivo
+        # La marca vive hasta el inicio del siguiente turno del Mastermind;
+        # on_turn_start la limpia y el límite por ronda evita que sobreviva
+        # si el Mastermind ya no llega a actuar.
+        self.ayuda_hasta = ronda + 1
+
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
+        """Ventaja al aliado ayudado en su primer ataque contra el objetivo.
+
+        Se consume la marca en la primera tirada (acierte o falle); el
+        modo final lo resuelve el motor, así que se cancela con
+        Desventaja por las reglas normales. Sin marca no se toca nada.
+        """
+        if (self.level < MASTER_OF_TACTICS_LEVEL or self.owner is None
+                or attacker is None or target is None):
+            return
+        if not self.ayuda_activa(ctx):
+            return
+        if attacker is not self.ayuda_aliado or target is not self.ayuda_objetivo:
+            return
+        mods.advantage_sources.append("Master of Tactics")
+        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} ataca con "
+                       f"ventaja a {getattr(target, 'name', target)} "
+                       f"(Master of Tactics)")
+        self._limpiar_ayuda()
 
     @property
     def master_of_intrigue(self) -> bool:
@@ -83,6 +156,73 @@ class MastermindFeatures(Trait):
     def soul_of_deceit(self) -> bool:
         """Soul of Deceit (17): dato sin efecto."""
         return self.level >= SOUL_OF_DECEIT_LEVEL
+
+
+class MasterOfTacticsAction(CombatAction):
+    """Master of Tactics (3): acción bonus de Help a un aliado.
+
+    Se ofrece solo si hay al menos un aliado capaz y un enemigo vivo y
+    hostil. El aliado y el enemigo se eligen con ``pick`` uniforme (sin
+    gastar RNG si solo hay uno). La marca concede Ventaja al siguiente
+    ataque del aliado contra ese enemigo.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Ayuda Táctica"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    @staticmethod
+    def _enemigos_validos(trait: MastermindFeatures, ctx: Any) -> list:
+        actor = trait.owner
+        if actor is None or ctx is None:
+            return []
+        validos = []
+        for otro in getattr(ctx, "combatants", None) or []:
+            if otro is actor or not getattr(otro, "alive", False):
+                continue
+            try:
+                if not actor.is_hostile_to(otro):
+                    continue
+            except Exception:
+                continue
+            validos.append(otro)
+        return validos
+
+    def _elegible(self, ctx: Any) -> bool:
+        actor = getattr(ctx, "actor", None)
+        trait = _de(actor, MastermindFeatures)
+        if trait is None or trait.level < MASTER_OF_TACTICS_LEVEL:
+            return False
+        if not aliados_capaces(actor, ctx):
+            return False
+        return bool(self._enemigos_validos(trait, ctx))
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        if getattr(ctx, "rng", None) is None:
+            return False
+        return self._elegible(ctx)
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        trait = _de(actor, MastermindFeatures)
+        rng = getattr(context, "rng", None)
+        if trait is None or trait.level < MASTER_OF_TACTICS_LEVEL or rng is None:
+            return
+        aliados = aliados_capaces(actor, context)
+        enemigos = self._enemigos_validos(trait, context)
+        if not aliados or not enemigos:
+            return
+        aliado = pick(rng, aliados)
+        objetivo = pick(rng, enemigos)
+        trait.conceder_ayuda(aliado, objetivo, context)
+        _log_line(context, f"{getattr(actor, 'name', 'Pícaro')} ayuda a "
+                           f"{getattr(aliado, 'name', aliado)} contra "
+                           f"{getattr(objetivo, 'name', objetivo)} "
+                           f"(Master of Tactics)")
 
 
 def apply_mastermind(pj: Any, level: int | None = None,
@@ -115,6 +255,8 @@ def apply_mastermind(pj: Any, level: int | None = None,
     trait = MastermindFeatures(name="Mastermind", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    pj.actions = list(getattr(pj, "actions", None) or [])
+    pj.actions.append(MasterOfTacticsAction())
     return trait
 
 
@@ -123,6 +265,7 @@ __all__ = [
     "MASTERMIND_TOOLS",
     "MASTER_OF_TACTICS_LEVEL",
     "MISDIRECTION_LEVEL",
+    "MasterOfTacticsAction",
     "MastermindFeatures",
     "SOUL_OF_DECEIT_LEVEL",
     "apply_mastermind",

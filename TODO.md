@@ -156,16 +156,16 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [x]
   `docs/clases/inquisitive.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O20 cerrados.
 
-O21 · Subclase Mastermind (Pícaro) XGE — [ ]
-- [ ] O21a · Sanear "dorado datos": regenerar la entrada del baseline
+O21 · Subclase Mastermind (Pícaro) XGE — [4/6]
+- [x] O21a · Sanear "dorado datos": regenerar la entrada del baseline
   y dejar tools/verificar.py verde. Cierre: diff solo aditivo.
-- [ ] O21b · Receta común `docs/receta_subclase_rogue.md` y enlace en
+- [x] O21b · Receta común `docs/receta_subclase_rogue.md` y enlace en
   AGENTS.md. Cierre: sin código, verificar verde.
-- [ ] O21c · Esqueleto: `MastermindFeatures`, `apply_mastermind`,
+- [x] O21c · Esqueleto: `MastermindFeatures`, `apply_mastermind`,
   registro, fachada, entrada autogenerada del dorado y datos sin
   efecto (Master of Intrigue, Insightful Manipulator, Soul of Deceit).
   Cierre: verde, Rogue base y Assassin/Inquisitive idénticos.
-- [ ] O21d · Master of Tactics: Help como acción adicional, aliado y
+- [x] O21d · Master of Tactics: Help como acción adicional, aliado y
   enemigo con `pick`, marca de Ventaja consumida en el siguiente
   ataque del aliado. Cierre: verde y solo RNG del Mastermind.
 - [ ] O21e · Misdirection: hook previo a la tirada, cobertura al azar,

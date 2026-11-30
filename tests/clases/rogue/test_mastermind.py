@@ -96,7 +96,9 @@ def test_mastermind_no_cambia_las_acciones_del_picaro_base():
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)
     apply_mastermind(pj, level=5)
-    assert _nombres_acciones(pj) == antes
+    nombres = _nombres_acciones(pj)
+    assert "MasterOfTacticsAction" in nombres
+    assert [n for n in nombres if n != "MasterOfTacticsAction"] == antes
 
 
 def test_mastermind_no_cambia_las_acciones_del_assassin():
@@ -108,7 +110,8 @@ def test_mastermind_no_cambia_las_acciones_del_assassin():
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)
     apply_mastermind(pj, level=5)
-    assert _nombres_acciones(pj) == antes
+    nombres = _nombres_acciones(pj)
+    assert [n for n in nombres if n != "MasterOfTacticsAction"] == antes
 
 
 def test_mastermind_no_cambia_las_acciones_del_inquisitive():
@@ -121,7 +124,8 @@ def test_mastermind_no_cambia_las_acciones_del_inquisitive():
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)
     apply_mastermind(pj, level=5)
-    assert _nombres_acciones(pj) == antes
+    nombres = _nombres_acciones(pj)
+    assert [n for n in nombres if n != "MasterOfTacticsAction"] == antes
 
 
 def test_master_of_intrigue_es_dato_sin_efecto():
