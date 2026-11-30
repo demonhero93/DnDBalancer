@@ -69,6 +69,8 @@ Ruta real del test de arquitectura: `tests/arquitectura/test_arquitectura.py` (n
 
 ## §6 Reglas de habilidades (resumen; texto completo en el prompt)
 
+Para añadir una subclase del Rogue, sigue docs/receta_subclase_rogue.md.
+
 Orden de fuentes: 1) **el repo** (lo implementado y congelado por tests
 ES la especificación; en un refactor no se consulta ninguna regla del 5e);
 2) §6 del prompt; 3) API dnd5eapi.co solo si sigue sin entender (primero
