@@ -137,6 +137,25 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [x]
   `docs/clases/assassin.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O19 cerrados.
 
+O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
+- [x] O20a · Esqueleto: `InquisitiveFeatures`, `apply_inquisitive`
+  (errores de clase y nivel), registro en Rogue, fachada, datos sin
+  efecto (Ear for Deceit, Eye for Detail, Unerring Eye con su función
+  de usos). Tests de alta, equivalencia con `apply_class`, activación
+  por nivel y Rogue sin subclase/Assassin idénticos. Cierre: verde.
+- [ ] O20b · Insightful Fighting: acción adicional elegible, objetivo
+  uniforme, prueba enfrentada (empate falla), marca de 10 rondas con
+  reemplazo, tercer supuesto de Sneak Attack. Cierre: verde, solo RNG
+  del Inquisitive.
+- [ ] O20c · Steady Eye: Ventaja en Percepción e Investigación desde
+  el nivel 9 vía `modify_check_modifiers`. Cierre: verde.
+- [ ] O20d · Eye for Weakness: +3d6 aparte del pool, tras los costes
+  de Cunning Strike, duplicado en crítico, solo con marca y Sneak
+  Attack aplicado. Cierre: verde y no sacrificable.
+- [ ] O20e · Cierre: escenario Inquisitive en `tools/dorado.py`,
+  `docs/clases/inquisitive.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
+  TODO, MAPA y puntos de extensión. Cierre: verde y O0-O20 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

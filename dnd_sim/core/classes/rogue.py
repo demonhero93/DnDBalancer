@@ -92,6 +92,25 @@ def stroke_of_luck_uses(level: int) -> int:
     return 1 if _clamp(level) >= 20 else 0
 
 
+def unerring_eye_uses(wis_mod: int) -> int:
+    """Unerring Eye (Inquisitive 13): usos = mod de SAB, mínimo 1.
+
+    Función pura de tabla; los usos se recuperan con un descanso largo
+    (un combate = un día descansado, así que el rasgo se reinicia con
+    ``reset``).
+    """
+    return max(1, int(wis_mod))
+
+
+def eye_for_weakness_dice(level: int) -> int:
+    """Eye for Weakness (Inquisitive 17): 3d6 aparte del pool de Sneak.
+
+    Devuelve 0 por debajo del nivel 17. Son dados que no se pueden
+    sacrificar para pagar Cunning Strike.
+    """
+    return 3 if _clamp(level) >= 17 else 0
+
+
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 ROGUE_FEATURES: dict[int, tuple[str, ...]] = {

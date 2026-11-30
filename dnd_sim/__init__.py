@@ -79,8 +79,9 @@ from .rules.classes.fighter import (
 )
 from .rules.classes.base import apply_class
 from .rules.classes.rogue import (AssassinFeatures, CunningHideAction,
-                                  RogueFeatures, SteadyAimAction,
-                                  apply_assassin, apply_rogue)
+                                  InquisitiveFeatures, RogueFeatures,
+                                  SteadyAimAction, apply_assassin,
+                                  apply_inquisitive, apply_rogue)
 from .rules.checks import (CheckResult, ability_check, ability_check_bonus,
                            skill_bonus, skill_check)
 from .rules.conditions import (
@@ -187,6 +188,8 @@ __all__ = [
     "apply_rogue",
     "apply_assassin",
     "AssassinFeatures",
+    "apply_inquisitive",
+    "InquisitiveFeatures",
     "apply_storm_herald",
     "apply_wild_heart", "apply_wild_magic", "apply_world_tree",
     "apply_zealot",

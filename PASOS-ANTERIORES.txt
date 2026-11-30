@@ -1077,6 +1077,41 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         unica subclase del Picaro; las otras tres siguen en TODO.
    Revertir: git revert <commit O19g>.
 
+2026-11-29 ? O20a: esqueleto del Inquisitive
+   Que: segunda subclase real del Picaro (XGE sobre reglas 2024).
+        InquisitiveFeatures con las propiedades de nivel 3/9/13/17 y
+        apply_inquisitive (exige RogueFeatures y nivel >= 3, mismos
+        mensajes que Assassin, sin competencias nuevas). Registro
+        "inquisitive" en ROGUE_CLASS y reexport en las fachadas.
+        Funciones puras en core/classes/rogue.py: unerring_eye_uses
+        (max(1, mod SAB)) y eye_for_weakness_dice (3 desde nivel 17).
+        Ear for Deceit, Eye for Detail y Unerring Eye quedan como dato
+        sin efecto; crear el rasgo no consume RNG.
+   Ficheros: dnd_sim/core/classes/rogue.py;
+        dnd_sim/core/classes/__init__.py;
+        dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_inquisitive.py;
+        tests/clases/rogue/test_rogue.py; TODO.md;
+        PASOS-ANTERIORES.txt; tools/dorado.json; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1854 -> 1864 tests; acciones del Picaro base y del
+        Assassin identicas; dorado gana solo subclase_rogue_inquisitive.
+   Verificacion: inquisitive 11 OK; rogue 135 OK; suite 1864 OK;
+        arquitectura OK; capas solo la excepcion conocida; dorado OK;
+        mapa y puntos OK; "dorado datos" sigue fallando por el cache
+        goblin-boss ajeno.
+   Commit: "O20a: esqueleto de la subclase Inquisitive" (hash en git log).
+   Decisiones: apply_inquisitive no concede habilidades ni herramientas;
+        Insight, Perception, Investigation y Expertise siguen viniendo
+        de apply_rogue. Unerring Eye y Eye for Weakness se exponen como
+        funciones puras para congelar sus numeros sin conectar rasgos
+        sin efecto. El test de registro del Picaro se amplia a las dos
+        subclases.
+   Revertir: git revert <commit O20a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

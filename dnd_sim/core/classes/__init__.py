@@ -36,6 +36,7 @@ __all__ = [
     "assassinate_extra_damage",
     "cunning_strike_max_effects",
     "expertise_count",
+    "eye_for_weakness_dice",
     "extra_attacks_for",
     "eldritch_knight_cantrips",
     "eldritch_knight_prepared",
@@ -60,6 +61,7 @@ __all__ = [
     "stroke_of_luck_uses",
     "superiority_die_sides",
     "superiority_dice_count",
+    "unerring_eye_uses",
     "warding_maneuver_uses",
     "weapon_mastery_count",
     "RUNES",
@@ -88,9 +90,11 @@ _ROGUE_EXPORTS = frozenset({
     "assassinate_extra_damage",
     "cunning_strike_max_effects",
     "expertise_count",
+    "eye_for_weakness_dice",
     "rogue_weapon_mastery_count",
     "sneak_attack_dice",
     "stroke_of_luck_uses",
+    "unerring_eye_uses",
 })
 
 

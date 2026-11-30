@@ -6,7 +6,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/backgrounds.py · 35 · Transfondos (backgrounds): datos puros de sus competencias. · normalize_tool, Background
 - dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
 - dnd_sim/core/classes/fighter.py · 425 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
-- dnd_sim/core/classes/rogue.py · 118 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
+- dnd_sim/core/classes/rogue.py · 137 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
 - dnd_sim/core/combat_state.py · 134 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
 - dnd_sim/core/dice.py · 81 · Tiradas de dados. · RollMode, D20Result, roll_dice, doblar_dados, roll_d20, d20
 - dnd_sim/core/enums.py · 56 · Enums puros del dominio: tipo de daño y alcance de un ataque. · DamageType, parse_damage_type, AttackRange
@@ -77,6 +77,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/actions.py · 107 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 549 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/assassin.py · 187 · Subclase Assassin (Asesino, PHB 2024) del Pícaro. · DEATH_STRIKE_LEVEL, INFILTRATION_LEVEL, ENVENOM_LEVEL, AssassinFeatures, apply_assassin
+- dnd_sim/rules/classes/rogue/subclasses/inquisitive.py · 133 · Subclase Inquisitive (XGE) del Pícaro sobre las reglas 2024. · STEADY_EYE_LEVEL, UNERRING_EYE_LEVEL, EYE_FOR_WEAKNESS_LEVEL, MARK_ROUNDS, InquisitiveFeatures, apply_inquisitive
 - dnd_sim/rules/conditions.py · 708 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 447 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
@@ -97,22 +98,22 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 210 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 213 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
-- dnd_sim/core/classes/__init__.py · 112 · Fachada pública de las tablas de clases, separadas por clase. · —
+- dnd_sim/core/classes/__init__.py · 116 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
 - dnd_sim/engine/__init__.py · 5 · Capa **engine**: orquestacion de la simulacion. · —
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
 - dnd_sim/model/__init__.py · 6 · Capa **model**: dataclasses del dominio (combatientes, acciones). · —
 - dnd_sim/rules/__init__.py · 7 · Capa **rules**: reglas del D&D 5e. · —
-- dnd_sim/rules/classes/__init__.py · 74 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
+- dnd_sim/rules/classes/__init__.py · 76 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
 - dnd_sim/rules/classes/barbarian/__init__.py · 120 · Paquete de la clase bárbaro: código base + registro de sus subclases. · BARBARIAN_CLASS
 - dnd_sim/rules/classes/barbarian/subclasses/__init__.py · 85 · Subclases del bárbaro: reexporta la de cada una (fachada del paquete). · —
 - dnd_sim/rules/classes/fighter/__init__.py · 87 · Paquete de la clase Fighter (Guerrero): código base + sus subclases. · FIGHTER_CLASS
 - dnd_sim/rules/classes/fighter/subclasses/__init__.py · 30 · Subclases del Fighter: Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai. · —
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/__init__.py · 154 · Subclase Battle Master (Maestro de Batalla, PHB 2024) del Fighter. · apply_battle_master
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/__init__.py · 134 · Subclase Rune Knight (Caballero de las Runas, TCE) del Guerrero. · apply_rune_knight
-- dnd_sim/rules/classes/rogue/__init__.py · 33 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
-- dnd_sim/rules/classes/rogue/subclasses/__init__.py · 10 · Subclases del Pícaro (PHB 2024). · —
+- dnd_sim/rules/classes/rogue/__init__.py · 39 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
+- dnd_sim/rules/classes/rogue/subclasses/__init__.py · 13 · Subclases del Pícaro. · —
 - dnd_sim/rules/spells/__init__.py · 100 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —
 - dnd_sim/rules/traits/__init__.py · 231 · Rasgos especiales de monstruos (features de la ficha). · —
