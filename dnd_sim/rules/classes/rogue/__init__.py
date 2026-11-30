@@ -16,7 +16,8 @@ from ..base import ClassDef, SubclassDef, register_class
 from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
 from .subclasses import (AssassinFeatures, InquisitiveFeatures,
-                         apply_assassin, apply_inquisitive)
+                         InsightfulFightingAction, apply_assassin,
+                         apply_inquisitive)
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
 ROGUE_CLASS = register_class(ClassDef(
@@ -35,5 +36,6 @@ ROGUE_CLASS = register_class(ClassDef(
 ))
 
 __all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
-           "ROGUE_CLASS", "RogueFeatures", "SteadyAimAction",
-           "apply_assassin", "apply_inquisitive", "apply_rogue"]
+           "InsightfulFightingAction", "ROGUE_CLASS", "RogueFeatures",
+           "SteadyAimAction", "apply_assassin", "apply_inquisitive",
+           "apply_rogue"]

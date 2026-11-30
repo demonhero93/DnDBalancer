@@ -152,12 +152,13 @@ class RogueFeatures(Trait):
         """Sneak Attack (1): +Xd6 una vez por turno si se cumple la regla.
 
         Requisitos: ataque con arma Finesse o a distancia, dueño del
-        rasgo, flag del turno libre, sin Desventaja y con Ventaja neta o
+        rasgo, flag del turno libre, sin Desventaja y con Ventaja neta,
         un aliado capaz del atacante (convención ``_condicion_posicional``
-        de Martial Advantage/Pack Tactics). Los dados se duplican en
-        crítico (``roll_dice(..., crit=crit)``) y el motor los suma al
-        daño del arma, así que conservan su tipo. Sin condiciones no se
-        consulta el RNG.
+        de Martial Advantage/Pack Tactics) o una marca de subclase
+        (Insightful Fighting, vía ``marca_permite_sneak``). Los dados se
+        duplican en crítico (``roll_dice(..., crit=crit)``) y el motor
+        los suma al daño del arma, así que conservan su tipo. Sin
+        condiciones no se consulta el RNG.
         """
         if (attacker is not self.owner or self.sneak_used_this_turn
                 or rng is None or target is None):
@@ -172,7 +173,8 @@ class RogueFeatures(Trait):
         if desventaja:
             return 0
         if not ventaja and not _condicion_posicional(attacker, ctx, rng):
-            return 0
+            if not _marca_permite_sneak(attacker, target, ctx):
+                return 0
         self.sneak_aplicado = True
         efectos = self._elegir_cunning_strike(target, rng)
         pagados = sum(ROGUE_CUNNING_STRIKES[e] for e in efectos)
@@ -452,6 +454,20 @@ def _rasgo(actor: Any) -> RogueFeatures | None:
         if isinstance(trait, RogueFeatures):
             return trait
     return None
+
+
+def _marca_permite_sneak(attacker: Any, target: Any, ctx: Any) -> bool:
+    """¿Algún rasgo del atacante marca al objetivo para Sneak Attack?
+
+    Duck-typing para subclases (Insightful Fighting): el primer método
+    ``marca_permite_sneak(target, ctx)`` que devuelva True habilita el
+    Sneak Attack sin Ventaja. Sin rasgo que lo defina no se consume RNG.
+    """
+    for trait in getattr(attacker, "traits", None) or ():
+        metodo = getattr(trait, "marca_permite_sneak", None)
+        if metodo is not None and metodo(target, ctx):
+            return True
+    return False
 
 
 def _es_arma_apta(atk: Any, rango: Any) -> bool:

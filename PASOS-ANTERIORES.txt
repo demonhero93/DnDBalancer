@@ -1112,6 +1112,44 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         subclases.
    Revertir: git revert <commit O20a>.
 
+2026-11-30 ? O20b: Insightful Fighting
+   Que: accion adicional "Lucha Perspicaz" anadida solo al Inquisitive
+        desde nivel 3. Solo se ofrece con al menos un enemigo vivo,
+        visible (ni el Picaro Cegado ni el objetivo Invisible), no
+        Incapacitated y distinto de la marca vigente. La usa con pick
+        no/si y elige objetivo con pick uniforme. Prueba enfrentada
+        Intuicion (SAB) contra Engano (CAR) por skill_check normal
+        (Reliable Talent, Stroke of Luck y guia incluidos); empate =
+        fallo y gasta la accion bonus. Al ganar marca al objetivo 10
+        rondas (marca_hasta = ronda + 9), sustituye la anterior, se
+        limpia si el objetivo muere o expira y en reset(). La marca es
+        tercer supuesto de Sneak Attack via marca_permite_sneak
+        (duck-typing) en extra_attack_damage, despues de Ventaja y
+        posicion y antes de Cunning Strike; no anula Desventaja.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
+        dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_inquisitive.py;
+        tests/clases/rogue/test_inquisitive_fighting.py; TODO.md;
+        PASOS-ANTERIORES.txt; tools/dorado.json; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1864 -> 1879 tests; Picaro base y Assassin sin
+        cambios de acciones ni RNG; dorado solo cambia
+        subclase_rogue_inquisitive (aparece Lucha Perspicaz).
+   Verificacion: fighting 15 OK; rogue 150 OK; suite 1879 OK;
+        arquitectura OK; capas solo la excepcion conocida; dorado OK;
+        mapa y puntos OK; "dorado datos" sigue fallando por el cache
+        goblin-boss ajeno.
+   Commit: "O20b: Insightful Fighting" (hash en git log).
+   Decisiones: la prueba enfrentada reutiliza skill_check con DC
+        (Engano + 1) para que el empate falle y Stroke/Reliable se
+        apliquen por el camino normal. El objetivo elegible excluye la
+        marca vigente para no gastar la accion por nada. La duracion se
+        mide por ronda de combate, no con ConditionInstance.
+   Revertir: git revert <commit O20b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

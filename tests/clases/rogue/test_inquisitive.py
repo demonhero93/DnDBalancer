@@ -76,7 +76,9 @@ def test_inquisitive_no_cambia_las_acciones_del_picaro_base():
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)
     apply_inquisitive(pj, level=5)
-    assert _nombres_acciones(pj) == antes
+    nombres = _nombres_acciones(pj)
+    assert "InsightfulFightingAction" in nombres
+    assert [n for n in nombres if n != "InsightfulFightingAction"] == antes
 
 
 def test_inquisitive_no_cambia_las_acciones_del_assassin():
@@ -88,7 +90,8 @@ def test_inquisitive_no_cambia_las_acciones_del_assassin():
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)
     apply_inquisitive(pj, level=5)
-    assert _nombres_acciones(pj) == antes
+    nombres = _nombres_acciones(pj)
+    assert [n for n in nombres if n != "InsightfulFightingAction"] == antes
 
 
 def test_ear_for_deceit_y_eye_for_detail_son_dato_sin_efecto():

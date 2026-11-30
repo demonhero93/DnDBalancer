@@ -31,7 +31,12 @@ from .....core.classes.rogue import (
     ROGUE_SUBCLASS_LEVEL,
     unerring_eye_uses,
 )
-from ...common import _de
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....model.actions import ActionType, CombatAction
+from ....checks import skill_check
+from ...common import _contexto, _de
+from ....conditions import Condition
 from ..features import RogueFeatures
 from ....traits.base import Trait
 
@@ -58,6 +63,15 @@ class InquisitiveFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+    # Insightful Fighting (3): objetivo marcado y última ronda en que la
+    # marca sigue activa (1 minuto = 10 rondas).
+    marca: Any = field(default=None, repr=False, compare=False)
+    marca_hasta: int = 0
+
+    def reset(self) -> None:
+        """Un combate nuevo empieza sin marca de Insightful Fighting."""
+        self.marca = None
+        self.marca_hasta = 0
 
     @property
     def ear_for_deceit(self) -> bool:
@@ -93,6 +107,122 @@ class InquisitiveFeatures(Trait):
             pass
         return unerring_eye_uses(wis)
 
+    # --- Insightful Fighting (3) -----------------------------------------
+
+    def marca_activa(self, ctx: Any, target: Any = None) -> bool:
+        """¿Sigue viva la marca y corresponde a ``target`` (si se indica)?"""
+        if self.marca is None:
+            return False
+        if not getattr(self.marca, "alive", True):
+            self.marca = None
+            return False
+        if ctx is not None:
+            ronda = int(getattr(ctx, "round", 0) or 0)
+            if ronda > self.marca_hasta:
+                self.marca = None
+                return False
+        return target is None or target is self.marca
+
+    def marcar(self, target: Any, ctx: Any) -> None:
+        """Marca al objetivo durante 10 rondas (sustituye la anterior)."""
+        ronda = int(getattr(ctx, "round", 0) or 0) if ctx is not None else 0
+        self.marca = target
+        self.marca_hasta = ronda + MARK_ROUNDS - 1
+
+    def marca_permite_sneak(self, target: Any, ctx: Any) -> bool:
+        """Enganche para el Sneak Attack: la marca sustituye a la Ventaja.
+
+        El ataque ya comprobó arma, Desventaja y el límite de una vez
+        por turno; aquí solo se mira que el objetivo sea el marcado y
+        que la marca siga vigente. Sin marca ni consulta ni RNG.
+        """
+        return self.marca_activa(ctx, target)
+
+    def _objetivos_elegibles(self, ctx: Any) -> list:
+        """Enemigos visibles, vivos, no Incapacitated y sin marca vigente."""
+        actor = self.owner
+        if actor is None or ctx is None:
+            return []
+        try:
+            ciego = actor.conditions.has(Condition.BLINDED)
+        except Exception:
+            ciego = False
+        if ciego:
+            return []
+        validos = []
+        for otro in getattr(ctx, "combatants", ()) or ():
+            if otro is actor or not getattr(otro, "alive", True):
+                continue
+            try:
+                if not actor.is_hostile_to(otro):
+                    continue
+                if otro.conditions.has(Condition.INCAPACITATED):
+                    continue
+                if otro.conditions.has(Condition.INVISIBLE):
+                    continue
+            except Exception:
+                continue
+            if self.marca_activa(ctx, otro):
+                continue
+            validos.append(otro)
+        return validos
+
+    def resolver_insightful_fighting(self, target: Any, ctx: Any,
+                                     rng: Any) -> bool:
+        """Prueba enfrentada Intuición vs Engaño; empate = fallo."""
+        engaño = skill_check(target, "deception", 0, rng, ctx=ctx)
+        insight = skill_check(self.owner, "insight", engaño.total + 1,
+                              rng, ctx=ctx)
+        if not insight.success:
+            _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} falla "
+                           f"Intuición contra {getattr(target, 'name', target)} "
+                           f"({insight.total} vs {engaño.total})")
+            return False
+        self.marcar(target, ctx)
+        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
+                       f"{getattr(target, 'name', target)} con Lucha "
+                       f"Perspicaz ({insight.total} vs {engaño.total})")
+        return True
+
+
+class InsightfulFightingAction(CombatAction):
+    """Insightful Fighting (3): acción bonus para marcar a un enemigo.
+
+    Solo se ofrece a Inquisitive de nivel >= 3 con al menos un objetivo
+    elegible. La acción bonus se gasta aunque la prueba enfrentada
+    falle; el empate cuenta como fallo. La elección de objetivo y el
+    «no»/«sí» de uso son ``pick`` uniformes.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Lucha Perspicaz"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        trait = _de(actor, InquisitiveFeatures)
+        rng = getattr(ctx, "rng", None)
+        if (trait is None or trait.level < ROGUE_SUBCLASS_LEVEL
+                or rng is None or not trait._objetivos_elegibles(ctx)):
+            return False
+        return pick(rng, ("no", "si")) == "si"
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        trait = _de(actor, InquisitiveFeatures)
+        rng = getattr(context, "rng", None)
+        if trait is None or trait.level < ROGUE_SUBCLASS_LEVEL or rng is None:
+            return
+        validos = trait._objetivos_elegibles(context)
+        if not validos:
+            return
+        objetivo = pick(rng, validos)
+        trait.resolver_insightful_fighting(objetivo, context, rng)
+
 
 def apply_inquisitive(pj: Any, level: int | None = None,
                       rng: random.Random | None = None
@@ -120,12 +250,15 @@ def apply_inquisitive(pj: Any, level: int | None = None,
     trait = InquisitiveFeatures(name="Inquisitive", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    pj.actions = list(getattr(pj, "actions", None) or [])
+    pj.actions.append(InsightfulFightingAction())
     return trait
 
 
 __all__ = [
     "EYE_FOR_WEAKNESS_LEVEL",
     "InquisitiveFeatures",
+    "InsightfulFightingAction",
     "MARK_ROUNDS",
     "STEADY_EYE_LEVEL",
     "UNERRING_EYE_LEVEL",

@@ -2077,51 +2077,53 @@
   "subclase_rogue_inquisitive": {
     "action_limits": {},
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 1.3033333333333332,
-      "Daga": 10.396666666666667,
-      "Esquivar": 1.1733333333333333,
-      "Multiattack": 10.903333333333334,
-      "Puntería Firme": 4.97
+      "Acción Astuta: Esconderse": 1.2566666666666666,
+      "Daga": 10.146666666666667,
+      "Esquivar": 1.13,
+      "Lucha Perspicaz": 2.1366666666666667,
+      "Multiattack": 10.676666666666666,
+      "Puntería Firme": 4.226666666666667
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 391,
-      "Daga": 3119,
-      "Esquivar": 352,
-      "Multiattack": 3271,
-      "Puntería Firme": 1491
+      "Acción Astuta: Esconderse": 377,
+      "Daga": 3044,
+      "Esquivar": 339,
+      "Lucha Perspicaz": 641,
+      "Multiattack": 3203,
+      "Puntería Firme": 1268
     },
     "any_pj_downed_rate": 1.0,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 4.213333333333333,
+    "attacks_vs_at_range_avg": 4.1033333333333335,
     "conditions_applied_avg": {
-      "grappled": 0.13,
-      "invisible": 0.9533333333333334,
+      "grappled": 0.09666666666666666,
+      "invisible": 0.8933333333333333,
       "prone": 0.12
     },
     "damage_dealt_avg": {
-      "Gladiator": 54.28,
-      "Pícaro [inquisitive]": 35.95
+      "Gladiator": 54.14,
+      "Pícaro [inquisitive]": 33.14
     },
     "damage_received_avg": {
-      "Gladiator": 35.95,
-      "Pícaro [inquisitive]": 54.28
+      "Gladiator": 33.14,
+      "Pícaro [inquisitive]": 54.14
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.26,
-      "prone": 0.15
+      "grappled": 0.21,
+      "prone": 0.18666666666666668
     },
     "escape_successes_avg": {
-      "grappled": 0.13,
+      "grappled": 0.08,
       "prone": 0.11333333333333333
     },
     "hp_left_avg": {
-      "Gladiator": 76.05,
+      "Gladiator": 78.86,
       "Pícaro [inquisitive]": 0
     },
     "hp_left_pct_avg": {
-      "Gladiator": 67.90178571428571,
+      "Gladiator": 70.41071428571428,
       "Pícaro [inquisitive]": 0.0
     },
     "hp_max": {
@@ -2130,7 +2132,7 @@
     },
     "hp_min_frac_p10": 0.0,
     "hp_min_frac_p10_by_name": {
-      "Gladiator": 0.45535714285714285,
+      "Gladiator": 0.48214285714285715,
       "Pícaro [inquisitive]": 0.0
     },
     "hp_min_frac_p25": 0.0,
@@ -2144,14 +2146,14 @@
     "pj_downed_rate": {
       "Pícaro [inquisitive]": 1.0
     },
-    "rounds_avg": 11.566666666666666,
-    "rounds_max": 25,
-    "rounds_median": 11.0,
-    "rounds_p10": 8,
-    "rounds_p50": 11,
+    "rounds_avg": 11.303333333333333,
+    "rounds_max": 24,
+    "rounds_median": 10.0,
+    "rounds_p10": 7,
+    "rounds_p50": 10,
     "rounds_p90": 16,
-    "rounds_p99": 21,
-    "rounds_std": 3.5363194928563164,
+    "rounds_p99": 22,
+    "rounds_std": 3.6052723737449974,
     "teams": {
       "Gladiator": "NPC",
       "Pícaro [inquisitive]": "PJ"

@@ -143,7 +143,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
   efecto (Ear for Deceit, Eye for Detail, Unerring Eye con su función
   de usos). Tests de alta, equivalencia con `apply_class`, activación
   por nivel y Rogue sin subclase/Assassin idénticos. Cierre: verde.
-- [ ] O20b · Insightful Fighting: acción adicional elegible, objetivo
+- [x] O20b · Insightful Fighting: acción adicional elegible, objetivo
   uniforme, prueba enfrentada (empate falla), marca de 10 rondas con
   reemplazo, tercer supuesto de Sneak Attack. Cierre: verde, solo RNG
   del Inquisitive.

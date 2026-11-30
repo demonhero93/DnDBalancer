@@ -7,7 +7,8 @@ añadir otra (Arcane Trickster, Soulknife, Thief...) está en
 from __future__ import annotations
 
 from .assassin import ASSASSIN_TOOLS, AssassinFeatures, apply_assassin
-from .inquisitive import InquisitiveFeatures, apply_inquisitive
+from .inquisitive import (InquisitiveFeatures, InsightfulFightingAction,
+                          apply_inquisitive)
 
 __all__ = ["ASSASSIN_TOOLS", "AssassinFeatures", "InquisitiveFeatures",
-           "apply_assassin", "apply_inquisitive"]
+           "InsightfulFightingAction", "apply_assassin", "apply_inquisitive"]
