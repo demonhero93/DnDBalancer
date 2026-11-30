@@ -1170,6 +1170,33 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         parametro skill; no se anade estado ni se toca el motor.
    Revertir: git revert <commit O20c>.
 
+2026-11-30 ? O20d: Eye for Weakness
+   Que: desde nivel 17, cuando el Sneak Attack se aplica contra el
+        objetivo marcado, se suman 3d6 aparte del pool. Los dados se
+        anaden DESPUES de restar los costes de Cunning Strike, no se
+        pueden sacrificar, no cuentan para el limite de efectos y se
+        duplican en critico. Si el pool queda a cero por los costes, el
+        3d6 sigue aplicandose. Sin marca, sin Sneak o a nivel 16 no se
+        tira nada. Enganche duck-typing dano_ojo_debilidad en
+        extra_attack_damage.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
+        tests/clases/rogue/test_inquisitive_eye_for_weakness.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1883 -> 1891 tests; dorado identico (el escenario
+        inquisitive sigue a nivel 5).
+   Verificacion: eye_for_weakness 8 OK; rogue 162 OK; suite 1891 OK;
+        arquitectura OK; capas solo la excepcion conocida; dorado OK;
+        mapa y puntos OK; "dorado datos" sigue fallando por el cache
+        goblin-boss ajeno.
+   Commit: "O20d: Eye for Weakness" (hash en git log).
+   Decisiones: el 3d6 se tira en el mismo punto que el pool (tipo del
+        arma, antes de resistencias) pero con una llamada aparte a
+        roll_dice y nunca se pasa a _elegir_cunning_strike. El critico
+        se propaga a ambos roll_dice.
+   Revertir: git revert <commit O20d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

@@ -181,9 +181,12 @@ class RogueFeatures(Trait):
         self.sneak_used_this_turn = True
         self._cunning_pendiente = efectos
         dados = sneak_attack_dice(self.level) - pagados
-        if dados <= 0:
-            return 0
-        return int(roll_dice(f"{dados}d6", rng, crit=crit))
+        dano = 0
+        if dados > 0:
+            dano = int(roll_dice(f"{dados}d6", rng, crit=crit))
+        # Eye for Weakness (Inquisitive 17): 3d6 aparte del pool, no
+        # sacrificables y sumados tras los costes de Cunning Strike.
+        return dano + _dano_ojo_debilidad(attacker, target, ctx, rng, crit)
 
     def _elegir_cunning_strike(self, target: Any,
                                rng: Any) -> tuple[str, ...]:
@@ -468,6 +471,22 @@ def _marca_permite_sneak(attacker: Any, target: Any, ctx: Any) -> bool:
         if metodo is not None and metodo(target, ctx):
             return True
     return False
+
+
+def _dano_ojo_debilidad(attacker: Any, target: Any, ctx: Any, rng: Any,
+                        crit: bool) -> int:
+    """Daño extra de subclase al Sneak Attack (Eye for Weakness).
+
+    Duck-typing: el primer método ``dano_ojo_debilidad(target, ctx, rng,
+    crit)`` devuelve los dados aparte que correspondan (0 si no aplica).
+    """
+    for trait in getattr(attacker, "traits", None) or ():
+        metodo = getattr(trait, "dano_ojo_debilidad", None)
+        if metodo is not None:
+            extra = metodo(target, ctx, rng, crit=crit)
+            if extra:
+                return int(extra)
+    return 0
 
 
 def _es_arma_apta(atk: Any, rango: Any) -> bool:

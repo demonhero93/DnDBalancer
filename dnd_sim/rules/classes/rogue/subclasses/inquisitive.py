@@ -29,8 +29,10 @@ from .....core.classes.rogue import (
     MAX_LEVEL,
     MIN_LEVEL,
     ROGUE_SUBCLASS_LEVEL,
+    eye_for_weakness_dice,
     unerring_eye_uses,
 )
+from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
@@ -151,6 +153,24 @@ class InquisitiveFeatures(Trait):
         que la marca siga vigente. Sin marca ni consulta ni RNG.
         """
         return self.marca_activa(ctx, target)
+
+    def dano_ojo_debilidad(self, target: Any, ctx: Any, rng: Any, *,
+                           crit: bool = False) -> int:
+        """Eye for Weakness (17): 3d6 aparte contra el objetivo marcado.
+
+        Solo se llama cuando el Sneak Attack de este ataque ya se aplicó;
+        los dados son independientes del pool, no pagan Cunning Strike y
+        se duplican en crítico como el resto.
+        """
+        if (self.level < EYE_FOR_WEAKNESS_LEVEL
+                or self.owner is None or rng is None):
+            return 0
+        if not self.marca_activa(ctx, target):
+            return 0
+        dados = eye_for_weakness_dice(self.level)
+        if dados <= 0:
+            return 0
+        return int(roll_dice(f"{dados}d6", rng, crit=crit))
 
     def _objetivos_elegibles(self, ctx: Any) -> list:
         """Enemigos visibles, vivos, no Incapacitated y sin marca vigente."""

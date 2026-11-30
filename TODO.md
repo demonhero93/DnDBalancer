@@ -149,7 +149,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
   del Inquisitive.
 - [x] O20c · Steady Eye: Ventaja en Percepción e Investigación desde
   el nivel 9 vía `modify_check_modifiers`. Cierre: verde.
-- [ ] O20d · Eye for Weakness: +3d6 aparte del pool, tras los costes
+- [x] O20d · Eye for Weakness: +3d6 aparte del pool, tras los costes
   de Cunning Strike, duplicado en crítico, solo con marca y Sneak
   Attack aplicado. Cierre: verde y no sacrificable.
 - [ ] O20e · Cierre: escenario Inquisitive en `tools/dorado.py`,

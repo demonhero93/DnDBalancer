@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1795921883.4385889,
-    "seen": 1796056184.1428735,
-    "ast_hash": "fa9033f44dd5724d1daf138db1b33427",
+    "mtime": 1796056315.7545838,
+    "seen": 1796056479.2750125,
+    "ast_hash": "c2d90c8391ea4357c55bdce674619456",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1795921867.5938156,
-    "seen": 1796056184.1428735,
-    "ast_hash": "e1440cea181b0b64d22714659467bf4b",
+    "mtime": 1796056303.924857,
+    "seen": 1796056479.2750125,
+    "ast_hash": "8f0d7923fc5116c4c9e03c130912272c",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796056162.9464345,
-    "seen": 1796056184.1428735,
-    "ast_hash": "bcc07b0576eaf24254a640cff9046c4f",
+    "mtime": 1796056460.3062851,
+    "seen": 1796056479.2750125,
+    "ast_hash": "b915d3109b2ce538a4bb5b49a3abd632",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796056163.9561045,
-    "seen": 1796056184.1428735,
-    "ast_hash": "179645e3d1c27e99528be55a1ae97a60",
+    "mtime": 1796056461.3734903,
+    "seen": 1796056479.2750125,
+    "ast_hash": "52dadd6366461ef80b52326f10b90176",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/inquisitive.py": {
-    "mtime": 1796055956.6107166,
-    "seen": 1796056184.1428735,
-    "ast_hash": "c444e1f07d6db3cf9e521f375ed0f15e",
+    "mtime": 1796056338.7512445,
+    "seen": 1796056479.2750125,
+    "ast_hash": "eb36aff95aad700ad4a06edcbccbaa88",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_inquisitive.py": {
@@ -1899,6 +1899,12 @@
     "mtime": 1796055925.0481477,
     "seen": 1796056184.1428735,
     "ast_hash": "9bab4d6576dfbc02de0b659af6d81efd",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_inquisitive_steady_eye.py": {
+    "mtime": 1796056347.2285297,
+    "seen": 1796056479.2750125,
+    "ast_hash": "089968c8f4216794b97e2c9d5c4b3b53",
     "semantic_hash": ""
   }
 }
