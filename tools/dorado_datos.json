@@ -32,6 +32,14 @@
       "kind": "monstruo",
       "sha256": "41147d49708a538059dc91bb248abb106300f2d953b8d97862ec44056a4ea4d9"
     },
+    "cache/monsters/goblin-boss.json": {
+      "kind": "monstruo",
+      "sha256": "a1cf310ccd04f61c5b0a7f6af21fc7f1a3e87f2d31a134ebdf998c8f5c8be7b4"
+    },
+    "cache/monsters/goblin-minion.json": {
+      "kind": "monstruo",
+      "sha256": "01ac82fd6648637baa37e1a81ba1772c1f343fa5546a15926697a6bc8cac82b3"
+    },
     "cache/monsters/lich.json": {
       "kind": "monstruo",
       "sha256": "9e5e7a750ffcbe3de090c51892c3cc66ca8ec9c944d9698ab7801db64f055ab9"
@@ -1490,9 +1498,9 @@
     "errores_parser": 1,
     "hechizos_cache": 271,
     "hechizos_fixtures": 59,
-    "monstruos_cache": 17,
+    "monstruos_cache": 19,
     "monstruos_fixtures": 24,
-    "total": 371
+    "total": 373
   },
   "version": 1
 }
