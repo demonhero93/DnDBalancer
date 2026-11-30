@@ -1197,19 +1197,46 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         se propaga a ambos roll_dice.
    Revertir: git revert <commit O20d>.
 
+2026-11-30 ? O20e: cierre del Inquisitive
+   Que: cierre de O20. docs/clases/inquisitive.md documenta los seis
+        rasgos, la traduccion y las decisiones. tools/dorado.py anade
+        subclase_rogue_inquisitive_17 (nivel 17, gladiador) ademas del
+        escenario automatico de registro; _combatiente_subclase acepta
+        un level opcional en el escenario. AGENTS §6 y ARCHITECTURE
+        reflejan Picaro base + Assassin + Inquisitive (2 subclases), y
+        docs/clases/rogue.md deja de decir "sin subclase". TODO cierra
+        O20 y lista las cuatro subclases restantes (Arcane Trickster,
+        Soulknife, Swashbuckler y Thief).
+   Ficheros: docs/clases/inquisitive.md; docs/clases/rogue.md;
+        tools/dorado.py; tools/dorado.json; AGENTS.md; ARCHITECTURE.md;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1891 tests; 24 escenarios dorados (solo se anade
+        subclase_rogue_inquisitive_17); resto de hashes intactos.
+   Verificacion: suite 1891 OK; arquitectura OK; capas solo la
+        excepcion conocida; dorado --comparar OK; mapa y puntos OK;
+        estado.py 115 modulos / 26303 lineas / 1891 tests; "dorado
+        datos" sigue fallando por el cache goblin-boss ajeno.
+   Commit: "O20e: cierre del Inquisitive" (hash en git log).
+   Decisiones: el escenario nivel 17 usa la plantilla del Picaro y
+        ejercita Insightful Fighting y Eye for Weakness; los escenarios
+        previos no se tocan. El dorado automatico de registro sigue a
+        nivel 5. O0-O20 quedan cerrados.
+   Revertir: git revert <commit O20e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 + Assassin (1 subclase); helpers comunes en
+     base 1-20 + Assassin e Inquisitive (2 subclases); helpers comunes en
      rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
-   - Pícaro: docs/clases/rogue.md y docs/clases/assassin.md; subclases
-     restantes en TODO.md.
+   - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md y
+     docs/clases/inquisitive.md; subclases restantes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O19 cerrados.
+   - O0-O20 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

@@ -6,9 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O19 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
-Trickster, Soulknife y Swashbuckler; ver "Pícaro: pendientes reales")
-o nueva clase del PHB 2024.
+O0-O20 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
+Trickster, Soulknife, Swashbuckler y Thief; ver "Pícaro: pendientes
+reales") o nueva clase del PHB 2024.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -137,7 +137,7 @@ O19 · Subclase Assassin (Pícaro) PHB 2024 — [x]
   `docs/clases/assassin.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O19 cerrados.
 
-O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
+O20 · Subclase Inquisitive (Pícaro) XGE — [x]
 - [x] O20a · Esqueleto: `InquisitiveFeatures`, `apply_inquisitive`
   (errores de clase y nivel), registro en Rogue, fachada, datos sin
   efecto (Ear for Deceit, Eye for Detail, Unerring Eye con su función
@@ -152,7 +152,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
 - [x] O20d · Eye for Weakness: +3d6 aparte del pool, tras los costes
   de Cunning Strike, duplicado en crítico, solo con marca y Sneak
   Attack aplicado. Cierre: verde y no sacrificable.
-- [ ] O20e · Cierre: escenario Inquisitive en `tools/dorado.py`,
+- [x] O20e · Cierre: escenario Inquisitive en `tools/dorado.py`,
   `docs/clases/inquisitive.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O20 cerrados.
 
@@ -271,10 +271,11 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 
 ## Pícaro: pendientes reales
 
-- **Subclases pendientes**: Assassin ya está implementada y registrada.
-  Faltan Arcane Trickster, Soulknife y Swashbuckler; la receta está en
-  `docs/clases/rogue.md` y el contrato de registro (nivel 3, subclase
-  desconocida) ya está congelado en `tests/clases/rogue/test_subclases.py`.
+- **Subclases pendientes**: Assassin e Inquisitive ya están implementadas
+  y registradas. Faltan Arcane Trickster, Soulknife, Swashbuckler y Thief;
+  la receta está en `docs/clases/rogue.md` y el contrato de registro
+  (nivel 3, subclase desconocida) ya está congelado en
+  `tests/clases/rogue/test_subclases.py`.
 - **Datos sin efecto congelados** (reabrir SOLO si el sim modela la
   mecánica; tests en `tests/clases/rogue/`):
   - Thieves' Cant: sin modelo de idiomas.

@@ -1,6 +1,7 @@
 ## Rogue / Pícaro (PHB 2024)
 
-Base implementada de niveles 1-20 sin subclase. Tablas y funciones
+Base implementada de niveles 1-20, con Assassin (PHB 2024) e
+Inquisitive (XGE) como subclases reales. Tablas y funciones
 puras en `core/classes/rogue.py` (`ROGUE_*`, `sneak_attack_dice`,
 `expertise_count`, `cunning_strike_max_effects`, `stroke_of_luck_uses`);
 el rasgo vive en `rules/classes/rogue/features.py` y las acciones bonus

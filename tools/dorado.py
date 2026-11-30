@@ -71,6 +71,16 @@ def _escenarios_subclases() -> dict[str, dict]:
                 "seed": semilla,
                 "monster": "gladiator",
             }
+    # Escenario extra del Inquisitive a nivel 17: cubre Insightful
+    # Fighting y Eye for Weakness (el de registro usa el nivel de la
+    # plantilla del Pícaro).
+    escenarios["subclase_rogue_inquisitive_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "inquisitive",
+        "seed": 20201117,
+        "monster": "gladiator",
+        "level": 17,
+    }
     return escenarios
 
 
@@ -128,7 +138,7 @@ def _combatiente_subclase(escenario: dict) -> object:
         name=f"{plantilla_nombre} [{escenario['subclass_name']}]",
         max_hp=plantilla["max_hp"],
         ac=plantilla["ac"],
-        level=plantilla["level"],
+        level=escenario.get("level", plantilla["level"]),
         save_proficiencies=set(
             plantilla.get("save_proficiencies", ()) if perfil_especifico else ()),
         skill_proficiencies=set(habilidades),
@@ -148,7 +158,7 @@ def _combatiente_subclase(escenario: dict) -> object:
     apply_class(
         pj, clase, escenario["subclass_name"],
         skills=habilidades,
-        level=plantilla["level"],
+        level=escenario.get("level", plantilla["level"]),
         **extras,
     )
     return pj
