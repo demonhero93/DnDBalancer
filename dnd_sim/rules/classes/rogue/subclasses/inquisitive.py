@@ -129,6 +129,20 @@ class InquisitiveFeatures(Trait):
         self.marca = target
         self.marca_hasta = ronda + MARK_ROUNDS - 1
 
+    def modify_check_modifiers(self, mods: Any, target: Any, ability: Any,
+                               skill: Any = None) -> None:
+        """Steady Eye (9): Ventaja en Percepción e Investigación.
+
+        El modelo no tiene movimiento, así que «no moverse más de la
+        mitad de la Velocidad» siempre se cumple. Solo estas dos
+        habilidades; ataques, salvaciones y demás pruebas no cambian.
+        Sin RNG.
+        """
+        if (target is not self.owner or self.level < STEADY_EYE_LEVEL
+                or skill not in ("perception", "investigation")):
+            return
+        mods.advantage_sources.append("Steady Eye")
+
     def marca_permite_sneak(self, target: Any, ctx: Any) -> bool:
         """Enganche para el Sneak Attack: la marca sustituye a la Ventaja.
 

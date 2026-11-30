@@ -147,7 +147,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [ ]
   uniforme, prueba enfrentada (empate falla), marca de 10 rondas con
   reemplazo, tercer supuesto de Sneak Attack. Cierre: verde, solo RNG
   del Inquisitive.
-- [ ] O20c · Steady Eye: Ventaja en Percepción e Investigación desde
+- [x] O20c · Steady Eye: Ventaja en Percepción e Investigación desde
   el nivel 9 vía `modify_check_modifiers`. Cierre: verde.
 - [ ] O20d · Eye for Weakness: +3d6 aparte del pool, tras los costes
   de Cunning Strike, duplicado en crítico, solo con marca y Sneak
