@@ -89,6 +89,29 @@ def _dano_extra_de_rasgo(target: Any, attacker: Any, rango: Any, dmg: int, *,
         break
 
 
+def _wails_from_the_grave(target: Any, attacker: Any, rango: Any,
+                          dmg: int, *, atk: Any, crit: bool, ctx: Any,
+                          rng: Any, log: Any) -> None:
+    """Wails from the Grave (Phantom): daño necrótico a un segundo objetivo.
+
+    Duck-typing (patrón ``_dano_extra_de_rasgo``): el primer rasgo del
+    ATACANTE que define ``aplicar_wails_from_the_grave`` decide allí si
+    usa un uso o destruye un trinket. Se le llama justo DESPUÉS del
+    ``inflict_damage`` principal (que ya incluye el Sneak Attack) y ANTES
+    de Cunning Strike, para que el daño de Death's Friend no revierta un
+    Knock Out. Sin rasgo que lo defina, ni consulta ni RNG.
+    """
+    if dmg <= 0 or rng is None:
+        return
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "aplicar_wails_from_the_grave", None)
+        if not callable(metodo):
+            continue
+        metodo(target, rango, dmg, atk=atk, crit=crit, ctx=ctx, rng=rng,
+               log=log)
+        break
+
+
 def _dano_extra_de_arma(attacker: Any, target: Any, atk: Any, rng: Any,
                         crit: bool, ctx: Any) -> tuple[int, list[str]]:
     """Daño adicional del arma y por condiciones del atacante."""
@@ -227,6 +250,10 @@ def _resolver_dano_y_efectos(
     inflict_damage(target, dmg, dt, source=attacker, ctx=ctx,
                    crit=crit, rng=rng,
                    magical=bool(getattr(atk, "magical", False)))
+    # Wails from the Grave (Phantom): tras el daño principal (Sneak Attack
+    # incluido) y antes del daño extra y de Cunning Strike.
+    _wails_from_the_grave(target, attacker, rango, dmg, atk=atk,
+                          crit=crit, ctx=ctx, rng=rng, log=log)
     # Psionic Strike (Psi Warrior): daño de fuerza extra tras el daño
     # principal, antes del daño adicional del arma (duck-typing sobre
     # el atacante; sin rasgo que lo defina, ni consulta ni RNG).

@@ -1387,6 +1387,36 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         Picaro base y de las otras subclases queda identica.
    Revertir: git revert <commit O22a>.
 
+2026-12-01 ? O22b: Wails from the Grave
+   Que: daño necrótico de Wails (nivel 3) a un segundo objetivo tras
+        aplicar Sneak Attack. Hook duck-typed en attack_damage.py justo
+        despues del dano principal y antes del dano extra y de Cunning
+        Strike. Exige Sneak aplicado en ese ataque (`sneak_aplicado`) y
+        turno del Phantom. Segundo objetivo vivo, hostil y visible; sin
+        segundo objetivo no hay RNG. Opciones uniformes: sin Wails,
+        gastar un uso o (nivel 9+) destruir un trinket; despues se elige
+        el segundo objetivo. Dados = mitad de los de Sneak Attack
+        redondeada hacia arriba, sin modificadores ni critico; usa
+        resistencia/inmunidad/vulnerabilidad y PV temporales normales.
+        Estado `wails_usos` y `trinkets` con reset por combate.
+   Ficheros: dnd_sim/engine/combat/attack_damage.py;
+        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
+        tests/clases/rogue/test_phantom_wails.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1936 -> 1947 tests; dorado identico (el escenario
+        automatico de nivel 5 solo tiene un enemigo y no ofrece Wails).
+   Verificacion: wails 11 OK; suite completa 1947 OK; arquitectura OK;
+        capas solo la excepcion conocida; tools/verificar.py completo en
+        verde; dorado y dorado datos sin cambios.
+   Commit: "O22b: Wails from the Grave".
+   Decisiones: `aplicar_wails_from_the_grave` es distinto de la
+        propiedad `wails_from_the_grave` para no colisionar. El dano se
+        aplica con rules.damage (sin importar engine) y no se duplica en
+        critico. Wails va antes de Cunning Strike: si Death's Friend deja
+        al primer objetivo a 0 PV, Knock Out no se aplica despues.
+   Revertir: git revert <commit O22b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

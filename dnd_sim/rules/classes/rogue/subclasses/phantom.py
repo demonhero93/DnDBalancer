@@ -25,8 +25,16 @@ from .....core.classes.rogue import (
     MAX_LEVEL,
     MIN_LEVEL,
     ROGUE_SUBCLASS_LEVEL,
+    wails_from_the_grave_dice,
+    wails_from_the_grave_uses,
 )
+from .....core.dice import roll_dice
+from .....core.enums import DamageType
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
 from ...common import _de
+from ....conditions import Condition
+from ....damage import apply_damage_modifiers, inflict_damage
 from ....traits.base import Trait
 from ..features import RogueFeatures
 
@@ -54,6 +62,13 @@ class PhantomFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+    wails_usos: int = 0
+    trinkets: int = 0
+
+    def reset(self) -> None:
+        """Un combate nuevo: usos de Wails completos y sin trinkets."""
+        self.wails_usos = wails_from_the_grave_uses(self.level)
+        self.trinkets = 0
 
     @property
     def whispers_of_the_dead(self) -> bool:
@@ -81,6 +96,83 @@ class PhantomFeatures(Trait):
         return self.level >= DEATHS_FRIEND_LEVEL
 
 
+    def _segundos_elegibles(self, primero: Any, ctx: Any) -> list:
+        """Enemigos vivos y visibles distintos del primer objetivo."""
+        actor = self.owner
+        if actor is None or ctx is None:
+            return []
+        try:
+            if actor.conditions.has(Condition.BLINDED):
+                return []
+        except Exception:
+            pass
+        validos = []
+        for otro in getattr(ctx, "combatants", ()) or ():
+            if otro is actor or otro is primero:
+                continue
+            if not getattr(otro, "alive", True):
+                continue
+            try:
+                if not actor.is_hostile_to(otro):
+                    continue
+                if otro.conditions.has(Condition.INVISIBLE):
+                    continue
+            except Exception:
+                continue
+            validos.append(otro)
+        return validos
+
+    def aplicar_wails_from_the_grave(
+            self, target: Any, rango: Any, dmg: int, *, atk: Any = None,
+            crit: bool = False, ctx: Any = None, rng: Any = None,
+            log: Any = None) -> None:
+        """Wails from the Grave (3): daño necrótico tras el Sneak Attack.
+
+        Lo llama el motor justo después del daño principal del ataque, solo
+        si ese ataque aplicó Sneak Attack (``RogueFeatures.sneak_aplicado``)
+        y es el turno del Phantom. Elige entre no usar Wails, gastar un uso
+        o, desde nivel 9, destruir un trinket; después elige el segundo
+        objetivo con ``pick`` uniforme. Sin segundo objetivo no se ofrece
+        ni se consume RNG. El daño no lleva modificadores, no tira ataque
+        ni salvación y no se duplica en crítico.
+        """
+        if (dmg <= 0 or rng is None or ctx is None or self.owner is None
+                or self.level < WAILS_FROM_THE_GRAVE_LEVEL):
+            return
+        if getattr(ctx, "actor", None) is not self.owner:
+            return
+        if not getattr(self.owner, "alive", True):
+            return
+        rogue = _de(self.owner, RogueFeatures)
+        if rogue is None or not rogue.sneak_aplicado:
+            return
+        segundos = self._segundos_elegibles(target, ctx)
+        if not segundos:
+            return
+        opciones = ["sin Wails"]
+        if self.wails_usos > 0:
+            opciones.append("gastar uso")
+        if (self.level >= TOKENS_OF_THE_DEPARTED_LEVEL
+                and self.trinkets > 0):
+            opciones.append("destruir trinket")
+        eleccion = pick(rng, opciones)
+        if eleccion == "sin Wails":
+            return
+        elegido = pick(rng, segundos)
+        if eleccion == "gastar uso":
+            self.wails_usos -= 1
+        else:
+            self.trinkets -= 1
+        dados = wails_from_the_grave_dice(self.level)
+        bruto = int(roll_dice(f"{dados}d6", rng))
+        final = apply_damage_modifiers(bruto, DamageType.NECROTIC, elegido)
+        inflict_damage(elegido, final, DamageType.NECROTIC,
+                       source=self.owner, ctx=ctx, rng=rng)
+        _log_line(ctx, f"{self.owner.name} usa Wails from the Grave sobre "
+                       f"{elegido.name}: {final} daño necrótico "
+                       f"({bruto} en los dados)")
+
+
 def apply_phantom(pj: Any, level: int | None = None,
                   rng: random.Random | None = None) -> PhantomFeatures:
     """Aplica la subclase Phantom a un PJ Pícaro.
@@ -105,6 +197,7 @@ def apply_phantom(pj: Any, level: int | None = None,
         )
     trait = PhantomFeatures(name="Phantom", level=lvl)
     trait.owner = pj
+    trait.wails_usos = wails_from_the_grave_uses(lvl)
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 

@@ -173,13 +173,13 @@ O21 · Subclase Mastermind (Pícaro) XGE — [6/6]
 - [x] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
   documentación, registros e índices. Cierre: O0-O21 cerrados.
 
-O22 · Subclase Phantom (Pícaro) TCE — [1/6]
+O22 · Subclase Phantom (Pícaro) TCE — [2/6]
 - [x] O22a · Esqueleto y datos: `PhantomFeatures`, `apply_phantom`,
   registro, fachada, entrada autogenerada del dorado, datos sin efecto
   (Whispers of the Dead y pregunta al espíritu) y funciones puras de
   tabla. Cierre: verde y Rogue base/Assassin/Inquisitive/Mastermind
   idénticos.
-- [ ] O22b · Wails from the Grave (3): mitad de dados de Sneak Attack,
+- [x] O22b · Wails from the Grave (3): mitad de dados de Sneak Attack,
   segundo objetivo, uso o trinket, daño necrótico y orden respecto a
   Cunning Strike. Cierre: verde.
 - [ ] O22c · Tokens of the Departed (9): reacción de muerte, contador de
