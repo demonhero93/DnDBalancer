@@ -79,9 +79,9 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/assassin.py · 187 · Subclase Assassin (Asesino, PHB 2024) del Pícaro. · DEATH_STRIKE_LEVEL, INFILTRATION_LEVEL, ENVENOM_LEVEL, AssassinFeatures, apply_assassin
 - dnd_sim/rules/classes/rogue/subclasses/inquisitive.py · 300 · Subclase Inquisitive (XGE) del Pícaro sobre las reglas 2024. · STEADY_EYE_LEVEL, UNERRING_EYE_LEVEL, EYE_FOR_WEAKNESS_LEVEL, MARK_ROUNDS, InquisitiveFeatures, InsightfulFightingAction
 - dnd_sim/rules/classes/rogue/subclasses/mastermind.py · 310 · Subclase Mastermind (XGE) del Pícaro sobre las reglas 2024. · MASTER_OF_TACTICS_LEVEL, INSIGHTFUL_MANIPULATOR_LEVEL, MISDIRECTION_LEVEL, SOUL_OF_DECEIT_LEVEL, MastermindFeatures, MasterOfTacticsAction
-- dnd_sim/rules/classes/rogue/subclasses/phantom.py · 213 · Subclase Phantom (TCE) del Pícaro sobre las reglas 2024. · WHISPERS_OF_THE_DEAD_LEVEL, WAILS_FROM_THE_GRAVE_LEVEL, TOKENS_OF_THE_DEPARTED_LEVEL, GHOST_WALK_LEVEL, DEATHS_FRIEND_LEVEL, PhantomFeatures
+- dnd_sim/rules/classes/rogue/subclasses/phantom.py · 258 · Subclase Phantom (TCE) del Pícaro sobre las reglas 2024. · WHISPERS_OF_THE_DEAD_LEVEL, WAILS_FROM_THE_GRAVE_LEVEL, TOKENS_OF_THE_DEPARTED_LEVEL, GHOST_WALK_LEVEL, DEATHS_FRIEND_LEVEL, PhantomFeatures
 - dnd_sim/rules/conditions.py · 708 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
-- dnd_sim/rules/damage.py · 447 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
+- dnd_sim/rules/damage.py · 473 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
 - dnd_sim/rules/legendary.py · 462 · Acciones legendarias y resistencia legendaria (D&D 5e). · DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction, LairAction, LegendaryState, legendary_phase
 - dnd_sim/rules/mastery.py · 287 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
@@ -93,7 +93,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/spells/effects.py · 114 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
 - dnd_sim/rules/spells/preparation.py · 143 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
 - dnd_sim/rules/spells/reactions.py · 94 · Represalias del lanzador: cuando recibe daño mientras sostiene un hechizo, la acción de reacción que puede usar. · trigger_reaction
-- dnd_sim/rules/traits/base.py · 471 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
+- dnd_sim/rules/traits/base.py · 484 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
 - dnd_sim/rules/traits/defense.py · 208 · Rasgos defensivos: reducen el daﾃｱo recibido o se oponen al ataque. · DamageTransfer, HeatedBody, TurnResistance, Parry
 - dnd_sim/rules/traits/offense.py · 130 · Rasgos ofensivos: mejoran los ataques del portador. · BloodFrenzy, aliados_capaces, PackTactics, MartialAdvantage
 - dnd_sim/rules/traits/stealth.py · 44 · Rasgos de sigilo: Superior Invisibility (pixie). · SuperiorInvisibility

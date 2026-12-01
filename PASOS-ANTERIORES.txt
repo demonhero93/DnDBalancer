@@ -1417,6 +1417,33 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         al primer objetivo a 0 PV, Knock Out no se aplica despues.
    Revertir: git revert <commit O22b>.
 
+2026-12-01 ? O22c: Tokens of the Departed
+   Que: reaccion de muerte (hook on_creature_death) para crear un
+        trinket; maximo igual al bono de competencia; un pick uniforme
+        decide usarla y gasta la reaccion. Con al menos un trinket, el
+        Phantom tiene Ventaja en salvaciones de Constitucion. Wails ya
+        puede destruir un trinket para no gastar uso. La Ventaja en
+        salvaciones de muerte queda como dato sin efecto (el simulador
+        no modela salvaciones de muerte).
+   Ficheros: dnd_sim/rules/damage.py; dnd_sim/rules/traits/base.py;
+        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
+        tests/clases/rogue/test_phantom_tokens.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1947 -> 1958 tests; dorado identico (el escenario
+        automatico no cambia).
+   Verificacion: phantom 33 OK; tools/verificar.py completo en verde;
+        arquitectura OK; capas solo la excepcion conocida; dorado y
+        dorado datos sin cambios.
+   Commit: "O22c: Tokens of the Departed".
+   Decisiones: el aviso de muerte se emite una sola vez tras marcar al
+        muerto, desde _mark_dead_if_down, y solo si hay contexto; sin
+        rasgos que lo implementen no hay consultas ni RNG. Cualquier
+        criatura distinta del Phantom sirve, de cualquier bando, y los
+        30 pies y la visibilidad se consideran siempre ciertos. La
+        reaccion gastada impide crear mas trinkets en esa ronda.
+   Revertir: git revert <commit O22c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

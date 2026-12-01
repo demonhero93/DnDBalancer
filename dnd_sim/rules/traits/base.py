@@ -336,6 +336,18 @@ class Trait:
         """
         return None
 
+    def on_creature_death(self, muerto: Any, *, source: Any = None,
+                          ctx: Any = None, rng: Any = None) -> None:
+        """Hook: otra criatura acaba de morir.
+
+        Lo llama :func:`dnd_sim.rules.damage.inflict_damage` una sola vez,
+        después de marcar al muerto, para cada rasgo del **resto** de
+        combatientes que sobrescriba el hook (Tokens of the Departed crea
+        un trinket con la reacción). Sin contexto no se avisa. Por defecto
+        no hace nada.
+        """
+        return None
+
     # --- Acciones que aporta el rasgo ----------------------------------------
     def extra_actions(self, owner: Any) -> list:
         """Hook: acciones que el rasgo añade al combatiente.
@@ -422,6 +434,7 @@ HOOK_NAMES: tuple[str, ...] = (
     "on_any_turn_end",
     "survives_at_zero_hp",
     "on_reduced_to_zero_hp",
+    "on_creature_death",
     "extra_actions",
     "reset",
 )

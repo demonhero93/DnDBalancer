@@ -226,14 +226,19 @@ def _salvar_a_cero(target: "Combatant", hp_antes: int, amount: int,
             return
 
 
-def _mark_dead_if_down(target: "Combatant") -> None:
+def _mark_dead_if_down(target: "Combatant", *, source: Any = None,
+                       ctx: Any = None, rng: Any = None) -> None:
     """Pone el estado de muerto si el objetivo sigue a 0 PV.
 
     Consulta ``target.alive``: un rasgo como Regeneration mantiene a la
     criatura en pie hasta su próximo turno y, hasta entonces, no se marca.
     Quien sí queda marcado ya no vuelve a estar vivo, así que si era el
     último de su bando (PJ o NPC) el combate termina en ese mismo instante.
+    Tras marcarlo, avisa a los demás rasgos (``on_creature_death``) una
+    sola vez.
     """
+    if getattr(target, "dead", False):
+        return
     try:
         if getattr(target, "alive", True):
             return
@@ -245,12 +250,33 @@ def _mark_dead_if_down(target: "Combatant") -> None:
             marca()
         except Exception:
             pass
+    else:
+        # Objetivos duck-typed (fichas de prueba sin la API completa).
+        try:
+            target.dead = True
+        except Exception:
+            pass
+    _avisar_muerte(target, source, ctx, rng)
+
+
+def _avisar_muerte(muerto: "Combatant", source: Any, ctx: Any,
+                   rng: Any) -> None:
+    """Avisa a los rasgos de los demás combatientes de una muerte.
+
+    Hook ``on_creature_death``: sin rasgos que lo sobrescriban no hay
+    consultas ni RNG. Se avisa solo una vez, tras marcar al muerto.
+    """
+    if ctx is None:
         return
-    # Objetivos duck-typed (fichas de prueba sin la API completa).
-    try:
-        target.dead = True
-    except Exception:
-        pass
+    for otro in getattr(ctx, "combatants", None) or []:
+        if otro is muerto:
+            continue
+        traits = getattr(otro, "traits", None)
+        if not traits:
+            continue
+        for rasgo in _hooks(traits, "on_creature_death"):
+            rasgo.on_creature_death(muerto, source=source, ctx=ctx,
+                                    rng=rng)
 
 
 def _absorber_pv_temporales(target: "Combatant", amount: int) -> int:
@@ -430,7 +456,7 @@ def inflict_damage(target: "Combatant", amount: int,
     # Estado de muerte: si tras los rasgos sigue a 0 PV y nada lo mantiene
     # en pie, queda marcado ya (muerte al instante, no al acabar el turno).
     if int(getattr(target, "hp", 0) or 0) <= 0:
-        _mark_dead_if_down(target)
+        _mark_dead_if_down(target, source=source, ctx=ctx, rng=rng)
     # Concentración (5e): salvación de CON al recibir daño (CD 10 o la
     # mitad del daño). Import diferido: solo quien concentra consume RNG
     # (y muerto a 0 PV no tira, arriba ya se resolvió).

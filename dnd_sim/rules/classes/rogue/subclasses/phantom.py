@@ -25,6 +25,7 @@ from .....core.classes.rogue import (
     MAX_LEVEL,
     MIN_LEVEL,
     ROGUE_SUBCLASS_LEVEL,
+    tokens_of_the_departed_max,
     wails_from_the_grave_dice,
     wails_from_the_grave_uses,
 )
@@ -95,6 +96,50 @@ class PhantomFeatures(Trait):
         """Death's Friend (17): Wails al primer objetivo y trinket inicial."""
         return self.level >= DEATHS_FRIEND_LEVEL
 
+    def on_creature_death(self, muerto: Any, *, source: Any = None,
+                          ctx: Any = None, rng: Any = None) -> None:
+        """Tokens of the Departed (9): reacción para crear un trinket.
+
+        Cualquier criatura distinta del Phantom, de cualquier bando, que
+        muera a su vista (30 pies y visibilidad siempre ciertos). Solo se
+        ofrece si hay reacción libre, el Phantom no está Incapacitated y
+        no ha alcanzado el máximo de trinkets. La decisión de usarla es
+        un ``pick`` uniforme; con la reacción gastada no se ofrece otra.
+        """
+        if (rng is None or ctx is None or self.owner is None
+                or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
+                or muerto is self.owner
+                or not getattr(self.owner, "alive", True)):
+            return
+        if self.trinkets >= tokens_of_the_departed_max(self.level):
+            return
+        if not getattr(self.owner, "can_react", True):
+            return
+        estado = getattr(self.owner, "state", None)
+        if getattr(estado, "reaction_used", False):
+            return
+        if pick(rng, ("no", "si")) != "si":
+            return
+        self.trinkets += 1
+        if estado is not None:
+            estado.reaction_used = True
+        _log_line(ctx, f"{self.owner.name} crea un trinket de "
+                       f"{getattr(muerto, 'name', muerto)} "
+                       f"(Tokens of the Departed)")
+
+    def modify_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None) -> None:
+        """Tokens of the Departed (9): ventaja en salvaciones de CON.
+
+        Solo mientras el Phantom lleve al menos un trinket. Las
+        salvaciones de muerte no existen en el simulador: esa parte del
+        rasgo es dato sin efecto.
+        """
+        if (target is not self.owner or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
+                or self.trinkets <= 0):
+            return
+        if str(ability).strip().lower() in ("con", "constitution"):
+            mods.advantage_sources.append("Tokens of the Departed")
 
     def _segundos_elegibles(self, primero: Any, ctx: Any) -> list:
         """Enemigos vivos y visibles distintos del primer objetivo."""
