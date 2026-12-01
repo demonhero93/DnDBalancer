@@ -1304,6 +1304,36 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         se consideran siempre ciertos.
    Revertir: git revert <commit O21d>.
 
+2026-12-01 ? O21e: Misdirection
+   Que: reaccion del Mastermind (nivel 13) para redirigir a quien le da
+        cobertura un ataque con tirada de ataque. Hook previo a los
+        modificadores y al d20 en attack.py; candidatos vivos distintos
+        del Mastermind y del atacante, de cualquier bando. Con N
+        candidatos, un pick sobre ["sin cobertura"] + candidatos decide
+        cobertura y proveedor; solo con reaccion disponible y cobertura
+        se decide con otro pick usar la reaccion. Si la usa, gasta la
+        reaccion y el ataque se resuelve contra el proveedor (CA y
+        modificadores recalculados). Sin candidatos, sin reaccion o sin
+        cobertura no hay RNG ni cambio. Un ataque se redirige una vez.
+   Ficheros: dnd_sim/engine/combat/attack.py;
+        dnd_sim/rules/classes/rogue/subclasses/mastermind.py;
+        tests/clases/rogue/test_mastermind_misdirection.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1916 -> 1925 tests; dorado identico (el escenario
+        automatico de nivel 5 no tiene candidatos y no se ofrece).
+   Verificacion: rogue 196 OK; mastermind 35 OK; arquitectura OK; capas
+        solo la excepcion conocida; tools/verificar.py completo en
+        verde; dorado y dorado datos sin cambios.
+   Commit: "O21e: Misdirection".
+   Decisiones: hook duck-typed sin HOOK_NAMES, con import diferido del
+        paquete de rasgos ya usado por attack.py; el guard de fuego
+        amigo se evalua contra el objetivo original y la redireccion
+        puede elegir a un aliado del atacante, como pide la regla (de
+        cualquier bando). La reaccion gastada impide Uncanny Dodge.
+        Salvaciones y efectos de area no pasan por attack_roll.
+   Revertir: git revert <commit O21e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

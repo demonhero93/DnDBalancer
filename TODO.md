@@ -156,7 +156,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [x]
   `docs/clases/inquisitive.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O20 cerrados.
 
-O21 · Subclase Mastermind (Pícaro) XGE — [4/6]
+O21 · Subclase Mastermind (Pícaro) XGE — [5/6]
 - [x] O21a · Sanear "dorado datos": regenerar la entrada del baseline
   y dejar tools/verificar.py verde. Cierre: diff solo aditivo.
 - [x] O21b · Receta común `docs/receta_subclase_rogue.md` y enlace en
@@ -168,7 +168,7 @@ O21 · Subclase Mastermind (Pícaro) XGE — [4/6]
 - [x] O21d · Master of Tactics: Help como acción adicional, aliado y
   enemigo con `pick`, marca de Ventaja consumida en el siguiente
   ataque del aliado. Cierre: verde y solo RNG del Mastermind.
-- [ ] O21e · Misdirection: hook previo a la tirada, cobertura al azar,
+- [x] O21e · Misdirection: hook previo a la tirada, cobertura al azar,
   redirección sin encadenar y gasto de reacción. Cierre: verde.
 - [ ] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
   documentación, registros e índices. Cierre: O0-O21 cerrados.

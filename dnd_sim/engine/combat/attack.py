@@ -147,6 +147,26 @@ def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any,
     return None
 
 
+def _redirigir_antes_de_tirada(target: Any, attacker: Any, atk: Any,
+                                ctx: Any, rng: Any, log: Any) -> Any:
+    """Primer objetivo no-None de ``redirigir_ataque_antes_de_tirada``.
+
+    Duck-typing (patrón ``_sustituir_ataque``, sin hook HOOK_NAMES): cada
+    rasgo del OBJETIVO puede redirigir el ataque antes de calcular
+    modificadores y tirar el d20 (Misdirection del Mastermind). Devuelve
+    el nuevo objetivo o ``None``; sin rasgos que lo definan no hay RNG ni
+    cambio de flujo.
+    """
+    for rasgo in (getattr(target, "traits", None) or []):
+        metodo = getattr(rasgo, "redirigir_ataque_antes_de_tirada", None)
+        if metodo is None:
+            continue
+        nuevo = metodo(attacker, target, atk, ctx=ctx, rng=rng, log=log)
+        if nuevo is not None:
+            return nuevo
+    return None
+
+
 def _decidir_maniobra(attacker: Any, target: Any, atk: Any, rango: Any, *,
                       roll: int, total: int, ca: int, hit: bool,
                       ctx: Any, rng: Any, log: Any) -> tuple[bool, int]:
@@ -242,9 +262,11 @@ def _preparar_tirada(
         allow_friendly: bool) -> Any:
     """Guardas, rango, distancia, sustitución y modificadores del ataque.
 
-    Devuelve ``(rango, modifiers, mode, renuncia, sustituido)``. Si un
-    rasgo sustituye el ataque, ``modifiers`` y ``mode`` son ``None`` y el
-    llamador debe devolver ``sustituido`` sin tirar d20.
+    Devuelve ``(rango, target, modifiers, mode, renuncia, sustituido)``.
+    ``target`` puede cambiar por una redirección previa a la tirada
+    (Misdirection); los modificadores y la CA se calculan contra él. Si
+    un rasgo sustituye el ataque, ``modifiers`` y ``mode`` son ``None`` y
+    el llamador debe devolver ``sustituido`` sin tirar d20.
     """
     if not allow_friendly and not attacker.is_hostile_to(target):
         raise ValueError(
@@ -268,7 +290,13 @@ def _preparar_tirada(
     # maestrías. Sin rasgos o ``None`` → flujo idéntico sin RNG.
     sustituido = _sustituir_ataque(attacker, target, atk, rango, ctx, rng)
     if sustituido is not None:
-        return rango, None, None, False, sustituido
+        return rango, target, None, None, False, sustituido
+    # (2c) Redirección ANTES de calcular modificadores y tirar (Misdirection):
+    # el objetivo puede cambiar a quien le da cobertura. Se consulta una sola
+    # vez y solo con el objetivo original, así que un ataque no se encadena.
+    nuevo = _redirigir_antes_de_tirada(target, attacker, atk, ctx, rng, log)
+    if nuevo is not None:
+        target = nuevo
     # (3) Modificadores (el rango ya está decidido). Un atacante invisible
     # ataca **con ventaja**; la invisibilidad se quita **después** de
     # resolver el golpe entero, no aquí: «until it attacks» significa que
@@ -287,7 +315,7 @@ def _preparar_tirada(
     renuncia = _renunciar_ventaja(attacker, atk, mode, ctx, rng)
     if renuncia:
         mode = RollMode.NORMAL
-    return rango, modifiers, mode, renuncia, None
+    return rango, target, modifiers, mode, renuncia, None
 
 
 def _resolver_defensas(
@@ -449,7 +477,7 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     Devuelve el resultado de un ``sustituir_ataque`` de los rasgos (si lo
     hay) en el paso 2b; en ese caso no tira d20 y devuelve ese objeto.
     """
-    rango, modifiers, mode, renuncia, sustituido = _preparar_tirada(
+    rango, target, modifiers, mode, renuncia, sustituido = _preparar_tirada(
         attacker, target, atk, rng, log, ctx, allow_friendly)
     if sustituido is not None:
         return sustituido

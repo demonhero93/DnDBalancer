@@ -10,7 +10,7 @@ Rasgos por nivel de Pícaro (3 / 9 / 13 / 17):
 - **Insightful Manipulator** (9): dato sin efecto; no hay observación
   fuera de combate ni comparación de características.
 - **Misdirection** (13): reacción para redirigir un ataque a la criatura
-  que da cobertura. (Todavía sin efecto en este paso.)
+  que da cobertura.
 - **Soul of Deceit** (17): dato sin efecto; no hay lectura de mentes ni
   magia de verdad forzada.
 
@@ -132,12 +132,50 @@ class MastermindFeatures(Trait):
                        f"(Master of Tactics)")
         self._limpiar_ayuda()
 
+    # --- Misdirection (13) -----------------------------------------------
+
+    def redirigir_ataque_antes_de_tirada(self, attacker: Any, target: Any,
+                                         atk: Any, *, ctx: Any = None,
+                                         rng: Any = None,
+                                         log: Any = None) -> Any:
+        """Misdirection: reacción para que el ataque impacte a quien da cobertura.
+
+        Se consulta antes de los modificadores y del d20. Candidatos: los
+        combatientes vivos distintos del Mastermind y del atacante, de
+        cualquier bando. Un único ``pick`` decide si hay cobertura (con
+        N candidatos, probabilidad N/(N+1)) y quién la da; solo si la hay
+        se decide con otro ``pick`` usar la reacción. Sin candidatos, sin
+        reacción o sin cobertura no se consume RNG ni cambia el objetivo.
+        """
+        if (self.level < MISDIRECTION_LEVEL or self.owner is None
+                or attacker is None or not self.owner.alive
+                or not self.owner.can_react):
+            return None
+        estado = getattr(self.owner, "state", None)
+        if estado is None or bool(getattr(estado, "reaction_used", False)):
+            return None
+        candidatos = [
+            otro for otro in (getattr(ctx, "combatants", None) or [])
+            if otro is not self.owner and otro is not attacker
+            and getattr(otro, "alive", False)
+        ]
+        if not candidatos or rng is None:
+            return None
+        elegido = pick(rng, ["sin cobertura", *candidatos])
+        if not hasattr(elegido, "alive"):
+            return None
+        if pick(rng, ("no", "si")) != "si":
+            return None
+        estado.reaction_used = True
+        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} redirige el "
+                       f"ataque de {getattr(attacker, 'name', attacker)} a "
+                       f"{getattr(elegido, 'name', elegido)} (Misdirection)")
+        return elegido
+
     @property
     def master_of_intrigue(self) -> bool:
         """Master of Intrigue (3): dato sin efecto (idiomas, juego)."""
         return self.level >= ROGUE_SUBCLASS_LEVEL
-
-    @property
     def master_of_tactics(self) -> bool:
         """Master of Tactics (3): acción adicional de Help."""
         return self.level >= MASTER_OF_TACTICS_LEVEL
