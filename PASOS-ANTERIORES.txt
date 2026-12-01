@@ -1470,6 +1470,26 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         cancela con Ventaja por las reglas normales.
    Revertir: git revert <commit O22d>.
 
+2026-12-01 ? O22e: Death's Friend
+   Que: Death's Friend (17): la misma tirada de Wails aplica dano
+        necrotico tambien al primer objetivo, con sus propias
+        resistencias y sin repetir dados; el Phantom empieza cada combate
+        con un trinket si no tiene ninguno.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/phantom.py;
+        tests/clases/rogue/test_phantom_deaths_friend.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md.
+   Antes -> despues: 1972 -> 1981 tests; dorado identico.
+   Verificacion: phantom 56 OK; suite 1981 OK; arquitectura OK; capas
+        solo la excepcion conocida; tools/verificar.py completo en
+        verde.
+   Commit: "O22e: Death's Friend".
+   Decisiones: el trinket inicial se aplica al crear el rasgo y en
+        reset(), equivalente al descanso largo. El dano al primer
+        objetivo se resuelve despues del segundo para no alterar el
+        flujo previo de Wails. Cada objetivo aplica sus resistencias por
+        separado. Sin Wails no hay dano al primero.
+   Revertir: git revert <commit O22e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

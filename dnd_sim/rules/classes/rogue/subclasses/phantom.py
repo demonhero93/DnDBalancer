@@ -74,9 +74,9 @@ class PhantomFeatures(Trait):
     ghost_walk_hasta: int = field(default=0, repr=False, compare=False)
 
     def reset(self) -> None:
-        """Un combate nuevo: usos completos, sin trinkets y sin Ghost Walk."""
+        """Un combate nuevo: usos completos, trinket inicial y sin Ghost Walk."""
         self.wails_usos = wails_from_the_grave_uses(self.level)
-        self.trinkets = 0
+        self.trinkets = 1 if self.level >= DEATHS_FRIEND_LEVEL else 0
         self.ghost_walk_usos = (1 if self.level >= GHOST_WALK_LEVEL else 0)
         self._ghost_walk_activa = False
         self.ghost_walk_hasta = 0
@@ -290,6 +290,16 @@ class PhantomFeatures(Trait):
         _log_line(ctx, f"{self.owner.name} usa Wails from the Grave sobre "
                        f"{elegido.name}: {final} daño necrótico "
                        f"({bruto} en los dados)")
+        if self.deaths_friend and target is not None and target is not elegido:
+            # Death's Friend (17): la misma tirada alcanza también al primer
+            # objetivo, con sus propias resistencias y sin repetir el dado.
+            final_primero = apply_damage_modifiers(
+                bruto, DamageType.NECROTIC, target)
+            inflict_damage(target, final_primero, DamageType.NECROTIC,
+                           source=self.owner, ctx=ctx, rng=rng)
+            _log_line(ctx, f"{self.owner.name} alcanza también a "
+                           f"{target.name} con Death's Friend: "
+                           f"{final_primero} daño necrótico")
 
 
 class GhostWalkAction(CombatAction):
@@ -349,6 +359,7 @@ def apply_phantom(pj: Any, level: int | None = None,
     trait = PhantomFeatures(name="Phantom", level=lvl)
     trait.owner = pj
     trait.wails_usos = wails_from_the_grave_uses(lvl)
+    trait.trinkets = 1 if lvl >= DEATHS_FRIEND_LEVEL else 0
     trait.ghost_walk_usos = 1 if lvl >= GHOST_WALK_LEVEL else 0
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     if lvl >= GHOST_WALK_LEVEL:
