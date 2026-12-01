@@ -33,7 +33,8 @@ from .....core.dice import roll_dice
 from .....core.enums import DamageType
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from ...common import _de
+from .....model.actions import ActionType, CombatAction
+from ...common import _contexto, _de
 from ....conditions import Condition
 from ....damage import apply_damage_modifiers, inflict_damage
 from ....traits.base import Trait
@@ -48,6 +49,9 @@ TOKENS_OF_THE_DEPARTED_LEVEL = 9
 
 #: Nivel de Ghost Walk (13).
 GHOST_WALK_LEVEL = 13
+
+#: Duración de Ghost Walk: 10 minutos = 100 rondas.
+GHOST_WALK_ROUNDS = 100
 
 #: Nivel de Death's Friend (17).
 DEATHS_FRIEND_LEVEL = 17
@@ -65,11 +69,17 @@ class PhantomFeatures(Trait):
     owner: Any = field(default=None, repr=False, compare=False)
     wails_usos: int = 0
     trinkets: int = 0
+    ghost_walk_usos: int = 0
+    _ghost_walk_activa: bool = field(default=False, repr=False, compare=False)
+    ghost_walk_hasta: int = field(default=0, repr=False, compare=False)
 
     def reset(self) -> None:
-        """Un combate nuevo: usos de Wails completos y sin trinkets."""
+        """Un combate nuevo: usos completos, sin trinkets y sin Ghost Walk."""
         self.wails_usos = wails_from_the_grave_uses(self.level)
         self.trinkets = 0
+        self.ghost_walk_usos = (1 if self.level >= GHOST_WALK_LEVEL else 0)
+        self._ghost_walk_activa = False
+        self.ghost_walk_hasta = 0
 
     @property
     def whispers_of_the_dead(self) -> bool:
@@ -140,6 +150,70 @@ class PhantomFeatures(Trait):
             return
         if str(ability).strip().lower() in ("con", "constitution"):
             mods.advantage_sources.append("Tokens of the Departed")
+
+    def ghost_walk_en_curso(self, ctx: Any = None) -> bool:
+        """Ghost Walk (13): forma espectral activa y dentro de duración.
+
+        Termina al cumplirse las 100 rondas, al quedar el Phantom
+        Incapacitated o al morir. No hay forma voluntaria de terminarla.
+        """
+        if (not self._ghost_walk_activa or self.owner is None
+                or self.level < GHOST_WALK_LEVEL):
+            return False
+        if not getattr(self.owner, "alive", True):
+            self._ghost_walk_activa = False
+            return False
+        try:
+            if self.owner.conditions.has(Condition.INCAPACITATED):
+                self._ghost_walk_activa = False
+                return False
+        except Exception:
+            pass
+        if ctx is not None:
+            ronda = int(getattr(ctx, "round", 0) or 0)
+            if ronda > self.ghost_walk_hasta:
+                self._ghost_walk_activa = False
+                return False
+        return True
+
+    def puede_activar_ghost_walk(self, ctx: Any = None) -> bool:
+        """Ghost Walk se ofrece solo si hay uso libre o un trinket."""
+        if (self.level < GHOST_WALK_LEVEL or self.owner is None
+                or self.ghost_walk_en_curso(ctx)):
+            return False
+        if not getattr(self.owner, "alive", True):
+            return False
+        try:
+            if self.owner.conditions.has(Condition.INCAPACITATED):
+                return False
+        except Exception:
+            pass
+        return self.ghost_walk_usos > 0 or self.trinkets > 0
+
+    def activar_ghost_walk(self, ctx: Any = None) -> bool:
+        """Activa Ghost Walk: primero el uso libre; después, un trinket."""
+        if not self.puede_activar_ghost_walk(ctx):
+            return False
+        if self.ghost_walk_usos > 0:
+            self.ghost_walk_usos -= 1
+        else:
+            self.trinkets -= 1
+        ronda = int(getattr(ctx, "round", 1) or 1)
+        self._ghost_walk_activa = True
+        self.ghost_walk_hasta = ronda + GHOST_WALK_ROUNDS - 1
+        return True
+
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
+        """Ghost Walk (13): Desventaja a los ataques contra el Phantom.
+
+        Entra por el mismo cauce que Elusive: Desventaja del defensor que
+        se cancela con Ventaja por las reglas normales.
+        """
+        if target is not self.owner or not self.ghost_walk_en_curso(ctx):
+            return
+        mods.disadvantage_sources.append("Ghost Walk")
 
     def _segundos_elegibles(self, primero: Any, ctx: Any) -> list:
         """Enemigos vivos y visibles distintos del primer objetivo."""
@@ -218,6 +292,38 @@ class PhantomFeatures(Trait):
                        f"({bruto} en los dados)")
 
 
+class GhostWalkAction(CombatAction):
+    """Ghost Walk (13): acción adicional para entrar en forma espectral.
+
+    Solo se añade al Phantom de nivel >= 13. Se ofrece si no está ya
+    activa y queda el uso libre del descanso largo o al menos un trinket;
+    el uso libre se gasta primero y no hay ``pick`` para elegir la ruta.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Caminar Fantasmal"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        trait = _de(actor, PhantomFeatures)
+        if trait is None or getattr(ctx, "rng", None) is None:
+            return False
+        return trait.puede_activar_ghost_walk(ctx)
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        trait = _de(actor, PhantomFeatures)
+        if trait is None or not trait.activar_ghost_walk(context):
+            return
+        _log_line(context, f"{getattr(actor, 'name', 'Pícaro')} activa "
+                           f"Ghost Walk (10 minutos)")
+
+
 def apply_phantom(pj: Any, level: int | None = None,
                   rng: random.Random | None = None) -> PhantomFeatures:
     """Aplica la subclase Phantom a un PJ Pícaro.
@@ -243,13 +349,19 @@ def apply_phantom(pj: Any, level: int | None = None,
     trait = PhantomFeatures(name="Phantom", level=lvl)
     trait.owner = pj
     trait.wails_usos = wails_from_the_grave_uses(lvl)
+    trait.ghost_walk_usos = 1 if lvl >= GHOST_WALK_LEVEL else 0
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    if lvl >= GHOST_WALK_LEVEL:
+        pj.actions = list(getattr(pj, "actions", None) or []) + [
+            GhostWalkAction()]
     return trait
 
 
 __all__ = [
     "DEATHS_FRIEND_LEVEL",
     "GHOST_WALK_LEVEL",
+    "GHOST_WALK_ROUNDS",
+    "GhostWalkAction",
     "PhantomFeatures",
     "TOKENS_OF_THE_DEPARTED_LEVEL",
     "WAILS_FROM_THE_GRAVE_LEVEL",

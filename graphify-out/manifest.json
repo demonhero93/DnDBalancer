@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796149720.8314848,
-    "seen": 1796150118.591741,
-    "ast_hash": "84375caaf4f0f7f6d4a39e4ac00be19b",
+    "mtime": 1796150249.762566,
+    "seen": 1796150611.9899676,
+    "ast_hash": "6a42b8fc4a1de13d84e49a2a37de2497",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796149720.8511765,
-    "seen": 1796150118.591741,
-    "ast_hash": "6b1b871d35aaab9e26e49beba62b07d1",
+    "mtime": 1796150241.7992544,
+    "seen": 1796150611.9899676,
+    "ast_hash": "ee6222a8161cf300b679620106e66e80",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796150093.7166648,
-    "seen": 1796150118.591741,
-    "ast_hash": "21241b3445cb40518a4cebb35e8009ed",
+    "mtime": 1796150588.3964126,
+    "seen": 1796150611.9899676,
+    "ast_hash": "5c1f27d59c4b5135b169c37025ad3692",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796150094.465059,
-    "seen": 1796150118.591741,
-    "ast_hash": "184ca129c45e7d5b9e29f73a33cee35b",
+    "mtime": 1796150589.199923,
+    "seen": 1796150611.9899676,
+    "ast_hash": "9d6f83f2f1a3e65f2e36ae118a548e91",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/phantom.py": {
-    "mtime": 1796149943.5579526,
-    "seen": 1796150118.5912364,
-    "ast_hash": "8cafa4505a48bbc1f716d0b65ddd4bd6",
+    "mtime": 1796150379.585826,
+    "seen": 1796150611.9899676,
+    "ast_hash": "4787dcfb924437a1a335a156489f9774",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_phantom.py": {
@@ -1977,6 +1977,12 @@
     "mtime": 1796149968.2806475,
     "seen": 1796150118.5912364,
     "ast_hash": "0c43a51a27874bf7e1ea01820c7b57af",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_phantom_ghost_walk.py": {
+    "mtime": 1796150467.6682363,
+    "seen": 1796150611.9899676,
+    "ast_hash": "0772e190b9afcef32e323d007d2145a3",
     "semantic_hash": ""
   }
 }
