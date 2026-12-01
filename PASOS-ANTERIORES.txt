@@ -1356,6 +1356,37 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         registro se conserva.
    Revertir: git revert <commit O21f>.
 
+2026-12-01 ? O22a: esqueleto y datos sin efecto del Phantom
+   Que: PhantomFeatures con rasgos por nivel (3/9/13/17),
+        apply_phantom (exige Rogue y nivel >= 3; no impone
+        competencias), registro "phantom" y reexport en fachadas.
+        Whispers of the Dead y la pregunta al espiritu quedan como datos
+        sin efecto, con tests "..._son_dato_sin_efecto". Funciones puras
+        wails_from_the_grave_dice, wails_from_the_grave_uses y
+        tokens_of_the_departed_max. Sin acciones nuevas todavia.
+   Ficheros: dnd_sim/core/classes/rogue.py;
+        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_phantom.py;
+        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
+        PASOS-ANTERIORES.txt.
+   Antes -> despues: 1925 -> 1936 tests; dorado 26 -> 27 escenarios
+        (solo se anade subclase_rogue_phantom); resto de hashes
+        intactos.
+   Verificacion: phantom + test_rogue 35 OK; arquitectura OK; capas solo
+        la excepcion conocida; dorado --guardar con solo la entrada
+        nueva.
+   Commit: "O22a: esqueleto y datos sin efecto del Phantom".
+   Decisiones: el test existente que congelaba las claves de subclase del
+        Rogue se actualiza para incluir phantom (cambio de contrato
+        inevitable al registrar la subclase). El bono de competencia se
+        calcula localmente en core/classes/rogue.py para no introducir
+        imports internos. apply_phantom no anade accion: la lista del
+        Picaro base y de las otras subclases queda identica.
+   Revertir: git revert <commit O22a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

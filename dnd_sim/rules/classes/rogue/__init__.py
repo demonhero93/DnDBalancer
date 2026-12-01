@@ -6,8 +6,8 @@ API (``from dnd_sim.rules.classes.rogue import apply_rogue``) y
 declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
-Subclases: Assassin, Inquisitive y Mastermind. La receta para añadir
-otra (Arcane Trickster, Soulknife, Thief...) está en
+Subclases: Assassin, Inquisitive, Mastermind y Phantom. La receta para
+añadir otra (Arcane Trickster, Soulknife, Thief...) está en
 ``docs/receta_subclase_rogue.md`` y en ``TODO.md``.
 """
 from __future__ import annotations
@@ -17,7 +17,8 @@ from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
 from .subclasses import (AssassinFeatures, InquisitiveFeatures,
                          InsightfulFightingAction, MastermindFeatures,
-                         apply_assassin, apply_inquisitive, apply_mastermind)
+                         PhantomFeatures, apply_assassin, apply_inquisitive,
+                         apply_mastermind, apply_phantom)
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
 ROGUE_CLASS = register_class(ClassDef(
@@ -36,10 +37,15 @@ ROGUE_CLASS = register_class(ClassDef(
             name="Mastermind", class_name="rogue",
             min_level=3, apply=apply_mastermind,
         ),
+        "phantom": SubclassDef(
+            name="Phantom", class_name="rogue",
+            min_level=3, apply=apply_phantom,
+        ),
     },
 ))
 
 __all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
-           "InsightfulFightingAction", "MastermindFeatures", "ROGUE_CLASS",
-           "RogueFeatures", "SteadyAimAction", "apply_assassin",
-           "apply_inquisitive", "apply_mastermind", "apply_rogue"]
+           "InsightfulFightingAction", "MastermindFeatures",
+           "PhantomFeatures", "ROGUE_CLASS", "RogueFeatures",
+           "SteadyAimAction", "apply_assassin", "apply_inquisitive",
+           "apply_mastermind", "apply_phantom", "apply_rogue"]

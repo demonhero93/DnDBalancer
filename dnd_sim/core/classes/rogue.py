@@ -111,6 +111,30 @@ def eye_for_weakness_dice(level: int) -> int:
     return 3 if _clamp(level) >= 17 else 0
 
 
+def _proficiency_bonus(level: int) -> int:
+    """Bono de competencia sin importar otro módulo de ``core``."""
+    return 2 + (_clamp(level) - 1) // 4
+
+
+def wails_from_the_grave_dice(level: int) -> int:
+    """Wails from the Grave (Phantom 3): mitad de los dados de Sneak.
+
+    Se redondea hacia arriba y se calcula sobre la tabla del Pícaro, no
+    sobre los dados que Cunning Strike haya podido restar.
+    """
+    return (sneak_attack_dice(level) + 1) // 2
+
+
+def wails_from_the_grave_uses(level: int) -> int:
+    """Usos de Wails from the Grave por combate: bono de competencia."""
+    return _proficiency_bonus(level)
+
+
+def tokens_of_the_departed_max(level: int) -> int:
+    """Trinkets máximos de Tokens of the Departed: bono de competencia."""
+    return _proficiency_bonus(level)
+
+
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 ROGUE_FEATURES: dict[int, tuple[str, ...]] = {

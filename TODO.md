@@ -173,6 +173,25 @@ O21 · Subclase Mastermind (Pícaro) XGE — [6/6]
 - [x] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
   documentación, registros e índices. Cierre: O0-O21 cerrados.
 
+O22 · Subclase Phantom (Pícaro) TCE — [1/6]
+- [x] O22a · Esqueleto y datos: `PhantomFeatures`, `apply_phantom`,
+  registro, fachada, entrada autogenerada del dorado, datos sin efecto
+  (Whispers of the Dead y pregunta al espíritu) y funciones puras de
+  tabla. Cierre: verde y Rogue base/Assassin/Inquisitive/Mastermind
+  idénticos.
+- [ ] O22b · Wails from the Grave (3): mitad de dados de Sneak Attack,
+  segundo objetivo, uso o trinket, daño necrótico y orden respecto a
+  Cunning Strike. Cierre: verde.
+- [ ] O22c · Tokens of the Departed (9): reacción de muerte, contador de
+  trinkets, Ventaja en salvaciones de Constitución y Wails gratis.
+  Cierre: verde.
+- [ ] O22d · Ghost Walk (13): acción adicional, Desventaja contra el
+  Phantom, duración y coste con trinket. Cierre: verde.
+- [ ] O22e · Death's Friend (17): daño de Wails a ambas criaturas y
+  trinket inicial. Cierre: verde.
+- [ ] O22f · Cierre: escenario `subclase_rogue_phantom_17`, docs,
+  registros e índices. Cierre: O0-O22 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

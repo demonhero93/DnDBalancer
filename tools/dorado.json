@@ -2440,5 +2440,93 @@
       "NPC": 1.0,
       "PJ": 0.0
     }
+  },
+  "subclase_rogue_phantom": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 1.2533333333333334,
+      "Daga": 10.093333333333334,
+      "Esquivar": 1.0433333333333332,
+      "Multiattack": 10.463333333333333,
+      "Puntería Firme": 5.033333333333333
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 376,
+      "Daga": 3028,
+      "Esquivar": 313,
+      "Multiattack": 3139,
+      "Puntería Firme": 1510
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 3.8366666666666664,
+    "conditions_applied_avg": {
+      "grappled": 0.12,
+      "invisible": 0.9233333333333333,
+      "prone": 0.1
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 54.56666666666667,
+      "Pícaro [phantom]": 33.513333333333335
+    },
+    "damage_received_avg": {
+      "Gladiator": 33.513333333333335,
+      "Pícaro [phantom]": 54.56666666666667
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.20333333333333334,
+      "prone": 0.17
+    },
+    "escape_successes_avg": {
+      "grappled": 0.10666666666666667,
+      "prone": 0.09666666666666666
+    },
+    "hp_left_avg": {
+      "Gladiator": 78.48666666666666,
+      "Pícaro [phantom]": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 70.07738095238095,
+      "Pícaro [phantom]": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Pícaro [phantom]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.5,
+      "Pícaro [phantom]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Pícaro [phantom]": 1.0
+    },
+    "rounds_avg": 11.113333333333333,
+    "rounds_max": 25,
+    "rounds_median": 11.0,
+    "rounds_p10": 7,
+    "rounds_p50": 11,
+    "rounds_p90": 15,
+    "rounds_p99": 20,
+    "rounds_std": 3.3655839843265767,
+    "teams": {
+      "Gladiator": "NPC",
+      "Pícaro [phantom]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
   }
 }

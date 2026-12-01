@@ -11,8 +11,9 @@ from .inquisitive import (InquisitiveFeatures, InsightfulFightingAction,
                           apply_inquisitive)
 from .mastermind import (MASTERMIND_TOOLS, MastermindFeatures,
                          apply_mastermind)
+from .phantom import (PhantomFeatures, apply_phantom)
 
 __all__ = ["ASSASSIN_TOOLS", "AssassinFeatures", "InquisitiveFeatures",
            "InsightfulFightingAction", "MASTERMIND_TOOLS",
-           "MastermindFeatures", "apply_assassin", "apply_inquisitive",
-           "apply_mastermind"]
+           "MastermindFeatures", "PhantomFeatures", "apply_assassin",
+           "apply_inquisitive", "apply_mastermind", "apply_phantom"]
