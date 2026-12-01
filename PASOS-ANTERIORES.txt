@@ -1490,20 +1490,39 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         separado. Sin Wails no hay dano al primero.
    Revertir: git revert <commit O22e>.
 
+2026-12-01 ? O22f: cierre de Phantom
+   Que: escenario dorado explicito subclase_rogue_phantom_17 (nivel 17,
+        gladiador y ogro) para que Wails tenga segundo objetivo y las
+        muertes creen trinkets; documentacion de la subclase, AGENTS.md y
+        ARCHITECTURE.md actualizados, TODO e indices regenerados.
+   Ficheros: tools/dorado.py; tools/dorado.json; docs/clases/phantom.md;
+        AGENTS.md; ARCHITECTURE.md; TODO.md; PASOS-ANTERIORES.txt;
+        MAPA.md; docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 1981 tests (sin cambios); dorado 27 -> 28
+        escenarios, solo se anade subclase_rogue_phantom_17 y el resto
+        queda identico.
+   Verificacion: tools/verificar.py completo en verde; dorado --comparar
+        OK; capas solo la excepcion conocida; arquitectura OK.
+   Commit: "O22f: cierre de Phantom".
+   Decisiones: el escenario usa un segundo monstruo (ogro) como objetivo
+        adicional de Wails; no cambia ningun escenario previo. El
+        escenario automatico de registro se conserva.
+   Revertir: git revert <commit O22f>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 + Assassin, Inquisitive y Mastermind (3 subclases); helpers
-     comunes en rules/classes/common.py.
+     base 1-20 + Assassin, Inquisitive, Mastermind y Phantom (4
+     subclases); helpers comunes en rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
    - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md,
-     docs/clases/inquisitive.md y docs/clases/mastermind.md; subclases
-     restantes en TODO.md.
+     docs/clases/inquisitive.md, docs/clases/mastermind.md y
+     docs/clases/phantom.md; subclases restantes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O21 cerrados.
+   - O0-O22 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

@@ -91,6 +91,16 @@ def _escenarios_subclases() -> dict[str, dict]:
         "level": 13,
         "extra_monsters": ["ogre"],
     }
+    # Escenario extra del Phantom a nivel 17: dos enemigos dan segundo
+    # objetivo a Wails y muertes para crear trinkets.
+    escenarios["subclase_rogue_phantom_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "phantom",
+        "seed": 20211217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+    }
     return escenarios
 
 

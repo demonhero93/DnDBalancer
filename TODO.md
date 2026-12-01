@@ -6,9 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O21 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
-Trickster, Soulknife, Swashbuckler y Thief; ver "Pícaro: pendientes
-reales") o nueva clase del PHB 2024.
+O0-O22 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
+Trickster, Soulknife y Thief; ver "Pícaro: pendientes reales") o nueva
+clase del PHB 2024.
 
 ## PLAN OPTIMIZACIÓN
 
@@ -173,7 +173,7 @@ O21 · Subclase Mastermind (Pícaro) XGE — [6/6]
 - [x] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
   documentación, registros e índices. Cierre: O0-O21 cerrados.
 
-O22 · Subclase Phantom (Pícaro) TCE — [5/6]
+O22 · Subclase Phantom (Pícaro) TCE — [6/6]
 - [x] O22a · Esqueleto y datos: `PhantomFeatures`, `apply_phantom`,
   registro, fachada, entrada autogenerada del dorado, datos sin efecto
   (Whispers of the Dead y pregunta al espíritu) y funciones puras de
@@ -189,7 +189,7 @@ O22 · Subclase Phantom (Pícaro) TCE — [5/6]
   Phantom, duración y coste con trinket. Cierre: verde.
 - [x] O22e · Death's Friend (17): daño de Wails a ambas criaturas y
   trinket inicial. Cierre: verde.
-- [ ] O22f · Cierre: escenario `subclase_rogue_phantom_17`, docs,
+- [x] O22f · Cierre: escenario `subclase_rogue_phantom_17`, docs,
   registros e índices. Cierre: O0-O22 cerrados.
 
 ## DUDAS DE REGLA

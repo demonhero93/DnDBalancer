@@ -2528,5 +2528,106 @@
       "NPC": 1.0,
       "PJ": 0.0
     }
+  },
+  "subclase_rogue_phantom_17": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 0.9133333333333333,
+      "Caminar Fantasmal": 0.9833333333333333,
+      "Daga": 6.383333333333334,
+      "Esquivar": 1.0433333333333332,
+      "Greatclub": 3.1066666666666665,
+      "Javelin": 3.3366666666666664,
+      "Multiattack": 6.7,
+      "Puntería Firme": 2.65
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 274,
+      "Caminar Fantasmal": 295,
+      "Daga": 1915,
+      "Esquivar": 313,
+      "Greatclub": 932,
+      "Javelin": 1001,
+      "Multiattack": 2010,
+      "Puntería Firme": 795
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 1.8766666666666667,
+    "conditions_applied_avg": {
+      "grappled": 0.14,
+      "invisible": 0.9133333333333333,
+      "prone": 0.13333333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 32.79333333333334,
+      "Ogre": 21.66,
+      "Pícaro [phantom]": 29.7
+    },
+    "damage_received_avg": {
+      "Gladiator": 13.246666666666666,
+      "Ogre": 16.453333333333333,
+      "Pícaro [phantom]": 54.45333333333333
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.24666666666666667,
+      "prone": 0.20333333333333334
+    },
+    "escape_successes_avg": {
+      "grappled": 0.11,
+      "prone": 0.11666666666666667
+    },
+    "hp_left_avg": {
+      "Gladiator": 98.75333333333333,
+      "Ogre": 51.54666666666667,
+      "Pícaro [phantom]": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 88.17261904761905,
+      "Ogre": 75.80392156862746,
+      "Pícaro [phantom]": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Ogre": 68,
+      "Pícaro [phantom]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.7678571428571429,
+      "Ogre": 0.5735294117647058,
+      "Pícaro [phantom]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Pícaro [phantom]": 1.0
+    },
+    "rounds_avg": 7.266666666666667,
+    "rounds_max": 15,
+    "rounds_median": 7.0,
+    "rounds_p10": 5,
+    "rounds_p50": 7,
+    "rounds_p90": 11,
+    "rounds_p99": 13,
+    "rounds_std": 2.3170862929310356,
+    "teams": {
+      "Gladiator": "NPC",
+      "Ogre": "NPC",
+      "Pícaro [phantom]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
   }
 }
