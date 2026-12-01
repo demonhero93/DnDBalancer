@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O20 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
+O0-O21 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
 Trickster, Soulknife, Swashbuckler y Thief; ver "Pícaro: pendientes
 reales") o nueva clase del PHB 2024.
 
@@ -156,7 +156,7 @@ O20 · Subclase Inquisitive (Pícaro) XGE — [x]
   `docs/clases/inquisitive.md`, AGENTS.md §6, ARCHITECTURE.md, PASOS,
   TODO, MAPA y puntos de extensión. Cierre: verde y O0-O20 cerrados.
 
-O21 · Subclase Mastermind (Pícaro) XGE — [5/6]
+O21 · Subclase Mastermind (Pícaro) XGE — [6/6]
 - [x] O21a · Sanear "dorado datos": regenerar la entrada del baseline
   y dejar tools/verificar.py verde. Cierre: diff solo aditivo.
 - [x] O21b · Receta común `docs/receta_subclase_rogue.md` y enlace en
@@ -170,7 +170,7 @@ O21 · Subclase Mastermind (Pícaro) XGE — [5/6]
   ataque del aliado. Cierre: verde y solo RNG del Mastermind.
 - [x] O21e · Misdirection: hook previo a la tirada, cobertura al azar,
   redirección sin encadenar y gasto de reacción. Cierre: verde.
-- [ ] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
+- [x] O21f · Cierre: escenario `subclase_rogue_mastermind_13`,
   documentación, registros e índices. Cierre: O0-O21 cerrados.
 
 ## DUDAS DE REGLA

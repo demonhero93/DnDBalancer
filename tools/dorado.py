@@ -81,6 +81,16 @@ def _escenarios_subclases() -> dict[str, dict]:
         "monster": "gladiator",
         "level": 17,
     }
+    # Escenario extra del Mastermind a nivel 13: añade un segundo monstruo
+    # para que Misdirection tenga candidatos a cobertura en el combate.
+    escenarios["subclase_rogue_mastermind_13"] = {
+        "class_name": "rogue",
+        "subclass_name": "mastermind",
+        "seed": 20201213,
+        "monster": "gladiator",
+        "level": 13,
+        "extra_monsters": ["ogre"],
+    }
     return escenarios
 
 
@@ -170,6 +180,8 @@ def calcular() -> dict:
         if "subclass_name" in esc:
             combatientes = [_combatiente_subclase(esc),
                             load_monster(esc["monster"])]
+            for extra in esc.get("extra_monsters", ()):
+                combatientes.append(load_monster(extra))
         else:
             combatientes = _combatientes(esc["party"], esc["monster"])
         salida[nombre] = simulate(combatientes, n=N, seed=esc["seed"])

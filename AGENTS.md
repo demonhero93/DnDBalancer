@@ -95,7 +95,7 @@ salvaciones de muerte ni Inspiración; hechizos de PJ sin rituales,
 utilidad, buffs, reacciones, acción bonus, Pact Magic, preparar entre
 combates, componentes ni recuperación en combate; legendarios siempre en
 guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8) y Pícaro
-base (niveles 1-20) con Assassin e Inquisitive (2 subclases);
+base (niveles 1-20) con Assassin, Inquisitive y Mastermind (3 subclases);
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 
