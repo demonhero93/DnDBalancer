@@ -1509,6 +1509,36 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         escenario automatico de registro se conserva.
    Revertir: git revert <commit O22f>.
 
+2026-12-02 ? O23a: esqueleto y datos del Scout
+   Que: ScoutFeatures con rasgos por nivel (3/9/13/17), apply_scout
+        (exige Rogue y nivel >= 3; concede Naturaleza y Supervivencia
+        con Expertise, sin gastar cupos del Picaro), registro "scout" y
+        reexport en fachadas. Survivalist queda implementado; Skirmisher
+        y Superior Mobility son datos sin efecto, con
+        superior_mobility_bonus(nivel) en la tabla de la clase.
+   Ficheros: dnd_sim/core/classes/rogue.py;
+        dnd_sim/rules/classes/rogue/subclasses/scout.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_scout.py;
+        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md.
+   Antes -> despues: 1981 -> 1993 tests; dorado 28 -> 29 escenarios
+        (solo se anade subclase_rogue_scout); resto de hashes intactos.
+   Verificacion: scout + registro 36 OK; arquitectura 3 OK; capas solo
+        la excepcion conocida; dorado --guardar solo anade la entrada
+        nueva.
+   Commit: "O23a: esqueleto y datos del Scout".
+   Decisiones: Survivalist se concede directamente en
+        skill_proficiencies y skill_expertise, el mismo dato que lee
+        skill_bonus; asi no consume los cupos de Expertise del Picaro y
+        no duplica nada si ya existian. Skirmisher no se conecta a
+        ataques de oportunidad ni a posiciones; Superior Mobility no
+        modifica la Velocidad. El test de registro del Picaro se
+        actualiza para incluir scout (cambio de contrato inevitable).
+   Revertir: git revert <commit O23a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

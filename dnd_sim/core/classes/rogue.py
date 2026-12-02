@@ -135,6 +135,11 @@ def tokens_of_the_departed_max(level: int) -> int:
     return _proficiency_bonus(level)
 
 
+def superior_mobility_bonus(level: int) -> int:
+    """Superior Mobility (Scout 9): +10 pies de Velocidad desde el nivel 9."""
+    return 10 if _clamp(level) >= 9 else 0
+
+
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 ROGUE_FEATURES: dict[int, tuple[str, ...]] = {

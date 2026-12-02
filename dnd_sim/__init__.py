@@ -82,10 +82,10 @@ from .rules.classes.rogue import (AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
                                   InsightfulFightingAction,
                                   MastermindFeatures, PhantomFeatures,
-                                  RogueFeatures, SteadyAimAction,
-                                  apply_assassin, apply_inquisitive,
-                                  apply_mastermind, apply_phantom,
-                                  apply_rogue)
+                                  RogueFeatures, ScoutFeatures,
+                                  SteadyAimAction, apply_assassin,
+                                  apply_inquisitive, apply_mastermind,
+                                  apply_phantom, apply_rogue, apply_scout)
 from .rules.checks import (CheckResult, ability_check, ability_check_bonus,
                            skill_bonus, skill_check)
 from .rules.conditions import (
@@ -199,6 +199,8 @@ __all__ = [
     "MastermindFeatures",
     "apply_phantom",
     "PhantomFeatures",
+    "apply_scout",
+    "ScoutFeatures",
     "apply_storm_herald",
     "apply_wild_heart", "apply_wild_magic", "apply_world_tree",
     "apply_zealot",

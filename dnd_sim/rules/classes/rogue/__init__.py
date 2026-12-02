@@ -6,8 +6,8 @@ API (``from dnd_sim.rules.classes.rogue import apply_rogue``) y
 declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
-Subclases: Assassin, Inquisitive, Mastermind y Phantom. La receta para
-añadir otra (Arcane Trickster, Soulknife, Thief...) está en
+Subclases: Assassin, Inquisitive, Mastermind, Phantom y Scout. La receta
+para añadir otra (Arcane Trickster, Soulknife, Thief...) está en
 ``docs/receta_subclase_rogue.md`` y en ``TODO.md``.
 """
 from __future__ import annotations
@@ -17,8 +17,9 @@ from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
 from .subclasses import (AssassinFeatures, InquisitiveFeatures,
                          InsightfulFightingAction, MastermindFeatures,
-                         PhantomFeatures, apply_assassin, apply_inquisitive,
-                         apply_mastermind, apply_phantom)
+                         PhantomFeatures, ScoutFeatures, apply_assassin,
+                         apply_inquisitive, apply_mastermind, apply_phantom,
+                         apply_scout)
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
 ROGUE_CLASS = register_class(ClassDef(
@@ -41,11 +42,16 @@ ROGUE_CLASS = register_class(ClassDef(
             name="Phantom", class_name="rogue",
             min_level=3, apply=apply_phantom,
         ),
+        "scout": SubclassDef(
+            name="Scout", class_name="rogue",
+            min_level=3, apply=apply_scout,
+        ),
     },
 ))
 
 __all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
            "InsightfulFightingAction", "MastermindFeatures",
            "PhantomFeatures", "ROGUE_CLASS", "RogueFeatures",
-           "SteadyAimAction", "apply_assassin", "apply_inquisitive",
-           "apply_mastermind", "apply_phantom", "apply_rogue"]
+           "ScoutFeatures", "SteadyAimAction", "apply_assassin",
+           "apply_inquisitive", "apply_mastermind", "apply_phantom",
+           "apply_rogue", "apply_scout"]

@@ -23,11 +23,11 @@ from dnd_sim.rules.classes.rogue import ROGUE_CLASS, RogueFeatures
 from helpers import _firmas, pj_picaro
 
 
-def test_clase_rogue_esta_registrada_con_sus_cuatro_subclases():
+def test_clase_rogue_esta_registrada_con_sus_cinco_subclases():
     assert "rogue" in CLASSES
     assert CLASSES["rogue"] is ROGUE_CLASS
     assert set(CLASSES["rogue"].subclasses) == {
-        "assassin", "inquisitive", "mastermind", "phantom"}
+        "assassin", "inquisitive", "mastermind", "phantom", "scout"}
 
 
 def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(
