@@ -89,6 +89,9 @@ class RogueFeatures(Trait):
     # ¿El Sneak Attack se aplicó en el ataque que se está resolviendo?
     # Lo leen las subclases (Assassinate) sin recalcular la regla.
     sneak_aplicado: bool = field(default=False, repr=False, compare=False)
+    # Objetivos que ya recibieron Sneak Attack en el turno (Sudden Strike).
+    sneak_targets_this_turn: list = field(default_factory=list, repr=False,
+                                          compare=False)
     # Steady Aim (3): ventaja encolada para el siguiente ataque; caduca
     # al empezar el turno propio (patrón Feinting Attack).
     ventaja_pendiente: bool = False
@@ -111,6 +114,7 @@ class RogueFeatures(Trait):
     def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Sneak Attack se reinicia; Daze limita el turno del objetivo."""
         self.sneak_used_this_turn = False
+        self.sneak_targets_this_turn = []
         if actor not in self._daze_targets:
             return
         self._daze_targets.remove(actor)
@@ -132,6 +136,7 @@ class RogueFeatures(Trait):
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
         self.sneak_used_this_turn = False
         self.sneak_aplicado = False
+        self.sneak_targets_this_turn = []
         self.ventaja_pendiente = False
         self._cunning_pendiente = ()
         self._daze_targets = []
@@ -160,8 +165,13 @@ class RogueFeatures(Trait):
         los suma al daño del arma, así que conservan su tipo. Sin
         condiciones no se consulta el RNG.
         """
-        if (attacker is not self.owner or self.sneak_used_this_turn
-                or rng is None or target is None):
+        segundo = False
+        if (self.sneak_used_this_turn and target is not None
+                and getattr(ctx, "sudden_strike_attack", False)
+                and target not in self.sneak_targets_this_turn):
+            segundo = self._permite_sneak_extra(attacker, target, ctx)
+        if (attacker is not self.owner or rng is None or target is None
+                or (self.sneak_used_this_turn and not segundo)):
             return 0
         self.sneak_aplicado = False
         if not _es_arma_apta(atk, rango):
@@ -176,6 +186,8 @@ class RogueFeatures(Trait):
             if not _marca_permite_sneak(attacker, target, ctx):
                 return 0
         self.sneak_aplicado = True
+        if target not in self.sneak_targets_this_turn:
+            self.sneak_targets_this_turn.append(target)
         efectos = self._elegir_cunning_strike(target, rng)
         pagados = sum(ROGUE_CUNNING_STRIKES[e] for e in efectos)
         self.sneak_used_this_turn = True
@@ -187,6 +199,20 @@ class RogueFeatures(Trait):
         # Eye for Weakness (Inquisitive 17): 3d6 aparte del pool, no
         # sacrificables y sumados tras los costes de Cunning Strike.
         return dano + _dano_ojo_debilidad(attacker, target, ctx, rng, crit)
+
+    def _permite_sneak_extra(self, attacker: Any, target: Any,
+                             ctx: Any) -> bool:
+        """¿Un rasgo autoriza otro Sneak Attack contra este objetivo?
+
+        Duck-typing: Sudden Strike (Scout 17) expone
+        ``permite_sneak_extra(target, ctx)``. Sin rasgo que lo defina no
+        se concede el segundo Sneak Attack.
+        """
+        for rasgo in (getattr(attacker, "traits", None) or []):
+            metodo = getattr(rasgo, "permite_sneak_extra", None)
+            if callable(metodo) and metodo(target, ctx):
+                return True
+        return False
 
     def _elegir_cunning_strike(self, target: Any,
                                rng: Any) -> tuple[str, ...]:

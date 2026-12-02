@@ -30,8 +30,10 @@ from .....core.classes.rogue import (
     ROGUE_SUBCLASS_LEVEL,
 )
 from .....core.log import log_line as _log_line
+from .....model.actions import (ActionType, CombatAction, WeaponAttackAction,
+                                _living_enemies)
 from .....core.skills import normalize_skill
-from ...common import _de
+from ...common import _contexto, _de
 from ..features import RogueFeatures
 from ....traits.base import Trait
 
@@ -134,6 +136,64 @@ class ScoutFeatures(Trait):
         self._ambush_objetivo = None
 
 
+    def permite_sneak_extra(self, target: Any, ctx: Any = None) -> bool:
+        """Sudden Strike (17): permite un segundo Sneak Attack en el turno.
+
+        Solo durante el ataque adicional de la acción y contra un objetivo
+        distinto de los ya golpeados con Sneak Attack este turno. Las
+        condiciones normales de Sneak Attack se siguen exigiendo en
+        ``RogueFeatures.extra_attack_damage``.
+        """
+        return (self.level >= SUDDEN_STRIKE_LEVEL
+                and getattr(self.owner, "alive", True)
+                and getattr(ctx, "sudden_strike_attack", False)
+                and target is not None
+                and target is not self.owner
+                and getattr(target, "alive", True))
+
+
+class SuddenStrikeAction(CombatAction):
+    """Sudden Strike (17): ataque con arma adicional como acción adicional.
+
+    Solo se añade al Scout de nivel >= 17. Se ofrece si ya realizó la
+    acción de Atacar en este turno y hay un enemigo válido. Reutiliza
+    ``WeaponAttackAction`` con tipo bonus: elige arma y objetivo por las
+    mismas funciones y hace exactamente un ataque. Mientras dura, marca
+    ``ctx.sudden_strike_attack`` para que el Sneak Attack pueda repetir
+    contra otro objetivo.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Golpe Repentino"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        trait = _de(actor, ScoutFeatures)
+        if trait is None or trait.level < SUDDEN_STRIKE_LEVEL:
+            return False
+        if not getattr(ctx, "attacked_this_turn", False):
+            return False
+        if getattr(ctx, "rng", None) is None:
+            return False
+        return bool(_living_enemies(ctx))
+
+    def execute(self, context: Any) -> None:
+        previo = getattr(context, "sudden_strike_attack", False)
+        context.sudden_strike_attack = True
+        try:
+            WeaponAttackAction(
+                name="Golpe Repentino",
+                action_type=ActionType.BONUS_ACTION,
+            ).execute(context)
+        finally:
+            context.sudden_strike_attack = previo
+
+
 def apply_scout(pj: Any, level: int | None = None,
                 rng: random.Random | None = None) -> ScoutFeatures:
     """Aplica la subclase Scout a un PJ Pícaro.
@@ -166,6 +226,9 @@ def apply_scout(pj: Any, level: int | None = None,
     trait = ScoutFeatures(name="Scout", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    if lvl >= SUDDEN_STRIKE_LEVEL:
+        pj.actions = list(getattr(pj, "actions", None) or []) + [
+            SuddenStrikeAction()]
     return trait
 
 
@@ -176,5 +239,6 @@ __all__ = [
     "SUPERIOR_MOBILITY_LEVEL",
     "SURVIVALIST_LEVEL",
     "ScoutFeatures",
+    "SuddenStrikeAction",
     "apply_scout",
 ]

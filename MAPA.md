@@ -41,7 +41,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/encounter.py · 471 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
-- dnd_sim/model/actions.py · 499 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
+- dnd_sim/model/actions.py · 503 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
 - dnd_sim/model/combatant.py · 579 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
@@ -75,12 +75,12 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
 - dnd_sim/rules/classes/rogue/actions.py · 107 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
-- dnd_sim/rules/classes/rogue/features.py · 584 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
+- dnd_sim/rules/classes/rogue/features.py · 610 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/assassin.py · 187 · Subclase Assassin (Asesino, PHB 2024) del Pícaro. · DEATH_STRIKE_LEVEL, INFILTRATION_LEVEL, ENVENOM_LEVEL, AssassinFeatures, apply_assassin
 - dnd_sim/rules/classes/rogue/subclasses/inquisitive.py · 300 · Subclase Inquisitive (XGE) del Pícaro sobre las reglas 2024. · STEADY_EYE_LEVEL, UNERRING_EYE_LEVEL, EYE_FOR_WEAKNESS_LEVEL, MARK_ROUNDS, InquisitiveFeatures, InsightfulFightingAction
 - dnd_sim/rules/classes/rogue/subclasses/mastermind.py · 310 · Subclase Mastermind (XGE) del Pícaro sobre las reglas 2024. · MASTER_OF_TACTICS_LEVEL, INSIGHTFUL_MANIPULATOR_LEVEL, MISDIRECTION_LEVEL, SOUL_OF_DECEIT_LEVEL, MastermindFeatures, MasterOfTacticsAction
 - dnd_sim/rules/classes/rogue/subclasses/phantom.py · 381 · Subclase Phantom (TCE) del Pícaro sobre las reglas 2024. · WHISPERS_OF_THE_DEAD_LEVEL, WAILS_FROM_THE_GRAVE_LEVEL, TOKENS_OF_THE_DEPARTED_LEVEL, GHOST_WALK_LEVEL, GHOST_WALK_ROUNDS, DEATHS_FRIEND_LEVEL
-- dnd_sim/rules/classes/rogue/subclasses/scout.py · 180 · Subclase Scout (XGE) del Pícaro. · SKIRMISHER_LEVEL, SURVIVALIST_LEVEL, SUPERIOR_MOBILITY_LEVEL, AMBUSH_MASTER_LEVEL, SUDDEN_STRIKE_LEVEL, ScoutFeatures
+- dnd_sim/rules/classes/rogue/subclasses/scout.py · 244 · Subclase Scout (XGE) del Pícaro. · SKIRMISHER_LEVEL, SURVIVALIST_LEVEL, SUPERIOR_MOBILITY_LEVEL, AMBUSH_MASTER_LEVEL, SUDDEN_STRIKE_LEVEL, ScoutFeatures
 - dnd_sim/rules/conditions.py · 708 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 473 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —

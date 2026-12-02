@@ -1568,6 +1568,31 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         de oportunidad.
    Revertir: git revert <commit O23b>.
 
+2026-12-02 ? O23c: Sudden Strike
+   Que: Sudden Strike (17): accion adicional "Golpe Repentino" que
+        ejecuta un ataque con arma extra tras la accion de Atacar; el
+        segundo Sneak Attack del turno solo se permite contra un
+        objetivo distinto, manteniendo todas las condiciones normales.
+   Ficheros: dnd_sim/model/actions.py;
+        dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/subclasses/scout.py;
+        tests/clases/rogue/test_scout_sudden_strike.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2005 -> 2020 tests; dorado identico.
+   Verificacion: suite 2020 OK; arquitectura OK; capas solo la
+        excepcion conocida; tools/verificar.py completo en verde.
+   Commit: "O23c: Sudden Strike".
+   Decisiones: el flag attacked_this_turn se marca en
+        _en_accion_de_ataque solo con ActionType.ACTION, de modo que la
+        accion adicional no se autohabilita. La accion reutiliza
+        WeaponAttackAction con ActionType.BONUS_ACTION para un unico
+        ataque, con la misma eleccion de arma y objetivo. El segundo
+        Sneak Attack se apoya en sneak_targets_this_turn y en el hook
+        permite_sneak_extra; las condiciones de arma, Ventaja o aliado
+        se siguen exigiendo. La accion solo se anade a nivel 17.
+   Revertir: git revert <commit O23c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

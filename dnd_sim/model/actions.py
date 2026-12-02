@@ -189,6 +189,10 @@ def _en_accion_de_ataque(context: Any, action_type: ActionType) -> None:
     """
     previo = getattr(context, "in_attack_action", None)
     context.in_attack_action = action_type == ActionType.ACTION
+    if action_type == ActionType.ACTION:
+        # Sudden Strike (Scout 17): recordar que este turno hubo acción de
+        # Atacar; el flag es transitorio del contexto de turno.
+        context.attacked_this_turn = True
     try:
         yield
     finally:
