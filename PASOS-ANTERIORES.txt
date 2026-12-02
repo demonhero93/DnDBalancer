@@ -1539,6 +1539,35 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         actualiza para incluir scout (cambio de contrato inevitable).
    Revertir: git revert <commit O23a>.
 
+2026-12-02 ? O23b: Ambush Master
+   Que: Ambush Master (13): Ventaja en iniciativa con el mismo hook
+        ventaja_iniciativa que Assassin/Feral Instinct; la primera
+        criatura a la que el Scout impacta en la ronda 1 queda marcada y
+        todas las tiradas de ataque contra ella tienen Ventaja hasta el
+        inicio del siguiente turno del Scout. La marca vive en el
+        objetivo, expira al inicio del turno del Scout, al morir este o
+        con reset().
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/scout.py;
+        dnd_sim/core/combat_state.py; dnd_sim/model/combatant.py;
+        dnd_sim/rules/roll_modifiers.py;
+        tests/clases/rogue/test_scout_ambush_master.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 1993 -> 2005 tests; dorado identico.
+   Verificacion: scout 24 OK; suite 2005 OK; arquitectura OK; capas
+        solo la excepcion conocida; tools/verificar.py completo en
+        verde; dorado datos sin cambios.
+   Commit: "O23b: Ambush Master".
+   Decisiones: la marca se guarda como atributo dinamico de
+        target.state.ambush_master, con default de clase sin anotacion,
+        para no convertirla en field de dataclass ni alterar la
+        serializacion canonica del dorado de datos. Los modificadores
+        de ataque consultan el estado del OBJETIVO y comprueban que el
+        Scout siga vivo, sin escanear rasgos del Scout. after_dealing_hit
+        marca tambien golpes de 0 dano y cualquier ataque, incluido el
+        de oportunidad.
+   Revertir: git revert <commit O23b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

@@ -240,6 +240,13 @@ def _mods_fijos(mods: AttackModifiers, attacker: Any, target: Any) -> None:
         mods.advantage_sources.append("efecto fijo del objetivo")
     if getattr(target, "grants_disadvantage_to_attackers", False):
         mods.disadvantage_sources.append("efecto fijo del objetivo")
+    # Ambush Master (Scout): el primer objetivo golpeado en la ronda 1
+    # da ventaja a todos los ataques contra él mientras la marca viva.
+    marcador_ambush = getattr(getattr(target, "state", None),
+                              "ambush_master", None)
+    if marcador_ambush is not None and getattr(
+            marcador_ambush, "alive", True):
+        mods.advantage_sources.append("Ambush Master")
 
     # 1b. Marcas de defensor (p. ej. Protectores Ancestrales): quien está
     # marcado tiene desventaja salvo al atacar contra su marcador. El

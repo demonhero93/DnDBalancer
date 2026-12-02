@@ -192,12 +192,12 @@ O22 · Subclase Phantom (Pícaro) TCE — [6/6]
 - [x] O22f · Cierre: escenario `subclase_rogue_phantom_17`, docs,
   registros e índices. Cierre: O0-O22 cerrados.
 
-O23 · Subclase Scout (Pícaro) XGE — [1/4]
+O23 · Subclase Scout (Pícaro) XGE — [2/4]
 - [x] O23a · Esqueleto y datos: `ScoutFeatures`, `apply_scout`,
   registro, fachada, entrada autogenerada del dorado, datos sin efecto
   (Skirmisher), Survivalist y funciones puras de tabla. Cierre: verde y
   Rogue base/Assassin/Inquisitive/Mastermind/Phantom idénticos.
-- [ ] O23b · Ambush Master (13): Ventaja en iniciativa, primera marca de
+- [x] O23b · Ambush Master (13): Ventaja en iniciativa, primera marca de
   la ronda 1 y Ventaja contra el marcado hasta el siguiente turno.
   Cierre: verde.
 - [ ] O23c · Sudden Strike (17): ataque adicional y segundo Sneak Attack

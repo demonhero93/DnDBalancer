@@ -29,6 +29,7 @@ from .....core.classes.rogue import (
     MIN_LEVEL,
     ROGUE_SUBCLASS_LEVEL,
 )
+from .....core.log import log_line as _log_line
 from .....core.skills import normalize_skill
 from ...common import _de
 from ..features import RogueFeatures
@@ -58,6 +59,8 @@ class ScoutFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+    _ambush_objetivo: Any = field(default=None, repr=False, compare=False)
+    _ambush_usado: bool = field(default=False, repr=False, compare=False)
 
     @property
     def skirmisher(self) -> bool:
@@ -83,6 +86,52 @@ class ScoutFeatures(Trait):
     def sudden_strike(self) -> bool:
         """Sudden Strike (17): ataque adicional de acción adicional."""
         return self.level >= SUDDEN_STRIKE_LEVEL
+
+
+    def reset(self) -> None:
+        """Un combate nuevo: sin marca de Ambush Master."""
+        if self._ambush_objetivo is not None:
+            estado = getattr(self._ambush_objetivo, "state", None)
+            if getattr(estado, "ambush_master", None) is self.owner:
+                estado.ambush_master = None
+        self._ambush_objetivo = None
+        self._ambush_usado = False
+
+    def ventaja_iniciativa(self) -> bool:
+        """Ambush Master (13): Ventaja en iniciativa."""
+        return self.level >= AMBUSH_MASTER_LEVEL
+
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
+        """Ambush Master (13): marca al primer objetivo impactado.
+
+        Solo en la ronda 1, con cualquier ataque del Scout, y una sola vez
+        por combate. La marca vive en el objetivo y da Ventaja a todos los
+        ataques contra él hasta el inicio del siguiente turno del Scout.
+        """
+        if (attacker is not self.owner
+                or self.level < AMBUSH_MASTER_LEVEL
+                or self._ambush_usado
+                or ctx is None
+                or int(getattr(ctx, "round", 0) or 0) != 1):
+            return
+        self._ambush_usado = True
+        self._ambush_objetivo = target
+        estado = getattr(target, "state", None)
+        if estado is not None:
+            estado.ambush_master = self.owner
+        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
+                       f"{getattr(target, 'name', target)} (Ambush Master)")
+
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Ambush Master (13): la marca caduca al iniciar el turno del Scout."""
+        if actor is not self.owner or self._ambush_objetivo is None:
+            return
+        estado = getattr(self._ambush_objetivo, "state", None)
+        if getattr(estado, "ambush_master", None) is self.owner:
+            estado.ambush_master = None
+        self._ambush_objetivo = None
 
 
 def apply_scout(pj: Any, level: int | None = None,

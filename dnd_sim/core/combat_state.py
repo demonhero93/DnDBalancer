@@ -34,6 +34,11 @@ class CombatState:
     ``Combatant.reset()`` lo limpia al empezar un combate nuevo.
     """
 
+    # Ambush Master (Scout): ref al Scout que marcó a ESTE combatiente.
+    # Sin anotación para que no sea un field de dataclass y no altere la
+    # serialización canónica del dorado de datos.
+    ambush_master = None
+
     at_range: bool = False
     reaction_used: bool = False
     attached_to: Any = None
