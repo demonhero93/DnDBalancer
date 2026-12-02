@@ -101,6 +101,22 @@ def _escenarios_subclases() -> dict[str, dict]:
         "level": 17,
         "extra_monsters": ["ogre"],
     }
+    # Escenario extra del Scout a nivel 17: dos enemigos y un aliado para
+    # Ambush Master y Sudden Strike.
+    escenarios["subclase_rogue_scout_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "scout",
+        "seed": 20221217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20221218,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 
@@ -192,6 +208,8 @@ def calcular() -> dict:
                             load_monster(esc["monster"])]
             for extra in esc.get("extra_monsters", ()):
                 combatientes.append(load_monster(extra))
+            for extra in esc.get("extra_allies", ()):
+                combatientes.append(_combatiente_subclase(extra))
         else:
             combatientes = _combatientes(esc["party"], esc["monster"])
         salida[nombre] = simulate(combatientes, n=N, seed=esc["seed"])

@@ -6,7 +6,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O22 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
+O0-O23 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
 Trickster, Soulknife y Thief; ver "Pícaro: pendientes reales") o nueva
 clase del PHB 2024.
 
@@ -192,7 +192,7 @@ O22 · Subclase Phantom (Pícaro) TCE — [6/6]
 - [x] O22f · Cierre: escenario `subclase_rogue_phantom_17`, docs,
   registros e índices. Cierre: O0-O22 cerrados.
 
-O23 · Subclase Scout (Pícaro) XGE — [3/4]
+O23 · Subclase Scout (Pícaro) XGE — [4/4]
 - [x] O23a · Esqueleto y datos: `ScoutFeatures`, `apply_scout`,
   registro, fachada, entrada autogenerada del dorado, datos sin efecto
   (Skirmisher), Survivalist y funciones puras de tabla. Cierre: verde y
@@ -202,7 +202,7 @@ O23 · Subclase Scout (Pícaro) XGE — [3/4]
   Cierre: verde.
 - [x] O23c · Sudden Strike (17): ataque adicional y segundo Sneak Attack
   contra otro objetivo. Cierre: verde.
-- [ ] O23d · Cierre: escenario `subclase_rogue_scout_17`, docs,
+- [x] O23d · Cierre: escenario `subclase_rogue_scout_17`, docs,
   registros e índices. Cierre: O0-O23 cerrados.
 
 ## DUDAS DE REGLA
@@ -214,6 +214,10 @@ claro> — <interpretación elegida>`. Sin entradas.)
 
 Lo previo de este archivo (secciones siguientes) queda como bloque de
 pendientes conocidos.
+
+- Skirmisher (Scout) no conectado: el motor tiene `ataque_de_oportunidad`
+  abstracto (Cavalier, Hold the Line), pero no hay movimiento ni
+  posiciones que Skirmisher pueda alterar. Se deja como dato sin efecto.
 
 ### O11: acciones opcionales, requieren [ok]
 Solo ejecutar cada acci?n despu?s de marcarla `[ok]`; las acciones aprobadas se registran en PASOS.

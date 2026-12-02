@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/core/combat_state.py": {
-    "mtime": 1796228434.6673286,
-    "seen": 1796228636.3308692,
-    "ast_hash": "84dd072778957774bce4532171b8b8da",
+    "mtime": 1796229074.4564407,
+    "seen": 1796229737.5764358,
+    "ast_hash": "91eeeff7efba5ad079b1ad86ded209ec",
     "semantic_hash": ""
   },
   "dnd_sim/core/dice.py": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/model/actions.py": {
-    "mtime": 1795846923.1221366,
-    "seen": 1795919875.9244504,
-    "ast_hash": "0b33337590a4325da6ea4fc0e207a8ab",
+    "mtime": 1796229423.8178601,
+    "seen": 1796229737.5774364,
+    "ast_hash": "749e4d4aec20521479939f6ffe8c1864",
     "semantic_hash": ""
   },
   "dnd_sim/model/attack.py": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796228278.4820585,
-    "seen": 1796228636.3308692,
-    "ast_hash": "79a4c1a0410365c2eac34ae5aeb003ff",
+    "mtime": 1796229247.282518,
+    "seen": 1796229737.5774364,
+    "ast_hash": "f755dae7efb9d76b1e52e94eea882d6e",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796228214.6870444,
-    "seen": 1796228636.3308692,
-    "ast_hash": "c455791b9ac74874d805d0b56212d09e",
+    "mtime": 1796229224.7545662,
+    "seen": 1796229737.5774364,
+    "ast_hash": "5476a424d604b16ff70c8190458d868b",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796228603.319956,
-    "seen": 1796228636.3308692,
-    "ast_hash": "eb7ba5d7724c198eed151146da0dba90",
+    "mtime": 1796229707.8582406,
+    "seen": 1796229737.5774364,
+    "ast_hash": "8bae584176271fbd82e52499bbce9044",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796228604.1365695,
-    "seen": 1796228636.3318708,
-    "ast_hash": "96b4ab08541f3ab8ed63443244ec5598",
+    "mtime": 1796229708.7031095,
+    "seen": 1796229737.5779395,
+    "ast_hash": "5ef77f8a55a5d639b4faf84d3d31fa50",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/features.py": {
-    "mtime": 1796056523.544111,
-    "seen": 1796056742.3148024,
-    "ast_hash": "ceb99e883370f0ff97154ef50de32f8b",
+    "mtime": 1796229361.7883596,
+    "seen": 1796229737.5774364,
+    "ast_hash": "ed2e6ea371c10d028c319a73c15155cc",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/__init__.py": {
@@ -1998,9 +1998,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/scout.py": {
-    "mtime": 1796228549.0938306,
-    "seen": 1796228636.3308692,
-    "ast_hash": "dd66132bbb329d77620ab6635e300630",
+    "mtime": 1796229564.4399896,
+    "seen": 1796229737.5774364,
+    "ast_hash": "5d61e0571449316f4195af11d8c5385f",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_scout.py": {
@@ -2013,6 +2013,12 @@
     "mtime": 1796228584.231998,
     "seen": 1796228636.3308692,
     "ast_hash": "be7c27a9104cdcce25fe6890ec4ec440",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_scout_sudden_strike.py": {
+    "mtime": 1796229544.791853,
+    "seen": 1796229737.5774364,
+    "ast_hash": "151c96bc4e72da1d9bd8ffe7ee015ab5",
     "semantic_hash": ""
   }
 }
