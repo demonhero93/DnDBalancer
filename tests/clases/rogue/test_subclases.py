@@ -40,7 +40,7 @@ def test_subclase_falsa_se_rechaza_por_debajo_de_nivel_3():
 
 def test_subclase_desconocida_se_rechaza_con_la_lista():
     with pytest.raises(ValueError, match="no es una subclase"):
-        apply_class(pj_picaro(level=3), "rogue", "soulknife")
+        apply_class(pj_picaro(level=3), "rogue", "thief")
 
 
 def test_el_registro_de_subclases_incluye_assassin():

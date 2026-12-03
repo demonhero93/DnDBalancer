@@ -14,7 +14,11 @@ from typing import Any
 
 from .....core.classes.fighter import psionic_dice_count, psionic_die_sides
 from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
-from ...common import _de
+from .....core.enums import AttackRange, DamageType
+from .....model.actions import (ActionType, CombatAction, _en_accion_de_ataque,
+                                _living_enemies)
+from .....model.attack import Attack
+from ...common import _contexto, _de
 from ..features import RogueFeatures
 from ....traits.base import Trait
 
@@ -26,6 +30,16 @@ PSYCHIC_WHISPERS_LEVEL = 3
 SOUL_BLADES_LEVEL = 9
 PSYCHIC_VEIL_LEVEL = 13
 REND_MIND_LEVEL = 17
+
+
+def hoja_psiquica(dados: str = "1d6") -> Attack:
+    """Hoja psíquica: arma simple mágica, Finesse y arrojadiza."""
+    return Attack(
+        "Hoja Psíquica", dados, ability="dex", magical=True,
+        damage_type=DamageType.PSYCHIC,
+        range_type=AttackRange.MELEE_OR_RANGED,
+        properties={"finesse", "thrown"},
+    )
 
 
 @dataclass
@@ -75,6 +89,49 @@ class SoulknifeFeatures(Trait):
         self.dados_lados = psionic_die_sides(self.level)
         self.dados_restantes = psionic_dice_count(self.level)
 
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None,
+                          rng: Any = None) -> None:
+        """Marca que este turno ya se atacó con la hoja psíquica."""
+        if attacker is not self.owner or ctx is None:
+            return
+        if (getattr(atk, "name", "") == "Hoja Psíquica"
+                and getattr(atk, "damage_type", None) is DamageType.PSYCHIC):
+            ctx.psychic_blade_attacked = True
+
+
+class PsychicBladeBonusAction(CombatAction):
+    """Ataque adicional con una segunda hoja psíquica (1d4 + mod)."""
+
+    def __init__(self, name: str = "Hoja Psíquica Adicional"):
+        self.name = name
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args, **kwargs) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        context = _contexto(args, kwargs)
+        actor = getattr(context, "actor", None)
+        rasgo = _de(actor, SoulknifeFeatures) if actor is not None else None
+        if rasgo is None or not rasgo.psychic_blades:
+            return False
+        if not getattr(context, "psychic_blade_attacked", False):
+            return False
+        return bool(_living_enemies(context))
+
+    def execute(self, context: Any) -> None:
+        from .....core.randomness import pick
+        from .....engine.combat import attack_roll
+
+        enemies = _living_enemies(context)
+        if not enemies:
+            return
+        target = pick(context.rng, enemies)
+        with _en_accion_de_ataque(context, self.action_type):
+            attack_roll(context.actor, target, hoja_psiquica("1d4"),
+                        context.rng, context.log, ctx=context)
+
 
 def apply_soulknife(pj: Any, level: int | None = None,
                     rng: random.Random | None = None) -> SoulknifeFeatures:
@@ -91,7 +148,10 @@ def apply_soulknife(pj: Any, level: int | None = None,
         )
     rasgo = SoulknifeFeatures(name="Soulknife", level=lvl)
     rasgo.owner = pj
+    pj.dynamic_weapons = list(
+        getattr(pj, "dynamic_weapons", None) or []) + [hoja_psiquica()]
     pj.traits.append(rasgo)
+    pj.actions = list(pj.actions) + [PsychicBladeBonusAction()]
     return rasgo
 
 
@@ -104,5 +164,7 @@ __all__ = [
     "PSYCHIC_VEIL_LEVEL",
     "REND_MIND_LEVEL",
     "SoulknifeFeatures",
+    "hoja_psiquica",
+    "PsychicBladeBonusAction",
     "apply_soulknife",
 ]

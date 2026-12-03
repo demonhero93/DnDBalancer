@@ -1637,6 +1637,32 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         inexistente pasa a usar swashbuckler, que sigue sin existir.
    Revertir: git revert <commit O24a>.
 
+2026-12-03 ? O24b: Psychic Blades
+   Que: Psychic Blades (3): la hoja psiquica entra como arma dinamica
+        del Soulknife (1d6 psiquico, magica, Finesse y arrojadiza),
+        aparece en la eleccion uniforme de arma y habilita una accion
+        adicional de segunda hoja con 1d4 tras atacar con ella.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
+        tests/clases/rogue/test_soulknife_blades.py;
+        tests/clases/rogue/test_soulknife.py;
+        tests/clases/rogue/test_subclases.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2030 -> 2041 tests; dorado identico (31).
+   Verificacion: tests del picaro 312 OK; suite completa OK;
+        arquitectura OK; capas solo la excepcion conocida;
+        tools/verificar.py completo en verde.
+   Commit: "O24b: Psychic Blades".
+   Decisiones: la hoja se anade a dynamic_weapons, no a la ficha, y
+        solo apply_soulknife la crea. El flag de hoja atacada este turno
+        vive en el contexto del turno (psychic_blade_attacked), lo pone
+        after_attack_roll y no necesita reset adicional. La segunda hoja
+        usa la misma politica de objetivo y attack_roll. El test de
+        subclase inexistente pasa a usar thief, que sigue sin existir;
+        el test de acciones del Soulknife ahora espera la accion
+        adicional.
+   Revertir: git revert <commit O24b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

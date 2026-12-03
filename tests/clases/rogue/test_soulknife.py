@@ -92,7 +92,9 @@ def test_soulknife_no_cambia_las_acciones_del_picaro_base_a_nivel_5():
     apply_rogue(soul, level=5)
     apply_soulknife(soul, level=5)
 
-    assert _nombres_acciones(soul) == _nombres_acciones(base)
+    extra = [nombre for nombre in _nombres_acciones(soul)
+             if nombre not in _nombres_acciones(base)]
+    assert extra == ["PsychicBladeBonusAction"]
 
 
 def test_dados_psionicos_siguen_la_tabla_del_psi_warrior():

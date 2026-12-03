@@ -1530,8 +1530,8 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1796278905.4250252,
-    "seen": 1796278974.1184351,
+    "mtime": 1796279436.3045745,
+    "seen": 1796279463.02831,
     "ast_hash": "2716411b7c068018cda96efab13ad9f1",
     "semantic_hash": ""
   },
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796278949.2459104,
-    "seen": 1796278974.1184351,
-    "ast_hash": "7a2122806c07e23037a66318a6520923",
+    "mtime": 1796279440.6702178,
+    "seen": 1796279463.02831,
+    "ast_hash": "f1bd0d1b9ba4fd4a850e620e4d51d09a",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796278949.9348786,
-    "seen": 1796278974.1184351,
-    "ast_hash": "cab0f3fce67fec2be2c52ef10a2a2ae0",
+    "mtime": 1796279441.530534,
+    "seen": 1796279463.02831,
+    "ast_hash": "799542c6276042f6806ccc0eabe1a950",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_subclases.py": {
-    "mtime": 1795846175.4058845,
-    "seen": 1795846412.353601,
-    "ast_hash": "3095514d629d54c3924ff33d2b1f5ea2",
+    "mtime": 1796279376.0308247,
+    "seen": 1796279463.0273094,
+    "ast_hash": "6ac9f09e21253db0dd57d02ca6a932af",
     "semantic_hash": ""
   },
   "docs/clases/rogue.md": {
@@ -2028,15 +2028,21 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/soulknife.py": {
-    "mtime": 1796278715.099164,
-    "seen": 1796278974.1184351,
-    "ast_hash": "531275423ebe32d2bf0e41bf3f86d5ca",
+    "mtime": 1796279190.1097145,
+    "seen": 1796279463.0273094,
+    "ast_hash": "66e2b4ddbc112e19db42c8db3d724dae",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_soulknife.py": {
-    "mtime": 1796278808.6233351,
-    "seen": 1796278974.1184351,
-    "ast_hash": "fa1e79cf0d67a7648feb24d9c89a423c",
+    "mtime": 1796279232.7580354,
+    "seen": 1796279463.0273094,
+    "ast_hash": "5294a82ea4e4dea5cccb2d6a8a69bbc5",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_soulknife_blades.py": {
+    "mtime": 1796279240.2859838,
+    "seen": 1796279463.0273094,
+    "ast_hash": "2fe368fb6a8080ddb017287e49c52ddb",
     "semantic_hash": ""
   }
 }

@@ -205,13 +205,13 @@ O23 · Subclase Scout (Pícaro) XGE — [4/4]
 - [x] O23d · Cierre: escenario `subclase_rogue_scout_17`, docs,
   registros e índices. Cierre: O0-O23 cerrados.
 
-O24 · Subclase Soulknife (Pícaro) PHB 2024 — [1/7]
+O24 · Subclase Soulknife (Pícaro) PHB 2024 — [2/7]
 - [x] O24a · Esqueleto y recursos: `SoulknifeFeatures`, `apply_soulknife`,
   registro, fachada, entrada autogenerada del dorado, dados psiónicos
   (reutilizando `psionic_dice_count`/`psionic_die_sides` del Psi Warrior),
   datos sin efecto (Psychic Whispers) y funciones puras de tabla.
   Cierre: verde y Rogue base/O19-O23 idénticos.
-- [ ] O24b · Psychic Blades (3): hoja psíquica en la elección de arma,
+- [x] O24b · Psychic Blades (3): hoja psíquica en la elección de arma,
   ataque de oportunidad si existe y hoja adicional 1d4. Cierre: verde.
 - [ ] O24c · Psi-Bolstered Knack (3): dado a una prueba fallida con
   competencia, gastado solo si convierte el fallo en éxito. Cierre: verde.
