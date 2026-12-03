@@ -195,6 +195,28 @@ def _decidir_maniobra(attacker: Any, target: Any, atk: Any, rango: Any, *,
     return hit, total
 
 
+def _decidir_homing_strike(attacker: Any, target: Any, atk: Any,
+                           rango: Any, *, roll: int, total: int, ca: int,
+                           hit: bool, ctx: Any, rng: Any,
+                           log: Any) -> tuple[bool, int]:
+    """Homing Strikes (Soulknife 9): dado psiónico a una hoja fallida.
+
+    Duck-typing (sin hook HOOK_NAMES): el primer rasgo del atacante que
+    define ``decidir_homing_strike(...)`` puede sumar un dado y convertir
+    el fallo en impacto. Sin rasgo que lo defina devuelve los valores sin
+    consumir RNG.
+    """
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "decidir_homing_strike", None)
+        if metodo is None:
+            continue
+        hit, total = metodo(attacker, target, atk, rango, roll=roll,
+                            total=total, ca=ca, hit=hit, ctx=ctx, rng=rng,
+                            log=log)
+        break
+    return hit, total
+
+
 def _golpe_de_suerte(attacker: Any, target: Any, atk: Any, rango: Any, *,
                      roll: int, total: int, ca: int, hit: bool,
                      ctx: Any, rng: Any, log: Any):
@@ -391,6 +413,12 @@ def _resolver_defensas(
     hit, total = _decidir_maniobra(attacker, target, atk, rango,
                                    roll=roll, total=total, ca=ca_efectiva,
                                    hit=hit, ctx=ctx, rng=rng, log=log)
+    # Homing Strikes (Soulknife): corrige un fallo con la hoja psíquica.
+    # Sin rasgo que lo defina, mismo flujo y cero RNG.
+    hit, total = _decidir_homing_strike(attacker, target, atk, rango,
+                                        roll=roll, total=total,
+                                        ca=ca_efectiva, hit=hit, ctx=ctx,
+                                        rng=rng, log=log)
     # Golpe de Suerte (Pícaro, 20): un fallo puede convertirse en 20
     # natural (crítico si impacta). Sin rasgo, ni consulta ni RNG.
     suerte = _golpe_de_suerte(attacker, target, atk, rango, roll=roll,

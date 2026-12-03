@@ -33,7 +33,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/spell_parser.py · 803 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
 - dnd_sim/data/trait_parser.py · 95 · Interpreta ``special_abilities`` y devuelve los rasgos modelables. · parse_traits
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
-- dnd_sim/engine/combat/attack.py · 521 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
+- dnd_sim/engine/combat/attack.py · 549 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
 - dnd_sim/engine/combat/attack_damage.py · 320 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
@@ -81,7 +81,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/mastermind.py · 310 · Subclase Mastermind (XGE) del Pícaro sobre las reglas 2024. · MASTER_OF_TACTICS_LEVEL, INSIGHTFUL_MANIPULATOR_LEVEL, MISDIRECTION_LEVEL, SOUL_OF_DECEIT_LEVEL, MastermindFeatures, MasterOfTacticsAction
 - dnd_sim/rules/classes/rogue/subclasses/phantom.py · 381 · Subclase Phantom (TCE) del Pícaro sobre las reglas 2024. · WHISPERS_OF_THE_DEAD_LEVEL, WAILS_FROM_THE_GRAVE_LEVEL, TOKENS_OF_THE_DEPARTED_LEVEL, GHOST_WALK_LEVEL, GHOST_WALK_ROUNDS, DEATHS_FRIEND_LEVEL
 - dnd_sim/rules/classes/rogue/subclasses/scout.py · 244 · Subclase Scout (XGE) del Pícaro. · SKIRMISHER_LEVEL, SURVIVALIST_LEVEL, SUPERIOR_MOBILITY_LEVEL, AMBUSH_MASTER_LEVEL, SUDDEN_STRIKE_LEVEL, ScoutFeatures
-- dnd_sim/rules/classes/rogue/subclasses/soulknife.py · 215 · Subclase Soulknife (Pícaro, PHB 2024). · PSIONIC_POWER_LEVEL, PSYCHIC_BLADES_LEVEL, PSI_BOLSTERED_KNACK_LEVEL, PSYCHIC_WHISPERS_LEVEL, SOUL_BLADES_LEVEL, PSYCHIC_VEIL_LEVEL
+- dnd_sim/rules/classes/rogue/subclasses/soulknife.py · 245 · Subclase Soulknife (Pícaro, PHB 2024). · PSIONIC_POWER_LEVEL, PSYCHIC_BLADES_LEVEL, PSI_BOLSTERED_KNACK_LEVEL, PSYCHIC_WHISPERS_LEVEL, SOUL_BLADES_LEVEL, PSYCHIC_VEIL_LEVEL
 - dnd_sim/rules/conditions.py · 708 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 473 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —

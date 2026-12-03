@@ -205,7 +205,7 @@ O23 · Subclase Scout (Pícaro) XGE — [4/4]
 - [x] O23d · Cierre: escenario `subclase_rogue_scout_17`, docs,
   registros e índices. Cierre: O0-O23 cerrados.
 
-O24 · Subclase Soulknife (Pícaro) PHB 2024 — [3/7]
+O24 · Subclase Soulknife (Pícaro) PHB 2024 — [4/7]
 - [x] O24a · Esqueleto y recursos: `SoulknifeFeatures`, `apply_soulknife`,
   registro, fachada, entrada autogenerada del dorado, dados psiónicos
   (reutilizando `psionic_dice_count`/`psionic_die_sides` del Psi Warrior),
@@ -215,7 +215,7 @@ O24 · Subclase Soulknife (Pícaro) PHB 2024 — [3/7]
   ataque de oportunidad si existe y hoja adicional 1d4. Cierre: verde.
 - [x] O24c · Psi-Bolstered Knack (3): dado a una prueba fallida con
   competencia, gastado solo si convierte el fallo en éxito. Cierre: verde.
-- [ ] O24d · Homing Strikes (9): dado a una tirada de ataque fallida con
+- [x] O24d · Homing Strikes (9): dado a una tirada de ataque fallida con
   la hoja, gastado solo si convierte el fallo en impacto. Cierre: verde.
 - [ ] O24e · Psychic Veil (13): acción de Magia, Invisible 1 hora, uso
   gratuito o dado, fin al dañar o forzar salvación. Cierre: verde.

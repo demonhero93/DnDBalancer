@@ -46,6 +46,12 @@ def hoja_psiquica(dados: str = "1d6") -> Attack:
     )
 
 
+def _es_hoja_psiquica(atk: Any) -> bool:
+    """¿El ataque es una hoja psíquica del Soulknife?"""
+    return (getattr(atk, "name", "") == "Hoja Psíquica"
+            and getattr(atk, "damage_type", None) is DamageType.PSYCHIC)
+
+
 @dataclass
 class SoulknifeFeatures(Trait):
     """Rasgos del Soulknife y reserva de dados psiónicos por combate."""
@@ -99,9 +105,33 @@ class SoulknifeFeatures(Trait):
         """Marca que este turno ya se atacó con la hoja psíquica."""
         if attacker is not self.owner or ctx is None:
             return
-        if (getattr(atk, "name", "") == "Hoja Psíquica"
-                and getattr(atk, "damage_type", None) is DamageType.PSYCHIC):
+        if _es_hoja_psiquica(atk):
             ctx.psychic_blade_attacked = True
+
+    def decidir_homing_strike(self, attacker: Any, target: Any, atk: Any,
+                              rango: Any, *, roll: int, total: int, ca: int,
+                              hit: bool, ctx: Any = None, rng: Any = None,
+                              log: Any = None) -> tuple[bool, int]:
+        """Homing Strikes (9): dado psiónico a una hoja psíquica fallida.
+
+        Se ofrece solo con la hoja, dados disponibles y sin 1 natural. El
+        dado se gasta únicamente si convierte el fallo en impacto.
+        """
+        if (attacker is not self.owner or not self.soul_blades
+                or hit or roll == 1 or self.dados_restantes <= 0
+                or rng is None or not _es_hoja_psiquica(atk)):
+            return hit, total
+        if pick(rng, ("no", "si")) == "no":
+            return hit, total
+        dado = int(roll_dice(f"1d{self.dados_lados}", rng))
+        total += dado
+        if total < ca:
+            return False, total
+        self.dados_restantes -= 1
+        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} usa "
+                       f"Homing Strikes: +{dado} a la tirada "
+                       f"(total {total})")
+        return True, total
 
     def after_failed_check(self, target: Any, ability: Any, result: Any,
                            ctx: Any = None):

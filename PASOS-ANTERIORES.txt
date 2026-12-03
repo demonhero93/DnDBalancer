@@ -1685,6 +1685,27 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         modo y habilidad, y suma el dado al bono.
    Revertir: git revert <commit O24c>.
 
+2026-12-03 ? O24d: Homing Strikes
+   Que: Homing Strikes (9): si falla un ataque con la hoja psiquica,
+        puede sumar un dado psionico a la tirada; el dado solo se gasta
+        si convierte el fallo en impacto. Un 1 natural sigue fallando.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
+        dnd_sim/engine/combat/attack.py;
+        tests/clases/rogue/test_soulknife_homing.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md.
+   Antes -> despues: 2051 -> 2060 tests; dorado identico.
+   Verificacion: tests de homing 9 OK; suite 2060 OK; arquitectura OK;
+        capas solo la excepcion conocida; tools/verificar.py completo en
+        verde.
+   Commit: "O24d: Homing Strikes".
+   Decisiones: el motor consulta el hook duck-typed
+        decidir_homing_strike tras decidir maniobras y antes de Golpe de
+        Suerte; sin rasgo que lo defina no hay consulta ni RNG. Solo con
+        la hoja psiquica (nombre y dano psiquico), con dados, sin 1
+        natural ni impacto previo. Un unico intento por ataque: la
+        llamada es unica en attack_roll.
+   Revertir: git revert <commit O24d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
