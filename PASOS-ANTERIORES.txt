@@ -1706,6 +1706,27 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         llamada es unica en attack_roll.
    Revertir: git revert <commit O24d>.
 
+2026-12-03 ? O24e: Psychic Veil
+   Que: Psychic Veil (13): accion de Magia que aplica Invisible durante
+        600 rondas (1 hora aproximada), con uso gratuito por combate o
+        gastando un dado psionico; termina al infligir dano con un ataque.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
+        tests/clases/rogue/test_soulknife_veil.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2060 -> 2071 tests; dorado identico.
+   Verificacion: tests dirigidos 11 OK; suite 2071 OK; arquitectura OK;
+        capas solo la excepcion conocida; tools/verificar.py completo en
+        verde.
+   Commit: "O24e: Psychic Veil".
+   Decisiones: se reutiliza la condicion INVISIBLE y se distingue la
+        instancia con el flag _veil_activa, para no romper un Esconderse
+        previo. La duracion de una hora se aproxima a 600 rondas y no
+        llega a importar en combate. Terminar al forzar una salvacion no
+        anade codigo: los efectos del Soulknife que fuerzan salvacion ya
+        infligen dano en el mismo ataque. Sin RNG al usar la accion.
+   Revertir: git revert <commit O24e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

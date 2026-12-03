@@ -24,6 +24,7 @@ from .....model.actions import (ActionType, CombatAction, _en_accion_de_ataque,
 from .....model.attack import Attack
 from ...common import _contexto, _de
 from ..features import RogueFeatures
+from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
@@ -34,6 +35,10 @@ PSYCHIC_WHISPERS_LEVEL = 3
 SOUL_BLADES_LEVEL = 9
 PSYCHIC_VEIL_LEVEL = 13
 REND_MIND_LEVEL = 17
+
+#: Psychic Veil dura 1 hora; se aproxima a 600 rondas (dato sin efecto
+#: práctico: ningún combate del simulador llega a esa duración).
+PSYCHIC_VEIL_ROUNDS = 600
 
 
 def hoja_psiquica(dados: str = "1d6") -> Attack:
@@ -60,11 +65,14 @@ class SoulknifeFeatures(Trait):
     owner: Any = field(default=None, repr=False, compare=False)
     dados_restantes: int = 0
     dados_lados: int = 6
+    veil_usos: int = 0
+    _veil_activa: bool = field(default=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         self.dados_lados = psionic_die_sides(self.level)
         if self.dados_restantes == 0:
             self.dados_restantes = psionic_dice_count(self.level)
+        self.veil_usos = 1 if self.level >= PSYCHIC_VEIL_LEVEL else 0
 
     @property
     def psionic_power(self) -> bool:
@@ -95,9 +103,11 @@ class SoulknifeFeatures(Trait):
         return self.level >= REND_MIND_LEVEL
 
     def reset(self) -> None:
-        """Un combate nuevo: dados psiónicos llenos."""
+        """Un combate nuevo: dados psiónicos y uso de Velo llenos."""
         self.dados_lados = psionic_die_sides(self.level)
         self.dados_restantes = psionic_dice_count(self.level)
+        self.veil_usos = 1 if self.level >= PSYCHIC_VEIL_LEVEL else 0
+        self._veil_activa = False
 
     def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
                           hit: bool, ctx: Any = None,
@@ -174,6 +184,23 @@ class SoulknifeFeatures(Trait):
             mode=result.mode, skill=getattr(result, "skill", None),
         )
 
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: Any = None) -> None:
+        """Psychic Veil termina al infligir daño a una criatura."""
+        if (attacker is not self.owner or not self._veil_activa
+                or not damage or ctx is None):
+            return
+        try:
+            if not self.owner.conditions.has(Condition.INVISIBLE):
+                return
+        except Exception:
+            return
+        if remove_condition(self.owner, Condition.INVISIBLE, ctx):
+            self._veil_activa = False
+            _log_line(ctx, f"{self.owner.name} deja de estar invisible "
+                           f"(Velo Psíquico)")
+
 
 class PsychicBladeBonusAction(CombatAction):
     """Ataque adicional con una segunda hoja psíquica (1d4 + mod)."""
@@ -208,6 +235,50 @@ class PsychicBladeBonusAction(CombatAction):
                         context.rng, context.log, ctx=context)
 
 
+class PsychicVeilAction(CombatAction):
+    """Psychic Veil (13): acción de Magia para quedar Invisible."""
+
+    def __init__(self, name: str = "Velo Psíquico"):
+        self.name = name
+        self.action_type = ActionType.ACTION
+        self.usage = None
+
+    def can_use(self, *args, **kwargs) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        context = _contexto(args, kwargs)
+        actor = getattr(context, "actor", None)
+        rasgo = _de(actor, SoulknifeFeatures) if actor is not None else None
+        if rasgo is None or not rasgo.psychic_veil:
+            return False
+        try:
+            if actor.conditions.has(Condition.INVISIBLE):
+                return False
+        except Exception:
+            pass
+        return rasgo.veil_usos > 0 or rasgo.dados_restantes > 0
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        rasgo = _de(actor, SoulknifeFeatures)
+        if rasgo is None or not rasgo.psychic_veil:
+            return
+        if rasgo.veil_usos > 0:
+            rasgo.veil_usos -= 1
+        elif rasgo.dados_restantes > 0:
+            rasgo.dados_restantes -= 1
+        else:
+            return
+        instancia = apply_condition(
+            actor, Condition.INVISIBLE, context, source=actor,
+            duration_rounds=PSYCHIC_VEIL_ROUNDS, break_on_attack=False,
+        )
+        if instancia is None:
+            return
+        rasgo._veil_activa = True
+        _log_line(context, f"{actor.name} activa Velo Psíquico")
+
+
 def apply_soulknife(pj: Any, level: int | None = None,
                     rng: random.Random | None = None) -> SoulknifeFeatures:
     """Aplica Soulknife a un Pícaro de nivel >= 3."""
@@ -227,6 +298,8 @@ def apply_soulknife(pj: Any, level: int | None = None,
         getattr(pj, "dynamic_weapons", None) or []) + [hoja_psiquica()]
     pj.traits.append(rasgo)
     pj.actions = list(pj.actions) + [PsychicBladeBonusAction()]
+    if lvl >= PSYCHIC_VEIL_LEVEL:
+        pj.actions = list(pj.actions) + [PsychicVeilAction()]
     return rasgo
 
 
@@ -238,8 +311,10 @@ __all__ = [
     "SOUL_BLADES_LEVEL",
     "PSYCHIC_VEIL_LEVEL",
     "REND_MIND_LEVEL",
+    "PSYCHIC_VEIL_ROUNDS",
     "SoulknifeFeatures",
     "hoja_psiquica",
     "PsychicBladeBonusAction",
+    "PsychicVeilAction",
     "apply_soulknife",
 ]
