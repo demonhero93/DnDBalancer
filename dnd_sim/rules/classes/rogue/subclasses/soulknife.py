@@ -24,7 +24,9 @@ from .....model.actions import (ActionType, CombatAction, _en_accion_de_ataque,
 from .....model.attack import Attack
 from ...common import _contexto, _de
 from ..features import RogueFeatures
-from ....conditions import Condition, apply_condition, remove_condition
+from ....conditions import (Condition, RepeatSave, apply_condition,
+                            remove_condition)
+from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
@@ -67,12 +69,14 @@ class SoulknifeFeatures(Trait):
     dados_lados: int = 6
     veil_usos: int = 0
     _veil_activa: bool = field(default=False, repr=False, compare=False)
+    rend_usos: int = 0
 
     def __post_init__(self) -> None:
         self.dados_lados = psionic_die_sides(self.level)
         if self.dados_restantes == 0:
             self.dados_restantes = psionic_dice_count(self.level)
         self.veil_usos = 1 if self.level >= PSYCHIC_VEIL_LEVEL else 0
+        self.rend_usos = 1 if self.level >= REND_MIND_LEVEL else 0
 
     @property
     def psionic_power(self) -> bool:
@@ -108,6 +112,7 @@ class SoulknifeFeatures(Trait):
         self.dados_restantes = psionic_dice_count(self.level)
         self.veil_usos = 1 if self.level >= PSYCHIC_VEIL_LEVEL else 0
         self._veil_activa = False
+        self.rend_usos = 1 if self.level >= REND_MIND_LEVEL else 0
 
     def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
                           hit: bool, ctx: Any = None,
@@ -187,9 +192,15 @@ class SoulknifeFeatures(Trait):
     def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
                           ctx: Any = None, atk: Any = None,
                           damage: Any = None) -> None:
+        """Psychic Veil termina al dañar; después, Rend Mind."""
+        if attacker is not self.owner or ctx is None:
+            return
+        self._terminar_veil(damage, ctx)
+        self._aplicar_rend_mind(target, atk, damage, ctx)
+
+    def _terminar_veil(self, damage: Any, ctx: Any) -> None:
         """Psychic Veil termina al infligir daño a una criatura."""
-        if (attacker is not self.owner or not self._veil_activa
-                or not damage or ctx is None):
+        if (not self._veil_activa or not damage):
             return
         try:
             if not self.owner.conditions.has(Condition.INVISIBLE):
@@ -200,6 +211,50 @@ class SoulknifeFeatures(Trait):
             self._veil_activa = False
             _log_line(ctx, f"{self.owner.name} deja de estar invisible "
                            f"(Velo Psíquico)")
+
+    def _aplicar_rend_mind(self, target: Any, atk: Any, damage: Any,
+                           ctx: Any) -> None:
+        """Rend Mind (17): Stunned tras el Sneak Attack con la hoja.
+
+        Se resuelve después de Cunning Strike porque este hook corre en el
+        rasgo del Soulknife, posterior al RogueFeatures. Solo con daño de
+        Sneak en ESTE ataque y con la hoja psíquica.
+        """
+        if (not self.rend_mind or atk is None
+                or not _es_hoja_psiquica(atk)
+                or int(damage or 0) <= 0
+                or not getattr(target, "alive", True)
+                or not getattr(ctx, "sneak_en_este_ataque", False)):
+            return
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return
+        opciones = ["no"]
+        if self.rend_usos > 0:
+            opciones.append("gratis")
+        if self.dados_restantes >= 3:
+            opciones.append("dados")
+        if len(opciones) == 1:
+            return
+        elegido = pick(rng, opciones)
+        if elegido == "no":
+            return
+        if elegido == "gratis":
+            self.rend_usos -= 1
+        else:
+            self.dados_restantes -= 3
+        owner = self.owner
+        dc = 8 + int(owner.abilities.mod("dex")) + int(
+            getattr(owner, "proficiency", 2) or 0)
+        sr = saving_throw(target, "wis", dc, rng, ctx=ctx)
+        sr = registrar_resistencia(ctx, target, sr)
+        if sr.success:
+            return
+        apply_condition(target, Condition.STUNNED, ctx, source=owner,
+                        duration_rounds=10,
+                        repeat_save=RepeatSave("wis", dc))
+        _log_line(ctx, f"{target.name} queda Aturdido por Rend Mind "
+                       f"(CD {dc})")
 
 
 class PsychicBladeBonusAction(CombatAction):

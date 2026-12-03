@@ -166,6 +166,10 @@ class RogueFeatures(Trait):
         condiciones no se consulta el RNG.
         """
         segundo = False
+        if ctx is not None:
+            # Solo vale para ESTE ataque: un ataque posterior sin Sneak no
+            # debe ver el flag del anterior (Rend Mind del Soulknife).
+            ctx.sneak_en_este_ataque = False
         if (self.sneak_used_this_turn and target is not None
                 and getattr(ctx, "sudden_strike_attack", False)
                 and target not in self.sneak_targets_this_turn):
@@ -186,6 +190,8 @@ class RogueFeatures(Trait):
             if not _marca_permite_sneak(attacker, target, ctx):
                 return 0
         self.sneak_aplicado = True
+        if ctx is not None:
+            ctx.sneak_en_este_ataque = True
         if target not in self.sneak_targets_this_turn:
             self.sneak_targets_this_turn.append(target)
         efectos = self._elegir_cunning_strike(target, rng)

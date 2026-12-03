@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796280208.4671366,
-    "seen": 1796280353.8872721,
-    "ast_hash": "b4f1aa8a6cb93e32e24decf726b33335",
+    "mtime": 1796280579.1738017,
+    "seen": 1796280602.4636886,
+    "ast_hash": "9b2a620f52738bfbb99683f8b6b74897",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796280209.1491091,
-    "seen": 1796280353.8872721,
-    "ast_hash": "708601b584e4f4adbf12159cf4556370",
+    "mtime": 1796280579.93282,
+    "seen": 1796280602.4636886,
+    "ast_hash": "14aeeeec85cdb8686ff699b741cb382f",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -2028,9 +2028,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/soulknife.py": {
-    "mtime": 1796280155.885309,
-    "seen": 1796280353.8872721,
-    "ast_hash": "6d294c87ef73a195e90797d0cca02987",
+    "mtime": 1796280445.8660278,
+    "seen": 1796280602.4636886,
+    "ast_hash": "5069d600ebd1d2300a97964326b0d678",
     "semantic_hash": ""
   },
   "tests/clases/rogue/test_soulknife.py": {
@@ -2055,6 +2055,12 @@
     "mtime": 1796280200.033859,
     "seen": 1796280353.8872721,
     "ast_hash": "803f63eb4fe0ed3b404ece63d5013d9d",
+    "semantic_hash": ""
+  },
+  "tests/clases/rogue/test_soulknife_veil.py": {
+    "mtime": 1796280464.0801306,
+    "seen": 1796280602.4636886,
+    "ast_hash": "5445e055628c66d4e924a3d5f17b95bb",
     "semantic_hash": ""
   }
 }
