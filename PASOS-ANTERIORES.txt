@@ -1614,6 +1614,29 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         anota en TODO.md.
    Revertir: git revert <commit O23d>.
 
+2026-12-03 ? O24a: esqueleto y recursos del Soulknife
+   Que: alta de la subclase Soulknife (PHB 2024) con SoulknifeFeatures y
+        apply_soulknife; dados de energia psionica reutilizando las
+        funciones puras del Psi Warrior; Psychic Whispers y la mano
+        libre como datos sin efecto; registro y fachadas.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_soulknife.py;
+        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
+        PASOS-ANTERIORES.txt.
+   Antes -> despues: 2020 -> 2030 tests; dorado 30 -> 31 escenarios,
+        solo se anade subclase_rogue_soulknife.
+   Verificacion: tests dirigidos 34 OK; arquitectura 3 OK; capas solo la
+        excepcion conocida; dorado --guardar y comparacion OK.
+   Commit: "O24a: esqueleto y recursos del Soulknife".
+   Decisiones: no se extraen funciones: psionic_dice_count y
+        psionic_die_sides ya son puras en core/classes/fighter.py y se
+        importan desde alli, sin duplicar la tabla. El test de subclase
+        inexistente pasa a usar swashbuckler, que sigue sin existir.
+   Revertir: git revert <commit O24a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

@@ -50,9 +50,10 @@ from .fighter import (
 from .rogue import (AssassinFeatures, CunningHideAction,
                     InquisitiveFeatures, InsightfulFightingAction,
                     MastermindFeatures, PhantomFeatures, ROGUE_CLASS,
-                    RogueFeatures, ScoutFeatures, SteadyAimAction,
-                    apply_assassin, apply_inquisitive, apply_mastermind,
-                    apply_phantom, apply_rogue, apply_scout)
+                    RogueFeatures, ScoutFeatures, SoulknifeFeatures,
+                    SteadyAimAction, apply_assassin, apply_inquisitive,
+                    apply_mastermind, apply_phantom, apply_rogue,
+                    apply_scout, apply_soulknife)
 
 __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "ActionSurgeAction",
@@ -77,6 +78,7 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "MastermindFeatures", "apply_mastermind",
            "PhantomFeatures", "apply_phantom",
            "ScoutFeatures", "apply_scout",
+           "SoulknifeFeatures", "apply_soulknife",
            "CunningHideAction", "SteadyAimAction",
            "normalize_class_name",
            "register_class"]

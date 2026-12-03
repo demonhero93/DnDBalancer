@@ -6,7 +6,8 @@ API (``from dnd_sim.rules.classes.rogue import apply_rogue``) y
 declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
-Subclases: Assassin, Inquisitive, Mastermind, Phantom y Scout. La receta
+Subclases: Assassin, Inquisitive, Mastermind, Phantom, Scout y
+Soulknife. La receta
 para añadir otra (Arcane Trickster, Soulknife, Thief...) está en
 ``docs/receta_subclase_rogue.md`` y en ``TODO.md``.
 """
@@ -17,9 +18,9 @@ from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
 from .subclasses import (AssassinFeatures, InquisitiveFeatures,
                          InsightfulFightingAction, MastermindFeatures,
-                         PhantomFeatures, ScoutFeatures, apply_assassin,
-                         apply_inquisitive, apply_mastermind, apply_phantom,
-                         apply_scout)
+                         PhantomFeatures, ScoutFeatures, SoulknifeFeatures,
+                         apply_assassin, apply_inquisitive, apply_mastermind,
+                         apply_phantom, apply_scout, apply_soulknife)
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
 ROGUE_CLASS = register_class(ClassDef(
@@ -46,12 +47,17 @@ ROGUE_CLASS = register_class(ClassDef(
             name="Scout", class_name="rogue",
             min_level=3, apply=apply_scout,
         ),
+        "soulknife": SubclassDef(
+            name="Soulknife", class_name="rogue",
+            min_level=3, apply=apply_soulknife,
+        ),
     },
 ))
 
 __all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
            "InsightfulFightingAction", "MastermindFeatures",
            "PhantomFeatures", "ROGUE_CLASS", "RogueFeatures",
-           "ScoutFeatures", "SteadyAimAction", "apply_assassin",
-           "apply_inquisitive", "apply_mastermind", "apply_phantom",
-           "apply_rogue", "apply_scout"]
+           "ScoutFeatures", "SoulknifeFeatures", "SteadyAimAction",
+           "apply_assassin", "apply_inquisitive", "apply_mastermind",
+           "apply_phantom", "apply_rogue", "apply_scout",
+           "apply_soulknife"]
