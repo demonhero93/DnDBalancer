@@ -1663,6 +1663,28 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         adicional.
    Revertir: git revert <commit O24b>.
 
+2026-12-03 ? O24c: Psi-Bolstered Knack
+   Que: Psi-Bolstered Knack (3): tras fallar una prueba de habilidad en
+        la que el Soulknife es competente, puede gastar un dado
+        psionico para sumarlo; el dado solo se consume si la prueba pasa
+        a superarse.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
+        tests/clases/rogue/test_soulknife_knack.py; TODO.md;
+        PASOS-ANTERIORES.txt.
+   Antes -> despues: 2041 -> 2051 tests; dorado: solo cambia la
+        entrada autogenerada subclase_rogue_soulknife (Knack puede
+        rescatar un Esconderse fallido); el resto identico.
+   Verificacion: tests soulknife 31 OK; arquitectura OK; capas solo la
+        excepcion conocida.
+   Commit: "O24c: Psi-Bolstered Knack".
+   Decisiones: se engancha en after_failed_check y solo cuando el
+        resultado trae habilidad (las pruebas de herramienta no se
+        modelan); exige competencia o Expertise. La tirada del dado solo
+        se hace despues de elegir usar la mejora. Si no alcanza la CD,
+        devuelve None y no gasta. El nuevo CheckResult conserva tirada,
+        modo y habilidad, y suma el dado al bono.
+   Revertir: git revert <commit O24c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

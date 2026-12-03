@@ -2834,51 +2834,51 @@
   "subclase_rogue_soulknife": {
     "action_limits": {},
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 1.22,
-      "Daga": 10.453333333333333,
-      "Esquivar": 1.2133333333333334,
-      "Multiattack": 11.016666666666667,
-      "Puntería Firme": 5.386666666666667
+      "Acción Astuta: Esconderse": 1.1266666666666667,
+      "Daga": 10.4,
+      "Esquivar": 1.1,
+      "Multiattack": 10.843333333333334,
+      "Puntería Firme": 5.26
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 366,
-      "Daga": 3136,
-      "Esquivar": 364,
-      "Multiattack": 3305,
-      "Puntería Firme": 1616
+      "Acción Astuta: Esconderse": 338,
+      "Daga": 3120,
+      "Esquivar": 330,
+      "Multiattack": 3253,
+      "Puntería Firme": 1578
     },
     "any_pj_downed_rate": 1.0,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 4.156666666666666,
+    "attacks_vs_at_range_avg": 4.01,
     "conditions_applied_avg": {
-      "grappled": 0.1,
-      "invisible": 0.9333333333333333,
-      "prone": 0.10333333333333333
+      "grappled": 0.10666666666666667,
+      "invisible": 0.9566666666666667,
+      "prone": 0.12333333333333334
     },
     "damage_dealt_avg": {
-      "Gladiator": 54.303333333333335,
-      "Pícaro [soulknife]": 35.25
+      "Gladiator": 54.33,
+      "Pícaro [soulknife]": 36.126666666666665
     },
     "damage_received_avg": {
-      "Gladiator": 35.25,
-      "Pícaro [soulknife]": 54.303333333333335
+      "Gladiator": 36.126666666666665,
+      "Pícaro [soulknife]": 54.33
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.22666666666666666,
-      "prone": 0.15
+      "grappled": 0.23,
+      "prone": 0.19666666666666666
     },
     "escape_successes_avg": {
-      "grappled": 0.08666666666666667,
-      "prone": 0.09
+      "grappled": 0.1,
+      "prone": 0.11333333333333333
     },
     "hp_left_avg": {
-      "Gladiator": 76.75,
+      "Gladiator": 75.87333333333333,
       "Pícaro [soulknife]": 0
     },
     "hp_left_pct_avg": {
-      "Gladiator": 68.52678571428571,
+      "Gladiator": 67.74404761904762,
       "Pícaro [soulknife]": 0.0
     },
     "hp_max": {
@@ -2901,14 +2901,14 @@
     "pj_downed_rate": {
       "Pícaro [soulknife]": 1.0
     },
-    "rounds_avg": 11.683333333333334,
-    "rounds_max": 25,
+    "rounds_avg": 11.496666666666666,
+    "rounds_max": 23,
     "rounds_median": 11.0,
     "rounds_p10": 8,
     "rounds_p50": 11,
-    "rounds_p90": 17,
-    "rounds_p99": 22,
-    "rounds_std": 3.791620878844414,
+    "rounds_p90": 16,
+    "rounds_p99": 21,
+    "rounds_std": 3.571646056870075,
     "teams": {
       "Gladiator": "NPC",
       "Pícaro [soulknife]": "PJ"

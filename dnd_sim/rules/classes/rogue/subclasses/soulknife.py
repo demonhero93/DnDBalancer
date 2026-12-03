@@ -14,7 +14,11 @@ from typing import Any
 
 from .....core.classes.fighter import psionic_dice_count, psionic_die_sides
 from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
+from .....core.dice import roll_dice
 from .....core.enums import AttackRange, DamageType
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.skills import normalize_skill
 from .....model.actions import (ActionType, CombatAction, _en_accion_de_ataque,
                                 _living_enemies)
 from .....model.attack import Attack
@@ -98,6 +102,47 @@ class SoulknifeFeatures(Trait):
         if (getattr(atk, "name", "") == "Hoja Psíquica"
                 and getattr(atk, "damage_type", None) is DamageType.PSYCHIC):
             ctx.psychic_blade_attacked = True
+
+    def after_failed_check(self, target: Any, ability: Any, result: Any,
+                           ctx: Any = None):
+        """Psi-Bolstered Knack: suma un dado psiónico a una prueba fallida.
+
+        Solo con competencia (o Expertise) en la habilidad, dados
+        disponibles y decisión afirmativa. El dado se gasta únicamente si
+        el total pasa a superar la CD.
+        """
+        if (target is not self.owner or not self.psi_bolstered_knack
+                or ctx is None or self.dados_restantes <= 0):
+            return None
+        if getattr(result, "success", False):
+            return None
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return None
+        skill = getattr(result, "skill", None)
+        if skill is None:
+            return None
+        nombre = normalize_skill(skill)
+        competente = (nombre in (getattr(self.owner, "skill_proficiencies", ())
+                                 or ())
+                      or nombre in (getattr(self.owner, "skill_expertise", ())
+                                    or ()))
+        if not competente:
+            return None
+        if pick(rng, ("no", "si")) == "no":
+            return None
+        dado = int(roll_dice(f"1d{self.dados_lados}", rng))
+        total = int(result.total) + dado
+        if total < int(result.dc):
+            return None
+        self.dados_restantes -= 1
+        _log_line(ctx, f"{getattr(target, 'name', target)} usa "
+                       f"Psi-Bolstered Knack: +{dado} en {nombre}")
+        return type(result)(
+            ability=result.ability, dc=result.dc, rolls=list(result.rolls),
+            bonus=int(result.bonus) + dado, total=total, success=True,
+            mode=result.mode, skill=getattr(result, "skill", None),
+        )
 
 
 class PsychicBladeBonusAction(CombatAction):
