@@ -1825,6 +1825,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         ninguna otra entrada.
    Revertir: git revert <commit O25b>.
 
+2026-12-04 ? O25c: Panache
+   Que: Panache (9) como accion principal propia: prueba de Persuasion
+        enfrentada a Intuicion; si gana, el objetivo queda marcado 10
+        rondas con desventaja en sus ataques contra cualquiera que no
+        sea el Swashbuckler. Termina por ataque o dano de un companero,
+        por muerte del Swashbuckler o por expiracion.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
+        dnd_sim/core/combat_state.py; dnd_sim/model/combatant.py;
+        dnd_sim/rules/mastery.py; dnd_sim/rules/roll_modifiers.py;
+        dnd_sim/rules/damage.py; dnd_sim/engine/combat/attack.py;
+        tests/clases/rogue/test_swashbuckler_panache.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2110 -> 2128 tests; dorado identico.
+   Verificacion: tests dirigidos 18 OK; suite de picaro 399 OK;
+        tools/verificar.py completo en verde: arquitectura, suite 2128,
+        capas, dorado, dorado datos, mapa y puntos.
+   Commit: "O25c: Panache".
+   Decisiones: la marca vive en el OBJETIVO dentro de
+        state.panache (atributo de clase sin anotacion, para no alterar
+        el dorado de datos); se consulta en consumir_marcas y se retira
+        en caliente con romper_panache tras el ataque o el dano de un
+        companero. El propio Swashbuckler no rompe su marca. Reset del
+        rasgo retira las marcas de sus objetivos. No se modela sordera
+        (no existe Condition.DEAFENED); idioma y 60 pies se ignoran. La
+        rama no hostil queda como dato sin efecto.
+   Revertir: git revert <commit O25c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

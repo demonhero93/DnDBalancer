@@ -7,7 +7,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
 - dnd_sim/core/classes/fighter.py · 425 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
 - dnd_sim/core/classes/rogue.py · 177 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
-- dnd_sim/core/combat_state.py · 139 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
+- dnd_sim/core/combat_state.py · 142 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
 - dnd_sim/core/dice.py · 81 · Tiradas de dados. · RollMode, D20Result, roll_dice, doblar_dados, roll_d20, d20
 - dnd_sim/core/enums.py · 56 · Enums puros del dominio: tipo de daño y alcance de un ataque. · DamageType, parse_damage_type, AttackRange
 - dnd_sim/core/log.py · 26 · Registro de líneas en el log del combate. · log_line
@@ -33,7 +33,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/spell_parser.py · 803 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
 - dnd_sim/data/trait_parser.py · 95 · Interpreta ``special_abilities`` y devuelve los rasgos modelables. · parse_traits
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
-- dnd_sim/engine/combat/attack.py · 549 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
+- dnd_sim/engine/combat/attack.py · 552 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
 - dnd_sim/engine/combat/attack_damage.py · 320 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
@@ -43,7 +43,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
 - dnd_sim/model/actions.py · 503 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
-- dnd_sim/model/combatant.py · 579 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
+- dnd_sim/model/combatant.py · 581 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
 - dnd_sim/rules/attach.py · 225 · Enganche: una criatura se latcha sobre otra (cloaker). · DC_DESENGANCHE, Attach, AttachOnHitEffect, enganchador_de, desenganchar, intentar_desenganche
 - dnd_sim/rules/checks.py · 224 · Pruebas de característica de D&D 5e. · CheckResult, ability_check_bonus, skill_bonus, ability_check, skill_check
@@ -82,13 +82,13 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/phantom.py · 381 · Subclase Phantom (TCE) del Pícaro sobre las reglas 2024. · WHISPERS_OF_THE_DEAD_LEVEL, WAILS_FROM_THE_GRAVE_LEVEL, TOKENS_OF_THE_DEPARTED_LEVEL, GHOST_WALK_LEVEL, GHOST_WALK_ROUNDS, DEATHS_FRIEND_LEVEL
 - dnd_sim/rules/classes/rogue/subclasses/scout.py · 244 · Subclase Scout (XGE) del Pícaro. · SKIRMISHER_LEVEL, SURVIVALIST_LEVEL, SUPERIOR_MOBILITY_LEVEL, AMBUSH_MASTER_LEVEL, SUDDEN_STRIKE_LEVEL, ScoutFeatures
 - dnd_sim/rules/classes/rogue/subclasses/soulknife.py · 375 · Subclase Soulknife (Pícaro, PHB 2024). · PSIONIC_POWER_LEVEL, PSYCHIC_BLADES_LEVEL, PSI_BOLSTERED_KNACK_LEVEL, PSYCHIC_WHISPERS_LEVEL, SOUL_BLADES_LEVEL, PSYCHIC_VEIL_LEVEL
-- dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py · 128 · Subclase Swashbuckler (Pícaro, XGE 2014). · FANCY_FOOTWORK_LEVEL, RAKISH_AUDACITY_LEVEL, PANACHE_LEVEL, ELEGANT_MANEUVER_LEVEL, MASTER_DUELIST_LEVEL, SwashbucklerFeatures
+- dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py · 235 · Subclase Swashbuckler (Pícaro, XGE 2014). · FANCY_FOOTWORK_LEVEL, RAKISH_AUDACITY_LEVEL, PANACHE_LEVEL, ELEGANT_MANEUVER_LEVEL, MASTER_DUELIST_LEVEL, SwashbucklerFeatures
 - dnd_sim/rules/conditions.py · 708 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
-- dnd_sim/rules/damage.py · 473 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
+- dnd_sim/rules/damage.py · 478 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
 - dnd_sim/rules/legendary.py · 462 · Acciones legendarias y resistencia legendaria (D&D 5e). · DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction, LairAction, LegendaryState, legendary_phase
-- dnd_sim/rules/mastery.py · 287 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
-- dnd_sim/rules/roll_modifiers.py · 640 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
+- dnd_sim/rules/mastery.py · 298 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
+- dnd_sim/rules/roll_modifiers.py · 666 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
 - dnd_sim/rules/saves.py · 456 · Tiradas de salvación y daño con salvación (D&D 5e). · SaveResult, saving_throw, registrar_resistencia, SaveDamage, SaveDamageOutcome, apply_save_damage
 - dnd_sim/rules/spells/actions.py · 340 · Acciones de hechizo que el motor ejecuta en un turno. · SpellAttackAction, SpellFixedDamageAction, HealAction, SpellStateAction, SpellAction
 - dnd_sim/rules/spells/caster.py · 177 · Lanzamiento de hechizo de un PJ: estadísticas, espacios y acción Magia. · PCSpellcasting, estadisticas_lanzador, PJSpellAction, construir_acciones, aplicar_lanzamiento

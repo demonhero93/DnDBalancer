@@ -229,6 +229,32 @@ def resolve_attack_range(attack: Any, rng: Any) -> AttackRange:
     return rango
 
 
+def romper_panache(objetivo: Any, atacante: Any) -> None:
+    """Panache (Swashbuckler): un compañero ataca o daña al marcado.
+
+    El efecto termina si ``atacante`` es aliado del Swashbuckler que puso
+    la marca y no es él mismo. Se llama tras resolver el ataque o el daño;
+    sin marcas ni RNG.
+    """
+    marcas = getattr(getattr(objetivo, "state", None), "panache", None)
+    if not marcas or atacante is None:
+        return
+    for nombre, valor in list(marcas.items()):
+        caduca, ref = valor if isinstance(valor, tuple) else (valor, None)
+        if ref is None or not getattr(ref, "alive", True):
+            del marcas[nombre]
+            continue
+        if atacante is ref:
+            continue
+        hostil = getattr(ref, "is_hostile_to", None)
+        try:
+            enemigo = bool(hostil(atacante)) if callable(hostil) else True
+        except Exception:
+            enemigo = True
+        if not enemigo:
+            del marcas[nombre]
+
+
 def _mods_fijos(mods: AttackModifiers, attacker: Any, target: Any) -> None:
     """Bloques 1-1b: indicadores estáticos y marcas de defensor."""
     # 1. Indicadores estáticos (efecto fijo).

@@ -15,9 +15,13 @@ from .....core.classes.rogue import (MAX_LEVEL, MIN_LEVEL,
                                     ROGUE_SUBCLASS_LEVEL,
                                     swashbuckler_initiative_bonus)
 from .....core.enums import AttackRange
+from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from ...common import _de
+from .....model.actions import ActionType, CombatAction, _living_enemies
+from ...common import _contexto, _de
 from ..features import RogueFeatures
+from ....conditions import Condition
+from ....checks import skill_check
 from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
@@ -34,6 +38,8 @@ class SwashbucklerFeatures(Trait):
 
     level: int = ROGUE_SUBCLASS_LEVEL
     owner: Any = field(default=None, repr=False, compare=False)
+    _panache_objetivos: list = field(default_factory=list, repr=False,
+                                     compare=False)
 
     @property
     def fancy_footwork(self) -> bool:
@@ -56,7 +62,15 @@ class SwashbucklerFeatures(Trait):
         return self.level >= MASTER_DUELIST_LEVEL
 
     def reset(self) -> None:
-        """Un combate nuevo: sin estado propio que limpiar todavía."""
+        """Un combate nuevo: retira todas las marcas de Panache propias."""
+        if self.owner is None:
+            self._panache_objetivos = []
+            return
+        for objetivo in self._panache_objetivos:
+            marcas = getattr(getattr(objetivo, "state", None), "panache", None)
+            if isinstance(marcas, dict):
+                marcas.pop(self.owner.name, None)
+        self._panache_objetivos = []
 
     def bonus_iniciativa(self, *, rng: Any = None) -> int:
         """Rakish Audacity: Carisma a la iniciativa, nunca negativo."""
@@ -95,6 +109,95 @@ class SwashbucklerFeatures(Trait):
             return False
         return pick(rng, ["a solas", *otras]) == "a solas"
 
+    def panache_activo(self, target: Any, ctx: Any) -> bool:
+        """¿Sigue este Swashbuckler marcando a ``target`` con Panache?"""
+        if self.owner is None or ctx is None:
+            return False
+        marcas = getattr(getattr(target, "state", None), "panache", None)
+        if not marcas:
+            return False
+        valor = marcas.get(self.owner.name)
+        if valor is None:
+            return False
+        caduca, ref = valor if isinstance(valor, tuple) else (valor, self.owner)
+        return (ref is self.owner and getattr(ref, "alive", True)
+                and int(getattr(ctx, "round", 0) or 0) < int(caduca))
+
+    def marcar_panache(self, target: Any, ctx: Any) -> None:
+        """Marca al objetivo durante 10 rondas (1 minuto)."""
+        estado = getattr(target, "state", None)
+        if estado is None:
+            return
+        if getattr(estado, "panache", None) is None:
+            estado.panache = {}
+        estado.panache[self.owner.name] = (
+            int(getattr(ctx, "round", 1) or 1) + 10, self.owner)
+        if target not in self._panache_objetivos:
+            self._panache_objetivos.append(target)
+
+    def _objetivos_elegibles(self, ctx: Any) -> list:
+        """Enemigos vivos, hostiles y aún sin Panache de este Swashbuckler."""
+        if self.owner is None:
+            return []
+        elegibles = []
+        for criatura in _living_enemies(ctx):
+            if criatura is self.owner or not getattr(criatura, "alive", True):
+                continue
+            try:
+                if criatura.conditions.has(Condition.INCAPACITATED):
+                    continue
+            except Exception:
+                pass
+            if self.panache_activo(criatura, ctx):
+                continue
+            elegibles.append(criatura)
+        return elegibles
+
+    def resolver_panache(self, target: Any, ctx: Any, rng: Any) -> bool:
+        """Panache: Persuasión enfrentada a Intuición; empate = fallo."""
+        insight = skill_check(target, "insight", 0, rng, ctx=ctx)
+        persuasion = skill_check(self.owner, "persuasion",
+                                 insight.total + 1, rng, ctx=ctx)
+        if not persuasion.success:
+            _log_line(ctx, f"{self.owner.name} falla Panache contra "
+                           f"{target.name} ({persuasion.total} vs "
+                           f"{insight.total})")
+            return False
+        self.marcar_panache(target, ctx)
+        _log_line(ctx, f"{target.name} queda bajo Panache de "
+                       f"{self.owner.name} ({persuasion.total} vs "
+                       f"{insight.total})")
+        return True
+
+
+class PanacheAction(CombatAction):
+    """Panache (9): acción principal para marcar a un enemigo."""
+
+    def __init__(self) -> None:
+        self.name = "Panache"
+        self.action_type = ActionType.ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        trait = _de(actor, SwashbucklerFeatures)
+        rng = getattr(ctx, "rng", None)
+        return bool(trait is not None and trait.panache and rng is not None
+                    and trait._objetivos_elegibles(ctx))
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _de(actor, SwashbucklerFeatures)
+        rng = getattr(context, "rng", None)
+        elegibles = trait._objetivos_elegibles(context)
+        if not elegibles or rng is None:
+            return
+        objetivo = pick(rng, elegibles)
+        trait.resolver_panache(objetivo, context, rng)
+
 
 def apply_swashbuckler(pj: Any, level: int | None = None,
                        rng: random.Random | None = None
@@ -114,6 +217,9 @@ def apply_swashbuckler(pj: Any, level: int | None = None,
     rasgo = SwashbucklerFeatures(name="Swashbuckler", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)
+    if lvl >= PANACHE_LEVEL:
+        pj.actions = list(getattr(pj, "actions", None) or [])
+        pj.actions.append(PanacheAction())
     return rasgo
 
 
@@ -123,6 +229,7 @@ __all__ = [
     "PANACHE_LEVEL",
     "ELEGANT_MANEUVER_LEVEL",
     "MASTER_DUELIST_LEVEL",
+    "PanacheAction",
     "SwashbucklerFeatures",
     "apply_swashbuckler",
 ]

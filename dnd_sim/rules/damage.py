@@ -450,6 +450,11 @@ def inflict_damage(target: "Combatant", amount: int,
     # salvación y de área: todos pasan por aquí con ``source``.
     if original > 0 and amt > 0 and source is not None:
         _avisar_ataque_especial_marca(target, source, ctx)
+        # Panache: el daño de un compañero del Swashbuckler termina la
+        # marca (los ataques ya la rompen al resolverse; esto cubre
+        # hechizos y efectos de área).
+        from .roll_modifiers import romper_panache
+        romper_panache(target, source)
     if original > 0 and traits:
         for rasgo in _hooks(traits, "after_damage_taken"):
             rasgo.after_damage_taken(target, original, damage_type, source, ctx)

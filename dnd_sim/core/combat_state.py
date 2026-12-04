@@ -38,6 +38,9 @@ class CombatState:
     # Sin anotación para que no sea un field de dataclass y no altere la
     # serialización canónica del dorado de datos.
     ambush_master = None
+    # Panache (Swashbuckler): dict nombre -> (ronda de caducidad, ref).
+    # Mismo motivo: atributo de clase sin anotación.
+    panache = None
 
     at_range: bool = False
     reaction_used: bool = False

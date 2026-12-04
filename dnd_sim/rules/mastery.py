@@ -281,6 +281,17 @@ def consumir_marcas(mods: Any, attacker: Any, target: Any,
                 del marcas_cav[marcador]
             elif nombre_obj != marcador:
                 mods.disadvantage_sources.append("Unwavering Mark")
+    # Panache (Swashbuckler): el marcado ataca a alguien distinto del
+    # Swashbuckler. Se limpia al caducar o si el Swashbuckler muere.
+    marcas_pan = getattr(estado, "panache", None)
+    if marcas_pan:
+        for marcador, valor in list(marcas_pan.items()):
+            caduca, ref = (valor if isinstance(valor, tuple)
+                           else (valor, None))
+            if caduca <= ronda or not getattr(ref, "alive", True):
+                del marcas_pan[marcador]
+            elif nombre_obj != marcador:
+                mods.disadvantage_sources.append("Panache")
 
 
 __all__ = ["EFECTOS", "EFECTOS_SIN_EFECTO", "MAESTRIAS", "al_acertar",

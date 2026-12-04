@@ -338,6 +338,8 @@ class Combatant:
             self.state.distracting.clear()
             # Marca de Ambush Master (Scout): un combate nuevo sin ella.
             self.state.ambush_master = None
+            # Panache (Swashbuckler): un combate nuevo sin marcas.
+            self.state.panache = None
             # Turnos extra pendientes de Strength Before Death: la cola
             # vive en el SUJETO y un combate nuevo empieza vacía.
             self.state.turnos_extra_pendientes.clear()

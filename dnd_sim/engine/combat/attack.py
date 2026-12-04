@@ -16,7 +16,7 @@ from ...rules.damage import apply_damage_modifiers, inflict_damage  # noqa: F401
 from ...core.dice import RollMode, roll_d20, roll_dice  # noqa: F401
 from ...rules.roll_modifiers import (
     RANGED_COVER_AC_BONUS, attack_modifiers, effective_ac,
-    evaluar_d20, resolve_attack_range
+    evaluar_d20, resolve_attack_range, romper_panache
 )
 from .attack_bonuses import (_actualizar_distancia, _bonus_defensivo,
                              _renunciar_ventaja)
@@ -459,6 +459,9 @@ def _efectos_tras_tirada(
             al_fallar(attacker, target, atk, rango=rango, ctx=ctx,
                       rng=rng, log=log)
     _trigger_after_attack_roll(attacker, target, atk, hit, log, ctx, rng)
+    # Panache (Swashbuckler): un ataque de un compañero, acierte o falle,
+    # termina la marca DESPUÉS de resolverlo.
+    romper_panache(target, attacker)
     # Hold the Line (Cavalier): tras resolver un ataque con tirada
     # (acerte o falle) el bando del OBJETIVO puede contraatacar. Los
     # hechizos de salvación y el área no pasan por aquí.
