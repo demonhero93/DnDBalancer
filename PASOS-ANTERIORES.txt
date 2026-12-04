@@ -1853,6 +1853,29 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         rama no hostil queda como dato sin efecto.
    Revertir: git revert <commit O25c>.
 
+2026-12-04 ? O25d: Master Duelist
+   Que: Master Duelist (17): tras fallar una tirada de ataque propia,
+        pick no/si para repetirla con Ventaja; un uso por combate. El
+        nuevo resultado sustituye al anterior, gasta el uso aunque
+        vuelva a fallar y se resuelve antes de Stroke of Luck.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
+        dnd_sim/engine/combat/attack.py;
+        tests/clases/rogue/test_swashbuckler_master_duelist.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2128 -> 2139 tests; dorado identico.
+   Verificacion: tests dirigidos 11 OK; suite de picaro 410 OK;
+        tools/verificar.py completo en verde: arquitectura, suite 2139,
+        capas, dorado, dorado datos, mapa y puntos.
+   Commit: "O25d: Master Duelist".
+   Decisiones: hook duck-typed nuevo decidir_master_duelist en
+        _resolver_defensas, tras Homing Strikes y antes de Stroke of
+        Luck; recibe el modo ya resuelto y lo combina con Ventaja, de
+        modo que una Desventaja previa la cancela. Solo se ofrece con
+        ataque fallido, uso disponible y RNG; sin uso no consume RNG.
+        El uso se restaura en reset().
+   Revertir: git revert <commit O25d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

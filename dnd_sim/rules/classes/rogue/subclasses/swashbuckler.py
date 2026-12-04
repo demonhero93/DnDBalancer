@@ -15,13 +15,15 @@ from .....core.classes.rogue import (MAX_LEVEL, MIN_LEVEL,
                                     ROGUE_SUBCLASS_LEVEL,
                                     swashbuckler_initiative_bonus)
 from .....core.enums import AttackRange
+from .....core.dice import roll_d20
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction, _living_enemies
 from ...common import _contexto, _de
 from ..features import RogueFeatures
-from ....conditions import Condition
 from ....checks import skill_check
+from ....conditions import Condition
+from ....roll_modifiers import evaluar_d20, fusionar_modo
 from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
@@ -40,6 +42,11 @@ class SwashbucklerFeatures(Trait):
     owner: Any = field(default=None, repr=False, compare=False)
     _panache_objetivos: list = field(default_factory=list, repr=False,
                                      compare=False)
+    master_duelist_usos: int = 0
+
+    def __post_init__(self) -> None:
+        self.master_duelist_usos = (
+            1 if self.level >= MASTER_DUELIST_LEVEL else 0)
 
     @property
     def fancy_footwork(self) -> bool:
@@ -71,6 +78,8 @@ class SwashbucklerFeatures(Trait):
             if isinstance(marcas, dict):
                 marcas.pop(self.owner.name, None)
         self._panache_objetivos = []
+        self.master_duelist_usos = (
+            1 if self.level >= MASTER_DUELIST_LEVEL else 0)
 
     def bonus_iniciativa(self, *, rng: Any = None) -> int:
         """Rakish Audacity: Carisma a la iniciativa, nunca negativo."""
@@ -168,6 +177,33 @@ class SwashbucklerFeatures(Trait):
                        f"{self.owner.name} ({persuasion.total} vs "
                        f"{insight.total})")
         return True
+
+
+    def decidir_master_duelist(self, attacker: Any, target: Any, atk: Any,
+                               rango: Any, *, roll: int, total: int, ca: int,
+                               hit: bool, mode: Any, ctx: Any = None,
+                               rng: Any = None, log: Any = None):
+        """Master Duelist (17): repite un fallo con Ventaja, un uso.
+
+        Devuelve ``(hit, total, roll, crit, fallo_natural)`` o ``None``.
+        El uso se gasta aunque la repetición vuelva a fallar. La Ventaja
+        se combina con el modo original (se cancela con Desventaja).
+        """
+        if (attacker is not self.owner or not self.master_duelist
+                or hit or rng is None or self.master_duelist_usos <= 0):
+            return None
+        if pick(rng, ("no", "si")) == "no":
+            return None
+        self.master_duelist_usos -= 1
+        nuevo_modo = fusionar_modo(mode, True, False)
+        dado = roll_d20(rng, nuevo_modo)
+        nuevo_roll = int(getattr(dado, "value", dado))
+        nuevo_total = nuevo_roll + (int(total) - int(roll))
+        crit, fallo = evaluar_d20(nuevo_roll, attacker, atk)
+        nuevo_hit = bool(crit or (not fallo and nuevo_total >= ca))
+        _log_line(ctx, f"{self.owner.name} repite el ataque con "
+                       f"Master Duelist ({nuevo_total} vs CA {ca})")
+        return nuevo_hit, nuevo_total, nuevo_roll, crit, fallo
 
 
 class PanacheAction(CombatAction):

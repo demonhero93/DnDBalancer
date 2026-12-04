@@ -224,7 +224,7 @@ O24 · Subclase Soulknife (Pícaro) PHB 2024 — [7/7]
 - [x] O24g · Cierre: escenario `subclase_rogue_soulknife_17`, docs,
   registros e índices. Cierre: O0-O24 cerrados.
 
-O25 · Subclase Swashbuckler (Pícaro) XGE — [3/5]
+O25 · Subclase Swashbuckler (Pícaro) XGE — [4/5]
 - [x] O25a · Esqueleto y datos: `SwashbucklerFeatures`,
   `apply_swashbuckler`, registro, fachada, entrada autogenerada del
   dorado, datos sin efecto (Fancy Footwork, Elegant Maneuver, rama no
@@ -234,7 +234,7 @@ O25 · Subclase Swashbuckler (Pícaro) XGE — [3/5]
   Ventaja con la convención "a solas". Cierre: verde.
 - [x] O25c · Panache (9): acción, prueba enfrentada, desventaja contra
   otros y terminaciones. Cierre: verde.
-- [ ] O25d · Master Duelist (17): repetición con Ventaja, un uso por
+- [x] O25d · Master Duelist (17): repetición con Ventaja, un uso por
   combate, antes de Stroke of Luck. Cierre: verde.
 - [ ] O25e · Cierre: escenario `subclase_rogue_swashbuckler_17`, docs,
   registros e índices. Cierre: O0-O25 cerrados.

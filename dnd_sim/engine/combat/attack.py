@@ -217,6 +217,29 @@ def _decidir_homing_strike(attacker: Any, target: Any, atk: Any,
     return hit, total
 
 
+def _decidir_master_duelist(attacker: Any, target: Any, atk: Any,
+                            rango: Any, *, roll: int, total: int, ca: int,
+                            hit: bool, mode: Any, ctx: Any, rng: Any,
+                            log: Any):
+    """Master Duelist (Swashbuckler 17): repite un fallo con Ventaja.
+
+    Duck-typing: el primer rasgo del atacante que define
+    ``decidir_master_duelist(...)`` devuelve
+    ``(hit, total, roll, crit, fallo_natural)`` o ``None``. Se consulta
+    antes de Stroke of Luck y sin rasgo no consume RNG.
+    """
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "decidir_master_duelist", None)
+        if metodo is None:
+            continue
+        resultado = metodo(attacker, target, atk, rango, roll=roll,
+                           total=total, ca=ca, hit=hit, mode=mode,
+                           ctx=ctx, rng=rng, log=log)
+        if resultado is not None:
+            return resultado
+    return None
+
+
 def _golpe_de_suerte(attacker: Any, target: Any, atk: Any, rango: Any, *,
                      roll: int, total: int, ca: int, hit: bool,
                      ctx: Any, rng: Any, log: Any):
@@ -342,9 +365,9 @@ def _preparar_tirada(
 
 def _resolver_defensas(
         target: Combatant, attacker: Combatant, atk: Attack, rango: Any,
-        ctx: Any, rng: random.Random, log: list[str] | None, roll: int,
-        total: int, crit: bool, fallo_natural: bool, ca_efectiva: int,
-        bonus_total: int, auto_crit: bool) -> Any:
+        mode: Any, ctx: Any, rng: random.Random, log: list[str] | None,
+        roll: int, total: int, crit: bool, fallo_natural: bool,
+        ca_efectiva: int, bonus_total: int, auto_crit: bool) -> Any:
     """Pasos 5-6b: CA, reacciones del bando defensor y maniobras.
 
     Devuelve ``(target, roll, total, crit, fallo_natural, ca_efectiva,
@@ -419,6 +442,13 @@ def _resolver_defensas(
                                         roll=roll, total=total,
                                         ca=ca_efectiva, hit=hit, ctx=ctx,
                                         rng=rng, log=log)
+    # Master Duelist (Swashbuckler): un fallo se repite con Ventaja antes
+    # de Stroke of Luck. Sin rasgo, mismo flujo y cero RNG.
+    duelo = _decidir_master_duelist(
+        attacker, target, atk, rango, roll=roll, total=total,
+        ca=ca_efectiva, hit=hit, mode=mode, ctx=ctx, rng=rng, log=log)
+    if duelo is not None:
+        hit, total, roll, crit, fallo_natural = duelo
     # Golpe de Suerte (Pícaro, 20): un fallo puede convertirse en 20
     # natural (crítico si impacta). Sin rasgo, ni consulta ni RNG.
     suerte = _golpe_de_suerte(attacker, target, atk, rango, roll=roll,
@@ -525,8 +555,8 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     ca_efectiva = effective_ac(target)
     (target, roll, total, crit, fallo_natural, ca_efectiva,
      resistencia_defensor, hit) = _resolver_defensas(
-        target, attacker, atk, rango, ctx, rng, log, roll, total, crit,
-        fallo_natural, ca_efectiva, bonus + modifiers.bonus,
+        target, attacker, atk, rango, mode, ctx, rng, log, roll, total,
+        crit, fallo_natural, ca_efectiva, bonus + modifiers.bonus,
         modifiers.auto_crit_on_hit)
     # (7) Termina la invisibilidad del atacante («until it attacks»), ya
     # resuelto el golpe: mientras existía no se le podía ver (Parry).
