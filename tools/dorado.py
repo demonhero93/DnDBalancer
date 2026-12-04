@@ -117,6 +117,22 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Soulknife a nivel 17: dos enemigos y un aliado
+    # para hojas psiquicas, Homing Strikes y Rend Mind.
+    escenarios["subclase_rogue_soulknife_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "soulknife",
+        "seed": 20231217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20231218,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 

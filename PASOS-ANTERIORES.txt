@@ -1752,21 +1752,40 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         registrar_resistencia.
    Revertir: git revert <commit O24f>.
 
+2026-12-03 ? O24g: cierre de Soulknife
+   Que: cierre de la subclase Soulknife (PHB 2024): documentacion,
+        escenario dorado explicito de nivel 17, recuentos e indices.
+   Ficheros: docs/clases/soulknife.md; tools/dorado.py;
+        tools/dorado.json; AGENTS.md; ARCHITECTURE.md; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2084 -> 2084 tests; dorado 31 -> 32 escenarios
+        (solo se anade subclase_rogue_soulknife_17).
+   Verificacion: tools/dorado.py --guardar; comparacion con HEAD solo
+        anade la entrada nueva; tools/verificar.py completo en verde.
+   Commit: "O24g: cierre de Soulknife".
+   Decisiones: el escenario explicito usa gladiador, ogro y un campeon
+        aliado de nivel 17 para que existan segundo objetivo y Sneak
+        Attack posicional. La receta de subclases del Picaro queda en
+        docs/receta_subclase_rogue.md. Quedan Arcane Trickster y Thief
+        como subclases pendientes. main.py no se toca.
+   Revertir: git revert <commit O24g>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 + Assassin, Inquisitive, Mastermind, Phantom y Scout (5
-     subclases); helpers comunes en rules/classes/common.py.
+     base 1-20 + Assassin, Inquisitive, Mastermind, Phantom, Scout y
+     Soulknife (6 subclases); helpers comunes en rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
    - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md,
      docs/clases/inquisitive.md, docs/clases/mastermind.md,
-     docs/clases/phantom.md y docs/clases/scout.md; subclases restantes
-     en TODO.md.
+     docs/clases/phantom.md, docs/clases/scout.md y
+     docs/clases/soulknife.md; subclases restantes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O23 cerrados.
+   - O0-O24 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

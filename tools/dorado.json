@@ -2918,5 +2918,118 @@
       "NPC": 1.0,
       "PJ": 0.0
     }
+  },
+  "subclase_rogue_soulknife_17": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 0.87,
+      "Daga": 5.796666666666667,
+      "Esquivar": 1.3633333333333333,
+      "Greatclub": 1.68,
+      "Javelin": 1.7633333333333334,
+      "Multiattack": 15.983333333333333,
+      "Oleada de Acción": 2.0,
+      "Puntería Firme": 3.3066666666666666,
+      "Tomar Aliento": 1.4433333333333334,
+      "Velo Psíquico": 1.2033333333333334
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 261,
+      "Daga": 1739,
+      "Esquivar": 409,
+      "Greatclub": 504,
+      "Javelin": 529,
+      "Multiattack": 4795,
+      "Oleada de Acción": 600,
+      "Puntería Firme": 992,
+      "Tomar Aliento": 433,
+      "Velo Psíquico": 361
+    },
+    "any_pj_downed_rate": 0.06,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 10.58,
+    "conditions_applied_avg": {
+      "grappled": 0.4033333333333333,
+      "invisible": 2.0733333333333333,
+      "prone": 0.3433333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 27.26,
+      "Guerrero [champion]": 161.49666666666667,
+      "Ogre": 15.693333333333333,
+      "Pícaro [soulknife]": 27.27
+    },
+    "damage_received_avg": {
+      "Gladiator": 116.5,
+      "Guerrero [champion]": 18.99,
+      "Ogre": 72.26666666666667,
+      "Pícaro [soulknife]": 23.963333333333335
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.65,
+      "prone": 0.44333333333333336
+    },
+    "escape_successes_avg": {
+      "grappled": 0.2733333333333333,
+      "prone": 0.30666666666666664
+    },
+    "hp_left_avg": {
+      "Gladiator": 0,
+      "Guerrero [champion]": 48.663333333333334,
+      "Ogre": 0,
+      "Pícaro [soulknife]": 26.24
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 97.32666666666667,
+      "Ogre": 0.0,
+      "Pícaro [soulknife]": 52.47999999999999
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [champion]": 50,
+      "Ogre": 68,
+      "Pícaro [soulknife]": 50
+    },
+    "hp_min_frac_p10": 0.14,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.58,
+      "Ogre": 0.0,
+      "Pícaro [soulknife]": 0.14
+    },
+    "hp_min_frac_p25": 0.3,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 0.0,
+      "Pícaro [soulknife]": 0.06
+    },
+    "rounds_avg": 7.976666666666667,
+    "rounds_max": 13,
+    "rounds_median": 8.0,
+    "rounds_p10": 6,
+    "rounds_p50": 8,
+    "rounds_p90": 10,
+    "rounds_p99": 12,
+    "rounds_std": 1.4245896095211266,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ",
+      "Ogre": "NPC",
+      "Pícaro [soulknife]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
   }
 }
