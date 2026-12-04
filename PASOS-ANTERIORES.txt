@@ -1897,6 +1897,29 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         2024 (Swashbuckler WoW, Phantom Ravenloft, Ancestral Guardian).
    Revertir: git revert <commit O25e>.
 
+2026-12-04 ? O26a: esqueleto y datos del Thief
+   Que: Alta y datos de la subclase Thief (PHB 2024): rasgos por nivel,
+        registro y fachadas. Fast Hands, Second-Story Work y Use Magic
+        Device son datos sin efecto; no crean acciones ni consumen RNG.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/thief.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_thief.py; tests/clases/rogue/test_rogue.py;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; tools/dorado.json; graphify-out/.
+   Antes -> despues: 2139 -> 2149 tests; dorado 34 -> 35 escenarios,
+        solo la entrada autogenerada subclase_rogue_thief.
+   Verificacion: tests dirigidos 34 OK; arquitectura OK; capas solo la
+        excepcion conocida; tools/verificar.py --rapido en verde.
+   Commit: "O26a: esqueleto y datos del Thief".
+   Decisiones: no se anade helper de attunement inventado (no hay patron
+        analogo en Assassin/Soulknife). No se anaden acciones: Supreme
+        Sneak y Thief's Reflexes llegan en O26b y O26c. El test de
+        contrato del registro pasa a ocho subclases y la subclase
+        desconocida de prueba pasa a arcane_trickster.
+   Revertir: git revert <commit O26a>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

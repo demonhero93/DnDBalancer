@@ -3232,5 +3232,93 @@
       "NPC": 0.0,
       "PJ": 1.0
     }
+  },
+  "subclase_rogue_thief": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 1.2833333333333334,
+      "Daga": 10.21,
+      "Esquivar": 1.0933333333333333,
+      "Multiattack": 10.763333333333334,
+      "Puntería Firme": 4.9
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 385,
+      "Daga": 3063,
+      "Esquivar": 328,
+      "Multiattack": 3229,
+      "Puntería Firme": 1470
+    },
+    "any_pj_downed_rate": 0.9966666666666667,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 3.95,
+    "conditions_applied_avg": {
+      "grappled": 0.12666666666666668,
+      "invisible": 0.94,
+      "prone": 0.15666666666666668
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 54.17,
+      "Pícaro [thief]": 36.413333333333334
+    },
+    "damage_received_avg": {
+      "Gladiator": 36.413333333333334,
+      "Pícaro [thief]": 54.17
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.25666666666666665,
+      "prone": 0.23
+    },
+    "escape_successes_avg": {
+      "grappled": 0.1,
+      "prone": 0.15333333333333332
+    },
+    "hp_left_avg": {
+      "Gladiator": 75.59,
+      "Pícaro [thief]": 0.01
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 67.49107142857143,
+      "Pícaro [thief]": 0.02
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Pícaro [thief]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.45535714285714285,
+      "Pícaro [thief]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Pícaro [thief]": 0.9966666666666667
+    },
+    "rounds_avg": 11.386666666666667,
+    "rounds_max": 24,
+    "rounds_median": 11.0,
+    "rounds_p10": 7,
+    "rounds_p50": 11,
+    "rounds_p90": 16,
+    "rounds_p99": 21,
+    "rounds_std": 3.433728132640802,
+    "teams": {
+      "Gladiator": "NPC",
+      "Pícaro [thief]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.9966666666666667,
+      "PJ": 0.0033333333333333335
+    }
   }
 }

@@ -1,8 +1,9 @@
 """Subclases del Pícaro.
 
 Implementadas: Assassin (PHB 2024), Inquisitive (XGE), Mastermind (XGE),
-Phantom (TCE), Scout (XGE), Soulknife (PHB 2024) y Swashbuckler (XGE).
-La receta para añadir otra (Arcane Trickster, Thief...) está en
+Phantom (TCE), Scout (XGE), Soulknife (PHB 2024), Swashbuckler (XGE) y
+Thief (PHB 2024).
+La receta para añadir otra (Arcane Trickster...) está en
 ``docs/receta_subclase_rogue.md``.
 """
 from __future__ import annotations
@@ -16,11 +17,12 @@ from .phantom import (PhantomFeatures, apply_phantom)
 from .scout import ScoutFeatures, apply_scout
 from .soulknife import SoulknifeFeatures, apply_soulknife
 from .swashbuckler import SwashbucklerFeatures, apply_swashbuckler
+from .thief import ThiefFeatures, apply_thief
 
 __all__ = ["ASSASSIN_TOOLS", "AssassinFeatures", "InquisitiveFeatures",
            "InsightfulFightingAction", "MASTERMIND_TOOLS",
            "MastermindFeatures", "PhantomFeatures", "ScoutFeatures",
-           "SoulknifeFeatures", "SwashbucklerFeatures",
+           "SoulknifeFeatures", "SwashbucklerFeatures", "ThiefFeatures",
            "apply_assassin", "apply_inquisitive", "apply_mastermind",
            "apply_phantom", "apply_scout", "apply_soulknife",
-           "apply_swashbuckler"]
+           "apply_swashbuckler", "apply_thief"]

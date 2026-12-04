@@ -239,6 +239,18 @@ O25 · Subclase Swashbuckler (Pícaro) XGE — [5/5]
 - [x] O25e · Cierre: escenario `subclase_rogue_swashbuckler_17`, docs,
   registros e índices. Cierre: O0-O25 cerrados.
 
+O26 · Subclase Thief (Pícaro) PHB 2024 — [1/4]
+- [x] O26a · Esqueleto y datos: `ThiefFeatures`, `apply_thief`,
+  registro, fachada, entrada autogenerada del dorado, datos sin efecto
+  (Fast Hands, Second-Story Work, Use Magic Device) y funciones puras de
+  tabla. Cierre: verde y Rogue base/O19-O25 idénticos.
+- [ ] O26b · Supreme Sneak (9): opción Golpe Furtivo (Stealth Attack) de
+  Cunning Strike, cobertura y conservación de Invisible. Cierre: verde.
+- [ ] O26c · Thief's Reflexes (17): segundo turno en la ronda 1 a
+  iniciativa -10. Cierre: verde.
+- [ ] O26d · Cierre: escenario `subclase_rogue_thief_17`, docs,
+  registros e índices. Cierre: O0-O26 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

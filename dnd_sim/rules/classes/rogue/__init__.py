@@ -7,8 +7,8 @@ declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
 Subclases: Assassin, Inquisitive, Mastermind, Phantom, Scout,
-Soulknife y Swashbuckler. La receta
-para añadir otra (Arcane Trickster, Thief...) está en
+Soulknife, Swashbuckler y Thief. La receta
+para añadir otra (Arcane Trickster...) está en
 ``docs/receta_subclase_rogue.md`` y en ``TODO.md``.
 """
 from __future__ import annotations
@@ -19,9 +19,10 @@ from .features import RogueFeatures, apply_rogue
 from .subclasses import (AssassinFeatures, InquisitiveFeatures,
                          InsightfulFightingAction, MastermindFeatures,
                          PhantomFeatures, ScoutFeatures, SoulknifeFeatures,
-                         SwashbucklerFeatures, apply_assassin,
+                         SwashbucklerFeatures, ThiefFeatures, apply_assassin,
                          apply_inquisitive, apply_mastermind, apply_phantom,
-                         apply_scout, apply_soulknife, apply_swashbuckler)
+                         apply_scout, apply_soulknife, apply_swashbuckler,
+                         apply_thief)
 
 #: Registro de la clase Rogue con sus subclases (claves normalizadas).
 ROGUE_CLASS = register_class(ClassDef(
@@ -56,6 +57,10 @@ ROGUE_CLASS = register_class(ClassDef(
             name="Swashbuckler", class_name="rogue",
             min_level=3, apply=apply_swashbuckler,
         ),
+        "thief": SubclassDef(
+            name="Thief", class_name="rogue",
+            min_level=3, apply=apply_thief,
+        ),
     },
 ))
 
@@ -63,7 +68,7 @@ __all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
            "InsightfulFightingAction", "MastermindFeatures",
            "PhantomFeatures", "ROGUE_CLASS", "RogueFeatures",
            "ScoutFeatures", "SoulknifeFeatures", "SteadyAimAction",
-           "SwashbucklerFeatures",
+           "SwashbucklerFeatures", "ThiefFeatures",
            "apply_assassin", "apply_inquisitive", "apply_mastermind",
            "apply_phantom", "apply_rogue", "apply_scout",
-           "apply_soulknife", "apply_swashbuckler"]
+           "apply_soulknife", "apply_swashbuckler", "apply_thief"]
