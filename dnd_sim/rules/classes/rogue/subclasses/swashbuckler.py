@@ -11,7 +11,11 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
+from .....core.classes.rogue import (MAX_LEVEL, MIN_LEVEL,
+                                    ROGUE_SUBCLASS_LEVEL,
+                                    swashbuckler_initiative_bonus)
+from .....core.enums import AttackRange
+from .....core.randomness import pick
 from ...common import _de
 from ..features import RogueFeatures
 from ....traits.base import Trait
@@ -53,6 +57,43 @@ class SwashbucklerFeatures(Trait):
 
     def reset(self) -> None:
         """Un combate nuevo: sin estado propio que limpiar todavía."""
+
+    def bonus_iniciativa(self, *, rng: Any = None) -> int:
+        """Rakish Audacity: Carisma a la iniciativa, nunca negativo."""
+        if not self.rakish_audacity or self.owner is None:
+            return 0
+        return swashbuckler_initiative_bonus(
+            self.level, self.owner.abilities.mod("cha"))
+
+    def marca_permite_sneak(self, target: Any, ctx: Any) -> bool:
+        """Rakish Audacity: Sneak Attack a solas, sin Ventaja.
+
+        El motor ya comprobó arma, Desventaja y el límite de una vez por
+        turno; aquí solo se exige cuerpo a cuerpo con Finesse y la
+        convención «a solas» (un ``pick`` solo si hay otras criaturas).
+        """
+        if not self.rakish_audacity or self.owner is None or ctx is None:
+            return False
+        atk = getattr(ctx, "sneak_atk", None)
+        rango = getattr(ctx, "sneak_rango", None)
+        if atk is None or rango is not AttackRange.MELEE:
+            return False
+        if "finesse" not in (getattr(atk, "properties", None) or set()):
+            return False
+        if getattr(ctx, "ataque_con_desventaja", False):
+            return False
+        rogue = _de(self.owner, RogueFeatures)
+        if rogue is not None and rogue.sneak_used_this_turn:
+            return False
+        otras = [c for c in (getattr(ctx, "combatants", None) or ())
+                 if c is not self.owner and c is not target
+                 and getattr(c, "alive", True)]
+        if not otras:
+            return True
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return False
+        return pick(rng, ["a solas", *otras]) == "a solas"
 
 
 def apply_swashbuckler(pj: Any, level: int | None = None,

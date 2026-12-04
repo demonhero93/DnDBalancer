@@ -1797,6 +1797,34 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         la subclase desconocida de prueba pasa a thief.
    Revertir: git revert <commit O25a>.
 
+2026-12-04 ? O25b: Rakish Audacity
+   Que: Rakish Audacity (3): suma el mod de Carisma (nunca negativo) a
+        la iniciativa y habilita Sneak Attack cuerpo a cuerpo con arma
+        Finesse sin Ventaja cuando el Swashbuckler esta "a solas".
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
+        dnd_sim/rules/classes/rogue/features.py;
+        tests/clases/rogue/test_swashbuckler_rakish.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        tools/dorado.json; graphify-out/.
+   Antes -> despues: 2095 -> 2110 tests; dorado 33 escenarios, cambia
+        solo la entrada autogenerada subclase_rogue_swashbuckler (ahora
+        usa Sneak Attack sin Ventaja), sin altas ni bajas.
+   Verificacion: tests dirigidos 15 OK; suite rogue 381 OK; suite
+        completa 2110 OK; arquitectura OK; capas solo la excepcion
+        conocida; tools/verificar.py completo en verde.
+   Commit: "O25b: Rakish Audacity".
+   Decisiones: la convencion "a solas" usa un pick uniforme sobre
+        ["a solas"] + N criaturas vivas distintas del Swashbuckler y del
+        objetivo, de cualquier bando; con N=0 no hay RNG. Se evalua como
+        ultimo recurso, despues de Ventaja y de aliado a 5 pies, porque
+        es el enganche marca_permite_sneak de RogueFeatures. Solo cuerpo
+        a cuerpo con Finesse y sin Desventaja; un ataque a distancia o
+        lanzado no entra. El bono de iniciativa se suma despues de la
+        tirada, sin RNG. Desviacion consciente: el dorado autogenerado de
+        la propia subclase cambia al activarse su mecanica; no se toca
+        ninguna otra entrada.
+   Revertir: git revert <commit O25b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

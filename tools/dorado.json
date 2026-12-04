@@ -3035,51 +3035,51 @@
   "subclase_rogue_swashbuckler": {
     "action_limits": {},
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 1.2433333333333334,
-      "Daga": 10.063333333333333,
-      "Esquivar": 1.0333333333333334,
-      "Multiattack": 10.676666666666666,
-      "Puntería Firme": 5.01
+      "Acción Astuta: Esconderse": 1.29,
+      "Daga": 10.046666666666667,
+      "Esquivar": 1.0233333333333334,
+      "Multiattack": 10.53,
+      "Puntería Firme": 4.953333333333333
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 373,
-      "Daga": 3019,
-      "Esquivar": 310,
-      "Multiattack": 3203,
-      "Puntería Firme": 1503
+      "Acción Astuta: Esconderse": 387,
+      "Daga": 3014,
+      "Esquivar": 307,
+      "Multiattack": 3159,
+      "Puntería Firme": 1486
     },
     "any_pj_downed_rate": 1.0,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 3.89,
+    "attacks_vs_at_range_avg": 3.953333333333333,
     "conditions_applied_avg": {
       "grappled": 0.14666666666666667,
-      "invisible": 0.95,
-      "prone": 0.12
+      "invisible": 0.94,
+      "prone": 0.12666666666666668
     },
     "damage_dealt_avg": {
-      "Gladiator": 53.93666666666667,
-      "Pícaro [swashbuckler]": 36.15
+      "Gladiator": 53.69,
+      "Pícaro [swashbuckler]": 35.88666666666666
     },
     "damage_received_avg": {
-      "Gladiator": 36.15,
-      "Pícaro [swashbuckler]": 53.93666666666667
+      "Gladiator": 35.88666666666666,
+      "Pícaro [swashbuckler]": 53.69
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.29,
-      "prone": 0.18333333333333332
+      "grappled": 0.2833333333333333,
+      "prone": 0.19
     },
     "escape_successes_avg": {
-      "grappled": 0.14666666666666667,
-      "prone": 0.11666666666666667
+      "grappled": 0.14333333333333334,
+      "prone": 0.12333333333333334
     },
     "hp_left_avg": {
-      "Gladiator": 75.85,
+      "Gladiator": 76.11333333333333,
       "Pícaro [swashbuckler]": 0
     },
     "hp_left_pct_avg": {
-      "Gladiator": 67.72321428571428,
+      "Gladiator": 67.95833333333333,
       "Pícaro [swashbuckler]": 0.0
     },
     "hp_max": {
@@ -3102,14 +3102,14 @@
     "pj_downed_rate": {
       "Pícaro [swashbuckler]": 1.0
     },
-    "rounds_avg": 11.236666666666666,
+    "rounds_avg": 11.11,
     "rounds_max": 22,
     "rounds_median": 11.0,
     "rounds_p10": 7,
     "rounds_p50": 11,
     "rounds_p90": 16,
     "rounds_p99": 20,
-    "rounds_std": 3.4938978551500646,
+    "rounds_std": 3.6181809425916405,
     "teams": {
       "Gladiator": "NPC",
       "Pícaro [swashbuckler]": "PJ"

@@ -170,6 +170,8 @@ class RogueFeatures(Trait):
             # Solo vale para ESTE ataque: un ataque posterior sin Sneak no
             # debe ver el flag del anterior (Rend Mind del Soulknife).
             ctx.sneak_en_este_ataque = False
+            ctx.sneak_atk = atk
+            ctx.sneak_rango = rango
         if (self.sneak_used_this_turn and target is not None
                 and getattr(ctx, "sudden_strike_attack", False)
                 and target not in self.sneak_targets_this_turn):
