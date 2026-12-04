@@ -96,7 +96,7 @@ utilidad, buffs, reacciones, acción bonus, Pact Magic, preparar entre
 combates, componentes ni recuperación en combate; legendarios siempre en
 guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8) y Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
-Scout y Soulknife (6 subclases);
+Scout, Soulknife y Swashbuckler (7 subclases);
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 

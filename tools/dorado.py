@@ -133,6 +133,23 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Swashbuckler a nivel 17: dos enemigos y un
+    # aliado para Rakish Audacity («a solas» y con companero), Panache
+    # (desventaja contra otros y fin por ataque aliado) y Master Duelist.
+    escenarios["subclase_rogue_swashbuckler_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "swashbuckler",
+        "seed": 20241217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20241218,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 

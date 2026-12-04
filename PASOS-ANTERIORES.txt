@@ -1876,21 +1876,44 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         El uso se restaura en reset().
    Revertir: git revert <commit O25d>.
 
+2026-12-04 ? O25e: cierre de Swashbuckler
+   Que: Cierre de la subclase: escenario dorado explicito a nivel 17,
+        documentacion de las cinco rasgos y sus datos sin efecto,
+        registros e indices al dia.
+   Ficheros: tools/dorado.py; tools/dorado.json;
+        docs/clases/swashbuckler.md; AGENTS.md; ARCHITECTURE.md;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 2139 tests (sin pruebas nuevas); dorado 33 -> 34
+        escenarios, solo AÑADIDA la entrada subclase_rogue_swashbuckler_17.
+   Verificacion: tools/verificar.py completo en verde: arquitectura,
+        suite 2139, capas, dorado, dorado datos, mapa y puntos.
+   Commit: "O25e: cierre de Swashbuckler".
+   Decisiones: escenario con gladiator + ogro y un campeon aliado para
+        recorrer Rakish "a solas" en ambas ramas, Panache y Master
+        Duelist. Siete DUDAS DE REGLA documentadas en
+        docs/clases/swashbuckler.md. TODO deja Arcane Trickster y Thief
+        como subclases pendientes y anota sin implementar las versiones
+        2024 (Swashbuckler WoW, Phantom Ravenloft, Ancestral Guardian).
+   Revertir: git revert <commit O25e>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 + Assassin, Inquisitive, Mastermind, Phantom, Scout y
-     Soulknife (6 subclases); helpers comunes en rules/classes/common.py.
+     base 1-20 + Assassin, Inquisitive, Mastermind, Phantom, Scout,
+     Soulknife y Swashbuckler (7 subclases); helpers comunes en
+     rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
    - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md,
      docs/clases/inquisitive.md, docs/clases/mastermind.md,
-     docs/clases/phantom.md, docs/clases/scout.md y
-     docs/clases/soulknife.md; subclases restantes en TODO.md.
+     docs/clases/phantom.md, docs/clases/scout.md,
+     docs/clases/soulknife.md y docs/clases/swashbuckler.md; subclases
+     restantes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O24 cerrados.
+   - O0-O25 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

@@ -3119,5 +3119,118 @@
       "NPC": 1.0,
       "PJ": 0.0
     }
+  },
+  "subclase_rogue_swashbuckler_17": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 0.9733333333333334,
+      "Daga": 3.65,
+      "Esquivar": 1.4266666666666667,
+      "Greatclub": 1.75,
+      "Javelin": 1.7166666666666666,
+      "Multiattack": 16.746666666666666,
+      "Oleada de Acción": 2.0,
+      "Panache": 3.59,
+      "Puntería Firme": 3.566666666666667,
+      "Tomar Aliento": 1.3533333333333333
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 292,
+      "Daga": 1095,
+      "Esquivar": 428,
+      "Greatclub": 525,
+      "Javelin": 515,
+      "Multiattack": 5024,
+      "Oleada de Acción": 600,
+      "Panache": 1077,
+      "Puntería Firme": 1070,
+      "Tomar Aliento": 406
+    },
+    "any_pj_downed_rate": 0.07333333333333333,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 9.68,
+    "conditions_applied_avg": {
+      "grappled": 0.29333333333333333,
+      "invisible": 0.9733333333333334,
+      "prone": 0.3933333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 26.783333333333335,
+      "Guerrero [champion]": 170.94,
+      "Ogre": 15.13,
+      "Pícaro [swashbuckler]": 18.023333333333333
+    },
+    "damage_received_avg": {
+      "Gladiator": 116.82666666666667,
+      "Guerrero [champion]": 18.873333333333335,
+      "Ogre": 72.13666666666667,
+      "Pícaro [swashbuckler]": 23.04
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.5,
+      "prone": 0.5166666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.20666666666666667,
+      "prone": 0.34
+    },
+    "hp_left_avg": {
+      "Gladiator": 0,
+      "Guerrero [champion]": 48.096666666666664,
+      "Ogre": 0,
+      "Pícaro [swashbuckler]": 27.196666666666665
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 96.19333333333333,
+      "Ogre": 0.0,
+      "Pícaro [swashbuckler]": 54.393333333333324
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [champion]": 50,
+      "Ogre": 68,
+      "Pícaro [swashbuckler]": 50
+    },
+    "hp_min_frac_p10": 0.06,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.56,
+      "Ogre": 0.0,
+      "Pícaro [swashbuckler]": 0.06
+    },
+    "hp_min_frac_p25": 0.34,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 0.0,
+      "Pícaro [swashbuckler]": 0.07333333333333333
+    },
+    "rounds_avg": 8.286666666666667,
+    "rounds_max": 13,
+    "rounds_median": 8.0,
+    "rounds_p10": 6,
+    "rounds_p50": 8,
+    "rounds_p90": 10,
+    "rounds_p99": 12,
+    "rounds_std": 1.5333478260184659,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ",
+      "Ogre": "NPC",
+      "Pícaro [swashbuckler]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
   }
 }
