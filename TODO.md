@@ -224,6 +224,21 @@ O24 · Subclase Soulknife (Pícaro) PHB 2024 — [7/7]
 - [x] O24g · Cierre: escenario `subclase_rogue_soulknife_17`, docs,
   registros e índices. Cierre: O0-O24 cerrados.
 
+O25 · Subclase Swashbuckler (Pícaro) XGE — [1/5]
+- [x] O25a · Esqueleto y datos: `SwashbucklerFeatures`,
+  `apply_swashbuckler`, registro, fachada, entrada autogenerada del
+  dorado, datos sin efecto (Fancy Footwork, Elegant Maneuver, rama no
+  hostil de Panache) y funciones puras de tabla. Cierre: verde y Rogue
+  base/O19-O24 idénticos.
+- [ ] O25b · Rakish Audacity (3): Carisma a iniciativa y Sneak Attack sin
+  Ventaja con la convención "a solas". Cierre: verde.
+- [ ] O25c · Panache (9): acción, prueba enfrentada, desventaja contra
+  otros y terminaciones. Cierre: verde.
+- [ ] O25d · Master Duelist (17): repetición con Ventaja, un uso por
+  combate, antes de Stroke of Luck. Cierre: verde.
+- [ ] O25e · Cierre: escenario `subclase_rogue_swashbuckler_17`, docs,
+  registros e índices. Cierre: O0-O25 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

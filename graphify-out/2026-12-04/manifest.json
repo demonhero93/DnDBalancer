@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1796230091.1375742,
-    "seen": 1796230144.857126,
-    "ast_hash": "c0693eaa80e2df658e56e8d1c728eebb",
+    "mtime": 1796281204.7453268,
+    "seen": 1796366372.4074783,
+    "ast_hash": "57f5205b8650dc0007017e3c2dfa0d68",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796280639.0478418,
-    "seen": 1796281005.9894483,
-    "ast_hash": "679bbf8c7b5736141ca21220fbfa01c9",
+    "mtime": 1796281472.3964138,
+    "seen": 1796366372.4074783,
+    "ast_hash": "5010740ca1c403405624d45290e24a56",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796280626.3134286,
-    "seen": 1796281005.9894483,
-    "ast_hash": "56973b62f8b353841bb645d83870bb07",
+    "mtime": 1796281452.345333,
+    "seen": 1796366372.4074783,
+    "ast_hash": "c8389e79b2dc3953a9e0f392c71ef342",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1530,15 +1530,15 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1796279950.8100958,
-    "seen": 1796280353.8872721,
-    "ast_hash": "0574301c4be108db6733886d7a23e014",
+    "mtime": 1796281346.7057605,
+    "seen": 1796366372.4074783,
+    "ast_hash": "b61655b5fb28c12055b6b14937097bb7",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1796229975.8528507,
-    "seen": 1796230144.857126,
-    "ast_hash": "b911c6258aa48709c55a4fe5bc59e50f",
+    "mtime": 1796281198.3684552,
+    "seen": 1796366372.4074783,
+    "ast_hash": "d62769d5574081704d8a02cde3e3d882",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796230091.1244636,
-    "seen": 1796230144.857126,
-    "ast_hash": "48fc7d131658e01cf612ce750a3a6ead",
+    "mtime": 1796281204.7315223,
+    "seen": 1796366372.4074783,
+    "ast_hash": "6eb18126f49e47e6cf177e7ddf6a90cf",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -1572,8 +1572,8 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796280983.3315039,
-    "seen": 1796281005.9894483,
+    "mtime": 1796366346.6986513,
+    "seen": 1796366372.4074783,
     "ast_hash": "13214bb2b1fc1f9c781504b1ae20a5a7",
     "semantic_hash": ""
   },
@@ -1686,8 +1686,8 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796280984.072468,
-    "seen": 1796281005.9894483,
+    "mtime": 1796366347.413787,
+    "seen": 1796366372.4074783,
     "ast_hash": "18b7e652f72b61e9a19503ede1a212ff",
     "semantic_hash": ""
   },
@@ -2067,6 +2067,12 @@
     "mtime": 1796280871.7233121,
     "seen": 1796281005.9894483,
     "ast_hash": "3411ee2030689639879cb794de2ee4c1",
+    "semantic_hash": ""
+  },
+  "docs/clases/soulknife.md": {
+    "mtime": 1796281375.0030255,
+    "seen": 1796366372.4074783,
+    "ast_hash": "0cdd4f15b3a88d54e59f657b5431866d",
     "semantic_hash": ""
   }
 }

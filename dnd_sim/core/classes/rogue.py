@@ -140,6 +140,17 @@ def superior_mobility_bonus(level: int) -> int:
     return 10 if _clamp(level) >= 9 else 0
 
 
+def swashbuckler_initiative_bonus(level: int, charisma_modifier: int) -> int:
+    """Rakish Audacity (Swashbuckler 3): Carisma a Iniciativa.
+
+    El texto dice «puede sumar»: un Carisma negativo no resta. Sin el
+    rasgo (nivel < 3) el bono es 0.
+    """
+    if _clamp(level) < 3:
+        return 0
+    return max(0, int(charisma_modifier))
+
+
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 ROGUE_FEATURES: dict[int, tuple[str, ...]] = {
