@@ -2580,6 +2580,36 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
   Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
                 astral_self.py.
 
+2026-12-05 O29d — Visage y Body of the Astral Self
+  Qué:          Visage (nivel 6, dato hasta 11; acción bonus desde 11):
+                solo rostro (1 PF, si brazos activos) o brazos+rostro
+                (2 PF, si ninguno). Body (nivel 11): derivado (existe
+                si brazos+rostro). Deflect Energy subclase: reduce
+                1d10+Sab (mín 1) contra ácido/frío/fuego/fuerza/rayo/trueno
+                de CUALQUIER origen; comparte reacción con Deflect
+                Attacks (pick si ambos aplican). Empowered Arms: 1 dado
+                AM extra 1/turno con brazos (extra_attack_damage).
+                Acción bonus VisageBodyAction (nivel 11+).
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
+                (VisageBodyAction, activar_rostro, body_active,
+                modify_incoming_damage para Deflect Energy,
+                extra_attack_damage para Empowered Arms).
+  Antes → después:  Tests 2328 sin cambios.
+  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK (129 módulos); puntos OK.
+  Commit:       "O29d: Visage y Body of the Astral Self".
+  Decisiones:
+    - Body derivado: body_active = arms_active AND visage_active.
+    - Deflect Energy: tipos ácido/frío/fuego/fuerza/rayo/trueno,
+      CUALQUIER origen (ataque o salvación), 1d10+Sab (mín 1),
+      sin redirección. Comparte reacción con Deflect Attacks (pick).
+    - Empowered Arms: 1 dado AM extra 1/turno, solo con brazos,
+      solo turno propio, sin RNG.
+    - VisageBodyAction: compite con Flurry/Patient Defense; 1 PF
+      (rostro) o 2 PF (brazos+rostro).
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                astral_self.py.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue

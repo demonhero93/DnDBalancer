@@ -350,7 +350,7 @@ O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6
   decisión de tipos alternativos), Flurry y golpe adicional incluidos,
   Stunning Strike compatible; alcance como dato.
   Commit: "O29c: golpes con los brazos astrales".
-- [ ] O29d · Visage y Body (niveles 6 y 11): Visage como dato antes
+- [x] O29d · Visage y Body (niveles 6 y 11): Visage como dato antes
   del 11 y opción de acción adicional desde el 11 (solo rostro y
   brazos+rostro), cuerpo derivado, Deflect Energy de la subclase
   (reparto de la reacción con Deflect Attacks) y Empowered Arms.

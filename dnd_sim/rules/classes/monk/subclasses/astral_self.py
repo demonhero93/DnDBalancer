@@ -519,6 +519,88 @@ class AstralSelfFeatures(Trait):
         return pick(rng, ("normal", "barrage")) == "barrage"
 
 
+class VisageBodyAction(CombatAction):
+    """Activar Visage y/o Body of the Astral Self: bonus action (nivel ≥ 11).
+
+    Opciones:
+    - Solo Visage (si brazos ya activos): 1 PF
+    - Brazos + Visage (si ninguno activo): 2 PF
+    El Body aparece automáticamente cuando ambos están activos.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Visage / Body of the Astral Self"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        # Buscar AstralSelfFeatures
+        rasgo = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AstralSelfFeatures":
+                rasgo = t
+                break
+        if rasgo is None or not rasgo.body_of_the_astral_self:
+            return False
+        # Ya todo activo?
+        if rasgo.arms_active and rasgo.visage_active:
+            return False
+        # Verificar PF
+        monk = _rasgo(actor)
+        if monk is None:
+            return False
+        pf_necesarios = 1 if rasgo.arms_active else 2
+        if monk.focus_points_current < pf_necesarios:
+            return False
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return False
+        return pick(rng, ("no", "si")) == "si"
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        if actor is None:
+            return
+        # Buscar AstralSelfFeatures
+        rasgo = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AstralSelfFeatures":
+                rasgo = t
+                break
+        if rasgo is None or not rasgo.body_of_the_astral_self:
+            return
+        rng = getattr(context, "rng", None)
+        if rng is None:
+            return
+        monk = _rasgo(actor)
+        if monk is None:
+            return
+        pf_necesarios = 1 if rasgo.arms_active else 2
+        if monk.focus_points_current < pf_necesarios:
+            return
+        monk.focus_points_current -= pf_necesarios
+        if not rasgo.arms_active:
+            rasgo.activar_brazos(actor, context, rng)
+        if not rasgo.visage_active:
+            rasgo.activar_rostro(actor, context, rng)
+        _log_line(context, f"{actor.name} invoca Visage/Body "
+                           f"(gasta {pf_necesarios} PF, "
+                           f"PF restantes: {monk.focus_points_current})")
+
+
+def _contexto(args, kwargs):
+    """Extrae CombatContext de args/kwargs (patrón común)."""
+    if args and hasattr(args[0], "actor"):
+        return args[0]
+    return kwargs.get("context") or kwargs.get("ctx")
+
+
 def apply_astral_self(pj: Any, level: int | None = None,
                       rng: Any = None) -> AstralSelfFeatures:
     """Aplica Way of the Astral Self a un Monje de nivel >= 3.
@@ -540,6 +622,9 @@ def apply_astral_self(pj: Any, level: int | None = None,
     rasgo = AstralSelfFeatures(name="Astral Self", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)
+    # Añadir acción bonus Visage/Body (nivel 11+)
+    if lvl >= BODY_LEVEL:
+        pj.actions.append(VisageBodyAction())
     return rasgo
 
 
@@ -555,4 +640,5 @@ __all__ = [
     "ASTRAL_DEFLECT_TYPES",
     "AstralSelfFeatures",
     "apply_astral_self",
+    "VisageBodyAction",
 ]
