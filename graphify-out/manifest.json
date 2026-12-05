@@ -6,9 +6,9 @@
     "semantic_hash": "7c35e4ad712924d87267833a1ac8835a"
   },
   "dnd_sim/__init__.py": {
-    "mtime": 1796482959.3025613,
-    "seen": 1796487168.2647905,
-    "ast_hash": "4a295ad04f9c15c9e566235c995db495",
+    "mtime": 1796488457.7275913,
+    "seen": 1796491956.2826865,
+    "ast_hash": "18523b0802ce39b62ebe1c7138a0adb9",
     "semantic_hash": ""
   },
   "dnd_sim/data/__init__.py": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/model/actions.py": {
-    "mtime": 1796229423.8178601,
-    "seen": 1796229737.5774364,
-    "ast_hash": "749e4d4aec20521479939f6ffe8c1864",
+    "mtime": 1796490915.5386515,
+    "seen": 1796491956.2826865,
+    "ast_hash": "32f1e6a38e8b3325b4bb7bb8a7f54117",
     "semantic_hash": ""
   },
   "dnd_sim/model/attack.py": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/traits/base.py": {
-    "mtime": 1796149922.6166158,
-    "seen": 1796150118.5912364,
-    "ast_hash": "a7e3bceaa3e8d70ce714ba1e68ceabfe",
+    "mtime": 1796491038.9698355,
+    "seen": 1796491956.283687,
+    "ast_hash": "dd1fdbcc8a09f7a1966394b3aef29301",
     "semantic_hash": ""
   },
   "dnd_sim/rules/traits/defense.py": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1796486933.8843334,
-    "seen": 1796487168.2669277,
-    "ast_hash": "ff619d24a368f4bd25685cf62a6776de",
+    "mtime": 1796491760.8504105,
+    "seen": 1796491956.283687,
+    "ast_hash": "932dde7d41a28eaa995997fc3d395891",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796487140.8534136,
-    "seen": 1796487168.2669277,
-    "ast_hash": "910dc04bf9fdc49abdb9f23e3a75741b",
+    "mtime": 1796491926.2350063,
+    "seen": 1796491956.283687,
+    "ast_hash": "517b49cf8589c9466667972b60836779",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796487012.6466928,
-    "seen": 1796487168.2669277,
-    "ast_hash": "5179d75cd6de4f20a919467f42615683",
+    "mtime": 1796491798.5361364,
+    "seen": 1796491956.283687,
+    "ast_hash": "125cb3749358c11588046a1ac6f38aac",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1530,15 +1530,15 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1796486587.0653386,
-    "seen": 1796487168.2669277,
-    "ast_hash": "c53fb68059d98a90254204b913acb472",
+    "mtime": 1796491660.436259,
+    "seen": 1796491956.283687,
+    "ast_hash": "e6a4a78f490d21168db814f74f964924",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1796486392.483211,
-    "seen": 1796487168.2669277,
-    "ast_hash": "99b530ce012c69ecca6519b0c4d1d0d6",
+    "mtime": 1796491563.149817,
+    "seen": 1796491956.283687,
+    "ast_hash": "c7d4532846b9de9432cdb7d6a43e058a",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796486997.9287481,
-    "seen": 1796487168.2669277,
-    "ast_hash": "ad06f0dc2fa9872ebb65231d2041ff3d",
+    "mtime": 1796491777.951149,
+    "seen": 1796491956.283687,
+    "ast_hash": "a20bdc7f5bd83f072876042b2964c3b3",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796486679.2974274,
-    "seen": 1796487168.2669277,
-    "ast_hash": "a491b12c8541d7ca3bfd9b4ca79af84c",
+    "mtime": 1796491217.9720123,
+    "seen": 1796491956.283687,
+    "ast_hash": "76be022688051c08fc07f52106ed2d55",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796486680.5374758,
-    "seen": 1796487168.2669277,
-    "ast_hash": "625ff0f09ac868a57d9a9925f4786f13",
+    "mtime": 1796491219.2582576,
+    "seen": 1796491956.283687,
+    "ast_hash": "80db78a53ef6c01e49d3c0b2eacb6c01",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1698,9 +1698,9 @@
     "semantic_hash": ""
   },
   "tools/baseline.json": {
-    "mtime": 1796483765.1133733,
-    "seen": 1796487168.2669277,
-    "ast_hash": "bb1175af691a4f367c4db0c4c12ee179",
+    "mtime": 1796489451.726979,
+    "seen": 1796491956.283687,
+    "ast_hash": "4b5820ed9d977ed41271f01f8660b644",
     "semantic_hash": ""
   },
   "tools/verificar.py": {
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/__init__.py": {
-    "mtime": 1796482950.0256472,
-    "seen": 1796487168.2647905,
-    "ast_hash": "1718e75817b14b8e2966395517173482",
+    "mtime": 1796488447.3168385,
+    "seen": 1796491956.283687,
+    "ast_hash": "a93ed357309c7a1b08ab66edf265c29d",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/actions.py": {
@@ -2166,9 +2166,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/subclasses/__init__.py": {
-    "mtime": 1796482927.6546266,
-    "seen": 1796487168.2647905,
-    "ast_hash": "bc10100721d6fc84b65d3b07d631166d",
+    "mtime": 1796488427.5500112,
+    "seen": 1796491956.283687,
+    "ast_hash": "3a9334be5c191ea03a12ae2bbf3a63da",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py": {
@@ -2235,6 +2235,24 @@
     "mtime": 1796486866.709268,
     "seen": 1796487168.2669277,
     "ast_hash": "e2e9e9dcafee98162da32a2b0d5a78f0",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/astral_self.py": {
+    "mtime": 1796490888.721577,
+    "seen": 1796491956.283687,
+    "ast_hash": "df23496d70437a12b0b2aaf7e8e6d3f8",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_astral_self.py": {
+    "mtime": 1796488716.9923384,
+    "seen": 1796491956.283687,
+    "ast_hash": "2d3a6e394f551fd531c969f2f50e6213",
+    "semantic_hash": ""
+  },
+  "docs/clases/astral_self.md": {
+    "mtime": 1796491719.104974,
+    "seen": 1796491956.283687,
+    "ast_hash": "a2bfdbc943b8162f489a1aad509fc190",
     "semantic_hash": ""
   }
 }

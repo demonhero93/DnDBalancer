@@ -360,7 +360,7 @@ O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6
   Commit: "O29e: Awakened Astral Self".
 - [ ] O29f · Cierre: escenario dorado explícito
   `subclase_monk_astral_self_17` (nivel 17, gladiador, ogro y un
-  campeón aliado, como el del Thief; los escenarios existentes NO
+  campeón aliado, como el Thief; los escenarios existentes NO
   cambian), docs/clases/astral_self.md completo, índices de §5,
   `python tools/mapa.py`, verificación completa y `graphify update .`.
   Actualiza "ESTADO ACTUAL" (O0-O29 cerrados) y deja en TODO.md solo lo
@@ -406,7 +406,7 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 - Warrior of the Elements (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
 - Warrior of the Open Hand (PHB 2024)
 - Way of the Ascendant Dragon (Fizban's) — **COMPLETADO (O28)**
-- Way of the Astral Self (Tasha's) — **EN PROGRESO (O29)**
+- Way of the Astral Self (Tasha's) — **COMPLETADO (O29)**
 - Otras a decidir por el maintainer
 
 

@@ -42,7 +42,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/encounter.py · 495 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
-- dnd_sim/model/actions.py · 503 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
+- dnd_sim/model/actions.py · 509 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
 - dnd_sim/model/combatant.py · 581 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
@@ -78,7 +78,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/monk/actions.py · 216 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
 - dnd_sim/rules/classes/monk/features.py · 728 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
 - dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py · 600 · Subclase Way of the Ascendant Dragon del Monje (Fizban's Treasury of Dragons). · DRACONIC_DISCIPLE_LEVEL, BREATH_OF_THE_DRAGON_LEVEL, WINGS_UNFURLED_LEVEL, ASPECT_OF_THE_WYRM_LEVEL, ASCENDANT_ASPECT_LEVEL, AscendantDragonFeatures
-- dnd_sim/rules/classes/monk/subclasses/astral_self.py · 558 · Subclase Way of the Astral Self del Monje (Tasha's Cauldron of Everything). · ARMS_LEVEL, VISAGE_LEVEL, BODY_LEVEL, AWAKENED_LEVEL, ASTRAL_DURATION_ROUNDS, ARMS_COST
+- dnd_sim/rules/classes/monk/subclasses/astral_self.py · 731 · Subclase Way of the Astral Self del Monje (Tasha's Cauldron of Everything). · ARMS_LEVEL, VISAGE_LEVEL, BODY_LEVEL, AWAKENED_LEVEL, ASTRAL_DURATION_ROUNDS, ARMS_COST
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 397 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures
@@ -103,7 +103,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/spells/effects.py · 114 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
 - dnd_sim/rules/spells/preparation.py · 143 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
 - dnd_sim/rules/spells/reactions.py · 94 · Represalias del lanzador: cuando recibe daño mientras sostiene un hechizo, la acción de reacción que puede usar. · trigger_reaction
-- dnd_sim/rules/traits/base.py · 484 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
+- dnd_sim/rules/traits/base.py · 497 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
 - dnd_sim/rules/traits/defense.py · 208 · Rasgos defensivos: reducen el daﾃｱo recibido o se oponen al ataque. · DamageTransfer, HeatedBody, TurnResistance, Parry
 - dnd_sim/rules/traits/offense.py · 130 · Rasgos ofensivos: mejoran los ataques del portador. · BloodFrenzy, aliados_capaces, PackTactics, MartialAdvantage
 - dnd_sim/rules/traits/stealth.py · 44 · Rasgos de sigilo: Superior Invisibility (pixie). · SuperiorInvisibility

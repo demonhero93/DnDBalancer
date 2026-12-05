@@ -190,6 +190,24 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Astral Self a nivel 17: dos enemigos y un
+    # aliado para Arms (explosión + golpes Sab/Fuerza), Visage/Body
+    # (aura con Deflect Energy, Empowered Arms), Awakened (+2 CA,
+    # Astral Barrage 3 golpes).
+    escenarios["subclase_monk_astral_self_17"] = {
+        "class_name": "monk",
+        "subclass_name": "astral_self",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
     # Escenario extra del Arcane Trickster a nivel 17: dos enemigos
     # (uno lanzador: lich) y un aliado para Spell Thief.
     escenarios["subclase_rogue_arcane_trickster_17"] = {
