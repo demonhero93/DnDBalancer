@@ -6,9 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O27e — Defensa: Deflect Attacks/Energy, Evasion, Self-Restoration,
-Disciplined Survivor, Superior Defense, y los DATOS sin efecto
-registrados por nivel. Commit: "O27e: rasgos defensivos del Monk".
+O27f — Estructura de subclases: registro vacío, test con subclase
+falsa, receta del Monk, TODO.md con subclases pendientes. Commit:
+"O27f: estructura de subclases del Monk".
 
 ## PLAN OPTIMIZACIÓN
 
@@ -265,7 +265,7 @@ O27 · Subclase Arcane Trickster (Pícaro) PHB 2024 — [4/5]
 - [x] O27e · Cierre: escenario `subclase_rogue_arcane_trickster_17`,
   docs, registros e índices. Cierre: O0-O27 cerrados.
 
-O27 · Clase Monk (Monje, PHB 2024) — [6/7]
+O27 · Clase Monk (Monje, PHB 2024) — [7/7]
 - [x] O27a · Reconocimiento y plan: lee AGENTS.md (§2-§4, §6, §7),
   docs/clases/rogue.md y la receta del Rogue. Localiza con MAPA.md/
   graphify los patrones citados en §4 y responde: ¿existe Dodge? ¿PG
@@ -323,6 +323,15 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
   `tools/dorado.py` (escenario grupo variaba entre corridas en el
   mismo proceso). Dorado es estable en proceso nuevo. Reabrir SOLO
   como paso propio: resembrar cambiaría picks de creación (comportamiento).
+
+### Monje: subclases pendientes (PHB 2024)
+- Warrior of Mercy (PHB 2024)
+- Warrior of Shadow (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
+- Warrior of the Elements (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
+- Warrior of the Open Hand (PHB 2024)
+- Otras a decidir por el maintainer
+
+
 
 ## TODOs en código (marcados `# TODO`)
 
