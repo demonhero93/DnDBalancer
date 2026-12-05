@@ -44,12 +44,12 @@ def martial_arts_die(level: int) -> str:
     """Dado de Artes Marciales: 1-4 d6, 5-10 d8, 11-16 d10, 17-20 d12."""
     lvl = _clamp(level)
     if lvl <= 4:
-        return "d6"
+        return "1d6"
     if lvl <= 10:
-        return "d8"
+        return "1d8"
     if lvl <= 16:
-        return "d10"
-    return "d12"
+        return "1d10"
+    return "1d12"
 
 
 #: Puntos de Enfoque (PF) por nivel: 0 en nivel 1, igual al nivel desde 2.
@@ -139,7 +139,7 @@ def deflect_redirect_damage(level: int) -> str:
     """Daño de redirección de Deflect Attacks: 2 tiradas del dado de
     Artes Marciales + mod DES. Devuelve notación de dados base (p. ej.
     \"2d6\"); el mod DES se suma en la aplicación."""
-    die = martial_arts_die(level).lstrip("d")
+    die = martial_arts_die(level).split('d')[-1]
     return f"2d{die}"
 
 

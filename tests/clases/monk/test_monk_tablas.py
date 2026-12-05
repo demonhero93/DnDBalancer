@@ -46,19 +46,19 @@ class TestMonkDadosArtesMarciales:
     @pytest.mark.parametrize(
         "nivel,esperado",
         [
-            (1, "d6"),
-            (2, "d6"),
-            (3, "d6"),
-            (4, "d6"),
-            (5, "d8"),
-            (6, "d8"),
-            (10, "d8"),
-            (11, "d10"),
-            (12, "d10"),
-            (16, "d10"),
-            (17, "d12"),
-            (18, "d12"),
-            (20, "d12"),
+            (1, "1d6"),
+            (2, "1d6"),
+            (3, "1d6"),
+            (4, "1d6"),
+            (5, "1d8"),
+            (6, "1d8"),
+            (10, "1d8"),
+            (11, "1d10"),
+            (12, "1d10"),
+            (16, "1d10"),
+            (17, "1d12"),
+            (18, "1d12"),
+            (20, "1d12"),
         ],
     )
     def test_dado_artes_marciales_por_nivel(
@@ -204,11 +204,11 @@ class TestMonkDeflectAttacks:
         assert deflect_reduce_damage(3, -1) == "1d10+2"
 
     def test_redireccion_daño_deflect(self) -> None:
-        # nivel 3 -> 2d6 (dado AM = d6)
+        # nivel 3 -> 2d6 (dado AM = 1d6)
         assert deflect_redirect_damage(3) == "2d6"
-        # nivel 10 -> 2d8 (dado AM = d8)
+        # nivel 10 -> 2d8 (dado AM = 1d8)
         assert deflect_redirect_damage(10) == "2d8"
-        # nivel 17 -> 2d12 (dado AM = d12)
+        # nivel 17 -> 2d12 (dado AM = 1d12)
         assert deflect_redirect_damage(17) == "2d12"
 
 

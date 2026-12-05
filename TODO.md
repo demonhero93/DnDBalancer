@@ -6,10 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O27d — Enfoque y ofensiva: reserva de PF, Flurry of Blows,
-Patient Defense (y Dodge si procede), Extra Attack, Stunning Strike,
-Empowered Strikes, Heightened Focus. Commit: "O27d: Puntos de
-Enfoque y rasgos ofensivos del Monk".
+O27e — Defensa: Deflect Attacks/Energy, Evasion, Self-Restoration,
+Disciplined Survivor, Superior Defense, y los DATOS sin efecto
+registrados por nivel. Commit: "O27e: rasgos defensivos del Monk".
 
 ## PLAN OPTIMIZACIÓN
 
@@ -266,7 +265,7 @@ O27 · Subclase Arcane Trickster (Pícaro) PHB 2024 — [4/5]
 - [x] O27e · Cierre: escenario `subclase_rogue_arcane_trickster_17`,
   docs, registros e índices. Cierre: O0-O27 cerrados.
 
-O27 · Clase Monk (Monje, PHB 2024) — [3/7]
+O27 · Clase Monk (Monje, PHB 2024) — [5/7]
 - [x] O27a · Reconocimiento y plan: lee AGENTS.md (§2-§4, §6, §7),
   docs/clases/rogue.md y la receta del Rogue. Localiza con MAPA.md/
   graphify los patrones citados en §4 y responde: ¿existe Dodge? ¿PG
@@ -279,10 +278,13 @@ O27 · Clase Monk (Monje, PHB 2024) — [3/7]
   de clase y de subclases vacío), apply_monk con competencias,
   Unarmored Defense, Martial Arts y golpe adicional; helper pj_monje;
   fachada. Commit: "O27c: esqueleto del Monk y rasgos de nivel 1".
-- [ ] O27d · Enfoque y ofensiva: reserva de PF, Flurry of Blows,
+- [x] O27d · Enfoque y ofensiva: reserva de PF, Flurry of Blows,
   Patient Defense (y Dodge si procede), Extra Attack, Stunning Strike,
   Empowered Strikes, Heightened Focus. Commit: "O27d: Puntos de
   Enfoque y rasgos ofensivos del Monk".
+- [ ] O27e · Defensa: Deflect Attacks/Energy, Evasion, Self-Restoration,
+  Disciplined Survivor, Superior Defense, y los DATOS sin efecto
+  registrados por nivel. Commit: "O27e: rasgos defensivos del Monk".
 - [ ] O27e · Defensa: Deflect Attacks/Energy, Evasion, Self-Restoration,
   Disciplined Survivor, Superior Defense, y los DATOS sin efecto
   registrados por nivel. Commit: "O27e: rasgos defensivos del Monk".

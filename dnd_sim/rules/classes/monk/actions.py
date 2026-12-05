@@ -56,9 +56,9 @@ class MartialArtsBonusAction(CombatAction):
         if not enemies:
             return
         target = pick(rng, enemies)
-        # Golpe sin armas: damage="1" (el daño real viene de
+        # Golpe sin armas: damage="1d1" (el daño real viene de
         # extra_attack_damage en MonkFeatures que usa el dado AM)
-        golpe = Attack("Golpe sin armas", "1", ability="dex",
+        golpe = Attack("Golpe sin armas", "1d1", ability="dex",
                        damage_type="bludgeoning",
                        properties={"finesse"})
         _log_line(context, f"{actor.name} usa Golpe sin Armas Adicional "
@@ -127,7 +127,7 @@ class FlurryOfBlowsAction(CombatAction):
             if not enemies:
                 break
             target = pick(rng, enemies)
-            golpe = Attack("Golpe sin armas", "1", ability="dex",
+            golpe = Attack("Golpe sin armas", "1d1", ability="dex",
                            damage_type="bludgeoning",
                            properties={"finesse"})
             attack_roll(actor, target, golpe, rng, context.log, ctx=context)
@@ -189,11 +189,9 @@ class PatientDefenseAction(CombatAction):
         # Heightened Focus (nivel 10): PG temporales = 2dAM
         temp_hp_ganados = 0
         if rasgo.heightened_focus:
-            die_am = rasgo.martial_arts_die() if hasattr(rasgo, 'martial_arts_die') else None
-            # Usar la función del core
             from ....core.classes import martial_arts_die
-            die_str = martial_arts_die(rasgo.level)
-            die_sides = int(die_str.lstrip('d'))
+            die_str = martial_arts_die(rasgo.level)  # "1d8", "1d10", etc.
+            die_sides = int(die_str.split('d')[-1])
             roll1 = int(roll_dice(f"1d{die_sides}", rng))
             roll2 = int(roll_dice(f"1d{die_sides}", rng))
             temp_hp_ganados = roll1 + roll2
