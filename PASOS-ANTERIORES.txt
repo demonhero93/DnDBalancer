@@ -892,6 +892,28 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
 
 
 
+O27b — tablas de nivel del Monk (2026-12-05)
+  Qué:          Tablas puras del Monje en core/classes/monk.py (dado AM,
+                PF, movimiento, ataques, CD, Deflect), carga perezosa en
+                core/classes/__init__.py y tests parametrizados.
+  Ficheros:     dnd_sim/core/classes/monk.py (nuevo),
+                dnd_sim/core/classes/__init__.py,
+                tests/clases/monk/test_monk_tablas.py (nuevo, 56 tests),
+                tools/baseline.json (2255), MAPA.md (123 módulos).
+  Antes → después:  2199 → 2255 tests; módulos 112 → 123.
+  Verificación:  arquitectura 3 OK; suite 2255 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK; puntos OK.
+  Commit:       "O27b: tablas de nivel del Monk".
+  Decisiones:
+    - extra_attacks_for reutilizada de barbarian (misma tabla 1/2).
+    - _proficiency_bonus local en monk.py (sin importar core).
+    - MONK_FEATURES usa tuplas igual que ROGUE_FEATURES.
+    - Clamping con _clamp local (patrón idéntico a rogue/barbarian/fighter).
+  Revertir:     git restore dnd_sim/core/classes/monk.py
+                dnd_sim/core/classes/__init__.py
+                tests/clases/monk/test_monk_tablas.py
+                tools/baseline.json MAPA.md.
+
 ESTADO ACTUAL actualizado.
    Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
         TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;

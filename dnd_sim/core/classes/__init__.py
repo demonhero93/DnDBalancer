@@ -16,6 +16,13 @@ __all__ = [
     "FIGHTER_STYLES",
     "MAX_LEVEL",
     "MIN_LEVEL",
+    "MONK_ASI_LEVELS",
+    "MONK_EPIC_BOON_LEVEL",
+    "MONK_FEATURES",
+    "MONK_SAVES",
+    "MONK_SKILLS",
+    "MONK_SUBCLASS_FEATURE_LEVELS",
+    "MONK_SUBCLASS_LEVEL",
     "ROGUE_ASI_LEVELS",
     "ROGUE_CUNNING_ACTIONS",
     "ROGUE_CUNNING_STRIKES",
@@ -31,25 +38,30 @@ __all__ = [
     "arcane_trickster_cantrips",
     "arcane_trickster_prepared",
     "arcane_shot_uses",
+    "assassinate_extra_damage",
     "bulwark_targets",
     "cavalier_mark_extra_damage",
     "cavalier_mark_uses",
     "champion_crit_threshold",
-    "assassinate_extra_damage",
     "cunning_strike_max_effects",
+    "deflect_redirect_damage",
+    "deflect_reduce_damage",
     "expertise_count",
-    "eye_for_weakness_dice",
     "extra_attacks_for",
     "eldritch_knight_cantrips",
     "eldritch_knight_prepared",
+    "eye_for_weakness_dice",
     "fighter_extra_attacks_for",
     "fighting_spirit_temp_hp",
     "fighting_spirit_uses",
+    "focus_points",
     "giants_might_die_sides",
     "giants_might_uses",
     "heroic_rally_amount",
     "indomitable_uses",
     "maneuvers_known_count",
+    "martial_arts_die",
+    "monk_save_dc",
     "psionic_dice_count",
     "psionic_die_sides",
     "rage_damage",
@@ -60,9 +72,11 @@ __all__ = [
     "runic_shield_uses",
     "second_wind_uses",
     "sneak_attack_dice",
+    "stunning_strike_dc",
     "stroke_of_luck_uses",
     "superiority_die_sides",
     "superiority_dice_count",
+    "unarmored_movement_bonus",
     "unerring_eye_uses",
     "warding_maneuver_uses",
     "weapon_mastery_count",
@@ -101,6 +115,24 @@ _ROGUE_EXPORTS = frozenset({
     "unerring_eye_uses",
 })
 
+_MONK_EXPORTS = frozenset({
+    "MONK_ASI_LEVELS",
+    "MONK_EPIC_BOON_LEVEL",
+    "MONK_FEATURES",
+    "MONK_SAVES",
+    "MONK_SKILLS",
+    "MONK_SUBCLASS_FEATURE_LEVELS",
+    "MONK_SUBCLASS_LEVEL",
+    "deflect_redirect_damage",
+    "deflect_reduce_damage",
+    "extra_attacks_for",
+    "focus_points",
+    "martial_arts_die",
+    "monk_save_dc",
+    "stunning_strike_dc",
+    "unarmored_movement_bonus",
+})
+
 
 def __getattr__(name: str):
     """Carga perezosamente el modulo que define cada nombre publico."""
@@ -110,6 +142,8 @@ def __getattr__(name: str):
         modulo = "rogue"
     elif name in _BARBARIAN_EXPORTS:
         modulo = "barbarian"
+    elif name in _MONK_EXPORTS:
+        modulo = "monk"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
