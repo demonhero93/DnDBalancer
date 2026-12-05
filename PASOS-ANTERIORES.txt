@@ -2299,6 +2299,35 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
       en begin_turn y reset(). Deflect Attacks usará este patrón.
   Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
 
+2026-12-05 O28a — Plan de Ascendant Dragon y reconocimiento
+  Qué:          Reconocimiento de la subclase Way of the Ascendant Dragon
+                (Fizban's Treasury of Dragons) adaptada al Monje 2024:
+                Puntos de Enfoque en lugar de ki, CD de PF del Monje,
+                4 rasgos en niveles 3, 6, 11 y 17. Localizados patrones
+                clave: rules/area.py (select_area_targets, AreaSaveAction,
+                _aliados_en_aura para auras); sustitución de ataque vía
+                sustituir_ataque (Battle Master Commander's Strike);
+                Empowered Strikes usa get_unarmed_damage_type con pick
+                uniforme; PF en MonkFeatures (focus_points_current/max);
+                registro de subclase en MONK_CLASS.subclasses; auras
+                Storm Herald / Zealot; Frightened con RepeatSave
+                (Berserker Intimidating Presence).
+  Ficheros:     Ninguno (solo lectura y planificación).
+  Antes → después:  Plan escrito en TODO.md (O28a-O28f).
+  Verificación:  Ninguna (sin código).
+  Commit:       "O28a: plan de Ascendant Dragon y reconocimiento".
+  Decisiones:
+    - Se seguirá la receta del Monk (docs/receta_subclase_monk.md) al pie
+      de la letra.
+    - Draconic Strike se integra en la decisión de Empowered Strikes vía
+      un punto de extensión genérico "tipos alternativos del golpe sin
+      armas" en MonkFeatures (sin duplicar decisión).
+    - Breath of the Dragon usa sustituir_ataque + AreaSaveAction.
+    - Aspect of the Wyrm usa patrón de aura (StormHeraldFeatures +
+      ZealousPresenceAction) y Frightened con RepeatSave (Berserker).
+    - Wings Unfurled y Draconic Presence/Tongue = datos sin efecto.
+  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
