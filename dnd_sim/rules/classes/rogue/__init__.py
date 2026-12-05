@@ -16,10 +16,12 @@ from __future__ import annotations
 from ..base import ClassDef, SubclassDef, register_class
 from .actions import CunningHideAction, SteadyAimAction
 from .features import RogueFeatures, apply_rogue
-from .subclasses import (AssassinFeatures, InquisitiveFeatures,
+from .subclasses import (ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures,
+                         AssassinFeatures, InquisitiveFeatures,
                          InsightfulFightingAction, MastermindFeatures,
                          PhantomFeatures, ScoutFeatures, SoulknifeFeatures,
-                         SwashbucklerFeatures, ThiefFeatures, apply_assassin,
+                         SwashbucklerFeatures, ThiefFeatures,
+                         apply_arcane_trickster, apply_assassin,
                          apply_inquisitive, apply_mastermind, apply_phantom,
                          apply_scout, apply_soulknife, apply_swashbuckler,
                          apply_thief)
@@ -29,6 +31,11 @@ ROGUE_CLASS = register_class(ClassDef(
     name="rogue",
     apply=apply_rogue,
     subclasses={
+        "arcane_trickster": SubclassDef(
+            name="Arcane Trickster", class_name="rogue",
+            min_level=3, apply=apply_arcane_trickster,
+            spellcasting=ARCANE_TRICKSTER_SPELLS,
+        ),
         "assassin": SubclassDef(
             name="Assassin", class_name="rogue",
             min_level=3, apply=apply_assassin,
@@ -64,11 +71,13 @@ ROGUE_CLASS = register_class(ClassDef(
     },
 ))
 
-__all__ = ["AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
+__all__ = ["ARCANE_TRICKSTER_SPELLS", "ArcaneTricksterFeatures",
+           "AssassinFeatures", "CunningHideAction", "InquisitiveFeatures",
            "InsightfulFightingAction", "MastermindFeatures",
            "PhantomFeatures", "ROGUE_CLASS", "RogueFeatures",
            "ScoutFeatures", "SoulknifeFeatures", "SteadyAimAction",
            "SwashbucklerFeatures", "ThiefFeatures",
+           "apply_arcane_trickster",
            "apply_assassin", "apply_inquisitive", "apply_mastermind",
            "apply_phantom", "apply_rogue", "apply_scout",
            "apply_soulknife", "apply_swashbuckler", "apply_thief"]

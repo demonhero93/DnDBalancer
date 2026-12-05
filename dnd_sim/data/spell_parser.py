@@ -550,6 +550,9 @@ def _parse_condicion_spell(spell: Spell, texto_completo: str,
         escalate_to=escala_a,
         escalate_rounds=escala_rondas,
         magical=True,
+        spell_level=int(spell.level or 0),
+        spell_index=getattr(spell, "index", None),
+        spell_name=getattr(spell, "name", None),
     )
     return True
 

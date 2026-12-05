@@ -167,6 +167,22 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Arcane Trickster a nivel 17: dos enemigos
+    # (uno lanzador: lich) y un aliado para Spell Thief.
+    escenarios["subclase_rogue_arcane_trickster_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "arcane_trickster",
+        "seed": 20261217,
+        "monster": "lich",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 

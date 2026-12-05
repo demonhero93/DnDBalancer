@@ -332,6 +332,24 @@ class RogueFeatures(Trait):
                 escape=EscapeCheck(abilities=("str", "dex"), dc=10,
                                    consumes_action=False))
             _log_line(ctx, f"{target.name} cae Derribado (CD {dc})")
+            # Versatile Trickster (Arcane Trickster 13): segundo objetivo Trip
+            for rasgo in (getattr(owner, "traits", None) or []):
+                fn = getattr(rasgo, "trip_objetivos_adicionales", None)
+                if not callable(fn):
+                    continue
+                for objetivo_extra in fn(target, ctx) or []:
+                    if objetivo_extra is target or not getattr(objetivo_extra, "alive", True):
+                        continue
+                    sr2 = saving_throw(objetivo_extra, "dex", dc, rng, ctx=ctx)
+                    sr2 = registrar_resistencia(ctx, objetivo_extra, sr2)
+                    if sr2.success:
+                        continue
+                    apply_condition(
+                        objetivo_extra, Condition.PRONE, ctx, source=owner,
+                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                           consumes_action=False))
+                    _log_line(ctx,
+                              f"{objetivo_extra.name} cae Derribado (Versatile Trickster, CD {dc})")
         elif efecto == "daze":
             sr = saving_throw(target, "con", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)

@@ -152,6 +152,27 @@ def swashbuckler_initiative_bonus(level: int, charisma_modifier: int) -> int:
     return max(0, int(charisma_modifier))
 
 
+def arcane_trickster_cantrips(level: int) -> int:
+    """Trucos conocidos del Arcane Trickster (3 a niveles 3-9, 4 desde 10)."""
+    nivel = _clamp(level)
+    if nivel < ROGUE_SUBCLASS_LEVEL:
+        return 0
+    return 4 if nivel >= 10 else 3
+
+
+def arcane_trickster_prepared(level: int) -> int:
+    """Hechizos preparados del Arcane Trickster (PHB 2024)."""
+    nivel = _clamp(level)
+    if nivel < ROGUE_SUBCLASS_LEVEL:
+        return 0
+    tabla = {
+        3: 3, 4: 4, 5: 4, 6: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 8,
+        12: 8, 13: 9, 14: 10, 15: 10, 16: 11, 17: 11, 18: 11,
+        19: 12, 20: 13,
+    }
+    return tabla[nivel]
+
+
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 ROGUE_FEATURES: dict[int, tuple[str, ...]] = {

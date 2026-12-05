@@ -235,6 +235,10 @@ class ConditionEffect:
     # El efecto ES mágico (hechizo). Documentación única del significado:
     # dnd_sim/model/combatant.py.
     magical: bool = False
+    # Info del hechizo para Spell Thief (opcional).
+    spell_level: int | None = None
+    spell_index: str | None = None
+    spell_name: str | None = None
 
     def __post_init__(self) -> None:
         if (self.save_ability is None and self.escape is None
@@ -284,7 +288,10 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
                     break_on_attack: bool = True,
                     magical: bool = False,
                     ends_on_damage: bool = False,
-                    envenom: bool = False) -> ConditionInstance:
+                    envenom: bool = False,
+                    spell_level: int | None = None,
+                    spell_index: str | None = None,
+                    spell_name: str | None = None) -> ConditionInstance:
     """Aplica una condición a un objetivo y la registra en el log.
 
     Si el objetivo ya tiene esa condición, se añade otra instancia (cada
@@ -296,6 +303,20 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
     se crea instancia, el log registra «X es inmune a …» y se devuelve
     ``None`` (ningún llamante usa el retorno). Sin RNG.
     """
+    # Spell Thief (Arcane Trickster 17): intercepción antes de la salvación.
+    if magical and ctx is not None and target is not None and source is not None:
+        from .saves import _spell_thief_intercept
+        # Crear un efecto temporal con la info del hechizo para el hook.
+        class _TempEffect:
+            def __init__(self, level, index, name):
+                self.magical = True
+                self.spell_level = level
+                self.spell_index = index
+                self.spell_name = name
+        temp_effect = _TempEffect(spell_level, spell_index, spell_name)
+        if _spell_thief_intercept(source, target, temp_effect, ctx):
+            return None
+
     condition = _as_condition(condition)
     tracker = getattr(target, "conditions", None)
     if tracker is None:
@@ -673,6 +694,9 @@ class ConditionAction(CombatAction):
                     repeat_save=repeat,
                     escape=effect.escape,
                     magical=bool(getattr(effect, "magical", False)),
+                    spell_level=getattr(effect, "spell_level", None),
+                    spell_index=getattr(effect, "spell_index", None),
+                    spell_name=getattr(effect, "spell_name", None),
                 )
                 continue
             sr = saving_throw(objetivo, effect.save_ability, effect.dc, context.rng,
@@ -696,6 +720,9 @@ class ConditionAction(CombatAction):
                 repeat_save=repeat,
                 escape=effect.escape,
                 magical=bool(getattr(effect, "magical", False)),
+                spell_level=getattr(effect, "spell_level", None),
+                spell_index=getattr(effect, "spell_index", None),
+                spell_name=getattr(effect, "spell_name", None),
             )
 
 

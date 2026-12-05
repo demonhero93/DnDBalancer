@@ -28,7 +28,7 @@ def test_clase_rogue_esta_registrada_con_sus_ocho_subclases():
     assert CLASSES["rogue"] is ROGUE_CLASS
     assert set(CLASSES["rogue"].subclasses) == {
         "assassin", "inquisitive", "mastermind", "phantom", "scout",
-        "soulknife", "swashbuckler", "thief"}
+        "soulknife", "swashbuckler", "thief", "arcane_trickster"}
 
 
 def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(
@@ -84,7 +84,7 @@ def test_apply_rogue_sin_subclase_es_valido_a_cualquier_nivel():
 
 def test_subclase_de_rogue_inexistente_da_value_error():
     with pytest.raises(ValueError, match="no es una subclase"):
-        apply_class(pj_picaro(), "rogue", "arcane_trickster")
+        apply_class(pj_picaro(), "rogue", "unknown_subclass")
 
 
 def test_sneak_attack_dados_por_nivel():

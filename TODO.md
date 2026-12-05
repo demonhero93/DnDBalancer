@@ -251,6 +251,20 @@ O26 · Subclase Thief (Pícaro) PHB 2024 — [4/4]
 - [x] O26d · Cierre: escenario `subclase_rogue_thief_17`, docs,
   registros e índices. Cierre: O0-O26 cerrados.
 
+O27 · Subclase Arcane Trickster (Pícaro) PHB 2024 — [4/5]
+- [x] O27a · Esqueleto y lanzamiento: `ArcaneTricksterFeatures`,
+  `apply_arcane_trickster`, registro, fachada, tabla de espacios y
+  preparados (3.2), trucos y hechizos preparados con validación (3.3),
+  datos sin efecto (3.4) y entrada autogenerada del dorado con hechizos.
+- [x] O27b · Magical Ambush (9): desventaja en la salvación del hechizo
+  lanzado estando Invisible. Cierre: verde.
+- [x] O27c · Versatile Trickster (13): segundo objetivo de Trip con la
+  mano espectral. Cierre: verde.
+- [x] O27d · Spell Thief (17): reacción para negar y robar un hechizo.
+  Cierre: verde.
+- [x] O27e · Cierre: escenario `subclase_rogue_arcane_trickster_17`,
+  docs, registros e índices. Cierre: O0-O27 cerrados.
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó

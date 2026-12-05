@@ -249,6 +249,9 @@ def _accion_salvacion(spell: Spell, sc: Spellcasting, nombre: str,
         damage_type=spell.damage_type,
         on_success=spell.dc_success,
         magical=True,
+        spell_level=int(spell.level or 0),
+        spell_index=getattr(spell, "index", None),
+        spell_name=getattr(spell, "name", None),
     )
     if spell.area:
         return AreaSaveAction(

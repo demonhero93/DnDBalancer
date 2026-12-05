@@ -213,6 +213,10 @@ class SaveDamage:
     # El efecto ES mágico (hechizos). Documentación única del significado:
     # dnd_sim/model/combatant.py.
     magical: bool = False
+    # Info del hechizo para Spell Thief (opcional, rellenado por spell_action).
+    spell_level: int | None = None
+    spell_index: str | None = None
+    spell_name: str | None = None
 
     def __post_init__(self) -> None:
         self.ability = normalize_ability(self.ability)
@@ -285,6 +289,33 @@ def _evasion_de(target: Any, ability: Any, on_success: Any) -> bool:
     return False
 
 
+def _spell_thief_intercept(source: Any, target: Any, effect: SaveDamage,
+                           ctx: Any) -> bool:
+    """Spell Thief (Arcane Trickster 17): intercepción de hechizo.
+
+    Se consulta a los rasgos del objetivo (duck-typing) para ver si quiere
+    usar su reacción. Si lo usa, fuerza al lanzador a una salvación contra
+    la CD de hechizos del AT. Si el lanzador falla:
+    - El efecto contra el AT se anula (ya manejado por el llamante).
+    - El AT roba el hechizo si es nivel >= 1 y lo puede lanzar.
+    - El lanzador no puede volver a lanzar ese hechizo en el combate.
+
+    Devuelve ``True`` si el efecto fue interceptado y negado.
+    """
+    if ctx is None or target is None or source is None:
+        return False
+    # Solo hechizos mágicos (no alientos, etc.).
+    if not getattr(effect, "magical", False):
+        return False
+    # Buscar rasgo con spell_thief_intercept.
+    for rasgo in (getattr(target, "traits", None) or []):
+        fn = getattr(rasgo, "spell_thief_intercept", None)
+        if not callable(fn):
+            continue
+        return fn(source, effect, ctx)
+    return False
+
+
 def apply_save_damage(source: Any, target: Any, effect: SaveDamage,
                        rolled_damage: int, ctx: Any, on_resolved=None) -> SaveDamageOutcome:
     """Núcleo del daño con salvación: el daño **ya está tirado**.
@@ -300,6 +331,22 @@ def apply_save_damage(source: Any, target: Any, effect: SaveDamage,
     No tira el daño: eso es responsabilidad de quien llama (así un área puede
     compartir la misma tirada base entre varios objetivos).
     """
+    # Spell Thief (Arcane Trickster 17): intercepción antes de la salvación.
+    interceptado = _spell_thief_intercept(source, target, effect, ctx)
+    if interceptado:
+        # Efecto negado contra el objetivo: devolver outcome con éxito y 0 daño.
+        from ..core.dice import RollMode
+        sr = SaveResult(
+            ability=effect.ability, dc=int(effect.dc), rolls=[],
+            bonus=0, total=0, success=True, mode=RollMode.NORMAL,
+            auto_fail=False,
+        )
+        return SaveDamageOutcome(
+            save=sr, rolled_damage=rolled_damage,
+            damage_after_save=0, final_damage=0,
+            damage_type=effect.damage_type,
+        )
+
     eff = effect
     if not isinstance(eff, SaveDamage):
         eff = SaveDamage(

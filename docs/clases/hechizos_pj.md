@@ -36,3 +36,24 @@ reacciones de hechizo, acción bonus, Pact Magic, preparar/cambiar
 entre combates, componentes, recuperación de espacios en combate y
 distancias.
 
+### Eldritch Knight (Guerrero, PHB 2024)
+
+Primer lanzador real implementado. Progresión de tercer lanzador,
+característica **Inteligencia**, lista del **Mago** (escuelas:
+Evocación/Abjuración no validada → DUDAS DE REGLA). Tablas idénticas a
+la tabla de tercer lanzador. Hooks: War Magic (7), Eldritch Strike
+(10) con marca de desventaja en salvaciones, Arcane Charge (15) y War
+Bond (18) = datos sin efecto.
+
+### Arcane Trickster (Pícaro, PHB 2024)
+
+Segundo lanzador real implementado. Progresión de tercer lanzador
+(idéntica a EK), característica **Inteligencia**, lista del **Mago**
+(completa, sin restricción de escuelas). Tablas propias de trucos
+(3 → 4 en nivel 10) y preparados (ver `arcane_trickster_cantrips` y
+`arcane_trickster_prepared` en `core/classes/rogue.py`). Hooks:
+Magical Ambush (9, desventaja en salvación si Invisible), Versatile
+Trickster (13, segundo objetivo Trip), Spell Thief (17, reacción
+negar+robar). Datos sin efecto: Mage Hand Legerdemain, Arcane Focus,
+reemplazo al subir de nivel.
+
