@@ -38,7 +38,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/attack_damage.py · 320 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
 - dnd_sim/engine/combat/attack_effects.py · 191 · Riders de condición y disparadores de rasgos tras el impacto. · —
-- dnd_sim/engine/combat/encounter.py · 471 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
+- dnd_sim/engine/combat/encounter.py · 495 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
 - dnd_sim/model/actions.py · 503 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive

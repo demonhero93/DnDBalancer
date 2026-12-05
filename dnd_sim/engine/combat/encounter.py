@@ -398,29 +398,53 @@ def _procesar_turnos_extra(estado: _EstadoCombate) -> None:
                     marca()
 
 
+def _tiene_reflejos_de_ladron(actor: Any) -> bool:
+    """Thief's Reflexes (Pícaro 17): duck-typing sobre ``thiefs_reflexes``."""
+    for rasgo in getattr(actor, "traits", None) or ():
+        if getattr(rasgo, "thiefs_reflexes", False):
+            return True
+    return False
+
+
 def _luchar(estado: _EstadoCombate) -> None:
     """Bucle de rondas: guarida, turnos y corte por combate terminado."""
     while estado.rnd < estado.max_rounds:
         estado.rnd += 1
         if estado.verbose:
             estado.log.append(f"-- Ronda {estado.rnd} --")
+        # Programa de la ronda: pares (actor, iniciativa, turno_extra).
+        # Thief's Reflexes (Pícaro 17): en la ronda 1 el Thief recibe un
+        # segundo turno completo a iniciativa - 10. Se ordena con el
+        # mismo desempate que roll_initiative (iniciativa y Destreza).
+        programa = [(a, int(a.initiative), False) for a in estado.order]
+        if estado.rnd == 1:
+            for actor in estado.order:
+                if _tiene_reflejos_de_ladron(actor):
+                    programa.append(
+                        (actor, int(actor.initiative) - 10, True))
+            programa.sort(
+                key=lambda item: (item[1], item[0].abilities.dex),
+                reverse=True)
         # Fase de guarida: iniciativa 20 con empates perdidos (tras todos
         # los >= 20 y antes del primero con < 20; 0 = al inicio de la
         # ronda, len = al final). Siempre activa: sin fichero de guarida
         # la fase no hace nada ni consume RNG.
         lair_cut = next(
-            (i for i, a in enumerate(estado.order) if a.initiative < 20),
-            len(estado.order))
-        for idx, actor in enumerate(estado.order):
+            (i for i, item in enumerate(programa) if item[1] < 20),
+            len(programa))
+        for idx, (actor, _iniciativa, segundo) in enumerate(programa):
             if idx == lair_cut and not combat_finished(estado.order):
                 lair_phase(estado.contexto(actor))
                 if combat_finished(estado.order):
                     break
-            if not _turno(estado, actor):
+            if segundo and estado.verbose:
+                estado.log.append(
+                    f"{actor.name}: turno adicional (Thief's Reflexes)")
+            if not _turno(estado, actor, turno_extra=segundo):
                 break
         # Fase de guarida al final de la ronda: todos los combatientes
         # tenían iniciativa >= 20.
-        if (lair_cut == len(estado.order)
+        if (lair_cut == len(programa)
                 and not combat_finished(estado.order)):
             lair_phase(estado.contexto(estado.order[0]))
         if combat_finished(estado.order):

@@ -1952,6 +1952,32 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         arcane_trickster porque thief ya existe.
    Revertir: git revert <commit O26b>.
 
+2026-12-05 ? O26c: Thief's Reflexes
+   Que: Thief's Reflexes (17): en la ronda 1 el Thief recibe un segundo
+        turno completo a iniciativa - 10. El primer turno y las rondas
+        2+ no cambian; sin un Thief de nivel 17 el orden y el RNG son
+        identicos.
+   Ficheros: dnd_sim/engine/combat/encounter.py;
+        tests/clases/rogue/test_thief_reflexes.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2163 -> 2171 tests; dorado identico.
+   Verificacion: tests dirigidos 8 OK; suite de picaro 442 OK; tools/
+        verificar.py completo en verde: arquitectura, suite 2171, capas,
+        dorado, dorado datos, mapa y puntos.
+   Commit: "O26c: Thief's Reflexes".
+   Decisiones: se construye un programa por ronda de (actor, iniciativa
+        efectiva, segundo). En la ronda 1 se anade una segunda entrada a
+        iniciativa - 10 para los actores con thiefs_reflexes y se ordena
+        con el mismo desempate que roll_initiative (iniciativa y
+        Destreza). El segundo turno llama a _turno con turno_extra=True,
+        que es un turno completo (recursos, hooks y guardados de fin de
+        turno) sin duplicar el registro de primer turno de O19c.
+        ctx.round sigue en 1. No se reutiliza la cola de turnos extra de
+        Strength Before Death. En rondas 2+ no se ordena ni se anaden
+        entradas, asi que el comportamiento previo es identico.
+   Revertir: git revert <commit O26c>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
