@@ -6,9 +6,9 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O27f — Estructura de subclases: registro vacío, test con subclase
-falsa, receta del Monk, TODO.md con subclases pendientes. Commit:
-"O27f: estructura de subclases del Monk".
+O27g — Cierre: escenario(s) dorado(s), docs/clases/monk.md
+completo, índices, `python tools/mapa.py`, verificación completa y
+`graphify update .`. Commit: "O27g: cierre del Monk".
 
 ## PLAN OPTIMIZACIÓN
 
@@ -285,6 +285,12 @@ O27 · Clase Monk (Monje, PHB 2024) — [7/7]
 - [x] O27e · Defensa: Deflect Attacks/Energy, Evasion, Self-Restoration,
   Disciplined Survivor, Superior Defense, y los DATOS sin efecto
   registrados por nivel. Commit: "O27e: rasgos defensivos del Monk".
+- [x] O27f · Estructura de subclases: registro vacío, test con subclase
+  falsa, receta del Monk, TODO.md con subclases pendientes. Commit:
+  "O27f: estructura de subclases del Monk".
+- [x] O27g · Cierre: escenario(s) dorado(s), docs/clases/monk.md
+  completo, índices, `python tools/mapa.py`, verificación completa y
+  `graphify update .`. Commit: "O27g: cierre del Monk".
 - [ ] O27f · Estructura de subclases: registro vacío, test con subclase
   falsa, receta del Monk, TODO.md con subclases pendientes. Commit:
   "O27f: estructura de subclases del Monk".

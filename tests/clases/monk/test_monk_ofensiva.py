@@ -330,9 +330,8 @@ class TestMonkSuperiorDefense:
         trait.superior_defense_rounds_left = 5
 
         ctx = ctx_turno(pj, [pj])
-        # Daño de fuego -> reducido a la mitad
-        reducido = trait.modify_incoming_damage(None, AttackRange.MELEE, 20,
-                                                 dmg_type="fire", ctx=ctx)
+        # Daño de fuego -> reducido a la mitad (hook fase 1: target, amount, damage_type, source)
+        reducido = trait.modify_incoming_damage(pj, 20, "fire", pj, ctx=ctx)
         assert reducido == 10
 
     def test_no_resistencia_a_fuerza(self) -> None:
@@ -342,10 +341,9 @@ class TestMonkSuperiorDefense:
         trait.superior_defense_active = True
 
         ctx = ctx_turno(pj, [pj])
-        # Daño de fuerza -> sin reducir
-        reducido = trait.modify_incoming_damage(None, AttackRange.MELEE, 20,
-                                                 dmg_type="force", ctx=ctx)
-        assert reducido == 20
+        # Daño de fuerza -> sin reducir (None = no cambia)
+        reducido = trait.modify_incoming_damage(pj, 20, "force", pj, ctx=ctx)
+        assert reducido is None
 
 
 class TestMonkEvasion:

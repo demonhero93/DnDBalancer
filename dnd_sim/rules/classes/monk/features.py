@@ -436,22 +436,23 @@ class MonkFeatures(Trait):
                        f"Defense (resistencia a todo daño salvo Fuerza, "
                        f"PF restantes: {self.focus_points_current})")
 
-    def modify_incoming_damage(self, attacker: Any, rango: Any, dmg: int,
-                               dmg_type: str = "bludgeoning", *,
-                               ctx: Any = None, rng: Any = None,
-                               log: Any = None) -> int:
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Superior Defense: resistencia a todo daño salvo Fuerza.
 
-        Se llama desde el motor al recibir daño (fase 1c/1b).
+        Hook fase 1 (patrón base): ajusta el daño que ``target`` (self.owner)
+        va a recibir. Devuelve el daño ajustado o None para no cambiarlo.
         """
-        if (self.superior_defense_active and dmg_type != "force"
-                and dmg > 0):
-            reducido = dmg // 2
+        if (self.superior_defense_active
+                and str(damage_type).lower() != "force"
+                and amount > 0):
+            reducido = amount // 2
             _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} "
-                           f"Superior Defense: {dmg} -> {reducido} "
-                           f"(resistencia a {dmg_type})")
+                           f"Superior Defense: {amount} -> {reducido} "
+                           f"(resistencia a {damage_type})")
             return reducido
-        return dmg
+        return None
 
     # --- Stunning Strike hook (nivel 5) ---
 

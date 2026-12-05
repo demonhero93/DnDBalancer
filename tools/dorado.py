@@ -42,6 +42,12 @@ ESCENARIOS = {
                    "monster": "ogre"},
     "grupo_vs_lich": {"seed": 24680, "party": ["Eldrich_Knight", "Barbaro"],
                       "monster": "lich"},
+    # Monk base (sin subclase) nivel 5 y 20
+    "monk_base_5": {"seed": 42, "party": ["Monje"],
+                    "monster": "ogre", "level": 5},
+    "monk_base_20": {"seed": 123, "party": ["Monje"],
+                     "monster": "gladiator", "level": 20,
+                     "extra_monsters": ["ogre"]},
 }
 
 
@@ -210,7 +216,7 @@ def _combatiente_subclase(escenario: dict) -> object:
 
     clase = escenario["class_name"]
     plantilla_nombre = {"barbarian": "Barbaro", "fighter": "Guerrero",
-                        "rogue": "Pícaro"}.get(clase)
+                        "rogue": "Pícaro", "monk": "Monje"}.get(clase)
     plantilla = None
     if plantilla_nombre is not None:
         plantilla = next(

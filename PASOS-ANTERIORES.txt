@@ -1003,6 +1003,35 @@ O27e — rasgos defensivos del Monk (2026-12-05)
                 tests/clases/monk/test_monk_ofensiva.py
                 tools/baseline.json MAPA.md.
 
+O27g — cierre del Monk (2026-12-05)
+  Qué:          Escenarios dorados explícitos del Monk base (nivel 5 y 20
+                vs ogre/gladiador), docs/clases/monk.md completo,
+                índices actualizados, verificación completa y graphify update.
+  Ficheros:     dnd_sim/rules/classes/monk/features.py, actions.py,
+                dnd_sim/core/classes/monk.py,
+                tests/clases/monk/ (98 tests), tools/dorado.py,
+                tools/dorado.json, tools/dorado_datos.json,
+                tools/baseline.json (2297), MAPA.md (127 módulos),
+                docs/puntos_de_extension.md, docs/clases/monk.md,
+                docs/receta_subclase_monk.md, PASOS-ANTERIORES.txt,
+                TODO.md, AGENTS.md.
+  Antes → después:  2297 tests; módulos 127.
+  Verificación:  arquitectura 3 OK; suite 2297 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK; puntos OK.
+  Commit:       "O27g: cierre del Monk".
+  Decisiones:
+    - Monk base 1-20 completo sin subclases (igual que Rogue O18h).
+    - Subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand
+      (Shadow y Elements usan hechizos/concentración, fuera de alcance).
+    - Receta del Monk en docs/receta_subclase_monk.md.
+    - Escenarios dorados: monk_base_5 (vs ogre, semilla 42) y
+      monk_base_20 (vs gladiator+ogre, semilla 123).
+  Revertir:     git restore dnd_sim/rules/classes/monk/
+                dnd_sim/core/classes/monk.py tests/clases/monk/
+                tools/dorado.py tools/dorado.json tools/dorado_datos.json
+                tools/baseline.json MAPA.md docs/clases/monk.md
+                docs/receta_subclase_monk.md PASOS-ANTERIORES.txt TODO.md.
+
 ESTADO ACTUAL actualizado.
    Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
         TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;
@@ -2273,7 +2302,7 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
-     base 1-20 + 9 subclases, monk base 1-20 (O27a-O27d completados);
+     base 1-20 + 9 subclases, monk base 1-20 (O27 completado);
      helpers comunes en rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
@@ -2282,11 +2311,11 @@ ESTADO ACTUAL
      docs/clases/phantom.md, docs/clases/scout.md,
      docs/clases/soulknife.md, docs/clases/swashbuckler.md y
      docs/clases/thief.md; subclase restante en TODO.md.
-   - Monje: docs/clases/monk.md (en progreso O27e-O27g); subclases pendientes en TODO.md.
+   - Monje: docs/clases/monk.md (completo); subclases pendientes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O27d cerrados.
+   - O0-O27 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

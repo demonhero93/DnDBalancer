@@ -177,7 +177,7 @@ def pj_monje(level: int = 5, hp: int = 50, ac: int = 14,
     return PlayerCharacter(
         name="Monje", max_hp=hp, ac=ac, level=level,
         abilities=abilities("fisico14"),
-        attacks=[Attack("Golpe sin armas", "1", ability="dex",
+        attacks=[Attack("Golpe sin armas", "1d1", ability="dex",
                         damage_type="bludgeoning",
                         properties={"finesse"})], **kwargs)
 

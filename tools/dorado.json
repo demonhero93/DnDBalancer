@@ -353,6 +353,174 @@
       "PJ": 0.0
     }
   },
+  "monk_base_20": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.2,
+      "Multiattack": 10.58,
+      "Puño": 10.06
+    },
+    "action_uses_total": {
+      "Esquivar": 360,
+      "Multiattack": 3174,
+      "Puño": 3018
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 3.8566666666666665,
+    "conditions_applied_avg": {
+      "grappled": 0.13666666666666666,
+      "prone": 0.10333333333333333
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 55.33,
+      "Monje": 24.246666666666666
+    },
+    "damage_received_avg": {
+      "Gladiator": 24.246666666666666,
+      "Monje": 55.33
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.2833333333333333,
+      "prone": 0.12666666666666668
+    },
+    "escape_successes_avg": {
+      "grappled": 0.13666666666666666,
+      "prone": 0.10333333333333333
+    },
+    "hp_left_avg": {
+      "Gladiator": 87.75333333333333,
+      "Monje": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 78.35119047619047,
+      "Monje": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Monje": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.6071428571428571,
+      "Monje": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Monje": 1.0
+    },
+    "rounds_avg": 11.276666666666667,
+    "rounds_max": 27,
+    "rounds_median": 10.5,
+    "rounds_p10": 7,
+    "rounds_p50": 10,
+    "rounds_p90": 16,
+    "rounds_p99": 23,
+    "rounds_std": 3.912389153559355,
+    "teams": {
+      "Gladiator": "NPC",
+      "Monje": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
+  },
+  "monk_base_5": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 0.9766666666666667,
+      "Greatclub": 4.466666666666667,
+      "Javelin": 4.523333333333333,
+      "Puño": 9.043333333333333
+    },
+    "action_uses_total": {
+      "Esquivar": 293,
+      "Greatclub": 1340,
+      "Javelin": 1357,
+      "Puño": 2713
+    },
+    "any_pj_downed_rate": 0.85,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 2.01,
+    "conditions_applied_avg": {
+      "grappled": 0.20666666666666667,
+      "prone": 0.18333333333333332
+    },
+    "damage_dealt_avg": {
+      "Monje": 44.16,
+      "Ogre": 53.78333333333333
+    },
+    "damage_received_avg": {
+      "Monje": 53.78333333333333,
+      "Ogre": 44.16
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.37333333333333335,
+      "prone": 0.25
+    },
+    "escape_successes_avg": {
+      "grappled": 0.19666666666666666,
+      "prone": 0.17
+    },
+    "hp_left_avg": {
+      "Monje": 1.5933333333333333,
+      "Ogre": 24.256666666666668
+    },
+    "hp_left_pct_avg": {
+      "Monje": 3.186666666666667,
+      "Ogre": 35.67156862745098
+    },
+    "hp_max": {
+      "Monje": 50,
+      "Ogre": 68
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Monje": 0.0,
+      "Ogre": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Monje": 0.85
+    },
+    "rounds_avg": 9.86,
+    "rounds_max": 20,
+    "rounds_median": 9.0,
+    "rounds_p10": 6,
+    "rounds_p50": 9,
+    "rounds_p90": 14,
+    "rounds_p99": 19,
+    "rounds_std": 3.442925112942966,
+    "teams": {
+      "Monje": "PJ",
+      "Ogre": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.85,
+      "PJ": 0.15
+    }
+  },
   "subclase_barbarian_ancestral_guardian": {
     "action_limits": {
       "Entrar en Furia": {
