@@ -59,12 +59,14 @@ from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....area import AreaSaveAction, AreaTargeting, select_area_targets
-from ....conditions import Condition, RepeatSave, apply_condition
+from ....conditions import Condition, RepeatSave, apply_condition, remove_condition
 from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
 from ....traits.base import Trait
 from ....traits.base import AtaqueSustituido
 from .....core.targeting import valid_targets
 from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 DRACONIC_DISCIPLE_LEVEL = 3
@@ -258,6 +260,234 @@ class AscendantDragonFeatures(Trait):
         """CD de Puntos de Enfoque: 8 + mod SAB + competencia."""
         return 8 + actor.abilities.mod("wis") + (2 + (self.level - 1) // 4)
 
+    # --- Aspect of the Wyrm (nivel 11): aura ---
+    def _aliados_en_aura(self, actor: Any, ctx: Any, *,
+                         incluye_actor: bool = True) -> list:
+        """Aliados vivos dentro del aura (sin posiciones: todos los aliados)."""
+        rng = getattr(ctx, "rng", None)
+        pool: list = []
+        for c in getattr(ctx, "combatants", None) or []:
+            if c is actor:
+                if not incluye_actor:
+                    continue
+            elif not getattr(c, "alive", True):
+                continue
+            else:
+                hostil = getattr(actor, "is_hostile_to", None)
+                if hostil is not None and hostil(c):
+                    continue
+            pool.append(c)
+        return pool
+
+    def _enemigos_en_aura(self, actor: Any, ctx: Any) -> list:
+        """Enemigos vivos dentro del aura (sin posiciones: todos los hostiles)."""
+        return valid_targets(actor, ctx)
+
+    def activar_aura(self, actor: Any, ctx: Any, modo: str,
+                     damage_type: str | None = None) -> None:
+        """Activa el aura del Aspect of the Wyrm.
+
+        modo: "frightful" o "resistance"
+        damage_type: tipo elemental para modo resistance
+        """
+        if self.level < ASPECT_OF_THE_WYRM_LEVEL or ctx is None:
+            return
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return
+
+        # Pagar coste: 1 uso gratis o 3 PF
+        if self.aspect_uses_free > 0:
+            self.aspect_uses_free -= 1
+            _log_line(ctx, f"{actor.name} activa Aspect of the Wyrm "
+                           f"({modo}, uso gratis restante: {self.aspect_uses_free})")
+        else:
+            monk = _rasgo(actor)
+            if monk is None or monk.focus_points_current < 3:
+                return
+            monk.focus_points_current -= 3
+            _log_line(ctx, f"{actor.name} activa Aspect of the Wyrm "
+                           f"({modo}, gasta 3 PF, PF restantes: "
+                           f"{monk.focus_points_current})")
+
+        # Configurar aura
+        self.aspect_active = True
+        self.aspect_mode = modo
+        self.aspect_damage_type = damage_type
+        self.aspect_rounds_left = 10  # 1 minuto = 10 rondas
+
+        if modo == "frightful":
+            # Frightful Presence: elegir UNA criatura en el aura
+            self._asustar_criatura(actor, ctx, rng)
+        elif modo == "resistance":
+            # Resistance: el monje y aliados ganan resistencia al tipo
+            self._otorgar_resistencia_aura(actor, ctx, damage_type)
+
+    def _asustar_criatura(self, actor: Any, ctx: Any, rng: Any) -> None:
+        """Frightful Presence: una criatura en el aura hace salvación SAB."""
+        enemigos = self._enemigos_en_aura(actor, ctx)
+        if not enemigos:
+            return
+        objetivo = pick(rng, enemigos)
+        dc = self._cd_pf(actor)
+        _log_line(ctx, f"  {actor.name} intenta asustar a {objetivo.name}: "
+                       f"salvación SAB CD {dc}")
+        sr = saving_throw(objetivo, "wis", dc, rng, magical=False)
+        sr = registrar_resistencia(ctx, objetivo, sr)
+        if not sr.success:
+            apply_condition(
+                objetivo, Condition.FRIGHTENED, ctx, source=actor,
+                duration_rounds=10, repeat_save=RepeatSave("wis", dc)
+            )
+            _log_line(ctx, f"    {objetivo.name} queda Aterrorizado (Frightful Presence)")
+        else:
+            _log_line(ctx, f"    {objetivo.name} resiste el miedo")
+
+    def _otorgar_resistencia_aura(self, actor: Any, ctx: Any,
+                                   damage_type: str) -> None:
+        """Resistance: concede resistencia al tipo a monje y aliados."""
+        from ....damage import parse_damage_type
+        tipo = parse_damage_type(damage_type)
+        # El propio monje
+        actor.resistances = set(actor.resistances or set()) | {tipo}
+        # Aliados
+        for aliado in self._aliados_en_aura(actor, ctx, incluye_actor=False):
+            aliado.resistances = set(aliado.resistances or set()) | {tipo}
+        _log_line(ctx, f"  Aura de resistencia a {damage_type} activa "
+                       f"para {actor.name} y aliados")
+
+    def _revocar_resistencia_aura(self, actor: Any, ctx: Any) -> None:
+        """Revoca la resistencia concedida por el aura."""
+        from ....damage import parse_damage_type
+        if self.aspect_damage_type is None:
+            return
+        tipo = parse_damage_type(self.aspect_damage_type)
+        # Solo revocar si la añadió ESTA aura (simplificación: quitamos si está)
+        actor.resistances = set(actor.resistances or set()) - {tipo}
+        for aliado in self._aliados_en_aura(actor, ctx, incluye_actor=False):
+            aliado.resistances = set(aliado.resistances or set()) - {tipo}
+
+    # --- Hooks de turno para Aspect of the Wyrm ---
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Al inicio del turno del monje: decrementar aura y repetir Frightful."""
+        if actor is not self.owner:
+            return
+        # Decrementar duración del aura
+        if self.aspect_active:
+            self.aspect_rounds_left -= 1
+            if self.aspect_rounds_left <= 0:
+                self._terminar_aura(actor, ctx)
+            elif self.aspect_mode == "frightful":
+                # Opción de asustar de nuevo (acción adicional compite con Flurry/Patient)
+                # Se maneja en la acción bonus AspectOfTheWyrmAction
+                pass
+
+    def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Al inicio de CUALQUIER turno: manejar salvaciones de repetición."""
+        # Las salvaciones de repetición de Frightened las maneja el motor
+        pass
+
+    def _terminar_aura(self, actor: Any, ctx: Any) -> None:
+        """Termina el aura y revoca efectos."""
+        if self.aspect_mode == "resistance":
+            self._revocar_resistencia_aura(actor, ctx)
+        self.aspect_active = False
+        self.aspect_mode = None
+        self.aspect_damage_type = None
+        self.aspect_rounds_left = 0
+        _log_line(ctx, f"{actor.name} Aspect of the Wyrm termina")
+
+    # --- Hook para resistencia (fase 1) ---
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
+        """Aspect of the Wyrm (modo resistance): resistencia al tipo elegido."""
+        if (self.aspect_active and self.aspect_mode == "resistance"
+                and self.aspect_damage_type is not None
+                and amount > 0):
+            from ....core.enums import parse_damage_type
+            if parse_damage_type(str(damage_type).lower()) == \
+               parse_damage_type(self.aspect_damage_type):
+                reducido = amount // 2
+                _log_line(ctx, f"{self.owner.name} aura de resistencia "
+                               f"({self.aspect_damage_type}): {amount} -> {reducido}")
+                return reducido
+        return None
+
+
+class AspectOfTheWyrmAction(CombatAction):
+    """Activar Aspect of the Wyrm: bonus action (nivel ≥ 11).
+
+    Elige modo (frightful/resistance) y tipo elemental (para resistance).
+    1 uso gratis por combate; luego cuesta 3 PF.
+    Compite con Flurry of Blows y Patient Defense por la acción adicional.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Aspect of the Wyrm"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None  # límite vive en el trait
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        from ..features import _rasgo
+        rasgo = _rasgo(actor)
+        if rasgo is None:
+            return False
+        # Buscar AscendantDragonFeatures en los traits
+        ad = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AscendantDragonFeatures":
+                ad = t
+                break
+        if ad is None or not ad.aspect_of_the_wyrm:
+            return False
+        # Ya hay aura activa? No se puede activar otra hasta que termine
+        if ad.aspect_active:
+            return False
+        # Verificar que tiene uso gratis o 3 PF
+        monk = _rasgo(actor)
+        if ad.aspect_uses_free <= 0 and (monk is None or monk.focus_points_current < 3):
+            return False
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return False
+        return pick(rng, ("no", "si")) == "si"
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        if actor is None:
+            return
+        # Buscar AscendantDragonFeatures
+        ad = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AscendantDragonFeatures":
+                ad = t
+                break
+        if ad is None or not ad.aspect_of_the_wyrm:
+            return
+        rng = getattr(context, "rng", None)
+        if rng is None:
+            return
+        # Elegir modo: frightful o resistance
+        modo = pick(rng, ("frightful", "resistance"))
+        damage_type = None
+        if modo == "resistance":
+            damage_type = _elegir_tipo_elemental(rng)
+        ad.activar_aura(actor, context, modo, damage_type)
+
+
+def _contexto(args, kwargs):
+    """Extrae CombatContext de args/kwargs (patrón común)."""
+    if args and hasattr(args[0], "actor"):
+        return args[0]
+    return kwargs.get("context") or kwargs.get("ctx")
+
 
 def _elegir_tipo_elemental(rng: Any) -> str:
     """Elige un tipo de daño elemental uniforme entre los 5."""
@@ -286,8 +516,11 @@ def apply_ascendant_dragon(pj: Any, level: int | None = None,
     rasgo = AscendantDragonFeatures(name="Ascendant Dragon", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)
-    # Inicializar usos de aliento
+    # Inicializar usos de aliento y aura
     rasgo.reset()
+    # Añadir acción bonus Aspect of the Wyrm (nivel 11+)
+    if lvl >= ASPECT_OF_THE_WYRM_LEVEL:
+        pj.actions.append(AspectOfTheWyrmAction())
     return rasgo
 
 
@@ -301,4 +534,5 @@ __all__ = [
     "AscendantDragonFeatures",
     "apply_ascendant_dragon",
     "_elegir_tipo_elemental",
+    "AspectOfTheWyrmAction",
 ]
