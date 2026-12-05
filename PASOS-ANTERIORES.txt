@@ -888,7 +888,11 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         pendientes reales" (4 subclases PHB 2024 sin implementar,
         datos sin efecto, poisoner_kit como kwarg, Stroke of Luck por
         combate). AGENTS.md §3.5 y §6: rogue en fachadas, tablas y
-        clases congeladas. ESTADO ACTUAL actualizado.
+       
+
+
+
+ESTADO ACTUAL actualizado.
    Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
         TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;
         docs/puntos_de_extension.md; graphify-out/.
@@ -1998,11 +2002,167 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         apply_rogue (Finesse o Light, no solo Finesse).
    Revertir: git revert <commit O26d>.
 
+2026-12-05 ? O27a: esqueleto y lanzamiento del Arcane Trickster
+   Que: ArcaneTricksterFeatures y apply_arcane_trickster (exige RogueFeatures
+        y nivel >= 3; Inteligencia como caracteristica de lanzamiento; lista del
+        Mago completa; tabla de tercer lanzador identica a Eldritch Knight).
+        Tablas puras en core/classes/rogue.py: arcane_trickster_cantrips
+        (3 niveles 3-9, 4 desde 10) y arcane_trickster_prepared (tabla PHB 2024
+        niveles 3-20). Validacion: clase Rogue, nivel >= 3, Mage Hand obligatorio
+        entre trucos, conteo segun tabla, hechizos del pool legal (hechizo_soportado)
+        y nivel <= mayor espacio. Registro "arcane_trickster" y reexport en fachadas.
+        Datos sin efecto (congelados con test): Mage Hand (truco sin efecto de
+        combate, mano activa desde inicio), Mage Hand Legerdemain, Arcane Focus,
+        reemplazo de trucos/hechizos al subir de nivel. Entrada autogenerada
+        del dorado con hechizos.
+   Ficheros: dnd_sim/core/classes/rogue.py; dnd_sim/core/classes/__init__.py;
+        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
+        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
+        dnd_sim/rules/classes/rogue/__init__.py;
+        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
+        tests/clases/rogue/test_arcane_trickster.py;
+        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2171 -> 2181 tests; dorado 36 -> 37 escenarios
+        (solo se anade subclase_rogue_arcane_trickster).
+   Verificacion: tests dirigidos 10 OK; arquitectura 3 OK; capas solo la
+        excepcion conocida; tools/verificar.py completo en verde.
+   Commit: "O27a: esqueleto y lanzamiento del Arcane Trickster".
+   Decisiones: Mage Hand se registra como dato conocido (ignored por el parser)
+        pero no se ofrece como accion de Magia. La mano espectral se asume
+        activa desde el inicio de cada combate (decisión del mantenedor).
+        Sin validacion de escuelas (playtest exigia Encantamiento/Ilusion,
+        PHB 2024 no confirma -> DUDAS DE REGLA). 8 subclases -> 9.
+
+2026-12-05 ? O27b: Magical Ambush (9)
+   Que: si el Arcane Trickster tiene la condicion Invisible al lanzar un
+        hechizo (de cualquier origen: Hide, Psychic Veil, etc.), toda criatura
+        que deba hacer una salvacion contra ese hechizo (objetivo unico o de
+        area) tiene Desventaja. Se evalua antes de romper Invisible por lanzar.
+        Hook duck-typed modificar_salvacion en ArcaneTricksterFeatures,
+        consultado por rules/roll_modifiers.modificar_salvacion (A3, sin
+        HOOK_NAMES). Se cancela con Ventaja por reglas normales.
+   Ficheros: dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
+        dnd_sim/rules/roll_modifiers.py;
+        tests/clases/rogue/test_arcane_trickster.py;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 2181 -> 2186 tests; dorado 37 escenarios sin cambios.
+   Verificacion: tests 5 OK; arquitectura OK; capas solo la excepcion
+        conocida; tools/verificar.py completo en verde.
+   Commit: "O27b: Magical Ambush (9)".
+   Decisiones: interpretacion "sobre una criatura" = todos los objetivos del
+        area. Fuente de Invisible indiferente. No cambia RNG de otros
+        lanzadores. DUDAS DE REGLA: caracteristica de lanzamiento del
+        lanzador en Spell Thief; Spell Thief texto de memoria (2014, sin
+        cambios 2024); mano siempre activa.
+
+2026-12-05 ? O27c: Versatile Trickster (13)
+   Que: al elegir Trip en Cunning Strike, aplica Trip a un segundo objetivo
+        a 5 pies de la mano espectral (proximidad siempre cumplida). Segundo
+        objetivo: pick uniforme entre enemigos vivos, hostiles, distintos del
+        primero, tamano Large o menor; sin candidatos no pasa nada; con uno
+        sin RNG. Coste 1d6 una sola vez, no cuenta para limite de Improved
+        Cunning Strike. Mismo DC y efecto Prone.
+   Ficheros: dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
+        tests/clases/rogue/test_arcane_trickster.py;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 2186 -> 2191 tests; dorado 37 escenarios sin cambios.
+   Verificacion: tests 5 OK; arquitectura OK; capas solo la excepcion
+        conocida; tools/verificar.py completo en verde.
+   Commit: "O27c: Versatile Trickster (13)".
+   Decisiones: hook duck-typed trip_objetivos_adicionales en
+        ArcaneTricksterFeatures, consultado por RogueFeatures._aplicar_cunning_strike
+        sin logica de subclase dentro de RogueFeatures. No cambia RNG base ni
+        otras subclases. DUDAS DE REGLA: mano espectral siempre activa.
+
+2026-12-05 ? O27d: Spell Thief (17)
+   Que: reaccion tras ser objetivo de un hechizo (o incluido en area) de
+        otra criatura. Fuerza al lanzador a salvacion de Inteligencia contra
+        CD de hechizos del AT. Si falla: (1) efecto contra AT anulado; (2) AT
+        roba el hechizo (nivel >= 1 y <= mayor espacio del AT, hechizo
+        modelable): lo anade a sus hechizos conocidos por el combate (usa sus
+        espacios, no cuenta contra preparados); (3) lanzador no puede
+        volver a lanzarlo en el combate. Si supera: hechizo resuelve normal,
+        reaccion y uso se consumen. Un uso por combate (descanso largo = un
+        combate). Consume reaccion compartida (no Uncanny Dodge).
+   Ficheros: dnd_sim/rules/saves.py; dnd_sim/rules/conditions.py;
+        dnd_sim/rules/spells/casting.py; dnd_sim/data/spell_parser.py;
+        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
+        tests/clases/rogue/test_arcane_trickster.py;
+        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
+        docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 2191 -> 2199 tests; dorado 37 escenarios sin cambios.
+   Verificacion: tests 8 OK; arquitectura OK; capas solo la excepcion
+        conocida; tools/verificar.py completo en verde.
+   Commit: "O27d: Spell Thief (17)".
+   Decisiones: hooks _spell_thief_intercept en apply_save_damage y
+        apply_condition (duck-typing, antes de aplicar efecto). SaveDamage y
+        ConditionEffect extienden con spell_level/index/name. Solo intercepta
+        hechizos con salvacion/condicion (magical=True). Robo requiere
+        hechizo_soportado; si no, solo anula y bloquea. Bloqueo del lanzador
+        usa conjunto hechizos_bloqueados_spell_thief (seleccion de monstruos
+        no lo consulta aun -> DUDAS DE REGLA). Retirada a "solo negar" si
+        robo/bloqueo no cabe sin tocar eleccion de monstruos invasivamente.
+
+2026-12-05 ? O27e: cierre del Arcane Trickster
+   Que: escenario dorado explicito subclase_rogue_arcane_trickster_17 (nivel
+        17, lich + ogro + campeon aliado) para Spell Thief contra lanzador.
+        Documentacion completa docs/clases/arcane_trickster.md (rasgos,
+        tablas, DUDAS DE REGLA). docs/clases/hechizos_pj.md anade Arcane
+        Trickster como segundo lanzador real. AGENTS.md §6 actualiza cuenta
+        subclases Rogue a 9. ARCHITECTURE.md, MAPA.md, TODO.md, indices
+        regenerados.
+   Ficheros: tools/dorado.py; tools/dorado.json; tools/dorado_datos.json
+        (regenerado por adult-red-dragon); docs/clases/arcane_trickster.md;
+        docs/clases/hechizos_pj.md; AGENTS.md; ARCHITECTURE.md; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2199 tests (sin cambios); dorado 37 -> 38, solo
+        anadida subclase_rogue_arcane_trickster_17.
+   Verificacion: tools/verificar.py completo en verde (arquitectura,
+        suite 2199, recuento baseline actualizado, capas, dorado, dorado
+        datos, mapa, puntos).
+   Commit: "O27e: cierre del Arcane Trickster".
+   Decisiones: lich como monstruo lanzador (fixture existente). Solo se
+        ANADEN entradas al dorado; hashes previos intactos. O0-O27 cerrados.
+
+O27a — plan del Monk y reconocimiento (2026-12-05)
+  Qué:          Reconocimiento de patrones para implementar la clase Monk
+                (PHB 2024) sin escribir código. Contesta las preguntas del
+                prompt §6 O27a.
+  Ficheros:     (ninguno; solo lectura y análisis)
+  Antes → después:  TODO.md actualizado con checklist O27a-O27g y
+                respuestas de reconocimiento.
+  Verificación:  Ninguna (sin código).
+  Commit:       "O27a: plan del Monk y reconocimiento".
+  Decisiones:
+    - Dodge EXISTE: rules.utility.DodgeAction (acción), state.dodging en
+      CombatState, manejado en roll_modifiers.py (bloques 4b ataque y
+      4b salvación). Patient Defense nivel 2 usará este mecanismo.
+    - PG temporales EXISTEN: Combatant.temp_hp (modelo); patrón
+      max(actual, nuevo) usado por Battlerager, Storm Herald, Beast,
+      World Tree, Wild Magic, Battle Master Rally, Samurai Fighting
+      Spirit. Patient Defense nivel 10 usará este patrón.
+    - Reserva por combate: Patrón Psi Warrior (psionic_dice_count/
+      psionic_die_sides de core/classes/fighter.py), campo
+      dados_restantes recargado en reset(). Monk usará tabla propia
+      MONK_FOCUS_POINTS(level) = level desde nivel 2, 0 en nivel 1.
+    - Arma de Monje / Finesse: Rogue usa _es_arma_apta (finesse o
+      ranged). Monk necesita: arma simple cuerpo a cuerpo O marcial
+      cuerpo a cuerpo con Light. Detección en core/classes/monk.py como
+      función pura es_arma_monje(atk) y reutilizada en rules.
+    - Reacción compartida: state.reaction_used (una por ronda), limpiada
+      en begin_turn y reset(). Deflect Attacks usará este patrón.
+  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
-   - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
-     base 1-20 + Assassin, Inquisitive, Mastermind, Phantom, Scout,
-     Soulknife, Swashbuckler y Thief (8 subclases); helpers comunes en
+   - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
+     base 1-20 + 9 subclases, monk base 1-20 (en progreso O27); helpers comunes en
      rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
@@ -2011,10 +2171,11 @@ ESTADO ACTUAL
      docs/clases/phantom.md, docs/clases/scout.md,
      docs/clases/soulknife.md, docs/clases/swashbuckler.md y
      docs/clases/thief.md; subclase restante en TODO.md.
+   - Monje: docs/clases/monk.md (en progreso); subclases pendientes en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O26 cerrados.
+   - O0-O27 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve
