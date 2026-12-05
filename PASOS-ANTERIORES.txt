@@ -2610,6 +2610,36 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
   Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
                 astral_self.py.
 
+2026-12-05 O29e — Awakened Astral Self
+  Qué:          Awakened Astral Self (nivel 17): activación bonus action
+                5 PF, invoca brazos/rostro/cuerpo SIN explosión, +2 CA
+                (defensive_ac_bonus), Astral Barrage (modify_multiattack_options
+                hook: pick 3 golpes vs 2 normales), fin por Incapacitado.
+                Acción bonus AwakenedAstralSelfAction.
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
+                (AwakenedAstralSelfAction, activar_despertar,
+                defensive_ac_bonus +2 CA, decide_astral_barrage,
+                modify_multiattack_options para Astral Barrage),
+                dnd_sim/model/actions.py (hook modify_multiattack_options),
+                dnd_sim/rules/traits/base.py (hook modify_multiattack_options
+                en Trait + HOOK_NAMES).
+  Antes → después:  Tests 2328 sin cambios; nuevo hook en HOOK_NAMES.
+  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK (129 módulos); puntos OK.
+  Commit:       "O29e: Awakened Astral Self".
+  Decisiones:
+    - Awakened: 5 PF, invoca todo SIN explosión (solo Arms de 1 PF
+      explota). +2 CA via defensive_ac_bonus.
+    - Astral Barrage: hook modify_multiattack_options en
+      MultiattackAction, pick ("normal"/"barrage"), count 2→3 para
+      "Golpe sin armas".
+    - AwakenedAstralSelfAction: bonus action nivel 17+, 5 PF, solo
+      sin despertar activo.
+    - Todo termina por Incapacitado/muerte (on_incapacitated + reset).
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                astral_self.py dnd_sim/model/actions.py
+                dnd_sim/rules/traits/base.py.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue

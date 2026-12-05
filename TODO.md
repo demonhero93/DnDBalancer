@@ -355,7 +355,7 @@ O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6
   brazos+rostro), cuerpo derivado, Deflect Energy de la subclase
   (reparto de la reacción con Deflect Attacks) y Empowered Arms.
   Commit: "O29d: Visage y Body of the Astral Self".
-- [ ] O29e · Awakened Astral Self (nivel 17): 5 PF, invoca todo sin
+- [x] O29e · Awakened Astral Self (nivel 17): 5 PF, invoca todo sin
   explosión, +2 CA, Astral Barrage con `pick`, fin por Incapacitado.
   Commit: "O29e: Awakened Astral Self".
 - [ ] O29f · Cierre: escenario dorado explícito

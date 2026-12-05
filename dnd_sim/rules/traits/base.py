@@ -393,6 +393,18 @@ class Trait:
         """
         return None
 
+    # --- Multiataque (Astral Barrage, etc.) -----------------------------------
+    def modify_multiattack_options(self, actor: Any, chosen: list,
+                                   ctx: Any = None, rng: Any = None) -> list | None:
+        """Hook: permite modificar la alternativa de multiataque elegida.
+
+        Se llama justo después de elegir la alternativa en
+        :meth:`MultiattackAction.execute`, antes de ejecutar los ataques.
+        ``chosen`` es la lista de entradas (ataques/acciones) elegida.
+        Devolver una lista nueva la sustituye; ``None`` deja la original.
+        """
+        return None
+
     # --- Reinicio de combate ------------------------------------------------
     def reset(self) -> None:
         """Hook: borra el estado propio del rasgo al empezar un combate.
@@ -437,6 +449,7 @@ HOOK_NAMES: tuple[str, ...] = (
     "on_creature_death",
     "extra_actions",
     "reset",
+    "modify_multiattack_options",
 )
 
 

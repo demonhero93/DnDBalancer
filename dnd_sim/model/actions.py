@@ -331,6 +331,12 @@ class MultiattackAction(CombatAction):
         if not viables:
             return
         chosen = pick(context.rng, viables)
+        # Hook: permitir a los rasgos modificar la alternativa elegida
+        from dnd_sim.rules.traits import hooks
+        for rasgo in hooks(getattr(actor, "traits", None), "modify_multiattack_options"):
+            nuevo = rasgo.modify_multiattack_options(actor, chosen, context, context.rng)
+            if nuevo is not None:
+                chosen = nuevo
         saltar = 0      # ataques que consume una sustitución (coste 2)
         consumidos = 0  # ataques ya hechos o sustituidos en esta acción
         total_ataques = sum(getattr(e, "count", 1) or 1 for e in chosen)

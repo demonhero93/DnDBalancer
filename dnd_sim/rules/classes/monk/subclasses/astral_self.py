@@ -97,7 +97,7 @@ Duración "10 minutos" = 100 rondas.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
@@ -518,6 +518,31 @@ class AstralSelfFeatures(Trait):
             return False
         return pick(rng, ("normal", "barrage")) == "barrage"
 
+    # --- Hook para Astral Barrage (nivel 17) ---
+    def modify_multiattack_options(self, actor: Any, chosen: list,
+                                   ctx: Any = None, rng: Any = None) -> list | None:
+        """Astral Barrage (nivel 17): si despierto activo y elige barrage,
+        cambia el count del golpe sin armas de 2 a 3.
+        """
+        if not self.awakened_active or actor is not self.owner:
+            return None
+        if rng is None:
+            return None
+        # Decidir barrage vs normal
+        if not self.decide_astral_barrage(actor, ctx, rng):
+            return None
+        # Modificar el count del golpe sin armas en la alternativa elegida
+        nuevo = []
+        for entry in chosen:
+            if getattr(entry, "attack_name", "") == "Golpe sin armas":
+                # Crear copia con count=3
+                from dataclasses import replace
+                nuevo.append(replace(entry, count=3))
+            else:
+                nuevo.append(entry)
+        _log_line(ctx, f"{actor.name} usa Astral Barrage (3 golpes)")
+        return nuevo
+
 
 class VisageBodyAction(CombatAction):
     """Activar Visage y/o Body of the Astral Self: bonus action (nivel ≥ 11).
@@ -594,6 +619,64 @@ class VisageBodyAction(CombatAction):
                            f"PF restantes: {monk.focus_points_current})")
 
 
+class AwakenedAstralSelfAction(CombatAction):
+    """Activar Awakened Astral Self: bonus action (nivel ≥ 17).
+
+    Cuesta 5 PF, invoca brazos, rostro y cuerpo SIN explosión.
+    Solo se ofrece si no hay despertar activo y hay ≥5 PF.
+    """
+
+    def __init__(self) -> None:
+        self.name = "Awakened Astral Self"
+        self.action_type = ActionType.BONUS_ACTION
+        self.usage = None
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = _contexto(args, kwargs)
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        # Buscar AstralSelfFeatures
+        rasgo = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AstralSelfFeatures":
+                rasgo = t
+                break
+        if rasgo is None or not rasgo.awakened_astral_self:
+            return False
+        if rasgo.awakened_active:
+            return False
+        monk = _rasgo(actor)
+        if monk is None or monk.focus_points_current < AWAKENED_COST:
+            return False
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return False
+        return pick(rng, ("no", "si")) == "si"
+
+    def execute(self, context: Any) -> None:
+        actor = getattr(context, "actor", None)
+        if actor is None:
+            return
+        rasgo = None
+        for t in getattr(actor, "traits", None) or []:
+            if type(t).__name__ == "AstralSelfFeatures":
+                rasgo = t
+                break
+        if rasgo is None or not rasgo.awakened_astral_self:
+            return
+        rng = getattr(context, "rng", None)
+        if rng is None:
+            return
+        monk = _rasgo(actor)
+        if monk is None or monk.focus_points_current < AWAKENED_COST:
+            return
+        monk.focus_points_current -= AWAKENED_COST
+        rasgo.activar_despertar(actor, context, rng)
+
+
 def _contexto(args, kwargs):
     """Extrae CombatContext de args/kwargs (patrón común)."""
     if args and hasattr(args[0], "actor"):
@@ -625,6 +708,9 @@ def apply_astral_self(pj: Any, level: int | None = None,
     # Añadir acción bonus Visage/Body (nivel 11+)
     if lvl >= BODY_LEVEL:
         pj.actions.append(VisageBodyAction())
+    # Añadir acción bonus Awakened (nivel 17+)
+    if lvl >= AWAKENED_LEVEL:
+        pj.actions.append(AwakenedAstralSelfAction())
     return rasgo
 
 
@@ -641,4 +727,5 @@ __all__ = [
     "AstralSelfFeatures",
     "apply_astral_self",
     "VisageBodyAction",
+    "AwakenedAstralSelfAction",
 ]
