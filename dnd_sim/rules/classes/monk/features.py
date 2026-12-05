@@ -398,19 +398,51 @@ class MonkFeatures(Trait):
 
     # --- Empowered Strikes (nivel 6) ---
 
-    def get_unarmed_damage_type(self, rng: Any = None) -> str:
+    def get_unarmed_damage_type(self, rng: Any = None, target: Any = None) -> str:
         """Tipo de daño del golpe sin armas: bludgeoning o force (nivel 6+).
 
         Nivel < 6: siempre bludgeoning.
         Nivel >= 6: pick uniforme entre bludgeoning y force.
         Si son equivalentes contra el objetivo (misma resistencia/inmunidad),
         no consume RNG y usa bludgeoning.
+
+        Punto de extensión para subclases: ``_tipos_alternativos_golpe_sin_armas``
+        devuelve una lista de tipos adicionales (p. ej. elementales del
+        Ascendant Dragon). La decisión final elige uniformemente entre
+        todas las opciones disponibles (normal, force si nivel >= 6,
+        alternativos).
         """
         if self.level < 6:
             return "bludgeoning"
         if rng is None:
             return "bludgeoning"
-        return pick(rng, ("bludgeoning", "force"))
+        opciones = ["bludgeoning"]
+        # Empowered Strikes (nivel 6+): añade force
+        opciones.append("force")
+        # Punto de extensión para subclases (Draconic Strike, etc.)
+        alternativos = self._tipos_alternativos_golpe_sin_armas()
+        opciones.extend(alternativos)
+        # Si todas son equivalentes contra el objetivo, no consume RNG
+        if target is not None and alternativos:
+            from ....damage import apply_damage_modifiers
+            base_tipo = "bludgeoning"
+            # Verificar si todos los tipos dan el mismo modificador
+            mods = set()
+            for t in opciones:
+                dmg = apply_damage_modifiers(1, t, target)
+                mods.add(dmg)
+            if len(mods) == 1:
+                return base_tipo
+        return pick(rng, tuple(opciones))
+
+    def _tipos_alternativos_golpe_sin_armas(self) -> list[str]:
+        """Punto de extensión para subclases: tipos de daño adicionales.
+
+        Draconic Strike (Ascendant Dragon) añade los 5 elementales cuando
+        la subclase está activa. Otras subclases pueden sobrescribir.
+        Devuelve lista vacía por defecto (sin RNG extra si no hay opciones).
+        """
+        return []
 
     # --- Superior Defense (nivel 18) ---
 

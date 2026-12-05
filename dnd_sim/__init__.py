@@ -41,6 +41,7 @@ from .rules.classes.barbarian import (
 )
 from .rules.classes.monk import (
     MonkFeatures, MartialArtsBonusAction, apply_monk,
+    AscendantDragonFeatures, apply_ascendant_dragon,
 )
 from .rules.classes.barbarian.subclasses.battlerager import (
     BattleragerFeatures, SpikedArmorAction, apply_battlerager,
@@ -171,6 +172,8 @@ __all__ = [
     "LegendaryState", "MAESTRIAS", "MartialAdvantage", "MightyImpelAction",
     "MartialArtsBonusAction",
     "MonkFeatures",
+    "AscendantDragonFeatures",
+    "apply_ascendant_dragon",
     "Monster",
     "MultiattackAction",
     "NaturalWeapon", "PackTactics", "Parry", "PlayerCharacter",

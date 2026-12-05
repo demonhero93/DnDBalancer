@@ -6,7 +6,7 @@ API (``from dnd_sim.rules.classes.monk import apply_monk``) y
 declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
-Subclases: (pendientes - ver TODO.md). La receta
+Subclases: Ascendant Dragon (Fizban's). La receta
 para añadir otra está en ``docs/receta_subclase_monk.md`` y en
 ``TODO.md``.
 """
@@ -15,13 +15,21 @@ from __future__ import annotations
 from ..base import ClassDef, SubclassDef, register_class
 from .actions import MartialArtsBonusAction
 from .features import MonkFeatures, apply_monk
+from .subclasses import AscendantDragonFeatures, apply_ascendant_dragon
 
 #: Registro de la clase Monk con sus subclases (claves normalizadas).
 MONK_CLASS = register_class(ClassDef(
     name="monk",
     apply=apply_monk,
-    subclasses={},
+    subclasses={
+        "ascendant_dragon": SubclassDef(
+            name="Ascendant Dragon",
+            class_name="monk",
+            min_level=3,
+            apply=apply_ascendant_dragon,
+        ),
+    },
 ))
 
 __all__ = ["MONK_CLASS", "MonkFeatures", "MartialArtsBonusAction",
-           "apply_monk"]
+           "apply_monk", "AscendantDragonFeatures", "apply_ascendant_dragon"]
