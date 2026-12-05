@@ -3320,5 +3320,116 @@
       "NPC": 0.9966666666666667,
       "PJ": 0.0033333333333333335
     }
+  },
+  "subclase_rogue_thief_17": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Acción Astuta: Esconderse": 0.9766666666666667,
+      "Daga": 8.546666666666667,
+      "Esquivar": 1.5566666666666666,
+      "Greatclub": 1.9233333333333333,
+      "Javelin": 1.9633333333333334,
+      "Multiattack": 17.283333333333335,
+      "Oleada de Acción": 2.0,
+      "Puntería Firme": 4.02,
+      "Tomar Aliento": 1.72
+    },
+    "action_uses_total": {
+      "Acción Astuta: Esconderse": 293,
+      "Daga": 2564,
+      "Esquivar": 467,
+      "Greatclub": 577,
+      "Javelin": 589,
+      "Multiattack": 5185,
+      "Oleada de Acción": 600,
+      "Puntería Firme": 1206,
+      "Tomar Aliento": 516
+    },
+    "any_pj_downed_rate": 0.09333333333333334,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 11.983333333333333,
+    "conditions_applied_avg": {
+      "grappled": 0.43666666666666665,
+      "invisible": 0.9766666666666667,
+      "prone": 0.43666666666666665
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 30.803333333333335,
+      "Guerrero [champion]": 148.27666666666667,
+      "Ogre": 17.436666666666667,
+      "Pícaro [thief]": 38.846666666666664
+    },
+    "damage_received_avg": {
+      "Gladiator": 115.72,
+      "Guerrero [champion]": 23.366666666666667,
+      "Ogre": 71.40333333333334,
+      "Pícaro [thief]": 24.873333333333335
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.7633333333333333,
+      "prone": 0.5333333333333333
+    },
+    "escape_successes_avg": {
+      "grappled": 0.3333333333333333,
+      "prone": 0.38
+    },
+    "hp_left_avg": {
+      "Gladiator": 0,
+      "Guerrero [champion]": 48.10333333333333,
+      "Ogre": 0,
+      "Pícaro [thief]": 25.42
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 96.20666666666666,
+      "Ogre": 0.0,
+      "Pícaro [thief]": 50.84000000000001
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [champion]": 50,
+      "Ogre": 68,
+      "Pícaro [thief]": 50
+    },
+    "hp_min_frac_p10": 0.02,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.52,
+      "Ogre": 0.0,
+      "Pícaro [thief]": 0.02
+    },
+    "hp_min_frac_p25": 0.28,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 0.0,
+      "Pícaro [thief]": 0.09333333333333334
+    },
+    "rounds_avg": 8.713333333333333,
+    "rounds_max": 15,
+    "rounds_median": 9.0,
+    "rounds_p10": 7,
+    "rounds_p50": 9,
+    "rounds_p90": 10,
+    "rounds_p99": 12,
+    "rounds_std": 1.4016022577353708,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ",
+      "Ogre": "NPC",
+      "Pícaro [thief]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
   }
 }

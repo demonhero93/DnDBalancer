@@ -1978,23 +1978,43 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         entradas, asi que el comportamiento previo es identico.
    Revertir: git revert <commit O26c>.
 
+2026-12-05 ? O26d: cierre de Thief
+   Que: Cierre del Thief: escenario explicito subclase_rogue_thief_17
+        (nivel 17, gladiador, ogro y un campeon aliado), documentacion
+        completa de la subclase, registros e indices.
+   Ficheros: tools/dorado.py; tools/dorado.json; docs/clases/thief.md;
+        AGENTS.md; ARCHITECTURE.md; TODO.md; PASOS-ANTERIORES.txt;
+        MAPA.md; docs/puntos_de_extension.md; graphify-out/.
+   Antes -> despues: 2171 tests (sin cambios); dorado 35 -> 36, solo
+        anadida subclase_rogue_thief_17.
+   Verificacion: tools/verificar.py completo en verde (arquitectura,
+        suite, recuento, capas, dorado, dorado datos, mapa y puntos).
+   Commit: "O26d: cierre de Thief".
+   Decisiones: Stealth Attack se resuelve aunque el objetivo muera; la
+        cobertura es 50/50 porque el simulador no tiene posiciones; el
+        origen de Invisible se limita a Esconderse; desempate de
+        iniciativa por (iniciativa, Destreza). TODO deja solo Arcane
+        Trickster y una nota para revisar la validacion de armas de
+        apply_rogue (Finesse o Light, no solo Finesse).
+   Revertir: git revert <commit O26d>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue
      base 1-20 + Assassin, Inquisitive, Mastermind, Phantom, Scout,
-     Soulknife y Swashbuckler (7 subclases); helpers comunes en
+     Soulknife, Swashbuckler y Thief (8 subclases); helpers comunes en
      rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
    - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md,
      docs/clases/inquisitive.md, docs/clases/mastermind.md,
      docs/clases/phantom.md, docs/clases/scout.md,
-     docs/clases/soulknife.md y docs/clases/swashbuckler.md; subclases
-     restantes en TODO.md.
+     docs/clases/soulknife.md, docs/clases/swashbuckler.md y
+     docs/clases/thief.md; subclase restante en TODO.md.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O25 cerrados.
+   - O0-O26 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

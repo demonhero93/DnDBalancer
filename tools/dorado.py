@@ -150,6 +150,23 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Thief a nivel 17: dos enemigos y un aliado para
+    # Golpe Furtivo con cobertura, Panache no aplica y el segundo turno
+    # de Thief's Reflexes en la ronda 1.
+    escenarios["subclase_rogue_thief_17"] = {
+        "class_name": "rogue",
+        "subclass_name": "thief",
+        "seed": 20251217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20251218,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 

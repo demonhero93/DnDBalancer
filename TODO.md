@@ -6,8 +6,8 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O0-O25 cerrados. Siguiente: subclases restantes del Pícaro (Arcane
-Trickster y Thief; ver "Pícaro: pendientes reales") o nueva clase del
+O0-O26 cerrados. Siguiente: subclase restante del Pícaro (Arcane
+Trickster; ver "Pícaro: pendientes reales") o nueva clase del
 PHB 2024.
 
 ## PLAN OPTIMIZACIÓN
@@ -239,7 +239,7 @@ O25 · Subclase Swashbuckler (Pícaro) XGE — [5/5]
 - [x] O25e · Cierre: escenario `subclase_rogue_swashbuckler_17`, docs,
   registros e índices. Cierre: O0-O25 cerrados.
 
-O26 · Subclase Thief (Pícaro) PHB 2024 — [3/4]
+O26 · Subclase Thief (Pícaro) PHB 2024 — [4/4]
 - [x] O26a · Esqueleto y datos: `ThiefFeatures`, `apply_thief`,
   registro, fachada, entrada autogenerada del dorado, datos sin efecto
   (Fast Hands, Second-Story Work, Use Magic Device) y funciones puras de
@@ -248,7 +248,7 @@ O26 · Subclase Thief (Pícaro) PHB 2024 — [3/4]
   Cunning Strike, cobertura y conservación de Invisible. Cierre: verde.
 - [x] O26c · Thief's Reflexes (17): segundo turno en la ronda 1 a
   iniciativa -10. Cierre: verde.
-- [ ] O26d · Cierre: escenario `subclase_rogue_thief_17`, docs,
+- [x] O26d · Cierre: escenario `subclase_rogue_thief_17`, docs,
   registros e índices. Cierre: O0-O26 cerrados.
 
 ## DUDAS DE REGLA
@@ -371,8 +371,8 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 ## Pícaro: pendientes reales
 
 - **Subclases pendientes**: Assassin, Inquisitive, Mastermind, Phantom,
-  Scout, Soulknife y Swashbuckler ya están implementadas y registradas.
-  Faltan Arcane Trickster y Thief; la receta está en
+  Scout, Soulknife, Swashbuckler y Thief ya están implementadas y
+  registradas. Falta Arcane Trickster; la receta está en
   `docs/receta_subclase_rogue.md` y el contrato de registro (nivel 3,
   subclase desconocida) ya está congelado en
   `tests/clases/rogue/test_subclases.py`.
@@ -389,6 +389,10 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 - **Stroke of Luck**: un uso por combate; recuperarlo con un descanso
   corto queda fuera hasta que existan descansos (criterio Ever-Ready
   Shot).
+- **Revisar validación de armas de `apply_rogue`**: el texto oficial
+  permite armas simples y marciales con Finesse o Light; hoy solo se
+  valida Finesse. No hay test congelado que lo impida, pero el cambio
+  afecta al Pícaro base y debe hacerse en un paso propio.
 
 ## Versiones 2024 pendientes de evaluar
 
