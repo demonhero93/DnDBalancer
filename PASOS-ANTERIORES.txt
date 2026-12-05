@@ -2484,6 +2484,42 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
                 docs/clases/ascendant_dragon.md ARCHITECTURE.md AGENTS.md
                 TODO.md PASOS-ANTERIORES.txt MAPA.md tools/baseline.json.
 
+2026-12-05 O29a — Plan de Astral Self y reconocimiento
+  Qué:          Reconocimiento de la subclase Way of the Astral Self
+                (Tasha's Cauldron of Everything) adaptada al Monje 2024:
+                Puntos de Enfoque en lugar de ki, CD de PF del Monje,
+                4 rasgos en niveles 3, 6, 11 y 17. Localizados patrones
+                clave: O28d (estado temporal 100 rondas + fin por
+                Incapacitado, AspectOfTheWyrmAction), O27e (reacción
+                compartida Deflect Attacks, state.reaction_used, hook
+                reducir_dano_recibido), punto de extensión de O28
+                (_tipos_alternativos_golpe_sin_armas en
+                get_unarmed_damage_type), modificador de golpe sin armas
+                (modify_attack_modifiers usa DEX > FUE), número de
+                ataques (extra_attacks_for = 2 desde nivel 5), acciones
+                adicionales (Flurry, Patient Defense compiten por bonus
+                action).
+  Ficheros:     Ninguno (solo lectura y planificación).
+  Antes → después:  Plan escrito en TODO.md (O29a-O29f).
+  Verificación:  Ninguna (sin código).
+  Commit:       "O29a: plan de Astral Self y reconocimiento".
+  Decisiones:
+    - Se seguirá la receta del Monk (docs/receta_subclase_monk.md) al pie
+      de la letra, reutilizando patrones de Ascendant Dragon (O28).
+    - Arms: explosión al activar (area.py), 100 rondas, fin por
+      Incapacitado, Sab en salvaciones/pruebas de Fuerza, golpes con
+      Sab > Fue/Des y daño Force (tipo fijo, sin decisión de tipos
+      alternativos).
+    - Visage: dato antes del 11, opción acción adicional desde 11 (rostro
+      solo o brazos+rostro).
+    - Body: derivado (existe si brazos+rostro), Deflect Energy subclase
+      (reacción compartida con Deflect Attacks, 1d10+Sab, tipos
+      ácido/frío/fuego/fuerza/rayo/trueno), Empowered Arms (1 dado AM
+      extra 1/turno con brazos).
+    - Awakened: 5 PF, invoca todo SIN explosión, +2 CA, Astral Barrage
+      (pick 3 golpes vs 2).
+  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
@@ -2497,11 +2533,12 @@ ESTADO ACTUAL
      docs/clases/soulknife.md, docs/clases/swashbuckler.md y
      docs/clases/thief.md; subclase restante en TODO.md.
    - Monje: docs/clases/monk.md (completo); Ascendant Dragon completado;
-     subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand.
+     subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand,
+     Astral Self (EN PROGRESO).
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O28 cerrados.
+   - O0-O28 cerrados; O29a en progreso.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

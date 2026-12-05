@@ -325,6 +325,49 @@ O28 · Subclase Way of the Ascendant Dragon (Fizban's Treasury of Dragons) — [
   (quita Ascendant Dragon de las subclases pendientes del Monk; mantén
   el resto). Commit: "O28f: cierre de Ascendant Dragon".
 
+O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6]
+- [ ] O29a · Reconocimiento y plan: lee la receta del Monk,
+  docs/clases/monk.md, docs/clases/ascendant_dragon.md y
+  docs/clases/thief.md. Localiza con MAPA.md/graphify: cómo O28d
+  implementó el estado temporal con duración en rondas y el fin por
+  Incapacitado; cómo O27e implementó la reacción de Deflect Attacks y
+  su límite de una reacción por ronda; si el motor hace pruebas de
+  Fuerza para PJ; dónde se decide el tipo de daño del golpe sin armas
+  (punto de extensión de O28); cómo se calcula el modificador de
+  ataque/daño de un golpe sin armas del Monk (Des) para meter Sab;
+  cómo se decide el número de ataques de la acción Atacar (para Astral
+  Barrage) y cómo se ofrecen las acciones adicionales. Responde por
+  escrito en la entrada de PASOS y escribe el checklist en TODO.md.
+  Commit: "O29a: plan de Astral Self y reconocimiento".
+- [ ] O29b · Esqueleto y Arms (nivel 3): módulo de la subclase,
+  registro, ValueError, estado por combate, activación de Arms (1 PF,
+  acción adicional, explosión por area.py), duración de 100 rondas y
+  fin por Incapacitado, Sabiduría en salvaciones (y pruebas si
+  procede) de Fuerza.
+  Commit: "O29b: esqueleto de Astral Self y Arms of the Astral Self".
+- [ ] O29c · Golpes con los brazos: todos los golpes sin armas usan
+  los brazos, Sab como modificador, daño de fuerza (tipo fijo, sin la
+  decisión de tipos alternativos), Flurry y golpe adicional incluidos,
+  Stunning Strike compatible; alcance como dato.
+  Commit: "O29c: golpes con los brazos astrales".
+- [ ] O29d · Visage y Body (niveles 6 y 11): Visage como dato antes
+  del 11 y opción de acción adicional desde el 11 (solo rostro y
+  brazos+rostro), cuerpo derivado, Deflect Energy de la subclase
+  (reparto de la reacción con Deflect Attacks) y Empowered Arms.
+  Commit: "O29d: Visage y Body of the Astral Self".
+- [ ] O29e · Awakened Astral Self (nivel 17): 5 PF, invoca todo sin
+  explosión, +2 CA, Astral Barrage con `pick`, fin por Incapacitado.
+  Commit: "O29e: Awakened Astral Self".
+- [ ] O29f · Cierre: escenario dorado explícito
+  `subclase_monk_astral_self_17` (nivel 17, gladiador, ogro y un
+  campeón aliado, como el del Thief; los escenarios existentes NO
+  cambian), docs/clases/astral_self.md completo, índices de §5,
+  `python tools/mapa.py`, verificación completa y `graphify update .`.
+  Actualiza "ESTADO ACTUAL" (O0-O29 cerrados) y deja en TODO.md solo lo
+  pendiente real (quita Astral Self de las subclases pendientes del
+  Monk; mantén el resto).
+  Commit: "O29f: cierre de Astral Self".
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -363,6 +406,7 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 - Warrior of the Elements (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
 - Warrior of the Open Hand (PHB 2024)
 - Way of the Ascendant Dragon (Fizban's) — **COMPLETADO (O28)**
+- Way of the Astral Self (Tasha's) — **EN PROGRESO (O29)**
 - Otras a decidir por el maintainer
 
 
