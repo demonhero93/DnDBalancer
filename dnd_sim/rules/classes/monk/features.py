@@ -249,7 +249,8 @@ class MonkFeatures(Trait):
             else:
                 die_part = reduccion_str
                 mod_val = 0
-            die_sides = int(die_part.lstrip('d'))
+            # die_part es "1d10", extraer el número después de 'd'
+            die_sides = int(die_part.split('d')[-1])
             reduccion_tirada = int(roll_dice(f"1d{die_sides}", rng)) + mod_val
         except Exception:
             reduccion_tirada = 0
@@ -479,6 +480,23 @@ class MonkFeatures(Trait):
         if not self.can_stunning_strike(attacker, target, atk, ctx, rng):
             return
         self.apply_stunning_strike(target, ctx, rng)
+
+    # --- Evasion (nivel 7): reutiliza patrón del Rogue ---
+
+    def evasion(self, ability: Any, on_success: Any) -> bool:
+        """Evasion (7): salvación de DES con mitad de daño, sin Incapacitated."""
+        if self.level < 7 or str(ability).lower() != "dex":
+            return False
+        if str(on_success).lower() != "half":
+            return False
+        owner = self.owner
+        tracker = getattr(owner, "conditions", None)
+        try:
+            if tracker is not None and tracker.has(Condition.INCAPACITATED):
+                return False
+        except Exception:
+            pass
+        return True
 
     # --- Self-Restoration (nivel 10) ---
 

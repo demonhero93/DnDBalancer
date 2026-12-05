@@ -76,7 +76,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
 - dnd_sim/rules/classes/monk/actions.py · 216 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
-- dnd_sim/rules/classes/monk/features.py · 673 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
+- dnd_sim/rules/classes/monk/features.py · 691 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 397 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures

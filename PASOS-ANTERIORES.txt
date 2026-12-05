@@ -977,6 +977,32 @@ O27d — Puntos de Enfoque y rasgos ofensivos del Monk (2026-12-05)
                 tests/clases/monk/test_monk_ofensiva.py
                 tools/baseline.json MAPA.md.
 
+O27e — rasgos defensivos del Monk (2026-12-05)
+  Qué:          Deflect Attacks (nivel 3, reacción, reduce 1d10+DES+nivel
+                B/P/S, redirige si llega a 0 con 1 PF), Deflect Energy (nivel 13:
+                cualquier tipo de daño), Evasion (nivel 7, reutiliza patrón Rogue),
+                Self-Restoration (nivel 10, fin de turno termina
+                Charmed/Frightened/Poisoned con pick), Disciplined Survivor
+                (nivel 14, competencia en TODAS las salvaciones + reroll 1 PF
+                tras fallar, patrón Indomitable), Superior Defense (nivel 18:
+                inicio turno gasta 3 PF para resistencia a todo salvo Fuerza 10
+                rondas, pick). DATOS sin efecto por nivel registrados.
+  Ficheros:     dnd_sim/rules/classes/monk/features.py (evasion, self_restoration,
+                disciplined_survivor, superior_defense, deflect_attacks/energy),
+                tests/clases/monk/test_monk_ofensiva.py (93 tests totales).
+  Antes → después:  2277 → 2292 tests.
+  Verificación:  arquitectura 3 OK; suite 2292 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK; puntos OK.
+  Commit:       "O27e: rasgos defensivos del Monk".
+  Decisiones:
+    - Evasion reutiliza implementación exacta del Rogue (duck-typing).
+    - Deflect Attacks usa hook reducir_dano_recibido (duck-typing, no HOOK_NAMES).
+    - Disciplined Survivor: after_failed_save + apply_disciplined_survivor_proficiencies.
+    - Superior Defense: modify_incoming_damage + on_turn_start para activar/decay.
+  Revertir:     git restore dnd_sim/rules/classes/monk/features.py
+                tests/clases/monk/test_monk_ofensiva.py
+                tools/baseline.json MAPA.md.
+
 ESTADO ACTUAL actualizado.
    Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
         TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;

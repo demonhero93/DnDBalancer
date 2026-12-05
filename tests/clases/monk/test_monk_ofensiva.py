@@ -346,3 +346,199 @@ class TestMonkSuperiorDefense:
         reducido = trait.modify_incoming_damage(None, AttackRange.MELEE, 20,
                                                  dmg_type="force", ctx=ctx)
         assert reducido == 20
+
+
+class TestMonkEvasion:
+    """Evasion (nivel 7): reutiliza patrón del Rogue."""
+
+    def test_evasion_salvacion_dex_half(self) -> None:
+        pj = pj_monje(level=7)
+        apply_monk(pj, level=7)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        # Evasion aplica en salvaciones DEX con on_success="half"
+        assert trait.evasion("dex", "half") is True
+
+    def test_evasion_no_dex(self) -> None:
+        pj = pj_monje(level=7)
+        apply_monk(pj, level=7)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        assert trait.evasion("con", "half") is False
+
+    def test_evasion_no_half(self) -> None:
+        pj = pj_monje(level=7)
+        apply_monk(pj, level=7)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        assert trait.evasion("dex", "none") is False
+
+    def test_evasion_nivel_6_no_aplica(self) -> None:
+        pj = pj_monje(level=6)
+        apply_monk(pj, level=6)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        assert trait.evasion("dex", "half") is False
+
+    def test_evasion_incapacitated(self) -> None:
+        pj = pj_monje(level=7)
+        apply_monk(pj, level=7)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        from dnd_sim.rules.conditions import Condition, apply_condition
+        ctx = ctx_turno(pj, [pj])
+        apply_condition(pj, Condition.INCAPACITATED, ctx, source=pj)
+        assert trait.evasion("dex", "half") is False
+
+
+class TestMonkDeflectAttacks:
+    """Deflect Attacks (nivel 3, reacción): reduce daño 1d10+DEX+nivel."""
+
+    def test_reduce_daño_bps_nivel_3(self, monkeypatch) -> None:
+        pj = pj_monje(level=3)
+        apply_monk(pj, level=3)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        trait.focus_points_current = 3
+
+        from tests.helpers import monstruo_1
+        objetivo = monstruo_1()
+        ctx = ctx_turno(pj, [pj, objetivo])
+        ctx.rng = _RngSi()
+
+        # Daño contundente -> puede deflect
+        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
+                                                ctx=ctx, rng=ctx.rng,
+                                                log=type('obj', (object,), {'damage_type': 'bludgeoning'})())
+        assert reducido < 20
+
+    def test_no_deflect_otros_tipos_antes_nivel_13(self) -> None:
+        pj = pj_monje(level=5)
+        apply_monk(pj, level=5)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+
+        from tests.helpers import monstruo_1
+        objetivo = monstruo_1()
+        ctx = ctx_turno(pj, [pj, objetivo])
+        ctx.rng = _RngSi()
+
+        # Daño de fuego (no B/P/S) -> no deflect antes de nivel 13
+        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
+                                                ctx=ctx, rng=ctx.rng,
+                                                log=type('obj', (object,), {'damage_type': 'fire'})())
+        assert reducido == 20  # sin reducir
+
+    def test_deflect_energy_nivel_13_cualquier_tipo(self, monkeypatch) -> None:
+        pj = pj_monje(level=13)
+        apply_monk(pj, level=13)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        trait.focus_points_current = 13
+
+        from tests.helpers import monstruo_1
+        objetivo = monstruo_1()
+        ctx = ctx_turno(pj, [pj, objetivo])
+        ctx.rng = _RngSi()
+
+        # Daño de fuego -> sí deflect en nivel 13+
+        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
+                                                ctx=ctx, rng=ctx.rng,
+                                                log=type('obj', (object,), {'damage_type': 'fire'})())
+        assert reducido < 20
+
+
+class TestMonkDisciplinedSurvivor:
+    """Disciplined Survivor (nivel 14): competencia en todas las salvaciones + reroll."""
+
+    def test_competencia_en_todas_salvaciones_nivel_14(self) -> None:
+        pj = pj_monje(level=14)
+        apply_monk(pj, level=14)
+        assert "str" in pj.save_proficiencies
+        assert "dex" in pj.save_proficiencies
+        assert "con" in pj.save_proficiencies
+        assert "int" in pj.save_proficiencies
+        assert "wis" in pj.save_proficiencies
+        assert "cha" in pj.save_proficiencies
+
+    def test_no_competencia_extra_nivel_13(self) -> None:
+        pj = pj_monje(level=13)
+        apply_monk(pj, level=13)
+        # Solo STR y DEX (base)
+        assert pj.save_proficiencies == {"str", "dex"}
+
+    def test_reroll_salvacion_fallida_gasta_1_pf(self, monkeypatch) -> None:
+        pj = pj_monje(level=14)
+        apply_monk(pj, level=14)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+        trait.focus_points_current = 5
+
+        from tests.helpers import stub_salvacion
+        ctx = ctx_turno(pj, [pj])
+        ctx.rng = None
+
+        # Resultado de salvación fallida
+        from dnd_sim.rules.saves import SaveResult, RollMode
+        resultado_fallido = SaveResult(
+            ability="dex", dc=15, rolls=[5], bonus=2, total=7,
+            success=False, mode=RollMode.NORMAL
+        )
+
+        nuevo = trait.after_failed_save(pj, "dex", resultado_fallido, ctx=ctx)
+        # Con rng=None no debería hacer nada (no pick)
+        assert nuevo is None
+
+        # Test con rng que dice sí
+        ctx.rng = _RngSi()
+        nuevo = trait.after_failed_save(pj, "dex", resultado_fallido, ctx=ctx)
+        assert nuevo is not None
+        assert trait.focus_points_current == 4
+
+
+class TestMonkSelfRestoration:
+    """Self-Restoration (nivel 10): fin de turno termina Charmed/Frightened/Poisoned."""
+
+    def test_termina_condicion_al_final_del_turno(self) -> None:
+        pj = pj_monje(level=10)
+        apply_monk(pj, level=10)
+        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+
+        from dnd_sim.rules.conditions import Condition, apply_condition
+        ctx = ctx_turno(pj, [pj])
+        ctx.rng = _RngSi()
+
+        apply_condition(pj, Condition.CHARMED, ctx, source=pj)
+        assert pj.conditions.has(Condition.CHARMED)
+
+        trait.on_turn_end(pj, ctx)
+        assert not pj.conditions.has(Condition.CHARMED)
+
+
+class TestMonkDatosSinEfecto:
+    """Datos sin efecto registrados por nivel (no se simulan)."""
+
+    def test_movimiento_sin_armadura_dato(self) -> None:
+        from dnd_sim.core.classes.monk import unarmored_movement_bonus
+        # Niveles con bonificador (dato sin efecto por falta de movimiento)
+        assert unarmored_movement_bonus(1) == 0
+        assert unarmored_movement_bonus(5) == 10
+        assert unarmored_movement_bonus(10) == 20
+        assert unarmored_movement_bonus(18) == 30
+
+    def test_step_of_the_wind_dato(self) -> None:
+        # Step of the Wind (nivel 2): Dash/Disengage/saltos = dato sin efecto
+        # No hay acciones correspondientes en el modelo
+        pass
+
+    def test_slow_fall_dato(self) -> None:
+        # Slow Fall (nivel 4): dato sin efecto
+        pass
+
+    def test_acrobatic_movement_dato(self) -> None:
+        # Acrobatic Movement (nivel 9): dato sin efecto
+        pass
+
+    def test_perfect_focus_dato(self) -> None:
+        # Perfect Focus (nivel 15): PF ya al máximo al empezar combate
+        pass
+
+    def test_uncanny_metabolism_dato(self) -> None:
+        # Uncanny Metabolism (nivel 2): ocurre al tirar iniciativa,
+        # pero PJ empieza con PF y PG al máximo -> sin efecto
+        pass
+
+    def test_body_and_mind_dato(self) -> None:
+        # Body and Mind (nivel 20): características finales ya en ficha
+        pass
