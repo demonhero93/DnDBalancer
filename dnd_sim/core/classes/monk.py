@@ -143,6 +143,45 @@ def deflect_redirect_damage(level: int) -> str:
     return f"2d{die}"
 
 
+# --- Breath of the Dragon (Ascendant Dragon) ---
+
+def breath_uses_per_combat(level: int) -> int:
+    """Usos de Breath of the Dragon por combate: igual al bono de competencia."""
+    return _proficiency_bonus(level)
+
+
+def breath_damage_dice(level: int) -> int:
+    """Número de dados de Artes Marciales para el aliento: 2 hasta nivel 10, 3 desde 11."""
+    return 3 if _clamp(level) >= 11 else 2
+
+
+def breath_damage_die(level: int) -> str:
+    """Dado de daño del aliento: 2dX o 3dX según nivel (X = dado de AM)."""
+    dice_count = breath_damage_dice(level)
+    die = martial_arts_die(level).split('d')[-1]
+    return f"{dice_count}d{die}"
+
+
+def breath_cone_size() -> tuple[int, int]:
+    """Tamaño del cono del aliento: (radio en pies, ancho en pies) = (20, 5)."""
+    return (20, 5)
+
+
+def breath_line_size() -> tuple[int, int]:
+    """Tamaño de la línea del aliento: (largo en pies, ancho en pies) = (30, 5)."""
+    return (30, 5)
+
+
+def breath_augmented_cone_size() -> tuple[int, int]:
+    """Cono ampliado (Augment Breath, nivel 17): (60, 5)."""
+    return (60, 5)
+
+
+def breath_augmented_line_size() -> tuple[int, int]:
+    """Línea ampliada (Augment Breath, nivel 17): (90, 5)."""
+    return (90, 5)
+
+
 __all__ = [
     "MIN_LEVEL",
     "MAX_LEVEL",
@@ -162,4 +201,11 @@ __all__ = [
     "stunning_strike_dc",
     "deflect_reduce_damage",
     "deflect_redirect_damage",
+    "breath_uses_per_combat",
+    "breath_damage_dice",
+    "breath_damage_die",
+    "breath_cone_size",
+    "breath_line_size",
+    "breath_augmented_cone_size",
+    "breath_augmented_line_size",
 ]

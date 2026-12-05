@@ -2157,47 +2157,47 @@
   "subclase_monk_ascendant_dragon": {
     "action_limits": {},
     "action_uses_avg": {
-      "Esquivar": 1.4433333333333334,
-      "Multiattack": 14.35,
-      "Puño": 13.936666666666667
+      "Esquivar": 1.55,
+      "Multiattack": 14.456666666666667,
+      "Puño": 13.95
     },
     "action_uses_total": {
-      "Esquivar": 433,
-      "Multiattack": 4305,
-      "Puño": 4181
+      "Esquivar": 465,
+      "Multiattack": 4337,
+      "Puño": 4185
     },
     "any_pj_downed_rate": 0.9933333333333333,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 6.016666666666667,
+    "attacks_vs_at_range_avg": 4.283333333333333,
     "conditions_applied_avg": {
-      "grappled": 0.18666666666666668,
-      "prone": 0.15666666666666668
+      "grappled": 0.12666666666666668,
+      "prone": 0.16
     },
     "damage_dealt_avg": {
-      "Gladiator": 54.39,
-      "Monje [ascendant_dragon]": 31.64666666666667
+      "Gladiator": 54.58,
+      "Monje [ascendant_dragon]": 47.016666666666666
     },
     "damage_received_avg": {
-      "Gladiator": 31.64666666666667,
-      "Monje [ascendant_dragon]": 54.39
+      "Gladiator": 47.016666666666666,
+      "Monje [ascendant_dragon]": 54.58
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.38666666666666666,
-      "prone": 0.2
+      "grappled": 0.23666666666666666,
+      "prone": 0.24
     },
     "escape_successes_avg": {
-      "grappled": 0.18333333333333332,
-      "prone": 0.15333333333333332
+      "grappled": 0.12,
+      "prone": 0.15666666666666668
     },
     "hp_left_avg": {
-      "Gladiator": 80.38,
-      "Monje [ascendant_dragon]": 0.08
+      "Gladiator": 64.99666666666667,
+      "Monje [ascendant_dragon]": 0.02666666666666667
     },
     "hp_left_pct_avg": {
-      "Gladiator": 71.76785714285714,
-      "Monje [ascendant_dragon]": 0.16
+      "Gladiator": 58.0327380952381,
+      "Monje [ascendant_dragon]": 0.05333333333333334
     },
     "hp_max": {
       "Gladiator": 112,
@@ -2205,7 +2205,7 @@
     },
     "hp_min_frac_p10": 0.0,
     "hp_min_frac_p10_by_name": {
-      "Gladiator": 0.5,
+      "Gladiator": 0.33035714285714285,
       "Monje [ascendant_dragon]": 0.0
     },
     "hp_min_frac_p25": 0.0,
@@ -2219,14 +2219,14 @@
     "pj_downed_rate": {
       "Monje [ascendant_dragon]": 0.9933333333333333
     },
-    "rounds_avg": 15.273333333333333,
-    "rounds_max": 37,
+    "rounds_avg": 15.336666666666666,
+    "rounds_max": 36,
     "rounds_median": 15.0,
     "rounds_p10": 9,
     "rounds_p50": 15,
-    "rounds_p90": 22,
-    "rounds_p99": 28,
-    "rounds_std": 4.9958605086833865,
+    "rounds_p90": 23,
+    "rounds_p99": 32,
+    "rounds_std": 5.4726583018574155,
     "teams": {
       "Gladiator": "NPC",
       "Monje [ascendant_dragon]": "PJ"
