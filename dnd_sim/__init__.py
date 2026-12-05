@@ -39,6 +39,9 @@ from .rules.classes.barbarian.subclasses.ancestral_guardian import (
 from .rules.classes.barbarian import (
     BarbarianFeatures, ExtendRageAction, RageAction, apply_barbarian,
 )
+from .rules.classes.monk import (
+    MonkFeatures, MartialArtsBonusAction, apply_monk,
+)
 from .rules.classes.barbarian.subclasses.battlerager import (
     BattleragerFeatures, SpikedArmorAction, apply_battlerager,
 )
@@ -166,6 +169,8 @@ __all__ = [
     "IntimidatingPresenceAction",
     "LegendaryAction",
     "LegendaryState", "MAESTRIAS", "MartialAdvantage", "MightyImpelAction",
+    "MartialArtsBonusAction",
+    "MonkFeatures",
     "Monster",
     "MultiattackAction",
     "NaturalWeapon", "PackTactics", "Parry", "PlayerCharacter",
@@ -193,7 +198,8 @@ __all__ = [
     "apply_class",
     "apply_arcane_archer", "apply_condition", "apply_eldritch_knight",
     "apply_fighter", "apply_giant",
-    "apply_psi_warrior", "apply_rune_knight", "apply_samurai",
+    "apply_psi_warrior", "apply_monk",
+"apply_rune_knight", "apply_samurai",
     "apply_rogue",
     "apply_arcane_trickster",
     "ArcaneTricksterFeatures",

@@ -75,6 +75,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/actions.py · 128 · Acciones bonus de Rune Knight (Giant's Might e invocación de runas). · GiantsMightAction, RuneInvokeAction
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
+- dnd_sim/rules/classes/monk/actions.py · 218 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
+- dnd_sim/rules/classes/monk/features.py · 308 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 397 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures
@@ -106,7 +108,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 237 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 243 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
 - dnd_sim/core/classes/__init__.py · 154 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
@@ -121,6 +123,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/__init__.py · 30 · Subclases del Fighter: Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai. · —
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/__init__.py · 154 · Subclase Battle Master (Maestro de Batalla, PHB 2024) del Fighter. · apply_battle_master
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/__init__.py · 134 · Subclase Rune Knight (Caballero de las Runas, TCE) del Guerrero. · apply_rune_knight
+- dnd_sim/rules/classes/monk/__init__.py · 27 · Paquete de la clase Monk (Monje): código base + subclases. · MONK_CLASS
+- dnd_sim/rules/classes/monk/subclasses/__init__.py · 8 · Subclases del Monje. · —
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
 - dnd_sim/rules/spells/__init__.py · 100 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —

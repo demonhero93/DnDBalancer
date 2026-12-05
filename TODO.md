@@ -6,8 +6,10 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt
 
 ## SIGUIENTE
 
-O27b — Tablas: core/classes/monk.py + carga perezosa + tests
-parametrizados de §4.2. Commit: "O27b: tablas de nivel del Monk".
+O27d — Enfoque y ofensiva: reserva de PF, Flurry of Blows,
+Patient Defense (y Dodge si procede), Extra Attack, Stunning Strike,
+Empowered Strikes, Heightened Focus. Commit: "O27d: Puntos de
+Enfoque y rasgos ofensivos del Monk".
 
 ## PLAN OPTIMIZACIÓN
 
@@ -264,16 +266,16 @@ O27 · Subclase Arcane Trickster (Pícaro) PHB 2024 — [4/5]
 - [x] O27e · Cierre: escenario `subclase_rogue_arcane_trickster_17`,
   docs, registros e índices. Cierre: O0-O27 cerrados.
 
-O27 · Clase Monk (Monje, PHB 2024) — [1/7]
+O27 · Clase Monk (Monje, PHB 2024) — [3/7]
 - [x] O27a · Reconocimiento y plan: lee AGENTS.md (§2-§4, §6, §7),
   docs/clases/rogue.md y la receta del Rogue. Localiza con MAPA.md/
   graphify los patrones citados en §4 y responde: ¿existe Dodge? ¿PG
   temporales? ¿cómo se declara la reserva por combate y se reinicia?
   ¿cómo se detecta un arma de Monje / Finesse? Escribe el checklist en
   TODO.md. Commit: "O27a: plan del Monk y reconocimiento".
-- [ ] O27b · Tablas: core/classes/monk.py + carga perezosa + tests
+- [x] O27b · Tablas: core/classes/monk.py + carga perezosa + tests
   parametrizados de §4.2. Commit: "O27b: tablas de nivel del Monk".
-- [ ] O27c · Esqueleto y nivel 1: paquete rules/classes/monk (registro
+- [x] O27c · Esqueleto y nivel 1: paquete rules/classes/monk (registro
   de clase y de subclases vacío), apply_monk con competencias,
   Unarmored Defense, Martial Arts y golpe adicional; helper pj_monje;
   fachada. Commit: "O27c: esqueleto del Monk y rasgos de nivel 1".
