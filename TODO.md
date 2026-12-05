@@ -326,7 +326,7 @@ O28 · Subclase Way of the Ascendant Dragon (Fizban's Treasury of Dragons) — [
   el resto). Commit: "O28f: cierre de Ascendant Dragon".
 
 O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6]
-- [ ] O29a · Reconocimiento y plan: lee la receta del Monk,
+- [x] O29a · Reconocimiento y plan: lee la receta del Monk,
   docs/clases/monk.md, docs/clases/ascendant_dragon.md y
   docs/clases/thief.md. Localiza con MAPA.md/graphify: cómo O28d
   implementó el estado temporal con duración en rondas y el fin por
@@ -339,13 +339,13 @@ O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6
   Barrage) y cómo se ofrecen las acciones adicionales. Responde por
   escrito en la entrada de PASOS y escribe el checklist en TODO.md.
   Commit: "O29a: plan de Astral Self y reconocimiento".
-- [ ] O29b · Esqueleto y Arms (nivel 3): módulo de la subclase,
+- [x] O29b · Esqueleto y Arms (nivel 3): módulo de la subclase,
   registro, ValueError, estado por combate, activación de Arms (1 PF,
   acción adicional, explosión por area.py), duración de 100 rondas y
   fin por Incapacitado, Sabiduría en salvaciones (y pruebas si
   procede) de Fuerza.
   Commit: "O29b: esqueleto de Astral Self y Arms of the Astral Self".
-- [ ] O29c · Golpes con los brazos: todos los golpes sin armas usan
+- [x] O29c · Golpes con los brazos: todos los golpes sin armas usan
   los brazos, Sab como modificador, daño de fuerza (tipo fijo, sin la
   decisión de tipos alternativos), Flurry y golpe adicional incluidos,
   Stunning Strike compatible; alcance como dato.

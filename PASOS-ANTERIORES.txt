@@ -2520,6 +2520,66 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
       (pick 3 golpes vs 2).
   Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
 
+2026-12-05 O29b — Esqueleto de Astral Self y Arms of the Astral Self
+  Qué:          Módulo de la subclase (astral_self.py), registro en
+                MONK_CLASS, fachada en dnd_sim/__init__.py, estado por
+                combate (brazos/rostro/despertar, 100 rondas, fin por
+                Incapacitado), activación Arms (1 PF, explosión area.py),
+                Sabiduría en salvaciones/pruebas de Fuerza (hooks
+                modify_save_modifiers / modify_check_modifiers).
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
+                (nuevo), dnd_sim/rules/classes/monk/subclasses/__init__.py,
+                dnd_sim/rules/classes/monk/__init__.py,
+                dnd_sim/__init__.py, tests/clases/monk/test_astral_self.py
+                (nuevo, 17 tests), tools/dorado.json.
+  Antes → después:  Tests 2311 → 2328; módulos 128 → 129.
+  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK (nuevo
+                escenario subclase_monk_astral_self); dorado datos OK;
+                mapa OK (129 módulos); puntos OK.
+  Commit:       "O29b: esqueleto de Astral Self y Arms of the Astral Self".
+  Decisiones:
+    - Estado temporal 100 rondas + fin por Incapacitado (patrón Superior
+      Defense / Aspect of the Wyrm).
+    - Explosión Arms: area.py (valid_targets + select_area_targets),
+      2dAM fuerza, Dex save CD PF, NO hay daño si éxito.
+    - Sabiduría en salvaciones/pruebas de Fuerza: hooks
+      modify_save_modifiers / modify_check_modifiers (mayor de los dos,
+      sin RNG).
+    - Visage/Body/Awakened: estado presente pero efectos pendientes
+      (O29c-O29e).
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                astral_self.py dnd_sim/rules/classes/monk/subclasses/__init__.py
+                dnd_sim/rules/classes/monk/__init__.py dnd_sim/__init__.py
+                tests/clases/monk/test_astral_self.py tools/dorado.json
+                tools/baseline.json MAPA.md docs/puntos_de_extension.md.
+
+2026-12-05 O29c — Golpes con los brazos astrales
+  Qué:          Integración completa de los brazos astrales en todos los
+                golpes sin armas del Monje: acción Atacar, golpe
+                adicional (Martial Arts), Flurry of Blows. Usan Sab
+                (mayor de Fue/Des/Sab) vía modify_attack_modifiers,
+                daño Force fijo (get_unarmed_damage_type_override),
+                sin decisión de tipos alternativos (_tipos_alternativos
+                devuelve []). Stunning Strike compatible (usa
+                _es_arma_monje_o_golpe_sin_armas). Alcance +5 ft = dato.
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
+                (modify_attack_modifiers, get_unarmed_damage_type_override,
+                _tipos_alternativos_golpe_sin_armas, _usar_brazos_para_golpe).
+  Antes → después:  Tests 2328 sin cambios; integración verificada por
+                tests existentes (Flurry, Martial Arts, Stunning Strike).
+  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK; puntos OK.
+  Commit:       "O29c: golpes con los brazos astrales".
+  Decisiones:
+    - No se crean acciones nuevas: FlurryOfBlowsAction y
+      MartialArtsBonusAction ya crean "Golpe sin armas" que dispara
+      los hooks de astral_self.py.
+    - Stunning Strike usa _es_arma_monje_o_golpe_sin_armas → compatible.
+    - Martial Arts extra_attack_damage sustituye dado por dado AM →
+      funciona con brazos.
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                astral_self.py.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
