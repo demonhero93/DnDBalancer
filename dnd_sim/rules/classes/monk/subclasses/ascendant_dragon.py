@@ -52,6 +52,9 @@ from .....core.classes.monk import (
     breath_cone_size,
     breath_line_size,
     monk_save_dc,
+    breath_augmented_cone_size,
+    breath_augmented_line_size,
+    breath_augmented_damage_die,
 )
 from .....core.dice import roll_dice
 from .....core.enums import parse_damage_type
@@ -179,22 +182,36 @@ class AscendantDragonFeatures(Trait):
         # Elegir forma: cono o línea
         forma = pick(rng, ("cono", "linea"))
 
-        # Pagar coste
+        # Augment Breath (nivel 17): decidir si ampliar (cono 60ft / linea 90ft, 4dAM)
+        # Cuesta 1 PF EXTRA (además del coste normal: uso o 2 PF)
+        augmentado = False
+        if (self.level >= ASCENDANT_ASPECT_LEVEL
+                and self._pf_disponibles_para_aliento() >= 1):
+            if pick(rng, ("normal", "ampliar")) == "ampliar":
+                augmentado = True
+                monk.focus_points_current -= 1
+                _log_line(ctx, f"{owner.name} amplía Breath of the Dragon "
+                               f"(Augment Breath, gasta 1 PF extra, "
+                               f"PF restantes: {monk.focus_points_current})")
+
+        # Pagar coste base
         if self.breath_uses_current > 0:
             self.breath_uses_current -= 1
             _log_line(ctx, f"{owner.name} usa Breath of the Dragon "
-                           f"({forma}, {damage_type}, usos restantes: "
+                           f"({forma}{' ampliado' if augmentado else ''}, "
+                           f"{damage_type}, usos restantes: "
                            f"{self.breath_uses_current})")
         else:
             # Gastar 2 PF
             monk.focus_points_current -= 2
             _log_line(ctx, f"{owner.name} usa Breath of the Dragon "
-                           f"({forma}, {damage_type}, gasta 2 PF, "
+                           f"({forma}{' ampliado' if augmentado else ''}, "
+                           f"{damage_type}, gasta 2 PF, "
                            f"PF restantes: {monk.focus_points_current})")
 
         # Ejecutar el aliento como acción de área
-        self._ejecutar_aliento(owner, ctx, rng, damage_type, forma)
-        return AtaqueSustituido(motivo=f"Breath of the Dragon ({forma}, {damage_type})")
+        self._ejecutar_aliento(owner, ctx, rng, damage_type, forma, augmentado)
+        return AtaqueSustituido(motivo=f"Breath of the Dragon ({forma}{' ampliado' if augmentado else ''}, {damage_type})")
 
     def _pf_disponibles_para_aliento(self) -> int:
         """PF disponibles del monje para gastar en aliento."""
@@ -204,12 +221,19 @@ class AscendantDragonFeatures(Trait):
         return monk.focus_points_current
 
     def _ejecutar_aliento(self, actor: Any, ctx: Any, rng: Any,
-                          damage_type: str, forma: str) -> None:
+                          damage_type: str, forma: str, augmentado: bool = False) -> None:
         """Ejecuta el aliento usando AreaSaveAction."""
         from ....damage import inflict_damage
 
         dc = monk_save_dc(self.level, actor.abilities.mod("wis"))
-        damage_die = breath_damage_die(self.level)  # p.ej. "2d8" o "3d10"
+        if augmentado:
+            damage_die = breath_augmented_damage_die(self.level)  # 4dX
+            # Forma ampliada: cono 60ft o linea 90ft
+            # Sin posiciones: el targeting es el mismo (todos los hostiles)
+            forma_str = f"{forma} ampliado"
+        else:
+            damage_die = breath_damage_die(self.level)  # p.ej. "2d8" o "3d10"
+            forma_str = forma
 
         # Crear efecto de salvación
         effect = SaveDamage(
@@ -232,7 +256,7 @@ class AscendantDragonFeatures(Trait):
         pool = valid_targets(actor, ctx)
         targets = select_area_targets(actor, ctx, targeting)
 
-        _log_line(ctx, f"{actor.name} exhala {damage_type} en {forma} "
+        _log_line(ctx, f"{actor.name} exhala {damage_type} en {forma_str} "
                        f"({damage_die}): {len(targets)} de {len(pool)} objetivos")
 
         for target in targets:
@@ -323,6 +347,13 @@ class AscendantDragonFeatures(Trait):
             # Resistance: el monje y aliados ganan resistencia al tipo
             self._otorgar_resistencia_aura(actor, ctx, damage_type)
 
+        # Explosive Fury (nivel 17, Ascendant Aspect): al activar el aura
+        # (cualquier modo), elige cualquier número de criaturas en el aura;
+        # cada una hace salvación DEX CD de PF o recibe 3d10 de un tipo
+        # elemental a elección. Solo enemigos.
+        if self.level >= ASCENDANT_ASPECT_LEVEL:
+            self._explosive_fury(actor, ctx, rng)
+
     def _asustar_criatura(self, actor: Any, ctx: Any, rng: Any) -> None:
         """Frightful Presence: una criatura en el aura hace salvación SAB."""
         enemigos = self._enemigos_en_aura(actor, ctx)
@@ -366,6 +397,37 @@ class AscendantDragonFeatures(Trait):
         actor.resistances = set(actor.resistances or set()) - {tipo}
         for aliado in self._aliados_en_aura(actor, ctx, incluye_actor=False):
             aliado.resistances = set(aliado.resistances or set()) - {tipo}
+
+    # --- Ascendant Aspect (nivel 17): Explosive Fury ---
+    def _explosive_fury(self, actor: Any, ctx: Any, rng: Any) -> None:
+        """Explosive Fury (nivel 17): al activar Aspect of the Wyrm,
+        elige cualquier número de criaturas en el aura; cada una hace
+        salvación DEX CD de PF o recibe 3d10 de un tipo elemental a elección.
+        Solo afecta a enemigos (todos los que devuelve la política de área)."""
+        from ....damage import inflict_damage
+        from ....core.enums import parse_damage_type
+
+        enemigos = self._enemigos_en_aura(actor, ctx)
+        if not enemigos:
+            return
+        # Elegir tipo elemental para la explosión
+        damage_type = _elegir_tipo_elemental(rng)
+        dc = self._cd_pf(actor)
+        _log_line(ctx, f"  {actor.name} Explosive Fury ({damage_type}): "
+                       f"{len(enemigos)} objetivo(s), salvación DEX CD {dc}")
+
+        for objetivo in enemigos:
+            sr = saving_throw(objetivo, "dex", dc, rng, magical=False)
+            sr = registrar_resistencia(ctx, objetivo, sr)
+            if not sr.success:
+                daño = int(roll_dice("3d10", rng))
+                # Aplicar modificadores de daño (resistencias, etc.)
+                dt = parse_damage_type(damage_type)
+                daño_final = apply_damage_modifiers(daño, dt, objetivo)
+                inflict_damage(objetivo, daño_final, dt, source=actor, ctx=ctx, rng=rng)
+                _log_line(ctx, f"    {objetivo.name} falla: recibe {daño_final} {damage_type}")
+            else:
+                _log_line(ctx, f"    {objetivo.name} salva: sin efecto")
 
     # --- Hooks de turno para Aspect of the Wyrm ---
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:

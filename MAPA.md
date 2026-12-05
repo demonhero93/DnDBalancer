@@ -6,7 +6,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/backgrounds.py · 35 · Transfondos (backgrounds): datos puros de sus competencias. · normalize_tool, Background
 - dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
 - dnd_sim/core/classes/fighter.py · 425 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
-- dnd_sim/core/classes/monk.py · 211 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
+- dnd_sim/core/classes/monk.py · 218 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
 - dnd_sim/core/classes/rogue.py · 199 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
 - dnd_sim/core/combat_state.py · 142 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
 - dnd_sim/core/dice.py · 81 · Tiradas de dados. · RollMode, D20Result, roll_dice, doblar_dados, roll_d20, d20
@@ -77,7 +77,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
 - dnd_sim/rules/classes/monk/actions.py · 216 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
 - dnd_sim/rules/classes/monk/features.py · 724 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
-- dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py · 538 · Subclase Way of the Ascendant Dragon del Monje (Fizban's Treasury of Dragons). · DRACONIC_DISCIPLE_LEVEL, BREATH_OF_THE_DRAGON_LEVEL, WINGS_UNFURLED_LEVEL, ASPECT_OF_THE_WYRM_LEVEL, ASCENDANT_ASPECT_LEVEL, AscendantDragonFeatures
+- dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py · 600 · Subclase Way of the Ascendant Dragon del Monje (Fizban's Treasury of Dragons). · DRACONIC_DISCIPLE_LEVEL, BREATH_OF_THE_DRAGON_LEVEL, WINGS_UNFURLED_LEVEL, ASPECT_OF_THE_WYRM_LEVEL, ASCENDANT_ASPECT_LEVEL, AscendantDragonFeatures
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 397 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures

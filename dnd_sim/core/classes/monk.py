@@ -182,6 +182,12 @@ def breath_augmented_line_size() -> tuple[int, int]:
     return (90, 5)
 
 
+def breath_augmented_damage_die(level: int) -> str:
+    """Dado de daño del aliento ampliado (Augment Breath, nivel 17): 4dX."""
+    die = martial_arts_die(level).split('d')[-1]
+    return f"4d{die}"
+
+
 __all__ = [
     "MIN_LEVEL",
     "MAX_LEVEL",
@@ -208,4 +214,5 @@ __all__ = [
     "breath_line_size",
     "breath_augmented_cone_size",
     "breath_augmented_line_size",
+    "breath_augmented_damage_die",
 ]
