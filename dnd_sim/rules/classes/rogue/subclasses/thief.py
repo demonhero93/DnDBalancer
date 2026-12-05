@@ -12,8 +12,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
 from ...common import _de
 from ..features import RogueFeatures
+from ....conditions import Condition
 from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
@@ -53,6 +56,44 @@ class ThiefFeatures(Trait):
 
     def reset(self) -> None:
         """Un combate nuevo: sin estado propio que limpiar todavía."""
+
+    def _instancia_escondido(self) -> Any:
+        """Instancia de Invisible creada por la acción Esconderse."""
+        if self.owner is None:
+            return None
+        instancias = getattr(getattr(self.owner, "conditions", None),
+                             "instances", None) or ()
+        for instancia in instancias:
+            if (getattr(instancia, "condition", None) is Condition.INVISIBLE
+                    and getattr(instancia, "origen", None) == "hide"):
+                return instancia
+        return None
+
+    def permite_stealth_attack(self, ctx: Any = None) -> bool:
+        """Supreme Sneak: ¿puede elegir el efecto Stealth Attack?"""
+        return bool(self.supreme_sneak and self._instancia_escondido() is not None)
+
+    def resolver_stealth_attack(self, ctx: Any, rng: Any) -> bool:
+        """Stealth Attack: con cobertura conserva el Invisible de Esconderse.
+
+        Sin cobertura retira esa misma instancia (fin normal al atacar).
+        Si no hay instancia de Esconderse no hace nada.
+        """
+        instancia = self._instancia_escondido()
+        if instancia is None or rng is None:
+            return False
+        cobertura = pick(rng, ["con cobertura", "sin cobertura"])
+        if cobertura == "con cobertura":
+            _log_line(ctx, f"{self.owner.name} sigue invisible tras el "
+                           f"ataque (Stealth Attack, con cobertura)")
+            return True
+        try:
+            self.owner.conditions.remove_instance(instancia)
+        except Exception:
+            pass
+        _log_line(ctx, f"{self.owner.name} deja de estar invisible tras el "
+                       f"ataque (Stealth Attack, sin cobertura)")
+        return True
 
 
 def apply_thief(pj: Any, level: int | None = None,

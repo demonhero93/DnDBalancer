@@ -196,7 +196,7 @@ class RogueFeatures(Trait):
             ctx.sneak_en_este_ataque = True
         if target not in self.sneak_targets_this_turn:
             self.sneak_targets_this_turn.append(target)
-        efectos = self._elegir_cunning_strike(target, rng)
+        efectos = self._elegir_cunning_strike(target, rng, ctx)
         pagados = sum(ROGUE_CUNNING_STRIKES[e] for e in efectos)
         self.sneak_used_this_turn = True
         self._cunning_pendiente = efectos
@@ -222,13 +222,14 @@ class RogueFeatures(Trait):
                 return True
         return False
 
-    def _elegir_cunning_strike(self, target: Any,
-                               rng: Any) -> tuple[str, ...]:
+    def _elegir_cunning_strike(self, target: Any, rng: Any,
+                               ctx: Any = None) -> tuple[str, ...]:
         """Elige el efecto (o pareja, nivel 11+) de Cunning Strike.
 
         Opciones elegibles: «sin efecto» más cada efecto cuyo coste quepa
         en los dados disponibles; Poison exige kit y Trip exige objetivo
-        Large o menor. Con una sola opción no se consume RNG.
+        Large o menor. Stealth Attack (Thief 9) solo si el atacante está
+        Invisible por Esconderse. Con una sola opción no se consume RNG.
         """
         if self.level < 5:
             return ()
@@ -237,6 +238,8 @@ class RogueFeatures(Trait):
         nombres = ["poison", "trip"]
         if self.level >= 14:  # Devious Strikes.
             nombres += ["daze", "obscure", "knock_out"]
+        if _permite_stealth_attack(self.owner, ctx):
+            nombres.append("stealth")
         for nombre in nombres:
             coste = ROGUE_CUNNING_STRIKES[nombre]
             if coste > dados:
@@ -270,11 +273,17 @@ class RogueFeatures(Trait):
             return
         efectos = self._cunning_pendiente
         self._cunning_pendiente = ()
-        if (not efectos or int(damage or 0) <= 0
-                or not getattr(target, "alive", True)):
+        if not efectos or int(damage or 0) <= 0:
             return
         rng = getattr(ctx, "rng", None) if ctx is not None else None
         if rng is None:
+            return
+        # Stealth Attack afecta al atacante, no al objetivo: se resuelve
+        # aunque el objetivo muera con el daño de este ataque.
+        if "stealth" in efectos:
+            efectos = tuple(e for e in efectos if e != "stealth")
+            _resolver_stealth_attack(attacker, ctx, rng)
+        if not efectos or not getattr(target, "alive", True):
             return
         for efecto in efectos:
             self._aplicar_cunning_strike(efecto, target, ctx, rng)
@@ -505,6 +514,32 @@ def _marca_permite_sneak(attacker: Any, target: Any, ctx: Any) -> bool:
         if metodo is not None and metodo(target, ctx):
             return True
     return False
+
+
+def _permite_stealth_attack(attacker: Any, ctx: Any) -> bool:
+    """¿Algún rasgo del atacante habilita Stealth Attack (Thief 9)?
+
+    Duck-typing: sin rasgo que defina ``permite_stealth_attack(ctx)`` no
+    se ofrece el efecto y no se consume RNG.
+    """
+    for trait in getattr(attacker, "traits", None) or ():
+        metodo = getattr(trait, "permite_stealth_attack", None)
+        if metodo is not None and metodo(ctx):
+            return True
+    return False
+
+
+def _resolver_stealth_attack(attacker: Any, ctx: Any, rng: Any) -> None:
+    """Aplica el efecto Stealth Attack del rasgo que lo definió.
+
+    Devuelve el control al primer rasgo con
+    ``resolver_stealth_attack(ctx, rng)``; sin rasgo no hace nada.
+    """
+    for trait in getattr(attacker, "traits", None) or ():
+        metodo = getattr(trait, "resolver_stealth_attack", None)
+        if metodo is not None:
+            metodo(ctx, rng)
+            return
 
 
 def _dano_ojo_debilidad(attacker: Any, target: Any, ctx: Any, rng: Any,

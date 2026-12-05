@@ -1920,6 +1920,38 @@ O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
         desconocida de prueba pasa a arcane_trickster.
    Revertir: git revert <commit O26a>.
 
+2026-12-05 ? O26b: Supreme Sneak
+   Que: Supreme Sneak (9): opcion Golpe Furtivo (Stealth Attack) de
+        Cunning Strike. Cuesta 1d6 del pool, solo se ofrece a un Thief
+        de nivel 9+ que este Invisible por la accion de Esconderse y
+        hace un pick uniforme de cobertura. Con cobertura conserva
+        exactamente la instancia de Invisible de Hide; sin cobertura la
+        retira. Se resuelve aunque el objetivo muera.
+   Ficheros: dnd_sim/core/classes/rogue.py;
+        dnd_sim/rules/classes/rogue/features.py;
+        dnd_sim/rules/classes/rogue/actions.py;
+        dnd_sim/rules/classes/rogue/subclasses/thief.py;
+        tests/clases/rogue/test_thief_supreme_sneak.py;
+        tests/clases/rogue/test_subclases.py; TODO.md;
+        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
+        graphify-out/.
+   Antes -> despues: 2149 -> 2163 tests; dorado 35 escenarios sin
+        cambios.
+   Verificacion: tests dirigidos 14 OK; suite de picaro 434 OK;
+        tools/verificar.py completo en verde: arquitectura, suite 2163,
+        capas, dorado, dorado datos, mapa y puntos.
+   Commit: "O26b: Supreme Sneak".
+   Decisiones: la invisibilidad de Hide ya no se rompia al atacar
+        (break_on_attack=False), asi que el rasgo se modela con una marca
+        de origen runtime (origen="hide") sin cambiar el comportamiento
+        base. Solo la opcion elegida consume el pick de cobertura; sin
+        cobertura se retira la instancia concreta, con cobertura se deja
+        intacta. La opcion compite en el mismo pool y respeta el limite
+        de efectos (empareja a nivel 11+). Psychic Veil no se toca. La
+        prueba de subclase desconocida de test_subclases.py pasa a
+        arcane_trickster porque thief ya existe.
+   Revertir: git revert <commit O26b>.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8) y rogue

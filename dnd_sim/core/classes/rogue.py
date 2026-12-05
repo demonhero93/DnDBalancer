@@ -43,6 +43,7 @@ ROGUE_CUNNING_STRIKES: dict[str, int] = {
     "poison": 1,
     "trip": 1,
     "withdraw": 1,
+    "stealth": 1,
     "daze": 2,
     "obscure": 3,
     "knock_out": 6,
