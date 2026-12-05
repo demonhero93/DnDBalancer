@@ -173,6 +173,23 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Ascendant Dragon a nivel 17: dos enemigos y un
+    # aliado para Breath of the Dragon (área), Aspect of the Wyrm (aura
+    # con aliados/enemigos), Explosive Fury y Augment Breath.
+    escenarios["subclase_monk_ascendant_dragon_17"] = {
+        "class_name": "monk",
+        "subclass_name": "ascendant_dragon",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
     # Escenario extra del Arcane Trickster a nivel 17: dos enemigos
     # (uno lanzador: lich) y un aliado para Spell Thief.
     escenarios["subclase_rogue_arcane_trickster_17"] = {

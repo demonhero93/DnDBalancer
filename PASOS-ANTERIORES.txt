@@ -2328,10 +2328,166 @@ O27a — plan del Monk y reconocimiento (2026-12-05)
     - Wings Unfurled y Draconic Presence/Tongue = datos sin efecto.
   Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
 
+2026-12-05 O28b — Esqueleto de Ascendant Dragon y Draconic Disciple
+  Qué:          Módulo de la subclase (ascendant_dragon.py), registro en
+                MONK_CLASS, fachada en dnd_sim/__init__.py, punto de
+                extensión genérico "_tipos_alternativos_golpe_sin_armas" en
+                MonkFeatures.get_unarmed_damage_type, Draconic Disciple
+                nivel 3 (Draconic Strike vía extensión, Draconic Presence y
+                Tongue of Dragons como datos), Wings Unfurled nivel 6 como
+                dato. Tests de contrato, registro, propiedades, tipos
+                alternativos, datos sin efecto y _elegir_tipo_elemental.
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
+                (nuevo), dnd_sim/rules/classes/monk/subclasses/__init__.py,
+                dnd_sim/rules/classes/monk/__init__.py,
+                dnd_sim/rules/classes/monk/features.py (extensión), 
+                dnd_sim/__init__.py, tests/clases/monk/test_ascendant_dragon.py
+                (nuevo, 14 tests), main.py (habilidades válidas del Monje).
+  Antes → después:  Tests 2297 → 2311; módulos 127 → 128.
+  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK (nuevo
+                escenario subclase_monk_ascendant_dragon); dorado datos OK;
+                mapa OK (128 módulos); puntos OK.
+  Commit:       "O28b: esqueleto de Ascendant Dragon y Draconic Disciple".
+  Decisiones:
+    - Draconic Strike se integra en la decisión de Empowered Strikes vía
+      punto de extensión genérico (no duplica decisión de daño).
+    - Wings Unfurled, Draconic Presence, Tongue = datos sin efecto.
+    - _tipos_alternativos_golpe_sin_armas devuelve 5 elementales cuando
+      nivel >= 3; get_unarmed_damage_type elige uniforme entre normal,
+      force (nivel 6+) y alternativos; sin RNG si todos equivalentes.
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                dnd_sim/rules/classes/monk/__init__.py
+                dnd_sim/rules/classes/monk/features.py
+                dnd_sim/__init__.py tests/clases/monk/test_ascendant_dragon.py
+                main.py tools/dorado.json docs/puntos_de_extension.md
+                MAPA.md tools/baseline.json.
+
+2026-12-05 O28c — Breath of the Dragon
+  Qué:          Breath of the Dragon (nivel 3 y 11): sustitución de un
+                ataque de la acción Atacar por un aliento (cono 20 ft o
+                línea 30 ft x 5 ft), tipo elemental elegido, salvación DEX
+                CD de PF, daño 2dAM (3dAM desde nivel 11), mitad si éxito.
+                Usos por combate = bono de competencia; sin usos gasta 2 PF.
+                Reutiliza sustituir_ataque (duck-typing, paso 2b attack_roll)
+                y AreaSaveAction/select_area_targets de rules/area.py.
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
+                (sustituir_ataque, _ejecutar_aliento, estado breath_uses),
+                dnd_sim/core/classes/monk.py (helpers: breath_uses_per_combat,
+                breath_damage_die, breath_cone_size, breath_line_size,
+                monk_save_dc), tools/dorado.json (actualizado).
+  Antes → después:  Dorado detecta cambio en usos de Esquivar (competencia
+                por acción adicional entre Flurry/Aliento/Esquivar).
+  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK (128 módulos); puntos OK.
+  Commit:       "O28c: Breath of the Dragon".
+  Decisiones:
+    - Forma (cono/línea) y tipo elemental se eligen con pick uniforme.
+    - Sin posiciones: todos los hostiles vivos son elegibles para el área.
+    - El daño pasa por flujo normal (resistencias, inmunidades).
+    - Sustituye UN ataque (no suma); en nivel 3-4 la acción Atacar tiene 1
+      ataque así que el aliento lo reemplaza completamente.
+    - Logging simplificado sin _mode_tag (bug en saves.py: usa value vs total).
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                ascendant_dragon.py dnd_sim/core/classes/monk.py
+                tools/dorado.json tools/baseline.json MAPA.md
+                docs/puntos_de_extension.md.
+
+2026-12-05 O28d — Aspect of the Wyrm
+  Qué:          Aspect of the Wyrm (nivel 11): aura de 10 ft / 10 rondas
+                con dos modos: (a) Frightful Presence: una criatura en
+                el aura hace salvación SAB CD de PF, fallo = Aterrorizado
+                10 rondas con repetición al fin de cada turno suyo;
+                (b) Resistance: elige tipo elemental, monje y aliados en
+                el aura ganan resistencia a ese daño. 1 uso gratis por
+                combate; repetir cuesta 3 PF. Acción bonus compite con
+                Flurry/Patient Defense. Reutiliza patrón de aura
+                (StormHeraldFeatures) y Frightened con RepeatSave
+                (Berserker Intimidating Presence).
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
+                (activar_aura, _asustar_criatura, _otorgar_resistencia_aura,
+                modify_incoming_damage, on_turn_start, AspectOfTheWyrmAction).
+  Antes → después:  Tests 2311 sin cambios; módulos 128.
+  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK (128 módulos); puntos OK.
+  Commit:       "O28d: Aspect of the Wyrm".
+  Decisiones:
+    - Sin posiciones: _aliados_en_aura / _enemigos_en_aura usan todos
+      los combatientes vivos (filtro de hostilidad).
+    - Frightful Presence: pick uniforme entre enemigos en aura; una
+      criatura por activación; opción de repetir en turnos posteriores
+      si hay enemigos no asustados (acción bonus).
+    - Resistance: concede resistencia temporal al tipo elegido; se
+      revoca al terminar aura (10 rondas o nueva activación).
+    - Uso gratis (1/combate) y coste 3 PF para repetir; pick si ambos
+      disponibles.
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                ascendant_dragon.py tools/baseline.json MAPA.md
+                docs/puntos_de_extension.md.
+
+2026-12-05 O28e — Ascendant Aspect
+  Qué:          Ascendant Aspect (nivel 17): tres componentes:
+                (1) Augment Breath: al usar Breath of the Dragon puede
+                    gastar 1 PF extra para ampliar (cono 60 ft / línea 90 ft
+                    x 5 ft) y subir daño a 4dAM. Decisión pick si hay ≥1 PF.
+                (2) Explosive Fury: al activar Aspect of the Wyrm (cualquier
+                    modo), elige cualquier número de enemigos en el aura;
+                    cada uno hace salvación DEX CD de PF o recibe 3d10 de
+                    un tipo elemental a elección (pick). Solo enemigos.
+                (3) Blindsight 10 ft: dato sin efecto (sin posiciones).
+  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
+                (_ejecutar_aliento con augmentado, _explosive_fury,
+                propiedad ascendant_aspect),
+                dnd_sim/core/classes/monk.py (breath_augmented_damage_die).
+  Antes → después:  Tests 2311 sin cambios; módulos 128.
+  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK (128 módulos); puntos OK.
+  Commit:       "O28e: Ascendant Aspect".
+  Decisiones:
+    - Augment Breath: pick uniforme ("normal"/"ampliar") si hay ≥1 PF
+      extra; el coste base (uso o 2 PF) siempre se paga primero.
+    - Explosive Fury: se dispara en CADA activación del aura; afecta a
+      TODOS los enemigos en el aura (sin pick de objetivos); 3d10, tipo
+      elemental pick por activación; Dex save CD de PF; daño pasa por
+      flujo normal.
+    - Blindsight: dato sin efecto, registrado como propiedad ascendant_aspect.
+  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
+                ascendant_dragon.py dnd_sim/core/classes/monk.py
+                tools/baseline.json MAPA.md docs/puntos_de_extension.md.
+
+2026-12-05 O28f — Cierre de Ascendant Dragon
+  Qué:          Escenario dorado explícito `subclase_monk_ascendant_dragon_17`
+                (nivel 17, gladiador + ogro + campeón aliado, semilla 20261217),
+                docs/clases/ascendant_dragon.md completa (rasgos, DATOS sin
+                efecto, DUDAS DE REGLA, decisiones, tests, escenario),
+                índices actualizados (ARCHITECTURE.md, AGENTS.md §6, §5),
+                `python tools/mapa.py`, verificación completa y `graphify update .`.
+                Actualiza ESTADO ACTUAL y quita Ascendant Dragon de pendientes
+                del Monk en TODO.md (marcado COMPLETADO).
+  Ficheros:     tools/dorado.py (nuevo escenario), tools/dorado.json,
+                docs/clases/ascendant_dragon.md (nuevo),
+                ARCHITECTURE.md (docs/clases + tabla rules/classes/monk),
+                AGENTS.md (§6: fachada monk, subclases congeladas),
+                TODO.md (Ascendant Dragon → COMPLETADO),
+                PASOS-ANTERIORES.txt, MAPA.md (128 módulos),
+                tools/baseline.json (2311 tests).
+  Antes → después:  Tests 2311; módulos 128; dorado 42 escenarios.
+  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
+                dorado datos OK; mapa OK; puntos OK.
+  Commit:       "O28f: cierre de Ascendant Dragon".
+  Decisiones:
+    - Escenario dorado nivel 17 con gladiador + ogro + campeón aliado
+      (patrón Thief/Scout/Soulknife/Swashbuckler).
+    - Documentación completa con DUDAS DE REGLA (Blindsight vs Invisible,
+      cobertura aura, Frightful repetición, Augment Breath sin PF).
+    - Ascendant Dragon removido de pendientes en TODO.md.
+  Revertir:     git restore tools/dorado.py tools/dorado.json
+                docs/clases/ascendant_dragon.md ARCHITECTURE.md AGENTS.md
+                TODO.md PASOS-ANTERIORES.txt MAPA.md tools/baseline.json.
+
 ESTADO ACTUAL
    - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
    - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
-     base 1-20 + 9 subclases, monk base 1-20 (O27 completado);
+     base 1-20 + 9 subclases, monk base 1-20 + 1 subclase (Ascendant Dragon);
      helpers comunes en rules/classes/common.py.
    - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
      Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
@@ -2340,11 +2496,12 @@ ESTADO ACTUAL
      docs/clases/phantom.md, docs/clases/scout.md,
      docs/clases/soulknife.md, docs/clases/swashbuckler.md y
      docs/clases/thief.md; subclase restante en TODO.md.
-   - Monje: docs/clases/monk.md (completo); subclases pendientes en TODO.md.
+   - Monje: docs/clases/monk.md (completo); Ascendant Dragon completado;
+     subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand.
    - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
      excepción única: model.combatant -> rules.conditions.
    - Graphify actualizado en graphify-out/.
-   - O0-O27 cerrados.
+   - O0-O28 cerrados.
 
 VERIFICACION HABITUAL
    python tools/verificar.py          # suite + comprobaciones, salida breve

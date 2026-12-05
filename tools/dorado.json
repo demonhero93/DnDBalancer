@@ -2237,6 +2237,112 @@
       "PJ": 0.006666666666666667
     }
   },
+  "subclase_monk_ascendant_dragon_17": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Esquivar": 1.0633333333333332,
+      "Greatclub": 1.2666666666666666,
+      "Javelin": 1.3266666666666667,
+      "Multiattack": 12.86,
+      "Oleada de Acción": 2.0,
+      "Puño": 5.743333333333333,
+      "Tomar Aliento": 1.14
+    },
+    "action_uses_total": {
+      "Esquivar": 319,
+      "Greatclub": 380,
+      "Javelin": 398,
+      "Multiattack": 3858,
+      "Oleada de Acción": 600,
+      "Puño": 1723,
+      "Tomar Aliento": 342
+    },
+    "any_pj_downed_rate": 0.013333333333333334,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.806666666666667,
+    "conditions_applied_avg": {
+      "grappled": 0.2733333333333333,
+      "prone": 0.31333333333333335
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 14.896666666666667,
+      "Guerrero [champion]": 113.41,
+      "Monje [ascendant_dragon]": 78.73666666666666,
+      "Ogre": 10.94
+    },
+    "damage_received_avg": {
+      "Gladiator": 117.60333333333334,
+      "Guerrero [champion]": 15.7,
+      "Monje [ascendant_dragon]": 10.136666666666667,
+      "Ogre": 74.54333333333334
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.52,
+      "prone": 0.35
+    },
+    "escape_successes_avg": {
+      "grappled": 0.16333333333333333,
+      "prone": 0.23333333333333334
+    },
+    "hp_left_avg": {
+      "Gladiator": 0,
+      "Guerrero [champion]": 48.593333333333334,
+      "Monje [ascendant_dragon]": 39.903333333333336,
+      "Ogre": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 97.18666666666667,
+      "Monje [ascendant_dragon]": 79.80666666666667,
+      "Ogre": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "Guerrero [champion]": 50,
+      "Monje [ascendant_dragon]": 50,
+      "Ogre": 68
+    },
+    "hp_min_frac_p10": 0.4,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.54,
+      "Monje [ascendant_dragon]": 0.48,
+      "Ogre": 0.0
+    },
+    "hp_min_frac_p25": 0.56,
+    "hp_min_frac_p5": 0.26,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 0.0033333333333333335,
+      "Monje [ascendant_dragon]": 0.01
+    },
+    "rounds_avg": 6.3133333333333335,
+    "rounds_max": 12,
+    "rounds_median": 6.0,
+    "rounds_p10": 4,
+    "rounds_p50": 6,
+    "rounds_p90": 8,
+    "rounds_p99": 10,
+    "rounds_std": 1.6068049733001895,
+    "teams": {
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ",
+      "Monje [ascendant_dragon]": "PJ",
+      "Ogre": "NPC"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 0.0,
+      "PJ": 1.0
+    }
+  },
   "subclase_rogue_arcane_trickster": {
     "action_limits": {},
     "action_uses_avg": {

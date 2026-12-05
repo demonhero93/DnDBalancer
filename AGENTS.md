@@ -34,9 +34,9 @@ Capas: `core < model < rules < engine / data < fachada (dnd_sim)`.
    lista EXCEPCIONES no puede crecer ni tener entradas muertas.
 4. Imports dentro de una función o de `if TYPE_CHECKING` no cuentan como
    capa (cortan ciclos; pueden apuntar hacia arriba).
-5. Paquetes con fachada: `core/classes/` (barbarian, fighter, rogue),
+5. Paquetes con fachada: `core/classes/` (barbarian, fighter, rogue, monk),
    `rules/traits/`, `rules/spells/`,
-   `rules/classes/` (base, barbarian, fighter, rogue) y `engine/combat/`
+   `rules/classes/` (base, barbarian, fighter, rogue, monk) y `engine/combat/`
    (attack, encounter). El `__init__` reexporta la misma API; el grafo
    interno es acíclico.
 6. Tests: un test que parchea un símbolo apunta al módulo que lo
@@ -94,9 +94,10 @@ Simplificaciones fijas: sin movimiento/posiciones/distancias; sin
 salvaciones de muerte ni Inspiración; hechizos de PJ sin rituales,
 utilidad, buffs, reacciones, acción bonus, Pact Magic, preparar entre
 combates, componentes ni recuperación en combate; legendarios siempre en
-guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8) y Pícaro
+guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8), Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
+Monje base (niveles 1-20) con **Ascendant Dragon** (1 subclase);
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 

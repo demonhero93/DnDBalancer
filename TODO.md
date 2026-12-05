@@ -293,7 +293,7 @@ O27 · Clase Monk (Monje, PHB 2024) — [7/7]
   `graphify update .`. Commit: "O27g: cierre del Monk".
 
 O28 · Subclase Way of the Ascendant Dragon (Fizban's Treasury of Dragons) — [6/6]
-- [ ] O28a · Reconocimiento y plan: lee receta del Monk,
+- [x] O28a · Reconocimiento y plan: lee receta del Monk,
   docs/clases/monk.md y docs/clases/thief.md. Localiza con MAPA.md/
   graphify: política de rules/area.py (¿cubre aliados, auras, conos y
   líneas?), mecanismo de sustitución de ataque, punto de decisión de
@@ -302,19 +302,19 @@ O28 · Subclase Way of the Ascendant Dragon (Fizban's Treasury of Dragons) — [
   Frightened con salvación repetida. Responde por escrito en la entrada
   de PASOS y escribe el checklist en TODO.md. Commit:
   "O28a: plan de Ascendant Dragon y reconocimiento".
-- [ ] O28b · Esqueleto y nivel 3 (parte 1): módulo de la subclase,
+- [x] O28b · Esqueleto y nivel 3 (parte 1): módulo de la subclase,
   registro, ValueError por nivel/clase, Draconic Disciple (Draconic
   Strike integrado en la decisión de Empowered Strikes con el punto de
   extensión genérico; Draconic Presence y Tongue como datos) y Wings
   Unfurled como dato. Commit: "O28b: esqueleto de Ascendant Dragon y
   Draconic Disciple".
-- [ ] O28c · Breath of the Dragon (niveles 3 y 11): sustitución de
+- [x] O28c · Breath of the Dragon (niveles 3 y 11): sustitución de
   ataque, usos por competencia, coste de 2 PF sin usos, salvación de
   Destreza, mitad de daño. Commit: "O28c: Breath of the Dragon".
-- [ ] O28d · Aspect of the Wyrm (nivel 11): aura de 10 rondas,
+- [x] O28d · Aspect of the Wyrm (nivel 11): aura de 10 rondas,
   Frightful Presence y Resistance, 1 uso gratis y 3 PF para repetir.
   Commit: "O28d: Aspect of the Wyrm".
-- [ ] O28e · Ascendant Aspect (nivel 17): Augment Breath, Explosive
+- [x] O28e · Ascendant Aspect (nivel 17): Augment Breath, Explosive
   Fury y Blindsight como dato. Commit: "O28e: Ascendant Aspect".
 - [ ] O28f · Cierre: escenario dorado explícito
   `subclase_monk_ascendant_dragon_17` (nivel 17, gladiador, ogro y un
@@ -362,7 +362,7 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 - Warrior of Shadow (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
 - Warrior of the Elements (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
 - Warrior of the Open Hand (PHB 2024)
-- Way of the Ascendant Dragon (Fizban's) — **EN PROGRESO (O28)**
+- Way of the Ascendant Dragon (Fizban's) — **COMPLETADO (O28)**
 - Otras a decidir por el maintainer
 
 
