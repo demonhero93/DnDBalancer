@@ -368,6 +368,44 @@ O29 · Subclase Way of the Astral Self (Tasha's Cauldron of Everything) — [6/6
   Monk; mantén el resto).
   Commit: "O29f: cierre de Astral Self".
 
+O30 · Subclase Way of the Drunken Master (Xanathar's Guide to Everything) — [0/6]
+- [ ] O30a · Reconocimiento y plan: lee la receta del Monk,
+   docs/clases/monk.md, docs/clases/ascendant_dragon.md y
+   docs/clases/astral_self.md. Localiza con MAPA.md/graphify: cómo O27e/O29d
+   reparten la reacción única; el helper "enemigos a ≤5 ft"; en qué
+   punto del attack_roll se sabe que un ataque falló y qué hook o
+   mecanismo permite reaccionar a un fallo; cómo se separan daño y
+   efectos al impactar; dónde se determina el modo ventaja/desventaja de
+   ataques, salvaciones y pruebas; cómo se ofrece y resuelve Flurry of
+   Blows y cómo se eligen sus objetivos (O27d). Responde por escrito en
+   la entrada de PASOS y escribe el checklist en TODO.md.
+   Commit: "O30a: plan de Drunken Master y reconocimiento".
+- [ ] O30b · Esqueleto y datos: módulo de la subclase, registro,
+   ValueError, Bonus Proficiencies, Drunken Technique y Leap to Your
+   Feet como datos (con su nivel).
+   Commit: "O30b: esqueleto de Drunken Master y datos de nivel 3 y 6".
+- [ ] O30c · Redirect Attack (nivel 6): reacción a un fallo cuerpo a
+   cuerpo, candidatos, impacto automático sin crítico, reparto de la
+   reacción única.
+   Commit: "O30c: Redirect Attack".
+- [ ] O30d · Drunkard's Luck (nivel 11): cancelar desventaja con 2 PF
+   en ataques, salvaciones y pruebas.
+   Commit: "O30d: Drunkard's Luck".
+- [ ] O30e · Intoxicated Frenzy (nivel 17): variante de Flurry con
+   hasta 6 golpes a criaturas distintas y punto de extensión de
+   variantes de Flurry.
+   Commit: "O30e: Intoxicated Frenzy".
+- [ ] O30f · Cierre: escenario dorado explícito
+   `subclase_monk_drunken_master_17` (nivel 17, gladiador, ogro y un
+   campeón aliado, como el del Thief; añade enemigos suficientes para
+   que Frenzy pueda ofrecerse si con ese escenario no ocurre nunca; los
+   escenarios existentes NO cambian), docs/clases/drunken_master.md
+   completo, índices de §5, `python tools/mapa.py`, verificación
+   completa y `graphify update .`. Actualiza "ESTADO ACTUAL" (O0-O30
+   cerrados) y deja en TODO.md solo lo pendiente real (quita Drunken
+   Master de las subclases pendientes del Monk; mantén el resto).
+   Commit: "O30f: cierre de Drunken Master".
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -407,6 +445,7 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
 - Warrior of the Open Hand (PHB 2024)
 - Way of the Ascendant Dragon (Fizban's) — **COMPLETADO (O28)**
 - Way of the Astral Self (Tasha's) — **COMPLETADO (O29)**
+- Way of the Drunken Master (XGE) — **EN PROGRESO (O30)**
 - Otras a decidir por el maintainer
 
 

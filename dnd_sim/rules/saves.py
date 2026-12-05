@@ -84,7 +84,7 @@ def saving_throw(target: Any, ability: str, dc: int, rng: random.Random,
     """
     ab = normalize_ability(ability)
     from .roll_modifiers import save_modifiers
-    modifiers = save_modifiers(target, ab, kind, magical=magical, ctx=ctx)
+    modifiers = save_modifiers(target, ab, kind, magical=magical, ctx=ctx, rng=rng)
 
     if modifiers.auto_fail:
         return _con_resistencia_legendaria(target, SaveResult(

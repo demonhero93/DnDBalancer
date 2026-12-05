@@ -287,8 +287,12 @@ class MonkFeatures(Trait):
             return
         objetivo = pick(rng, candidatos)
         # Daño: 2dAM + mod DES
-        die_str = deflect_redirect_damage(self.level)  # p.ej. "2d6"
-        die_sides = int(die_str.lstrip('d'))
+        die_str = deflect_redirect_damage(self.level)  # p.ej. "2d6" o "2d12"
+        # Parsear "2dX" -> X
+        try:
+            die_sides = int(die_str.split('d')[-1])
+        except Exception:
+            die_sides = 6
         roll1 = int(roll_dice(f"1d{die_sides}", rng))
         roll2 = int(roll_dice(f"1d{die_sides}", rng))
         daño = roll1 + roll2 + owner.abilities.mod("dex")

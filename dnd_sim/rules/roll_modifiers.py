@@ -446,13 +446,22 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
                                        or Condition.UNCONSCIOUS in cond_objetivo):
         mods.auto_crit_on_hit = True
 
+    # Hook para cancelar desventaja (Drunkard's Luck, nivel 11 Drunken Master):
+    # permite a los rasgos del atacante cancelar la desventaja neta gastando
+    # recursos. Se llama después de Elusive y antes de usar el modo.
+    if ctx is not None and rng is not None:
+        for rasgo in getattr(attacker, "traits", None) or ():
+            metodo = getattr(rasgo, "cancel_disadvantage", None)
+            if callable(metodo):
+                metodo(mods, attacker, target, attack, rango, ctx=ctx, rng=rng)
+
     return mods
 
 
 def save_modifiers(target: Any, ability: str,
                    kind: str | None = None, *,
                    magical: bool = False,
-                   ctx: Any = None) -> SaveModifiers:
+                   ctx: Any = None, rng: Any = None) -> SaveModifiers:
     """Reúne los modificadores de una tirada de salvación del objetivo.
 
     Además de condiciones e indicadores estáticos, consulta los hooks
@@ -533,11 +542,19 @@ def save_modifiers(target: Any, ability: str,
     if magical and getattr(target, "magic_resistance", False):
         mods.advantage_sources.append("Resistencia mágica")
 
+    # Hook para cancelar desventaja (Drunkard's Luck, nivel 11 Drunken Master):
+    if ctx is not None and rng is not None:
+        for rasgo in getattr(target, "traits", None) or ():
+            metodo = getattr(rasgo, "cancel_disadvantage", None)
+            if callable(metodo):
+                metodo(mods, target, ability, kind, ctx=ctx, rng=rng)
+
     return mods
 
 
 def check_modifiers(target: Any, ability: str,
-                    skill: str | None = None) -> CheckModifiers:
+                    skill: str | None = None, *,
+                    ctx: Any = None, rng: Any = None) -> CheckModifiers:
     """Modificadores de una prueba de característica.
 
     - POISONED y FRIGHTENED dan desventaja en toda prueba.
@@ -575,6 +592,13 @@ def check_modifiers(target: Any, ability: str,
     if traits:
         for rasgo in _hooks(traits, "modify_check_modifiers"):
             rasgo.modify_check_modifiers(mods, target, ability, skill=skill)
+
+    # Hook para cancelar desventaja (Drunkard's Luck, nivel 11 Drunken Master):
+    if ctx is not None and rng is not None:
+        for rasgo in getattr(target, "traits", None) or ():
+            metodo = getattr(rasgo, "cancel_disadvantage", None)
+            if callable(metodo):
+                metodo(mods, target, ability, skill=skill, ctx=ctx, rng=rng)
 
     return mods
 

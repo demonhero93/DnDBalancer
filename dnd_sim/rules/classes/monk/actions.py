@@ -72,6 +72,13 @@ class FlurryOfBlowsAction(CombatAction):
     haber usado Atacar. Se ofrece solo con ≥1 PF. Es alternativa al
     golpe adicional gratuito de Martial Arts: ambas opciones viven en
     la acción adicional.
+
+    Punto de extensión para subclases: si el rasgo del Monje define
+    ``get_flurry_variant(actor, ctx, rng)`` y devuelve un dict con
+    "max_attacks", "distinct_targets", "cost_pf_extra" y "enemies_pool",
+    se usa esa variante (p. ej. Intoxicated Frenzy del Drunken Master
+    nivel 17). La decisión entre Flurry normal y variante es `pick`
+    uniforme y la hace el rasgo de la subclase.
     """
 
     def __init__(self) -> None:
@@ -108,11 +115,50 @@ class FlurryOfBlowsAction(CombatAction):
         from ....engine.combat import attack_roll
         from ....model.attack import Attack
 
+        # Punto de extensión: variante de Flurry (p. ej. Intoxicated Frenzy)
+        variant = None
+        for trait in getattr(actor, "traits", None) or []:
+            metodo = getattr(trait, "get_flurry_variant", None)
+            if callable(metodo):
+                variant = metodo(actor, context, rng)
+                if variant is not None:
+                    break
+
         enemies = valid_targets(actor, ctx=context)
         if not enemies:
             return
 
-        # Número de golpes: 2 base, 3 desde nivel 10 (Heightened Focus)
+        if variant is not None:
+            # Variante de Flurry (ej. Intoxicated Frenzy)
+            max_attacks = variant["max_attacks"]
+            distinct = variant.get("distinct_targets", False)
+            enemies_pool = variant.get("enemies_pool", enemies)
+            cost_extra = variant.get("cost_pf_extra", 0)
+
+            # Gastar PF extra si corresponde (el coste base de 1 PF se gasta abajo)
+            if cost_extra > 0:
+                rasgo.focus_points_current -= cost_extra
+
+            rasgo.focus_points_current -= 1
+            rasgo.flurry_used_this_turn = True
+            _log_line(context, f"{actor.name} usa Flurry of Blows "
+                               f"(variante Frenzy: {max_attacks} golpes, "
+                               f"PF restantes: {rasgo.focus_points_current})")
+
+            # Cada golpe a enemigo distinto (sin repetición)
+            pool = list(enemies_pool)
+            for i in range(max_attacks):
+                if not pool:
+                    break
+                target = pick(rng, pool)
+                pool.remove(target)
+                golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                               damage_type="bludgeoning",
+                               properties={"finesse"})
+                attack_roll(actor, target, golpe, rng, context.log, ctx=context)
+            return
+
+        # Flurry normal
         num_golpes = 3 if rasgo.heightened_focus else 2
 
         rasgo.focus_points_current -= 1

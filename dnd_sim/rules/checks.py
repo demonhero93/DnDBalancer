@@ -103,14 +103,15 @@ def _guia(target: Any, rng: Any) -> int:
 
 
 def _resolve_mods(target: Any, ability: str,
-                  skill: str | None, mode: Any) -> tuple[CheckModifiers, RollMode]:
+                  skill: str | None, mode: Any,
+                  ctx: Any = None, rng: Any = None) -> tuple[CheckModifiers, RollMode]:
     """Modificadores de la tirada y modo resuelto.
 
     Los modificadores se calculan siempre (suelo del total y
     ``ability_override`` viajan en ellos); el ``mode`` pedido, si lo hay,
     manda sobre el modo de los modificadores.
     """
-    mods = check_modifiers(target, ability, skill=skill)
+    mods = check_modifiers(target, ability, skill=skill, ctx=ctx, rng=rng)
     if mode is None:
         return mods, mods.mode
     text = str(mode).strip().lower()
@@ -175,7 +176,7 @@ def ability_check(target: Any, ability: str, dc: int, rng: random.Random,
     ``after_failed_check`` de los rasgos del objetivo (Tactical Mind).
     """
     ab = normalize_ability(ability)
-    mods, resolved = _resolve_mods(target, ab, None, mode)
+    mods, resolved = _resolve_mods(target, ab, None, mode, ctx=ctx, rng=rng)
     # A3: consulta perezosa a los rasgos (duck-typing, sin HOOK_NAMES);
     # sin ``ctx`` no se consulta a nadie (cero coste y cero RNG).
     bonus_q = 0
@@ -200,7 +201,8 @@ def skill_check(target: Any, skill: str, dc: int, rng: random.Random,
     falla y llega ``ctx``, despacha el hook ``after_failed_check``.
     """
     name = normalize_skill(skill)
-    mods, resolved = _resolve_mods(target, skill_ability(name), name, mode)
+    mods, resolved = _resolve_mods(target, skill_ability(name), name, mode,
+                                   ctx=ctx, rng=rng)
     # Primal Knowledge: la habilidad puede tirarse con otra característica
     # (p. ej. Sigilo como FUE con Furia) y con esa se suma el bono.
     eff_ability = getattr(mods, "ability_override", None) or skill_ability(name)

@@ -43,6 +43,7 @@ from .rules.classes.monk import (
     MonkFeatures, MartialArtsBonusAction, apply_monk,
     AscendantDragonFeatures, apply_ascendant_dragon,
     AstralSelfFeatures, apply_astral_self,
+    DrunkenMasterFeatures, apply_drunken_master,
 )
 from .rules.classes.barbarian.subclasses.battlerager import (
     BattleragerFeatures, SpikedArmorAction, apply_battlerager,
@@ -177,6 +178,8 @@ __all__ = [
     "apply_ascendant_dragon",
     "AstralSelfFeatures",
     "apply_astral_self",
+    "DrunkenMasterFeatures",
+    "apply_drunken_master",
     "Monster",
     "MultiattackAction",
     "NaturalWeapon", "PackTactics", "Parry", "PlayerCharacter",
