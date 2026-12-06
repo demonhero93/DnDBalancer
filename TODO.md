@@ -406,6 +406,267 @@ O30 · Subclase Way of the Drunken Master (Xanathar's Guide to Everything) — [
    Master de las subclases pendientes del Monk; mantén el resto).
    Commit: "O30f: cierre de Drunken Master".
 
+O31 · Subclase Warrior of the Elements (PHB 2024) — [0/6]
+- [ ] O31a · Reconocimiento y plan: lee la receta del Monk,
+   docs/clases/monk.md, docs/clases/ascendant_dragon.md y
+   docs/clases/astral_self.md. Localiza con MAPA.md/graphify: cómo O28-O29
+   implementaron el estado temporal con duración en rondas y fin por
+   Incapacitado; el punto de extensión de tipos alternativos del golpe
+   sin armas; cómo se hacen resistencias temporales (O28d); cómo se
+   implementó Empowered Arms (O29d); la política de rules/area.py para
+   esferas, auras y criaturas "a ≤5 ft"; cómo se ofrecen las acciones
+   adicionales (O27d) y las acciones normales del turno; el hook
+   `on_turn_start`. Responde por escrito en la entrada de PASOS y
+   escribe el checklist en TODO.md.
+   Commit: "O31a: plan de Warrior of the Elements y reconocimiento".
+- [ ] O31b · Esqueleto y nivel 3: módulo de la subclase, registro,
+   ValueError por nivel/clase, Elemental Attunement (activación al
+   inicio del turno, 1 PF, 100 rondas, fin por Incapacitado),
+   Elemental Strikes integrado en la decisión de tipos del golpe sin
+   armas, y los DATOS (Reach, empuje/atracción, Manipulate Elements,
+   Stride of the Elements).
+   Commit: "O31b: esqueleto de Warrior of the Elements y Elemental Attunement".
+- [ ] O31c · Elemental Burst (nivel 6): acción, 2 PF, esfera por
+   area.py, salvación de Destreza, 3 dados, mitad si supera, tipo por
+   `pick`, sin tratarla como conjuro.
+   Commit: "O31c: Elemental Burst".
+- [ ] O31d · Elemental Epitome (parte 1, nivel 17): Damage Resistance
+  (una pick por turno) y Empowered Strikes de la subclase (una vez por
+  turno).
+  Commit: "O31d: Damage Resistance y Empowered Strikes de Elemental Epitome".
+- [ ] O31e · Elemental Epitome (parte 2): Destructive Stride (Step of
+  the Wind gratuito como opción de acción adicional solo en esta
+  subclase, daño a enemigos por area.py, una vez por criatura y turno).
+  Commit: "O31e: Destructive Stride".
+- [ ] O31f · Cierre: escenario dorado explícito
+  `subclase_monk_elements_17` (nivel 17, gladiador, ogro y un campeón
+  aliado, como el del Thief; añade enemigos suficientes para que Burst y
+  Destructive Stride se ofrezcan; los escenarios existentes NO cambian),
+  docs/clases/elements.md completo, índices de §5, `python tools/mapa.py`,
+  verificación completa y `graphify update .`. Actualiza "ESTADO
+  ACTUAL" (O0-O31 cerrados) y deja en TODO.md solo lo pendiente real
+  (quita Warrior of the Elements de las subclases pendientes del Monk;
+  mantén el resto).
+  Commit: "O31f: cierre de Warrior of the Elements".
+
+O32 · Subclase Way of the Kensei (Xanathar's Guide to Everything) — [0/6]
+- [ ] O32a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md
+  y la doc de una subclase ya hecha. Localiza con MAPA.md/graphify y
+  responde por escrito en la entrada de PASOS: cómo guardan los PJ sus
+  armas y las propiedades de las armas (heavy, special, ranged, finesse,
+  bono mágico); el helper de "arma de Monje" de O27c; cómo se decide el
+  arma de cada ataque (aleatoria uniforme) y si hay ataques a distancia de
+  PJ; si el motor modela qué empuña un PJ; en qué orden se resuelven
+  acción y acción adicional en un turno (clave para Kensei's Shot); cómo
+  decide el motor si un ataque es "mágico" para las resistencias; dónde y
+  cómo se haría un reroll de ataque fallado. Escribe el checklist en
+  TODO.md.
+  Commit: "O32a: plan de Kensei y reconocimiento".
+- [ ] O32b · Esqueleto y nivel 3 (parte 1): módulo de la subclase,
+  registro, ValueError, Kensei Weapons (declaración, validación, topes
+  por nivel, punto de extensión de armas de Monje adicionales) y Way of
+  the Brush como dato.
+  Commit: "O32b: esqueleto de Kensei y armas kensei".
+- [ ] O32c · Nivel 3 (parte 2): Agile Parry y Kensei's Shot (o su
+  registro como dato si el orden del turno lo impide).
+  Commit: "O32c: Agile Parry y Kensei's Shot".
+- [ ] O32d · One with the Blade (nivel 6): Magic Kensei Weapons, Deft
+  Strike y el tipo de arma adicional.
+  Commit: "O32d: One with the Blade".
+- [ ] O32e · Sharpen the Blade (nivel 11) y Unerring Accuracy (nivel
+  17), con sus tipos de arma adicionales.
+  Commit: "O32e: Sharpen the Blade y Unerring Accuracy".
+- [ ] O32f · Cierre: escenario dorado explícito
+  `subclase_monk_kensei_17` (nivel 17, gladiador, ogro y un campeón
+  aliado, como el del Thief; con un arma kensei cuerpo a cuerpo y otra a
+  distancia; los escenarios existentes NO cambian), docs/clases/kensei.md
+  completo, índices de §5, `python tools/mapa.py`, verificación completa
+  y `graphify update .`. Actualiza "ESTADO ACTUAL" y deja en TODO.md solo
+  lo pendiente real (quita Kensei de las subclases pendientes del Monk;
+  mantén el resto y cualquier nota de Kensei's Shot).
+  Commit: "O32f: cierre de Kensei".
+
+O33 · Subclase Way of the Long Death (Sword Coast Adventurer's Guide) — [6/6]
+- [x] O33a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md y la
+  doc de una subclase ya hecha. Localiza con MAPA.md/graphify y responde por
+  escrito en la entrada de PASOS: qué hook o mecanismo avisa de que una criatura
+  cae a 0 PG y qué datos da (quién, con qué tipo de ataque); cómo funcionan los
+  PG temporales en el modelo y si se acumulan; cómo se aplicó la condición
+  Frightened con duración y origen en O28d; la política de rules/area.py para
+  áreas centradas en el Monje (¿incluye aliados?); el hook de supervivencia a 0 PG
+  y cómo trata la muerte instantánea; el helper de "enemigos a ≤5 ft". Escribe
+  el checklist en TODO.md.
+  Commit: "O33a: plan de Long Death y reconocimiento".
+- [x] O33b · Esqueleto y nivel 3: módulo de la subclase, registro, ValueError,
+  Touch of Death (muertes cuerpo a cuerpo y por rasgos a ≤5 ft, PG temporales
+  sin acumular).
+  Commit: "O33b: esqueleto de Long Death y Touch of Death".
+- [x] O33c · Hour of Reaping (nivel 6): acción sin coste, área centrada en el
+  Monje con aliados incluidos por area.py, salvación de Sabiduría, Frightened
+  hasta el final del siguiente turno del Monje.
+  Commit: "O33c: Hour of Reaping".
+- [x] O33d · Mastery of Death (nivel 11): 1 PF para quedarse a 1 PG.
+  Commit: "O33d: Mastery of Death".
+- [x] O33e · Touch of the Long Death (nivel 17): acción, 1 a 10 PF, salvación
+  de Constitución, 2d10 necróticos por PF, mitad si supera.
+  Commit: "O33e: Touch of the Long Death".
+- [x] O33f · Cierre: escenario dorado explícito `subclase_monk_long_death_17`
+  (nivel 17, gladiador, ogro y un campeón aliado, como el del Thief; con ≥2
+  enemigos para que ambas acciones se ofrezcan y con el aliado dentro del área
+  de Hour of Reaping; los escenarios existentes NO cambian), docs/clases/long_death.md
+  completo, índices de §5, `python tools/mapa.py`, verificación completa y
+  `graphify update .`. Actualiza "ESTADO ACTUAL" y deja en TODO.md solo lo
+  pendiente real (quita Long Death de las subclases pendientes del Monk; mantén
+  el resto).
+  Commit: "O33f: cierre de Long Death".
+
+O34 · Subclase Warrior of Mercy (PHB 2024) — [6/6]
+- [x] O34a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md y la
+  doc de una subclase ya hecha. Localiza con MAPA.md/graphify y responde por
+  escrito en la entrada de PASOS: el mecanismo de curación (Second Wind,
+  hechizos, etc.) y su semántica a 0 PG; cómo se eligen aliados cercanos en
+  rules/area.py; el punto de extensión de variantes de Flurry de O30e y cómo se
+  estructura un Flurry (huecos de golpe); cómo se ofrecen las Magic actions y
+  las acciones normales; el patrón de condición con duración "hasta el final
+  del siguiente turno del dueño" (O33c); el patrón de reserva por combate; qué
+  condiciones modela el motor de entre Blinded, Deafened, Paralyzed, Poisoned y
+  Stunned. Escribe el checklist en TODO.md.
+  Commit: "O34a: plan de Mercy y reconocimiento".
+- [x] O34b · Esqueleto y Hand of Harm: módulo de la subclase, registro, ValueError
+  por nivel/clase, Implements of Mercy como dato, Hand of Harm (una vez por
+  turno, 1 PF, daño necrótico).
+  Commit: "O34b: esqueleto de Mercy y Hand of Harm".
+- [x] O34c · Hand of Healing: Magic action, selección de objetivo, curación sin
+  superar PG máximos, y la sustitución de UN golpe de Flurry (ampliando el
+  punto de extensión de variantes de Flurry).
+  Commit: "O34c: Hand of Healing".
+- [x] O34d · Physician's Touch (nivel 6): Poisoned tras Hand of Harm y fin de
+  condiciones con Hand of Healing (incluida la elegibilidad por condición con
+  PG al máximo).
+  Commit: "O34d: Physician's Touch".
+- [x] O34e · Flurry of Healing and Harm (nivel 11): reserva de usos por combate,
+  sustitución de todos los golpes y Hand of Harm gratis en un golpe de Flurry;
+  Hand of Ultimate Mercy como dato y nota en TODO.md.
+  Commit: "O34e: Flurry of Healing and Harm".
+- [x] O34f · Cierre: escenario dorado explícito `subclase_monk_mercy_17` (nivel
+  17, gladiador, ogro y un campeón aliado, como el del Thief; asegúrate de que
+  el aliado recibe daño para que las curaciones se ofrezcan; los escenarios
+  existentes NO cambian), docs/clases/mercy.md completo, índices de §5,
+  `python tools/mapa.py`, verificación completa y `graphify update .`.
+  Actualiza "ESTADO ACTUAL" y deja en TODO.md solo lo pendiente real (quita
+  Mercy de las subclases pendientes del Monk; mantén el resto y la nota de
+  revivir). Commit: "O34f: cierre de Mercy".
+
+O35 · Subclase Warrior of the Open Hand (PHB 2024) — [6/6]
+- [x] O35a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md y la
+  doc de una subclase ya hecha. Localiza con MAPA.md/graphify y responde por
+  escrito en la entrada de PASOS: cómo se estructura un Flurry y si el ataque
+  sabe que viene de Flurry; la condición Prone y cómo se aplica con salvación
+  (Trip Attack, Topple); el hook `blocks_condition` para inmunidades; el
+  mecanismo de curación propia y su semántica a 0 PG; el patrón de reserva por
+  combate (O34e); la sustitución de un ataque de la acción Atacar (O28c) y el
+  cálculo de salvación con mitad de daño; el patrón de marcas sobre un objetivo
+  y su limpieza; qué pasa al morir una criatura marcada. Escribe el checklist
+  en TODO.md.
+  Commit: "O35a: plan de Open Hand y reconocimiento".
+- [x] O35b · Esqueleto y nivel 3: módulo de la subclase, registro, ValueError
+  por nivel/clase, Open Hand Technique (Topple siempre que proceda; Addle y
+  Push como datos) y la marca de origen Flurry si hace falta.
+  Commit: "O35b: esqueleto de Open Hand y Open Hand Technique".
+- [x] O35c · Wholeness of Body (nivel 6) y Fleet Step como dato (nivel 11).
+  Commit: "O35c: Wholeness of Body y Fleet Step".
+- [x] O35d · Quivering Palm (parte 1): marca de vibraciones, inicio con 4 PF,
+  un solo objetivo, fin de las vibraciones si el objetivo muere.
+  Commit: "O35d: inicio de Quivering Palm".
+- [x] O35e · Quivering Palm (parte 2): terminar las vibraciones sustituyendo un
+  ataque de la acción Atacar, salvación de Constitución, 10d12 de fuerza (mitad
+  si supera).
+  Commit: "O35e: fin de Quivering Palm".
+- [x] O35f · Cierre: escenario dorado explícito
+  `subclase_monk_open_hand_17` (nivel 17, gladiador, ogro y un campeón aliado,
+  como el del Thief; asegúrate de que el Monje usa Flurry, de que hay un
+  objetivo que no esté Prone y de que los PF alcanzan para Quivering Palm; los
+  escenarios existentes NO cambian), docs/clases/open_hand.md completo, índices
+  de §5, `python tools/mapa.py`, verificación completa y `graphify update .`.
+  Actualiza "ESTADO ACTUAL" y deja en TODO.md solo lo pendiente real (quita
+  Open Hand de las subclases pendientes del Monk; mantén el resto, p. ej.
+  Warrior of Shadow). Commit: "O35f: cierre de Open Hand".
+
+O36 · Subclase Warrior of Shadow (PHB 2024) — [6/6]
+- [x] O36a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md y la
+  doc de una subclase ya hecha. Localiza con MAPA.md/graphify y responde por
+  escrito en la entrada de PASOS: el orden acción/acción adicional (respuesta de
+  O32a); cómo se implementa Steady Aim y cómo se consume una ventaja "en el
+  siguiente ataque"; cómo funciona la condición Invisible (qué la rompe, cómo la
+  persiste Superior Invisibility); cómo se ofrece y cuesta Flurry of Blows
+  (O27d) y dónde poner el punto de extensión de coste; el patrón de Magic action;
+  el patrón de estado temporal con fin por Incapacitado; cómo se hace el golpe
+  sin armas con objetivo `pick` fuera de la acción Atacar. Escribe el checklist
+  en TODO.md.
+  Commit: "O36a: plan de Shadow y reconocimiento".
+- [x] O36b · Esqueleto y nivel 3: módulo de la subclase, registro, ValueError
+  por nivel/clase, los tres DATOS de Shadow Arts (Darkness, Darkvision, Shadowy
+  Figments), nota de TODO sobre Darkness y sobre el modelo de luz.
+  Commit: "O36b: esqueleto de Shadow y datos de Shadow Arts".
+- [x] O36c · Shadow Step (nivel 6): ventaja en el siguiente ataque cuerpo a
+  cuerpo (o registro como dato si el orden del turno lo impide).
+  Commit: "O36c: Shadow Step".
+- [x] O36d · Improved Shadow Step (nivel 11): 1 PF, golpe sin armas inmediato
+  con ventaja.
+  Commit: "O36d: Improved Shadow Step".
+- [x] O36e · Cloak of Shadows (nivel 17): Magic action de 3 PF, Invisible
+  persistente, Shadow Flurry con el punto de extensión de coste de Flurry,
+  Partially Incorporeal como dato.
+  Commit: "O36e: Cloak of Shadows".
+- [x] O36f · Cierre: escenario dorado explícito
+  `subclase_monk_shadow_17` (nivel 17, gladiador, ogro y un campeón aliado,
+  como el del Thief; los escenarios existentes NO cambian),
+  docs/clases/shadow.md completo, índices de §5, `python tools/mapa.py`,
+  verificación completa y `graphify update .`. Actualiza "ESTADO ACTUAL" y deja
+  en TODO.md solo lo pendiente real: quita Warrior of Shadow de las subclases
+  pendientes del Monk (con esta, las cuatro del PHB 2024 quedan hechas; mantén
+  "otras a decidir por el maintainer") y conserva las notas de Darkness, modelo
+  de luz, revivir combatientes y Kensei's Shot si siguen vigentes.
+  Commit: "O36f: cierre de Shadow".
+
+O37 · Subclase Way of the Sun Soul (SCAG/XGE) — [7/7]
+- [x] O37a · Reconocimiento y plan: lee la receta del Monk, docs/clases/monk.md, AGENTS.md
+  §6 y docs/clases/hechizos_pj.md, y la doc de una subclase ya hecha. Localiza con
+  MAPA.md/graphify y responde por escrito en la entrada de PASOS: cómo lanza hechizos el
+  Eldritch Knight (¿con espacios?, ¿se puede lanzar sin espacios?, ¿se puede elegir nivel
+  superior?, ¿escalado por nivel?); cómo se carga un hechizo de la API y qué formato tienen
+  las fixtures; cómo se hace un ataque de hechizo a distancia de PJ y una opción de ataque
+  especial del PJ (Psychic Blades); el orden acción/acción adicional (respuesta de O32a/O36a)
+  y qué significa para Sun Bolt (bonus) y Arc Strike; la política de rules/area.py para
+  conos y esferas; el mecanismo de represalias y de reacción única por ronda. DECIDE el
+  camino A o B de Searing Arc Strike y regístralo. Escribe el checklist en TODO.md.
+  Commit: "O37a: plan de Sun Soul y reconocimiento".
+- [x] O37b · Esqueleto y nivel 3 (parte 1): módulo de la subclase, registro, ValueError por
+  nivel/clase, Radiant Sun Bolt como opción de ataque de la acción Atacar (ataque de hechizo a
+  distancia, daño radiante, sin Stunning Strike).
+  Commit: "O37b: esqueleto de Sun Soul y Radiant Sun Bolt".
+- [x] O37c · Radiant Sun Bolt como acción adicional (1 PF, dos ataques, solo si usó Sun Bolt
+  en la acción Atacar de este turno) o su registro como dato si el orden del turno lo impide.
+  Commit: "O37c: Radiant Sun Bolt como acción adicional".
+- [x] O37d · Searing Arc Strike (nivel 6): Burning Hands (camino A o B), PF 2 a nivel//2,
+  escalado por nivel, cono por area.py.
+  Commit: "O37d: Searing Arc Strike".
+- [x] O37e · Searing Sunburst (nivel 11): acción, esfera de 20 ft por area.py, salvación de
+  Constitución, 2d6 + 2d6 por PF (0-3), sin mitad.
+  Commit: "O37e: Searing Sunburst".
+- [x] O37f · Sun Shield (nivel 17): reacción de 5 + Sab radiante a quien impacta cuerpo a
+  cuerpo, reparto de la reacción única.
+  Commit: "O37f: Sun Shield".
+- [x] O37g · Cierre: escenario dorado explícito `subclase_monk_sun_soul_17` (nivel 17,
+  gladiador, ogro y un campeón aliado, como el del Thief; con ≥2 enemigos para que
+  Sunburst y Arc Strike se ofrezcan y con enemigos que atacan cuerpo a cuerpo para que Sun
+  Shield se active; los escenarios existentes NO cambian), docs/clases/sun_soul.md completo,
+  índices de §5, `python tools/mapa.py`, verificación completa y `graphify update .`.
+  Actualiza "ESTADO ACTUAL" y deja en TODO.md solo lo pendiente real (quita Sun Soul de las
+  subclases pendientes del Monk; mantén el resto y las notas vigentes: Darkness, modelo de
+  luz, revivir combatientes, Kensei's Shot/Shadow Step/Sun Soul si dependen del orden del
+  turno). Commit: "O37g: cierre de Sun Soul".
+
 ## DUDAS DE REGLA
 
 (Formato de §6.1.4: `DUDA DE REGLA: <habilidad> — <qué no quedó
@@ -439,13 +700,16 @@ se movi? a la configuraci?n global con el nombre `AGENTS-rldyour-overlay.md`.
   como paso propio: resembrar cambiaría picks de creación (comportamiento).
 
 ### Monje: subclases pendientes (PHB 2024)
-- Warrior of Mercy (PHB 2024)
-- Warrior of Shadow (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
-- Warrior of the Elements (PHB 2024) — hechizos/concentración, fuera de alcance; dato sin efecto congelado
-- Warrior of the Open Hand (PHB 2024)
+- Warrior of Mercy (PHB 2024) — **COMPLETADO (O34)**
+- Warrior of Shadow (PHB 2024) — **COMPLETADO (O36)**
+- Warrior of the Elements (PHB 2024) — **COMPLETADO (O31)**
+- Warrior of the Open Hand (PHB 2024) — **COMPLETADO (O35)**
 - Way of the Ascendant Dragon (Fizban's) — **COMPLETADO (O28)**
 - Way of the Astral Self (Tasha's) — **COMPLETADO (O29)**
-- Way of the Drunken Master (XGE) — **EN PROGRESO (O30)**
+- Way of the Drunken Master (XGE) — **COMPLETADO (O30)**
+- Way of the Kensei (XGE) — **COMPLETADO (O32)**
+- Way of the Long Death (SCAG) — **COMPLETADO (O33)**
+- Way of the Sun Soul (SCAG/XGE) — **COMPLETADO (O37)**
 - Otras a decidir por el maintainer
 
 

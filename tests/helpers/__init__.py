@@ -173,13 +173,16 @@ def pj_picaro(level: int = 5, hp: int = 50, ac: int = 14,
 
 
 def pj_monje(level: int = 5, hp: int = 50, ac: int = 14,
-             **kwargs) -> PlayerCharacter:
-    return PlayerCharacter(
-        name="Monje", max_hp=hp, ac=ac, level=level,
+             name: str = "Monje", max_hp: int | None = None, current_hp: int | None = None, **kwargs) -> PlayerCharacter:
+    pj = PlayerCharacter(
+        name=name, max_hp=max_hp if max_hp is not None else hp, ac=ac, level=level,
         abilities=abilities("fisico14"),
         attacks=[Attack("Golpe sin armas", "1d1", ability="dex",
                         damage_type="bludgeoning",
                         properties={"finesse"})], **kwargs)
+    if current_hp is not None:
+        pj.hp = current_hp
+    return pj
 
 
 def pj_guerrero500(name: str = "Guerrero", hp: int = 500,
@@ -555,6 +558,9 @@ class _RngNo:
 
     def randrange(self, n: int) -> int:
         return 0
+
+    def randint(self, a: int, b: int) -> int:
+        return a
 
 
 class _RngFalla:

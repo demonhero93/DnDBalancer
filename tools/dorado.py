@@ -56,9 +56,22 @@ def _escenarios_subclases() -> dict[str, dict]:
 
     Storm Herald tiene tres claves de registro para sus entornos; se toma
     Desert como configuración representativa de esa única subclase.
+    Kensei se omite porque tiene escenario personalizado con armas kensei.
+    Long Death se omite porque tiene escenario personalizado con área y aliados.
+    Mercy se omite porque tiene escenario personalizado con aliados para curaciones.
+    Open Hand se omite porque tiene escenario personalizado con Flurry y Quivering Palm.
+    Shadow se omite porque tiene escenario personalizado con Shadow Step, Improved Shadow Step y Cloak of Shadows.
+    Sun Soul se omite porque tiene escenario personalizado con Radiant Sun Bolt, Searing Arc Strike, Searing Sunburst y Sun Shield.
     """
     escenarios: dict[str, dict] = {}
     vistos: set[tuple[str, str]] = set()
+    # Marcar Kensei, Long Death, Mercy, Open Hand, Shadow y Sun Soul como ya vistos para saltar su generación automática
+    vistos.add(("monk", "kensei"))
+    vistos.add(("monk", "long_death"))
+    vistos.add(("monk", "mercy"))
+    vistos.add(("monk", "open_hand"))
+    vistos.add(("monk", "shadow"))
+    vistos.add(("monk", "sun_soul"))
     for clase, definicion in sorted(CLASSES.items()):
         for clave, subclase in sorted(definicion.subclasses.items()):
             grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
@@ -208,6 +221,116 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Kensei a nivel 17: dos enemigos y un aliado
+    # para Kensei Weapons (melee + ranged), Agile Parry, Kensei's Shot,
+    # One with the Blade (Magic Kensei Weapons + Deft Strike),
+    # Sharpen the Blade, Unerring Accuracy.
+    escenarios["subclase_monk_kensei_17"] = {
+        "class_name": "monk",
+        "subclass_name": "kensei",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+        "kensei_weapons": ("Espada kensei", "Arco kensei"),
+        "attacks": [("Espada kensei", "1d8", "dex", "melee"),
+                    ("Arco kensei", "1d8", "dex", "ranged")],
+    }
+    # Escenario extra del Long Death a nivel 17: dos enemigos y un aliado
+    # para Touch of Death (PG temporales), Hour of Reaping (área con aliados),
+    # Mastery of Death (supervivencia), Touch of the Long Death (necrótico).
+    escenarios["subclase_monk_long_death_17"] = {
+        "class_name": "monk",
+        "subclass_name": "long_death",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Mercy a nivel 17: dos enemigos y un aliado
+    # para Hand of Harm (necrótico), Hand of Healing (curación a aliado
+    # herido en combate), Flurry of Healing and Harm (sustitución
+    # masiva de golpes por curaciones y Hand of Harm gratis),
+    # Physician's Touch (Poisoned + fin de condiciones).
+    escenarios["subclase_monk_mercy_17"] = {
+        "class_name": "monk",
+        "subclass_name": "mercy",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Open Hand a nivel 17: dos enemigos y un aliado
+    # para Open Hand Technique (Topple en Flurry), Wholeness of Body
+    # (curación propia), y Quivering Palm (inicio y fin de vibraciones).
+    escenarios["subclase_monk_open_hand_17"] = {
+        "class_name": "monk",
+        "subclass_name": "open_hand",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Shadow a nivel 17: dos enemigos y un aliado
+    # para Shadow Step (ventaja en ataque melee), Improved Shadow Step
+    # (1 PF, golpe inmediato con ventaja), Cloak of Shadows (Invisible
+    # persistente + Shadow Flurry), Partially Incorporeal (dato).
+    escenarios["subclase_monk_shadow_17"] = {
+        "class_name": "monk",
+        "subclass_name": "shadow",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Sun Soul a nivel 17: dos enemigos y un aliado
+    # para Radiant Sun Bolt (ataques a distancia), Searing Arc Strike
+    # (cono Burning Hands), Searing Sunburst (esfera 20 ft) y Sun Shield
+    # (reacción daño radiante).
+    escenarios["subclase_monk_sun_soul_17"] = {
+        "class_name": "monk",
+        "subclass_name": "sun_soul",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
     # Escenario extra del Arcane Trickster a nivel 17: dos enemigos
     # (uno lanzador: lich) y un aliado para Spell Thief.
     escenarios["subclase_rogue_arcane_trickster_17"] = {
@@ -270,12 +393,14 @@ def _combatiente_subclase(escenario: dict) -> object:
         plantilla_nombre = clase
     habilidades = (plantilla.get("skill_proficiencies", ())
                    if perfil_especifico else ())
+    # Usar ataques personalizados del escenario si existen, sino los de la plantilla
+    ataques_datos = escenario.get("attacks", plantilla.get("attacks", []))
     ataques = [
         main.Attack(
             datos[0], datos[1], ability=datos[2],
             range_type=main.AttackRange(datos[3] if len(datos) > 3 else "melee"),
         )
-        for datos in plantilla["attacks"]
+        for datos in ataques_datos
     ]
     pj = main.PlayerCharacter(
         name=f"{plantilla_nombre} [{escenario['subclass_name']}]",
@@ -292,6 +417,9 @@ def _combatiente_subclase(escenario: dict) -> object:
     )
     subclase = CLASSES[clase].subclasses[escenario["subclass_name"]]
     extras: dict = {"rng": random.Random(escenario["seed"] ^ 0xC1A55)}
+    # Pasar kensei_weapons si el escenario lo especifica
+    if "kensei_weapons" in escenario:
+        extras["kensei_weapons"] = escenario["kensei_weapons"]
     if subclase.spellcasting is not None:
         from dnd_sim.data.class_spells import load_class_spell_list
         extras["lista"] = load_class_spell_list(

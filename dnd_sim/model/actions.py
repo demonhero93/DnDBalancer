@@ -136,6 +136,9 @@ class CombatContext:
     # reciben su efecto fuera del turno propio. Lo ponen las llamadas de
     # reacción con una copia superficial del contexto.
     is_reaction: bool = False
+    # True mientras se resuelven golpes de Flurry of Blows (para
+    # Open Hand Technique).
+    in_flurry: bool = False
 
     @property
     def enemies(self) -> list:

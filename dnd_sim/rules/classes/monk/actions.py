@@ -69,16 +69,19 @@ class MartialArtsBonusAction(CombatAction):
 class FlurryOfBlowsAction(CombatAction):
     """Flurry of Blows (nivel 2): acción adicional; gasta 1 PF; hace 2
     golpes sin armas (3 desde nivel 10, Heightened Focus). NO exige
-    haber usado Atacar. Se ofrece solo con ≥1 PF. Es alternativa al
-    golpe adicional gratuito de Martial Arts: ambas opciones viven en
-    la acción adicional.
+    haber usado Atacar. Se ofrece solo con ≥1 PF (o 0 PF si un rasgo
+    modifica el coste via ``get_flurry_cost_modifier``). Es alternativa
+    al golpe adicional gratuito de Martial Arts: ambas opciones viven
+    en la acción adicional.
 
-    Punto de extensión para subclases: si el rasgo del Monje define
-    ``get_flurry_variant(actor, ctx, rng)`` y devuelve un dict con
-    "max_attacks", "distinct_targets", "cost_pf_extra" y "enemies_pool",
-    se usa esa variante (p. ej. Intoxicated Frenzy del Drunken Master
-    nivel 17). La decisión entre Flurry normal y variante es `pick`
-    uniforme y la hace el rasgo de la subclase.
+    Puntos de extensión para subclases:
+    - ``get_flurry_variant(actor, ctx, rng)``: devuelve un dict con
+      "max_attacks", "distinct_targets", "cost_pf_extra",
+      "enemies_pool", "allow_healing_substitution", etc. (p. ej.
+      Intoxicated Frenzy, Warrior of Mercy Hand of Healing).
+    - ``get_flurry_cost_modifier(actor, ctx)``: devuelve el coste en PF
+      (0 = gratis, 1 = normal, >1 = extra). Usado por Shadow Flurry
+      (Cloak of Shadows nivel 17).
     """
 
     def __init__(self) -> None:
@@ -94,7 +97,14 @@ class FlurryOfBlowsAction(CombatAction):
         rasgo = _rasgo(actor)
         if rasgo is None or rasgo.level < 2:
             return False
-        if rasgo.focus_points_current <= 0:
+        # Punto de extensión: modificador del coste de Flurry (p. ej. Shadow Flurry)
+        cost_modifier = 1
+        for trait in getattr(actor, "traits", None) or []:
+            metodo = getattr(trait, "get_flurry_cost_modifier", None)
+            if callable(metodo):
+                cost_modifier = metodo(actor, ctx)
+                break
+        if rasgo.focus_points_current < cost_modifier:
             return False
         if rasgo.flurry_used_this_turn:
             return False
@@ -109,19 +119,29 @@ class FlurryOfBlowsAction(CombatAction):
         rng = getattr(context, "rng", None)
         if rasgo is None or rasgo.level < 2 or rng is None:
             return
-        if rasgo.focus_points_current <= 0 or rasgo.flurry_used_this_turn:
+        # Punto de extensión: modificador del coste de Flurry (p. ej. Shadow Flurry)
+        cost_modifier = 1
+        for trait in getattr(actor, "traits", None) or []:
+            metodo = getattr(trait, "get_flurry_cost_modifier", None)
+            if callable(metodo):
+                cost_modifier = metodo(actor, context)
+                break
+        if rasgo.focus_points_current < cost_modifier or rasgo.flurry_used_this_turn:
             return
         from ....core.targeting import valid_targets
         from ....engine.combat import attack_roll
         from ....model.attack import Attack
 
-        # Punto de extensión: variante de Flurry (p. ej. Intoxicated Frenzy)
+        # Punto de extensión: variante de Flurry (p. ej. Intoxicated Frenzy,
+        # Warrior of Mercy Hand of Healing)
         variant = None
+        variant_source = None
         for trait in getattr(actor, "traits", None) or []:
             metodo = getattr(trait, "get_flurry_variant", None)
             if callable(metodo):
                 variant = metodo(actor, context, rng)
                 if variant is not None:
+                    variant_source = trait
                     break
 
         enemies = valid_targets(actor, ctx=context)
@@ -129,44 +149,96 @@ class FlurryOfBlowsAction(CombatAction):
             return
 
         if variant is not None:
-            # Variante de Flurry (ej. Intoxicated Frenzy)
-            max_attacks = variant["max_attacks"]
-            distinct = variant.get("distinct_targets", False)
-            enemies_pool = variant.get("enemies_pool", enemies)
-            cost_extra = variant.get("cost_pf_extra", 0)
+            # Variante Intoxicated Frenzy (Drunken Master): usa claves
+            # "max_attacks", "distinct_targets", "enemies_pool", "cost_pf_extra"
+            if "max_attacks" in variant:
+                max_attacks = variant["max_attacks"]
+                distinct = variant.get("distinct_targets", False)
+                enemies_pool = variant.get("enemies_pool", enemies)
+                cost_extra = variant.get("cost_pf_extra", 0)
 
-            # Gastar PF extra si corresponde (el coste base de 1 PF se gasta abajo)
-            if cost_extra > 0:
-                rasgo.focus_points_current -= cost_extra
+                if cost_extra > 0:
+                    rasgo.focus_points_current -= cost_extra
 
-            rasgo.focus_points_current -= 1
-            rasgo.flurry_used_this_turn = True
-            _log_line(context, f"{actor.name} usa Flurry of Blows "
-                               f"(variante Frenzy: {max_attacks} golpes, "
-                               f"PF restantes: {rasgo.focus_points_current})")
+                rasgo.focus_points_current -= cost_modifier
+                rasgo.flurry_used_this_turn = True
+                _log_line(context, f"{actor.name} usa Flurry of Blows "
+                                   f"(variante Frenzy: {max_attacks} golpes, "
+                                   f"PF restantes: {rasgo.focus_points_current})")
 
-            # Cada golpe a enemigo distinto (sin repetición)
-            pool = list(enemies_pool)
-            for i in range(max_attacks):
-                if not pool:
-                    break
-                target = pick(rng, pool)
-                pool.remove(target)
-                golpe = Attack("Golpe sin armas", "1d1", ability="dex",
-                               damage_type="bludgeoning",
-                               properties={"finesse"})
-                attack_roll(actor, target, golpe, rng, context.log, ctx=context)
-            return
+                pool = list(enemies_pool)
+                for i in range(max_attacks):
+                    if not pool:
+                        break
+                    target = pick(rng, pool)
+                    if distinct:
+                        pool.remove(target)
+                    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                                   damage_type="bludgeoning",
+                                   properties={"finesse"})
+                    attack_roll(actor, target, golpe, rng, context.log, ctx=context)
+                return
 
-        # Flurry normal
+            # Variante Warrior of Mercy (Hand of Healing en Flurry): usa claves
+            # "allow_healing_substitution", "max_healing_substitutions",
+            # "healing_costs_pf", "uses_flurry_healing_harm"
+            if variant.get("allow_healing_substitution"):
+                max_subs = variant.get("max_healing_substitutions", 1)
+                healing_costs_pf = variant.get("healing_costs_pf", False)
+                uses_flurry_hh = variant.get("uses_flurry_healing_harm", False)
+
+                rasgo.focus_points_current -= cost_modifier
+                rasgo.flurry_used_this_turn = True
+
+                num_golpes = 3 if rasgo.heightened_focus else 2
+
+                _log_line(context, f"{actor.name} usa Flurry of Blows "
+                                   f"(variante Mercy: {num_golpes} huecos, "
+                                   f"máx {max_subs} curaciones, "
+                                   f"PF restantes: {rasgo.focus_points_current})")
+
+                # Marcar que estamos en Flurry para Open Hand Technique
+                context.in_flurry = True
+                substitutions_made = 0
+                for i in range(num_golpes):
+                    # Decidir: golpe normal o Hand of Healing (solo si quedan subs)
+                    use_healing = False
+                    if substitutions_made < max_subs:
+                        # Verificar si hay objetivos elegibles
+                        elegibles = []
+                        if variant_source is not None:
+                            elegibles = variant_source._objetivos_elegibles_curacion(actor, context)
+                        if elegibles:
+                            use_healing = pick(rng, ("golpe", "curacion")) == "curacion"
+                    if use_healing:
+                        if variant_source is not None:
+                            substitutions_made = variant_source.execute_hand_of_healing_in_flurry(
+                                actor, context, rng, substitutions_made, max_subs)
+                        continue
+
+                    # Golpe sin armas normal
+                    enemies_now = valid_targets(actor, ctx=context)
+                    if not enemies_now:
+                        break
+                    target = pick(rng, enemies_now)
+                    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                                   damage_type="bludgeoning",
+                                   properties={"finesse"})
+                    attack_roll(actor, target, golpe, rng, context.log, ctx=context)
+                context.in_flurry = False
+                return
+
+        # Flurry normal (sin variante)
         num_golpes = 3 if rasgo.heightened_focus else 2
 
-        rasgo.focus_points_current -= 1
+        rasgo.focus_points_current -= cost_modifier
         rasgo.flurry_used_this_turn = True
         _log_line(context, f"{actor.name} usa Flurry of Blows "
                            f"({num_golpes} golpes, PF restantes: "
                            f"{rasgo.focus_points_current})")
 
+        # Marcar que estamos en Flurry para Open Hand Technique
+        context.in_flurry = True
         # Cada golpe es un ataque normal (puede activar Stunning Strike)
         for i in range(num_golpes):
             enemies = valid_targets(actor, ctx=context)
@@ -177,6 +249,7 @@ class FlurryOfBlowsAction(CombatAction):
                            damage_type="bludgeoning",
                            properties={"finesse"})
             attack_roll(actor, target, golpe, rng, context.log, ctx=context)
+        context.in_flurry = False
 
 
 class PatientDefenseAction(CombatAction):

@@ -42,7 +42,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/encounter.py · 495 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 279 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
-- dnd_sim/model/actions.py · 509 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
+- dnd_sim/model/actions.py · 512 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
 - dnd_sim/model/combatant.py · 581 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
@@ -75,11 +75,18 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/actions.py · 128 · Acciones bonus de Rune Knight (Giant's Might e invocación de runas). · GiantsMightAction, RuneInvokeAction
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/features.py · 527 · Rasgo Rune Knight: runas, Giant's Might y sus estados. · RuneKnightFeatures
 - dnd_sim/rules/classes/fighter/subclasses/samurai.py · 332 · Subclase Samurai (Samurái, XGE) del Guerrero. · SamuraiFeatures, apply_samurai
-- dnd_sim/rules/classes/monk/actions.py · 262 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
+- dnd_sim/rules/classes/monk/actions.py · 335 · Acciones bonus del Monje: golpe adicional (Martial Arts), Flurry of Blows y Patient Defense. · MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
 - dnd_sim/rules/classes/monk/features.py · 728 · Clase Monk (Monje, PHB 2024): rasgos base y acciones. · MonkFeatures, apply_monk
 - dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py · 600 · Subclase Way of the Ascendant Dragon del Monje (Fizban's Treasury of Dragons). · DRACONIC_DISCIPLE_LEVEL, BREATH_OF_THE_DRAGON_LEVEL, WINGS_UNFURLED_LEVEL, ASPECT_OF_THE_WYRM_LEVEL, ASCENDANT_ASPECT_LEVEL, AscendantDragonFeatures
 - dnd_sim/rules/classes/monk/subclasses/astral_self.py · 731 · Subclase Way of the Astral Self del Monje (Tasha's Cauldron of Everything). · ARMS_LEVEL, VISAGE_LEVEL, BODY_LEVEL, AWAKENED_LEVEL, ASTRAL_DURATION_ROUNDS, ARMS_COST
 - dnd_sim/rules/classes/monk/subclasses/drunken_master.py · 489 · Subclase Way of the Drunken Master del Monje (Xanathar's Guide to Everything). · BONUS_PROFICIENCIES_LEVEL, DRUNKEN_TECHNIQUE_LEVEL, LEAP_TO_YOUR_FEET_LEVEL, REDIRECT_ATTACK_LEVEL, DRUNKARDS_LUCK_LEVEL, INTOXICATED_FRENZY_LEVEL
+- dnd_sim/rules/classes/monk/subclasses/elements.py · 440 · Subclase Warrior of the Elements del Monje (PHB 2024). · ELEMENTAL_ATTUNEMENT_LEVEL, ELEMENTAL_BURST_LEVEL, STRIDE_OF_THE_ELEMENTS_LEVEL, ELEMENTAL_EPITOME_LEVEL, ATTUNEMENT_DURATION_ROUNDS, ATTUNEMENT_COST
+- dnd_sim/rules/classes/monk/subclasses/kensei.py · 687 · Subclase Way of the Kensei del Monje (Xanathar's Guide to Everything). · PATH_OF_THE_KENSEI_LEVEL, ONE_WITH_THE_BLADE_LEVEL, SHARPEN_THE_BLADE_LEVEL, UNERRING_ACCURACY_LEVEL, SHARPEN_DURATION_ROUNDS, KENSEI_SHOT_COST
+- dnd_sim/rules/classes/monk/subclasses/long_death.py · 521 · Subclase Way of the Long Death del Monje (Sword Coast Adventurer's Guide). · TOUCH_OF_DEATH_LEVEL, HOUR_OF_REAPING_LEVEL, MASTERY_OF_DEATH_LEVEL, TOUCH_OF_THE_LONG_DEATH_LEVEL, MASTERY_OF_DEATH_COST, TOUCH_OF_LONG_DEATH_MIN_PF
+- dnd_sim/rules/classes/monk/subclasses/mercy.py · 552 · Subclase Warrior of Mercy del Monje (PHB 2024). · IMPLEMENTS_OF_MERCY_LEVEL, HAND_OF_HARM_LEVEL, HAND_OF_HEALING_LEVEL, PHYSICIANS_TOUCH_LEVEL, FLURRY_OF_HEALING_AND_HARM_LEVEL, HAND_OF_ULTIMATE_MERCY_LEVEL
+- dnd_sim/rules/classes/monk/subclasses/open_hand.py · 518 · Subclase Warrior of the Open Hand del Monje (PHB 2024). · OPEN_HAND_TECHNIQUE_LEVEL, WHOLENESS_OF_BODY_LEVEL, FLEET_STEP_LEVEL, QUIVERING_PALM_LEVEL, QUIVERING_PALM_COST, QUIVERING_PALM_DAMAGE
+- dnd_sim/rules/classes/monk/subclasses/shadow.py · 432 · Subclase Warrior of Shadow del Monje (PHB 2024). · SHADOW_ARTS_LEVEL, SHADOW_STEP_LEVEL, IMPROVED_SHADOW_STEP_LEVEL, CLOAK_OF_SHADOWS_LEVEL, SHADOW_STEP_COST, IMPROVED_SHADOW_STEP_COST
+- dnd_sim/rules/classes/monk/subclasses/sun_soul.py · 728 · Subclase Way of the Sun Soul del Monje (SCAG / XGE). · RADIANT_SUN_BOLT_LEVEL, SEARING_ARC_STRIKE_LEVEL, SEARING_SUNBURST_LEVEL, SUN_SHIELD_LEVEL, RADIANT_SUN_BOLT_BONUS_COST, SEARING_ARC_STRIKE_MIN_COST
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 397 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures
@@ -111,7 +118,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 252 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 273 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
 - dnd_sim/core/classes/__init__.py · 154 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
@@ -126,8 +133,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/__init__.py · 30 · Subclases del Fighter: Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai. · —
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/__init__.py · 154 · Subclase Battle Master (Maestro de Batalla, PHB 2024) del Fighter. · apply_battle_master
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/__init__.py · 134 · Subclase Rune Knight (Caballero de las Runas, TCE) del Guerrero. · apply_rune_knight
-- dnd_sim/rules/classes/monk/__init__.py · 57 · Paquete de la clase Monk (Monje): código base + subclases. · MONK_CLASS
-- dnd_sim/rules/classes/monk/subclasses/__init__.py · 29 · Subclases del Monje. · —
+- dnd_sim/rules/classes/monk/__init__.py · 123 · Paquete de la clase Monk (Monje): código base + subclases. · MONK_CLASS
+- dnd_sim/rules/classes/monk/subclasses/__init__.py · 74 · Subclases del Monje. · —
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
 - dnd_sim/rules/spells/__init__.py · 100 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —

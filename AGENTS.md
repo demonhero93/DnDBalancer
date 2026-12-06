@@ -97,7 +97,7 @@ combates, componentes ni recuperación en combate; legendarios siempre en
 guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8), Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
-Monje base (niveles 1-20) con **Ascendant Dragon** (1 subclase) y **Astral Self** (1 subclase);
+Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 
