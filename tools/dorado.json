@@ -2532,170 +2532,216 @@
       "PJ": 1.0
     }
   },
-  "subclase_monk_drunken_master": {
+  "subclase_monk_drunken_master_17": {
     "action_limits": {},
     "action_uses_avg": {
-      "Esquivar": 1.3666666666666667,
-      "Multiattack": 14.253333333333334,
-      "Puño": 13.886666666666667
+      "Esquivar": 2.27,
+      "Greatclub": 5.85,
+      "Javelin": 5.623333333333333,
+      "Multiattack": 23.63,
+      "Oleada de Acción": 2.0,
+      "Puño": 10.323333333333334,
+      "Tomar Aliento": 2.9766666666666666
     },
     "action_uses_total": {
-      "Esquivar": 410,
-      "Multiattack": 4276,
-      "Puño": 4166
+      "Esquivar": 681,
+      "Greatclub": 1755,
+      "Javelin": 1687,
+      "Multiattack": 7089,
+      "Oleada de Acción": 600,
+      "Puño": 3097,
+      "Tomar Aliento": 893
     },
-    "any_pj_downed_rate": 1.0,
+    "any_pj_downed_rate": 0.14,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 5.8933333333333335,
+    "attacks_vs_at_range_avg": 15.93,
     "conditions_applied_avg": {
-      "grappled": 0.14333333333333334,
-      "prone": 0.17
+      "grappled": 0.69,
+      "prone": 0.6233333333333333
     },
     "damage_dealt_avg": {
-      "Gladiator": 55.02,
-      "Monje [drunken_master]": 31.936666666666667
+      "Gladiator": 28.996666666666666,
+      "Guerrero [champion]": 203.35666666666665,
+      "Monje [drunken_master]": 55.07,
+      "Ogre": 45.69
     },
     "damage_received_avg": {
-      "Gladiator": 31.936666666666667,
-      "Monje [drunken_master]": 55.02
+      "Gladiator": 115.19,
+      "Guerrero [champion]": 47.54666666666667,
+      "Monje [drunken_master]": 27.14,
+      "Ogre": 143.23666666666668
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.2633333333333333,
-      "prone": 0.25
+      "grappled": 1.46,
+      "prone": 0.8333333333333334
     },
     "escape_successes_avg": {
-      "grappled": 0.13666666666666666,
-      "prone": 0.17
+      "grappled": 0.49,
+      "prone": 0.5566666666666666
     },
     "hp_left_avg": {
-      "Gladiator": 80.06333333333333,
-      "Monje [drunken_master]": 0
+      "Gladiator": 0.8,
+      "Guerrero [champion]": 43.11666666666667,
+      "Monje [drunken_master]": 23.49,
+      "Ogre": 0.03
     },
     "hp_left_pct_avg": {
-      "Gladiator": 71.48511904761905,
-      "Monje [drunken_master]": 0.0
+      "Gladiator": 0.7142857142857143,
+      "Guerrero [champion]": 86.23333333333333,
+      "Monje [drunken_master]": 46.98,
+      "Ogre": 0.044117647058823525
     },
     "hp_max": {
       "Gladiator": 112,
-      "Monje [drunken_master]": 50
+      "Guerrero [champion]": 50,
+      "Monje [drunken_master]": 50,
+      "Ogre": 68
     },
     "hp_min_frac_p10": 0.0,
     "hp_min_frac_p10_by_name": {
-      "Gladiator": 0.5089285714285714,
-      "Monje [drunken_master]": 0.0
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.3,
+      "Monje [drunken_master]": 0.0,
+      "Ogre": 0.0
     },
-    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p25": 0.18,
     "hp_min_frac_p5": 0.0,
     "legendary_actions_used_avg": {},
     "legendary_actions_used_total": {},
     "legendary_points_spent_avg": 0.0,
     "legendary_resistances_used_avg": 0.0,
-    "multi_pj_downed_rate": 0.0,
+    "multi_pj_downed_rate": 0.02,
     "n": 300,
     "pj_downed_rate": {
-      "Monje [drunken_master]": 1.0
+      "Guerrero [champion]": 0.023333333333333334,
+      "Monje [drunken_master]": 0.13666666666666666
     },
-    "rounds_avg": 15.1,
-    "rounds_max": 34,
-    "rounds_median": 15.0,
-    "rounds_p10": 9,
-    "rounds_p50": 15,
-    "rounds_p90": 22,
-    "rounds_p99": 30,
-    "rounds_std": 5.306913729592119,
+    "rounds_avg": 12.146666666666667,
+    "rounds_max": 22,
+    "rounds_median": 12.0,
+    "rounds_p10": 10,
+    "rounds_p50": 12,
+    "rounds_p90": 14,
+    "rounds_p99": 17,
+    "rounds_std": 2.0277628614367664,
     "teams": {
       "Gladiator": "NPC",
-      "Monje [drunken_master]": "PJ"
+      "Guerrero [champion]": "PJ",
+      "Monje [drunken_master]": "PJ",
+      "Ogre": "NPC"
     },
     "turns_lost_incapacitated_avg": {},
     "win_rate": {
-      "NPC": 1.0,
-      "PJ": 0.0
+      "NPC": 0.02,
+      "PJ": 0.98
     }
   },
-  "subclase_monk_elements": {
+  "subclase_monk_elements_17": {
     "action_limits": {},
     "action_uses_avg": {
-      "Esquivar": 1.38,
-      "Multiattack": 14.183333333333334,
-      "Puño": 13.753333333333334
+      "Esquivar": 2.4833333333333334,
+      "Greatclub": 5.943333333333333,
+      "Javelin": 5.93,
+      "Multiattack": 23.463333333333335,
+      "Oleada de Acción": 2.0,
+      "Puño": 10.176666666666666,
+      "Tomar Aliento": 3.0933333333333333
     },
     "action_uses_total": {
-      "Esquivar": 414,
-      "Multiattack": 4255,
-      "Puño": 4126
+      "Esquivar": 745,
+      "Greatclub": 1783,
+      "Javelin": 1779,
+      "Multiattack": 7039,
+      "Oleada de Acción": 600,
+      "Puño": 3053,
+      "Tomar Aliento": 928
     },
-    "any_pj_downed_rate": 1.0,
+    "any_pj_downed_rate": 0.16333333333333333,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 5.44,
+    "attacks_vs_at_range_avg": 15.856666666666667,
     "conditions_applied_avg": {
-      "grappled": 0.14333333333333334,
-      "prone": 0.20666666666666667
+      "grappled": 0.53,
+      "prone": 0.5166666666666667
     },
     "damage_dealt_avg": {
-      "Gladiator": 54.71333333333333,
-      "Monje [elements]": 31.08
+      "Gladiator": 29.756666666666668,
+      "Guerrero [champion]": 202.38,
+      "Monje [elements]": 54.46,
+      "Ogre": 48.95666666666666
     },
     "damage_received_avg": {
-      "Gladiator": 31.08,
-      "Monje [elements]": 54.71333333333333
+      "Gladiator": 113.93333333333334,
+      "Guerrero [champion]": 49.86666666666667,
+      "Monje [elements]": 28.846666666666668,
+      "Ogre": 142.90666666666667
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.32666666666666666,
-      "prone": 0.2833333333333333
+      "grappled": 1.1733333333333333,
+      "prone": 0.6133333333333333
     },
     "escape_successes_avg": {
-      "grappled": 0.13333333333333333,
-      "prone": 0.2
+      "grappled": 0.36,
+      "prone": 0.43666666666666665
     },
     "hp_left_avg": {
-      "Gladiator": 80.92,
-      "Monje [elements]": 0
+      "Gladiator": 1.73,
+      "Guerrero [champion]": 41.93,
+      "Monje [elements]": 21.96,
+      "Ogre": 0.4033333333333333
     },
     "hp_left_pct_avg": {
-      "Gladiator": 72.25,
-      "Monje [elements]": 0.0
+      "Gladiator": 1.5446428571428572,
+      "Guerrero [champion]": 83.86,
+      "Monje [elements]": 43.92,
+      "Ogre": 0.5931372549019608
     },
     "hp_max": {
       "Gladiator": 112,
-      "Monje [elements]": 50
+      "Guerrero [champion]": 50,
+      "Monje [elements]": 50,
+      "Ogre": 68
     },
     "hp_min_frac_p10": 0.0,
     "hp_min_frac_p10_by_name": {
-      "Gladiator": 0.5,
-      "Monje [elements]": 0.0
+      "Gladiator": 0.0,
+      "Guerrero [champion]": 0.26,
+      "Monje [elements]": 0.0,
+      "Ogre": 0.0
     },
-    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p25": 0.14,
     "hp_min_frac_p5": 0.0,
     "legendary_actions_used_avg": {},
     "legendary_actions_used_total": {},
     "legendary_points_spent_avg": 0.0,
     "legendary_resistances_used_avg": 0.0,
-    "multi_pj_downed_rate": 0.0,
+    "multi_pj_downed_rate": 0.03,
     "n": 300,
     "pj_downed_rate": {
-      "Monje [elements]": 1.0
+      "Guerrero [champion]": 0.03333333333333333,
+      "Monje [elements]": 0.16
     },
-    "rounds_avg": 15.036666666666667,
-    "rounds_max": 32,
-    "rounds_median": 14.0,
-    "rounds_p10": 9,
-    "rounds_p50": 14,
-    "rounds_p90": 23,
-    "rounds_p99": 28,
-    "rounds_std": 5.280339845965304,
+    "rounds_avg": 12,
+    "rounds_max": 24,
+    "rounds_median": 12.0,
+    "rounds_p10": 10,
+    "rounds_p50": 12,
+    "rounds_p90": 14,
+    "rounds_p99": 17,
+    "rounds_std": 1.834847859269718,
     "teams": {
       "Gladiator": "NPC",
-      "Monje [elements]": "PJ"
+      "Guerrero [champion]": "PJ",
+      "Monje [elements]": "PJ",
+      "Ogre": "NPC"
     },
     "turns_lost_incapacitated_avg": {},
     "win_rate": {
-      "NPC": 1.0,
-      "PJ": 0.0
+      "NPC": 0.03,
+      "PJ": 0.97
     }
   },
   "subclase_monk_kensei_17": {

@@ -5,9 +5,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt y ARCHITECTURE.md
 
 ## SIGUIENTE
 
-O30f — Drunken Master: añadir escenario dorado `subclase_monk_drunken_master_17` a `tools/dorado.py` (nivel 17, gladiador, ogro, campeón aliado, suficientes enemigos para Frenzy), docs/clases/drunken_master.md completo, índices, `python tools/mapa.py`, verificación completa, `graphify update .`. Commit: "O30f: cierre de Drunken Master".
-
-O31f — Warrior of Elements: añadir escenario dorado `subclase_monk_elements_17` a `tools/dorado.py` (nivel 17, gladiador, ogro, campeón aliado, suficientes enemigos para Burst y Destructive Stride), docs/clases/elements.md completo, índices, `python tools/mapa.py`, verificación completa, `graphify update .`. Commit: "O31f: cierre de Warrior of Elements".
+Todas las subclases del Monk PHB 2024 tienen escenario dorado en `tools/dorado.py` y docs completos. Siguiente: decidir siguientes pasos (Fighter EK verificación, Pícaro Arcane Trickster, etc.).
 
 ## PLAN OPTIMIZACIÓN — resumen
 
@@ -16,8 +14,8 @@ O0–O27: **completados** (historia en PASOS-ANTERIORES.txt). Incluye: refactor 
 Pendientes de cierre explícito (escenario dorado + docs + índices + verificación):
 - [x] O28f — Ascendant Dragon (nivel 17) ✓
 - [x] O29f — Astral Self (nivel 17) ✓
-- [ ] O30f — Drunken Master (nivel 17) — falta escenario en dorado.py
-- [ ] O31f — Warrior of Elements (nivel 17) — falta escenario en dorado.py
+- [x] O30f — Drunken Master (nivel 17) ✓
+- [x] O31f — Warrior of Elements (nivel 17) ✓
 - [x] O32f — Kensei (nivel 17) ✓
 - [x] O33f — Long Death ✓
 - [x] O34f — Mercy ✓
@@ -38,7 +36,7 @@ Pendientes de cierre explícito (escenario dorado + docs + índices + verificaci
 - Push a `origin`: commits locales sin push (`git log origin/main..HEAD`).
 
 ### Monje: subclases PHB 2024
-- **Completadas (O28–O37)**: Ascendant Dragon, Astral Self, Drunken Master, Warrior of Elements, Kensei, Long Death, Mercy, Open Hand, Shadow, Sun Soul — 10/10.
+- **Completadas (O28–O37)**: Ascendant Dragon, Astral Self, Drunken Master, Warrior of Elements, Kensei, Long Death, Mercy, Open Hand, Shadow, Sun Soul — 10/10. **Todas con escenario dorado y docs completos.**
 - **Pendientes**: Otras a decidir por el maintainer.
 
 ### Fighter: pendientes reales

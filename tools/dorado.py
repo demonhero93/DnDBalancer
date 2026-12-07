@@ -65,13 +65,16 @@ def _escenarios_subclases() -> dict[str, dict]:
     """
     escenarios: dict[str, dict] = {}
     vistos: set[tuple[str, str]] = set()
-    # Marcar Kensei, Long Death, Mercy, Open Hand, Shadow y Sun Soul como ya vistos para saltar su generación automática
+    # Marcar Kensei, Long Death, Mercy, Open Hand, Shadow, Sun Soul,
+    # Drunken Master y Elements como ya vistos para saltar su generación automática
     vistos.add(("monk", "kensei"))
     vistos.add(("monk", "long_death"))
     vistos.add(("monk", "mercy"))
     vistos.add(("monk", "open_hand"))
     vistos.add(("monk", "shadow"))
     vistos.add(("monk", "sun_soul"))
+    vistos.add(("monk", "drunken_master"))
+    vistos.add(("monk", "elements"))
     for clase, definicion in sorted(CLASSES.items()):
         for clave, subclase in sorted(definicion.subclasses.items()):
             grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
@@ -324,6 +327,43 @@ def _escenarios_subclases() -> dict[str, dict]:
         "monster": "gladiator",
         "level": 17,
         "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Drunken Master a nivel 17: tres enemigos y un
+    # aliado para Redirect Attack (fallo cuerpo a cuerpo), Drunkard's Luck
+    # (cancelar desventaja) e Intoxicated Frenzy (hasta 6 golpes a
+    # criaturas distintas).
+    escenarios["subclase_monk_drunken_master_17"] = {
+        "class_name": "monk",
+        "subclass_name": "drunken_master",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre", "ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Warrior of the Elements a nivel 17: tres enemigos
+    # y un aliado para Elemental Attunement (activación inicio turno),
+    # Elemental Burst (esfera, 3 dados, mitad si supera), Elemental Epitome
+    # (Damage Resistance + Empowered Strikes 1/turno) y Destructive Stride
+    # (Step of the Wind gratis + daño a enemigos en área).
+    escenarios["subclase_monk_elements_17"] = {
+        "class_name": "monk",
+        "subclass_name": "elements",
+        "seed": 20261217,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre", "ogre"],
         "extra_allies": [{
             "class_name": "fighter",
             "subclass_name": "champion",
