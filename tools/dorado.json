@@ -1451,6 +1451,93 @@
       "PJ": 1.0
     }
   },
+  "subclase_cleric_life": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Arco corto": 4.6,
+      "Canalizar Divinidad": 1.8466666666666667,
+      "Espada larga": 4.586666666666667,
+      "Esquivar": 1.1466666666666667,
+      "Multiattack": 11.7
+    },
+    "action_uses_total": {
+      "Arco corto": 1380,
+      "Canalizar Divinidad": 554,
+      "Espada larga": 1376,
+      "Esquivar": 344,
+      "Multiattack": 3510
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 6.623333333333333,
+    "conditions_applied_avg": {
+      "grappled": 0.13,
+      "prone": 0.13666666666666666
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 57.13333333333333,
+      "cleric [life]": 29
+    },
+    "damage_received_avg": {
+      "Gladiator": 29,
+      "cleric [life]": 57.13333333333333
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.23333333333333334,
+      "prone": 0.18
+    },
+    "escape_successes_avg": {
+      "grappled": 0.12333333333333334,
+      "prone": 0.13333333333333333
+    },
+    "hp_left_avg": {
+      "Gladiator": 83,
+      "cleric [life]": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 74.10714285714286,
+      "cleric [life]": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "cleric [life]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.5446428571428571,
+      "cleric [life]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "cleric [life]": 1.0
+    },
+    "rounds_avg": 12.346666666666666,
+    "rounds_max": 31,
+    "rounds_median": 12.0,
+    "rounds_p10": 8,
+    "rounds_p50": 12,
+    "rounds_p90": 18,
+    "rounds_p99": 24,
+    "rounds_std": 4.237903045401372,
+    "teams": {
+      "Gladiator": "NPC",
+      "cleric [life]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
+  },
   "subclase_fighter_arcane_archer": {
     "action_limits": {},
     "action_uses_avg": {

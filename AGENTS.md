@@ -70,6 +70,7 @@ Ruta real del test de arquitectura: `tests/arquitectura/test_arquitectura.py` (n
 ## §6 Reglas de habilidades (resumen; texto completo en el prompt)
 
 Para añadir una subclase del Rogue, sigue docs/receta_subclase_rogue.md.
+Para añadir una subclase del Clérigo (Dominio), sigue docs/receta_subclase_cleric.md.
 
 Orden de fuentes: 1) **el repo** (lo implementado y congelado por tests
 ES la especificación; en un refactor no se consulta ninguna regla del 5e);
@@ -98,6 +99,7 @@ guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8), Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
 Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
+Clérigo base (niveles 1-20) con **Life Domain** (1) — **1 subclase**;
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 

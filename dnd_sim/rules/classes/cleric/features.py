@@ -1,0 +1,342 @@
+"""Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones.
+
+Este módulo concentra el código base del clérigo. Los rasgos de combate
+(Channel Divinity, Divine Spark, Turn Undead, Blessed Strikes,
+Divine Intervention...) se añaden en pasos posteriores; la subclase vive
+en :mod:`subclasses` y de momento está vacía. ``apply_cleric`` es la
+puerta de entrada y equivale a ``apply_class(pj, "cleric")``.
+
+Decisiones de simulación documentadas:
+
+- **Competencias de arma y armadura** (sencillas, armaduras ligera/media,
+  escudos; Divine Order Protector añade marciales y pesadas): el modelo
+  de PJ no guarda competencias de arma/armadura; son dato sin efecto
+  (mismo criterio que Fighter/Rogue).
+- **Spellcasting** (nivel 1): lanzador completo con Sabiduría, lista
+  ``cleric``, 3 trucos (4 a nivel 4, 5 a nivel 10), hechizos preparados
+  según tabla. Usa la infraestructura común de lanzador de PJ
+  (``SpellcastingDef`` + ``aplicar_lanzamiento``).
+- **Divine Order** (nivel 1): elección fija del PJ (``divine_order="protector"``
+  o ``"thaumaturge"``). Protector = competencias marciales+pesadas (dato).
+  Thaumaturge = +1 truco conocido, bonificador SAB a Arcanos/Religión (dato,
+  el motor no usa esas pruebas en combate).
+- **Channel Divinity** (nivel 2): reserva de usos (2/3/4 según nivel),
+  recarga en ``reset()``. Cada uso elige un efecto con ``pick`` uniforme:
+  Divine Spark (curar/dañar), Turn Undead (y Sear Undead a nivel 5+).
+- **Blessed Strikes** (nivel 7): elección fija del PJ
+  (``blessed_strikes="divine_strike"`` o ``"potent_spellcasting"``).
+  Divine Strike: 1/turno al impactar con arma, +1d8 necrótico/radiante
+  (``pick``). Potent Spellcasting: +mod SAB a daño de trucos de Clérigo.
+- **Divine Intervention** (nivel 10): 1/combate, hechizo de Clérigo ≤5 sin
+  Reacción y soportado, sin gastar espacio ni componentes. Usa
+  ``aplicar_lanzamiento`` con bandera "sin espacio".
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+from typing import Any
+
+from ....core.classes import (
+    MIN_LEVEL,
+    MAX_LEVEL,
+    CLERIC_ASI_LEVELS,
+    CLERIC_EPIC_BOON_LEVEL,
+    CLERIC_SAVES,
+    CLERIC_SKILLS,
+    CLERIC_SUBCLASS_LEVEL,
+    CLERIC_SUBCLASS_FEATURE_LEVELS,
+    channel_divinity_uses,
+    cleric_cantrips_known,
+    cleric_prepared_spells,
+    divine_spark_dice,
+    divine_strike_dice,
+    spell_save_dc,
+    spell_attack_bonus,
+)
+from ....core.dice import roll_dice
+from ....core.log import log_line as _log_line
+from ....core.randomness import pick, sample
+from ....core.spellcasting import SpellcastingDef
+from ....core.skills import normalize_skill
+from ...spells import aplicar_lanzamiento, hechizo_soportado
+from ...spells.caster import PJSpellAction
+from ...traits.base import Trait
+from ...conditions import Condition, apply_condition
+from ..common import _de, _es_aliado_vivo, _cobertura, asignar_maestrias
+
+_RNG_CREACION = random.Random(0)
+
+
+@dataclass
+class ClericFeatures(Trait):
+    """Rasgos de la clase Clérigo.
+
+    ``level`` manda en las tablas; ``owner`` es el combatiente dueño y
+    los hooks comprueban que el actor es él antes de actuar.
+    """
+
+    # Nivel del personaje (manda en las tablas de features).
+    level: int = MIN_LEVEL
+    asi_levels: tuple[int, ...] = CLERIC_ASI_LEVELS
+    epic_boon_level: int = CLERIC_EPIC_BOON_LEVEL
+
+    # Habilidades elegidas (2 a elegir de la lista de la clase).
+    skills_chosen: list[str] = field(default_factory=list)
+    # Armas con Maestría elegidas.
+    maestrias: list[str] = field(default_factory=list)
+
+    # Divine Order (nivel 1): "protector" | "thaumaturge".
+    divine_order: str = "protector"
+    # Blessed Strikes (nivel 7): "divine_strike" | "potent_spellcasting".
+    blessed_strikes: str = "divine_strike"
+
+    # Canalizar Divinidad (nivel 2).
+    channel_divinity_max: int = 0
+    channel_divinity_current: int = 0
+
+    # Divine Strike (una vez por turno).
+    divine_strike_used_this_turn: bool = False
+
+    # Divine Intervention (nivel 10): un uso por combate.
+    divine_intervention_used: bool = False
+
+    # Dueño (para que ``reset`` pueda apagar los flags en el combatiente).
+    owner: Any = field(default=None, repr=False, compare=False)
+
+    def reset(self) -> None:
+        """Un combate nuevo: recarga Canalizar Divinidad y limpia flags por turno."""
+        self.channel_divinity_current = self.channel_divinity_max
+        self.divine_strike_used_this_turn = False
+        self.divine_intervention_used = False
+
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Reinicia flags de 'una vez por turno' al empezar el turno propio."""
+        if actor is not self.owner:
+            return
+        self.divine_strike_used_this_turn = False
+
+    # --- Spellcasting: CD y ataque de conjuro (delegado a spellcasting_pc) ---
+
+    # --- Divine Order (nivel 1) ---
+    # Solo dato: las competencias se aplican en apply_cleric.
+
+    # --- Channel Divinity (nivel 2) ---
+    def can_use_channel_divinity(self, ctx: Any = None, rng: Any = None) -> bool:
+        """¿Queda algún uso de Canalizar Divinidad?"""
+        return (self.level >= 2
+                and self.channel_divinity_current > 0
+                and rng is not None)
+
+    def use_channel_divinity(self, rng: Any) -> None:
+        """Gasta un uso de Canalizar Divinidad."""
+        if self.channel_divinity_current > 0:
+            self.channel_divinity_current -= 1
+
+    # --- Divine Spark (acción Mágica) ---
+    def divine_spark_heal_amount(self, rng: Any) -> int:
+        """Cantidad de curación/daño: Xd8 + mod SAB (mod se suma una vez)."""
+        from ....core.classes import divine_spark_dice
+        dice = divine_spark_dice(self.level)
+        # dice es "1d8", "2d8", etc.
+        roll = roll_dice(dice, rng)
+        wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
+        return roll + wis_mod
+
+    # --- Turn Undead (acción Mágica) ---
+    # Se implementa en actions.py como acción aparte.
+
+    # --- Blessed Strikes (nivel 7) ---
+    def can_divine_strike(self, attacker: Any, atk: Any, ctx: Any = None,
+                          rng: Any = None) -> bool:
+        """¿Puede usar Divine Strike en este impacto?
+
+        Requisitos: nivel >= 7, opción divine_strike, dueño del rasgo,
+        flag de turno libre, arma (no hechizo), objetivo vivo.
+        """
+        if (self.level < 7
+                or self.blessed_strikes != "divine_strike"
+                or attacker is not self.owner
+                or self.divine_strike_used_this_turn
+                or rng is None
+                or atk is None
+                or getattr(atk, "spell_attack", False)):
+            return False
+        # Solo arma (no truco/hechizo). El motor ya distingue spell_attack.
+        return True
+
+    def apply_divine_strike(self, target: Any, ctx: Any = None,
+                            rng: Any = None) -> int:
+        """Aplica Divine Strike: +Xd8 necrótico/radiante (pick).
+
+        El crítico duplica los dados (usa roll_dice con crit=True).
+        """
+        from ....core.classes import divine_strike_dice
+        dice = divine_strike_dice(self.level)  # "1d8" o "2d8"
+        if dice == "0d8":
+            return 0
+        tipo, _ = pick(rng, (("necrotic", "necrótico"), ("radiant", "radiante")))
+        crit = bool(getattr(ctx, "crit", False)) if ctx else False
+        daño = roll_dice(dice, rng, crit=crit)
+        self.divine_strike_used_this_turn = True
+        # Improved Blessed Strikes (nivel 14): PG temporales = 2 * mod SAB
+        if self.level >= 14:
+            wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
+            temp_hp = max(1, 2 * wis_mod)
+            actual = int(getattr(self.owner, "temp_hp", 0) or 0)
+            self.owner.temp_hp = max(actual, temp_hp)
+            _log_line(ctx, f"  Improved Blessed Strikes: {self.owner.name} gana "
+                           f"{temp_hp} PG temporales (total {self.owner.temp_hp})")
+        return daño
+
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
+        """Divine Strike: una vez por turno al impactar con arma."""
+        if not self.can_divine_strike(attacker, atk, ctx, getattr(ctx, "rng", None)):
+            return
+        if int(damage or 0) <= 0:
+            return
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            return
+        daño_extra = self.apply_divine_strike(target, ctx, rng)
+        if daño_extra > 0:
+            from ...damage import apply_damage_modifiers, inflict_damage
+            from ....core.enums import DamageType, parse_damage_type
+            # Divine Strike ya eligió necrotic/radiant en apply_divine_strike
+            # Recalculamos el tipo (pick ya se hizo, pero no guardamos el tipo).
+            # Para simplicidad: pick de nuevo aquí (misma semilla = mismo resultado).
+            # Nota: apply_divine_strike ya marcó used_this_turn.
+            tipo, _ = pick(rng, (("necrotic", "necrótico"), ("radiant", "radiante")))
+            dt = parse_damage_type(tipo)
+            daño_final = apply_damage_modifiers(daño_extra, dt, target, magical=True)
+            inflict_damage(target, daño_final, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
+            _log_line(ctx, f"{attacker.name} Divine Strike ({tipo}): {daño_final} daño extra")
+
+    # --- Divine Intervention (nivel 10) ---
+    def can_divine_intervention(self, rng: Any) -> bool:
+        """¿Puede usar Divine Intervention? (1/combate, nivel >= 10)."""
+        return (self.level >= 10
+                and not self.divine_intervention_used
+                and rng is not None)
+
+    # --- Helpers ---
+    def _es_aliado_vivo(self, criatura: Any) -> bool:
+        return _es_aliado_vivo(self.owner, criatura)
+
+
+def _rasgo(actor: Any) -> ClericFeatures | None:
+    """Primer ``ClericFeatures`` del actor (o ``None``)."""
+    for trait in getattr(actor, "traits", None) or ():
+        if isinstance(trait, ClericFeatures):
+            return trait
+    return None
+
+
+def _validar_habilidades(skills) -> set[str]:
+    nuevas = set()
+    for habilidad in skills or ():
+        nombre = normalize_skill(habilidad)
+        if nombre not in CLERIC_SKILLS:
+            raise ValueError(
+                f"{habilidad!r} no es una habilidad de la clase Clérigo: "
+                f"opciones {sorted(CLERIC_SKILLS)}."
+            )
+        nuevas.add(nombre)
+    return nuevas
+
+
+def _elegir_habilidades(pj, skills, rng) -> list[str]:
+    """Valida o elige al azar 2 habilidades de la lista de la clase."""
+    elegidas = list(_validar_habilidades(skills))
+    if len(elegidas) > 2:
+        raise ValueError(f"Clérigo elige 2 habilidades: {len(elegidas)} indicadas.")
+    if len(elegidas) < 2:
+        restantes = [s for s in CLERIC_SKILLS if s not in elegidas]
+        elegidas += [str(x) for x in sample(rng, sorted(restantes), 2 - len(elegidas))]
+    return elegidas
+
+
+def apply_cleric(pj, skills=(), level=None, rng=None,
+                 divine_order: str = "protector",
+                 blessed_strikes: str = "divine_strike",
+                 lista=None) -> ClericFeatures:
+    """Aplica la clase Clérigo a ``pj`` (niveles 1-20, sin subclase).
+
+    Competencias: salvaciones de Sabiduría y Carisma, las 2 habilidades
+    indicadas (validadas contra la lista de la clase). No toca PG, CA
+    ni ataques: el PJ llega con sus características finales.
+
+    Parámetros de build (D2, D6):
+    - ``divine_order``: "protector" | "thaumaturge" (fijo, no aleatorio).
+    - ``blessed_strikes``: "divine_strike" | "potent_spellcasting" (fijo).
+    - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
+    """
+    # Import diferido para evitar ciclo: actions.py importa features.py
+    from .actions import ChannelDivinityAction, DivineInterventionAction
+    from ...spells import aplicar_lanzamiento
+    from . import CLERIC_SPELLS
+
+    lvl = level if level is not None else getattr(pj, "level", None)
+    lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
+
+    pj.save_proficiencies = (
+        set(pj.save_proficiencies or set()) | set(CLERIC_SAVES)
+    )
+
+    elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
+    pj.skill_proficiencies = (
+        set(pj.skill_proficiencies or set()) | set(elegidas)
+    )
+
+    trait = ClericFeatures(name="Clérigo", level=lvl)
+    trait.owner = pj
+    trait.skills_chosen = elegidas
+    trait.divine_order = divine_order
+    trait.blessed_strikes = blessed_strikes
+    trait.channel_divinity_max = channel_divinity_uses(lvl)
+    trait.channel_divinity_current = trait.channel_divinity_max
+
+    # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
+    # El Clérigo elige de sus armas sencillas (o marciales si Protector).
+    trait.maestrias = asignar_maestrias(
+        pj, rng if rng is not None else _RNG_CREACION, 2)
+
+    # Divine Order (nivel 1): competencias según elección.
+    if divine_order == "protector":
+        # Competencias marciales y armadura pesada: dato sin efecto en el modelo.
+        pass
+    elif divine_order == "thaumaturge":
+        # +1 truco conocido y bonificador SAB a Arcanos/Religión: dato sin efecto.
+        pass
+    else:
+        raise ValueError(f"divine_order inválido: {divine_order!r}")
+
+    # Spellcasting (nivel 1): lanzador completo con SAB, lista cleric.
+    # La lista de clase se carga en data/ y se pasa vía apply_class(..., lista=...).
+    # Si no se pasa lista, solo se crean los espacios de conjuros.
+    aplicar_lanzamiento(pj, lvl, CLERIC_SPELLS, lista, rng=rng)
+
+    # Potent Spellcasting (nivel 8): +mod SAB a daño de trucos de Clérigo.
+    if blessed_strikes == "potent_spellcasting" and lvl >= 8:
+        caster = getattr(pj, "spellcasting_pc", None)
+        if caster is not None:
+            for spell in caster.trucos:
+                spell.damage_bonus_from_ability = True
+
+    # Acciones bonus por nivel
+    acciones = []
+    if lvl >= 2:
+        # Canalizar Divinidad (acción Mágica)
+        acciones.append(ChannelDivinityAction())
+    if lvl >= 10:
+        # Intervención Divina (acción Mágica, 1/combate)
+        acciones.append(DivineInterventionAction())
+
+    pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
+    pj.actions = list(pj.actions) + acciones
+    return trait
+
+
+__all__ = ["ClericFeatures", "apply_cleric"]

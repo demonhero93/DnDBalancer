@@ -9,7 +9,7 @@ from ...model.actions import (ActionType, CombatAction, CombatContext,
                               TurnResources, actor_is_alive)
 from ..conditions import apply_condition, remove_invisibility_on_action
 from ...core.dice import roll_dice
-from ...core.randomness import pick
+from ...core.randomness import pick, sample
 from ...core.targeting import valid_targets
 from ..usage import ActionUsage
 from .effects import _tiene_estado, apply_concentration
@@ -145,15 +145,16 @@ class SpellFixedDamageAction(CombatAction):
 
 @dataclass
 class HealAction(CombatAction):
-    """Curación: solo se lanza contra un **aliado que ha perdido vida**."""
+    """Curación: solo se lanza contra un **aliado que ha perdido vida**
+    (incluye aliados a 0 PG que no estén muertos)."""
 
     effect: Any = None            # HealEffect
     action_type: ActionType = ActionType.ACTION
     name: str = "Curación"
     usage: ActionUsage | None = None
 
-    def _aliados_heridos(self, context: CombatContext) -> list:
-        """Aliados (mismo bando) que han perdido vida."""
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        """Aliados (mismo bando) que han perdido vida o están a 0 PG vivos."""
         actor = context.actor
         enemigos = valid_targets(actor, ctx=context)
         aliados = []
@@ -162,9 +163,11 @@ class HealAction(CombatAction):
                 continue
             if c in enemigos:
                 continue
-            if not getattr(c, "alive", False):
+            if getattr(c, "dead", False):
                 continue
-            if getattr(c, "hp", 0) >= getattr(c, "max_hp", 0):
+            hp = getattr(c, "hp", 0)
+            max_hp = getattr(c, "max_hp", 0)
+            if hp >= max_hp:
                 continue
             aliados.append(c)
         return aliados
@@ -180,27 +183,114 @@ class HealAction(CombatAction):
         context = context or kwargs.get("context") or kwargs.get("ctx")
         if context is None:
             return True
-        return bool(self._aliados_heridos(context))
+        return bool(self._aliados_objetivo(context))
 
     def execute(self, context: CombatContext) -> None:
         if not actor_is_alive(context):
             return  # el actor ya no está en pie: el hechizo no se lanza
         _romper_invisibilidad_al_lanzar(context)
         objetivo = None
-        aliados = self._aliados_heridos(context)
+        aliados = self._aliados_objetivo(context)
         if aliados:
             objetivo = pick(context.rng, aliados)
         if objetivo is None or self.effect is None:
             return
-        cantidad = self.effect.amount(context.rng)
+        # Pasar el caster para Supreme Healing
+        cantidad = self.effect.amount(context.rng, caster=context.actor)
         antes = getattr(objetivo, "hp", 0)
         objetivo.hp = min(int(getattr(objetivo, "max_hp", 0)),
                           int(antes) + int(cantidad))
+        # Revivir: si estaba a 0 PG o menos, quitar inconsciente y caído.
+        if antes <= 0:
+            from ..conditions import Condition, remove_condition
+            remove_condition(objetivo, Condition.UNCONSCIOUS, context)
+            # PRONE e INCAPACITATED se quitan al quitar UNCONSCIOUS (implicadas)
+        # Registrar objetivo curado para hooks (Disciple of Life, etc.)
+        if not hasattr(context, "last_heal_targets"):
+            context.last_heal_targets = []
+        context.last_heal_targets.append(objetivo)
         log = context.log if (context.log is not None) else None
         if log is not None:
             log.append(f"  {getattr(context.actor, 'name', context.actor)} cura a "
                        f"{getattr(objetivo, 'name', objetivo)} con {self.name}: "
                        f"+{cantidad} HP (HP {objetivo.hp}/{objetivo.max_hp})")
+
+
+@dataclass
+class MultiTargetHealAction(CombatAction):
+    """Curación multi-objetivo (ej. Mass Healing Word, Mass Cure Wounds).
+
+    Cura hasta 6 aliados (incluyendo al lanzador) con una sola tirada
+    compartida. Si hay más de 6 elegibles, elige 6 al azar sin repetición.
+    """
+
+    effect: Any = None            # HealEffect
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Curación en área"
+    usage: ActionUsage | None = None
+    max_targets: int = 6
+
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        """Aliados (mismo bando) que han perdido vida o están a 0 PG vivos."""
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            hp = getattr(c, "hp", 0)
+            max_hp = getattr(c, "max_hp", 0)
+            if hp >= max_hp:
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        return bool(self._aliados_objetivo(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        aliados = self._aliados_objetivo(context)
+        if not aliados:
+            return
+        # Elegir hasta max_targets (pick sin reemplazo si hay más)
+        if len(aliados) > self.max_targets:
+            objetivos = sample(context.rng, aliados, self.max_targets)
+        else:
+            objetivos = aliados
+        # Una sola tirada de curación para todos (D4)
+        cantidad = self.effect.amount(context.rng, caster=context.actor) if self.effect else 0
+        for objetivo in objetivos:
+            antes = getattr(objetivo, "hp", 0)
+            objetivo.hp = min(int(getattr(objetivo, "max_hp", 0)),
+                              int(antes) + int(cantidad))
+            # Revivir si estaba a 0 PG
+            if antes <= 0:
+                from ..conditions import Condition, remove_condition
+                remove_condition(objetivo, Condition.UNCONSCIOUS, context)
+        # Registrar objetivos curados para hooks
+        if not hasattr(context, "last_heal_targets"):
+            context.last_heal_targets = []
+        context.last_heal_targets.extend(objetivos)
+        log = context.log if (context.log is not None) else None
+        if log is not None:
+            nombres = ", ".join(getattr(o, "name", str(o)) for o in objetivos)
+            log.append(f"  {getattr(context.actor, 'name', context.actor)} cura a "
+                       f"{nombres} con {self.name}: +{cantidad} HP cada uno")
 
 
 @dataclass
@@ -282,6 +372,199 @@ class SpellStateAction(CombatAction):
 
 
 @dataclass
+class BlessAction(CombatAction):
+    """Bless: hasta 3 + 1 por nivel sobre 1 aliados ganan +1d4 a ataques y salvaciones.
+
+    El caster registra a los bendecidos y les otorga el bono via
+    grant_attack_modifiers / grant_save_modifiers (dice_bonus = "1d4").
+    Concentración: se pierde si se lanza otra concentración, recibe daño y falla
+    la salvación CON, o queda incapacitado/muerto.
+    """
+
+    spell: Any = None             # Spell (para slot_level)
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Bendición"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+
+    def _aliados(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        # Verificar que el caster no tenga ya concentración activa
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False  # Ya está concentrando
+        except Exception:
+            pass
+        return bool(self._aliados(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        # Aplicar concentración
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Seleccionar objetivos
+        aliados = self._aliados(context)
+        if not aliados:
+            return
+        max_targets = 3 + max(0, (self.spell.slot_level or 1) - 1)
+        if len(aliados) > max_targets:
+            objetivos = sample(context.rng, aliados, max_targets)
+        else:
+            objetivos = aliados
+        # Marcar objetivos como bendecidos por este caster
+        caster = context.actor
+        if not hasattr(caster, "blessed_targets"):
+            caster.blessed_targets = set()
+        for obj in objetivos:
+            caster.blessed_targets.add(obj)
+        _log_line(context, f"{caster.name} lanza Bless sobre: "
+                       f"{', '.join(o.name for o in objetivos)} (+1d4 a ataques y salvaciones)")
+        # Añadir trait de Bless al caster para grant_*_modifiers
+        from ...traits.base import Trait
+        class _BlessTrait(Trait):
+            name: str = "Bless"
+            def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                       rango: Any, ctx: Any = None, rng: Any = None,
+                                       atk: Any = None) -> None:
+                caster = self.owner
+                if caster and getattr(caster, "blessed_targets", None) and target in caster.blessed_targets:
+                    mods.dice_bonus = "1d4"
+            def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                                     kind: str | None = None, ctx: Any = None) -> None:
+                caster = self.owner
+                if caster and getattr(caster, "blessed_targets", None) and target in caster.blessed_targets:
+                    mods.dice_bonus = "1d4"
+        # Añadir trait si no existe
+        has_bless = any(isinstance(t, _BlessTrait) for t in getattr(caster, "traits", None) or [])
+        if not has_bless:
+            bless_trait = _BlessTrait()
+            bless_trait.owner = caster
+            caster.traits = list(getattr(caster, "traits", None) or []) + [bless_trait]
+        _log_line(context, f"{caster.name} lanza Bless sobre: "
+                       f"{', '.join(o.name for o in objetivos)} (+1d4 a ataques y salvaciones)")
+
+
+@dataclass
+class AuraOfLifeAction(CombatAction):
+    """Aura of Life: concentración, 30 pies, 10 minutos.
+
+    Efectos mientras el caster mantiene la concentración:
+    - Aliados en el aura (todos los aliados vivos): resistencia a daño necrótico
+    - Los PG máximos de los aliados no pueden reducirse
+    - Aliado a 0 PG que empieza su turno en el aura recupera 1 PG
+
+    Sin posiciones: "en el aura" = todos los aliados vivos (cobertura 1.0).
+    """
+
+    spell: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Aura de la Vida"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 100  # 10 minutos = 100 rondas
+
+    def _aliados(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False
+        except Exception:
+            pass
+        return bool(self._aliados(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Seleccionar aliados (todos en aura, cobertura 1.0)
+        aliados = self._aliados(context)
+        if not aliados:
+            return
+        caster = context.actor
+        # Marcar aliados en aura para resistencia necrótica y curación 1 PG
+        if not hasattr(caster, "aura_of_life_allies"):
+            caster.aura_of_life_allies = set()
+        for obj in aliados:
+            caster.aura_of_life_allies.add(obj)
+            # Añadir resistencia necrótica
+            from ....core.enums import DamageType
+            obj.resistances.add(DamageType.NECROTIC)
+        _log_line(context, f"{caster.name} activa Aura de la Vida: "
+                       f"{len(aliados)} aliados ganan resistencia necrótica")
+        # Añadir trait para on_turn_start (curación 1 PG a 0 PG) y grant_save_modifiers (PG máx no reducibles)
+        from ...traits.base import Trait
+        class _AuraOfLifeTrait(Trait):
+            name: str = "Aura of Life"
+            def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+                caster = self.owner
+                if not caster or not getattr(caster, "aura_of_life_allies", None):
+                    return
+                for aliado in caster.aura_of_life_allies:
+                    if getattr(aliado, "hp", 0) <= 0 and getattr(aliado, "alive", True):
+                        aliado.hp = 1
+                        from ...conditions import remove_condition
+                        remove_condition(aliado, Condition.UNCONSCIOUS, ctx)
+                        _log_line(ctx, f"  Aura of Life: {aliado.name} recupera 1 PG (inicio de turno)")
+            def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                                     kind: str | None = None, ctx: Any = None) -> None:
+                # PG máximos no reducibles: no se modela reducción de PG máx en el motor
+                pass
+        # Añadir trait si no existe
+        has_aura = any(isinstance(t, _AuraOfLifeTrait) for t in getattr(caster, "traits", None) or [])
+        if not has_aura:
+            aura_trait = _AuraOfLifeTrait()
+            aura_trait.owner = caster
+            caster.traits = list(getattr(caster, "traits", None) or []) + [aura_trait]
+
+
+@dataclass
 class SpellAction(CombatAction):
     """Lanzamiento de un hechizo.
 
@@ -334,7 +617,220 @@ class SpellAction(CombatAction):
         if not actor_is_alive(context):
             return  # el actor ya no está en pie: el hechizo no se lanza
         _romper_invisibilidad_al_lanzar(context)
+        # Limpiar lista de objetivos curados para este lanzamiento
+        context.last_heal_targets = []
         if self.concentration:
             apply_concentration(context.actor, context, self.duration_rounds)
         if self.effect is not None:
             self.effect.execute(context)
+
+
+@dataclass
+class AidAction(CombatAction):
+    """Aid: aumenta PG máximos y actuales de hasta 3 criaturas por 5 + 5 por nivel sobre 2.
+
+    Dura 8 horas = 1 combate en el sim. Se revierte en reset().
+    """
+
+    effect: Any = None            # HealEffect (usa heal para el bonus)
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Ayuda"
+    usage: ActionUsage | None = None
+    max_targets: int = 3
+
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            # Solo si no tiene Aid activo (evitar doble Aid)
+            if getattr(c, "has_aid", False):
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        return bool(self._aliados_objetivo(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        aliados = self._aliados_objetivo(context)
+        if not aliados:
+            return
+        if len(aliados) > self.max_targets:
+            objetivos = sample(context.rng, aliados, self.max_targets)
+        else:
+            objetivos = aliados
+        # Bonus de PG: 5 + 5 por nivel sobre 2
+        bonus = 5
+        if self.effect:
+            # effect.heal contiene "5" o "5+5" etc. Usar amount base
+            bonus = self.effect.amount(context.rng, caster=context.actor)
+        for objetivo in objetivos:
+            # Marcar que tiene Aid para no duplicar
+            objetivo.has_aid = True
+            objetivo.max_hp += bonus
+            objetivo.hp += bonus
+            # Guardar bonus base para reset()
+            if not hasattr(objetivo, "aid_bonus"):
+                objetivo.aid_bonus = 0
+            objetivo.aid_bonus += bonus
+            _log_line(context, f"{context.actor.name} usa Aid en {objetivo.name}: "
+                           f"PG máximos +{bonus} ({objetivo.hp}/{objetivo.max_hp})")
+
+
+@dataclass
+class ConditionRemovalAction(CombatAction):
+    """Lesser/Greater Restoration: elimina una condición de un aliado.
+
+    Condiciones eliminables: Blinded, Deafened, Paralyzed, Poisoned,
+    Charmed, Petrified (Greater). Si hay varias, pick una.
+    """
+
+    effect: Any = None            # lista de condiciones eliminables
+    action_type: ActionType = ActionType.BONUS_ACTION
+    name: str = "Restauración"
+    usage: ActionUsage | None = None
+
+    def _aliados_con_condicion(self, context: CombatContext, condiciones_objetivo: list) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            # Verificar si tiene alguna de las condiciones objetivo
+            for cond in condiciones_objetivo:
+                try:
+                    if c.conditions.has(cond):
+                        aliados.append(c)
+                        break
+                except Exception:
+                    pass
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        if self.effect is None:
+            return False
+        return bool(self._aliados_con_condicion(context, self.effect))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        if self.effect is None:
+            return
+        aliados = self._aliados_con_condicion(context, self.effect)
+        if not aliados:
+            return
+        objetivo = pick(context.rng, aliados)
+        # Elegir una condición al azar (pick) de las que tiene
+        condiciones_presentes = []
+        for cond in self.effect:
+            try:
+                if objetivo.conditions.has(cond):
+                    condiciones_presentes.append(cond)
+            except Exception:
+                pass
+        if not condiciones_presentes:
+            return
+        condicion_a_quitar = pick(context.rng, condiciones_presentes)
+        from ..conditions import remove_condition
+        remove_condition(objetivo, condicion_a_quitar, context)
+        _log_line(context, f"{context.actor.name} usa {self.name} en {objetivo.name}: "
+                           f"quita {condicion_a_quitar.value}")
+
+
+@dataclass
+class DeathWardAction(CombatAction):
+    """Death Ward: protege contra la muerte una vez (8 horas).
+
+    Si el objetivo bajaría a 0 PG por daño, queda a 1 PG y el hechizo termina.
+    """
+
+    effect: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Guardia contra la Muerte"
+    usage: ActionUsage | None = None
+
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            # Solo si no tiene Death Ward activo
+            if getattr(c, "has_death_ward", False):
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        return bool(self._aliados_objetivo(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        aliados = self._aliados_objetivo(context)
+        if not aliados:
+            return
+        objetivo = pick(context.rng, aliados)
+        objetivo.has_death_ward = True
+        # Añadir trait/hook para on_reduced_to_zero_hp
+        from ..traits.base import Trait
+        class _DeathWardTrait(Trait):
+            name: str = "Death Ward"
+            def on_reduced_to_zero_hp(self, owner, amount, damage_type, source, crit, ctx, rng):
+                if getattr(owner, "has_death_ward", False):
+                    owner.has_death_ward = False
+                    owner.hp = 1
+                    owner.dead = False
+                    _log_line(ctx, f"{owner.name} Death Ward: queda con 1 PG")
+                    return 1  # nuevo HP
+                return None
+        ward_trait = _DeathWardTrait()
+        objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [ward_trait]
+        _log_line(context, f"{context.actor.name} usa Death Ward en {objetivo.name}: "
+                           f"protegido contra la muerte (8 horas)")

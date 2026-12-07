@@ -21,7 +21,7 @@ from typing import Any
 
 from ...core.randomness import pick
 from ...core.spellcasting import SpellSlots, SpellcastingDef
-from ...model.actions import ActionType, CombatAction
+from ...model.actions import ActionType, CombatAction, TurnResources
 from ..usage import ActionUsage
 from .casting import Spell, Spellcasting, spell_action
 from .preparation import preparar_hechizos
@@ -108,6 +108,24 @@ class PJSpellAction(CombatAction):
         nivel = int(getattr(self.spell, "level", 0) or 0)
         if not self.caster.slots.can_cast(nivel):
             return False
+        # R5: regla de acción adicional (bonus action spell rule).
+        # Si se lanzó hechizo de acción adicional, solo se permite truco de acción.
+        # Si se lanzó hechizo de acción no truco, no se permite acción adicional de hechizo.
+        resources = None
+        for arg in args:
+            if isinstance(arg, TurnResources):
+                resources = arg
+        context = kwargs.get("context") or kwargs.get("ctx")
+        if resources is None and context is not None:
+            resources = getattr(context, "resources", None)
+        if resources is not None:
+            es_truco = nivel == 0
+            es_accion_bonus = self.action_type == ActionType.BONUS_ACTION
+            es_accion = self.action_type == ActionType.ACTION
+            if es_accion_bonus and resources.action_noncantrip_spell_cast:
+                return False
+            if es_accion and not es_truco and resources.bonus_action_spell_cast:
+                return False
         # Restricciones del efecto (aliado herido, objetivos...).
         interno = self.construir()
         return bool(interno is not None and interno.can_use(*args, **kwargs))
@@ -125,6 +143,27 @@ class PJSpellAction(CombatAction):
         if interno is None:
             return
         interno.execute(context)
+        # R5: marcar hechizos lanzados para la regla de acción adicional.
+        resources = getattr(context, "resources", None)
+        if resources is not None:
+            es_truco = nivel == 0
+            es_accion_bonus = self.action_type == ActionType.BONUS_ACTION
+            es_accion = self.action_type == ActionType.ACTION
+            if es_accion_bonus:
+                resources.bonus_action_spell_cast = True
+            if es_accion and not es_truco:
+                resources.action_noncantrip_spell_cast = True
+        # Hook tras lanzar hechizo con espacio (Disciple of Life, etc.)
+        if slot is not None:
+            from ..traits import hooks
+            caster_obj = getattr(self.caster, "caster", None)
+            actor = caster_obj or getattr(context, "actor", None)
+            if actor is not None:
+                for rasgo in hooks(getattr(actor, "traits", None), "after_spell_cast"):
+                    try:
+                        rasgo.after_spell_cast(actor, self.spell, slot, context)
+                    except Exception:
+                        pass
 
 
 def construir_acciones(caster: PCSpellcasting) -> list[PJSpellAction]:

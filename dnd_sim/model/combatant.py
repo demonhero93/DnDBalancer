@@ -124,6 +124,9 @@ class Combatant:
     #: defecto). Lo rellena ``load_monster``; lo consume
     #: ``dnd_sim.rules.utility`` (Agarrar: un tamaño mayor como máximo).
     size: str = "medium"
+    #: Tipo de criatura (PHB 2024): "undead", "humanoid", "fiend", etc.
+    #: Lo rellena ``load_monster`` desde la API; lo consume Turn Undead.
+    creature_type: str = ""
     #: Tamaño original de la ficha: lo restaura ``reset()`` (y la Furia
     #: del Path of the Giant) tras un Giant Stature/Demiurgic Colossus.
     size_base: str = ""

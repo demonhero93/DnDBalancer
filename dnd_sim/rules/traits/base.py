@@ -415,6 +415,21 @@ class Trait:
         """
         return None
 
+    # --- Tras lanzar hechizo (Disciple of Life, Blessed Healer) ---------------
+    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
+                         ctx: Any = None) -> None:
+        """Hook: disparado tras lanzar un hechizo con espacio de nivel >= 1.
+
+        Parámetros:
+        - ``actor``: el lanzador.
+        - ``spell``: el Spell lanzado.
+        - ``slot_level``: nivel del espacio gastado.
+        - ``ctx``: contexto de combate.
+
+        No-op por defecto; lo sobrescriben rasgos como Disciple of Life.
+        """
+        return None
+
 
 #: Nombres de los hooks que un rasgo puede sobrescribir (catálogo completo).
 #: Es la fuente de verdad de :func:`hooks`: si añades un hook nuevo a
@@ -432,6 +447,7 @@ HOOK_NAMES: tuple[str, ...] = (
     "after_being_hit",
     "after_dealing_hit",
     "after_attack_roll",
+    "after_spell_cast",
     "reduce_damage_to_allies",
     "extra_attack_damage",
     "damage_dice_upgrades",

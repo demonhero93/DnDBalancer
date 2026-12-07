@@ -1,2701 +1,422 @@
-RESUMEN DE LOS PASOS ANTERIORES — DnDBalancer / dnd_sim
-=========================================================
-Documento de contexto (para humanos y para IA). Última revisión: 2026-11-26.
-Fuente: historial git + ARCHITECTURE.md. Versión compacta.
-
-RESUMEN GENERAL (2026-10-15 a 2026-11-16)
-   Etapas cerradas hace más de una semana. El detalle por commit vive en
-   `git log`; aquí solo queda lo que explica el código actual.
-
-1. Base del simulador (octubre 2026)
-   - Núcleo: tiradas de ataque y salvación, acciones de combate, daño,
-     condiciones 5e y batería de tests de reglas.
-   - Hechizos, rasgos de monstruo (Regeneration, Pack Tactics, Parry,
-     Legendary/Lair, inmunidades, resistencia a la magia) y datos en
-     data/ con fixtures JSON.
-   - Reorganización en capas (core < model < rules < engine/data <
-     fachada), paquetes con fachada (traits/, spells/, classes/,
-     combat/) y arquitectura congelada por tests/arquitectura.
-   - Registro genérico de clases en rules/classes/base.py: CLASSES,
-     register_class, apply_class (valida clase, subclase y nivel).
-
-2. Bárbaro: 10 subclases congeladas
-   Berserker, Wild Heart (Totem), Ancestral Guardian, Storm Herald,
-   Zealot, Wild Magic, Giant, World Tree, Beast y Battlerager.
-   - Ataque Temerario = decisión aleatoria por turno (0.5), nunca fija.
-   - Maestrías de arma (3 fijas) y utilidades con probabilidad 0.05.
-
-3. Guerrero: 8 subclases congeladas
-   Champion, Battle Master, Cavalier, Arcane Archer, Psi Warrior,
-   Rune Knight, Samurai, Eldritch Knight.
-   - Base: Second Wind, Action Surge, Extra Attack, Indomitable,
-     Studied Attacks, 7 estilos de combate, Weapon Mastery
-     (rules/mastery.py) y puntos de decisión con `pick`.
-   - Subclases: 16 maniobras (Battle Master), marca + Warding Maneuver
-     (Cavalier), 8 Arcane Shots (Arcane Archer), dados psiónicos (Psi
-     Warrior), 6 runas + ganchos on_any_turn_* (Rune Knight), Fighting
-     Spirit + Strength Before Death (Samurai), tercio de mago INT
-     (Eldritch Knight).
-   - Hitos de motor: rango de crítico ampliado, repetición de d20,
-     redirección de ataques, walkers por rasgo en attack.py, turnos
-     extra y reacción compartida por ronda.
-
-4. Hechizos de PJ (2026-11-16)
-   - core/spellcasting.py (tablas 2024, SpellSlots), listas por clase
-     con caché en disco, PCSpellcasting, preparación con pick/kwargs,
-     concentración completa, sobrecarga y CombatResult.spell_slots_spent.
-   - Límites congelados: sin rituales, utilidad, buffs, reacciones,
-     Pact Magic ni preparación entre combates.
-
-5. Cifras al cierre de la etapa (2026-11-17)
-   - dnd_sim 93 módulos / 24.079 líneas; tests 60 ficheros / 27.711
-     líneas / 1.726 en verde; grafo Graphify regenerado.
-   - Invariantes: refactor puro sin cambiar el orden de consumo de RNG;
-     snapshots con semilla fija; capas con la única excepción
-     model → rules.conditions.
-
-O0 — MEDICIÓN Y RED DE SEGURIDAD (2026-11-22)
-  Qué:          línea base del plan de optimización + red de seguridad
-                del RNG; sin tocar código fuente.
-  Ficheros:     creados tools/medir.py, tools/dorado.py,
-                tools/dorado.json (referencia); TODO.md reordenado con
-                SIGUIENTE / PLAN OPTIMIZACIÓN / DUDAS / PENDIENTES;
-                PASOS: ruta real del test de arquitectura corregida a
-                tests/arquitectura/test_arquitectura.py.
-  Antes → después: dnd_sim 93/24079 y tests 60/27711/1726 (2026-11-17)
-                → medido 2026-11-22: 164 ficheros py / 52705 líneas
-                (dnd_sim 24271 + tests 28075 + tools); pytest
-                --collect-only = 1729 (1724 verde, 5 rojos ver F0);
-                pytest ~46 s; tokens aprox AGENTS 2275 · ARCHITECTURE
-                6636 · TODO 2675 · PASOS 7348 · GRAPH_REPORT 11050.
-  Verificación: arquitectura ✔ (3 passed) · pytest 1724/1729 (5 rojos
-                preexistentes de a3a75e5, anotados en TODO F0) ·
-                capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
-                graphify (pendiente: sin cambios de estructura aún).
-  Commit:       91f718d "O0: medición base, tools/medir.py y dorado, plan en TODO"
-  Decisiones:   PARTY_TEMPLATES quedó con 2 plantillas en a3a75e5
-                (2026-11-20); los 5 tests que piden _build_party(5)
-                fallan con "El grupo debe tener entre 1 y 2
-                personajes". dorado usa esas 2 plantillas
-                (Eldrich_Knight/Barbaro), por lo que si se restauran
-                plantillas hay que regenerar dorado.json. umbrales del
-                plan: fichero >400 líneas (47 los superan), función
-                >80 (19). Top carga: load_monster 452, attack_roll
-                318, _run_combat 261, parse_spell 257.
-
-F0 — RESTAURAR PARTY_TEMPLATES (2026-11-22)
-  Qué:          recuperar las 6 plantillas que a3a75e5 borró (5 tests
-                rojos); mantener valores nuevos de a3a75e5 (Barbaro
-                hp60/beast, nombre Eldrich_Knight).
-  Ficheros:     main.py (PARTY_TEMPLATES 2 → 6 entradas),
-                tools/dorado.json (regenerado), TODO.md (F0 [x] +
-                hallazgo _RNG_CREACION).
-  Antes → después: tests 1724/1729 → 1729/1729 · dorado DIFF → OK
-                (2 corridas) · collect 1729 → 1729.
-  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729) ·
-                capas ✔ (1 excepción conocida) · dorado ✔ (OK ×2) ·
-                graphify (pendiente al cerrar O1).
-  Commit:       5f5189e "F0: restaurar las 6 PARTY_TEMPLATES"
-  Decisiones:   _RNG_CREACION es un Random(0) de módulo que avanza
-                con cada apply_class: la creación de PJ depende del
-                historial del proceso (anotado en TODO PENDIENTES;
-                NO resembrado: cambiaría picks). Dorado debe
-                regenerarse si cambia el layout de plantillas.
-
-O1 — ARRANQUE BARATO (2026-11-22)
-  Qué:          AGENTS.md reescrito ≤120 líneas (resumen del plan,
-                invariante Temerario) + tools/mapa.py → MAPA.md.
-  Ficheros:     AGENTS.md reescrito (120 líns); overlay previo movido a
-                .opencode/AGENTS-rldyour-overlay.md; creados
-                tools/mapa.py y MAPA.md (104 líns, 100 módulos);
-                PASOS VERIFICACIÓN HABITUAL y sección de verificación
-                de ARCHITECTURE.md actualizadas (+mapa, nº de tests
-                corregido).
-  Antes → después: AGENTS 209 → 120 líneas; MAPA.md no existía ·
-                tests 1729 → 1729 · tokens AGENTS 2275 → ~1500.
-  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed) ·
-                capas ✔ (1 excepción conocida) · dorado ✔ (OK) ·
-                mapa ✔ (100 módulos) · graphify ✔.
-  Commit:       a4e5fae "O1: AGENTS.md a 120 lineas, tools/mapa.py y MAPA.md"
-  Decisiones:   el AGENTS.md previo era el overlay rldyour-opencode
-                (externo, untracked, sin relación con este repo; el repo
-                rldyour-opencode NO existe en local) → preservado en
-                .opencode/AGENTS-rldyour-overlay.md, no borrado. MAPA.md
-                se regenera con python tools/mapa.py (incluido en la
-                verificación de AGENTS/ARCHITECTURE/PASOS).
-
-O2 — ARCHITECTURE LIGERO (2026-11-22)
-  Qué:          contenido de clases/subclases y «Hechizos de PJ»
-                movido literal a docs/clases/; ARCHITECTURE.md queda con
-                índice de enlaces.
-  Ficheros:     creados docs/clases/{arcane_archer,battle_master,
-                cavalier,champion,psi_warrior,rune_knight,samurai,
-                hechizos_pj,eldritch_knight}.md (327 líns en total);
-                ARCHITECTURE.md reescrito (115-441 → índice).
-  Antes → después: ARCHITECTURE.md 453 → 146 líneas · tests 1729 →
-                1729 · docs/clases 0 → 9 ficheros/327 líneas.
-  Verificación: arquitectura ✔ (3 passed) · pytest ✔ (1729 passed,
-                55 s) · capas ✔ (1 excepción conocida) · dorado ✔
-                (OK) · mapa ✔ (sin cambios) · graphify ✔.
-  Commit:       c57bbb9 "O2: ARCHITECTURE.md ligero, detalle en docs/clases"
-  Decisiones:   grep previo: ningún test lee ARCHITECTURE (solo
-                docstrings en test_arquitectura.py:11 y capas.py:10).
-                Contenido copiado SIN cambios (cero edición de reglas);
-                «Cómo comprobar» y verificación de capas intactos.
-
-O3 — HELPERS COMPARTIDOS DE TESTS (2026-11-23)
-  Qué:          constructores idénticos y utilidades repetidas movidos a
-                tests/helpers; tests/conftest.py añade la ruta mínima de
-                importación. Migración por lotes, con alias locales iguales.
-  Ficheros:     tests/helpers/__init__.py, tests/conftest.py y tests de
-                clases, motor y reglas; 12 commits para infraestructura
-                y lotes verificados.
-  Antes → después: 1729 tests → 1729; módulos 28075 → 27647 líneas
-                (-428); tests/ total 28075 → 27894 líneas (-181),
-                incluidos helpers y conftest.
-  Verificación: arquitectura 3 passed; suite 1729 passed (44.81 s);
-                capas: 1 excepción conocida; dorado OK; MAPA 100 módulos;
-                Graphify 5528 nodos, 18822 aristas, 251 comunidades.
-  Commit:       09c7ed4, 61890e2, 9e3421a, bd96057, c6d3246, d23de60,
-                e7208a9, c0780af, d6c8f36, 0318bf2, 94afe31, ad21544,
-                cierre 0fb56d7.
-  Decisiones:   solo se unificaron cuerpos idénticos, con dependencias
-                compatibles. Variantes no idénticas de _RngExplota,
-                _RngSi, _RngNo y _load_fixture siguen locales; _d20_fijo
-                no tenía duplicados. Graphify
-                guardó snapshot previo en graphify-out/2026-11-23/ al
-                cambiar las comunidades; etiquetas pendientes preservadas.
-
-O4 - HELPERS REPETIDOS EN CLASES (2026-11-23)
-   Que:          funciones comunes movidas a rules/classes/common.py:
-                 contexto, consulta de rasgo, cobertura probabilistica,
-                 aliado vivo, orden de tamano y armas propias.
-   Ficheros:     common.py; utilidades/features de barbarian y fighter;
-                 rules/utility.py; MAPA.md y datos de Graphify.
-   Antes -> despues: 1729 tests -> 1729; dnd_sim 93 -> 101 modulos,
-                 24079 -> 24240 lineas; total Python 52586 lineas.
-   Verificacion: area 1039 passed; arquitectura 3 passed; suite 1729
-                 passed; capas 1 excepcion conocida; dorado OK; mapa 101
-                 modulos; Graphify 5529 nodos, 18815 aristas, 216 comunidades.
-   Commit:       dcd5957 "O4: compartir helpers equivalentes de clases".
-   Decisiones:   guardas previas a RNG y probabilidades locales intactas.
-                 Se preservan diferencias de armas dinamicas, rango por
-                 defecto, filtros estrictos y tipos de retorno. Snapshot
-                 O3 preservado en graphify-out/2026-11-23-o3/.
-
-O5.1 — ATTACK_ROLL (2026-11-23)
-   Que:          bloque de daño y efectos de impacto extraído a
-                 _resolver_dano_y_efectos en el mismo módulo.
-   Ficheros:     dnd_sim/engine/combat/attack.py; MAPA.md; graphify-out/.
-   Antes -> después: attack_roll 318 -> 200 líneas; archivo 1026 -> 1041;
-                 tests 1729 -> 1729.
-   Verificación: área 1360 passed; arquitectura 3 passed; suite 1729
-                 passed; capas 1 excepción conocida; dorado OK; mapa 101
-                 módulos; Graphify 5531 nodos, 18822 aristas, 212 comunidades.
-   Commit:       8da409e "O5.1: extraer daño de attack_roll".
-   Decisiones:   el cuerpo original del impacto se movió conservando su
-                 secuencia literal de daño, dados y callbacks; el RNG sigue
-                 en el mismo punto del flujo. Próximo: evaluar los otros
-                 tres candidatos O5 antes de cerrar el paso.
-
-O5.2 — LOAD_MONSTER (2026-11-23)
-   Qué:          las dos pasadas de acciones se extrajeron a helpers:
-                 ataques/acciones de salvación y multiataque.
-   Ficheros:     dnd_sim/data/loader.py; MAPA.md; graphify-out/.
-   Antes → después: load_monster 452 → 182 líneas; helpers 224 + 60;
-                 suite 1729 -> 1729 tests.
-   Verificación: loader 22 passed; arquitectura 3 passed; suite 1729
-                 passed; capas 1 excepción conocida; dorado OK; mapa 101
-                 módulos; Graphify 5535 nodos, 18831 aristas, 225 comunidades.
-   Commit:       3e1524c "O5.2: separar pasadas de load_monster".
-   Decisiones:   se mantuvieron la iteración y el orden de parseo; ambas
-                 pasadas devuelven sus resultados sin RNG ni efectos nuevos.
-                 Evaluado _run_combat: ya separa sus fases en cierres locales;
-                 pasarlas a módulo exigiría propagar estado compartido.
-
-O5 — FUENTE: PUNTOS CALIENTES (2026-11-23)
-   Qué:          descomposición de attack_roll y load_monster en helpers
-                 privados dentro de sus módulos.
-   Ficheros:     dnd_sim/engine/combat/attack.py, dnd_sim/data/loader.py,
-                 MAPA.md y graphify-out/.
-   Antes → después: attack_roll 318 → 200 líneas; load_monster 452 →
-                 182 líneas; 1729 tests antes y después.
-   Verificación: suite 1729 passed; arquitectura 3 passed; capas 1
-                 excepción conocida; dorado OK; mapa 101 módulos;
-                 Graphify 5535 nodos, 18831 aristas, 225 comunidades.
-   Commit:       8da409e (attack_roll), 3e1524c (load_monster).
-   Decisiones:   _run_combat ya tiene fases locales y no se dividió más.
-                 parse_spell se evaluó; su extracción falló dos veces y se
-                 revirtió según §2. Pendiente explícito en TODO.md.
-
-O6 — CIERRE DEL PLAN DE OPTIMIZACIÓN (2026-11-23)
-   Qué:          cierre de O0–O6; plan resumido en TODO y métricas
-                 consolidadas aquí. Los pendientes conocidos permanecen.
-   Ficheros:     TODO.md, PASOS-ANTERIORES.txt, MAPA.md y graphify-out/.
-   Antes → después:
-
-   | Métrica | O0 | Cierre O5 | Cambio |
-   |---|---:|---:|---:|
-   | Ficheros Python | 164 | 168 | +4 |
-   | Líneas Python | 52705 | 52619 | -86 |
-   | Líneas en dnd_sim | 24271 | 24273 | +2 |
-   | Líneas en tests | 28075 | 27894 | -181 |
-   | Ficheros >400 líneas | 47 | 46 | -1 |
-   | Funciones >80 líneas | 19 | 21 | +2 |
-   | Tests coleccionados | 1729 | 1729 | 0 |
-   | Tests en verde | 1724/1729 | 1729/1729 | +5 |
-   | attack_roll | 318 | 200 | -118 |
-   | load_monster | 452 | 182 | -270 |
-   | _run_combat | 261 | 261 | sin cambio |
-   | parse_spell | 257 | 257 | aplazado |
-
-   Verificación: suite 1729 passed; arquitectura 3 passed; capas 1
-                 excepción conocida; dorado OK; mapa 101 módulos;
-                 Graphify 5535 nodos, 18832 aristas, 225 comunidades.
-   Commit:       15932c2 "O6: cerrar optimización y consolidar métricas".
-   Decisiones:   O0–O6 están cerrados. TODO conserva parse_spell como
-                 pendiente conocido tras dos fallos y reversión; no se
-                 reescribió ni se perdió el resto de pendientes históricos.
-
-O7 — CORE/CLASSES POR CLASE (2026-11-23)
-   Qué:          core/classes.py se convirtió en el paquete core/classes/;
-                 las tablas de bárbaro y guerrero viven en módulos separados.
-   Ficheros:     core/classes/{__init__,barbarian,fighter}.py; AGENTS.md;
-                 ARCHITECTURE.md; MAPA.md; graphify-out/.
-   Antes → después: 1 módulo de 555 líneas → 3 módulos de 71, 86 y 425;
-                 mayor módulo 555 → 425 líneas; 43 exports conservados.
-   Verificación: clases 1074 passed; arquitectura 3 passed; suite 1729
-                 passed; capas 1 excepción conocida; dorado OK; mapa 103
-                 módulos; Graphify 5545 nodos, 18756 aristas, 238 comunidades.
-   Commit:       07079e7 "O7: separar las tablas de clase por clase".
-   Decisiones:   la fachada importa cada clase bajo demanda y conserva
-                 core sin imports internos de nivel superior. Las tablas
-                 de clase no se importan entre sí. Test congelado sin cambios;
-                 se comprobó que los 43 nombres de __all__ son accesibles.
-
-O8 — INVENTARIO DE PUNTOS DE EXTENSIÓN (2026-11-23)
-   Qué:          tools/puntos.py escanea getattr/hooks y genera la tabla de
-                 consumidores e implementadores en docs/puntos_de_extension.md.
-   Ficheros:     tools/puntos.py; docs/puntos_de_extension.md; TODO.md; MAPA.md;
-                 graphify-out/.
-   Antes → después: búsqueda manual → tabla AST determinista de 50 puntos;
-                 --check detecta documentación desactualizada.
-   Verificación: generador --check; arquitectura 3; suite 1729 passed;
-                 capas 1 excepción conocida; Dorado OK; mapa 103 módulos;
-                 Graphify 5571 nodos, 18858 aristas, 216 comunidades.
-   Commit:       415576b "O8: generar inventario de puntos de extension".
-   Decisiones:   AST estándar, sin dependencias; cubre HOOK_NAMES, llamadas a
-                 hooks() y getattr invocado como método; test congelado intacto.
-
-O9 — ESTADO CUANTITATIVO CENTRALIZADO (2026-11-23)
-   Qué:          tools/estado.py imprime módulos, líneas por capa y tests
-                 recolectados por pytest.
-   Ficheros:     tools/estado.py; ARCHITECTURE.md; PASOS-ANTERIORES.txt;
-                 TODO.md; graphify-out/.
-   Antes → después: cifras vigentes copiadas en docs → un comando como
-                 fuente para el estado cuantitativo actual.
-   Verificación: arquitectura 3 passed; suite completa passed; conteos en
-                 `python tools/estado.py`; capas 1 excepción conocida;
-                 Dorado OK; MAPA 103 módulos; Graphify actualizado.
-   Commit:       289e1af "O9: centralizar metricas del estado".
-   Decisiones:   tests recolectados desde `pytest --collect-only`; los valores
-                 históricos de pasos anteriores se conservan como auditoría.
-
-O10 — COMPARACIÓN DORADA POR SUBCLASE (2026-11-23)
-   Qué:          tools/dorado.py añade un escenario determinista por cada
-                 subclase del registro; tools/dorado.json conserva sus salidas.
-   Ficheros:     tools/dorado.py; tools/dorado.json; TODO.md;
-                 PASOS-ANTERIORES.txt; graphify-out/.
-   Antes → después: 3 escenarios generales → 3 generales + 18 subclases;
-                 semillas estables por identificador y RNG de creación explícito.
-   Verificación: dorado --comparar OK; arquitectura 3 passed; suite 1729
-                 passed; capas 1 excepción conocida; MAPA 103 módulos;
-                 Graphify actualizado.
-   Commit:       9edb2eb "O10: ampliar golden por subclase".
-   Decisiones:   Storm Herald se representa una vez con entorno Desert, pues
-                 sus tres entradas de entorno son una subclase; nuevas entradas
-                 del registro generan escenarios automáticamente.
-
-O11 — CONTEXTO FIJO Y RUIDO DEL GRAFO (2026-11-24)
-   Qué:          inventario de OpenCode; .graphifyignore elimina config y
-                 prompts ajenos del grafo. TODO deja cada movimiento/ajuste
-                 como propuesta separada que exige [ok].
-   Ficheros:     .graphifyignore; TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
-   Bytes cargados al arrancar (inventario de archivos/config; antes → después;
-   sin movimientos):
-   | Recurso | Antes | Después |
-   |---|---:|---:|
-   | AGENTS.md | 1 / 6.232 B | 1 / 6.232 B |
-   | opencode.json | 1 / 6.448 B | 1 / 6.448 B |
-   | instructions | 2 rutas; 1 existe (6.232 B), 1 falta | mismo |
-   | .opencode/agents | 9 ficheros / 42.763 B | 9 ficheros / 42.763 B |
-   | .opencode/commands | 13 ficheros / 26.994 B | 13 ficheros / 26.994 B |
-   | .opencode/skills | 39 ficheros (38 skills + índice) / 169.660 B | mismo |
-   | .opencode/plugins | 11 ficheros (10 plugins + índice) / 60.544 B | mismo |
-   | MCP | 11 entradas; 10 activas / 1.675 B JSON compacto | mismo |
-   | LSP | 8 entradas / 675 B JSON compacto | mismo |
-   | plugin de opencode.json | 0 entradas / 2 B (`[]`) | mismo |
-   | Total directo, sin doble contar el JSON | 312.641 B | 312.641 B |
-   Nota: bytes de archivo/config, no memoria residente. Skills/agents/commands
-         pueden cargarse bajo demanda. Payloads MCP/LSP/plugin están dentro
-         de opencode.json y no se suman otra vez. instructions referencia
-         `AGENTS.md` y `references/public-repo-ci-policy.md` (ausente).
-         El overlay externo se excluye como se pidió; el archivo local
-         `.opencode/AGENTS-rldyour-overlay.md` (9.102 B) aparece tracked en Git.
-   Antes -> despues: grafo 5.585 nodos / 18.891 aristas / 259 comunidades;
-                 4.928 nodos / 18.231 aristas / 172 comunidades.
-   Verificación: `graphify --help` confirma .graphifyignore; update --force
-                 podó 657 nodos de 74 ficheros ignorados; cero nodos de las rutas
-                 excluidas; hubs principales del simulador.
-   Commit:       b73649b "O11: excluir contexto OpenCode del grafo".
-   Decisiones:   sintaxis tipo gitignore, validada por los nodos podados. Se
-                 excluye también opencode.json: mantenía comunidades MCP/figma/
-                 shadcn. No se borró ni movió ningún fichero; propuestas [ok]
-                 en TODO. Overlay externo no se atribuye al repo.
-
-
-2026-11-24 ? O12: aplicar poda de contexto aprobada
-   Qu?: recursos OpenCode marcados [ok] movidos a la configuraci?n global;
-        MCP y LSP seleccionados desactivados; referencia instructions inexistente retirada.
-   Ficheros: opencode.json; .opencode/{agents,commands,skills,plugins}/;
-        .opencode/AGENTS-rldyour-overlay.md; TODO.md; PASOS-ANTERIORES.txt.
-   Antes ? despu?s (bytes directos locales del repo; no memoria residente):
-   La tabla compara archivos de configuraci?n dentro del repo. Los recursos
-   movidos siguen en la configuraci?n global, que ya ten?a contenido propio;
-   no representa una reducci?n equivalente del inventario global de OpenCode.
-   | Recurso | Antes | Despu?s |
-   |---|---:|---:|
-   | AGENTS.md | 1 / 6.232 B | 1 / 6.232 B |
-   | opencode.json | 1 / 6.448 B | 1 / 6.457 B |
-   | instructions | 2 rutas, 1 existente / 6.232 B | 1 ruta existente / 6.232 B |
-   | .opencode/agents | 9 / 42.763 B | 0 / 0 B |
-   | .opencode/commands | 13 / 26.994 B | 2 / 496 B (optimizar.md + ?ndice vac?o) |
-   | .opencode/skills | 39 / 169.660 B | 28 / 126.237 B (27 skills + ?ndice) |
-   | .opencode/plugins | 11 / 60.544 B | 0 / 0 B |
-   | MCP | 11 entradas, 10 activas | 11 entradas, 7 activas |
-   | LSP | 8 entradas, 8 habilitadas | 8 entradas, 6 habilitadas; docker y qmlls desactivados |
-   | Total directo local | 312.641 B | 139.422 B |
-   Recursos movidos fuera del repo: agentes 42.763 B; comandos ry-* 21.222 B;
-   skills browser/design 38.729 B; plugins + ?ndice 60.544 B; overlay 9.102 B.
-   Destino: `%USERPROFILE%\.config\opencode\{agents,commands,skills,plugins}`;
-   overlay: `%USERPROFILE%\.config\opencode\AGENTS-rldyour-overlay.md`.
-   Desactivados: MCP chrome-devtools, figma y shadcn; LSP docker y qmlls.
-   Sin cambiar: LSP vscode-html y vscode-css, que quedaron [ ] en TODO.
-   Verificaci?n: arquitectura 3 passed; suite completa 1729 passed; capas solo
-        excepci?n conocida; dorado OK; MAPA 103 m?dulos; Graphify 4929 nodos /
-        18232 aristas / 162 comunidades, sin rutas/temas ajenos en el informe;
-        JSON v?lido, sin colisiones y git diff --check limpio. Suite inicial en
-        sandbox dio 8 PermissionError; repetida ampliada, pas?.
-   Commit: "O12: aplicar poda de contexto OpenCode aprobada" (hash en git log).
-   Decisiones: AGENTS.md global ya exist?a y pertenece a caveman; el overlay se
-        conserv? bajo nombre distinto, sin sobrescribirlo. ?ndice de plugins actualizado
-        a rutas globales; ?ndices locales de comandos/skills reflejan recursos restantes.
-   Revertir: mover los 9 agentes, 11 comandos, 11 directorios de skills, 10 plugins
-        y su ?ndice desde `%USERPROFILE%\.config\opencode` a sus rutas `.opencode/`
-        originales; mover `AGENTS-rldyour-overlay.md` a `.opencode/`; luego ejecutar
-        `git restore -- opencode.json .opencode/agents .opencode/commands
-        .opencode/plugins .opencode/skills .opencode/AGENTS-rldyour-overlay.md`.
-
-
-2026-11-24 ? O12b: un solo comando de verificacion
-   Que: tools/verificar.py unifica arquitectura, suite, recuento con baseline,
-        capas, dorado y checks de mapa y puntos; --rapido omite la suite.
-        tools/mapa.py anade --check y falla si MAPA.md difiere.
-   Ficheros: tools/verificar.py; tools/baseline.json; tools/mapa.py;
-        AGENTS.md; ARCHITECTURE.md; PASOS-ANTERIORES.txt; TODO.md.
-   Antes ? despues: lista dispersa de comandos ? 1 comando, 7 lineas maximas;
-        recuento inicial congelado en 1729.
-   Verificacion: --rapido 6 OK; completo 7 OK; 1729 tests recolectados y pasados.
-        Graphify: 4940 nodos / 18264 aristas / 167 comunidades; god-nodes del
-        simulador y sin referencias ajenas en GRAPH_REPORT.md.
-   Commit: "O12b: unificar verificaciones del repo" (hash en git log).
-   Decisiones: el baseline solo se actualiza si el recuento aumenta y se pasa
-        --actualizar-baseline; una caida siempre falla. Sin hook opcional.
-   Revertir: git restore -- AGENTS.md ARCHITECTURE.md PASOS-ANTERIORES.txt TODO.md
-        tools/mapa.py; git rm -- tools/verificar.py tools/baseline.json.
-
-
-2026-11-24 ? O13: red de seguridad de datos antes de parsers
-   Que: tools/dorado_datos.py pasa datos JSON locales por load_monster y
-        parse_spell, serializa salidas canonicamente y compara SHA-256 por ruta.
-   Ficheros: tools/dorado_datos.py; tools/dorado_datos.json; tools/verificar.py;
-        TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: sin hashes de salidas parser ? 371 entradas (41 monstruos,
-        330 hechizos); resumen cuenta 17/271 cache y 24/59 fixtures.
-   Sin red: urlopen bloqueado; las invocaciones de load_monster leen cache local
-        y los hechizos referenciados resuelven solo desde cache/fixtures. Un fixture
-        esperado (awakened-shrub) conserva ValueError por carecer de ataques.
-   Verificacion: guardar 371 y comparar OK; verificar.py completo 8 OK y --rapido
-        7 OK; mutacion temporal de fuerza en adult-red-dragon produjo
-        DIFF en cache/monsters/adult-red-dragon.json; restaurado byte a byte,
-        comparar volvio a OK. Graphify 4959 nodos / 18316 aristas /
-        136 comunidades; hubs principales del simulador y sin ruido ajeno.
-   Commit: "O13: golden de salidas parser para datos locales" (hash en git log).
-   Decisiones: claves/sets ordenados y ciclos representados por referencia de tipo;
-        errores esperados tambien se congelan. No se cambio codigo parser ni hook.
-   Revertir: `git revert <commit O13>`.
-
-
-2026-11-24 ? O14a: extraer parse_spell por efecto
-   Que: separar inicializacion, estado, True Strike, dano, curacion, ataque,
-        salvacion, condicion, dano fijo y utilidad en helpers _parse_*.
-        parse_spell conserva el orden de precedencia y sus retornos tempranos.
-   Ficheros: dnd_sim/data/spell_parser.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: parse_spell 257 lineas ? 73; funciones >80 en dnd_sim
-        21 ? 20. Ningun fichero nuevo.
-   Verificacion: py_compile; dorado_datos --comparar OK (371); verificar.py
-        completo 8 OK, test count 1729; dorado RNG OK; MAPA y puntos OK.
-   Graphify: 4969 nodos / 18365 aristas / 136 comunidades.
-   Commit: "O14a: extraer parse_spell por efecto" (hash en git log).
-   Decisiones: precedencia 1-12 intacta; helper devuelve bool solo para
-        distinguir rama aplicada de no-match; fixture Awakened Shrub permanece
-        como excepcion de parseo esperada en O13.
-   Revertir: git restore -- dnd_sim/data/spell_parser.py MAPA.md TODO.md
-        PASOS-ANTERIORES.txt graphify-out/.
-
-2026-11-24 ? O14b: extraer _parse_attack_actions por rama
-   Que: separar salvacion, condicion, ataque-condicion, estado propio,
-        dano extra, riders de salvacion y ataque normal en helpers _parse_*.
-        _parse_attack_actions queda como despacho por rama.
-   Ficheros: dnd_sim/data/loader.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: _parse_attack_actions 224 lineas ? 41; funciones >80 en
-        dnd_sim 20 ? 19. Fichero loader.py 628 ? 627 lineas.
-   Verificacion: dorado_datos --comparar OK (371); verificar.py completo
-        8 OK, test count 1729.
-   Commit: "O14b: extraer _parse_attack_actions por rama" (46f0ee9).
-   Decisiones: mismo orden de guardas y de consumo de RNG; el fallback de
-        rider por texto solo actua sin dc estructurado, como antes.
-   Revertir: `git revert 46f0ee9`.
-
-2026-11-24 ? O14c: trocear load_monster por ramas
-   Que: separar proficiencias, ataques+multiataque, legendarias+guarida y
-        rasgos+resistencia a la magia en helpers _parse_/_build_.
-        load_monster queda como orquestacion y construccion de Monster.
-   Ficheros: dnd_sim/data/loader.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: load_monster 182 lineas ? 70; funciones >80 en dnd_sim
-        19 ? 18. loader.py 627 ? 642 lineas (ya >400 antes: umbral
-        orientativo de docs/PROMPT_OPTIMIZACION_OPENCODE.md, sin fichero
-        nuevo ni capa nueva).
-   Verificacion: tests de datos/legendario/guarida/multiataque 111 OK;
-        dorado_datos --comparar OK (371); verificar.py completo 8 OK,
-        test count 1729. Graphify 4983 nodos / 18413 aristas / 165
-        comunidades.
-   Commit: "O14c: trocear load_monster por ramas" (hash en git log).
-   Decisiones: se conserva el orden de avisos y de construccion de acciones;
-        el monkeypatch de get_monster sigue funcionando (helpers en el mismo
-        modulo).
-   Revertir: `git revert <commit O14c>`.
-
-2026-11-24 ? O14d: parse_condition_effects por ramas
-   Que: extraer avisos de condiciones excluidas/sin salida y las ramas (a)
-        salvacion, (a2) Failure 2024, (b) escape, (b2) auto 2024 en helpers.
-        parse_condition_effects queda como orquestacion con `aplicadas`.
-   Ficheros: dnd_sim/data/condition_parser.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: parse_condition_effects 189 lineas ? 62; funciones >80 en
-        dnd_sim 18 ? 17. Fichero 394 ? 444 lineas: se mantiene el modulo unico
-        (umbral ~400 orientativo; se anota la excepcion, sin modulo nuevo).
-   Verificacion: tests/datos 22 OK; dorado_datos --comparar OK (371);
-        verificar.py completo 8 OK, test count 1729.
-   Commit: "O14d: parse_condition_effects por ramas" (hash en git log).
-   Decisiones: mismo orden de ramas, avisos y mutacion de `aplicadas`; mismo
-        comportamiento con allow_extra_patterns.
-   Revertir: `git revert <commit O14d>`.
-
-2026-11-24 ? O14e: attack_roll por fases
-   Que: extraer _preparar_tirada (guardas, rango, distancia, sustitucion y
-        modificadores), _resolver_defensas (CA, Parry, Warding, Runic Shield,
-        Cloud Rune y maniobras) y _efectos_tras_tirada (maestrias,
-        disparadores y contraataques). attack_roll queda como orquestacion.
-   Ficheros: dnd_sim/engine/combat/attack.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: attack_roll 200 lineas ? 72; funciones >80 en dnd_sim
-        17 ? 16. attack.py 1041 ? 1087 lineas (ya superaba 400 antes; se
-        mantiene la excepcion anotada, sin modulo nuevo).
-   Verificacion: tests/motor + fighter + barbarian 1145 OK; dorado_datos
-        --comparar OK (371); verificar.py completo 8 OK, test count 1729;
-        graphify 5002 nodos / 18474 aristas / 147 comunidades.
-   Commit: "O14e: trocear attack_roll por fases" (hash en git log).
-   Decisiones: mismo orden de RNG y de consultas (rango, modificadores,
-        d20, defensas, invisibilidad, dano, efectos); _resolver_defensas
-        recibe bonus_total/auto_crit para no cambiar el flujo de Runic
-        Shield ni el critico automatico.
-   Revertir: `git revert <commit O14e>`.
-
-2026-11-24 ? O14f: attack_modifiers por bloques
-   Que: extraer _mods_fijos (indicadores y marcas), _mods_atacante
-        (condiciones y Agarrado), _mods_objetivo (condiciones del objetivo y
-        Esquivar) y _mods_rasgos (hooks propios/ajenos y maestrias).
-   Ficheros: dnd_sim/rules/roll_modifiers.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: attack_modifiers 142 lineas ? 36; funciones >80 en
-        dnd_sim 16 ? 15. Fichero 530 ? 592 lineas (ya superaba 400; se
-        mantiene la excepcion anotada, sin modulo nuevo).
-   Verificacion: tests/reglas 507 OK; dorado_datos --comparar OK (371);
-        verificar.py completo 8 OK, test count 1729.
-   Commit: "O14f: trocear attack_modifiers por bloques" (hash en git log).
-   Decisiones: mismo orden de bloques 1-5c y mismo consumo de RNG; el
-        critico automatico (bloque 6) queda en attack_modifiers.
-   Revertir: `git revert <commit O14f>`.
-
-2026-11-24 ? O14g: spell_action por tipo de efecto
-   Que: extraer _accion_ataque, _accion_salvacion, _accion_condicion y
-        _accion_sin_tirada. spell_action queda como calculo de slot,
-        despacho por kind y envoltura en SpellAction.
-   Ficheros: dnd_sim/rules/spells/casting.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: spell_action 138 lineas ? 59; funciones >80 en dnd_sim
-        15 ? 14. Fichero 334 ? 430 lineas (pasa el umbral orientativo; se
-        anota la excepcion, sin modulo nuevo).
-   Verificacion: tests/reglas/spells 111 OK; dorado_datos --comparar OK
-        (371); verificar.py completo 8 OK, test count 1729.
-   Commit: "O14g: trocear spell_action por tipo de efecto" (hash en git log).
-   Decisiones: mismos imports perezosos (ahora dentro de cada helper) y
-        mismo None para kind desconocido; mismo orden de construccion.
-   Revertir: `git revert <commit O14g>`.
-
-2026-11-24 ? O14h: simulate por acumuladores
-   Que: extraer _acumular_resultados (usos, condiciones, escapes y leyenda),
-        _limites_de_acciones, _metricas_de_riesgo y _hp_metrics. simulate
-        queda como orquestacion y construccion del dict final.
-   Ficheros: dnd_sim/engine/stats.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: simulate 142 lineas ? 77; funciones >80 en dnd_sim
-        14 ? 13. Fichero 248 ? 287 lineas.
-   Verificacion: tests/motor 123 OK; dorado_datos --comparar OK (371);
-        verificar.py completo 8 OK, test count 1729.
-   Commit: "O14h: trocear simulate por acumuladores" (hash en git log).
-   Decisiones: mismas claves y mismos valores; _hp_metrics calcula la media
-        una sola vez (antes dos) sin efectos secundarios.
-   Revertir: `git revert <commit O14h>`.
-
-2026-11-24 ? O14i: _resolver_dano_y_efectos por bloques
-   Que: extraer _dano_extra_de_arma (dano adicional y condiciones del
-        atacante) y _efectos_de_impacto (riders, disparadores y on_hit).
-        _resolver_dano_y_efectos queda como dano base, log y reaccion final.
-   Ficheros: dnd_sim/engine/combat/attack.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: _resolver_dano_y_efectos 131 lineas ? 72; funciones
-        >80 en dnd_sim 13 ? 12 (objetivo O14 alcanzado). attack.py
-        1087 ? 1103 lineas (ya superaba 400; se mantiene la excepcion).
-   Verificacion: tests/motor + fighter 770 OK; dorado_datos --comparar OK
-        (371); verificar.py completo 8 OK, test count 1729.
-   Commit: "O14i: trocear _resolver_dano_y_efectos por bloques" (hash en git log).
-   Decisiones: mismo orden de RNG (extras, riders, disparadores, reaccion);
-        dmg se pasa explicitamente a los disparadores tras impactar.
-   Revertir: `git revert <commit O14i>`.
-
-2026-11-24 ? O14j: _run_combat con estado compartido
-   Que: _run_combat 261 ? 12; @dataclass _EstadoCombate (rng, orden, log,
-        ronda, estadisticas y accion_ejecutada) con contexto(actor);
-        extraidos _pasada (56), _turno (76), _procesar_turnos_extra (39),
-        _luchar (27) y _resultado (28). Sin cambios de orden ni RNG.
-   Ficheros: dnd_sim/engine/combat/encounter.py; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: encounter.py 436 ? 465 lineas (ya superaba 400;
-        excepcion anotada); funciones >80 en dnd_sim 12 ? 10.
-   Verificacion: suite completa 1729 OK; dorado_datos --comparar OK (371);
-        verificar.py 8 OK; graphify 5041 nodos / 18572 aristas /
-        144 comunidades; MAPA y puntos regenerados.
-   Commit: "O14j: _run_combat con estado compartido" (hash en git log).
-   Decisiones: el estado mutable sustituye cierres y nonlocal; los dicts
-        de estadisticas se pasan por referencia al CombatContext; el
-        snapshot A5 de Samurai sigue byte a byte.
-   Revertir: `git revert <commit O14j>`.
-
-2026-11-24 ? O15: attack.py por hermanos de combate
-   Que: attack.py 1103 ? 463 lineas; attack_roll sigue en 72. Nuevos
-        attack_bonuses (bonificadores, dados y daño base), attack_defense
-        (_bando_del, repeticion d20 y redireccion), attack_damage
-        (daño_base_arma, dados extra, _resolver_dano_y_efectos y etiqueta)
-        y attack_effects (riders de condicion y disparadores de impacto).
-        Los simbolos parcheados por tests (_sustituir_ataque, _decidir_maniobra,
-        _reducir_dano_recibido, _reaccionar_al_fallo, _defensa_del_bando,
-        _oportunidad_contra_bando, attack_roll, roll_d20, roll_dice,
-        attack_modifiers) siguen viviendo en attack.py.
-   Ficheros: dnd_sim/engine/combat/{attack,attack_bonuses,attack_defense,
-        attack_damage,attack_effects}.py; ARCHITECTURE.md; MAPA.md; TODO.md;
-        PASOS-ANTERIORES.txt; docs/puntos_de_extension.md; graphify-out/.
-   Antes ? despues: 1 modulo de 1103 ? 5 modulos (463 + 167 + 81 + 250 +
-        191) y funciones >80 en dnd_sim 10 ? 10; ningun fichero nuevo
-        supera 400.
-   Verificacion: suite completa 1729 OK; arquitectura 3 OK; capas solo la
-        excepcion conocida; dorado datos --comparar OK (371); verificar.py
-        8 OK; graphify, MAPA y puntos regenerados.
-   Commit: "O15: dividir attack.py en hermanos de combate" (hash en git log).
-   Decisiones: los hermanos no importan attack.py en nivel superior; leen
-        roll_dice/apply_damage_modifiers/inflict_damage/_mode_tag/
-        _reducir_dano_recibido con import diferido para que los monkeypatch
-        del test sigan llegando. daño_base_arma se reexporta desde attack.
-        El test de arquitectura no necesito cambios (solo congela la API
-        del paquete y las capas).
-   Revertir: `git revert <commit O15>`.
-
-2026-11-25 ? O16: segunda pasada de tests
-   Que: fábricas únicas en tests/helpers/ para pj*, abilities*, _ctx,
-        _aliado, _furia, _salvacion, _load_fixture y _RngExplota; los
-        tests importan alias o partial sin definirlos. Parametrización
-        con ids en Champion (datos sin efecto) y Battle Master (Rally).
-   Ficheros: 40 ficheros de tests; tests/helpers/__init__.py; TODO.md;
-        PASOS-ANTERIORES.txt.
-   Antes ? despues: 27894 ? 26507 líneas; 1729 tests recolectados sin
-        cambios. `test_cavalier` fija fighting_style="Archery" porque
-        _RNG_CREACION elegía Defense y hacía el test dependiente del orden.
-        Recorte autorizado: 1239 líneas de docstrings de función/clase y
-        comentarios de línea completa en 62 ficheros de tests; se conservan
-        docstrings de módulo, separadores `# ---` y TODO/noqa.
-   Verificacion: verificar.py completo 8 OK; suite 1729; dorado datos 371;
-        capas solo la excepción conocida. `espia` se queda anidado (30 usos).
-   Commit: "O16: centralizar fábricas de tests" y
-        "O16b: recortar docstrings y comentarios de tests" (hashes en git log).
-   Decisiones: la meta de ~26500 se alcanza recortando documentación de
-        tests, no cobertura (1729 intactos). Partir test_beast (890)
-        descartado: añadía setup y líneas sin bajar el recuento.
-   Revertir: git revert <commit O16>.
-
-2026-11-26 ? O17: limpieza mecanica y walkers de damage
-   Que: ruff F401,F841 sobre dnd_sim y tests; vulture a confianza 80.
-        Eliminados 205 imports y 18 variables muertas de tests, y en
-        fuente Any, SimpleNamespace, UsageKind, _TAMANOS, Combatant,
-        TYPE_CHECKING y n_required. Fachadas conservan reexports con
-        # noqa: F401. Corregido __all__ de dnd_sim (resolver_maestria).
-        Extraidos _mitigacion_de_otros, _proteccion_psionica y
-        _liberar_turno_extra a rules/damage_mitigation.py.
-   Ficheros: dnd_sim/rules/damage.py; dnd_sim/rules/damage_mitigation.py;
-        dnd_sim/__init__.py; engine/combat/__init__.py, attack_defense.py,
-        encounter.py; data/class_spells.py; model/actions.py;
-        rules/conditions.py; rules/classes/{barbarian,fighter}; 63 ficheros
-        de tests; docs/clases/{psi_warrior,samurai}.md; docs/puntos_de_extension.md;
-        MAPA.md; TODO.md; PASOS-ANTERIORES.txt; graphify-out/.
-   Antes ? despues: damage.py 508 ? 435 (+92 en el hermano); 268 avisos
-        ruff ? 0; vulture solo 14 falsos positivos documentados.
-   Verificacion: area 276 OK; dorado datos OK; verificar.py completo 8 OK
-        (1729 tests); graphify 4716 nodos / 16793 aristas / 151 comunidades.
-   Commit: "O17: limpiar imports muertos y extraer mitigaciones de damage"
-        (hash en git log).
-   Decisiones: vulture no se aplica a parametros de contrato ni fixtures;
-        damage.py sigue >400 por el nucleo generico (excepcion orientativa).
-        Sin cambios de RNG ni de API publica.
-   Revertir: git revert <commit O17>.
-
-2026-11-27 ? O18a: esqueleto de la clase Rogue
-   Que: tablas y funciones puras del picaro en core/classes/rogue.py
-        (dados de Sneak Attack, Expertise, maestrias, Cunning Strike,
-        Stroke of Luck, ASI/don epico/subclase, habilidades, costes de
-        Cunning Strike); registro de la clase sin subclases; apply_rogue
-        minimo (salvaciones DES/INT, herramientas de ladron y habilidades
-        validadas); paquete subclasses vacio con receta; fachadas de core,
-        rules y dnd_sim.
-   Ficheros: dnd_sim/core/classes/rogue.py (nuevo);
-        dnd_sim/core/classes/__init__.py; dnd_sim/rules/classes/rogue/
-        {__init__,features}.py y subclasses/__init__.py (nuevos);
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/helpers/__init__.py (pj_picaro); tests/clases/rogue/test_rogue.py;
-        TODO.md; MAPA.md; graphify-out/.
-   Antes -> despues: 0 -> 15 tests nuevos; 1729 -> 1744 recolectados.
-        Modulos 109 -> 112; ninguna linea existente cambia de salida.
-   Verificacion: arquitectura 3 OK; area 15 OK; capas solo la excepcion
-        conocida; verificar.py suite/capas/dorado/puntos OK. "dorado datos"
-        falla por cache/monsters/goblin-boss.json: fichero de cache nuevo
-        (26-11) sin entrada en tools/dorado_datos.json, anterior a O18; no
-        se regenera el baseline (limite de la tarea).
-   Commit: "O18a: esqueleto de la clase Rogue (Picaro)" (hash en git log).
-   Decisiones: RogueFeatures vive en rules/classes/rogue/features.py (core
-        no puede importar Trait; la fachada de core solo expone tablas y
-        funciones puras). Constantes ROGUE_* para no colisionar en la
-        fachada compartida. Sin subclases: subclasses/ vacio y registrado.
-   Revertir: git revert <commit O18a>.
-
-2026-11-27 ? O18b: competencias y datos del picaro
-   Que: extraido ``asignar_maestrias`` de Fighter a
-        rules/classes/common.py (mismo sample y orden de asignacion, RNG
-        intacto). RogueFeatures gana asi_levels, epic_boon_level,
-        expertise, maestrias y poisoner_kit; apply_rogue valida o elige
-        Expertise (2 hasta nivel 5, 4 desde 6; solo sobre habilidades
-        competentes), asigna 2 maestrias y anade Sabiduria/Carisma a las
-        salvaciones en nivel 15 (Slippery Mind). Reliable Talent se
-        aplica como suelo del total en modify_check_modifiers (d20
-        minimo 10, sin RNG extra) y los datos sin efecto quedan
-        congelados con test.
-   Ficheros: dnd_sim/rules/classes/common.py; fighter/features.py;
-        rogue/features.py; tests/clases/rogue/test_rogue.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1744 -> 1753 tests; Fighter conserva su secuencia
-        de RNG y sus firmas; 0 lineas de comportamiento no-Rogue cambian.
-   Verificacion: fighter+rogue 662 OK; arquitectura 3 OK; capas solo la
-        excepcion conocida; verificar.py suite/capas/dorado/puntos OK;
-        "dorado datos" sigue fallando por el cache goblin-boss ajeno a
-        O18 (no se regenera baseline).
-   Commit: "O18b: extraer asignar_maestrias a rules/classes/common.py" y
-        "O18b: competencias y datos del Picaro" (hashes en git log).
-   Decisiones: Expertise automatica con sample sobre habilidades
-        competentes (sin RNG si el cupo cubre el pool). Reliable Talent
-        como minimum_total es equivalente exacto a max(d20,10)+bono.
-        Slippery Mind se aplica al crear el rasgo, no como hook.
-   Revertir: git revert <commits O18b>.
-
-2026-11-27 ? O18c: Sneak Attack del picaro
-   Que: Sneak Attack una vez por turno con flag reiniciado en
-        on_any_turn_start de CUALQUIER criatura; requiere arma Finesse o
-        ataque a distancia, Ventaja neta o aliado capaz (misma
-        convencion _condicion_posicional de Martial Advantage/Pack
-        Tactics) y no Desventaja; dados ceil(nivel/2)d6, duplicados en
-        critico por roll_dice(crit=crit); el motor suma el daño al arma
-        (mismo tipo) por el camino extra_attack_damage. attack_damage
-        expone el modo neto de la tirada como estado transitorio del
-        contexto (ataque_con_ventaja/desventaja) y lo limpia tras el
-        daño. Sin condiciones no se consume RNG.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/engine/combat/attack_damage.py;
-        tests/clases/rogue/test_sneak_attack.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1753 -> 1764 tests; 0 cambios de RNG o API para
-        combatientes no-Rogue (los atributos del ctx solo los lee el
-        picaro).
-   Verificacion: rogue 35 OK; arquitectura 3 OK; capas solo la excepcion
-        conocida; verificar.py suite/capas/dorado/puntos OK; "dorado
-        datos" sigue fallando por el cache goblin-boss ajeno a O18.
-   Commit: "O18c: Sneak Attack del Picaro" (hash en git log).
-   Decisiones: la Ventaja se detecta por el modo NETO ya resuelto
-        (ventaja+desventaja = normal). El estado transitorio vive en
-        ctx (no en el modelo) para no tocar CombatState ni su reset.
-        Un ataque con arma Finesse debe declarar properties={"finesse"};
-        el modelo no tenia campo y no se añade.
-   Revertir: git revert <commit O18c>.
-
-2026-11-27 ? O18d: Cunning Action (Hide) y Steady Aim
-   Que: acciones bonus de la clase en rules/classes/rogue/actions.py.
-        Esconderse (nivel 2) solo se ofrece si el picaro no esta ya
-        Invisible; prueba de Sigilo CD 15 con skill_check (incluye
-        Expertise y Reliable Talent) y, si acierta, aplica Invisible con
-        break_on_attack=False (estado de Superior Invisibility). Punteria
-        Firme (nivel 3) reutiliza el mecanismo de Feinting Attack
-        (ventaja_pendiente): concede Ventaja en modify_attack_modifiers y
-        caduca en on_turn_start. Dash y Disengage siguen como dato sin
-        efecto (sin movimiento) y no se ofrecen.
-   Ficheros: dnd_sim/rules/classes/rogue/actions.py (nuevo);
-        rogue/features.py; rogue/__init__.py; rules/classes/__init__.py;
-        dnd_sim/__init__.py; tests/clases/rogue/test_cunning_action.py;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1764 -> 1772 tests; apply_rogue anade 0/1/2 acciones
-        segun nivel; ningun combatiente no-Rogue cambia.
-   Verificacion: rogue 43 OK; arquitectura 3 OK; capas solo la excepcion
-        conocida; verificar.py suite/capas/dorado/puntos OK; "dorado
-        datos" sigue fallando por el cache goblin-boss ajeno a O18.
-   Commit: "O18d: Cunning Action y Steady Aim del Picaro" (hash en git log).
-   Decisiones: Esconderse usa el estado Invisible existente (sin
-        cobertura/oscuridad por falta de posiciones). Steady Aim replica
-        el patron de Feinting Attack, incluida su caducidad; Velocidad 0
-        es dato sin efecto. No se ofrece ninguna opcion que no aporte.
-   Revertir: git revert <commit O18d>.
-
-2026-11-28 ? O18e: defensas del picaro
-   Que: Esquiva Asombrosa (5) en reducir_dano_recibido: reaccion libre,
-        ve al atacante y daño > 0, pick no/si, mitad con redondeo hacia
-        abajo y reaccion compartida del turno. Evasion (7) como
-        duck-typing en rules/saves.py: salvacion de DES con on_success
-        half, exito 0 y fallo mitad, salvo Incapacitated. Elusive (18)
-        como duck-typing al final de attack_modifiers: descarta las
-        fuentes de Ventaja contra el picaro antes de la cancelacion y
-        mantiene la Desventaja. Sin rasgo que defina los metodos, flujo
-        identico y sin RNG.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/saves.py; dnd_sim/rules/roll_modifiers.py;
-        tests/clases/rogue/test_rogue_defense.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1772 -> 1785 tests; 0 cambios para no-Picaro.
-   Verificacion: defensa 13 OK; arquitectura 3 OK; capas solo la
-        excepcion conocida; verificar.py suite/capas/dorado/puntos OK;
-        "dorado datos" sigue fallando por el cache goblin-boss ajeno a O18.
-   Commit: "O18e: defensas del Picaro" (hash en git log).
-   Decisiones: Uncanny Dodge comparte state.reaction_used con el resto
-        de reacciones. Evasion solo para DES y mitad. Elusive limpia
-        advantage_sources y deja intactas las de Desventaja.
-   Revertir: git revert <commit O18e>.
-
-2026-11-28 ? O18f: Cunning Strike e Improved Cunning Strike
-   Que: desde nivel 5, tras un Sneak Attack, se elige con pick uniforme
-        entre "sin efecto" y los efectos elegibles (Poison y Trip). Los
-        dados pagados se restan ANTES de tirar y el critico duplica los
-        restantes; desde nivel 11 se pueden pagar dos efectos distintos.
-        Poison exige poisoner_kit y aplica Envenenado 10 rondas con
-        repeticion de salvacion de CON al final de cada turno; Trip exige
-        objetivo Large o menor y aplica Derribado con prueba de escape
-        (patron Topple). CD = 8 + mod DES + competencia. Los efectos se
-        aplican en after_dealing_hit solo si hubo daño y el objetivo
-        sigue en pie.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        tests/clases/rogue/test_cunning_strike.py;
-        tests/clases/rogue/test_sneak_attack.py (objetivo Enorme para
-        aislar el critico del pick de Cunning Strike); TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1785 -> 1797 tests; sin cambios para no-Picaro.
-   Verificacion: rogue 68 OK; suite completa 1797 OK; arquitectura 3 OK;
-        capas solo la excepcion conocida; verificar.py
-        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
-        el cache goblin-boss ajeno a O18.
-   Commit: "O18f: Cunning Strike e Improved Cunning Strike" (hash en git log).
-   Decisiones: el pick se hace antes de tirar el daño (regla PHB); con
-        una sola opcion no consume RNG. Trip usa la prueba de escape de
-        Topple. Withdraw sigue fuera del pick (dato sin efecto).
-   Revertir: git revert <commit O18f>.
-
-2026-11-28 ? O18g: Devious Strikes y Stroke of Luck
-   Que: desde nivel 14, Cunning Strike ofrece Daze (2d6), Obscure (3d6)
-        y Knock Out (6d6), con las mismas reglas de coste y de hasta dos
-        efectos. Daze: CON o el objetivo conserva solo mover/accion/
-        bonus en su siguiente turno (pick uniforme y flags de
-        TurnResources). Obscure: DES o Cegado 1 ronda. Knock Out: CON o
-        Inconsciente 10 rondas con repeticion de CON y fin al recibir
-        daño (nuevo ends_on_damage en ConditionInstance, retirado por
-        remove_conditions_ended_by_damage desde inflict_damage). Stroke
-        of Luck (20): un uso por combate para convertir en 20 una prueba,
-        salvacion o ataque fallido; el ataque convertido impacta y es
-        critico (helper _golpe_de_suerte en attack.py, duck-typing).
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/conditions.py; dnd_sim/rules/damage.py;
-        dnd_sim/engine/combat/attack.py;
-        tests/clases/rogue/test_devious_strikes.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1797 -> 1809 tests; no-Picaro sin cambios ni RNG
-        nuevo (ends_on_damage por defecto False).
-   Verificacion: rogue 80 OK; suite completa 1809 OK; arquitectura 3 OK;
-        capas solo la excepcion conocida; verificar.py
-        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
-        el cache goblin-boss ajeno a O18.
-   Commit: "O18g: Devious Strikes y Stroke of Luck" (hash en git log).
-   Decisiones: Daze se aplica en on_any_turn_start del objetivo porque
-        los monstruos no llevan RogueFeatures. El fin al daño es un flag
-        retrocompatible de ConditionInstance. Stroke of Luck en ataque
-        se consulta tras decidir maniobras y antes del critico automatico.
-   Revertir: git revert <commit O18g>.
-
-2026-11-28 ? O18h: cierre del Picaro y preparacion de subclases
-   Que: test de contrato de subclases con una subclase falsa registrada
-        en caliente (aplica desde nivel 3, rechazo por debajo y subclase
-        desconocida con la lista, registro limpio al terminar).
-        docs/clases/rogue.md con la base 1-20 y la receta de subclase.
-        TODO: O18 cerrado, siguiente abierto y seccion "Picaro:
-        pendientes reales" (4 subclases PHB 2024 sin implementar,
-        datos sin efecto, poisoner_kit como kwarg, Stroke of Luck por
-        combate). AGENTS.md §3.5 y §6: rogue en fachadas, tablas y
-       
-
-
-
-O27b — tablas de nivel del Monk (2026-12-05)
-  Qué:          Tablas puras del Monje en core/classes/monk.py (dado AM,
-                PF, movimiento, ataques, CD, Deflect), carga perezosa en
-                core/classes/__init__.py y tests parametrizados.
-  Ficheros:     dnd_sim/core/classes/monk.py (nuevo),
-                dnd_sim/core/classes/__init__.py,
-                tests/clases/monk/test_monk_tablas.py (nuevo, 56 tests),
-                tools/baseline.json (2255), MAPA.md (123 módulos).
-  Antes → después:  2199 → 2255 tests; módulos 112 → 123.
-  Verificación:  arquitectura 3 OK; suite 2255 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O27b: tablas de nivel del Monk".
-  Decisiones:
-    - extra_attacks_for reutilizada de barbarian (misma tabla 1/2).
-    - _proficiency_bonus local en monk.py (sin importar core).
-    - MONK_FEATURES usa tuplas igual que ROGUE_FEATURES.
-    - Clamping con _clamp local (patrón idéntico a rogue/barbarian/fighter).
-  Revertir:     git restore dnd_sim/core/classes/monk.py
-                dnd_sim/core/classes/__init__.py
-                tests/clases/monk/test_monk_tablas.py
-                tools/baseline.json MAPA.md.
-
-O27c — esqueleto del Monk y rasgos de nivel 1 (2026-12-05)
-  Qué:          Paquete rules/classes/monk (registro de clase, subclases
-                vacío), apply_monk con competencias (FUE/DES, 2 habilidades),
-                Unarmored Defense (CA = 10+DEX+SAB), Martial Arts (dado AM,
-                DEX para ataque/daño, golpe adicional bonus action sin requerir
-                Acción Atacar), helper pj_monje, fachada dnd_sim.
-  Ficheros:     dnd_sim/rules/classes/monk/__init__.py (nuevo),
-                dnd_sim/rules/classes/monk/features.py (nuevo),
-                dnd_sim/rules/classes/monk/actions.py (nuevo),
-                dnd_sim/rules/classes/monk/subclasses/__init__.py (nuevo),
-                dnd_sim/rules/classes/__init__.py (reexport MONK_CLASS),
-                dnd_sim/__init__.py (MonkFeatures, MartialArtsBonusAction,
-                apply_monk),
-                tests/helpers/__init__.py (pj_monje),
-                tools/baseline.json (2255), MAPA.md (127 módulos),
-                docs/puntos_de_extension.md.
-  Antes → después:  2255 tests (sin cambios); módulos 123 → 127.
-  Verificación:  arquitectura 3 OK; suite 2255 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O27c: esqueleto del Monk y rasgos de nivel 1".
-  Decisiones:
-    - Unarmored Defense como max(ac, 10+DEX+WIS) (patrón Bárbaro).
-    - Martial Arts: dado AM sustituye dado base; DEX > FUE para atq/daño;
-      golpe adicional es bonus action SIN requerir Acción Atacar (2024).
-    - MartialArtsBonusAction usa pick ("no"/"si") y attack_roll del motor.
-    - PF (focus_points) recargados en reset() (patrón Psi Warrior).
-    - Subclases vacío en registro (como Rogue O18a).
-  Revertir:     git restore dnd_sim/rules/classes/monk/
-                dnd_sim/rules/classes/__init__.py dnd_sim/__init__.py
-                tests/helpers/__init__.py tools/baseline.json MAPA.md
-                docs/puntos_de_extension.md.
-
-O27d — Puntos de Enfoque y rasgos ofensivos del Monk (2026-12-05)
-  Qué:          Reserva de PF (Monk’s Focus, nivel 2), Flurry of Blows,
-                Patient Defense (Dodge + opcional temp HP nivel 10),
-                Extra Attack (nivel 5, 2 ataques), Stunning Strike (nivel 5,
-                1/turno, gasta 1 PF, salvación CON, Aturdido al fallar,
-                ventaja siguiente ataque al tener éxito), Empowered Strikes
-                (nivel 6, pick bludgeoning/force), Heightened Focus (nivel 10:
-                Flurry 3 golpes, Patient Defense +2dAM temp HP).
-  Ficheros:     dnd_sim/rules/classes/monk/features.py (stunning_strike,
-                empowered_strikes, heightened_focus, self_restoration,
-                superior_defense, disciplined_survivor, deflect_attacks),
-                dnd_sim/rules/classes/monk/actions.py (FlurryOfBlowsAction,
-                PatientDefenseAction con temp HP),
-                dnd_sim/core/classes/monk.py (martial_arts_die ahora 1d6/1d8...,
-                deflect_redirect_damage corregido),
-                tests/clases/monk/test_monk_ofensiva.py (22 tests nuevos).
-  Antes → después:  2255 → 2277 tests; módulos 127.
-  Verificación:  arquitectura 3 OK; suite 2277 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O27d: Puntos de Enfoque y rasgos ofensivos del Monk".
-  Decisiones:
-    - PF recargado en reset() (patrón Psi Warrior).
-    - Stunning Strike usa after_dealing_hit hook + can/apply métodos.
-    - Empowered Strikes: get_unarmed_damage_type con pick.
-    - Heightened Focus: flag en rasgo, usado por Flurry y Patient Defense.
-    - martial_arts_die devuelve "1dX" para compatibilidad con roll_dice.
-  Revertir:     git restore dnd_sim/rules/classes/monk/
-                dnd_sim/core/classes/monk.py
-                tests/clases/monk/test_monk_ofensiva.py
-                tools/baseline.json MAPA.md.
-
-O27e — rasgos defensivos del Monk (2026-12-05)
-  Qué:          Deflect Attacks (nivel 3, reacción, reduce 1d10+DES+nivel
-                B/P/S, redirige si llega a 0 con 1 PF), Deflect Energy (nivel 13:
-                cualquier tipo de daño), Evasion (nivel 7, reutiliza patrón Rogue),
-                Self-Restoration (nivel 10, fin de turno termina
-                Charmed/Frightened/Poisoned con pick), Disciplined Survivor
-                (nivel 14, competencia en TODAS las salvaciones + reroll 1 PF
-                tras fallar, patrón Indomitable), Superior Defense (nivel 18:
-                inicio turno gasta 3 PF para resistencia a todo salvo Fuerza 10
-                rondas, pick). DATOS sin efecto por nivel registrados.
-  Ficheros:     dnd_sim/rules/classes/monk/features.py (evasion, self_restoration,
-                disciplined_survivor, superior_defense, deflect_attacks/energy),
-                tests/clases/monk/test_monk_ofensiva.py (93 tests totales).
-  Antes → después:  2277 → 2292 tests.
-  Verificación:  arquitectura 3 OK; suite 2292 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O27e: rasgos defensivos del Monk".
-  Decisiones:
-    - Evasion reutiliza implementación exacta del Rogue (duck-typing).
-    - Deflect Attacks usa hook reducir_dano_recibido (duck-typing, no HOOK_NAMES).
-    - Disciplined Survivor: after_failed_save + apply_disciplined_survivor_proficiencies.
-    - Superior Defense: modify_incoming_damage + on_turn_start para activar/decay.
-  Revertir:     git restore dnd_sim/rules/classes/monk/features.py
-                tests/clases/monk/test_monk_ofensiva.py
-                tools/baseline.json MAPA.md.
-
-O27g — cierre del Monk (2026-12-05)
-  Qué:          Escenarios dorados explícitos del Monk base (nivel 5 y 20
-                vs ogre/gladiador), docs/clases/monk.md completo,
-                índices actualizados, verificación completa y graphify update.
-  Ficheros:     dnd_sim/rules/classes/monk/features.py, actions.py,
-                dnd_sim/core/classes/monk.py,
-                tests/clases/monk/ (98 tests), tools/dorado.py,
-                tools/dorado.json, tools/dorado_datos.json,
-                tools/baseline.json (2297), MAPA.md (127 módulos),
-                docs/puntos_de_extension.md, docs/clases/monk.md,
-                docs/receta_subclase_monk.md, PASOS-ANTERIORES.txt,
-                TODO.md, AGENTS.md.
-  Antes → después:  2297 tests; módulos 127.
-  Verificación:  arquitectura 3 OK; suite 2297 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O27g: cierre del Monk".
-  Decisiones:
-    - Monk base 1-20 completo sin subclases (igual que Rogue O18h).
-    - Subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand
-      (Shadow y Elements usan hechizos/concentración, fuera de alcance).
-    - Receta del Monk en docs/receta_subclase_monk.md.
-    - Escenarios dorados: monk_base_5 (vs ogre, semilla 42) y
-      monk_base_20 (vs gladiator+ogre, semilla 123).
-  Revertir:     git restore dnd_sim/rules/classes/monk/
-                dnd_sim/core/classes/monk.py tests/clases/monk/
-                tools/dorado.py tools/dorado.json tools/dorado_datos.json
-                tools/baseline.json MAPA.md docs/clases/monk.md
-                docs/receta_subclase_monk.md PASOS-ANTERIORES.txt TODO.md.
-
-ESTADO ACTUAL actualizado.
-   Ficheros: tests/clases/rogue/test_subclases.py; docs/clases/rogue.md;
-        TODO.md; AGENTS.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1809 -> 1813 tests; sin cambios de codigo.
-   Verificacion: subclases 4 OK; suite completa 1813 OK; arquitectura
-        3 OK; capas solo la excepcion conocida; verificar.py
-        suite/capas/dorado/puntos OK; "dorado datos" sigue fallando por
-        el cache goblin-boss ajeno a O18.
-   Commit: "O18h: cierre del Picaro y preparacion de subclases" (hash en
-        git log).
-   Decisiones: no se implementa ninguna subclase; el contrato congela
-        el registro vacio. Las 4 subclases quedan como pendiente real,
-        no como deuda oculta.
-   Revertir: git revert <commit O18h>.
-
-2026-11-28 ? O19a: esqueleto de la subclase Assassin
-   Que: AssassinFeatures y apply_assassin (exige RogueFeatures y nivel
-        >= 3, errores de apply_champion), registro "assassin" en
-        ROGUE_CLASS, reexport por capas y fachada. Assassin's Tools
-        activa rogue.poisoner_kit (habilita Poison de Cunning Strike)
-        y añade Disguise Kit y Poisoner's Kit a las competencias.
-        apply_class(pj, "rogue", "assassin") equivale a apply_assassin.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_assassin.py;
-        tests/clases/rogue/test_rogue.py y test_subclases.py (solo las
-        aserciones que asumian el registro vacio); tools/dorado.json
-        (entrada nueva, hashes previos intactos); TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; graphify-out/.
-   Antes -> despues: 1813 -> 1820 tests; Rogue base sin cambios.
-   Verificacion: rogue 91 OK; suite 1820 OK; arquitectura OK; capas solo
-        la excepcion conocida; dorado OK (solo se anadio la entrada
-        subclase_rogue_assassin); "dorado datos" sigue fallando por el
-        cache goblin-boss ajeno a O19.
-   Commit: "O19a: esqueleto de la subclase Assassin" (hash en git log).
-   Decisiones: apply_assassin acepta rng por patron pero no lo usa (la
-        subclase no elige nada al crearse). Los tests que afirmaban
-        ROGUE_CLASS.subclasses == {} pasan a comprobar la clave
-        "assassin"; la subclase desconocida de prueba pasa a
-        "soulknife".
-   Revertir: git revert <commit O19a>.
-
-2026-11-28 ? O19b: Assassinate (iniciativa)
-   Que: AssassinFeatures.ventaja_iniciativa() devuelve True desde nivel
-        3 y usa el enganche duck-typing que ya existia en
-        roll_initiative (Feral Instinct/Remarkable Athlete): dos d20 y
-        el mayor, solo para el Assassin. Sin decision ni RNG propio
-        fuera de esa segunda tirada.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
-        tests/clases/rogue/test_assassin_iniciativa.py; tools/dorado.json
-        (solo cambia la entrada subclase_rogue_assassin); TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1820 -> 1823 tests; resto de combatientes sin
-        cambios de rasgos.
-   Verificacion: rogue 94 OK; suite 1823 OK; arquitectura OK; capas solo
-        la excepcion conocida; dorado OK; puntos OK; "dorado datos" sigue
-        fallando por el cache goblin-boss ajeno a O19.
-   Commit: "O19b: Assassinate (iniciativa)" (hash en git log).
-   Decisiones: se reutiliza el enganche existente; no se anade hook ni
-        se toca encounter.py.
-   Revertir: git revert <commit O19b>.
-
-2026-11-29 ? O19c: Assassinate (primera ronda)
-   Que: el motor marca en ctx.turn_taken cada combatiente que empieza su
-        turno normal (los turnos extra no cuentan). Assassinate anade
-        Ventaja en ronda 1 contra quien aun no esta en esa lista, sin
-        RNG. Si el Sneak Attack se aplico, el ataque suma un extra fijo
-        igual al nivel del Picaro, antes de resistencias y sin duplicarse
-        en critico ni depender de los dados que gaste Cunning Strike.
-   Ficheros: dnd_sim/core/classes/rogue.py; core/classes/__init__.py;
-        model/actions.py; engine/combat/encounter.py;
-        engine/combat/attack_damage.py; rules/classes/rogue/features.py;
-        rules/classes/rogue/subclasses/assassin.py;
-        tests/clases/rogue/test_assassin_primera_ronda.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1823 -> 1834 tests; Rogue base y no-Picaro sin
-        cambios; solo cambia el escenario dorado del Assassin.
-   Verificacion: primera_ronda 11 OK; suite 1834 OK; arquitectura OK;
-        capas solo la excepcion conocida; dorado OK (regenerado solo
-        subclase_rogue_assassin); mapa OK; puntos OK; "dorado datos"
-        sigue fallando por el cache goblin-boss ajeno.
-   Commit: "O19c: Assassinate (primera ronda)" (hash en git log).
-   Decisiones: turn_taken es lista por identidad en CombatContext y en
-        _EstadoCombate; _turno(turno_extra=True) no marca. El extra se
-        inyecta en raw_dmg antes de apply_damage_modifiers para que
-        Death Strike pueda duplicar todo el ataque en O19f. Se usa un
-        metodo duck-typed dano_de_asesino, sin hook nuevo.
-   Revertir: git revert <commit O19c>.
-
-2026-11-29 ? O19d: Infiltration Expertise
-   Que: nivel 9 de Assassin. Masterful Mimicry y Roving Aim se exponen
-        como propiedades de la ficha (dato sin efecto): el simulador no
-        modela disfraces ni movimiento. Sin hook, sin cambio de salida y
-        sin RNG nuevo.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
-        tests/clases/rogue/test_assassin_infiltracion.py; TODO.md;
-        PASOS-ANTERIORES.txt.
-   Antes -> despues: 1834 -> 1837 tests; 0 cambios de comportamiento.
-   Verificacion: infiltracion 3 OK; suite 1837 OK; arquitectura OK;
-        capas solo la excepcion conocida; dorado OK; mapa y puntos
-        regenerados; "dorado datos" sigue fallando por el cache
-        goblin-boss ajeno.
-   Commit: "O19d: Infiltration Expertise" (hash en git log).
-   Decisiones: ambos rasgos son datos sin efecto (no hay movimiento ni
-        disfraces en el modelo); se congelan con test para no perderlos.
-   Revertir: git revert <commit O19d>.
-
-2026-11-29 ? O19e: Envenom Weapons
-   Que: con Assassin nivel 13, cada vez que el objetivo falla la
-        salvacion de Poison (la inicial y cada repeticion) recibe 2d6 de
-        veneno extra. Ese dano ignora la resistencia al veneno pero no
-        la inmunidad; el efecto es aparte del dado de Sneak Attack y de
-        los dados pagados por Cunning Strike. La instancia Envenenado
-        recuerda el flag (envenom) para que la repeticion en end_turn
-        aplique el mismo dano.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/subclasses/assassin.py;
-        dnd_sim/rules/conditions.py; dnd_sim/rules/damage.py;
-        tests/clases/rogue/test_assassin_envenom.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1837 -> 1845 tests; sin cambios para Rogue base ni
-        para otras clases (ignore_resistance por defecto False).
-   Verificacion: envenom 8 OK; rogue 116 OK; suite 1845 OK; arquitectura
-        OK; capas solo la excepcion conocida; dorado OK; mapa y puntos
-        OK; "dorado datos" sigue fallando por el cache goblin-boss ajeno.
-   Commit: "O19e: Envenom Weapons" (hash en git log).
-   Decisiones: apply_damage_modifiers gana ignore_resistance, que salta
-        resistencia y petrificado pero mantiene inmunidad y
-        vulnerabilidad. El dano extra de la repeticion vive en
-        rules/conditions.py (end_turn) con imports perezosos para no
-        crear ciclo con damage.py. Sin el rasgo no se consume RNG.
-   Revertir: git revert <commit O19e>.
-
-2026-11-29 ? O19f: Death Strike
-   Que: nivel 17 de Assassin. Si el Sneak Attack se aplico en la ronda
-        1, el objetivo hace una salvacion de CON (CD 8 + mod DES +
-        competencia) y, si falla, TODO el daño del ataque se duplica
-        antes de inmunidad/resistencia/vulnerabilidad. El extra fijo de
-        Assassinate entra en el bruto y tambien se duplica; el veneno de
-        Envenom Weapons se aplica despues, aparte, y no se duplica.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/assassin.py;
-        tests/clases/rogue/test_assassin_death_strike.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1845 -> 1854 tests; sin cambios para otras clases
-        (el metodo solo existe en Assassin y exige nivel 17).
-   Verificacion: death_strike 9 OK; rogue 125 OK; suite 1854 OK;
-        arquitectura OK; capas solo la excepcion conocida; dorado OK;
-        mapa y puntos OK; "dorado datos" sigue fallando por el cache
-        goblin-boss ajeno.
-   Commit: "O19f: Death Strike" (hash en git log).
-   Decisiones: el duplicado se expone en el segundo valor de
-        dano_de_asesino, que attack_damage ya aplicaba antes de
-        apply_damage_modifiers; no se toca el orden. La salvacion usa
-        saving_throw + registrar_resistencia (Resistencia legendaria).
-        Sin RNG si el rasgo no es elegible.
-   Revertir: git revert <commit O19f>.
-
-2026-11-29 ? O19g: cierre del Assassin
-   Que: cierre de O19. docs/clases/assassin.md documenta los cinco
-        rasgos y sus decisiones. El escenario dorado
-        subclase_rogue_assassin pasa a usar de verdad la plantilla del
-        Picaro (antes caia en la plantilla del Guerrero por no tener
-        class_name); su entrada de tools/dorado.json se regenera. AGENTS
-        §6 y ARCHITECTURE reflejan Picaro base + Assassin y el paquete
-        rogue en las fachadas. TODO deja O19 cerrado y lista las tres
-        subclases restantes.
-   Ficheros: docs/clases/assassin.md; tools/dorado.py;
-        tools/dorado.json; AGENTS.md; ARCHITECTURE.md; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1854 tests; 22 escenarios dorados (solo cambia
-        subclase_rogue_assassin); resto de hashes intactos.
-   Verificacion: suite 1854 OK; arquitectura OK; capas solo la excepcion
-        conocida; dorado --comparar OK; mapa y puntos OK; "dorado datos"
-        sigue fallando por el cache goblin-boss ajeno.
-   Commit: "O19g: cierre del Assassin" (hash en git log).
-   Decisiones: el escenario dorado usa la plantilla Picaro (Daga, nivel
-        5) en vez de la del Guerrero; es el unico cambio de baseline y
-        esta justificado por el mapeo de plantillas. Assassin queda como
-        unica subclase del Picaro; las otras tres siguen en TODO.
-   Revertir: git revert <commit O19g>.
-
-2026-11-29 ? O20a: esqueleto del Inquisitive
-   Que: segunda subclase real del Picaro (XGE sobre reglas 2024).
-        InquisitiveFeatures con las propiedades de nivel 3/9/13/17 y
-        apply_inquisitive (exige RogueFeatures y nivel >= 3, mismos
-        mensajes que Assassin, sin competencias nuevas). Registro
-        "inquisitive" en ROGUE_CLASS y reexport en las fachadas.
-        Funciones puras en core/classes/rogue.py: unerring_eye_uses
-        (max(1, mod SAB)) y eye_for_weakness_dice (3 desde nivel 17).
-        Ear for Deceit, Eye for Detail y Unerring Eye quedan como dato
-        sin efecto; crear el rasgo no consume RNG.
-   Ficheros: dnd_sim/core/classes/rogue.py;
-        dnd_sim/core/classes/__init__.py;
-        dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_inquisitive.py;
-        tests/clases/rogue/test_rogue.py; TODO.md;
-        PASOS-ANTERIORES.txt; tools/dorado.json; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1854 -> 1864 tests; acciones del Picaro base y del
-        Assassin identicas; dorado gana solo subclase_rogue_inquisitive.
-   Verificacion: inquisitive 11 OK; rogue 135 OK; suite 1864 OK;
-        arquitectura OK; capas solo la excepcion conocida; dorado OK;
-        mapa y puntos OK; "dorado datos" sigue fallando por el cache
-        goblin-boss ajeno.
-   Commit: "O20a: esqueleto de la subclase Inquisitive" (hash en git log).
-   Decisiones: apply_inquisitive no concede habilidades ni herramientas;
-        Insight, Perception, Investigation y Expertise siguen viniendo
-        de apply_rogue. Unerring Eye y Eye for Weakness se exponen como
-        funciones puras para congelar sus numeros sin conectar rasgos
-        sin efecto. El test de registro del Picaro se amplia a las dos
-        subclases.
-   Revertir: git revert <commit O20a>.
-
-2026-11-30 ? O20b: Insightful Fighting
-   Que: accion adicional "Lucha Perspicaz" anadida solo al Inquisitive
-        desde nivel 3. Solo se ofrece con al menos un enemigo vivo,
-        visible (ni el Picaro Cegado ni el objetivo Invisible), no
-        Incapacitated y distinto de la marca vigente. La usa con pick
-        no/si y elige objetivo con pick uniforme. Prueba enfrentada
-        Intuicion (SAB) contra Engano (CAR) por skill_check normal
-        (Reliable Talent, Stroke of Luck y guia incluidos); empate =
-        fallo y gasta la accion bonus. Al ganar marca al objetivo 10
-        rondas (marca_hasta = ronda + 9), sustituye la anterior, se
-        limpia si el objetivo muere o expira y en reset(). La marca es
-        tercer supuesto de Sneak Attack via marca_permite_sneak
-        (duck-typing) en extra_attack_damage, despues de Ventaja y
-        posicion y antes de Cunning Strike; no anula Desventaja.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
-        dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_inquisitive.py;
-        tests/clases/rogue/test_inquisitive_fighting.py; TODO.md;
-        PASOS-ANTERIORES.txt; tools/dorado.json; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1864 -> 1879 tests; Picaro base y Assassin sin
-        cambios de acciones ni RNG; dorado solo cambia
-        subclase_rogue_inquisitive (aparece Lucha Perspicaz).
-   Verificacion: fighting 15 OK; rogue 150 OK; suite 1879 OK;
-        arquitectura OK; capas solo la excepcion conocida; dorado OK;
-        mapa y puntos OK; "dorado datos" sigue fallando por el cache
-        goblin-boss ajeno.
-   Commit: "O20b: Insightful Fighting" (hash en git log).
-   Decisiones: la prueba enfrentada reutiliza skill_check con DC
-        (Engano + 1) para que el empate falle y Stroke/Reliable se
-        apliquen por el camino normal. El objetivo elegible excluye la
-        marca vigente para no gastar la accion por nada. La duracion se
-        mide por ronda de combate, no con ConditionInstance.
-   Revertir: git revert <commit O20b>.
-
-2026-11-30 ? O20c: Steady Eye
-   Que: desde nivel 9, modify_check_modifiers da Ventaja en las pruebas
-        de Percepcion e Investigacion del Inquisitive. "No moverse mas
-        de la mitad de la Velocidad" siempre se cumple (sin movimiento
-        en el modelo). No toca ataques, salvaciones ni otras
-        habilidades; sin RNG.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
-        tests/clases/rogue/test_inquisitive_steady_eye.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1879 -> 1883 tests; dorado identico (nada en
-        combate dispara estas pruebas).
-   Verificacion: steady_eye 4 OK; suite 1883 OK; arquitectura OK;
-        capas solo la excepcion conocida; dorado OK; mapa y puntos OK;
-        "dorado datos" sigue fallando por el cache goblin-boss ajeno.
-   Commit: "O20c: Steady Eye" (hash en git log).
-   Decisiones: se usa el hook existente modify_check_modifiers con el
-        parametro skill; no se anade estado ni se toca el motor.
-   Revertir: git revert <commit O20c>.
-
-2026-11-30 ? O20d: Eye for Weakness
-   Que: desde nivel 17, cuando el Sneak Attack se aplica contra el
-        objetivo marcado, se suman 3d6 aparte del pool. Los dados se
-        anaden DESPUES de restar los costes de Cunning Strike, no se
-        pueden sacrificar, no cuentan para el limite de efectos y se
-        duplican en critico. Si el pool queda a cero por los costes, el
-        3d6 sigue aplicandose. Sin marca, sin Sneak o a nivel 16 no se
-        tira nada. Enganche duck-typing dano_ojo_debilidad en
-        extra_attack_damage.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/subclasses/inquisitive.py;
-        tests/clases/rogue/test_inquisitive_eye_for_weakness.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1883 -> 1891 tests; dorado identico (el escenario
-        inquisitive sigue a nivel 5).
-   Verificacion: eye_for_weakness 8 OK; rogue 162 OK; suite 1891 OK;
-        arquitectura OK; capas solo la excepcion conocida; dorado OK;
-        mapa y puntos OK; "dorado datos" sigue fallando por el cache
-        goblin-boss ajeno.
-   Commit: "O20d: Eye for Weakness" (hash en git log).
-   Decisiones: el 3d6 se tira en el mismo punto que el pool (tipo del
-        arma, antes de resistencias) pero con una llamada aparte a
-        roll_dice y nunca se pasa a _elegir_cunning_strike. El critico
-        se propaga a ambos roll_dice.
-   Revertir: git revert <commit O20d>.
-
-2026-11-30 ? O20e: cierre del Inquisitive
-   Que: cierre de O20. docs/clases/inquisitive.md documenta los seis
-        rasgos, la traduccion y las decisiones. tools/dorado.py anade
-        subclase_rogue_inquisitive_17 (nivel 17, gladiador) ademas del
-        escenario automatico de registro; _combatiente_subclase acepta
-        un level opcional en el escenario. AGENTS §6 y ARCHITECTURE
-        reflejan Picaro base + Assassin + Inquisitive (2 subclases), y
-        docs/clases/rogue.md deja de decir "sin subclase". TODO cierra
-        O20 y lista las cuatro subclases restantes (Arcane Trickster,
-        Soulknife, Swashbuckler y Thief).
-   Ficheros: docs/clases/inquisitive.md; docs/clases/rogue.md;
-        tools/dorado.py; tools/dorado.json; AGENTS.md; ARCHITECTURE.md;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1891 tests; 24 escenarios dorados (solo se anade
-        subclase_rogue_inquisitive_17); resto de hashes intactos.
-   Verificacion: suite 1891 OK; arquitectura OK; capas solo la
-        excepcion conocida; dorado --comparar OK; mapa y puntos OK;
-        estado.py 115 modulos / 26303 lineas / 1891 tests; "dorado
-        datos" sigue fallando por el cache goblin-boss ajeno.
-   Commit: "O20e: cierre del Inquisitive" (hash en git log).
-   Decisiones: el escenario nivel 17 usa la plantilla del Picaro y
-        ejercita Insightful Fighting y Eye for Weakness; los escenarios
-        previos no se tocan. El dorado automatico de registro sigue a
-        nivel 5. O0-O20 quedan cerrados.
-   Revertir: git revert <commit O20e>.
-
-2026-11-30 ? O21a: saneado del dorado de datos
-   Que: se regenero tools/dorado_datos.json con --guardar. Ademas del
-        goblin-boss reclamado, el cache tenia goblin-minion sin entrada;
-        ambos son adiciones puras (17 -> 19 monstruos de cache, 371 ->
-        373 total). No se cambio ni borro ninguna entrada previa.
-   Ficheros: tools/dorado_datos.json.
-   Antes -> despues: 1891 tests; "dorado datos" FALLA -> OK.
-   Verificacion: tools/verificar.py completo en verde.
-   Commit: "O21a: saneado del dorado de datos (goblin-boss y
-        goblin-minion)".
-   Decisiones: se autorizo tocar solo ese fichero; la segunda entrada es
-        otra adicion pura del mismo cache, no una modificacion.
-   Revertir: git revert <commit O21a>.
-
-2026-11-30 ? O21b: receta comun para subclases del Rogue
-   Que: docs/receta_subclase_rogue.md recoge el anexo operativo (entorno,
-        reglas, patron, convenciones, verificacion A/B, cierre y trampas
-        de tests). AGENTS.md §6 enlaza la receta.
-   Ficheros: docs/receta_subclase_rogue.md; AGENTS.md.
-   Antes -> despues: 1891 tests; sin cambios de codigo.
-   Verificacion: documental; sin suite (no toca codigo).
-   Commit: "O21b: receta comun para subclases del Rogue".
-   Decisiones: se copia el anexo tal cual, sin reinterpretarlo.
-   Revertir: git revert <commit O21b>.
-
-2026-11-30 ? O21c: esqueleto y datos sin efecto del Mastermind
-   Que: MastermindFeatures con rasgos por nivel (3/9/13/17),
-        apply_mastermind (exige Rogue y nivel >= 3; anade Disguise Kit y
-        Forgery Kit; no impone habilidades), registro "mastermind" y
-        reexport en fachadas. Master of Intrigue, Insightful Manipulator
-        y Soul of Deceit quedan como datos sin efecto, con tests
-        "..._son_dato_sin_efecto". Sin acciones nuevas todavia.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/mastermind.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_mastermind.py;
-        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; graphify-out/.
-   Antes -> despues: 1891 -> 1904 tests; dorado 24 -> 25 escenarios
-        (solo se anade subclase_rogue_mastermind); resto de hashes
-        intactos.
-   Verificacion: mastermind 13 OK; arquitectura OK; capas solo la
-        excepcion conocida; tools/verificar.py completo en verde.
-   Commit: "O21c: esqueleto y datos sin efecto del Mastermind".
-   Decisiones: el test existente que congelaba las claves de subclase del
-        Rogue se actualiza para incluir mastermind (cambio de contrato
-        inevitable al registrar la subclase). apply_mastermind no anade
-        accion: la lista del Picaro base y de Assassin/Inquisitive queda
-        identica.
-   Revertir: git revert <commit O21c>.
-
-2026-11-30 ? O21d: Master of Tactics
-   Que: accion adicional "Ayuda Tactica" solo del Mastermind (nivel 3).
-        Se ofrece si hay al menos un aliado capaz y un enemigo vivo y
-        hostil; elige aliado y enemigo con pick uniforme (sin RNG si
-        hay uno). La marca concede Ventaja al siguiente ataque del
-        aliado contra ese enemigo y se consume en la primera tirada,
-        acierte o falle; se cancela con Desventaja por las reglas
-        normales. Una marca por Mastermind, caduca al inicio del
-        siguiente turno del Mastermind y se limpia con reset().
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/mastermind.py;
-        tests/clases/rogue/test_mastermind.py;
-        tests/clases/rogue/test_mastermind_tactics.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1904 -> 1916 tests; dorado identico (el escenario
-        automatico no tiene aliados y la accion no se ofrece).
-   Verificacion: mastermind + tactics 25 OK; suite 1916 OK; arquitectura
-        OK; capas solo la excepcion conocida; tools/verificar.py verde;
-        dorado --guardar sin cambios.
-   Commit: "O21d: Master of Tactics".
-   Decisiones: no existia accion Help en el motor, asi que se crea
-        MasterOfTacticsAction y apply_mastermind la anade al final de la
-        lista; el Picaro base y las otras subclases conservan su lista y
-        su RNG. La ventaja entra por grant_attack_modifiers, el mismo
-        cauce que otras marcas externas. Los 30 pies y "verlo u oirlo"
-        se consideran siempre ciertos.
-   Revertir: git revert <commit O21d>.
-
-2026-12-01 ? O21e: Misdirection
-   Que: reaccion del Mastermind (nivel 13) para redirigir a quien le da
-        cobertura un ataque con tirada de ataque. Hook previo a los
-        modificadores y al d20 en attack.py; candidatos vivos distintos
-        del Mastermind y del atacante, de cualquier bando. Con N
-        candidatos, un pick sobre ["sin cobertura"] + candidatos decide
-        cobertura y proveedor; solo con reaccion disponible y cobertura
-        se decide con otro pick usar la reaccion. Si la usa, gasta la
-        reaccion y el ataque se resuelve contra el proveedor (CA y
-        modificadores recalculados). Sin candidatos, sin reaccion o sin
-        cobertura no hay RNG ni cambio. Un ataque se redirige una vez.
-   Ficheros: dnd_sim/engine/combat/attack.py;
-        dnd_sim/rules/classes/rogue/subclasses/mastermind.py;
-        tests/clases/rogue/test_mastermind_misdirection.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1916 -> 1925 tests; dorado identico (el escenario
-        automatico de nivel 5 no tiene candidatos y no se ofrece).
-   Verificacion: rogue 196 OK; mastermind 35 OK; arquitectura OK; capas
-        solo la excepcion conocida; tools/verificar.py completo en
-        verde; dorado y dorado datos sin cambios.
-   Commit: "O21e: Misdirection".
-   Decisiones: hook duck-typed sin HOOK_NAMES, con import diferido del
-        paquete de rasgos ya usado por attack.py; el guard de fuego
-        amigo se evalua contra el objetivo original y la redireccion
-        puede elegir a un aliado del atacante, como pide la regla (de
-        cualquier bando). La reaccion gastada impide Uncanny Dodge.
-        Salvaciones y efectos de area no pasan por attack_roll.
-   Revertir: git revert <commit O21e>.
-
-2026-12-01 ? O21f: cierre de Mastermind
-   Que: escenario dorado explicito subclase_rogue_mastermind_13 (nivel
-        13, gladiador y ogro) para que Misdirection tenga candidatos a
-        cobertura, documentacion de la subclase, AGENTS.md y
-        ARCHITECTURE.md actualizados, TODO e indices regenerados.
-   Ficheros: tools/dorado.py; tools/dorado.json;
-        docs/clases/mastermind.md; AGENTS.md; ARCHITECTURE.md; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1925 tests (sin cambios); dorado 25 -> 26
-        escenarios, solo se anade subclase_rogue_mastermind_13 y el resto
-        queda identico.
-   Verificacion: tools/verificar.py completo en verde; dorado --comparar
-        OK; capas solo la excepcion conocida; arquitectura OK.
-   Commit: "O21f: cierre de Mastermind".
-   Decisiones: el escenario usa un segundo monstruo (ogro) como tercer
-        combatiente; la regla de Misdirection admite candidatos de
-        cualquier bando, asi que sirve para cubrir la cobertura sin
-        cambiar ningun escenario previo. El escenario automatico de
-        registro se conserva.
-   Revertir: git revert <commit O21f>.
-
-2026-12-01 ? O22a: esqueleto y datos sin efecto del Phantom
-   Que: PhantomFeatures con rasgos por nivel (3/9/13/17),
-        apply_phantom (exige Rogue y nivel >= 3; no impone
-        competencias), registro "phantom" y reexport en fachadas.
-        Whispers of the Dead y la pregunta al espiritu quedan como datos
-        sin efecto, con tests "..._son_dato_sin_efecto". Funciones puras
-        wails_from_the_grave_dice, wails_from_the_grave_uses y
-        tokens_of_the_departed_max. Sin acciones nuevas todavia.
-   Ficheros: dnd_sim/core/classes/rogue.py;
-        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_phantom.py;
-        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
-        PASOS-ANTERIORES.txt.
-   Antes -> despues: 1925 -> 1936 tests; dorado 26 -> 27 escenarios
-        (solo se anade subclase_rogue_phantom); resto de hashes
-        intactos.
-   Verificacion: phantom + test_rogue 35 OK; arquitectura OK; capas solo
-        la excepcion conocida; dorado --guardar con solo la entrada
-        nueva.
-   Commit: "O22a: esqueleto y datos sin efecto del Phantom".
-   Decisiones: el test existente que congelaba las claves de subclase del
-        Rogue se actualiza para incluir phantom (cambio de contrato
-        inevitable al registrar la subclase). El bono de competencia se
-        calcula localmente en core/classes/rogue.py para no introducir
-        imports internos. apply_phantom no anade accion: la lista del
-        Picaro base y de las otras subclases queda identica.
-   Revertir: git revert <commit O22a>.
-
-2026-12-01 ? O22b: Wails from the Grave
-   Que: daño necrótico de Wails (nivel 3) a un segundo objetivo tras
-        aplicar Sneak Attack. Hook duck-typed en attack_damage.py justo
-        despues del dano principal y antes del dano extra y de Cunning
-        Strike. Exige Sneak aplicado en ese ataque (`sneak_aplicado`) y
-        turno del Phantom. Segundo objetivo vivo, hostil y visible; sin
-        segundo objetivo no hay RNG. Opciones uniformes: sin Wails,
-        gastar un uso o (nivel 9+) destruir un trinket; despues se elige
-        el segundo objetivo. Dados = mitad de los de Sneak Attack
-        redondeada hacia arriba, sin modificadores ni critico; usa
-        resistencia/inmunidad/vulnerabilidad y PV temporales normales.
-        Estado `wails_usos` y `trinkets` con reset por combate.
-   Ficheros: dnd_sim/engine/combat/attack_damage.py;
-        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
-        tests/clases/rogue/test_phantom_wails.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1936 -> 1947 tests; dorado identico (el escenario
-        automatico de nivel 5 solo tiene un enemigo y no ofrece Wails).
-   Verificacion: wails 11 OK; suite completa 1947 OK; arquitectura OK;
-        capas solo la excepcion conocida; tools/verificar.py completo en
-        verde; dorado y dorado datos sin cambios.
-   Commit: "O22b: Wails from the Grave".
-   Decisiones: `aplicar_wails_from_the_grave` es distinto de la
-        propiedad `wails_from_the_grave` para no colisionar. El dano se
-        aplica con rules.damage (sin importar engine) y no se duplica en
-        critico. Wails va antes de Cunning Strike: si Death's Friend deja
-        al primer objetivo a 0 PV, Knock Out no se aplica despues.
-   Revertir: git revert <commit O22b>.
-
-2026-12-01 ? O22c: Tokens of the Departed
-   Que: reaccion de muerte (hook on_creature_death) para crear un
-        trinket; maximo igual al bono de competencia; un pick uniforme
-        decide usarla y gasta la reaccion. Con al menos un trinket, el
-        Phantom tiene Ventaja en salvaciones de Constitucion. Wails ya
-        puede destruir un trinket para no gastar uso. La Ventaja en
-        salvaciones de muerte queda como dato sin efecto (el simulador
-        no modela salvaciones de muerte).
-   Ficheros: dnd_sim/rules/damage.py; dnd_sim/rules/traits/base.py;
-        dnd_sim/rules/classes/rogue/subclasses/phantom.py;
-        tests/clases/rogue/test_phantom_tokens.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1947 -> 1958 tests; dorado identico (el escenario
-        automatico no cambia).
-   Verificacion: phantom 33 OK; tools/verificar.py completo en verde;
-        arquitectura OK; capas solo la excepcion conocida; dorado y
-        dorado datos sin cambios.
-   Commit: "O22c: Tokens of the Departed".
-   Decisiones: el aviso de muerte se emite una sola vez tras marcar al
-        muerto, desde _mark_dead_if_down, y solo si hay contexto; sin
-        rasgos que lo implementen no hay consultas ni RNG. Cualquier
-        criatura distinta del Phantom sirve, de cualquier bando, y los
-        30 pies y la visibilidad se consideran siempre ciertos. La
-        reaccion gastada impide crear mas trinkets en esa ronda.
-   Revertir: git revert <commit O22c>.
-
-2026-12-01 ? O22d: Ghost Walk
-   Que: accion adicional "Caminar Fantasmal" solo del Phantom de nivel
-        >= 13. Se ofrece si no esta activa y queda el uso libre del
-        descanso largo o al menos un trinket; el uso libre se gasta
-        primero y no hay pick para elegir la ruta. Activa la forma
-        espectral 100 rondas (10 minutos) con Desventaja a los ataques
-        contra el Phantom, por el mismo cauce que Elusive. Termina al
-        quedar Incapacitated o muerto; no se puede terminar de forma
-        voluntaria. reset() restaura el uso libre y limpia el estado.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/phantom.py;
-        tests/clases/rogue/test_phantom_ghost_walk.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1958 -> 1972 tests; dorado identico.
-   Verificacion: phantom 47 OK; arquitectura OK; capas solo la
-        excepcion conocida; tools/verificar.py completo en verde;
-        dorado y dorado datos sin cambios.
-   Commit: "O22d: Ghost Walk".
-   Decisiones: la accion solo se anade al crear el Phantom de nivel 13
-        para no cambiar la lista de acciones de niveles inferiores;
-        gastar primero el uso libre evita un pick innecesario. Volar,
-        atravesar criaturas/objetos y el 1d10 de fuerza al terminar
-        dentro son datos sin efecto (sin posiciones). La Desventaja se
-        cancela con Ventaja por las reglas normales.
-   Revertir: git revert <commit O22d>.
-
-2026-12-01 ? O22e: Death's Friend
-   Que: Death's Friend (17): la misma tirada de Wails aplica dano
-        necrotico tambien al primer objetivo, con sus propias
-        resistencias y sin repetir dados; el Phantom empieza cada combate
-        con un trinket si no tiene ninguno.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/phantom.py;
-        tests/clases/rogue/test_phantom_deaths_friend.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md.
-   Antes -> despues: 1972 -> 1981 tests; dorado identico.
-   Verificacion: phantom 56 OK; suite 1981 OK; arquitectura OK; capas
-        solo la excepcion conocida; tools/verificar.py completo en
-        verde.
-   Commit: "O22e: Death's Friend".
-   Decisiones: el trinket inicial se aplica al crear el rasgo y en
-        reset(), equivalente al descanso largo. El dano al primer
-        objetivo se resuelve despues del segundo para no alterar el
-        flujo previo de Wails. Cada objetivo aplica sus resistencias por
-        separado. Sin Wails no hay dano al primero.
-   Revertir: git revert <commit O22e>.
-
-2026-12-01 ? O22f: cierre de Phantom
-   Que: escenario dorado explicito subclase_rogue_phantom_17 (nivel 17,
-        gladiador y ogro) para que Wails tenga segundo objetivo y las
-        muertes creen trinkets; documentacion de la subclase, AGENTS.md y
-        ARCHITECTURE.md actualizados, TODO e indices regenerados.
-   Ficheros: tools/dorado.py; tools/dorado.json; docs/clases/phantom.md;
-        AGENTS.md; ARCHITECTURE.md; TODO.md; PASOS-ANTERIORES.txt;
-        MAPA.md; docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 1981 tests (sin cambios); dorado 27 -> 28
-        escenarios, solo se anade subclase_rogue_phantom_17 y el resto
-        queda identico.
-   Verificacion: tools/verificar.py completo en verde; dorado --comparar
-        OK; capas solo la excepcion conocida; arquitectura OK.
-   Commit: "O22f: cierre de Phantom".
-   Decisiones: el escenario usa un segundo monstruo (ogro) como objetivo
-        adicional de Wails; no cambia ningun escenario previo. El
-        escenario automatico de registro se conserva.
-   Revertir: git revert <commit O22f>.
-
-2026-12-02 ? O23a: esqueleto y datos del Scout
-   Que: ScoutFeatures con rasgos por nivel (3/9/13/17), apply_scout
-        (exige Rogue y nivel >= 3; concede Naturaleza y Supervivencia
-        con Expertise, sin gastar cupos del Picaro), registro "scout" y
-        reexport en fachadas. Survivalist queda implementado; Skirmisher
-        y Superior Mobility son datos sin efecto, con
-        superior_mobility_bonus(nivel) en la tabla de la clase.
-   Ficheros: dnd_sim/core/classes/rogue.py;
-        dnd_sim/rules/classes/rogue/subclasses/scout.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_scout.py;
-        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md.
-   Antes -> despues: 1981 -> 1993 tests; dorado 28 -> 29 escenarios
-        (solo se anade subclase_rogue_scout); resto de hashes intactos.
-   Verificacion: scout + registro 36 OK; arquitectura 3 OK; capas solo
-        la excepcion conocida; dorado --guardar solo anade la entrada
-        nueva.
-   Commit: "O23a: esqueleto y datos del Scout".
-   Decisiones: Survivalist se concede directamente en
-        skill_proficiencies y skill_expertise, el mismo dato que lee
-        skill_bonus; asi no consume los cupos de Expertise del Picaro y
-        no duplica nada si ya existian. Skirmisher no se conecta a
-        ataques de oportunidad ni a posiciones; Superior Mobility no
-        modifica la Velocidad. El test de registro del Picaro se
-        actualiza para incluir scout (cambio de contrato inevitable).
-   Revertir: git revert <commit O23a>.
-
-2026-12-02 ? O23b: Ambush Master
-   Que: Ambush Master (13): Ventaja en iniciativa con el mismo hook
-        ventaja_iniciativa que Assassin/Feral Instinct; la primera
-        criatura a la que el Scout impacta en la ronda 1 queda marcada y
-        todas las tiradas de ataque contra ella tienen Ventaja hasta el
-        inicio del siguiente turno del Scout. La marca vive en el
-        objetivo, expira al inicio del turno del Scout, al morir este o
-        con reset().
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/scout.py;
-        dnd_sim/core/combat_state.py; dnd_sim/model/combatant.py;
-        dnd_sim/rules/roll_modifiers.py;
-        tests/clases/rogue/test_scout_ambush_master.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 1993 -> 2005 tests; dorado identico.
-   Verificacion: scout 24 OK; suite 2005 OK; arquitectura OK; capas
-        solo la excepcion conocida; tools/verificar.py completo en
-        verde; dorado datos sin cambios.
-   Commit: "O23b: Ambush Master".
-   Decisiones: la marca se guarda como atributo dinamico de
-        target.state.ambush_master, con default de clase sin anotacion,
-        para no convertirla en field de dataclass ni alterar la
-        serializacion canonica del dorado de datos. Los modificadores
-        de ataque consultan el estado del OBJETIVO y comprueban que el
-        Scout siga vivo, sin escanear rasgos del Scout. after_dealing_hit
-        marca tambien golpes de 0 dano y cualquier ataque, incluido el
-        de oportunidad.
-   Revertir: git revert <commit O23b>.
-
-2026-12-02 ? O23c: Sudden Strike
-   Que: Sudden Strike (17): accion adicional "Golpe Repentino" que
-        ejecuta un ataque con arma extra tras la accion de Atacar; el
-        segundo Sneak Attack del turno solo se permite contra un
-        objetivo distinto, manteniendo todas las condiciones normales.
-   Ficheros: dnd_sim/model/actions.py;
-        dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/subclasses/scout.py;
-        tests/clases/rogue/test_scout_sudden_strike.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2005 -> 2020 tests; dorado identico.
-   Verificacion: suite 2020 OK; arquitectura OK; capas solo la
-        excepcion conocida; tools/verificar.py completo en verde.
-   Commit: "O23c: Sudden Strike".
-   Decisiones: el flag attacked_this_turn se marca en
-        _en_accion_de_ataque solo con ActionType.ACTION, de modo que la
-        accion adicional no se autohabilita. La accion reutiliza
-        WeaponAttackAction con ActionType.BONUS_ACTION para un unico
-        ataque, con la misma eleccion de arma y objetivo. El segundo
-        Sneak Attack se apoya en sneak_targets_this_turn y en el hook
-        permite_sneak_extra; las condiciones de arma, Ventaja o aliado
-        se siguen exigiendo. La accion solo se anade a nivel 17.
-   Revertir: git revert <commit O23c>.
-
-2026-12-02 ? O23d: cierre de Scout
-   Que: escenario dorado explicito subclase_rogue_scout_17 (nivel 17,
-        gladiador, ogro y campeon aliado) para Ambush Master y Sudden
-        Strike; documentacion de la subclase, AGENTS.md y
-        ARCHITECTURE.md actualizados, TODO e indices regenerados.
-   Ficheros: tools/dorado.py; tools/dorado.json; docs/clases/scout.md;
-        AGENTS.md; ARCHITECTURE.md; TODO.md; PASOS-ANTERIORES.txt;
-        MAPA.md; docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2020 tests (sin cambios); dorado 29 -> 30
-        escenarios, solo se anade subclase_rogue_scout_17 y el resto
-        queda identico.
-   Verificacion: tools/verificar.py completo en verde; dorado --comparar
-        OK; capas solo la excepcion conocida; arquitectura OK.
-   Commit: "O23d: cierre de Scout".
-   Decisiones: el escenario usa dos monstruos y un campeon aliado;
-        extra_allies reutiliza _combatiente_subclase. Skirmisher queda
-        como dato sin efecto: el ataque_de_oportunidad abstracto del
-        Cavalier no tiene movimiento que Skirmisher pueda alterar, y se
-        anota en TODO.md.
-   Revertir: git revert <commit O23d>.
-
-2026-12-03 ? O24a: esqueleto y recursos del Soulknife
-   Que: alta de la subclase Soulknife (PHB 2024) con SoulknifeFeatures y
-        apply_soulknife; dados de energia psionica reutilizando las
-        funciones puras del Psi Warrior; Psychic Whispers y la mano
-        libre como datos sin efecto; registro y fachadas.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_soulknife.py;
-        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
-        PASOS-ANTERIORES.txt.
-   Antes -> despues: 2020 -> 2030 tests; dorado 30 -> 31 escenarios,
-        solo se anade subclase_rogue_soulknife.
-   Verificacion: tests dirigidos 34 OK; arquitectura 3 OK; capas solo la
-        excepcion conocida; dorado --guardar y comparacion OK.
-   Commit: "O24a: esqueleto y recursos del Soulknife".
-   Decisiones: no se extraen funciones: psionic_dice_count y
-        psionic_die_sides ya son puras en core/classes/fighter.py y se
-        importan desde alli, sin duplicar la tabla. El test de subclase
-        inexistente pasa a usar swashbuckler, que sigue sin existir.
-   Revertir: git revert <commit O24a>.
-
-2026-12-03 ? O24b: Psychic Blades
-   Que: Psychic Blades (3): la hoja psiquica entra como arma dinamica
-        del Soulknife (1d6 psiquico, magica, Finesse y arrojadiza),
-        aparece en la eleccion uniforme de arma y habilita una accion
-        adicional de segunda hoja con 1d4 tras atacar con ella.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        tests/clases/rogue/test_soulknife_blades.py;
-        tests/clases/rogue/test_soulknife.py;
-        tests/clases/rogue/test_subclases.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2030 -> 2041 tests; dorado identico (31).
-   Verificacion: tests del picaro 312 OK; suite completa OK;
-        arquitectura OK; capas solo la excepcion conocida;
-        tools/verificar.py completo en verde.
-   Commit: "O24b: Psychic Blades".
-   Decisiones: la hoja se anade a dynamic_weapons, no a la ficha, y
-        solo apply_soulknife la crea. El flag de hoja atacada este turno
-        vive en el contexto del turno (psychic_blade_attacked), lo pone
-        after_attack_roll y no necesita reset adicional. La segunda hoja
-        usa la misma politica de objetivo y attack_roll. El test de
-        subclase inexistente pasa a usar thief, que sigue sin existir;
-        el test de acciones del Soulknife ahora espera la accion
-        adicional.
-   Revertir: git revert <commit O24b>.
-
-2026-12-03 ? O24c: Psi-Bolstered Knack
-   Que: Psi-Bolstered Knack (3): tras fallar una prueba de habilidad en
-        la que el Soulknife es competente, puede gastar un dado
-        psionico para sumarlo; el dado solo se consume si la prueba pasa
-        a superarse.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        tests/clases/rogue/test_soulknife_knack.py; TODO.md;
-        PASOS-ANTERIORES.txt.
-   Antes -> despues: 2041 -> 2051 tests; dorado: solo cambia la
-        entrada autogenerada subclase_rogue_soulknife (Knack puede
-        rescatar un Esconderse fallido); el resto identico.
-   Verificacion: tests soulknife 31 OK; arquitectura OK; capas solo la
-        excepcion conocida.
-   Commit: "O24c: Psi-Bolstered Knack".
-   Decisiones: se engancha en after_failed_check y solo cuando el
-        resultado trae habilidad (las pruebas de herramienta no se
-        modelan); exige competencia o Expertise. La tirada del dado solo
-        se hace despues de elegir usar la mejora. Si no alcanza la CD,
-        devuelve None y no gasta. El nuevo CheckResult conserva tirada,
-        modo y habilidad, y suma el dado al bono.
-   Revertir: git revert <commit O24c>.
-
-2026-12-03 ? O24d: Homing Strikes
-   Que: Homing Strikes (9): si falla un ataque con la hoja psiquica,
-        puede sumar un dado psionico a la tirada; el dado solo se gasta
-        si convierte el fallo en impacto. Un 1 natural sigue fallando.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        dnd_sim/engine/combat/attack.py;
-        tests/clases/rogue/test_soulknife_homing.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md.
-   Antes -> despues: 2051 -> 2060 tests; dorado identico.
-   Verificacion: tests de homing 9 OK; suite 2060 OK; arquitectura OK;
-        capas solo la excepcion conocida; tools/verificar.py completo en
-        verde.
-   Commit: "O24d: Homing Strikes".
-   Decisiones: el motor consulta el hook duck-typed
-        decidir_homing_strike tras decidir maniobras y antes de Golpe de
-        Suerte; sin rasgo que lo defina no hay consulta ni RNG. Solo con
-        la hoja psiquica (nombre y dano psiquico), con dados, sin 1
-        natural ni impacto previo. Un unico intento por ataque: la
-        llamada es unica en attack_roll.
-   Revertir: git revert <commit O24d>.
-
-2026-12-03 ? O24e: Psychic Veil
-   Que: Psychic Veil (13): accion de Magia que aplica Invisible durante
-        600 rondas (1 hora aproximada), con uso gratuito por combate o
-        gastando un dado psionico; termina al infligir dano con un ataque.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        tests/clases/rogue/test_soulknife_veil.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2060 -> 2071 tests; dorado identico.
-   Verificacion: tests dirigidos 11 OK; suite 2071 OK; arquitectura OK;
-        capas solo la excepcion conocida; tools/verificar.py completo en
-        verde.
-   Commit: "O24e: Psychic Veil".
-   Decisiones: se reutiliza la condicion INVISIBLE y se distingue la
-        instancia con el flag _veil_activa, para no romper un Esconderse
-        previo. La duracion de una hora se aproxima a 600 rondas y no
-        llega a importar en combate. Terminar al forzar una salvacion no
-        anade codigo: los efectos del Soulknife que fuerzan salvacion ya
-        infligen dano en el mismo ataque. Sin RNG al usar la accion.
-   Revertir: git revert <commit O24e>.
-
-2026-12-03 ? O24f: Rend Mind
-   Que: Rend Mind (17): tras el dano de Sneak Attack con la hoja
-        psiquica, opcion de forzar salvacion de Sabiduria (CD 8 + Des +
-        competencia) para dejar Aturdido 10 rondas con repeticion al final
-        de cada turno; uso gratuito por combate o 3 dados psionicos.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/soulknife.py;
-        dnd_sim/rules/classes/rogue/features.py;
-        tests/clases/rogue/test_soulknife_rend_mind.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2071 -> 2084 tests; dorado identico.
-   Verificacion: tests dirigidos 13 OK; suite 2084 OK; arquitectura OK;
-        capas solo la excepcion conocida; tools/verificar.py completo en
-        verde.
-   Commit: "O24f: Rend Mind".
-   Decisiones: se anade ctx.sneak_en_este_ataque en RogueFeatures para
-        distinguir el Sneak de ESTE ataque del flag sneak_aplicado, que
-        puede quedar alto tras un ataque anterior; no altera RNG ni el
-        comportamiento existente. El hook de impacto del Soulknife corre
-        despues del de RogueFeatures, de modo que Cunning Strike se
-        resuelve antes. El recurso se gasta al elegir la opcion, aunque la
-        salvacion tenga exito. Se respeta la Resistencia legendaria con
-        registrar_resistencia.
-   Revertir: git revert <commit O24f>.
-
-2026-12-03 ? O24g: cierre de Soulknife
-   Que: cierre de la subclase Soulknife (PHB 2024): documentacion,
-        escenario dorado explicito de nivel 17, recuentos e indices.
-   Ficheros: docs/clases/soulknife.md; tools/dorado.py;
-        tools/dorado.json; AGENTS.md; ARCHITECTURE.md; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2084 -> 2084 tests; dorado 31 -> 32 escenarios
-        (solo se anade subclase_rogue_soulknife_17).
-   Verificacion: tools/dorado.py --guardar; comparacion con HEAD solo
-        anade la entrada nueva; tools/verificar.py completo en verde.
-   Commit: "O24g: cierre de Soulknife".
-   Decisiones: el escenario explicito usa gladiador, ogro y un campeon
-        aliado de nivel 17 para que existan segundo objetivo y Sneak
-        Attack posicional. La receta de subclases del Picaro queda en
-        docs/receta_subclase_rogue.md. Quedan Arcane Trickster y Thief
-        como subclases pendientes. main.py no se toca.
-   Revertir: git revert <commit O24g>.
-
-2026-12-04 ? O25a: esqueleto y datos del Swashbuckler
-   Que: Alta y datos de la subclase Swashbuckler (XGE): rasgos por
-        nivel, registro y funciones puras de tabla. Fancy Footwork,
-        Elegant Maneuver y la rama no hostil de Panache son datos sin
-        efecto; no crean acciones ni consumen RNG.
-   Ficheros: dnd_sim/core/classes/rogue.py;
-        dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_swashbuckler.py;
-        tests/clases/rogue/test_rogue.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        tools/dorado.json; graphify-out/.
-   Antes -> despues: 2084 -> 2095 tests; dorado 32 -> 33 escenarios,
-        solo la entrada autogenerada subclase_rogue_swashbuckler.
-   Verificacion: tests dirigidos 35 OK; arquitectura OK; capas solo la
-        excepcion conocida; tools/verificar.py --rapido en verde.
-   Commit: "O25a: esqueleto y datos del Swashbuckler".
-   Decisiones: el bono de iniciativa se expone como funcion pura
-        swashbuckler_initiative_bonus y nunca resta con Carisma negativo.
-        No se anaden acciones: Rakish Audacity y Panache llegan en O25b y
-        O25c. El test de contrato del registro pasa a siete subclases y
-        la subclase desconocida de prueba pasa a thief.
-   Revertir: git revert <commit O25a>.
-
-2026-12-04 ? O25b: Rakish Audacity
-   Que: Rakish Audacity (3): suma el mod de Carisma (nunca negativo) a
-        la iniciativa y habilita Sneak Attack cuerpo a cuerpo con arma
-        Finesse sin Ventaja cuando el Swashbuckler esta "a solas".
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
-        dnd_sim/rules/classes/rogue/features.py;
-        tests/clases/rogue/test_swashbuckler_rakish.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        tools/dorado.json; graphify-out/.
-   Antes -> despues: 2095 -> 2110 tests; dorado 33 escenarios, cambia
-        solo la entrada autogenerada subclase_rogue_swashbuckler (ahora
-        usa Sneak Attack sin Ventaja), sin altas ni bajas.
-   Verificacion: tests dirigidos 15 OK; suite rogue 381 OK; suite
-        completa 2110 OK; arquitectura OK; capas solo la excepcion
-        conocida; tools/verificar.py completo en verde.
-   Commit: "O25b: Rakish Audacity".
-   Decisiones: la convencion "a solas" usa un pick uniforme sobre
-        ["a solas"] + N criaturas vivas distintas del Swashbuckler y del
-        objetivo, de cualquier bando; con N=0 no hay RNG. Se evalua como
-        ultimo recurso, despues de Ventaja y de aliado a 5 pies, porque
-        es el enganche marca_permite_sneak de RogueFeatures. Solo cuerpo
-        a cuerpo con Finesse y sin Desventaja; un ataque a distancia o
-        lanzado no entra. El bono de iniciativa se suma despues de la
-        tirada, sin RNG. Desviacion consciente: el dorado autogenerado de
-        la propia subclase cambia al activarse su mecanica; no se toca
-        ninguna otra entrada.
-   Revertir: git revert <commit O25b>.
-
-2026-12-04 ? O25c: Panache
-   Que: Panache (9) como accion principal propia: prueba de Persuasion
-        enfrentada a Intuicion; si gana, el objetivo queda marcado 10
-        rondas con desventaja en sus ataques contra cualquiera que no
-        sea el Swashbuckler. Termina por ataque o dano de un companero,
-        por muerte del Swashbuckler o por expiracion.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
-        dnd_sim/core/combat_state.py; dnd_sim/model/combatant.py;
-        dnd_sim/rules/mastery.py; dnd_sim/rules/roll_modifiers.py;
-        dnd_sim/rules/damage.py; dnd_sim/engine/combat/attack.py;
-        tests/clases/rogue/test_swashbuckler_panache.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2110 -> 2128 tests; dorado identico.
-   Verificacion: tests dirigidos 18 OK; suite de picaro 399 OK;
-        tools/verificar.py completo en verde: arquitectura, suite 2128,
-        capas, dorado, dorado datos, mapa y puntos.
-   Commit: "O25c: Panache".
-   Decisiones: la marca vive en el OBJETIVO dentro de
-        state.panache (atributo de clase sin anotacion, para no alterar
-        el dorado de datos); se consulta en consumir_marcas y se retira
-        en caliente con romper_panache tras el ataque o el dano de un
-        companero. El propio Swashbuckler no rompe su marca. Reset del
-        rasgo retira las marcas de sus objetivos. No se modela sordera
-        (no existe Condition.DEAFENED); idioma y 60 pies se ignoran. La
-        rama no hostil queda como dato sin efecto.
-   Revertir: git revert <commit O25c>.
-
-2026-12-04 ? O25d: Master Duelist
-   Que: Master Duelist (17): tras fallar una tirada de ataque propia,
-        pick no/si para repetirla con Ventaja; un uso por combate. El
-        nuevo resultado sustituye al anterior, gasta el uso aunque
-        vuelva a fallar y se resuelve antes de Stroke of Luck.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py;
-        dnd_sim/engine/combat/attack.py;
-        tests/clases/rogue/test_swashbuckler_master_duelist.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2128 -> 2139 tests; dorado identico.
-   Verificacion: tests dirigidos 11 OK; suite de picaro 410 OK;
-        tools/verificar.py completo en verde: arquitectura, suite 2139,
-        capas, dorado, dorado datos, mapa y puntos.
-   Commit: "O25d: Master Duelist".
-   Decisiones: hook duck-typed nuevo decidir_master_duelist en
-        _resolver_defensas, tras Homing Strikes y antes de Stroke of
-        Luck; recibe el modo ya resuelto y lo combina con Ventaja, de
-        modo que una Desventaja previa la cancela. Solo se ofrece con
-        ataque fallido, uso disponible y RNG; sin uso no consume RNG.
-        El uso se restaura en reset().
-   Revertir: git revert <commit O25d>.
-
-2026-12-04 ? O25e: cierre de Swashbuckler
-   Que: Cierre de la subclase: escenario dorado explicito a nivel 17,
-        documentacion de las cinco rasgos y sus datos sin efecto,
-        registros e indices al dia.
-   Ficheros: tools/dorado.py; tools/dorado.json;
-        docs/clases/swashbuckler.md; AGENTS.md; ARCHITECTURE.md;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2139 tests (sin pruebas nuevas); dorado 33 -> 34
-        escenarios, solo AÑADIDA la entrada subclase_rogue_swashbuckler_17.
-   Verificacion: tools/verificar.py completo en verde: arquitectura,
-        suite 2139, capas, dorado, dorado datos, mapa y puntos.
-   Commit: "O25e: cierre de Swashbuckler".
-   Decisiones: escenario con gladiator + ogro y un campeon aliado para
-        recorrer Rakish "a solas" en ambas ramas, Panache y Master
-        Duelist. Siete DUDAS DE REGLA documentadas en
-        docs/clases/swashbuckler.md. TODO deja Arcane Trickster y Thief
-        como subclases pendientes y anota sin implementar las versiones
-        2024 (Swashbuckler WoW, Phantom Ravenloft, Ancestral Guardian).
-   Revertir: git revert <commit O25e>.
-
-2026-12-04 ? O26a: esqueleto y datos del Thief
-   Que: Alta y datos de la subclase Thief (PHB 2024): rasgos por nivel,
-        registro y fachadas. Fast Hands, Second-Story Work y Use Magic
-        Device son datos sin efecto; no crean acciones ni consumen RNG.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/thief.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_thief.py; tests/clases/rogue/test_rogue.py;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; tools/dorado.json; graphify-out/.
-   Antes -> despues: 2139 -> 2149 tests; dorado 34 -> 35 escenarios,
-        solo la entrada autogenerada subclase_rogue_thief.
-   Verificacion: tests dirigidos 34 OK; arquitectura OK; capas solo la
-        excepcion conocida; tools/verificar.py --rapido en verde.
-   Commit: "O26a: esqueleto y datos del Thief".
-   Decisiones: no se anade helper de attunement inventado (no hay patron
-        analogo en Assassin/Soulknife). No se anaden acciones: Supreme
-        Sneak y Thief's Reflexes llegan en O26b y O26c. El test de
-        contrato del registro pasa a ocho subclases y la subclase
-        desconocida de prueba pasa a arcane_trickster.
-   Revertir: git revert <commit O26a>.
-
-2026-12-05 ? O26b: Supreme Sneak
-   Que: Supreme Sneak (9): opcion Golpe Furtivo (Stealth Attack) de
-        Cunning Strike. Cuesta 1d6 del pool, solo se ofrece a un Thief
-        de nivel 9+ que este Invisible por la accion de Esconderse y
-        hace un pick uniforme de cobertura. Con cobertura conserva
-        exactamente la instancia de Invisible de Hide; sin cobertura la
-        retira. Se resuelve aunque el objetivo muera.
-   Ficheros: dnd_sim/core/classes/rogue.py;
-        dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/actions.py;
-        dnd_sim/rules/classes/rogue/subclasses/thief.py;
-        tests/clases/rogue/test_thief_supreme_sneak.py;
-        tests/clases/rogue/test_subclases.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2149 -> 2163 tests; dorado 35 escenarios sin
-        cambios.
-   Verificacion: tests dirigidos 14 OK; suite de picaro 434 OK;
-        tools/verificar.py completo en verde: arquitectura, suite 2163,
-        capas, dorado, dorado datos, mapa y puntos.
-   Commit: "O26b: Supreme Sneak".
-   Decisiones: la invisibilidad de Hide ya no se rompia al atacar
-        (break_on_attack=False), asi que el rasgo se modela con una marca
-        de origen runtime (origen="hide") sin cambiar el comportamiento
-        base. Solo la opcion elegida consume el pick de cobertura; sin
-        cobertura se retira la instancia concreta, con cobertura se deja
-        intacta. La opcion compite en el mismo pool y respeta el limite
-        de efectos (empareja a nivel 11+). Psychic Veil no se toca. La
-        prueba de subclase desconocida de test_subclases.py pasa a
-        arcane_trickster porque thief ya existe.
-   Revertir: git revert <commit O26b>.
-
-2026-12-05 ? O26c: Thief's Reflexes
-   Que: Thief's Reflexes (17): en la ronda 1 el Thief recibe un segundo
-        turno completo a iniciativa - 10. El primer turno y las rondas
-        2+ no cambian; sin un Thief de nivel 17 el orden y el RNG son
-        identicos.
-   Ficheros: dnd_sim/engine/combat/encounter.py;
-        tests/clases/rogue/test_thief_reflexes.py; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2163 -> 2171 tests; dorado identico.
-   Verificacion: tests dirigidos 8 OK; suite de picaro 442 OK; tools/
-        verificar.py completo en verde: arquitectura, suite 2171, capas,
-        dorado, dorado datos, mapa y puntos.
-   Commit: "O26c: Thief's Reflexes".
-   Decisiones: se construye un programa por ronda de (actor, iniciativa
-        efectiva, segundo). En la ronda 1 se anade una segunda entrada a
-        iniciativa - 10 para los actores con thiefs_reflexes y se ordena
-        con el mismo desempate que roll_initiative (iniciativa y
-        Destreza). El segundo turno llama a _turno con turno_extra=True,
-        que es un turno completo (recursos, hooks y guardados de fin de
-        turno) sin duplicar el registro de primer turno de O19c.
-        ctx.round sigue en 1. No se reutiliza la cola de turnos extra de
-        Strength Before Death. En rondas 2+ no se ordena ni se anaden
-        entradas, asi que el comportamiento previo es identico.
-   Revertir: git revert <commit O26c>.
-
-2026-12-05 ? O26d: cierre de Thief
-   Que: Cierre del Thief: escenario explicito subclase_rogue_thief_17
-        (nivel 17, gladiador, ogro y un campeon aliado), documentacion
-        completa de la subclase, registros e indices.
-   Ficheros: tools/dorado.py; tools/dorado.json; docs/clases/thief.md;
-        AGENTS.md; ARCHITECTURE.md; TODO.md; PASOS-ANTERIORES.txt;
-        MAPA.md; docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2171 tests (sin cambios); dorado 35 -> 36, solo
-        anadida subclase_rogue_thief_17.
-   Verificacion: tools/verificar.py completo en verde (arquitectura,
-        suite, recuento, capas, dorado, dorado datos, mapa y puntos).
-   Commit: "O26d: cierre de Thief".
-   Decisiones: Stealth Attack se resuelve aunque el objetivo muera; la
-        cobertura es 50/50 porque el simulador no tiene posiciones; el
-        origen de Invisible se limita a Esconderse; desempate de
-        iniciativa por (iniciativa, Destreza). TODO deja solo Arcane
-        Trickster y una nota para revisar la validacion de armas de
-        apply_rogue (Finesse o Light, no solo Finesse).
-   Revertir: git revert <commit O26d>.
-
-2026-12-05 ? O27a: esqueleto y lanzamiento del Arcane Trickster
-   Que: ArcaneTricksterFeatures y apply_arcane_trickster (exige RogueFeatures
-        y nivel >= 3; Inteligencia como caracteristica de lanzamiento; lista del
-        Mago completa; tabla de tercer lanzador identica a Eldritch Knight).
-        Tablas puras en core/classes/rogue.py: arcane_trickster_cantrips
-        (3 niveles 3-9, 4 desde 10) y arcane_trickster_prepared (tabla PHB 2024
-        niveles 3-20). Validacion: clase Rogue, nivel >= 3, Mage Hand obligatorio
-        entre trucos, conteo segun tabla, hechizos del pool legal (hechizo_soportado)
-        y nivel <= mayor espacio. Registro "arcane_trickster" y reexport en fachadas.
-        Datos sin efecto (congelados con test): Mage Hand (truco sin efecto de
-        combate, mano activa desde inicio), Mage Hand Legerdemain, Arcane Focus,
-        reemplazo de trucos/hechizos al subir de nivel. Entrada autogenerada
-        del dorado con hechizos.
-   Ficheros: dnd_sim/core/classes/rogue.py; dnd_sim/core/classes/__init__.py;
-        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
-        dnd_sim/rules/classes/rogue/subclasses/__init__.py;
-        dnd_sim/rules/classes/rogue/__init__.py;
-        dnd_sim/rules/classes/__init__.py; dnd_sim/__init__.py;
-        tests/clases/rogue/test_arcane_trickster.py;
-        tests/clases/rogue/test_rogue.py; tools/dorado.json; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2171 -> 2181 tests; dorado 36 -> 37 escenarios
-        (solo se anade subclase_rogue_arcane_trickster).
-   Verificacion: tests dirigidos 10 OK; arquitectura 3 OK; capas solo la
-        excepcion conocida; tools/verificar.py completo en verde.
-   Commit: "O27a: esqueleto y lanzamiento del Arcane Trickster".
-   Decisiones: Mage Hand se registra como dato conocido (ignored por el parser)
-        pero no se ofrece como accion de Magia. La mano espectral se asume
-        activa desde el inicio de cada combate (decisión del mantenedor).
-        Sin validacion de escuelas (playtest exigia Encantamiento/Ilusion,
-        PHB 2024 no confirma -> DUDAS DE REGLA). 8 subclases -> 9.
-
-2026-12-05 ? O27b: Magical Ambush (9)
-   Que: si el Arcane Trickster tiene la condicion Invisible al lanzar un
-        hechizo (de cualquier origen: Hide, Psychic Veil, etc.), toda criatura
-        que deba hacer una salvacion contra ese hechizo (objetivo unico o de
-        area) tiene Desventaja. Se evalua antes de romper Invisible por lanzar.
-        Hook duck-typed modificar_salvacion en ArcaneTricksterFeatures,
-        consultado por rules/roll_modifiers.modificar_salvacion (A3, sin
-        HOOK_NAMES). Se cancela con Ventaja por reglas normales.
-   Ficheros: dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
-        dnd_sim/rules/roll_modifiers.py;
-        tests/clases/rogue/test_arcane_trickster.py;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2181 -> 2186 tests; dorado 37 escenarios sin cambios.
-   Verificacion: tests 5 OK; arquitectura OK; capas solo la excepcion
-        conocida; tools/verificar.py completo en verde.
-   Commit: "O27b: Magical Ambush (9)".
-   Decisiones: interpretacion "sobre una criatura" = todos los objetivos del
-        area. Fuente de Invisible indiferente. No cambia RNG de otros
-        lanzadores. DUDAS DE REGLA: caracteristica de lanzamiento del
-        lanzador en Spell Thief; Spell Thief texto de memoria (2014, sin
-        cambios 2024); mano siempre activa.
-
-2026-12-05 ? O27c: Versatile Trickster (13)
-   Que: al elegir Trip en Cunning Strike, aplica Trip a un segundo objetivo
-        a 5 pies de la mano espectral (proximidad siempre cumplida). Segundo
-        objetivo: pick uniforme entre enemigos vivos, hostiles, distintos del
-        primero, tamano Large o menor; sin candidatos no pasa nada; con uno
-        sin RNG. Coste 1d6 una sola vez, no cuenta para limite de Improved
-        Cunning Strike. Mismo DC y efecto Prone.
-   Ficheros: dnd_sim/rules/classes/rogue/features.py;
-        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
-        tests/clases/rogue/test_arcane_trickster.py;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2186 -> 2191 tests; dorado 37 escenarios sin cambios.
-   Verificacion: tests 5 OK; arquitectura OK; capas solo la excepcion
-        conocida; tools/verificar.py completo en verde.
-   Commit: "O27c: Versatile Trickster (13)".
-   Decisiones: hook duck-typed trip_objetivos_adicionales en
-        ArcaneTricksterFeatures, consultado por RogueFeatures._aplicar_cunning_strike
-        sin logica de subclase dentro de RogueFeatures. No cambia RNG base ni
-        otras subclases. DUDAS DE REGLA: mano espectral siempre activa.
-
-2026-12-05 ? O27d: Spell Thief (17)
-   Que: reaccion tras ser objetivo de un hechizo (o incluido en area) de
-        otra criatura. Fuerza al lanzador a salvacion de Inteligencia contra
-        CD de hechizos del AT. Si falla: (1) efecto contra AT anulado; (2) AT
-        roba el hechizo (nivel >= 1 y <= mayor espacio del AT, hechizo
-        modelable): lo anade a sus hechizos conocidos por el combate (usa sus
-        espacios, no cuenta contra preparados); (3) lanzador no puede
-        volver a lanzarlo en el combate. Si supera: hechizo resuelve normal,
-        reaccion y uso se consumen. Un uso por combate (descanso largo = un
-        combate). Consume reaccion compartida (no Uncanny Dodge).
-   Ficheros: dnd_sim/rules/saves.py; dnd_sim/rules/conditions.py;
-        dnd_sim/rules/spells/casting.py; dnd_sim/data/spell_parser.py;
-        dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py;
-        tests/clases/rogue/test_arcane_trickster.py;
-        TODO.md; PASOS-ANTERIORES.txt; MAPA.md;
-        docs/puntos_de_extension.md; graphify-out/.
-   Antes -> despues: 2191 -> 2199 tests; dorado 37 escenarios sin cambios.
-   Verificacion: tests 8 OK; arquitectura OK; capas solo la excepcion
-        conocida; tools/verificar.py completo en verde.
-   Commit: "O27d: Spell Thief (17)".
-   Decisiones: hooks _spell_thief_intercept en apply_save_damage y
-        apply_condition (duck-typing, antes de aplicar efecto). SaveDamage y
-        ConditionEffect extienden con spell_level/index/name. Solo intercepta
-        hechizos con salvacion/condicion (magical=True). Robo requiere
-        hechizo_soportado; si no, solo anula y bloquea. Bloqueo del lanzador
-        usa conjunto hechizos_bloqueados_spell_thief (seleccion de monstruos
-        no lo consulta aun -> DUDAS DE REGLA). Retirada a "solo negar" si
-        robo/bloqueo no cabe sin tocar eleccion de monstruos invasivamente.
-
-2026-12-05 ? O27e: cierre del Arcane Trickster
-   Que: escenario dorado explicito subclase_rogue_arcane_trickster_17 (nivel
-        17, lich + ogro + campeon aliado) para Spell Thief contra lanzador.
-        Documentacion completa docs/clases/arcane_trickster.md (rasgos,
-        tablas, DUDAS DE REGLA). docs/clases/hechizos_pj.md anade Arcane
-        Trickster como segundo lanzador real. AGENTS.md §6 actualiza cuenta
-        subclases Rogue a 9. ARCHITECTURE.md, MAPA.md, TODO.md, indices
-        regenerados.
-   Ficheros: tools/dorado.py; tools/dorado.json; tools/dorado_datos.json
-        (regenerado por adult-red-dragon); docs/clases/arcane_trickster.md;
-        docs/clases/hechizos_pj.md; AGENTS.md; ARCHITECTURE.md; TODO.md;
-        PASOS-ANTERIORES.txt; MAPA.md; docs/puntos_de_extension.md;
-        graphify-out/.
-   Antes -> despues: 2199 tests (sin cambios); dorado 37 -> 38, solo
-        anadida subclase_rogue_arcane_trickster_17.
-   Verificacion: tools/verificar.py completo en verde (arquitectura,
-        suite 2199, recuento baseline actualizado, capas, dorado, dorado
-        datos, mapa, puntos).
-   Commit: "O27e: cierre del Arcane Trickster".
-   Decisiones: lich como monstruo lanzador (fixture existente). Solo se
-        ANADEN entradas al dorado; hashes previos intactos. O0-O27 cerrados.
-
-O27a — plan del Monk y reconocimiento (2026-12-05)
-  Qué:          Reconocimiento de patrones para implementar la clase Monk
-                (PHB 2024) sin escribir código. Contesta las preguntas del
-                prompt §6 O27a.
-  Ficheros:     (ninguno; solo lectura y análisis)
-  Antes → después:  TODO.md actualizado con checklist O27a-O27g y
-                respuestas de reconocimiento.
-  Verificación:  Ninguna (sin código).
-  Commit:       "O27a: plan del Monk y reconocimiento".
-  Decisiones:
-    - Dodge EXISTE: rules.utility.DodgeAction (acción), state.dodging en
-      CombatState, manejado en roll_modifiers.py (bloques 4b ataque y
-      4b salvación). Patient Defense nivel 2 usará este mecanismo.
-    - PG temporales EXISTEN: Combatant.temp_hp (modelo); patrón
-      max(actual, nuevo) usado por Battlerager, Storm Herald, Beast,
-      World Tree, Wild Magic, Battle Master Rally, Samurai Fighting
-      Spirit. Patient Defense nivel 10 usará este patrón.
-    - Reserva por combate: Patrón Psi Warrior (psionic_dice_count/
-      psionic_die_sides de core/classes/fighter.py), campo
-      dados_restantes recargado en reset(). Monk usará tabla propia
-      MONK_FOCUS_POINTS(level) = level desde nivel 2, 0 en nivel 1.
-    - Arma de Monje / Finesse: Rogue usa _es_arma_apta (finesse o
-      ranged). Monk necesita: arma simple cuerpo a cuerpo O marcial
-      cuerpo a cuerpo con Light. Detección en core/classes/monk.py como
-      función pura es_arma_monje(atk) y reutilizada en rules.
-    - Reacción compartida: state.reaction_used (una por ronda), limpiada
-      en begin_turn y reset(). Deflect Attacks usará este patrón.
-  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
-
-2026-12-05 O28a — Plan de Ascendant Dragon y reconocimiento
-  Qué:          Reconocimiento de la subclase Way of the Ascendant Dragon
-                (Fizban's Treasury of Dragons) adaptada al Monje 2024:
-                Puntos de Enfoque en lugar de ki, CD de PF del Monje,
-                4 rasgos en niveles 3, 6, 11 y 17. Localizados patrones
-                clave: rules/area.py (select_area_targets, AreaSaveAction,
-                _aliados_en_aura para auras); sustitución de ataque vía
-                sustituir_ataque (Battle Master Commander's Strike);
-                Empowered Strikes usa get_unarmed_damage_type con pick
-                uniforme; PF en MonkFeatures (focus_points_current/max);
-                registro de subclase en MONK_CLASS.subclasses; auras
-                Storm Herald / Zealot; Frightened con RepeatSave
-                (Berserker Intimidating Presence).
-  Ficheros:     Ninguno (solo lectura y planificación).
-  Antes → después:  Plan escrito en TODO.md (O28a-O28f).
-  Verificación:  Ninguna (sin código).
-  Commit:       "O28a: plan de Ascendant Dragon y reconocimiento".
-  Decisiones:
-    - Se seguirá la receta del Monk (docs/receta_subclase_monk.md) al pie
-      de la letra.
-    - Draconic Strike se integra en la decisión de Empowered Strikes vía
-      un punto de extensión genérico "tipos alternativos del golpe sin
-      armas" en MonkFeatures (sin duplicar decisión).
-    - Breath of the Dragon usa sustituir_ataque + AreaSaveAction.
-    - Aspect of the Wyrm usa patrón de aura (StormHeraldFeatures +
-      ZealousPresenceAction) y Frightened con RepeatSave (Berserker).
-    - Wings Unfurled y Draconic Presence/Tongue = datos sin efecto.
-  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
-
-2026-12-05 O28b — Esqueleto de Ascendant Dragon y Draconic Disciple
-  Qué:          Módulo de la subclase (ascendant_dragon.py), registro en
-                MONK_CLASS, fachada en dnd_sim/__init__.py, punto de
-                extensión genérico "_tipos_alternativos_golpe_sin_armas" en
-                MonkFeatures.get_unarmed_damage_type, Draconic Disciple
-                nivel 3 (Draconic Strike vía extensión, Draconic Presence y
-                Tongue of Dragons como datos), Wings Unfurled nivel 6 como
-                dato. Tests de contrato, registro, propiedades, tipos
-                alternativos, datos sin efecto y _elegir_tipo_elemental.
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
-                (nuevo), dnd_sim/rules/classes/monk/subclasses/__init__.py,
-                dnd_sim/rules/classes/monk/__init__.py,
-                dnd_sim/rules/classes/monk/features.py (extensión), 
-                dnd_sim/__init__.py, tests/clases/monk/test_ascendant_dragon.py
-                (nuevo, 14 tests), main.py (habilidades válidas del Monje).
-  Antes → después:  Tests 2297 → 2311; módulos 127 → 128.
-  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK (nuevo
-                escenario subclase_monk_ascendant_dragon); dorado datos OK;
-                mapa OK (128 módulos); puntos OK.
-  Commit:       "O28b: esqueleto de Ascendant Dragon y Draconic Disciple".
-  Decisiones:
-    - Draconic Strike se integra en la decisión de Empowered Strikes vía
-      punto de extensión genérico (no duplica decisión de daño).
-    - Wings Unfurled, Draconic Presence, Tongue = datos sin efecto.
-    - _tipos_alternativos_golpe_sin_armas devuelve 5 elementales cuando
-      nivel >= 3; get_unarmed_damage_type elige uniforme entre normal,
-      force (nivel 6+) y alternativos; sin RNG si todos equivalentes.
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                dnd_sim/rules/classes/monk/__init__.py
-                dnd_sim/rules/classes/monk/features.py
-                dnd_sim/__init__.py tests/clases/monk/test_ascendant_dragon.py
-                main.py tools/dorado.json docs/puntos_de_extension.md
-                MAPA.md tools/baseline.json.
-
-2026-12-05 O28c — Breath of the Dragon
-  Qué:          Breath of the Dragon (nivel 3 y 11): sustitución de un
-                ataque de la acción Atacar por un aliento (cono 20 ft o
-                línea 30 ft x 5 ft), tipo elemental elegido, salvación DEX
-                CD de PF, daño 2dAM (3dAM desde nivel 11), mitad si éxito.
-                Usos por combate = bono de competencia; sin usos gasta 2 PF.
-                Reutiliza sustituir_ataque (duck-typing, paso 2b attack_roll)
-                y AreaSaveAction/select_area_targets de rules/area.py.
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
-                (sustituir_ataque, _ejecutar_aliento, estado breath_uses),
-                dnd_sim/core/classes/monk.py (helpers: breath_uses_per_combat,
-                breath_damage_die, breath_cone_size, breath_line_size,
-                monk_save_dc), tools/dorado.json (actualizado).
-  Antes → después:  Dorado detecta cambio en usos de Esquivar (competencia
-                por acción adicional entre Flurry/Aliento/Esquivar).
-  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (128 módulos); puntos OK.
-  Commit:       "O28c: Breath of the Dragon".
-  Decisiones:
-    - Forma (cono/línea) y tipo elemental se eligen con pick uniforme.
-    - Sin posiciones: todos los hostiles vivos son elegibles para el área.
-    - El daño pasa por flujo normal (resistencias, inmunidades).
-    - Sustituye UN ataque (no suma); en nivel 3-4 la acción Atacar tiene 1
-      ataque así que el aliento lo reemplaza completamente.
-    - Logging simplificado sin _mode_tag (bug en saves.py: usa value vs total).
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                ascendant_dragon.py dnd_sim/core/classes/monk.py
-                tools/dorado.json tools/baseline.json MAPA.md
-                docs/puntos_de_extension.md.
-
-2026-12-05 O28d — Aspect of the Wyrm
-  Qué:          Aspect of the Wyrm (nivel 11): aura de 10 ft / 10 rondas
-                con dos modos: (a) Frightful Presence: una criatura en
-                el aura hace salvación SAB CD de PF, fallo = Aterrorizado
-                10 rondas con repetición al fin de cada turno suyo;
-                (b) Resistance: elige tipo elemental, monje y aliados en
-                el aura ganan resistencia a ese daño. 1 uso gratis por
-                combate; repetir cuesta 3 PF. Acción bonus compite con
-                Flurry/Patient Defense. Reutiliza patrón de aura
-                (StormHeraldFeatures) y Frightened con RepeatSave
-                (Berserker Intimidating Presence).
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
-                (activar_aura, _asustar_criatura, _otorgar_resistencia_aura,
-                modify_incoming_damage, on_turn_start, AspectOfTheWyrmAction).
-  Antes → después:  Tests 2311 sin cambios; módulos 128.
-  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (128 módulos); puntos OK.
-  Commit:       "O28d: Aspect of the Wyrm".
-  Decisiones:
-    - Sin posiciones: _aliados_en_aura / _enemigos_en_aura usan todos
-      los combatientes vivos (filtro de hostilidad).
-    - Frightful Presence: pick uniforme entre enemigos en aura; una
-      criatura por activación; opción de repetir en turnos posteriores
-      si hay enemigos no asustados (acción bonus).
-    - Resistance: concede resistencia temporal al tipo elegido; se
-      revoca al terminar aura (10 rondas o nueva activación).
-    - Uso gratis (1/combate) y coste 3 PF para repetir; pick si ambos
-      disponibles.
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                ascendant_dragon.py tools/baseline.json MAPA.md
-                docs/puntos_de_extension.md.
-
-2026-12-05 O28e — Ascendant Aspect
-  Qué:          Ascendant Aspect (nivel 17): tres componentes:
-                (1) Augment Breath: al usar Breath of the Dragon puede
-                    gastar 1 PF extra para ampliar (cono 60 ft / línea 90 ft
-                    x 5 ft) y subir daño a 4dAM. Decisión pick si hay ≥1 PF.
-                (2) Explosive Fury: al activar Aspect of the Wyrm (cualquier
-                    modo), elige cualquier número de enemigos en el aura;
-                    cada uno hace salvación DEX CD de PF o recibe 3d10 de
-                    un tipo elemental a elección (pick). Solo enemigos.
-                (3) Blindsight 10 ft: dato sin efecto (sin posiciones).
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/ascendant_dragon.py
-                (_ejecutar_aliento con augmentado, _explosive_fury,
-                propiedad ascendant_aspect),
-                dnd_sim/core/classes/monk.py (breath_augmented_damage_die).
-  Antes → después:  Tests 2311 sin cambios; módulos 128.
-  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (128 módulos); puntos OK.
-  Commit:       "O28e: Ascendant Aspect".
-  Decisiones:
-    - Augment Breath: pick uniforme ("normal"/"ampliar") si hay ≥1 PF
-      extra; el coste base (uso o 2 PF) siempre se paga primero.
-    - Explosive Fury: se dispara en CADA activación del aura; afecta a
-      TODOS los enemigos en el aura (sin pick de objetivos); 3d10, tipo
-      elemental pick por activación; Dex save CD de PF; daño pasa por
-      flujo normal.
-    - Blindsight: dato sin efecto, registrado como propiedad ascendant_aspect.
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                ascendant_dragon.py dnd_sim/core/classes/monk.py
-                tools/baseline.json MAPA.md docs/puntos_de_extension.md.
-
-2026-12-05 O28f — Cierre de Ascendant Dragon
-  Qué:          Escenario dorado explícito `subclase_monk_ascendant_dragon_17`
-                (nivel 17, gladiador + ogro + campeón aliado, semilla 20261217),
-                docs/clases/ascendant_dragon.md completa (rasgos, DATOS sin
-                efecto, DUDAS DE REGLA, decisiones, tests, escenario),
-                índices actualizados (ARCHITECTURE.md, AGENTS.md §6, §5),
-                `python tools/mapa.py`, verificación completa y `graphify update .`.
-                Actualiza ESTADO ACTUAL y quita Ascendant Dragon de pendientes
-                del Monk en TODO.md (marcado COMPLETADO).
-  Ficheros:     tools/dorado.py (nuevo escenario), tools/dorado.json,
-                docs/clases/ascendant_dragon.md (nuevo),
-                ARCHITECTURE.md (docs/clases + tabla rules/classes/monk),
-                AGENTS.md (§6: fachada monk, subclases congeladas),
-                TODO.md (Ascendant Dragon → COMPLETADO),
-                PASOS-ANTERIORES.txt, MAPA.md (128 módulos),
-                tools/baseline.json (2311 tests).
-  Antes → después:  Tests 2311; módulos 128; dorado 42 escenarios.
-  Verificación:  arquitectura OK; suite 2311 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O28f: cierre de Ascendant Dragon".
-  Decisiones:
-    - Escenario dorado nivel 17 con gladiador + ogro + campeón aliado
-      (patrón Thief/Scout/Soulknife/Swashbuckler).
-    - Documentación completa con DUDAS DE REGLA (Blindsight vs Invisible,
-      cobertura aura, Frightful repetición, Augment Breath sin PF).
-    - Ascendant Dragon removido de pendientes en TODO.md.
-  Revertir:     git restore tools/dorado.py tools/dorado.json
-                docs/clases/ascendant_dragon.md ARCHITECTURE.md AGENTS.md
-                TODO.md PASOS-ANTERIORES.txt MAPA.md tools/baseline.json.
-
-2026-12-05 O29a — Plan de Astral Self y reconocimiento
-  Qué:          Reconocimiento de la subclase Way of the Astral Self
-                (Tasha's Cauldron of Everything) adaptada al Monje 2024:
-                Puntos de Enfoque en lugar de ki, CD de PF del Monje,
-                4 rasgos en niveles 3, 6, 11 y 17. Localizados patrones
-                clave: O28d (estado temporal 100 rondas + fin por
-                Incapacitado, AspectOfTheWyrmAction), O27e (reacción
-                compartida Deflect Attacks, state.reaction_used, hook
-                reducir_dano_recibido), punto de extensión de O28
-                (_tipos_alternativos_golpe_sin_armas en
-                get_unarmed_damage_type), modificador de golpe sin armas
-                (modify_attack_modifiers usa DEX > FUE), número de
-                ataques (extra_attacks_for = 2 desde nivel 5), acciones
-                adicionales (Flurry, Patient Defense compiten por bonus
-                action).
-  Ficheros:     Ninguno (solo lectura y planificación).
-  Antes → después:  Plan escrito en TODO.md (O29a-O29f).
-  Verificación:  Ninguna (sin código).
-  Commit:       "O29a: plan de Astral Self y reconocimiento".
-  Decisiones:
-    - Se seguirá la receta del Monk (docs/receta_subclase_monk.md) al pie
-      de la letra, reutilizando patrones de Ascendant Dragon (O28).
-    - Arms: explosión al activar (area.py), 100 rondas, fin por
-      Incapacitado, Sab en salvaciones/pruebas de Fuerza, golpes con
-      Sab > Fue/Des y daño Force (tipo fijo, sin decisión de tipos
-      alternativos).
-    - Visage: dato antes del 11, opción acción adicional desde 11 (rostro
-      solo o brazos+rostro).
-    - Body: derivado (existe si brazos+rostro), Deflect Energy subclase
-      (reacción compartida con Deflect Attacks, 1d10+Sab, tipos
-      ácido/frío/fuego/fuerza/rayo/trueno), Empowered Arms (1 dado AM
-      extra 1/turno con brazos).
-    - Awakened: 5 PF, invoca todo SIN explosión, +2 CA, Astral Barrage
-      (pick 3 golpes vs 2).
-  Revertir:     git restore TODO.md PASOS-ANTERIORES.txt.
-
-2026-12-05 O29b — Esqueleto de Astral Self y Arms of the Astral Self
-  Qué:          Módulo de la subclase (astral_self.py), registro en
-                MONK_CLASS, fachada en dnd_sim/__init__.py, estado por
-                combate (brazos/rostro/despertar, 100 rondas, fin por
-                Incapacitado), activación Arms (1 PF, explosión area.py),
-                Sabiduría en salvaciones/pruebas de Fuerza (hooks
-                modify_save_modifiers / modify_check_modifiers).
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
-                (nuevo), dnd_sim/rules/classes/monk/subclasses/__init__.py,
-                dnd_sim/rules/classes/monk/__init__.py,
-                dnd_sim/__init__.py, tests/clases/monk/test_astral_self.py
-                (nuevo, 17 tests), tools/dorado.json.
-  Antes → después:  Tests 2311 → 2328; módulos 128 → 129.
-  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK (nuevo
-                escenario subclase_monk_astral_self); dorado datos OK;
-                mapa OK (129 módulos); puntos OK.
-  Commit:       "O29b: esqueleto de Astral Self y Arms of the Astral Self".
-  Decisiones:
-    - Estado temporal 100 rondas + fin por Incapacitado (patrón Superior
-      Defense / Aspect of the Wyrm).
-    - Explosión Arms: area.py (valid_targets + select_area_targets),
-      2dAM fuerza, Dex save CD PF, NO hay daño si éxito.
-    - Sabiduría en salvaciones/pruebas de Fuerza: hooks
-      modify_save_modifiers / modify_check_modifiers (mayor de los dos,
-      sin RNG).
-    - Visage/Body/Awakened: estado presente pero efectos pendientes
-      (O29c-O29e).
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                astral_self.py dnd_sim/rules/classes/monk/subclasses/__init__.py
-                dnd_sim/rules/classes/monk/__init__.py dnd_sim/__init__.py
-                tests/clases/monk/test_astral_self.py tools/dorado.json
-                tools/baseline.json MAPA.md docs/puntos_de_extension.md.
-
-2026-12-05 O29c — Golpes con los brazos astrales
-  Qué:          Integración completa de los brazos astrales en todos los
-                golpes sin armas del Monje: acción Atacar, golpe
-                adicional (Martial Arts), Flurry of Blows. Usan Sab
-                (mayor de Fue/Des/Sab) vía modify_attack_modifiers,
-                daño Force fijo (get_unarmed_damage_type_override),
-                sin decisión de tipos alternativos (_tipos_alternativos
-                devuelve []). Stunning Strike compatible (usa
-                _es_arma_monje_o_golpe_sin_armas). Alcance +5 ft = dato.
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
-                (modify_attack_modifiers, get_unarmed_damage_type_override,
-                _tipos_alternativos_golpe_sin_armas, _usar_brazos_para_golpe).
-  Antes → después:  Tests 2328 sin cambios; integración verificada por
-                tests existentes (Flurry, Martial Arts, Stunning Strike).
-  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK; puntos OK.
-  Commit:       "O29c: golpes con los brazos astrales".
-  Decisiones:
-    - No se crean acciones nuevas: FlurryOfBlowsAction y
-      MartialArtsBonusAction ya crean "Golpe sin armas" que dispara
-      los hooks de astral_self.py.
-    - Stunning Strike usa _es_arma_monje_o_golpe_sin_armas → compatible.
-    - Martial Arts extra_attack_damage sustituye dado por dado AM →
-      funciona con brazos.
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                astral_self.py.
-
-2026-12-05 O29d — Visage y Body of the Astral Self
-  Qué:          Visage (nivel 6, dato hasta 11; acción bonus desde 11):
-                solo rostro (1 PF, si brazos activos) o brazos+rostro
-                (2 PF, si ninguno). Body (nivel 11): derivado (existe
-                si brazos+rostro). Deflect Energy subclase: reduce
-                1d10+Sab (mín 1) contra ácido/frío/fuego/fuerza/rayo/trueno
-                de CUALQUIER origen; comparte reacción con Deflect
-                Attacks (pick si ambos aplican). Empowered Arms: 1 dado
-                AM extra 1/turno con brazos (extra_attack_damage).
-                Acción bonus VisageBodyAction (nivel 11+).
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
-                (VisageBodyAction, activar_rostro, body_active,
-                modify_incoming_damage para Deflect Energy,
-                extra_attack_damage para Empowered Arms).
-  Antes → después:  Tests 2328 sin cambios.
-  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (129 módulos); puntos OK.
-  Commit:       "O29d: Visage y Body of the Astral Self".
-  Decisiones:
-    - Body derivado: body_active = arms_active AND visage_active.
-    - Deflect Energy: tipos ácido/frío/fuego/fuerza/rayo/trueno,
-      CUALQUIER origen (ataque o salvación), 1d10+Sab (mín 1),
-      sin redirección. Comparte reacción con Deflect Attacks (pick).
-    - Empowered Arms: 1 dado AM extra 1/turno, solo con brazos,
-      solo turno propio, sin RNG.
-    - VisageBodyAction: compite con Flurry/Patient Defense; 1 PF
-      (rostro) o 2 PF (brazos+rostro).
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                astral_self.py.
-
-2026-12-05 O29e — Awakened Astral Self
-  Qué:          Awakened Astral Self (nivel 17): activación bonus action
-                5 PF, invoca brazos/rostro/cuerpo SIN explosión, +2 CA
-                (defensive_ac_bonus), Astral Barrage (modify_multiattack_options
-                hook: pick 3 golpes vs 2 normales), fin por Incapacitado.
-                Acción bonus AwakenedAstralSelfAction.
-  Ficheros:     dnd_sim/rules/classes/monk/subclasses/astral_self.py
-                (AwakenedAstralSelfAction, activar_despertar,
-                defensive_ac_bonus +2 CA, decide_astral_barrage,
-                modify_multiattack_options para Astral Barrage),
-                dnd_sim/model/actions.py (hook modify_multiattack_options),
-                dnd_sim/rules/traits/base.py (hook modify_multiattack_options
-                en Trait + HOOK_NAMES).
-  Antes → después:  Tests 2328 sin cambios; nuevo hook en HOOK_NAMES.
-  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (129 módulos); puntos OK.
-  Commit:       "O29e: Awakened Astral Self".
-  Decisiones:
-    - Awakened: 5 PF, invoca todo SIN explosión (solo Arms de 1 PF
-      explota). +2 CA via defensive_ac_bonus.
-    - Astral Barrage: hook modify_multiattack_options en
-      MultiattackAction, pick ("normal"/"barrage"), count 2→3 para
-      "Golpe sin armas".
-    - AwakenedAstralSelfAction: bonus action nivel 17+, 5 PF, solo
-      sin despertar activo.
-    - Todo termina por Incapacitado/muerte (on_incapacitated + reset).
-  Revertir:     git restore dnd_sim/rules/classes/monk/subclasses/
-                astral_self.py dnd_sim/model/actions.py
-                dnd_sim/rules/traits/base.py.
-
-2026-12-05 O29f — Cierre de Astral Self
-  Qué:          Escenario dorado explícito `subclase_monk_astral_self_17`
-                (nivel 17, gladiador + ogro + campeón aliado, semilla 20261217),
-                docs/clases/astral_self.md completa (rasgos, DATOS sin
-                efecto, DUDAS DE REGLA, decisiones, tests, escenario),
-                índices actualizados (ARCHITECTURE.md, AGENTS.md §6, §5),
-                `python tools/mapa.py`, verificación completa y `graphify update .`.
-                Actualiza ESTADO ACTUAL y quita Astral Self de pendientes
-                del Monk en TODO.md (marcado COMPLETADO).
-  Ficheros:     tools/dorado.py (nuevo escenario), tools/dorado.json,
-                docs/clases/astral_self.md (nuevo),
-                ARCHITECTURE.md (docs/clases + tabla rules/classes/monk),
-                AGENTS.md (§6: fachada monk, subclases congeladas),
-                TODO.md (Astral Self → COMPLETADO),
-                PASOS-ANTERIORES.txt, MAPA.md (129 módulos),
-                tools/baseline.json (2328 tests).
-  Antes → después:  Tests 2328; módulos 129; dorado 44 escenarios.
-  Verificación:  arquitectura OK; suite 2328 OK; capas OK; dorado OK;
-                dorado datos OK; mapa OK (129 módulos); puntos OK.
-  Commit:       "O29f: cierre de Astral Self".
-  Decisiones:
-    - Escenario dorado nivel 17 con gladiador + ogro + campeón aliado
-      (patrón Thief/Scout/Soulknife/Swashbuckler/Ascendant Dragon).
-    - Documentación completa con DUDAS DE REGLA (Awakened sin explosión,
-      pruebas de Fuerza, Body derivado, Deflect Energy vs Deflect
-      Attacks, Astral Barrage solo con brazos).
-    - Astral Self removido de pendientes en TODO.md.
-  Revertir:     git restore tools/dorado.py tools/dorado.json
-                docs/clases/astral_self.md ARCHITECTURE.md AGENTS.md
-                TODO.md PASOS-ANTERIORES.txt MAPA.md tools/baseline.json.
-
-ESTADO ACTUAL
-   - Cifras vigentes (módulos, líneas y tests): `python tools/estado.py`.
-   - Clases con fachadas: barbarian (10 subclases), fighter (8), rogue
-     base 1-20 + 9 subclases, monk base 1-20 + 1 subclase (Ascendant Dragon);
-     helpers comunes en rules/classes/common.py.
-   - Hechizos de PJ: docs/clases/hechizos_pj.md; primer lanzador real:
-     Eldritch Knight. Diseño congelado según §6 de AGENTS.md.
-   - Pícaro: docs/clases/rogue.md, docs/clases/assassin.md,
-     docs/clases/inquisitive.md, docs/clases/mastermind.md,
-     docs/clases/phantom.md, docs/clases/scout.md,
-     docs/clases/soulknife.md, docs/clases/swashbuckler.md y
-     docs/clases/thief.md; subclase restante en TODO.md.
-   - Monje: docs/clases/monk.md (completo); Ascendant Dragon completado;
-     subclases pendientes: Warrior of Mercy, Shadow, Elements, Open Hand,
-     Astral Self (EN PROGRESO).
-   - Arquitectura congelada en tests/arquitectura/test_arquitectura.py;
-     excepción única: model.combatant -> rules.conditions.
-   - Graphify actualizado en graphify-out/.
-   - O0-O28 cerrados; O29a en progreso.
-
-VERIFICACION HABITUAL
-   python tools/verificar.py          # suite + comprobaciones, salida breve
-   python tools/verificar.py --rapido # omite la suite completa
-   graphify update .                  # solo si cambio estructura
-
-PRÓXIMOS PASOS ABIERTOS (pendientes conocidos)
-   - .graphify_labels.pending.json tiene etiquetas de nodos sin confirmar.
-   - Mantener GRAPH_REPORT.md y grafo al día tras cada cambio de código.
+PASOS ANTERIORES — DnDBalancer / dnd_sim
+===============================================
+Documento de contexto (humano + IA). Última actualización: 2026-12-07.
+Fuente: historial git + ARCHITECTURE.md + TODO.md. Versión compacta y navegable.
+
+════════════════════════════════════════════════════════════════════
+RESUMEN GENERAL — FASES PRINCIPALES (cronológico)
+════════════════════════════════════════════════════════════════════
+
+| Fase          | Rango    | Período           | Estado    | Tests final |
+|---------------|----------|-------------------|-----------|-------------|
+| Base simulador| —        | oct 2026          | ✓ Cerrado | ~1729       |
+| Bárbaro       | 10 subcl | oct 2026          | ✓ Cerrado | 1729        |
+| Guerrero      | 8 subcl  | oct-nov 2026      | ✓ Cerrado | 1729        |
+| Hechizos PJ   | —        | 2026-11-16        | ✓ Cerrado | 1729        |
+| Optimización  | O0–O6    | 2026-11-22/23     | ✓ Cerrado | 1729        |
+| Refactor capas| O7–O17   | 2026-11-23/26     | ✓ Cerrado | 1729        |
+| Pícaro base   | O18a–h   | 2026-11-27/28     | ✓ Cerrado | 1813        |
+| Pícaro subcl  | O19–O26  | 2026-11-28/12-02  | ✓ Cerrado | 2559        |
+| Monje base    | O27a–g   | 2026-12-05        | ✓ Cerrado | 2297→2559   |
+| Monje subcl   | O28–O37  | 2026-12-05/07     | ✓ Cerrado | 2559        |
+
+Total actual: **2559 tests** · **137 módulos** · **dorado: 52 escenarios**
+
+════════════════════════════════════════════════════════════════════
+ÍNDICE DETALLADO POR PASO (últimos 30 días)
+════════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────────┐
+│ SEMANA ACTUAL (2026-12-05 a 2026-12-07) — CIERRE MONJE            │
+├────────────────────────────────────────────────────────────────────┤
+│ O27a │ Plan Monk + reconocimiento (checklist en TODO)             │
+│ O27b │ Tablas nivel Monk en core/classes/monk.py (56 tests)       │
+│ O27c │ Esqueleto Monk nivel 1: Unarmored Defense, Martial Arts    │
+│ O27d │ PF + ofensivos: Flurry, Patient Defense, Stunning Strike  │
+│ O27e │ Defensivos: Deflect, Evasion, Self-Rest, Disciplined, Sup │
+│ O27g │ **CIERRE Monk**: dorados monk_base_5/20, docs/clases/monk.md│
+│      │      índices, mapa, verificación completa, graphify update │
+│ O30f │ **Drunken Master**: escenario dorado nivel 17 (3 ogros + aliado) │
+│ O31f │ **Elements**: escenario dorado nivel 17 (3 ogros + aliado) │
+│      │ Commits: 7a2cc99 (O27g), 1139a6e (O30f+O31f)               │
+└────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────┐
+│ MONJE — SUBCLASES PHB 2024 (O28–O37, todas completadas)           │
+├────────────────────────────────────────────────────────────────────┤
+│ O28  │ Ascendant Dragon   (Fizban's)      — ✓ Cerrado (O28a–f)   │
+│ O29  │ Astral Self        (Tasha's)       — ✓ Cerrado (O29a–f)   │
+│ O30  │ Drunken Master   (XGE)             — ✓ Cerrado (O30a–f)   │
+│ O31  │ Warrior of Elements (PHB 2024)     — ✓ Cerrado (O31a–f)   │
+│ O32  │ Kensei           (XGE)             — ✓ Cerrado (O32a–f)   │
+│ O33  │ Long Death       (SCAG)            — ✓ Cerrado (O33a–f)   │
+│ O34  │ Warrior of Mercy (PHB 2024)        — ✓ Cerrado (O34a–f)   │
+│ O35  │ Warrior of Open Hand (PHB 2024)    — ✓ Cerrado (O35a–f)   │
+│ O36  │ Warrior of Shadow  (PHB 2024)      — ✓ Cerrado (O36a–f)   │
+│ O37  │ Sun Soul         (SCAG/XGE)        — ✓ Cerrado (O37a–g)   │
+│      │ **Total: 10/10 subclases Monk PHB 2024 con dorado + docs** │
+└────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────┐
+│ PÍCARO — BASE + 9 SUBCLASES (O18–O26, 2026-11-27 a 12-02)        │
+├────────────────────────────────────────────────────────────────────┤
+│ O18a │ Esqueleto Rogue: tablas, registro, apply_rogue mínimo     │
+│ O18b │ Competencias: Expertise, maestrias, Reliable, Slippery    │
+│ O18c │ Sneak Attack: 1/turno, ceil(niv/2)d6, crítico, log        │
+│ O18d │ Cunning Action (Hide) + Steady Aim (ventaja pendiente)    │
+│ O18e │ Uncanny Dodge, Evasion, Elusive (reacción compartida)     │
+│ O18f │ Cunning Strike (Poison/Trip) + Improved (2 efectos)       │
+│ O18g │ Devious Strikes (Daze/Obscure/KnockOut) + Stroke of Luck  │
+│ O18h │ Cierre Rogue: test contrato subclases, docs/clases/rogue.md│
+│ O19  │ Assassin (5 rasgos): Iniciativa, Ronda1, Infiltración,    │
+│      │ Envenom, Death Strike — ✓ Cerrado (O19a–g)                │
+│ O20  │ Inquisitive (Insightful Fighting, Steady Eye, Eye/Weakness)│
+│      │ ✓ Cerrado (O20a–e) + dorado nivel 17                      │
+│ O21  │ Mastermind (Master of Tactics, Misdirection) ✓ (O21a–f)   │
+│ O22  │ Phantom (Wails, Tokens, Ghost Walk, Death's Friend) ✓     │
+│ O23  │ Scout (Ambush Master, Sudden Strike) ✓ (O23a–d)           │
+│ O24  │ Soulknife (Psychic Blades, Psi-Bolstered, Homing, Veil, Rend)│
+│ O25  │ Swashbuckler (Rakish, Panache, Master Duelist) ✓          │
+│ O26  │ Thief (Supreme Sneak, Thief's Reflexes) ✓                 │
+│ O27  │ Arcane Trickster (Magical Ambush, Versatile, Spell Thief) ✓│
+│      │ **Total: 9/9 subclases Rogue implementadas + base 1-20**   │
+└────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────┐
+│ REFACTOR CAPAS Y HERRAMIENTAS (O7–O17, 2026-11-23 a 11-26)       │
+├────────────────────────────────────────────────────────────────────┤
+│ O7   │ core/classes.py → paquete core/classes/{barbarian,fighter}│
+│ O8   │ tools/puntos.py → docs/puntos_de_extension.md (50 puntos) │
+│ O9   │ tools/estado.py — métricas centralizadas                  │
+│ O10  │ tools/dorado.py — escenario por subclase registrada       │
+│ O11  │ .graphifyignore — excluye config OpenCode del grafo       │
+│ O12  │ Poda contexto: recursos movidos a config global           │
+│ O12b │ tools/verificar.py — unifica 7 checks en 1 comando        │
+│ O13  │ tools/dorado_datos.py — 371 hashes canónicos load/parse   │
+│ O14a–j│ Funciones largas → helpers (<80 líneas): parse_spell,   │
+│      │ load_monster, attack_roll, attack_modifiers, spell_action,│
+│      │ simulate, _resolver_dano, _run_combat                     │
+│ O15  │ attack.py → 5 módulos: attack_bonuses, defense, damage,  │
+│      │ effects (símbolos parcheados en attack.py)                │
+│ O16  │ Tests: helpers centralizados, parametrize con ids,        │
+│      │ docstrings recortados (27894→26507 líneas)                │
+│ O17  │ ruff/vulture limpieza + damage_mitigation.py extraído     │
+└────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────┤
+│ OPTIMIZACIÓN BASE (O0–O6, 2026-11-22/23)                        │
+├────────────────────────────────────────────────────────────────────┤
+│ O0   │ Medición base + tools/medir.py + dorado.json (1729 tests) │
+│ F0   │ Restaurar 6 PARTY_TEMPLATES (5 tests rojos → verde)       │
+│ O1   │ AGENTS.md ≤120 líneas + tools/mapa.py → MAPA.md           │
+│ O2   │ ARCHITECTURE.md ligero → detalle en docs/clases/*.md      │
+│ O3   │ tests/helpers/ — constructores unificados                 │
+│ O4   │ rules/classes/common.py — helpers compartidos             │
+│ O5   │ attack_roll (318→200) + load_monster (452→182)            │
+│ O6   │ Cierre O0–O6: métricas consolidadas en TODO/PASOS         │
+└────────────────────────────────────────────────────────────────────┘
+
+════════════════════════════════════════════════════════════════════
+ESTRUCTURA DE CADA ENTRADA DETALLADA (patrón)
+════════════════════════════════════════════════════════════════════
+
+O<xx> — <Título corto> (<fecha>)
+  Qué:          <resumen 1 línea>
+  Ficheros:     <lista clave>
+  Antes → después: <métricas/tests/módulos>
+  Verificación: <suite, arquitectura, capas, dorado, mapa, puntos>
+  Commit:       "<mensaje>" (<hash>)
+  Decisiones:   <puntos clave de diseño>
+  Revertir:     <comando git restore/revert>
+
+════════════════════════════════════════════════════════════════════
+DETALLE — ÚLTIMA SEMANA (2026-12-05 a 2026-12-07)
+════════════════════════════════════════════════════════════════════
+
+O27a — Plan Monk + reconocimiento (2026-12-05)
+  Qué:          Leer receta Rogue, AGENTS.md, localizar patrones con MAPA/graphify
+  Ficheros:     TODO.md (checklist escrito)
+  Verificación: arquitectura 3 OK
+  Commit:       "O27a: plan del Monk y reconocimiento"
+  Decisiones:   Checklist: ¿existe Dodge? ¿PG temporales? ¿reserva por combate y reset()?
+                ¿arma de Monje/Finesse? ¿subclases en registro?
+
+O27b — Tablas nivel Monk (2026-12-05)
+  Qué:          core/classes/monk.py con MONK_*, martial_arts_die, focus_points,
+                unarmored_movement_bonus, extra_attacks_for, monk_save_dc,
+                stunning_strike_dc, deflect_reduce_damage, deflect_redirect_damage
+  Ficheros:     dnd_sim/core/classes/monk.py (nuevo), __init__.py (carga perezosa),
+                tests/clases/monk/test_monk_tablas.py (56 tests parametrizados),
+                tools/baseline.json (2255), MAPA.md (123 módulos)
+  Antes → después: 2199 → 2255 tests; módulos 112 → 123
+  Verificación: arquitectura 3 OK; suite 2255 OK; dorado OK; mapa OK
+  Commit:       "O27b: tablas de nivel del Monk"
+  Decisiones:   extra_attacks_for reutilizada de barbarian; _proficiency_bonus local;
+                MONK_FEATURES tuplas; _clamp local patrón Rogue/Barbarian/Fighter
+
+O27c — Esqueleto Monk nivel 1 (2026-12-05)
+  Qué:          Paquete rules/classes/monk (registro, subclases vacío),
+                apply_monk (FUE/DES saves, 2 skills, Unarmored Defense, Martial Arts,
+                golpe adicional bonus action), helper pj_monje, fachada dnd_sim
+  Ficheros:     dnd_sim/rules/classes/monk/{__init__,features,actions,subclasses/__init}.py,
+                rules/classes/__init__.py, dnd_sim/__init__.py,
+                tests/helpers/__init__.py (pj_monje), baseline 2255, MAPA 127
+  Verificación: arquitectura 3 OK; suite 2255 OK; capas OK; dorado OK
+  Commit:       "O27c: esqueleto del Monk y rasgos de nivel 1"
+  Decisiones:   Unarmored Defense = max(ac, 10+DEX+WIS) patrón Bárbaro;
+                Martial Arts: dado AM, DEX>FUE, bonus action SIN requerir Attack (2024);
+                MartialArtsBonusAction usa pick + attack_roll; PF recarga en reset()
+
+O27d — PF + ofensivos Monk (2026-12-05)
+  Qué:          Monk's Focus (PF=nivel), Flurry of Blows, Patient Defense (Dodge+
+                temp HP niv10), Extra Attack (2), Stunning Strike (1/turno, 1 PF,
+                CON save, Stunned), Empowered Strikes (pick bludgeoning/force),
+                Heightened Focus (niv10: Flurry 3, Patient Defense +2dAM temp HP)
+  Ficheros:     monk/features.py (stunning_strike, empowered_strikes, etc.),
+                monk/actions.py (FlurryOfBlowsAction, PatientDefenseAction),
+                core/classes/monk.py (martial_arts_die, deflect_redirect_damage),
+                tests/clases/monk/test_monk_ofensiva.py (22 tests)
+  Antes → después: 2255 → 2277 tests
+  Verificación: arquitectura 3 OK; suite 2277 OK; dorado OK; mapa OK
+  Commit:       "O27d: Puntos de Enfoque y rasgos ofensivos del Monk"
+  Decisiones:   PF recarga reset() (patrón Psi Warrior); Stunning usa after_dealing_hit;
+                Empowered Strikes: get_unarmed_damage_type con pick; Heightened = flag
+
+O27e — Defensivos Monk (2026-12-05)
+  Qué:          Deflect Attacks (niv3, reacción, reduce 1d10+DEX+nivel B/P/S,
+                redirige 2dAM+DEX con 1 PF), Deflect Energy (niv13: cualquier daño),
+                Evasion (niv7, patrón Rogue), Self-Restoration (niv10, fin turno
+                termina Charmed/Frightened/Poisoned pick), Disciplined Survivor
+                (niv14, competencia TODAS saves + reroll 1 PF, patrón Indomitable),
+                Superior Defense (niv18, 3 PF, resistencia todo salvo Fuerza 10 rdas)
+  Ficheros:     monk/features.py, test_monk_ofensiva.py (93 tests totales)
+  Antes → después: 2277 → 2292 tests
+  Verificación: arquitectura 3 OK; suite 2292 OK; dorado OK; mapa OK
+  Commit:       "O27e: rasgos defensivos del Monk"
+  Decisiones:   Evasion = Rogue exacto; Deflect usa hook reducir_dano_recibido duck-typing;
+                Disciplined: after_failed_save + apply_disciplined_survivor_proficiencies;
+                Superior: modify_incoming_damage + on_turn_start para activar/decay
+
+O27g — CIERRE Monk (2026-12-05)
+  Qué:          Escenarios dorados Monk base (niv5 vs ogre, niv20 vs gladiator+ogre),
+                docs/clases/monk.md completo, índices, verificación completa,
+                graphify update
+  Ficheros:     monk/features.py, actions.py, core/classes/monk.py,
+                tests/clases/monk/ (98 tests), tools/dorado.py/.json,
+                tools/baseline.json (2297), MAPA.md (127), docs/clases/monk.md,
+                docs/receta_subclase_monk.md, TODO.md, AGENTS.md
+  Antes → después: 2297 tests; módulos 127
+  Verificación: arquitectura 3 OK; suite 2297 OK; capas OK; dorado OK; mapa OK; puntos OK
+  Commit:       "O27g: cierre del Monk" (7a2cc99)
+  Decisiones:   Monk base 1-20 completo sin subclases (igual Rogue O18h);
+                Subclases pendientes: Mercy, Shadow, Elements, Open Hand (ahora hechas);
+                Receta Monk en docs/receta_subclase_monk.md;
+                Dorados: monk_base_5 (seed 42), monk_base_20 (seed 123)
+
+O30f — CIERRE Drunken Master (2026-12-07)
+  Qué:          Añadir escenario dorado subclase_monk_drunken_master_17 a dorado.py
+                (niv17, gladiador + 2 ogros + campeón aliado, para Redirect Attack,
+                Drunkard's Luck, Intoxicated Frenzy 6 criaturas), docs, índices,
+                verificación, graphify
+  Ficheros:     tools/dorado.py, tools/dorado.json, MAPA.md, graphify-out/
+  Verificación: dorado --comparar OK; suite 2559 OK; arquitectura 3 OK; capas OK; mapa OK
+  Commit:       "O30f: cierre de Drunken Master" (parte de 1139a6e)
+  Decisiones:   3 ogros para que Intoxicated Frenzy ofrezca 6 objetivos distintos
+
+O31f — CIERRE Warrior of Elements (2026-12-07)
+  Qué:          Añadir escenario dorado subclase_monk_elements_17 a dorado.py
+                (niv17, gladiador + 2 ogros + campeón aliado, para Elemental Burst,
+                Elemental Epitome, Destructive Stride), docs, índices, verificación
+  Ficheros:     tools/dorado.py, tools/dorado.json, MAPA.md, graphify-out/
+  Verificación: dorado --comparar OK; suite 2559 OK; arquitectura 3 OK; capas OK; mapa OK
+  Commit:       "O31f: cierre de Warrior of Elements" (parte de 1139a6e)
+  Decisiones:   3 ogros para que Burst y Destructive Stride tengan objetivos de área
+
+════════════════════════════════════════════════════════════════════
+DETALLE — SUBCLASES MONJE PHB 2024 (O28–O37, 2026-12-05 a 12-07)
+════════════════════════════════════════════════════════════════════
+
+Todas siguen el patrón: O<a>a=plan/reconocimiento → O<a>b=esqueleto → O<a>c–e=rasgos
+→ O<a>f=cierre (dorado nivel 17 gladiador+ogro+aliado campeón + docs + índices + verificación)
+
+| Paso  | Subclase           | Fuente      | Rasgos clave implementados                                                                 |
+|-------|--------------------|-------------|------------------------------------------------------------------------------------------|
+| O28   | Ascendant Dragon   | Fizban's    | Draconic Disciple (strike integrado), Breath of the Dragon (sustituye ataque, 2 PF,      |
+|       |                    |             | DEX save, mitad), Aspect of the Wyrm (aura 10r, Frightful Presence, Resist, 1 gratis/3PF),|
+|       |                    |             | Ascendant Aspect (Augment Breath, Explosive Fury, Blindsight dato)                        |
+| O29   | Astral Self        | Tasha's     | Arms (1 PF, bonus action, explosión area.py, 100r/Incap, Sab en Fuerza saves),           |
+|       |                    |             | Golpes brazos (Sab mod, force damage, Flurry/extra/Stun), Visage/Body (Deflect Energy,   |
+|       |                    |             | Empowered Arms), Awakened (5 PF, +2 CA, Astral Barrage 3 pick)                           |
+| O30   | Drunken Master     | XGE         | Redirect Attack (reacción a fallo melee, auto-hit sin crit), Drunkard's Luck (2 PF       |
+|       |                    |             | cancela desventaja atq/save/check), Intoxicated Frenzy (Flurry variante 6 golpes         |
+|       |                    |             | criaturas distintas, punto extensión Flurry)                                              |
+| O31   | Warrior of Elements| PHB 2024    | Elemental Attunement (inicio turno 1 PF, 100r/Incap, Elemental Strikes pick tipo),       |
+|       |                    |             | Elemental Burst (acción 2 PF, esfera area.py, 3 dados, DEX save, mitad, pick tipo),      |
+|       |                    |             | Elemental Epitome: Damage Resistance (pick/turno) + Empowered Strikes 1/turno,           |
+|       |                    |             | Destructive Stride (Step of Wind gratis + daño área enemigos)                            |
+| O32   | Kensei             | XGE         | Kensei Weapons (declaración, validación, topes/nivel, punto extensión armas Monk),       |
+|       |                    |             | Agile Parry, Kensei's Shot (o dato si orden turno impide), One with the Blade (Magic    |
+|       |                    |             | Kensei Weapons, Deft Strike, tipo arma extra), Sharpen the Blade (11), Unerring (17)    |
+| O33   | Long Death         | SCAG        | Touch of Death (muertes melee ≤5ft, temp HP sin acumular), Hour of Reaping (acción,      |
+|       |                    |             | área centrada Monk con aliados, WIS save, Frightened fin siguiente turno Monk),          |
+|       |                    |             | Mastery of Death (1 PF → 1 HP), Touch of Long Death (acción 1-10 PF, CON save, 2d10/ PF) |
+| O34   | Warrior of Mercy   | PHB 2024    | Hand of Harm (1/turno 1 PF necrótico), Hand of Healing (Magic action, cura sin superar   |
+|       |                    |             | max HP, sustituye 1 golpe Flurry), Physician's Touch (Poisoned tras Harm, fin cond.     |
+|       |                    |             | con Healing), Flurry of Healing and Harm (reserva usos/combate, sustituye todos golpes,  |
+|       |                    |             | Harm gratis en 1), Hand of Ultimate Mercy (dato, revivir — nota TODO)                    |
+| O35   | Warrior of Open Hand| PHB 2024   | Open Hand Technique (Topple siempre, Addle/Push dato), Wholeness of Body (cura propia),  |
+|       |                    |             | Fleet Step (dato niv11), Quivering Palm: marca vibraciones (4 PF), fin sustituye atq     |
+|       |                    |             | acción Atacar (CON save, 10d12 force, mitad)                                             |
+| O36   | Warrior of Shadow  | PHB 2024    | Shadow Arts (Darkness, Darkvision, Shadowy Figments — datos), Shadow Step (ventaja       |
+|       |                    |             | siguiente melee), Improved Shadow Step (1 PF, golpe inmediato ventaja),                  |
+|       |                    |             | Cloak of Shadows (Magic action 3 PF, Invisible persistente, Shadow Flurry,               |
+|       |                    |             | Partially Incorporeal dato)                                                              |
+| O37   | Sun Soul           | SCAG/XGE    | Radiant Sun Bolt (ataque hechizo rango, radiante, sin Stun), Sun Bolt bonus action       |
+|       |                    |             | (1 PF, 2 atq si usó en Attack), Searing Arc Strike (Burning Hands camino A/B, PF,       |
+|       |                    |             | cono area.py), Searing Sunburst (acción, esfera 20ft area.py, CON save, 2d6+2d6/PF),     |
+|       |                    |             | Sun Shield (reacción 5+SAB radiante a melee attacker, reparte reacción única)             |
+
+════════════════════════════════════════════════════════════════════
+DETALLE — PÍCARO BASE + SUBCLASES (O18–O27, 2026-11-27 a 12-02)
+════════════════════════════════════════════════════════════════════
+
+O18a–h — Rogue base 1-20 (2026-11-27/28)
+  Tablas puras: core/classes/rogue.py (Sneak dice, Expertise, maestrias, Cunning Strike,
+  Stroke of Luck, ASI/epic boon/subclase, skills, costes Cunning Strike)
+  Reglas: rules/classes/rogue/features.py + actions.py
+  Rasgos: Sneak Attack (1/turno, Finesse/ranged, Ventaja neta/aliado, ceil(niv/2)d6),
+  Cunning Action Hide (Invisible break_on_attack=False), Steady Aim (ventaja_pendiente),
+  Uncanny Dodge (reacción mitad daño), Evasion (Rogue duck-typing), Elusive (limpia Ventaja),
+  Cunning Strike (Poison/Trip, pick antes de tirar, críticos duplican, CD=8+DEX+PB),
+  Improved Cunning Strike (niv11: 2 efectos), Devious Strikes (Daze/Obscure/KnockOut niv14),
+  Stroke of Luck (niv20: 1/combate, convierte fallo en 20/crit)
+  Tests: 1813 al cierre O18h | Commit: "O18h: cierre del Picaro y preparacion de subclases"
+
+O19 — Assassin (2026-11-28/29)
+  Assassinate: Ventaja iniciativa (enganche Feral Instinct), Ronda 1 Ventaja contra
+  quien no tomó turno + daño extra = nivel (antes resistencias, no duplica en crit),
+  Infiltration Expertise (Masterful Mimicry/Roving Aim = datos sin efecto),
+  Envenom Weapons (niv13: 2d6 veneno en cada save fallado Poison, ignora res no inm),
+  Death Strike (niv17: CON save, duplica TODO daño ataque antes inmunidad/resist)
+  Dorado: subclase_rogue_assassin | Commit: "O19g: cierre del Assassin"
+
+O20 — Inquisitive (2026-11-29/30)
+  Insightful Fighting (bonus action, opposed WIS/CHA, marca 10r, 3er supuesto Sneak),
+  Steady Eye (niv9: Ventaja Percepción/Investigación), Eye for Weakness (niv17: +3d6
+  aparte pool, tras costes Cunning, duplica en crit, solo con marca+Sneak)
+  Dorado: subclase_rogue_inquisitive + subclase_rogue_inquisitive_17 (niv17 gladiador)
+  Commit: "O20e: cierre del Inquisitive"
+
+O21 — Mastermind (2026-11-30/12-01)
+  Master of Tactics (bonus Help, aliado+enemigo pick, marca Ventaja 1 ataque aliado),
+  Misdirection (niv13: hook pre-attack_roll, cobertura pick, redirige sin encadenar,
+  gasta reacción), Soul of Deceit / Insightful Manipulator / Master of Intrigue = datos
+  Dorado: subclase_rogue_mastermind_13 (niv13 gladiador+ogro para cobertura)
+  Commit: "O21f: cierre de Mastermind"
+
+O22 — Phantom (2026-12-01)
+  Wails from the Grave (niv3: 1/2 Sneak dice necrótico 2º objetivo, uso/trinket),
+  Tokens of the Departed (niv9: reacción muerte → trinket, max PB, Ventaja CON saves,
+  Wails gratis), Ghost Walk (niv13: bonus action, forma espectral 100r/Incap,
+  Desventaja contra Phantom), Death's Friend (niv17: Wails daña ambos, trinket inicial)
+  Dorado: subclase_rogue_phantom_17 (niv17 gladiador+ogro)
+  Commit: "O22f: cierre de Phantom"
+
+O23 — Scout (2026-12-02)
+  Survivalist (Nature/Survival + Expertise sin gastar cupos), Skirmisher/Superior
+  Mobility = datos sin efecto, Ambush Master (niv13: Ventaja iniciativa hook, marca
+  1er impacto ronda1 → Ventaja contra marcado hasta siguiente turno Scout),
+  Sudden Strike (niv17: ataque extra + 2º Sneak contra otro objetivo)
+  Dorado: subclase_rogue_scout_17 (niv17 gladiador+ogro+aliado)
+  Commit: "O23d: cierre de Scout"
+
+O24 — Soulknife (2026-12-02)
+  Psychic Blades (niv3: hoja psíquica en arma, oportunidad, 1d4 extra),
+  Psi-Bolstered Knack (niv3: dado a check fallado con prof, gasta si convierte éxito),
+  Homing Strikes (niv9: dado a ataque fallado hoja, gasta si convierte hit),
+  Psychic Veil (niv13: Magic action, Invisible 1h, gratis o dado, fin al dañar/salvación),
+  Rend Mind (niv17: tras Sneak con hoja, WIS save o Stunned repetición, gratis/3 dados)
+  Dorado: subclase_rogue_soulknife_17 (niv17 gladiador+ogro+aliado)
+  Commit: "O24g: cierre de Soulknife"
+
+O25 — Swashbuckler (2026-12-02)
+  Rakish Audacity (niv3: CHA a iniciativa, Sneak sin Ventaja "a solas"),
+  Panache (niv9: action, opposed check, Desventaja contra otros, terminaciones),
+  Master Duelist (niv17: reroll con Ventaja, 1/combate, antes Stroke of Luck)
+  Dorado: subclase_rogue_swashbuckler_17 (niv17 gladiador+ogro+aliado)
+  Commit: "O25e: cierre de Swashbuckler"
+
+O26 — Thief (2026-12-02)
+  Fast Hands/Second-Story Work/Use Magic Device = datos sin efecto,
+  Supreme Sneak (niv9: opción Golpe Furtivo Cunning Strike, cobertura, conserva Invisible),
+  Thief's Reflexes (niv17: 2º turno ronda1 a iniciativa-10)
+  Dorado: subclase_rogue_thief_17 (niv17 gladiador+ogro+aliado)
+  Commit: "O26d: cierre de Thief"
+
+O27 — Arcane Trickster (2026-12-03)
+  Spellcasting INT 1/3, trucos + preparados (tabla 3.2/3.3), Magical Ambush (niv9:
+  Desventaja save hechizo si Invisible), Versatile Trickster (niv13: 2º objetivo Trip
+  con mano espectral), Spell Thief (niv17: reacción niega y roba hechizo)
+  Dorado: subclase_rogue_arcane_trickster_17 (niv17 lich+ogro+aliado)
+  Commit: "O27g: cierre del Monk" (incluye O27e cierre Arcane Trickster)
+
+════════════════════════════════════════════════════════════════════
+ARQUITECTURA Y REGLAS INVARIANTES (recordatorio)
+════════════════════════════════════════════════════════════════════
+
+Capas: core < model < rules < engine/data < fachada (dnd_sim)
+- core: cero imports internos
+- model: solo core
+- rules: core, model, sí mismo
+- engine/data: paralelas, ven core/model/rules
+- Fachada dnd_sim/__init__.py reexporta API pública por capa
+- Excepción única: model/combatant.py → rules.conditions (lista EXCEPCIONES cerrada)
+- Paquetes con fachada: core/classes/, rules/traits/, rules/spells/,
+  rules/classes/, engine/combat/ — __init__ reexporta misma API, grafo interno acíclico
+
+Tests: 2559 en verde. Fixtures JSON en tests/fixtures/. pytest.ini: testpaths=tests.
+
+Invariante simulador: Ataque Temerario = decisión aleatoria por turno
+(RECKLESS_USE_PROBABILITY=0.5), NUNCA estrategia fija.
+
+Refactor puro: mismas salidas, MISMO ORDEN DE CONSUMO DE RNG (semillas y refs A/B),
+mismos nombres públicos, misma fachada.
+
+════════════════════════════════════════════════════════════════════
+ESTADO ACTUAL (2026-12-07)
+════════════════════════════════════════════════════════════════════
+
+✅ Completado (todo en verde):
+- Base simulador + Bárbaro (10) + Guerrero (8) + Hechizos PJ
+- Optimización O0–O17 (refactor, herramientas, limpieza)
+- Pícaro base 1-20 + 9 subclases (Assassin, Inquisitive, Mastermind, Phantom,
+  Scout, Soulknife, Swashbuckler, Thief, Arcane Trickster)
+- Monje base 1-20 + 10 subclases PHB 2024 (Ascendant Dragon, Astral Self,
+  Drunken Master, Warrior of Elements, Kensei, Long Death, Mercy, Open Hand,
+  Shadow, Sun Soul) — **TODAS con escenario dorado nivel 17 y docs**
+
+📊 Métricas actuales:
+- Tests: 2559 (baseline congelado)
+- Módulos dnd_sim: 137
+- Escenarios dorados: 52 (3 generales + 49 subclases)
+- dorado_datos: 373 entradas (41 monstruos + 332 hechizos)
+- Verificación: `python tools/verificar.py` → 7/7 OK
+
+🔜 SIGUIENTE (según TODO.md):
+- Fighter EK: verificación final pytest+capas pendiente en PASOS
+- Decidir siguientes pasos del proyecto (nuevas clases, subclases, features)
+
+════════════════════════════════════════════════════════════════════
+COMANDOS ÚTILES
+════════════════════════════════════════════════════════════════════
+
+Verificación completa:     python tools/verificar.py
+Verificación rápida:       python tools/verificar.py --rapido
+Regenerar dorado:          python tools/dorado.py --guardar
+Comparar dorado:           python tools/dorado.py --comparar
+Actualizar MAPA.md:        python tools/mapa.py
+Actualizar grafo:          python -m graphify update .
+Ver estado cuantitativo:   python tools/estado.py
+Ver puntos de extensión:   python tools/puntos.py
+
+Python del repo: .venv/Scripts/python.exe

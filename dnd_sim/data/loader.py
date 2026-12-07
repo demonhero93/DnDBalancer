@@ -639,4 +639,5 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         actions=extra_actions,
         legendary=legendary,
         traits=traits,
+        creature_type=str(data.get("type") or "").strip().lower(),
     )

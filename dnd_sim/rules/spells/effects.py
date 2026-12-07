@@ -17,12 +17,43 @@ class HealEffect:
 
     heal: str = "1d8"
 
-    def amount(self, rng) -> int:
-        """Puntos de vida curados."""
+    def amount(self, rng, *, caster: Any = None, max_heal: bool = False) -> int:
+        """Puntos de vida curados.
+
+        Si ``max_heal`` es True (o el caster tiene rasgo ``supreme_healing``),
+        usa el valor máximo de cada dado en lugar de tirar.
+        """
+        # Comprobar Supreme Healing en el caster
+        if not max_heal and caster is not None:
+            for trait in getattr(caster, "traits", None) or ():
+                # Duck-typing: buscar rasgo con flag supreme_healing
+                if getattr(trait, "supreme_healing", False):
+                    max_heal = True
+                    break
+
+        if max_heal:
+            return self._max_amount()
         try:
             return int(roll_dice(self.heal, rng))
         except Exception:
             return 0
+
+    def _max_amount(self) -> int:
+        """Calcula la curación máxima (cada dado al máximo)."""
+        import re
+        # Formato: "NdX + MOD" o "NdX" o "MOD"
+        texto = self.heal.replace(" ", "")
+        total = 0
+        # Buscar NdX
+        for match in re.finditer(r'(\d+)d(\d+)', texto):
+            num = int(match.group(1))
+            sides = int(match.group(2))
+            total += num * sides
+        # Buscar modificador plano al final (+N o -N)
+        mod_match = re.search(r'([+-]\d+)(?!d)', texto)
+        if mod_match:
+            total += int(mod_match.group(1))
+        return total
 
 
 @dataclass
@@ -61,6 +92,15 @@ def apply_concentration(caster: Any, ctx: Any,
     tracker = getattr(caster, "conditions", None)
     if tracker is None:
         return
+    # Limpiar blessed_targets al cambiar de concentración (incluye Bless)
+    if hasattr(caster, "blessed_targets"):
+        caster.blessed_targets.clear()
+    # Limpiar aura_of_life_allies al cambiar de concentración
+    if hasattr(caster, "aura_of_life_allies"):
+        for aliado in caster.aura_of_life_allies:
+            from ....core.enums import DamageType
+            aliado.resistances.discard(DamageType.NECROTIC)
+        caster.aura_of_life_allies.clear()
     try:
         for instance in list(getattr(tracker, "instances", []) or []):
             if instance.condition is Condition.CONCENTRATION:
@@ -109,6 +149,18 @@ def chequeo_concentracion_al_danio(target: Any, amount: int, ctx: Any,
         return True
     for instancia in activas:
         tracker.remove_instance(instancia)
+    # Limpiar blessed_targets al perder concentración
+    if hasattr(target, "blessed_targets"):
+        target.blessed_targets.clear()
+        _log_line(ctx, f"  Bless de {nombre} termina (concentración perdida)")
+    # Limpiar aura_of_life_allies al perder concentración
+    if hasattr(target, "aura_of_life_allies"):
+        for aliado in target.aura_of_life_allies:
+            # Quitar resistencia necrótica
+            from ....core.enums import DamageType
+            aliado.resistances.discard(DamageType.NECROTIC)
+        target.aura_of_life_allies.clear()
+        _log_line(ctx, f"  Aura of Life de {nombre} termina (concentración perdida)")
     _log_line(ctx, f"{nombre} pierde la concentración "
                    f"(CON {sr.total} vs CD {dc})")
     return False

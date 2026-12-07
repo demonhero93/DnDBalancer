@@ -235,6 +235,16 @@ def pj_lanzador(hp: int = 200) -> PlayerCharacter:
     return pj("mago", max_hp=hp)
 
 
+def pj_clerigo(level: int = 5, hp: int = 30, ac: int = 15, **kwargs) -> PlayerCharacter:
+    """Crea un Clérigo de prueba con clase aplicada (sin subclase)."""
+    from dnd_sim.rules.classes import apply_class
+    pj_base = PlayerCharacter(
+        name="Clerigo", max_hp=hp, ac=ac, level=level, proficiency=2,
+        abilities=abilities("clerigo"), attacks=[])
+    apply_class(pj_base, "cleric", skills=("medicine", "religion"), level=level, **kwargs)
+    return pj_base
+
+
 def pj_dano(hp: int = 200) -> PlayerCharacter:
     return pj_con_espada(hp=hp, ac=10)
 

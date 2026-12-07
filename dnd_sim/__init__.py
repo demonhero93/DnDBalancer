@@ -91,6 +91,9 @@ from .rules.classes.fighter import (
     apply_samurai,
 )
 from .rules.classes.base import apply_class
+from .rules.classes.cleric import (
+    ClericFeatures, apply_cleric, CLERIC_CLASS,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -164,6 +167,7 @@ __all__ = [
     "BeastFeatures",
     "BerserkerFeatures",
     "BloodFrenzy",
+    "CLERIC_CLASS", "ClericFeatures",
     "CavalierFeatures",
     "ChampionFeatures",
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",
@@ -226,6 +230,7 @@ __all__ = [
     "apply_battlerager", "apply_beast", "apply_berserker", "apply_cavalier",
     "apply_champion",
     "apply_class",
+    "apply_cleric",
     "apply_arcane_archer", "apply_condition", "apply_eldritch_knight",
     "apply_fighter", "apply_giant",
     "apply_psi_warrior", "apply_monk",

@@ -78,6 +78,11 @@ class TurnResources:
     bonus_action_used: bool = False
     reaction_used: bool = False
     movement_used: bool = False
+    # R5: si se lanzó un hechizo de acción adicional, solo se permiten trucos
+    # de acción (y viceversa: si se lanzó hechizo de acción no truco, no se
+    # permite acción adicional de hechizo).
+    bonus_action_spell_cast: bool = False
+    action_noncantrip_spell_cast: bool = False
 
     def can_use(self, action_type: ActionType) -> bool:
         if action_type == ActionType.ACTION:

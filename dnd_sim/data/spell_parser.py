@@ -407,6 +407,85 @@ def _parse_true_strike(spell: Spell, texto_completo: str,
     return True
 
 
+def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                               nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Life Domain que no encajan en el parseo general."""
+    nombre = spell.name.lower()
+
+    # Aid: sube PG máximos y actuales (no es curación)
+    if nombre == "aid":
+        spell.kind = "fixed"
+        spell.damage = "0"
+        spell.damage_type = "force"
+        # Usar damage para guardar el bonus de PG (5 + 5 por nivel sobre 2)
+        spell.damage_table = {str(spell.slot_level): "5"}
+        match = UPCAST_DAMAGE_RE.search(texto_completo)
+        if match:
+            # Higher level: +5 por nivel sobre 2
+            spell.damage_table = _extender_tabla(
+                spell.damage_table, match.group(1), int(match.group(2)),
+                "", spell.name)
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.elements = 3  # hasta 3 objetivos
+        spell.area = False
+        return True
+
+    # Lesser Restoration / Greater Restoration: quita condiciones
+    if nombre in ("lesser restoration", "greater restoration"):
+        spell.kind = "condition"
+        # La condición se determina en el action según las presentes
+        spell.condition = None  # se resuelve en execute
+        spell.action_type = ActionType.BONUS_ACTION if "lesser" in nombre else ActionType.ACTION
+        return True
+
+    # Mass Healing Word / Mass Cure Wounds: curación multi-objetivo
+    if nombre in ("mass healing word", "mass cure wounds"):
+        spell.kind = "heal"
+        match = HEAL_RE.search(texto_completo)
+        if match:
+            dados = match.group(1)
+            base = f"{dados}+MOD" if match.group(2) else dados
+            spell.heal_table = {str(spell.slot_level): base}
+            match2 = UPCAST_HEAL_RE.search(texto_completo)
+            if match2:
+                spell.heal_table = _extender_tabla(
+                    spell.heal_table, match2.group(1), int(match2.group(2)),
+                    "", spell.name)
+            spell.heal = dado_por_nivel(
+                spell.heal_table, spell.slot_level,
+                int(getattr(sc, "heal_modifier", 0) or 0))
+        spell.area = True
+        spell.elements = 6  # hasta 6 objetivos
+        return True
+
+    # Death Ward: protege contra la muerte (trait en action)
+    if nombre == "death ward":
+        spell.kind = "fixed"
+        spell.damage = "0"
+        spell.action_type = ActionType.ACTION
+        return True
+
+    # Bless: +1d4 a ataques y salvaciones, hasta 3 + 1 por nivel sobre 1, concentración
+    if nombre == "bless":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        # elements = número máximo de objetivos (3 base + 1 por nivel sobre 1)
+        spell.elements = 3
+        return True
+
+    # Aura of Life: concentración con aura (trait en caster)
+    if nombre == "aura of life":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "10 minutes"
+        spell.action_type = ActionType.ACTION
+        return True
+
+    return False
+
+
 def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
                 monster_name: str, nombre: str, nivel_lanzador: int) -> None:
     damage = raw.get("damage")
@@ -634,6 +713,10 @@ def parse_spell(raw: dict, monster_name: str = "",
     # (5) True Strike: ataque real con el arma del lanzador (genérica 1d8
     #     Radiante) + daño extra Radiante según el nivel del lanzador.
     if _parse_true_strike(spell, texto_completo, nivel_lanzador):
+        return spell
+
+    # (5b) Hechizos especiales del Life Domain (parseo por nombre).
+    if _parse_life_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.

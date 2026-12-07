@@ -11,9 +11,17 @@ __all__ = [
     "BATTLE_MASTER_MANEUVERS",
     "CAVALIER_BONUS_SKILLS",
     "CHARGE_MOVE_PROBABILITY",
+    "CLERIC_ASI_LEVELS",
+    "CLERIC_EPIC_BOON_LEVEL",
+    "CLERIC_FEATURES",
+    "CLERIC_SAVES",
+    "CLERIC_SKILLS",
+    "CLERIC_SUBCLASS_FEATURE_LEVELS",
+    "CLERIC_SUBCLASS_LEVEL",
     "FIGHTER_FEATURES",
     "FIGHTER_SKILLS",
     "FIGHTER_STYLES",
+    "LIFE_DOMAIN_SPELLS",
     "MAX_LEVEL",
     "MIN_LEVEL",
     "MONK_ASI_LEVELS",
@@ -42,10 +50,15 @@ __all__ = [
     "bulwark_targets",
     "cavalier_mark_extra_damage",
     "cavalier_mark_uses",
+    "channel_divinity_uses",
     "champion_crit_threshold",
+    "cleric_cantrips_known",
+    "cleric_prepared_spells",
     "cunning_strike_max_effects",
     "deflect_redirect_damage",
     "deflect_reduce_damage",
+    "divine_spark_dice",
+    "divine_strike_dice",
     "expertise_count",
     "extra_attacks_for",
     "eldritch_knight_cantrips",
@@ -62,6 +75,7 @@ __all__ = [
     "maneuvers_known_count",
     "martial_arts_die",
     "monk_save_dc",
+    "preserve_life_split",
     "psionic_dice_count",
     "psionic_die_sides",
     "rage_damage",
@@ -72,6 +86,8 @@ __all__ = [
     "runic_shield_uses",
     "second_wind_uses",
     "sneak_attack_dice",
+    "spell_attack_bonus",
+    "spell_save_dc",
     "stunning_strike_dc",
     "stroke_of_luck_uses",
     "superiority_die_sides",
@@ -133,6 +149,25 @@ _MONK_EXPORTS = frozenset({
     "unarmored_movement_bonus",
 })
 
+_CLERIC_EXPORTS = frozenset({
+    "CLERIC_ASI_LEVELS",
+    "CLERIC_EPIC_BOON_LEVEL",
+    "CLERIC_FEATURES",
+    "CLERIC_SAVES",
+    "CLERIC_SKILLS",
+    "CLERIC_SUBCLASS_FEATURE_LEVELS",
+    "CLERIC_SUBCLASS_LEVEL",
+    "LIFE_DOMAIN_SPELLS",
+    "preserve_life_split",
+    "channel_divinity_uses",
+    "cleric_cantrips_known",
+    "cleric_prepared_spells",
+    "divine_spark_dice",
+    "divine_strike_dice",
+    "spell_save_dc",
+    "spell_attack_bonus",
+})
+
 
 def __getattr__(name: str):
     """Carga perezosamente el modulo que define cada nombre publico."""
@@ -144,6 +179,8 @@ def __getattr__(name: str):
         modulo = "barbarian"
     elif name in _MONK_EXPORTS:
         modulo = "monk"
+    elif name in _CLERIC_EXPORTS:
+        modulo = "cleric"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)

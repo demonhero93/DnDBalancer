@@ -1,0 +1,31 @@
+{
+  "index": "aura-of-life",
+  "casting_time": "Action",
+  "classes": [
+    {
+      "index": "cleric",
+      "name": "Cleric",
+      "url": "/api/2024/classes/cleric"
+    }
+  ],
+  "components": [
+    "V"
+  ],
+  "concentration": true,
+  "description": "Life-preserving energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. Each nonhostile creature in the aura (including you) has resistance to necrotic damage, and its hit point maximum can't be reduced. In addition, a nonhostile, living creature with 0 hit points in the aura regains 1 hit point at the start of each of its turns.",
+  "duration": "10 minutes",
+  "higher_level": "",
+  "level": 4,
+  "material": "",
+  "name": "Aura of Life",
+  "range": "Self (30-foot radius)",
+  "ritual": false,
+  "school": {
+    "index": "abjuration",
+    "name": "Abjuration",
+    "url": "/api/2024/magic-schools/abjuration"
+  },
+  "updated_at": "2026-09-12T22:42:40.696Z",
+  "url": "/api/2024/spells/aura-of-life",
+  "subclasses": []
+}

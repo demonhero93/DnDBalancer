@@ -1,0 +1,43 @@
+{
+  "index": "greater-restoration",
+  "casting_time": "Action",
+  "classes": [
+    {
+      "index": "cleric",
+      "name": "Cleric",
+      "url": "/api/2024/classes/cleric"
+    },
+    {
+      "index": "bard",
+      "name": "Bard",
+      "url": "/api/2024/classes/bard"
+    },
+    {
+      "index": "druid",
+      "name": "Druid",
+      "url": "/api/2024/classes/druid"
+    }
+  ],
+  "components": [
+    "V",
+    "S",
+    "M"
+  ],
+  "concentration": false,
+  "description": "You imbue a creature you touch with positive energy to undo a debilitating effect. You can reduce the target's exhaustion level by one, or end one of the following effects on the target: one effect that charmed or petrified the target, one curse affecting the target (including the target's attunement to a cursed item), any reduction to one of the target's ability scores, or one effect reducing the target's hit point maximum.",
+  "duration": "Instantaneous",
+  "higher_level": "",
+  "level": 5,
+  "material": "diamond dust worth 100+ GP, which the spell consumes",
+  "name": "Greater Restoration",
+  "range": "Touch",
+  "ritual": false,
+  "school": {
+    "index": "abjuration",
+    "name": "Abjuration",
+    "url": "/api/2024/magic-schools/abjuration"
+  },
+  "updated_at": "2026-09-12T22:42:40.696Z",
+  "url": "/api/2024/spells/greater-restoration",
+  "subclasses": []
+}
