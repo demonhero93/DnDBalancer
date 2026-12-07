@@ -6,9 +6,9 @@
     "semantic_hash": "7c35e4ad712924d87267833a1ac8835a"
   },
   "dnd_sim/__init__.py": {
-    "mtime": 1796488457.7275913,
-    "seen": 1796491956.2826865,
-    "ast_hash": "18523b0802ce39b62ebe1c7138a0adb9",
+    "mtime": 1796583413.0994709,
+    "seen": 1796627214.1731439,
+    "ast_hash": "224b03e8e85b450ae5c38965871a9965",
     "semantic_hash": ""
   },
   "dnd_sim/data/__init__.py": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/model/actions.py": {
-    "mtime": 1796490915.5386515,
-    "seen": 1796491956.2826865,
-    "ast_hash": "32f1e6a38e8b3325b4bb7bb8a7f54117",
+    "mtime": 1796569875.9976747,
+    "seen": 1796627214.1731439,
+    "ast_hash": "c7ddeef6f811bcb14a11e40d304a5a06",
     "semantic_hash": ""
   },
   "dnd_sim/model/attack.py": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/checks.py": {
-    "mtime": 1794549129.6492498,
-    "seen": 1794640100.9884644,
-    "ast_hash": "bc44c279cb2a1aa9f186917892e0148c",
+    "mtime": 1796494227.0436265,
+    "seen": 1796627214.1731439,
+    "ast_hash": "e13065f804f500ec3a60449e4118ff68",
     "semantic_hash": ""
   },
   "dnd_sim/rules/conditions.py": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/roll_modifiers.py": {
-    "mtime": 1796368503.256137,
-    "seen": 1796368747.0611305,
-    "ast_hash": "04afb580b13169adf54c60044d8caa26",
+    "mtime": 1796494255.3655682,
+    "seen": 1796627214.1741445,
+    "ast_hash": "7c538e30f288cbee4405ec681e1096eb",
     "semantic_hash": ""
   },
   "dnd_sim/rules/saves.py": {
-    "mtime": 1796463576.2520945,
-    "seen": 1796482251.8599126,
-    "ast_hash": "12b77f89acdcbff0dd9b7861d36addda",
+    "mtime": 1796494247.6067057,
+    "seen": 1796627214.1741445,
+    "ast_hash": "dff81f9746a7750da9779eeade1ff161",
     "semantic_hash": ""
   },
   "dnd_sim/rules/spells/__init__.py": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796491798.5361364,
-    "seen": 1796491956.283687,
-    "ast_hash": "125cb3749358c11588046a1ac6f38aac",
+    "mtime": 1796626429.1558936,
+    "seen": 1796627214.1741445,
+    "ast_hash": "2cda8f301957b9a227088e84645f1839",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1530,15 +1530,15 @@
     "semantic_hash": ""
   },
   "tools/dorado.json": {
-    "mtime": 1796491660.436259,
-    "seen": 1796491956.283687,
-    "ast_hash": "e6a4a78f490d21168db814f74f964924",
+    "mtime": 1796627043.1284583,
+    "seen": 1796627214.1741445,
+    "ast_hash": "6d66aab75ab4a9cc86b26ec64574e2f2",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1796491563.149817,
-    "seen": 1796491956.283687,
-    "ast_hash": "c7d4532846b9de9432cdb7d6a43e058a",
+    "mtime": 1796583716.441535,
+    "seen": 1796627214.1741445,
+    "ast_hash": "37f21aa359da09891f656d3656dd9647",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796491777.951149,
-    "seen": 1796491956.283687,
-    "ast_hash": "a20bdc7f5bd83f072876042b2964c3b3",
+    "mtime": 1796585871.4717124,
+    "seen": 1796627214.1741445,
+    "ast_hash": "cd6f17bfe7899bbdb9e2ed7ab643fe84",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796491217.9720123,
-    "seen": 1796491956.283687,
-    "ast_hash": "76be022688051c08fc07f52106ed2d55",
+    "mtime": 1796627174.5505893,
+    "seen": 1796627214.1741445,
+    "ast_hash": "a65cc79c4eeae3b157eeff43e97457b3",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "tests/helpers/__init__.py": {
-    "mtime": 1796480975.4010165,
-    "seen": 1796482251.8599126,
-    "ast_hash": "e1dd73c673a8488b0538eb0d6b01e776",
+    "mtime": 1796584653.7928777,
+    "seen": 1796627214.1741445,
+    "ast_hash": "7bda2ef77a19c96e70456b648568550a",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/common.py": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796491219.2582576,
-    "seen": 1796491956.283687,
-    "ast_hash": "80db78a53ef6c01e49d3c0b2eacb6c01",
+    "mtime": 1796585506.59105,
+    "seen": 1796627214.1751454,
+    "ast_hash": "eaf23df0f03fcef6251aa4f566288447",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1698,9 +1698,9 @@
     "semantic_hash": ""
   },
   "tools/baseline.json": {
-    "mtime": 1796489451.726979,
-    "seen": 1796491956.283687,
-    "ast_hash": "4b5820ed9d977ed41271f01f8660b644",
+    "mtime": 1796585571.916249,
+    "seen": 1796627214.1741445,
+    "ast_hash": "8edc4eccee929ac56c0af7266ff45dad",
     "semantic_hash": ""
   },
   "tools/verificar.py": {
@@ -2148,15 +2148,15 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/__init__.py": {
-    "mtime": 1796488447.3168385,
-    "seen": 1796491956.283687,
-    "ast_hash": "a93ed357309c7a1b08ab66edf265c29d",
+    "mtime": 1796583361.1060655,
+    "seen": 1796627214.1741445,
+    "ast_hash": "4e18db4f218a628517a34521e3e8daab",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/actions.py": {
-    "mtime": 1796478843.112463,
-    "seen": 1796482251.8599126,
-    "ast_hash": "fd2e5efe6e27a606cc7424cade4f015a",
+    "mtime": 1796579034.7330427,
+    "seen": 1796627214.1741445,
+    "ast_hash": "9af67b0d9b6499ce4f7a7ceabe96e2d1",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/features.py": {
@@ -2166,9 +2166,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/monk/subclasses/__init__.py": {
-    "mtime": 1796488427.5500112,
-    "seen": 1796491956.283687,
-    "ast_hash": "3a9334be5c191ea03a12ae2bbf3a63da",
+    "mtime": 1796583317.9269967,
+    "seen": 1796627214.1741445,
+    "ast_hash": "fa846c78f42c4a609a28467701df3e64",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py": {
@@ -2253,6 +2253,150 @@
     "mtime": 1796491719.104974,
     "seen": 1796491956.283687,
     "ast_hash": "a2bfdbc943b8162f489a1aad509fc190",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/drunken_master.py": {
+    "mtime": 1796495904.8703046,
+    "seen": 1796627214.1741445,
+    "ast_hash": "93e7fe07905771ada91dd56ede5b8086",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/elements.py": {
+    "mtime": 1796541611.8187785,
+    "seen": 1796627214.1741445,
+    "ast_hash": "85e4a06455f28e94e6d8c484d33ee720",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/kensei.py": {
+    "mtime": 1796545887.257187,
+    "seen": 1796627214.1741445,
+    "ast_hash": "b1161e6936605c498f36bc1200b9b1c4",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/long_death.py": {
+    "mtime": 1796550421.897632,
+    "seen": 1796627214.1741445,
+    "ast_hash": "5ec4a6266be1dd9ae5b81cb5fa37f631",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/mercy.py": {
+    "mtime": 1796564793.7916436,
+    "seen": 1796627214.1741445,
+    "ast_hash": "a6bce754a6e9e856a00275e847506265",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/open_hand.py": {
+    "mtime": 1796570047.3825593,
+    "seen": 1796627214.1741445,
+    "ast_hash": "48eb630a08b29d54499c4f09936e03b4",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/shadow.py": {
+    "mtime": 1796580023.1332152,
+    "seen": 1796627214.1741445,
+    "ast_hash": "6c740aad757228cad342a3cb508f0108",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/monk/subclasses/sun_soul.py": {
+    "mtime": 1796584486.201567,
+    "seen": 1796627214.1741445,
+    "ast_hash": "3f728304658661dcac44afd2f077555c",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_drunken_master.py": {
+    "mtime": 1796496063.1375704,
+    "seen": 1796627214.1741445,
+    "ast_hash": "4ba34149338e99d56ecdda376e4e717a",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_elements.py": {
+    "mtime": 1796541661.7544658,
+    "seen": 1796627214.1741445,
+    "ast_hash": "bf106ab577ecc944ed790d579a4eda59",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_kensei.py": {
+    "mtime": 1796545949.0909708,
+    "seen": 1796627214.1741445,
+    "ast_hash": "1916ba088b45167103866682645a68d8",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_long_death.py": {
+    "mtime": 1796550550.5140014,
+    "seen": 1796627214.1741445,
+    "ast_hash": "5dcc07d8189746fe32cb59a8a75b9295",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_mercy.py": {
+    "mtime": 1796565552.6030684,
+    "seen": 1796627214.1741445,
+    "ast_hash": "7f3391b32dbb9c982af83abcf55c07dc",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_open_hand.py": {
+    "mtime": 1796571232.561617,
+    "seen": 1796627214.1741445,
+    "ast_hash": "560d47e864c4440b422cb5568413139b",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_shadow.py": {
+    "mtime": 1796580348.694556,
+    "seen": 1796627214.1741445,
+    "ast_hash": "6594b4060c83deebf6e6cffaa4486ae1",
+    "semantic_hash": ""
+  },
+  "tests/clases/monk/test_sun_soul.py": {
+    "mtime": 1796585369.0634873,
+    "seen": 1796627214.1741445,
+    "ast_hash": "6ff23255280e7f70f1bcdd99260bb9ae",
+    "semantic_hash": ""
+  },
+  "docs/clases/drunken_master.md": {
+    "mtime": 1796496366.4367132,
+    "seen": 1796627214.1741445,
+    "ast_hash": "4edbc7f1e41198a827e9afed31652d46",
+    "semantic_hash": ""
+  },
+  "docs/clases/elements.md": {
+    "mtime": 1796542114.2541146,
+    "seen": 1796627214.1741445,
+    "ast_hash": "8e8f511bd61cd4d56504b4164ebd0b5c",
+    "semantic_hash": ""
+  },
+  "docs/clases/kensei.md": {
+    "mtime": 1796546313.010733,
+    "seen": 1796627214.1741445,
+    "ast_hash": "9fda8b671c2cc671c4c0a00b6f7c4c97",
+    "semantic_hash": ""
+  },
+  "docs/clases/long_death.md": {
+    "mtime": 1796550913.6716237,
+    "seen": 1796627214.1741445,
+    "ast_hash": "56ada7df7f125de59815afb493dc67d4",
+    "semantic_hash": ""
+  },
+  "docs/clases/mercy.md": {
+    "mtime": 1796566016.2416897,
+    "seen": 1796627214.1741445,
+    "ast_hash": "4db9be36c127d1f49826de20d796383d",
+    "semantic_hash": ""
+  },
+  "docs/clases/open_hand.md": {
+    "mtime": 1796571538.4531226,
+    "seen": 1796627214.1741445,
+    "ast_hash": "4e42ecb289596028ffc7ebd4bec0d914",
+    "semantic_hash": ""
+  },
+  "docs/clases/shadow.md": {
+    "mtime": 1796580540.1274016,
+    "seen": 1796627214.1751454,
+    "ast_hash": "7371944425ea7da97ee884ba7fdbd067",
+    "semantic_hash": ""
+  },
+  "docs/clases/sun_soul.md": {
+    "mtime": 1796585780.6203957,
+    "seen": 1796627214.1751454,
+    "ast_hash": "73aa6fa8d8fe830e01ae8eac6737cdde",
     "semantic_hash": ""
   }
 }
