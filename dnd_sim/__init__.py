@@ -97,6 +97,9 @@ from .rules.classes.cleric import (
 from .rules.classes.cleric.subclasses.arcana import (
     ArcanaFeatures, apply_arcana,
 )
+from .rules.classes.cleric.subclasses.grave import (
+    GraveFeatures, apply_grave,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -172,6 +175,7 @@ __all__ = [
     "BerserkerFeatures",
     "BloodFrenzy",
     "CLERIC_CLASS", "ClericFeatures",
+    "GraveFeatures", "apply_grave",
     "CavalierFeatures",
     "ChampionFeatures",
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",

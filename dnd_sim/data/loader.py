@@ -616,6 +616,15 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
     condition_immunities = _parse_condition_immunities(
         data.get("condition_immunities"))
 
+    # Parsear hit_dice de la API (ej. "11d10+22" -> 11)
+    hit_dice_str = str(data.get("hit_dice") or "0")
+    hit_dice = 0
+    if "d" in hit_dice_str:
+        try:
+            hit_dice = int(hit_dice_str.split("d")[0])
+        except (ValueError, IndexError):
+            hit_dice = 0
+
     return Monster(
         name=monster_name,
         combatant_type=combatant_type,
@@ -641,4 +650,5 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         traits=traits,
         creature_type=str(data.get("type") or "").strip().lower(),
         challenge_rating=str(data.get("challenge_rating") or "0"),
+        hit_dice=hit_dice,
     )

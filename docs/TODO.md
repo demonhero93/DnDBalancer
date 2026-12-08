@@ -5,7 +5,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt y ARCHITECTURE.md
 
 ## SIGUIENTE
 
-Arcana Domain (O38a–h). Próximo: Dominio Trickery / War / refactor EK-AT.
+Grave Domain (O40a–i) ✓ Hecho. Próximo: Dominio Trickery / War / refactor EK-AT.
 
 ## PLAN OPTIMIZACIÓN — Light Domain (O34)
 
@@ -31,6 +31,20 @@ Arcana Domain (O38a–h). Próximo: Dominio Trickery / War / refactor EK-AT.
 - [x] O38f — Spell Breaker y Dispel Magic: registro como DATO (motor no registra efectos de hechizo con nivel), Dispel Magic filtrado y nota en TODO.md.
 - [x] O38g — Arcane Mastery (parámetro, validación, siempre preparados, filtrado) y Potent Spellcasting como dato.
 - [x] O38h — Cierre: escenario dorado explícito `subclase_cleric_arcana_17` (nivel 17; Clérigo Arcana con sus dos trucos de Wizard y sus cuatro hechizos de Arcane Mastery, un campeón aliado, contra gladiador, ogro y al menos dos enemigos desterrables por tipo y CR ≤4 para que Arcane Abjuration y el destierro se ofrezcan; los escenarios existentes NO cambian), docs/clases/arcana_domain.md completo, índices de §5, `python tools/mapa.py`, verificación completa y `graphify update .`. Actualiza "ESTADO ACTUAL" y deja en TODO.md solo lo pendiente real (quita Arcana de las subclases pendientes del Cleric; mantén Trickery y War y las notas vigentes: Revivify, hechizos de dominio filtrados de Life y Light, Wall of Fire con posiciones reales, Greater Divine Intervention, EK/AT sobre el helper genérico, verificación final de Fighter EK; añade los hechizos de Arcana filtrados y, si procede, Spell Breaker y Dispel Magic).
+
+---
+
+## PLAN OPTIMIZACIÓN — Grave Domain (O40)
+
+- [x] O40a — Reconocimiento y plan (sin código). Fuente XGE 2014 / TCE 2021. Decisiones de simulación documentadas (10 dudas resueltas).
+- [x] O40b — Esqueleto y datos: `GRAVE_DOMAIN_SPELLS` en `core/classes/cleric.py`, `GraveFeatures` + `apply_grave` en `subclasses/grave.py`, registro en `__init__.py`, fachada, helper `hit_dice` en `Combatant`/`Monster`. Tests de alta, errores, registro, hechizos preparados.
+- [x] O40c — Circle of Mortality: `HealEffect.amount` acepta `target`, max roll si objetivo a 0 PG y caster tiene `circle_of_mortality`. Spare the dying → TODO.
+- [x] O40d — Eyes of the Grave: reserva usos, dato sin efecto, test congelado.
+- [x] O40e — Path to the Grave: Channel Divinity, `after_attack_roll` añade vulnerabilidad a todos los tipos de daño del ataque (main + extra_damage), `after_dealing_hit` limpia.
+- [x] O40f — Sentinel at Death's Door: `defensa_ante_ataque`, convierte crítico en normal (`cancel_crit=True`), anula efectos de crítico.
+- [x] O40g — Keeper of Souls: `on_creature_death`, cura = `hit_dice` del enemigo, 1/turno, no si incapacitado.
+- [x] O40h — Hechizos de dominio: bane, false-life, death-ward tienen fixtures; ray-of-enfeeblement, vampiric-touch, blight, antilife-shell en TODO (filtrados/parciales).
+- [x] O40i — Cierre: `docs/clases/grave_domain.md`, `ARCHITECTURE.md`, `AGENTS.md` §6 (5 subclases), `MAPA.md`, `tools/estado.py`, verificación completa. Commit: `O40i: cierre de Grave Domain`.
 
 ---
 
@@ -336,5 +350,12 @@ Arcana Domain (O38a–h). Próximo: Dominio Trickery / War / refactor EK-AT.
 
 ## PENDIENTES CONOCIDOS (no hacer ahora)
 
+- Ray of Enfeeblement: half weapon damage trait no integrado (SpellStateAction genérico no usa RayOfEnfeeblementAction custom). TODO: integrar custom action para hechizos de dominio.
+- Death Ward: 8 horas, al bajar a 0 PG → 1 PG (`on_reduced_to_zero_hp`).
+- Antilife Shell: filtrado (posiciones).
+- Gentle Repose, Revivify, Raise Dead: filtrados (utilidad/fuera de combate).
+- Escenario dorado `subclase_cleric_grave_17` (nivel 17; Grave + aliado campeón + lanzador aliado vs gladiador + ogros + undead).
+- Dominios Trickery y War.
+- Greater Divine Intervention (Wish).
 - Lanzadores MEDIO (Paladín/Explorador) y PACTO (Brujo) — solo tabla y `SpellcastingDef`.
 ---

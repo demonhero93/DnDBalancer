@@ -7,13 +7,17 @@ from typing import Any
 
 from ...model.actions import (ActionType, CombatAction, CombatContext,
                               TurnResources, actor_is_alive)
-from ..conditions import apply_condition, remove_invisibility_on_action
+from ..conditions import apply_condition, remove_invisibility_on_action, Condition
 from ...core.dice import roll_dice
 from ...core.randomness import pick, sample
 from ...core.targeting import valid_targets
+from ...core.classes.cleric import spell_save_dc
 from ..usage import ActionUsage
 from .effects import _tiene_estado, apply_concentration
 from .reactions import trigger_reaction
+from ..saves import saving_throw
+from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
+from dnd_sim.core.enums import DamageType, parse_damage_type
 
 
 def _romper_invisibilidad_al_lanzar(context: CombatContext) -> None:
@@ -195,8 +199,8 @@ class HealAction(CombatAction):
             objetivo = pick(context.rng, aliados)
         if objetivo is None or self.effect is None:
             return
-        # Pasar el caster para Supreme Healing
-        cantidad = self.effect.amount(context.rng, caster=context.actor)
+        # Pasar el caster y target para Supreme Healing / Circle of Mortality
+        cantidad = self.effect.amount(context.rng, caster=context.actor, target=objetivo)
         antes = getattr(objetivo, "hp", 0)
         objetivo.hp = min(int(getattr(objetivo, "max_hp", 0)),
                           int(antes) + int(cantidad))
@@ -272,10 +276,10 @@ class MultiTargetHealAction(CombatAction):
             objetivos = sample(context.rng, aliados, self.max_targets)
         else:
             objetivos = aliados
-        # Una sola tirada de curación para todos (D4)
-        cantidad = self.effect.amount(context.rng, caster=context.actor) if self.effect else 0
+        # Una tirada de curación por objetivo (D4) para soportar Circle of Mortality por objetivo
         for objetivo in objetivos:
             antes = getattr(objetivo, "hp", 0)
+            cantidad = self.effect.amount(context.rng, caster=context.actor, target=objetivo) if self.effect else 0
             objetivo.hp = min(int(getattr(objetivo, "max_hp", 0)),
                               int(antes) + int(cantidad))
             # Revivir si estaba a 0 PG
@@ -834,3 +838,98 @@ class DeathWardAction(CombatAction):
         objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [ward_trait]
         _log_line(context, f"{context.actor.name} usa Death Ward en {objetivo.name}: "
                            f"protegido contra la muerte (8 horas)")
+
+
+@dataclass
+class RayOfEnfeeblementAction(CombatAction):
+    """Ray of Enfeeblement: rayo necrótico, save CON, falla = half weapon damage.
+
+    2d8 necrótico (upcast +1d8/nivel sobre 2). Concentración 1 min = 10 rondas.
+    Efecto falla: objetivo inflige mitad de daño con ataques de arma (no hechizos).
+    """
+
+    spell: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Ray of Enfeeblement"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+
+    def _enemigos_validos(self, context: CombatContext) -> list:
+        """Enemigos vivos (cobertura 1.0, sin posiciones)."""
+        actor = context.actor
+        return valid_targets(actor, ctx=context)
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        # Verificar que el caster no tenga ya concentración activa
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False  # Ya está concentrando
+        except Exception:
+            pass
+        return bool(self._enemigos_validos(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        # Aplicar concentración
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Pick 1 enemigo al azar (cobertura 1.0)
+        enemigos = self._enemigos_validos(context)
+        if not enemigos:
+            return
+        objetivo = pick(context.rng, enemigos)
+        # Save CON
+        dc = spell_save_dc(self.spell.slot_level or 2, context.actor.abilities.mod("wis"))
+        from ....saves import saving_throw
+        sr = saving_throw(objetivo, "con", dc, context.rng, ctx=context, magical=True)
+        # Daño base
+        slot = self.spell.slot_level or 2
+        base_dice = 2 + max(0, slot - 2)  # 2d8 nivel 2, +1d8 por nivel sobre 2
+        daño = roll_dice(f"{base_dice}d8", context.rng)
+        if sr.success:
+            daño = daño // 2
+            _log_line(context, f"{context.actor.name} Ray of Enfeeblement en {objetivo.name}: "
+                           f"save CON {sr.total} vs CD {dc}, {daño} necrótico, sin efecto adicional")
+        else:
+            _log_line(context, f"{context.actor.name} Ray of Enfeeblement en {objetivo.name}: "
+                           f"falla CON {sr.total} vs CD {dc}, {daño} necrótico, half weapon damage")
+        # Infligir daño necrótico
+        from ....core.enums import DamageType, parse_damage_type
+        dt = parse_damage_type("necrotic")
+        from ....damage import apply_damage_modifiers, inflict_damage
+        daño_final = apply_damage_modifiers(daño, dt, objetivo, magical=True)
+        inflict_damage(objetivo, daño_final, dt, source=context.actor, ctx=context, rng=context.rng, magical=True)
+        # Si falló la save, añadir trait half weapon damage
+        if not sr.success:
+            from ..traits.base import Trait
+            class _RayOfEnfeeblementTrait(Trait):
+                name: str = "Ray of Enfeeblement"
+                def modify_incoming_damage(self, target, amt, damage_type, source, ctx):
+                    # source es el atacante; verificar si es ataque de arma
+                    if source is None:
+                        return amt
+                    # Obtener el ataque usado (heurística: primer ataque del source)
+                    atk = None
+                    if hasattr(source, "attacks") and source.attacks:
+                        atk = source.attacks[0]
+                    # Weapon attack = not spell_attack y range_type != "spell"
+                    if atk is not None and not getattr(atk, "spell_attack", False) \
+                            and getattr(atk, "range_type", None) != "spell":
+                        return amt // 2
+                    return amt
+            trait = _RayOfEnfeeblementTrait()
+            objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [trait]
+        _log_line(context, f"{context.actor.name} lanza Ray of Enfeeblement sobre {objetivo.name}")

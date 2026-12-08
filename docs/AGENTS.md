@@ -99,7 +99,7 @@ guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8), Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
 Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
-Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1) — **3 subclases**;
+Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1), **Forge Domain** (1), **Grave Domain** (1) — **5 subclases**;
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 

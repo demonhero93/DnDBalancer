@@ -130,6 +130,9 @@ class Combatant:
     #: Challenge Rating de la criatura (ej. "1/2", "1", "5").
     #: Lo rellena ``load_monster`` desde la API; lo consume Arcane Abjuration.
     challenge_rating: str = ""
+    #: Dados de Golpe de la criatura (número entero, p. ej. 11 para "11d10+22").
+    #: Lo rellena ``load_monster`` desde la API; lo consume Keeper of Souls.
+    hit_dice: int = 0
     #: Tamaño original de la ficha: lo restaura ``reset()`` (y la Furia
     #: del Path of the Giant) tras un Giant Stature/Demiurgic Colossus.
     size_base: str = ""

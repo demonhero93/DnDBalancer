@@ -17,11 +17,13 @@ class HealEffect:
 
     heal: str = "1d8"
 
-    def amount(self, rng, *, caster: Any = None, max_heal: bool = False) -> int:
+    def amount(self, rng, *, caster: Any = None, target: Any = None, max_heal: bool = False) -> int:
         """Puntos de vida curados.
 
         Si ``max_heal`` es True (o el caster tiene rasgo ``supreme_healing``),
         usa el valor máximo de cada dado en lugar de tirar.
+        Si ``target`` está a 0 PG y el caster tiene ``circle_of_mortality``,
+        también usa valor máximo (Circle of Mortality, Grave Domain).
         """
         # Comprobar Supreme Healing en el caster
         if not max_heal and caster is not None:
@@ -30,6 +32,12 @@ class HealEffect:
                 if getattr(trait, "supreme_healing", False):
                     max_heal = True
                     break
+                # Circle of Mortality (Grave Domain): max roll si objetivo a 0 PG
+                if target is not None and getattr(trait, "circle_of_mortality", False):
+                    hp = getattr(target, "hp", 1)
+                    if hp <= 0:
+                        max_heal = True
+                        break
 
         if max_heal:
             return self._max_amount()

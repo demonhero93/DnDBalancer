@@ -7,7 +7,7 @@ declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
 Subclases: Life Domain (PHB 2024), Light Domain (PHB 2024),
-Arcana Domain (SCAG 2014), Forge Domain (XGE 2014).
+Arcana Domain (SCAG 2014), Forge Domain (XGE 2014), Grave Domain (XGE 2014 / TCE 2021).
 La receta para añadir otra está en ``docs/receta_subclase_cleric.md`` y en
 ``TODO.md``.
 """
@@ -26,6 +26,7 @@ from .subclasses import (
     LightFeatures, apply_light,
     ArcanaFeatures, apply_arcana,
     ForgeFeatures, apply_forge,
+    GraveFeatures, apply_grave,
 )
 
 #: Definición de lanzamiento del Clérigo (PHB 2024): completo, SAB, lista ``cleric``.
@@ -74,6 +75,12 @@ CLERIC_CLASS = register_class(ClassDef(
             apply=apply_forge,
             min_level=3,
         ),
+        "grave": SubclassDef(
+            name="Grave Domain",
+            class_name="cleric",
+            apply=apply_grave,
+            min_level=3,
+        ),
     },
     spellcasting=CLERIC_SPELLS,
 ))
@@ -84,5 +91,6 @@ __all__ = [
     "LightFeatures", "apply_light",
     "ArcanaFeatures", "apply_arcana",
     "ForgeFeatures", "apply_forge",
+    "GraveFeatures", "apply_grave",
     "_proficiency_bonus",
 ]
