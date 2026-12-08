@@ -837,11 +837,16 @@ def test_integracion_grupo_de_tres_pjs():
 
 def test_plantilla_barbaro_con_beast(monkeypatch):
     import main
-    plantillas = list(main.PARTY_TEMPLATES)
-    plantilla = dict(plantillas[4])
+    from party_templates import PARTY_TEMPLATES
+    plantillas = list(PARTY_TEMPLATES)
+    # Buscar la plantilla de bárbaro por nombre (más robusto que índice fijo)
+    plantilla = next(t for t in plantillas if t.get("class_name") == "barbarian")
+    plantilla = dict(plantilla)
     assert plantilla["class_name"] == "barbarian"
     plantilla["subclass_name"] = "beast"
-    plantillas[4] = plantilla
+    # Reemplazar en la lista
+    idx = plantillas.index(next(t for t in plantillas if t.get("class_name") == "barbarian"))
+    plantillas[idx] = plantilla
     monkeypatch.setattr(main, "PARTY_TEMPLATES", plantillas)
-    pj = main._build_party(5)[4]
+    pj = main._build_party(len(plantillas))[idx]
     assert any(isinstance(t, BeastFeatures) for t in pj.traits)

@@ -608,9 +608,9 @@ def test_eldritch_strike_aparece_en_el_log_del_combate():
 
 
 def test_la_plantilla_caballero_es_un_eldritch_knight_con_lista_wizard():
-    import main
-    plantilla = next(t for t in main.PARTY_TEMPLATES
-                     if t.get("subclass_name") == "eldritch_knight")
+    from party_templates import PARTY_TEMPLATES_BY_CLASS
+    # Buscar en las subclases de fighter
+    plantilla = PARTY_TEMPLATES_BY_CLASS["fighter"]["subclasses"]["eldritch_knight"]
     assert plantilla["class_name"] == "fighter"
     assert plantilla["spell_list"] == "wizard"
 
@@ -625,9 +625,10 @@ def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
         return _lista()
 
     monkeypatch.setattr(class_spells, "load_class_spell_list", cargador)
-    party = main._build_party(6)
+    # Usar _build_party_by_subclasses para crear un EK específicamente
+    party = main._build_party_by_subclasses(["eldritch_knight"])
     assert llamadas == [("wizard", {"nivel_lanzador": 5})]
-    ek = party[5]
+    ek = party[0]
     from dnd_sim.core.classes import third_caster_cantrips
     from dnd_sim.core.classes import ek_third_caster_prepared
     assert _trait(ek) is not None

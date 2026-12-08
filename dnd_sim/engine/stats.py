@@ -1,10 +1,12 @@
 """Simulaciones repetidas y estadísticas."""
+import json
 import math
 import random
 import statistics
 
 from .combat import run_combat
 from ..model.combatant import Combatant
+from ..core.log import LogColor, colorize
 
 
 def _percentil(valores: list, p: float) -> int | float:
@@ -188,20 +190,126 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
         "rounds_p50": _percentil(rounds, 50),
         "rounds_p90": _percentil(rounds, 90),
         "rounds_p99": _percentil(rounds, 99),
+        # Distribuciones para gráficas (opcional, solo si se pide).
+        "rounds_dist": rounds,
+        "hp_left_dist": {c.name: [r.survivors[c.name] for r in results] for c in combatants},
+        "damage_dealt_dist": {c.name: [r.damage_dealt.get(c.name, 0) for r in results] for c in combatants},
+        "damage_received_dist": {c.name: [r.damage_received.get(c.name, 0) for r in results] for c in combatants},
     }
 
 
-def print_report(stats: dict) -> None:
+# =============================================================================
+# HELPERS DE COLOR PARA REPORTES
+# =============================================================================
+
+def _win_color(team: str, enabled: bool) -> str:
+    """Color según equipo ganador."""
+    if not enabled:
+        return ""
+    if team == "PJ":
+        return LogColor.PJ
+    if team == "NPC":
+        return LogColor.NPC
+    return LogColor.ATTACK  # Empate
+
+
+def _pct_color(pct: float, enabled: bool) -> str:
+    """Color según porcentaje: verde≥50, amarillo≥25, rojo<25."""
+    if not enabled:
+        return ""
+    if pct >= 50:
+        return LogColor.PJ
+    if pct >= 25:
+        return LogColor.ATTACK
+    return LogColor.DAMAGE
+
+
+def _hp_frac_color(frac: float, enabled: bool) -> str:
+    """Color según fracción HP: verde≥0.5, amarillo≥0.2, rojo<0.2."""
+    if not enabled:
+        return ""
+    if frac >= 0.5:
+        return LogColor.PJ
+    if frac >= 0.2:
+        return LogColor.ATTACK
+    return LogColor.DAMAGE
+
+
+def _risk_color(rate: float, enabled: bool) -> str:
+    """Color riesgo: verde<25%, amarillo<50%, rojo≥50%."""
+    if not enabled:
+        return ""
+    if rate < 0.25:
+        return LogColor.PJ
+    if rate < 0.5:
+        return LogColor.ATTACK
+    return LogColor.DAMAGE
+
+
+def _fmt_pct(value: float, enabled: bool = True) -> str:
+    """Formatea porcentaje con color."""
+    pct = value * 100
+    c = _pct_color(pct, enabled)
+    return colorize(f"{pct:.1f}%", c, enabled)
+
+
+def _fmt_hp_pct(value: float, enabled: bool = True) -> str:
+    """Formatea HP % con color."""
+    c = _pct_color(value, enabled)
+    return colorize(f"{value:.1f}%", c, enabled)
+
+
+def _fmt_frac(value: float, enabled: bool = True) -> str:
+    """Formatea fracción (0-1) con color HP."""
+    c = _hp_frac_color(value, enabled)
+    return colorize(f"{value:.2f}", c, enabled)
+
+
+def _fmt_risk(value: float, enabled: bool = True) -> str:
+    """Formatea riesgo (0-1) con color riesgo."""
+    c = _risk_color(value, enabled)
+    return colorize(f"{value * 100:.1f}%", c, enabled)
+
+
+# =============================================================================
+# PRINT REPORT
+# =============================================================================
+
+def print_report(stats: dict, json_output: bool = False, color: bool = True) -> None:
+    """Imprime reporte de simulación.
+
+    Args:
+        stats: Diccionario devuelto por simulate().
+        json_output: Si True, imprime JSON estructurado para gráficas.
+        color: Si True, usa colores ANSI.
+    """
+    if json_output:
+        # Filtrar claves serializables (excluir distribuciones grandes si se quiere)
+        serializable = {k: v for k, v in stats.items()
+                        if not k.endswith("_dist")}
+        print(json.dumps(serializable, indent=2, default=str))
+        return
+
     print(f"\n=== {stats['n']} simulaciones ===")
     for team, rate in stats["win_rate"].items():
-        print(f"Victorias {team}: {rate:.1%}")
-    print(f"Empates: {stats['draw_rate']:.1%}")
-    print(f"Rondas: media {stats['rounds_avg']:.1f} | mediana {stats['rounds_median']} "
-          f"| máx {stats['rounds_max']}")
+        c = _win_color(team, color)
+        print(f"Victorias {team}: {colorize(f'{rate:.1%}', c, color)}")
+    draw_rate = stats["draw_rate"]
+    print(f"Empates: {colorize(f'{draw_rate:.1%}', LogColor.ATTACK, color)}")
+    rounds_avg = stats["rounds_avg"]
+    rounds_median = stats["rounds_median"]
+    rounds_max = stats["rounds_max"]
+    print(f"Rondas: media {colorize(f'{rounds_avg:.1f}', LogColor.BOLD, color)} "
+          f"| mediana {colorize(str(rounds_median), LogColor.BOLD, color)} "
+          f"| máx {colorize(str(rounds_max), LogColor.BOLD, color)}")
+
     for name, hp in stats["hp_left_avg"].items():
         max_hp = (stats.get("hp_max") or {}).get(name, 0)
         pct = (hp / max_hp * 100) if max_hp else 0.0
-        print(f"HP medio restante de {name}: {hp:.1f} ({pct:.1f}% de {max_hp})")
+        hp_str = colorize(f"{hp:.1f}", LogColor.BOLD, color)
+        pct_str = _fmt_hp_pct(pct, color)
+        max_str = colorize(str(max_hp), LogColor.DIM, color)
+        print(f"HP medio restante de {name}: {hp_str} ({pct_str} de {max_str})")
 
     # Daño medio de combate, separado en PJ y monstruos.
     equipos = stats.get("teams") or {}
@@ -210,11 +318,14 @@ def print_report(stats: dict) -> None:
         miembros = [name for name, equipo in equipos.items() if equipo == team]
         if not miembros:
             continue
-        print(f"  {etiqueta}:")
+        team_color = LogColor.PJ if team == "PJ" else LogColor.NPC
+        print(f"  {colorize(etiqueta + ':', team_color, color)}")
         for name in miembros:
             infligido = (stats.get("damage_dealt_avg") or {}).get(name, 0.0)
             recibido = (stats.get("damage_received_avg") or {}).get(name, 0.0)
-            print(f"    {name}: {infligido:.1f} infligido | {recibido:.1f} recibido")
+            inf_str = colorize(f"{infligido:.1f}", LogColor.PJ, color)
+            rec_str = colorize(f"{recibido:.1f}", LogColor.DAMAGE, color)
+            print(f"    {name}: {inf_str} infligido | {rec_str} recibido")
 
     if stats.get("area_uses_total"):
         print(f"Áreas por combate: {stats['area_uses_total'] / stats['n']:.2f} "
@@ -224,12 +335,12 @@ def print_report(stats: dict) -> None:
     if condiciones:
         print("Condiciones (media de aplicaciones por combate):")
         for name, avg in sorted(condiciones.items(), key=lambda kv: (-kv[1], kv[0])):
-            print(f"  {name}: {avg:.2f}")
+            print(f"  {name}: {colorize(f'{avg:.2f}', LogColor.CONDITION, color)}")
     perdidos = stats.get("turns_lost_incapacitated_avg") or {}
     if perdidos:
         print("Turnos perdidos por incapacitación (media):")
         for name, avg in sorted(perdidos.items(), key=lambda kv: (-kv[1], kv[0])):
-            print(f"  {name}: {avg:.2f}")
+            print(f"  {name}: {colorize(f'{avg:.2f}', LogColor.CONDITION, color)}")
 
     intentos = stats.get("escape_attempts_avg") or {}
     if intentos:
@@ -245,7 +356,7 @@ def print_report(stats: dict) -> None:
         print("Acciones legendarias (media de usos por combate):")
         for name, avg in sorted(acciones_legendarias.items(),
                                 key=lambda kv: (-kv[1], kv[0])):
-            print(f"  {name}: {avg:.2f}")
+            print(f"  {name}: {colorize(f'{avg:.2f}', LogColor.LEGENDARY, color)}")
         print(f"Puntos legendarios gastados: {stats.get('legendary_points_spent_avg', 0.0):.2f} "
               f"por combate")
         print(f"Resistencias legendarias gastadas: "
@@ -256,24 +367,33 @@ def print_report(stats: dict) -> None:
     if pj:
         print(f"\n=== Dificultad: métricas clave (n={stats['n']}) ===")
         print("Riesgo")
+        any_rate = stats.get('any_pj_downed_rate', 0.0)
+        multi_rate = stats.get('multi_pj_downed_rate', 0.0)
+        any_str = _fmt_risk(any_rate, color)
+        multi_str = _fmt_risk(multi_rate, color)
         desglose = " | ".join(
-            f"{name} {(stats.get('pj_downed_rate') or {}).get(name, 0.0) * 100:.1f} %"
+            f"{name} {_fmt_risk((stats.get('pj_downed_rate') or {}).get(name, 0.0), color)}"
             for name in pj)
-        print(f"  {'Algún PJ a 0 PV:':<27}"
-              f"{stats.get('any_pj_downed_rate', 0.0) * 100:.1f} %   ({desglose})")
-        print(f"  {'2+ PJ a 0 PV:':<27}"
-              f"{stats.get('multi_pj_downed_rate', 0.0) * 100:.1f} %")
+        print(f"  {'Algún PJ a 0 PV:':<27}{any_str}   ({desglose})")
+        print(f"  {'2+ PJ a 0 PV:':<27}{multi_str}")
         print("PV mínimos (fracción del máximo)")
-        print(f"  {'Grupo  P5 / P10 / P25:':<27}"
-              f"{stats.get('hp_min_frac_p5', 0.0):.2f} / "
-              f"{stats.get('hp_min_frac_p10', 0.0):.2f} / "
-              f"{stats.get('hp_min_frac_p25', 0.0):.2f}")
+        p5 = _fmt_frac(stats.get('hp_min_frac_p5', 0.0), color)
+        p10 = _fmt_frac(stats.get('hp_min_frac_p10', 0.0), color)
+        p25 = _fmt_frac(stats.get('hp_min_frac_p25', 0.0), color)
+        print(f"  {'Grupo  P5 / P10 / P25:':<27}{p5} / {p10} / {p25}")
         por_nombre = stats.get("hp_min_frac_p10_by_name") or {}
         for name in pj:
-            print(f"  {name + ' P10:':<27}{por_nombre.get(name, 0.0):.2f}")
+            val = por_nombre.get(name, 0.0)
+            print(f"  {name + ' P10:':<27}{_fmt_frac(val, color)}")
         print("Rondas")
-        print(f"  {'media / std:':<27}{stats['rounds_avg']:.1f} / "
-              f"{stats.get('rounds_std', 0.0):.1f}")
-        print(f"  {'P10 / P50 / P90 / P99:':<27}{stats.get('rounds_p10', 0)} / "
-              f"{stats.get('rounds_p50', 0)} / {stats.get('rounds_p90', 0)} / "
-              f"{stats.get('rounds_p99', 0)}")
+        avg_str = colorize(f"{stats['rounds_avg']:.1f}", LogColor.BOLD, color)
+        std_str = colorize(f"{stats.get('rounds_std', 0.0):.1f}", LogColor.BOLD, color)
+        p10 = colorize(str(stats.get('rounds_p10', 0)), LogColor.BOLD, color)
+        p50 = colorize(str(stats.get('rounds_p50', 0)), LogColor.BOLD, color)
+        p90 = colorize(str(stats.get('rounds_p90', 0)), LogColor.BOLD, color)
+        p99 = colorize(str(stats.get('rounds_p99', 0)), LogColor.BOLD, color)
+        print(f"  {'media / std:':<27}{avg_str} / {std_str}")
+        print(f"  {'P10 / P50 / P90 / P99:':<27}{p10} / {p50} / {p90} / {p99}")
+
+
+__all__ = ["simulate", "print_report", "_percentil"]

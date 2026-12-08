@@ -744,8 +744,11 @@ def test_maestria_con_armas_sin_armas_da_lista_vacia():
 
 def test_plantilla_de_guerrero_de_main_usa_la_clase_fighter():
     import main
+    from party_templates import PARTY_TEMPLATES
 
-    guerrero = main._build_party(1)[0]
+    # Buscar el índice del Guerrero en PARTY_TEMPLATES
+    idx = next(i for i, t in enumerate(PARTY_TEMPLATES) if t.get("class_name") == "fighter")
+    guerrero = main._build_party(idx + 1)[idx]
     assert any(isinstance(t, FighterFeatures) for t in guerrero.traits)
     assert guerrero.save_proficiencies == {"str", "con"}
 

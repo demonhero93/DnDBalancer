@@ -190,16 +190,22 @@ def test_sin_subclase_no_hay_rasgo_ni_charge_probability():
 
 
 def test_el_flag_charge_p_llega_al_rasgo(monkeypatch):
+    import party_templates
     module = _cargar_main()
-    plantillas = [dict(t) for t in module.PARTY_TEMPLATES]
-    plantillas[0] = dict(plantillas[0], subclass_name="cavalier")
-    monkeypatch.setattr(module, "PARTY_TEMPLATES", plantillas)
-    party = module._build_party(1, charge_p=0.25)
-    trait = next(t for t in party[0].traits
+    plantillas = [dict(t) for t in party_templates.PARTY_TEMPLATES]
+    # Buscar la plantilla de fighter (Guerrero) por class_name
+    idx = next(i for i, t in enumerate(plantillas) if t.get("class_name") == "fighter")
+    plantillas[idx] = dict(plantillas[idx], subclass_name="cavalier")
+    monkeypatch.setattr(party_templates, "PARTY_TEMPLATES", plantillas)
+    # Recargar party_builders para que use la nueva lista
+    import party_builders
+    importlib.reload(party_builders)
+    party = party_builders._build_party(idx + 1, charge_p=0.25)
+    trait = next(t for t in party[idx].traits
                  if isinstance(t, CavalierFeatures))
     assert trait.charge_probability == 0.25
-    party2 = module._build_party(1)
-    trait2 = next(t for t in party2[0].traits
+    party2 = party_builders._build_party(idx + 1)
+    trait2 = next(t for t in party2[idx].traits
                   if isinstance(t, CavalierFeatures))
     assert trait2.charge_probability == CHARGE_MOVE_PROBABILITY
 

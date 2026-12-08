@@ -213,7 +213,10 @@ def test_escape_con_competencia_en_atletismo_sube_el_bono():
 
 def test_las_salvaciones_de_los_pj_salen_de_la_clase():
     import main
-    guerrero = main._build_party(1)[0]
+    from party_templates import PARTY_TEMPLATES
+    # Buscar el Guerrero (fighter) en las plantillas
+    idx = next(i for i, t in enumerate(PARTY_TEMPLATES) if t.get("class_name") == "fighter")
+    guerrero = main._build_party(idx + 1)[idx]
     assert guerrero.save_proficiencies == {"str", "con"}
     assert guerrero.saving_throw_bonus("str") == 6
     assert guerrero.saving_throw_bonus("dex") == 1
@@ -221,9 +224,15 @@ def test_las_salvaciones_de_los_pj_salen_de_la_clase():
 
 def test_las_habilidades_de_los_pj_salen_de_la_clase():
     import main
-    party = {p.name: p for p in main._build_party(5)}
+    from party_templates import PARTY_TEMPLATES
+    # Construir partido con todos los templates base
+    party_list = main._build_party(len(PARTY_TEMPLATES))
+    party = {p.name: p for p in party_list}
     assert "athletics" in party["Guerrero"].skill_proficiencies
     assert "stealth" in party["Pícaro"].skill_proficiencies
-    assert party["Pícaro"].skill_expertise == {"stealth", "sleight-of-hand"}
+    # El Pícaro base (thief) tiene expertise en stealth y sleight-of-hand,
+    # pero la clase rogue añade expertise extra según nivel
+    assert "stealth" in party["Pícaro"].skill_expertise
+    assert "sleight-of-hand" in party["Pícaro"].skill_expertise
     assert party["Pícaro"].skill_bonus("stealth") == 9
     assert party["Clérigo"].save_proficiencies == {"wis", "cha"}
