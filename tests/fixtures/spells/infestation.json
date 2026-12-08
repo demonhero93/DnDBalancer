@@ -1,0 +1,71 @@
+{
+  "index": "infestation",
+  "name": "Infestation",
+  "level": 0,
+  "school": "conjuration",
+  "casting_time": "1 action",
+  "range": "30 feet",
+  "components": ["V", "S", "M"],
+  "material": "a living flea",
+  "duration": "Instantaneous",
+  "concentration": false,
+  "description": [
+    "You cause a cloud of mites, fleas, and other parasites to appear momentarily on one creature you can see within range. The target must succeed on a Constitution saving throw, or it takes 1d6 poison damage and moves 5 feet in a random direction if it can move and its speed is at least 5 feet. Roll a d4 for the direction: 1, north; 2, south; 3, east; 4, west. This movement doesn't provoke opportunity attacks, and if the direction rolled is blocked, the target doesn't move."
+  ],
+  "higher_level": "The damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).",
+  "classes": [
+    {
+      "index": "druid",
+      "name": "Druid",
+      "url": "/api/2014/classes/druid"
+    },
+    {
+      "index": "sorcerer",
+      "name": "Sorcerer",
+      "url": "/api/2014/classes/sorcerer"
+    },
+    {
+      "index": "warlock",
+      "name": "Warlock",
+      "url": "/api/2014/classes/warlock"
+    },
+    {
+      "index": "wizard",
+      "name": "Wizard",
+      "url": "/api/2014/classes/wizard"
+    }
+  ],
+  "subclasses": [
+    {
+      "index": "circle-of-the-land",
+      "name": "Circle of the Land",
+      "url": "/api/2014/subclasses/circle-of-the-land"
+    },
+    {
+      "index": "the-fathomless",
+      "name": "The Fathomless",
+      "url": "/api/2014/subclasses/the-fathomless"
+    },
+    {
+      "index": "the-genie",
+      "name": "The Genie",
+      "url": "/api/2014/subclasses/the-genie"
+    }
+  ],
+  "url": "/api/2014/spells/infestation",
+  "damage": {
+    "damage_type": {
+      "index": "poison",
+      "name": "Poison",
+      "url": "/api/2024/damage-types/poison"
+    },
+    "damage_at_slot_level": {
+      "0": "1d6"
+    }
+  },
+  "dc_ability": "con",
+  "dc_success": "none",
+  "area": false,
+  "ritual": false,
+  "material": "a living flea"
+}

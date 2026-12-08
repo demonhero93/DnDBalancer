@@ -13,9 +13,10 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.rogue import (
-    MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL, arcane_trickster_cantrips,
-    arcane_trickster_prepared)
+from .....core.classes import (
+    MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL, make_third_caster_def,
+    at_third_caster_cantrips, at_third_caster_prepared, AT_THIRD_CASTER_PREPARED,
+    AT_THIRD_CASTER_CANTRIPS)
 from .....core.randomness import sample, pick
 from .....core.spellcasting import SpellcastingDef
 from .....core.log import log_line as _log_line
@@ -40,20 +41,12 @@ MAGE_HAND = Spell(
 )
 
 #: Lanzamiento del Arcane Trickster: tercio, INT y lista del mago.
-ARCANE_TRICKSTER_SPELLS = SpellcastingDef(
-    progresion="third",
-    caracteristica="int",
-    lista_clase="wizard",
-    trucos_conocidos={
-        nivel: arcane_trickster_cantrips(nivel)
-        for nivel in range(MIN_LEVEL, MAX_LEVEL + 1)
-    },
-    preparados={
-        nivel: arcane_trickster_prepared(nivel)
-        for nivel in range(MIN_LEVEL, MAX_LEVEL + 1)
-    },
-    escuelas=None,
+#: Usa el helper genérico ``make_third_caster_def`` (tablas en
+#: ``core/classes/third_caster.py``: una sola fuente).
+ARCANE_TRICKSTER_SPELLS = make_third_caster_def(
     min_level=ROGUE_SUBCLASS_LEVEL,
+    preparados_table=AT_THIRD_CASTER_PREPARED,
+    cantrips_table=AT_THIRD_CASTER_CANTRIPS,
 )
 
 
@@ -73,7 +66,7 @@ def _trucos_iniciales(lista: Any, nivel: int, rng: Any) -> tuple[Any, list]:
     mano = next(
         (h for h in pool if getattr(h, "index", "") == "mage-hand"), MAGE_HAND)
     lanzables = [h for h in pool if h is not mano and hechizo_soportado(h)]
-    cuenta = min(arcane_trickster_cantrips(nivel) - 1, len(lanzables))
+    cuenta = min(at_third_caster_cantrips(nivel) - 1, len(lanzables))
     generador = rng if rng is not None else random.Random(0)
     return mano, sample(generador, lanzables, max(0, cuenta))
 
@@ -81,7 +74,7 @@ def _trucos_iniciales(lista: Any, nivel: int, rng: Any) -> tuple[Any, list]:
 def _validar_trucos(cantrips: Any, nivel: int) -> list:
     """Valida el número y la presencia obligatoria de Mage Hand."""
     elegidos = list(cantrips)
-    esperado = arcane_trickster_cantrips(nivel)
+    esperado = at_third_caster_cantrips(nivel)
     if len(elegidos) != esperado:
         raise ValueError(
             f"trucos conocidos: {len(elegidos)} hechizos, el conteo de la "
@@ -96,7 +89,7 @@ def _validar_trucos(cantrips: Any, nivel: int) -> list:
 def _validar_hechizos(hechizos: Any, nivel: int) -> list:
     """Valida que el número de preparados coincida con la tabla."""
     elegidos = list(hechizos)
-    esperado = arcane_trickster_prepared(nivel)
+    esperado = at_third_caster_prepared(nivel)
     if len(elegidos) != esperado:
         raise ValueError(
             f"hechizos preparados: {len(elegidos)} hechizos, el conteo de "

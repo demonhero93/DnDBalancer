@@ -127,6 +127,9 @@ class Combatant:
     #: Tipo de criatura (PHB 2024): "undead", "humanoid", "fiend", etc.
     #: Lo rellena ``load_monster`` desde la API; lo consume Turn Undead.
     creature_type: str = ""
+    #: Challenge Rating de la criatura (ej. "1/2", "1", "5").
+    #: Lo rellena ``load_monster`` desde la API; lo consume Arcane Abjuration.
+    challenge_rating: str = ""
     #: Tamaño original de la ficha: lo restaura ``reset()`` (y la Furia
     #: del Path of the Giant) tras un Giant Stature/Demiurgic Colossus.
     size_base: str = ""
@@ -376,8 +379,10 @@ class Combatant:
 
     @property
     def can_act(self) -> bool:
-        """¿Puede actuar? (incapacitado no puede usar acciones)"""
+        """¿Puede actuar? (incapacitado o desterrado no puede usar acciones)"""
         if not self.alive:
+            return False
+        if getattr(self, "banished", False):
             return False
         try:
             return not self.conditions.has(Condition.INCAPACITATED)

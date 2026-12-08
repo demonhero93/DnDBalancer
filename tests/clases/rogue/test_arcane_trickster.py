@@ -7,8 +7,8 @@ import pytest
 
 from dnd_sim import ArcaneTricksterFeatures as Facade
 from dnd_sim.core.classes import (
-    arcane_trickster_cantrips,
-    arcane_trickster_prepared,
+    at_third_caster_cantrips,
+    at_third_caster_prepared,
 )
 from dnd_sim.model.actions import ActionType
 from dnd_sim.rules.classes import CLASSES, apply_class
@@ -55,12 +55,12 @@ def _pj(nivel: int = 3):
 
 
 def test_tabla_de_trucos_conocidos():
-    assert arcane_trickster_cantrips(1) == 0
-    assert arcane_trickster_cantrips(2) == 0
-    assert arcane_trickster_cantrips(3) == 3
-    assert arcane_trickster_cantrips(9) == 3
-    assert arcane_trickster_cantrips(10) == 4
-    assert arcane_trickster_cantrips(20) == 4
+    assert at_third_caster_cantrips(1) == 0
+    assert at_third_caster_cantrips(2) == 0
+    assert at_third_caster_cantrips(3) == 3
+    assert at_third_caster_cantrips(9) == 3
+    assert at_third_caster_cantrips(10) == 4
+    assert at_third_caster_cantrips(20) == 4
 
 
 def test_tabla_de_preparados_niveles_3_a_20():
@@ -70,9 +70,9 @@ def test_tabla_de_preparados_niveles_3_a_20():
         19: 12, 20: 13,
     }
     for nivel, valor in esperado.items():
-        assert arcane_trickster_prepared(nivel) == valor, nivel
-    assert arcane_trickster_prepared(1) == 0
-    assert arcane_trickster_prepared(2) == 0
+        assert at_third_caster_prepared(nivel) == valor, nivel
+    assert at_third_caster_prepared(1) == 0
+    assert at_third_caster_prepared(2) == 0
 
 
 # --- Registro y creación --------------------------------------------------

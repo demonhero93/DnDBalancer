@@ -3,9 +3,8 @@
 Rasgos por nivel (Fighter 3 / 7 / 10 / 15 / 18):
 
 - **Spellcasting** (3): característica INTELIGENCIA, lista de clase
-  ``wizard``, progresión **tercio** con las tablas de
-  ``core/classes.py`` (``eldritch_knight_prepared`` /
-  ``eldritch_knight_cantrips``). **Sin restricción de escuelas**
+  ``wizard``, progresión **tercio** con las tablas del helper
+  ``third_caster``. **Sin restricción de escuelas**
   (decisión del maintainer): si se confirma evocación/abjuración,
   reactivar el parámetro ``escuelas`` de ``ELDRITCH_KNIGHT_SPELLS``
   aquí. Trucos y hechizos se eligen al crear el PJ con la mecánica
@@ -40,8 +39,9 @@ from typing import Any
 from .....core.classes import (
     MAX_LEVEL,
     MIN_LEVEL,
-    eldritch_knight_cantrips,
-    eldritch_knight_prepared,
+    make_third_caster_def,
+    EK_THIRD_CASTER_PREPARED,
+    EK_THIRD_CASTER_CANTRIPS,
 )
 from .....core.randomness import pick
 from .....core.spellcasting import SpellcastingDef
@@ -55,18 +55,12 @@ from ..features import FighterFeatures
 #: INT, lista ``wizard``, nivel mínimo 3 y **sin restricción de
 #: escuelas** (decisión del maintainer: aquí se reactivaría
 #: ``escuelas=("evocation", "abjuration")`` si la regla se confirma).
-#: Los conteos salen de las funciones de ``core/classes.py`` (una sola
-#: fuente: si se corrige la tabla, se corrige allí).
-ELDRITCH_KNIGHT_SPELLS = SpellcastingDef(
-    progresion="third",
-    caracteristica="int",
-    lista_clase="wizard",
-    trucos_conocidos={lvl: eldritch_knight_cantrips(lvl)
-                     for lvl in range(MIN_LEVEL, MAX_LEVEL + 1)},
-    preparados={lvl: eldritch_knight_prepared(lvl)
-                for lvl in range(MIN_LEVEL, MAX_LEVEL + 1)},
-    escuelas=None,
+#: Usa el helper genérico ``make_third_caster_def`` (tablas en
+#: ``core/classes/third_caster.py``: una sola fuente).
+ELDRITCH_KNIGHT_SPELLS = make_third_caster_def(
     min_level=3,
+    preparados_table=EK_THIRD_CASTER_PREPARED,
+    cantrips_table=EK_THIRD_CASTER_CANTRIPS,
 )
 
 

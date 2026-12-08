@@ -150,6 +150,85 @@ LIFE_DOMAIN_SPELLS: dict[int, list[str]] = {
 }
 
 
+#: Hechizos de dominio Light (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024. Cada nivel corresponde al nivel de Clérigo
+#: en que se ganan (PHB 2024: 3, 5, 7, 9).
+#: See Invisibility, Daylight, Arcane Eye, Scrying: filtrados (sin efecto de combate).
+LIGHT_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["burning-hands", "faerie-fire", "scorching-ray", "see-invisibility"],
+    5: ["daylight", "fireball"],
+    7: ["arcane-eye", "wall-of-fire"],
+    9: ["flame-strike", "scrying"],
+}
+
+
+#: Hechizos de dominio Arcana (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024 (SCAG 2014, no hay versión 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9, 17).
+#: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest,
+#: Planar Binding, Teleportation Circle: filtrados (sin efecto de combate).
+#: Dispel Magic: filtrado si el motor no registra efectos de hechizo con nivel.
+ARCANA_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["detect-magic", "magic-missile", "magic-weapon", "nystuls-magic-aura"],
+    5: ["dispel-magic", "magic-circle"],
+    7: ["arcane-eye", "leomunds-secret-chest"],
+    9: ["planar-binding", "teleportation-circle"],
+}
+
+
+#: Hechizos de dominio Forge (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2014 (XGE, no hay versión 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: Identify, Fabricate, Animate Objects, Creation: filtrados (sin efecto de combate).
+#: Magic Weapon y Wall of Fire: reutilizados (Arcana y Light).
+FORGE_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["identify", "searing-smite", "heat-metal", "magic-weapon"],
+    5: ["elemental-weapon", "protection-from-energy"],
+    7: ["fabricate", "wall-of-fire"],
+    9: ["animate-objects", "creation"],
+}
+
+
+#: Umbral de CR para destierro de Arcane Abjuration por nivel de Clérigo.
+#: 5-7: ½ (0.5) ; 8-10: 1 ; 11-13: 2 ; 14-16: 3 ; 17-20: 4.
+ARCANA_BANISHMENT_CR_THRESHOLD: dict[int, float] = {
+    5: 0.5, 6: 0.5, 7: 0.5,
+    8: 1.0, 9: 1.0, 10: 1.0,
+    11: 2.0, 12: 2.0, 13: 2.0,
+    14: 3.0, 15: 3.0, 16: 3.0,
+    17: 4.0, 18: 4.0, 19: 4.0, 20: 4.0,
+}
+
+
+#: Tipos de criatura afectados por Arcane Abjuration.
+ARCANA_ABJURATION_TYPES: set[str] = {"celestial", "elemental", "fey", "fiend"}
+
+
+def _cr_to_float(cr: str) -> float:
+    """Convierte un CR string (ej. '1/2', '1/4', '5') a float."""
+    if not cr:
+        return 0.0
+    cr = cr.strip()
+    if "/" in cr:
+        num, den = cr.split("/")
+        try:
+            return float(num) / float(den)
+        except (ValueError, ZeroDivisionError):
+            return 0.0
+    try:
+        return float(cr)
+    except ValueError:
+        return 0.0
+
+
+def arcana_banishment_cr_threshold(level: int) -> float:
+    """Umbral de CR para destierro según nivel de Clérigo (0 si < 5)."""
+    lvl = _clamp(level)
+    if lvl < 5:
+        return 0.0
+    return ARCANA_BANISHMENT_CR_THRESHOLD.get(lvl, 4.0)
+
+
 def preserve_life_split(pool: int, topes: list[int]) -> list[int]:
     """Reparte un pool de PG entre objetivos con topes individuales.
 
@@ -223,6 +302,11 @@ __all__ = [
     "CLERIC_SKILLS",
     "CLERIC_FEATURES",
     "LIFE_DOMAIN_SPELLS",
+    "LIGHT_DOMAIN_SPELLS",
+    "ARCANA_DOMAIN_SPELLS",
+    "FORGE_DOMAIN_SPELLS",
+    "ARCANA_BANISHMENT_CR_THRESHOLD",
+    "ARCANA_ABJURATION_TYPES",
     "preserve_life_split",
     "channel_divinity_uses",
     "cleric_cantrips_known",
@@ -232,4 +316,6 @@ __all__ = [
     "_proficiency_bonus",
     "spell_save_dc",
     "spell_attack_bonus",
+    "_cr_to_float",
+    "arcana_banishment_cr_threshold",
 ]

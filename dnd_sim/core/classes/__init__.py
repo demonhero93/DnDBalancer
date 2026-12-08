@@ -22,6 +22,11 @@ __all__ = [
     "FIGHTER_SKILLS",
     "FIGHTER_STYLES",
     "LIFE_DOMAIN_SPELLS",
+    "LIGHT_DOMAIN_SPELLS",
+    "ARCANA_DOMAIN_SPELLS",
+    "FORGE_DOMAIN_SPELLS",
+    "ARCANA_BANISHMENT_CR_THRESHOLD",
+    "ARCANA_ABJURATION_TYPES",
     "MAX_LEVEL",
     "MIN_LEVEL",
     "MONK_ASI_LEVELS",
@@ -97,6 +102,14 @@ __all__ = [
     "warding_maneuver_uses",
     "weapon_mastery_count",
     "RUNES",
+    # Third caster helper (EK, AT)
+    "THIRD_CASTER_CANTRIPS",
+    "THIRD_CASTER_PREPARED",
+    "third_caster_cantrips",
+    "third_caster_prepared",
+    "make_third_caster_def",
+    "_cr_to_float",
+    "arcana_banishment_cr_threshold",
 ]
 
 _BARBARIAN_EXPORTS = frozenset({
@@ -158,6 +171,11 @@ _CLERIC_EXPORTS = frozenset({
     "CLERIC_SUBCLASS_FEATURE_LEVELS",
     "CLERIC_SUBCLASS_LEVEL",
     "LIFE_DOMAIN_SPELLS",
+    "LIGHT_DOMAIN_SPELLS",
+    "ARCANA_DOMAIN_SPELLS",
+    "FORGE_DOMAIN_SPELLS",
+    "ARCANA_BANISHMENT_CR_THRESHOLD",
+    "ARCANA_ABJURATION_TYPES",
     "preserve_life_split",
     "channel_divinity_uses",
     "cleric_cantrips_known",
@@ -166,6 +184,24 @@ _CLERIC_EXPORTS = frozenset({
     "divine_strike_dice",
     "spell_save_dc",
     "spell_attack_bonus",
+    "_cr_to_float",
+    "arcana_banishment_cr_threshold",
+})
+
+_THIRD_CASTER_EXPORTS = frozenset({
+    "THIRD_CASTER_CANTRIPS",
+    "THIRD_CASTER_PREPARED",
+    "EK_THIRD_CASTER_PREPARED",
+    "AT_THIRD_CASTER_PREPARED",
+    "EK_THIRD_CASTER_CANTRIPS",
+    "AT_THIRD_CASTER_CANTRIPS",
+    "third_caster_cantrips",
+    "third_caster_prepared",
+    "ek_third_caster_cantrips",
+    "at_third_caster_cantrips",
+    "ek_third_caster_prepared",
+    "at_third_caster_prepared",
+    "make_third_caster_def",
 })
 
 
@@ -181,9 +217,30 @@ def __getattr__(name: str):
         modulo = "monk"
     elif name in _CLERIC_EXPORTS:
         modulo = "cleric"
+    elif name in _THIRD_CASTER_EXPORTS:
+        modulo = "third_caster"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
+
+
+# Eagerly load third_caster and expose its names for `from ... import` statements
+# (needed by eldritch_knight.py which uses `from ...core.classes import EK_THIRD_CASTER_PREPARED`)
+from .third_caster import (
+    THIRD_CASTER_CANTRIPS,
+    THIRD_CASTER_PREPARED,
+    EK_THIRD_CASTER_PREPARED,
+    AT_THIRD_CASTER_PREPARED,
+    EK_THIRD_CASTER_CANTRIPS,
+    AT_THIRD_CASTER_CANTRIPS,
+    third_caster_cantrips,
+    third_caster_prepared,
+    ek_third_caster_cantrips,
+    at_third_caster_cantrips,
+    ek_third_caster_prepared,
+    at_third_caster_prepared,
+    make_third_caster_def,
+)
 
 
 def __dir__() -> list[str]:

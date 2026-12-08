@@ -97,78 +97,78 @@
     "action_limits": {},
     "action_uses_avg": {
       "Burning Hands": 0.6733333333333333,
-      "Esquivar": 0.74,
-      "Greatclub": 3.5566666666666666,
-      "Hideous Laughter": 0.71,
-      "Ice Knife": 0.7266666666666667,
-      "Javelin": 3.2266666666666666,
-      "Magic Missile": 0.7466666666666667,
-      "Multiattack": 2.7,
+      "Esquivar": 0.7466666666666667,
+      "Greatclub": 2.5966666666666667,
+      "Hideous Laughter": 0.6333333333333333,
+      "Ice Knife": 0.6766666666666666,
+      "Javelin": 2.7933333333333334,
+      "Magic Missile": 0.67,
+      "Multiattack": 2.32,
       "Oleada de Acción": 1.0,
-      "Poison Spray": 1.8166666666666667,
-      "Tomar Aliento": 2.316666666666667,
-      "True Strike": 1.75
+      "Poison Spray": 1.28,
+      "Tomar Aliento": 1.8433333333333333,
+      "True Strike": 1.2933333333333332
     },
     "action_uses_total": {
       "Burning Hands": 202,
-      "Esquivar": 222,
-      "Greatclub": 1067,
-      "Hideous Laughter": 213,
-      "Ice Knife": 218,
-      "Javelin": 968,
-      "Magic Missile": 224,
-      "Multiattack": 810,
+      "Esquivar": 224,
+      "Greatclub": 779,
+      "Hideous Laughter": 190,
+      "Ice Knife": 203,
+      "Javelin": 838,
+      "Magic Missile": 201,
+      "Multiattack": 696,
       "Oleada de Acción": 300,
-      "Poison Spray": 545,
-      "Tomar Aliento": 695,
-      "True Strike": 525
+      "Poison Spray": 384,
+      "Tomar Aliento": 553,
+      "True Strike": 388
     },
-    "any_pj_downed_rate": 0.03666666666666667,
+    "any_pj_downed_rate": 0.023333333333333334,
     "area_targets_avg": 1,
     "area_uses_total": 202,
-    "attacks_vs_at_range_avg": 3.9566666666666666,
+    "attacks_vs_at_range_avg": 3.03,
     "conditions_applied_avg": {
-      "concentration": 0.71,
-      "grappled": 0.17666666666666667,
-      "incapacitated": 0.38666666666666666,
-      "prone": 0.2
+      "concentration": 0.6333333333333333,
+      "grappled": 0.16333333333333333,
+      "incapacitated": 0.3233333333333333,
+      "prone": 0.14333333333333334
     },
     "damage_dealt_avg": {
-      "Eldrich_Knight": 73.19666666666667,
-      "Ogre": 34.25666666666667
+      "Eldrich_Knight": 72.63333333333334,
+      "Ogre": 26.38
     },
     "damage_received_avg": {
-      "Eldrich_Knight": 34.25666666666667,
-      "Ogre": 73.19666666666667
+      "Eldrich_Knight": 26.38,
+      "Ogre": 72.63333333333334
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.32666666666666666,
-      "prone": 0.27666666666666667
+      "grappled": 0.30333333333333334,
+      "prone": 0.17666666666666667
     },
     "escape_successes_avg": {
-      "grappled": 0.16333333333333333,
-      "prone": 0.19
+      "grappled": 0.15,
+      "prone": 0.13
     },
     "hp_left_avg": {
-      "Eldrich_Knight": 35.67333333333333,
-      "Ogre": 0.29
+      "Eldrich_Knight": 39.7,
+      "Ogre": 0.22666666666666666
     },
     "hp_left_pct_avg": {
-      "Eldrich_Knight": 71.34666666666666,
-      "Ogre": 0.42647058823529416
+      "Eldrich_Knight": 79.4,
+      "Ogre": 0.3333333333333333
     },
     "hp_max": {
       "Eldrich_Knight": 50,
       "Ogre": 68
     },
-    "hp_min_frac_p10": 0.26,
+    "hp_min_frac_p10": 0.44,
     "hp_min_frac_p10_by_name": {
-      "Eldrich_Knight": 0.26,
+      "Eldrich_Knight": 0.44,
       "Ogre": 0.0
     },
-    "hp_min_frac_p25": 0.5,
-    "hp_min_frac_p5": 0.08,
+    "hp_min_frac_p25": 0.62,
+    "hp_min_frac_p5": 0.2,
     "legendary_actions_used_avg": {},
     "legendary_actions_used_total": {},
     "legendary_points_spent_avg": 0.0,
@@ -176,26 +176,26 @@
     "multi_pj_downed_rate": 0.0,
     "n": 300,
     "pj_downed_rate": {
-      "Eldrich_Knight": 0.03666666666666667
+      "Eldrich_Knight": 0.023333333333333334
     },
-    "rounds_avg": 8.686666666666667,
+    "rounds_avg": 7.1033333333333335,
     "rounds_max": 17,
-    "rounds_median": 8.0,
-    "rounds_p10": 6,
-    "rounds_p50": 8,
-    "rounds_p90": 12,
-    "rounds_p99": 15,
-    "rounds_std": 2.3198754755853215,
+    "rounds_median": 7.0,
+    "rounds_p10": 4,
+    "rounds_p50": 7,
+    "rounds_p90": 11,
+    "rounds_p99": 14,
+    "rounds_std": 2.766343354602887,
     "teams": {
       "Eldrich_Knight": "PJ",
       "Ogre": "NPC"
     },
     "turns_lost_incapacitated_avg": {
-      "Ogre": 0.7833333333333333
+      "Ogre": 0.5966666666666667
     },
     "win_rate": {
-      "NPC": 0.03666666666666667,
-      "PJ": 0.9633333333333334
+      "NPC": 0.023333333333333334,
+      "PJ": 0.9766666666666667
     }
   },
   "grupo_vs_lich": {
@@ -232,80 +232,80 @@
       }
     },
     "action_uses_avg": {
-      "Atacar": 1.0633333333333332,
-      "Burning Hands": 0.11333333333333333,
-      "Chain Lightning": 0.32666666666666666,
-      "Entrar en Furia": 0.89,
-      "Esquivar": 0.2733333333333333,
-      "Finger of Death": 0.28,
-      "Fireball": 0.3233333333333333,
-      "Hideous Laughter": 0.13,
-      "Ice Knife": 0.16,
-      "Lightning Bolt": 0.33,
-      "Magic Missile": 0.11666666666666667,
+      "Atacar": 1.1,
+      "Burning Hands": 0.13666666666666666,
+      "Chain Lightning": 0.31,
+      "Entrar en Furia": 0.88,
+      "Esquivar": 0.21666666666666667,
+      "Finger of Death": 0.33666666666666667,
+      "Fireball": 0.33,
+      "Hideous Laughter": 0.15333333333333332,
+      "Ice Knife": 0.11333333333333333,
+      "Lightning Bolt": 0.31666666666666665,
+      "Magic Missile": 0.15333333333333332,
       "Mantener la Furia": 0.023333333333333334,
-      "Multiattack": 1.0266666666666666,
-      "Oleada de Acción": 0.64,
-      "Poison Spray": 0.15,
-      "Tomar Aliento": 0.35333333333333333,
-      "True Strike": 0.13
+      "Multiattack": 1.0333333333333334,
+      "Oleada de Acción": 0.5966666666666667,
+      "Poison Spray": 0.12,
+      "Tomar Aliento": 0.39666666666666667,
+      "True Strike": 0.11
     },
     "action_uses_total": {
-      "Atacar": 319,
-      "Burning Hands": 34,
-      "Chain Lightning": 98,
-      "Entrar en Furia": 267,
-      "Esquivar": 82,
-      "Finger of Death": 84,
-      "Fireball": 97,
-      "Hideous Laughter": 39,
-      "Ice Knife": 48,
-      "Lightning Bolt": 99,
-      "Magic Missile": 35,
+      "Atacar": 330,
+      "Burning Hands": 41,
+      "Chain Lightning": 93,
+      "Entrar en Furia": 264,
+      "Esquivar": 65,
+      "Finger of Death": 101,
+      "Fireball": 99,
+      "Hideous Laughter": 46,
+      "Ice Knife": 34,
+      "Lightning Bolt": 95,
+      "Magic Missile": 46,
       "Mantener la Furia": 7,
-      "Multiattack": 308,
-      "Oleada de Acción": 192,
-      "Poison Spray": 45,
-      "Tomar Aliento": 106,
-      "True Strike": 39
+      "Multiattack": 310,
+      "Oleada de Acción": 179,
+      "Poison Spray": 36,
+      "Tomar Aliento": 119,
+      "True Strike": 33
     },
     "any_pj_downed_rate": 1.0,
-    "area_targets_avg": 1.3197278911564625,
-    "area_uses_total": 882,
-    "attacks_vs_at_range_avg": 0.08333333333333333,
+    "area_targets_avg": 1.2962542565266741,
+    "area_uses_total": 881,
+    "attacks_vs_at_range_avg": 0.12,
     "conditions_applied_avg": {
-      "concentration": 0.13,
-      "grappled": 0.006666666666666667,
-      "prone": 0.013333333333333334
+      "concentration": 0.15333333333333332,
+      "grappled": 0.01,
+      "prone": 0.006666666666666667
     },
     "damage_dealt_avg": {
-      "Barbaro": 12.316666666666666,
-      "Eldrich_Knight": 6.086666666666667,
-      "Lich": 144.08666666666667
+      "Barbaro": 12.263333333333334,
+      "Eldrich_Knight": 9.7,
+      "Lich": 147.10666666666665
     },
     "damage_received_avg": {
-      "Barbaro": 75.27,
-      "Eldrich_Knight": 68.81666666666666,
-      "Lich": 18.403333333333332
+      "Barbaro": 75.59333333333333,
+      "Eldrich_Knight": 71.51333333333334,
+      "Lich": 21.963333333333335
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
-      "grappled": 0.0033333333333333335,
-      "prone": 0.013333333333333334
+      "grappled": 0.01,
+      "prone": 0.006666666666666667
     },
     "escape_successes_avg": {
-      "grappled": 0.0033333333333333335,
-      "prone": 0.01
+      "grappled": 0.01,
+      "prone": 0.0033333333333333335
     },
     "hp_left_avg": {
       "Barbaro": 0,
       "Eldrich_Knight": 0,
-      "Lich": 296.5966666666667
+      "Lich": 293.0366666666667
     },
     "hp_left_pct_avg": {
       "Barbaro": 0.0,
       "Eldrich_Knight": 0.0,
-      "Lich": 94.15767195767197
+      "Lich": 93.02751322751324
     },
     "hp_max": {
       "Barbaro": 60,
@@ -316,32 +316,32 @@
     "hp_min_frac_p10_by_name": {
       "Barbaro": 0.0,
       "Eldrich_Knight": 0.0,
-      "Lich": 0.8857142857142857
+      "Lich": 0.8571428571428571
     },
     "hp_min_frac_p25": 0.0,
     "hp_min_frac_p5": 0.0,
     "legendary_actions_used_avg": {
-      "Disrupt Life": 2.1733333333333333
+      "Disrupt Life": 2.1533333333333333
     },
     "legendary_actions_used_total": {
-      "Disrupt Life": 652
+      "Disrupt Life": 646
     },
-    "legendary_points_spent_avg": 2.1733333333333333,
-    "legendary_resistances_used_avg": 0.18333333333333332,
+    "legendary_points_spent_avg": 2.1533333333333333,
+    "legendary_resistances_used_avg": 0.15,
     "multi_pj_downed_rate": 1.0,
     "n": 300,
     "pj_downed_rate": {
       "Barbaro": 1.0,
       "Eldrich_Knight": 1.0
     },
-    "rounds_avg": 1.7633333333333334,
+    "rounds_avg": 1.8333333333333333,
     "rounds_max": 3,
     "rounds_median": 2.0,
     "rounds_p10": 1,
     "rounds_p50": 2,
     "rounds_p90": 2,
     "rounds_p99": 3,
-    "rounds_std": 0.5360244604700631,
+    "rounds_std": 0.521749194749951,
     "teams": {
       "Barbaro": "PJ",
       "Eldrich_Knight": "PJ",
@@ -1451,6 +1451,159 @@
       "PJ": 1.0
     }
   },
+  "subclase_cleric_forge_17": {
+    "action_limits": {
+      "Fire Breath": {
+        "kind": "recharge on roll",
+        "recharge_dice": "1d6",
+        "recharge_min": 5,
+        "uses_max": 0
+      },
+      "Fireball": {
+        "kind": "per day",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 1
+      },
+      "Scorching Ray": {
+        "kind": "at will",
+        "recharge_dice": "",
+        "recharge_min": 0,
+        "uses_max": 0
+      }
+    },
+    "action_uses_avg": {
+      "Arco corto": 2.42,
+      "Canalizar Divinidad": 1.65,
+      "Espada larga": 2.39,
+      "Esquivar": 2.5866666666666664,
+      "Fire Breath": 2.19,
+      "Fireball": 0.9,
+      "Greatclub": 4.993333333333333,
+      "Javelin": 4.9,
+      "Multiattack": 27.08,
+      "Oleada de Acción": 0.84,
+      "Scorching Ray": 3.7133333333333334,
+      "Tomar Aliento": 0.3466666666666667
+    },
+    "action_uses_total": {
+      "Arco corto": 726,
+      "Canalizar Divinidad": 495,
+      "Espada larga": 717,
+      "Esquivar": 776,
+      "Fire Breath": 657,
+      "Fireball": 270,
+      "Greatclub": 1498,
+      "Javelin": 1470,
+      "Multiattack": 8124,
+      "Oleada de Acción": 252,
+      "Scorching Ray": 1114,
+      "Tomar Aliento": 104
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 1.0884573894282632,
+    "area_uses_total": 927,
+    "attacks_vs_at_range_avg": 40.25666666666667,
+    "conditions_applied_avg": {
+      "grappled": 1.2866666666666666,
+      "prone": 1.72
+    },
+    "damage_dealt_avg": {
+      "Adult Red Dragon": 70.15333333333334,
+      "Gladiator": 12.323333333333334,
+      "Guerrero [champion]": 26.58,
+      "Ogre": 5.726666666666667,
+      "Stone Golem": 40.763333333333335,
+      "cleric [forge]": 55.49666666666667
+    },
+    "damage_received_avg": {
+      "Adult Red Dragon": 17.1,
+      "Gladiator": 17.266666666666666,
+      "Guerrero [champion]": 69.52333333333333,
+      "Ogre": 27.946666666666665,
+      "Stone Golem": 19.403333333333332,
+      "cleric [forge]": 59.803333333333335
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 4.72,
+      "prone": 2.3466666666666667
+    },
+    "escape_successes_avg": {
+      "grappled": 0.49,
+      "prone": 1.5066666666666666
+    },
+    "hp_left_avg": {
+      "Adult Red Dragon": 238.9,
+      "Gladiator": 94.73333333333333,
+      "Guerrero [champion]": 0,
+      "Ogre": 40.513333333333335,
+      "Stone Golem": 200.59666666666666,
+      "cleric [forge]": 0
+    },
+    "hp_left_pct_avg": {
+      "Adult Red Dragon": 93.3203125,
+      "Gladiator": 84.58333333333333,
+      "Guerrero [champion]": 0.0,
+      "Ogre": 59.578431372549026,
+      "Stone Golem": 91.18030303030304,
+      "cleric [forge]": 0.0
+    },
+    "hp_max": {
+      "Adult Red Dragon": 256,
+      "Gladiator": 112,
+      "Guerrero [champion]": 50,
+      "Ogre": 68,
+      "Stone Golem": 220,
+      "cleric [forge]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Adult Red Dragon": 0.84765625,
+      "Gladiator": 0.6160714285714286,
+      "Guerrero [champion]": 0.0,
+      "Ogre": 0.11764705882352941,
+      "Stone Golem": 0.7954545454545454,
+      "cleric [forge]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {
+      "Pounce": 43.74333333333333
+    },
+    "legendary_actions_used_total": {
+      "Pounce": 13123
+    },
+    "legendary_points_spent_avg": 43.74333333333333,
+    "legendary_resistances_used_avg": 0.16666666666666666,
+    "multi_pj_downed_rate": 1.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "Guerrero [champion]": 1.0,
+      "cleric [forge]": 1.0
+    },
+    "rounds_avg": 11.606666666666667,
+    "rounds_max": 33,
+    "rounds_median": 11.0,
+    "rounds_p10": 4,
+    "rounds_p50": 11,
+    "rounds_p90": 19,
+    "rounds_p99": 30,
+    "rounds_std": 6.153477788120218,
+    "teams": {
+      "Adult Red Dragon": "NPC",
+      "Gladiator": "NPC",
+      "Guerrero [champion]": "PJ",
+      "Ogre": "NPC",
+      "Stone Golem": "NPC",
+      "cleric [forge]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
+  },
   "subclase_cleric_life": {
     "action_limits": {},
     "action_uses_avg": {
@@ -1531,6 +1684,93 @@
     "teams": {
       "Gladiator": "NPC",
       "cleric [life]": "PJ"
+    },
+    "turns_lost_incapacitated_avg": {},
+    "win_rate": {
+      "NPC": 1.0,
+      "PJ": 0.0
+    }
+  },
+  "subclase_cleric_light": {
+    "action_limits": {},
+    "action_uses_avg": {
+      "Arco corto": 5.826666666666667,
+      "Canalizar Divinidad": 1.4466666666666668,
+      "Espada larga": 5.666666666666667,
+      "Esquivar": 1.47,
+      "Multiattack": 13.49
+    },
+    "action_uses_total": {
+      "Arco corto": 1748,
+      "Canalizar Divinidad": 434,
+      "Espada larga": 1700,
+      "Esquivar": 441,
+      "Multiattack": 4047
+    },
+    "any_pj_downed_rate": 1.0,
+    "area_targets_avg": 0.0,
+    "area_uses_total": 0,
+    "attacks_vs_at_range_avg": 8.356666666666667,
+    "conditions_applied_avg": {
+      "grappled": 0.12666666666666668,
+      "prone": 0.16
+    },
+    "damage_dealt_avg": {
+      "Gladiator": 54.72,
+      "cleric [light]": 37.52333333333333
+    },
+    "damage_received_avg": {
+      "Gladiator": 37.52333333333333,
+      "cleric [light]": 54.72
+    },
+    "draw_rate": 0.0,
+    "escape_attempts_avg": {
+      "grappled": 0.30333333333333334,
+      "prone": 0.25666666666666665
+    },
+    "escape_successes_avg": {
+      "grappled": 0.10666666666666667,
+      "prone": 0.15666666666666668
+    },
+    "hp_left_avg": {
+      "Gladiator": 74.47666666666667,
+      "cleric [light]": 0
+    },
+    "hp_left_pct_avg": {
+      "Gladiator": 66.49702380952381,
+      "cleric [light]": 0.0
+    },
+    "hp_max": {
+      "Gladiator": 112,
+      "cleric [light]": 50
+    },
+    "hp_min_frac_p10": 0.0,
+    "hp_min_frac_p10_by_name": {
+      "Gladiator": 0.45535714285714285,
+      "cleric [light]": 0.0
+    },
+    "hp_min_frac_p25": 0.0,
+    "hp_min_frac_p5": 0.0,
+    "legendary_actions_used_avg": {},
+    "legendary_actions_used_total": {},
+    "legendary_points_spent_avg": 0.0,
+    "legendary_resistances_used_avg": 0.0,
+    "multi_pj_downed_rate": 0.0,
+    "n": 300,
+    "pj_downed_rate": {
+      "cleric [light]": 1.0
+    },
+    "rounds_avg": 14.366666666666667,
+    "rounds_max": 29,
+    "rounds_median": 14.0,
+    "rounds_p10": 9,
+    "rounds_p50": 14,
+    "rounds_p90": 20,
+    "rounds_p99": 25,
+    "rounds_std": 4.521676188710947,
+    "teams": {
+      "Gladiator": "NPC",
+      "cleric [light]": "PJ"
     },
     "turns_lost_incapacitated_avg": {},
     "win_rate": {
@@ -3472,65 +3712,65 @@
   "subclase_rogue_arcane_trickster": {
     "action_limits": {},
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 1.1933333333333334,
-      "Charm Person": 0.6966666666666667,
-      "Chill Touch": 2.6566666666666667,
-      "Chromatic Orb": 0.72,
-      "Daga": 2.88,
-      "Esquivar": 1.0933333333333333,
-      "Grease": 0.7133333333333334,
-      "Magic Missile": 0.7266666666666667,
-      "Multiattack": 9.833333333333334,
-      "Puntería Firme": 5.6433333333333335,
-      "Ray of Frost": 2.7666666666666666
+      "Acción Astuta: Esconderse": 1.19,
+      "Charm Person": 0.7366666666666667,
+      "Chill Touch": 2.5366666666666666,
+      "Chromatic Orb": 0.6366666666666667,
+      "Daga": 2.3666666666666667,
+      "Esquivar": 0.97,
+      "Grease": 0.7366666666666667,
+      "Magic Missile": 0.7066666666666667,
+      "Multiattack": 9.263333333333334,
+      "Puntería Firme": 5.14,
+      "Ray of Frost": 2.5933333333333333
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 358,
-      "Charm Person": 209,
-      "Chill Touch": 797,
-      "Chromatic Orb": 216,
-      "Daga": 864,
-      "Esquivar": 328,
-      "Grease": 214,
-      "Magic Missile": 218,
-      "Multiattack": 2950,
-      "Puntería Firme": 1693,
-      "Ray of Frost": 830
+      "Acción Astuta: Esconderse": 357,
+      "Charm Person": 221,
+      "Chill Touch": 761,
+      "Chromatic Orb": 191,
+      "Daga": 710,
+      "Esquivar": 291,
+      "Grease": 221,
+      "Magic Missile": 212,
+      "Multiattack": 2779,
+      "Puntería Firme": 1542,
+      "Ray of Frost": 778
     },
-    "any_pj_downed_rate": 0.7866666666666666,
+    "any_pj_downed_rate": 0.72,
     "area_targets_avg": 0.0,
     "area_uses_total": 0,
-    "attacks_vs_at_range_avg": 5.53,
+    "attacks_vs_at_range_avg": 4.886666666666667,
     "conditions_applied_avg": {
       "charmed": 0.18,
-      "grappled": 0.11333333333333333,
-      "invisible": 0.9266666666666666,
-      "prone": 0.23333333333333334
+      "grappled": 0.09,
+      "invisible": 0.9,
+      "prone": 0.24
     },
     "damage_dealt_avg": {
-      "Gladiator": 47.31333333333333,
-      "Pícaro [arcane_trickster]": 55.13
+      "Gladiator": 45.18,
+      "Pícaro [arcane_trickster]": 65.19666666666667
     },
     "damage_received_avg": {
-      "Gladiator": 55.13,
-      "Pícaro [arcane_trickster]": 47.31333333333333
+      "Gladiator": 65.19666666666667,
+      "Pícaro [arcane_trickster]": 45.18
     },
-    "draw_rate": 0.07666666666666666,
+    "draw_rate": 0.09,
     "escape_attempts_avg": {
-      "grappled": 0.23,
-      "prone": 0.12333333333333334
+      "grappled": 0.19666666666666666,
+      "prone": 0.11666666666666667
     },
     "escape_successes_avg": {
-      "grappled": 0.09666666666666666,
-      "prone": 0.07333333333333333
+      "grappled": 0.08333333333333333,
+      "prone": 0.08333333333333333
     },
     "hp_left_avg": {
-      "Gladiator": 57.49,
-      "Pícaro [arcane_trickster]": 6.013333333333334
+      "Gladiator": 47.82,
+      "Pícaro [arcane_trickster]": 8.043333333333333
     },
     "hp_left_pct_avg": {
-      "Gladiator": 51.33035714285714,
-      "Pícaro [arcane_trickster]": 12.026666666666667
+      "Gladiator": 42.69642857142858,
+      "Pícaro [arcane_trickster]": 16.086666666666666
     },
     "hp_max": {
       "Gladiator": 112,
@@ -3550,24 +3790,24 @@
     "multi_pj_downed_rate": 0.0,
     "n": 300,
     "pj_downed_rate": {
-      "Pícaro [arcane_trickster]": 0.7866666666666666
+      "Pícaro [arcane_trickster]": 0.72
     },
-    "rounds_avg": 19.676666666666666,
+    "rounds_avg": 19.94333333333333,
     "rounds_max": 100,
     "rounds_median": 12.0,
-    "rounds_p10": 8,
+    "rounds_p10": 7,
     "rounds_p50": 12,
-    "rounds_p90": 25,
+    "rounds_p90": 27,
     "rounds_p99": 100,
-    "rounds_std": 23.656122298936108,
+    "rounds_std": 25.535467926439534,
     "teams": {
       "Gladiator": "NPC",
       "Pícaro [arcane_trickster]": "PJ"
     },
     "turns_lost_incapacitated_avg": {},
     "win_rate": {
-      "NPC": 0.7866666666666666,
-      "PJ": 0.13666666666666666
+      "NPC": 0.72,
+      "PJ": 0.19
     }
   },
   "subclase_rogue_arcane_trickster_17": {
@@ -3598,107 +3838,106 @@
       }
     },
     "action_uses_avg": {
-      "Acción Astuta: Esconderse": 0.2966666666666667,
+      "Acción Astuta: Esconderse": 0.3433333333333333,
       "Bestow Curse": 0.04666666666666667,
-      "Burning Hands": 0.07333333333333333,
-      "Chain Lightning": 0.24333333333333335,
-      "Chill Touch": 0.06333333333333334,
-      "Daga": 0.056666666666666664,
-      "Esquivar": 0.24333333333333335,
-      "Finger of Death": 0.21666666666666667,
-      "Fire Bolt": 0.03666666666666667,
-      "Fireball": 0.22333333333333333,
-      "Greatclub": 0.5033333333333333,
-      "Hold Person": 0.05,
-      "Ice Knife": 0.06666666666666667,
-      "Javelin": 0.44333333333333336,
-      "Lightning Bolt": 0.23333333333333334,
-      "Magic Missile": 0.06333333333333334,
-      "Mind Spike": 0.03666666666666667,
-      "Multiattack": 1.8766666666666667,
-      "Oleada de Acción": 0.69,
-      "Puntería Firme": 0.35,
-      "Shatter": 0.06,
-      "Shocking Grasp": 0.043333333333333335,
-      "Sleet Storm": 0.04666666666666667,
-      "Stinking Cloud": 0.03333333333333333,
-      "Suggestion": 0.07333333333333333,
-      "Thunderwave": 0.07333333333333333,
-      "Tomar Aliento": 0.3233333333333333
+      "Burning Hands": 0.04,
+      "Chain Lightning": 0.20333333333333334,
+      "Chill Touch": 0.03333333333333333,
+      "Daga": 0.07,
+      "Esquivar": 0.23333333333333334,
+      "Finger of Death": 0.22333333333333333,
+      "Fire Bolt": 0.04,
+      "Fireball": 0.19666666666666666,
+      "Greatclub": 0.44,
+      "Hold Person": 0.056666666666666664,
+      "Ice Knife": 0.06333333333333334,
+      "Javelin": 0.4633333333333333,
+      "Lightning Bolt": 0.25666666666666665,
+      "Magic Missile": 0.05,
+      "Mind Spike": 0.056666666666666664,
+      "Multiattack": 1.89,
+      "Oleada de Acción": 0.7333333333333333,
+      "Protection from Energy": 0.07,
+      "Puntería Firme": 0.31333333333333335,
+      "Shatter": 0.043333333333333335,
+      "Shocking Grasp": 0.07333333333333333,
+      "Suggestion": 0.06333333333333334,
+      "Thunderwave": 0.056666666666666664,
+      "Tomar Aliento": 0.30333333333333334,
+      "Vampiric Touch": 0.06666666666666667
     },
     "action_uses_total": {
-      "Acción Astuta: Esconderse": 89,
+      "Acción Astuta: Esconderse": 103,
       "Bestow Curse": 14,
-      "Burning Hands": 22,
-      "Chain Lightning": 73,
-      "Chill Touch": 19,
-      "Daga": 17,
-      "Esquivar": 73,
-      "Finger of Death": 65,
-      "Fire Bolt": 11,
-      "Fireball": 67,
-      "Greatclub": 151,
-      "Hold Person": 15,
-      "Ice Knife": 20,
-      "Javelin": 133,
-      "Lightning Bolt": 70,
-      "Magic Missile": 19,
-      "Mind Spike": 11,
-      "Multiattack": 563,
-      "Oleada de Acción": 207,
-      "Puntería Firme": 105,
-      "Shatter": 18,
-      "Shocking Grasp": 13,
-      "Sleet Storm": 14,
-      "Stinking Cloud": 10,
-      "Suggestion": 22,
-      "Thunderwave": 22,
-      "Tomar Aliento": 97
+      "Burning Hands": 12,
+      "Chain Lightning": 61,
+      "Chill Touch": 10,
+      "Daga": 21,
+      "Esquivar": 70,
+      "Finger of Death": 67,
+      "Fire Bolt": 12,
+      "Fireball": 59,
+      "Greatclub": 132,
+      "Hold Person": 17,
+      "Ice Knife": 19,
+      "Javelin": 139,
+      "Lightning Bolt": 77,
+      "Magic Missile": 15,
+      "Mind Spike": 17,
+      "Multiattack": 567,
+      "Oleada de Acción": 220,
+      "Protection from Energy": 21,
+      "Puntería Firme": 94,
+      "Shatter": 13,
+      "Shocking Grasp": 22,
+      "Suggestion": 19,
+      "Thunderwave": 17,
+      "Tomar Aliento": 91,
+      "Vampiric Touch": 20
     },
     "any_pj_downed_rate": 1.0,
-    "area_targets_avg": 1.3317624882186616,
-    "area_uses_total": 1061,
-    "attacks_vs_at_range_avg": 0.22,
+    "area_targets_avg": 1.3460038986354776,
+    "area_uses_total": 1026,
+    "attacks_vs_at_range_avg": 0.20333333333333334,
     "conditions_applied_avg": {
-      "charmed": 0.02666666666666667,
-      "concentration": 0.2866666666666667,
-      "grappled": 0.03666666666666667,
-      "invisible": 0.2966666666666667,
-      "paralyzed": 0.02,
-      "poisoned": 0.013333333333333334,
-      "prone": 0.07333333333333333
+      "charmed": 0.013333333333333334,
+      "concentration": 0.36,
+      "grappled": 0.02666666666666667,
+      "invisible": 0.3433333333333333,
+      "paralyzed": 0.006666666666666667,
+      "prone": 0.06333333333333334
     },
     "damage_dealt_avg": {
-      "Guerrero [champion]": 24.316666666666666,
-      "Lich": 131.76666666666668,
-      "Ogre": 4.176666666666667,
-      "Pícaro [arcane_trickster]": 5.726666666666667
+      "Guerrero [champion]": 25.71,
+      "Lich": 128.52333333333334,
+      "Ogre": 4.556666666666667,
+      "Pícaro [arcane_trickster]": 7.483333333333333
     },
     "damage_received_avg": {
-      "Guerrero [champion]": 70.25,
-      "Lich": 11.7,
-      "Ogre": 18.416666666666668,
-      "Pícaro [arcane_trickster]": 65.62
+      "Guerrero [champion]": 68.38333333333334,
+      "Lich": 12.906666666666666,
+      "Ogre": 20.286666666666665,
+      "Pícaro [arcane_trickster]": 64.69666666666667
     },
     "draw_rate": 0.0,
     "escape_attempts_avg": {
       "grappled": 0.023333333333333334,
-      "prone": 0.04
+      "prone": 0.03333333333333333
     },
     "escape_successes_avg": {
-      "grappled": 0.01,
-      "prone": 0.02
+      "grappled": 0.016666666666666666,
+      "prone": 0.016666666666666666
     },
     "hp_left_avg": {
       "Guerrero [champion]": 0,
-      "Lich": 303.3,
-      "Ogre": 49.583333333333336,
+      "Lich": 302.0933333333333,
+      "Ogre": 47.82333333333333,
       "Pícaro [arcane_trickster]": 0
     },
     "hp_left_pct_avg": {
       "Guerrero [champion]": 0.0,
-      "Lich": 96.28571428571429,
-      "Ogre": 72.91666666666667,
+      "Lich": 95.90264550264548,
+      "Ogre": 70.32843137254902,
       "Pícaro [arcane_trickster]": 0.0
     },
     "hp_max": {
@@ -3710,34 +3949,34 @@
     "hp_min_frac_p10": 0.0,
     "hp_min_frac_p10_by_name": {
       "Guerrero [champion]": 0.0,
-      "Lich": 0.9174603174603174,
-      "Ogre": 0.45588235294117646,
+      "Lich": 0.9142857142857143,
+      "Ogre": 0.39705882352941174,
       "Pícaro [arcane_trickster]": 0.0
     },
     "hp_min_frac_p25": 0.0,
     "hp_min_frac_p5": 0.0,
     "legendary_actions_used_avg": {
-      "Disrupt Life": 2.8733333333333335
+      "Disrupt Life": 2.8266666666666667
     },
     "legendary_actions_used_total": {
-      "Disrupt Life": 862
+      "Disrupt Life": 848
     },
-    "legendary_points_spent_avg": 2.8733333333333335,
-    "legendary_resistances_used_avg": 0.10666666666666667,
+    "legendary_points_spent_avg": 2.8266666666666667,
+    "legendary_resistances_used_avg": 0.11666666666666667,
     "multi_pj_downed_rate": 1.0,
     "n": 300,
     "pj_downed_rate": {
       "Guerrero [champion]": 1.0,
       "Pícaro [arcane_trickster]": 1.0
     },
-    "rounds_avg": 1.4433333333333334,
+    "rounds_avg": 1.36,
     "rounds_max": 3,
     "rounds_median": 1.0,
     "rounds_p10": 1,
     "rounds_p50": 1,
     "rounds_p90": 2,
-    "rounds_p99": 3,
-    "rounds_std": 0.5292657387572166,
+    "rounds_p99": 2,
+    "rounds_std": 0.48689492364027237,
     "teams": {
       "Guerrero [champion]": "PJ",
       "Lich": "NPC",
@@ -3745,7 +3984,7 @@
       "Pícaro [arcane_trickster]": "PJ"
     },
     "turns_lost_incapacitated_avg": {
-      "Ogre": 0.016666666666666666
+      "Ogre": 0.006666666666666667
     },
     "win_rate": {
       "NPC": 1.0,

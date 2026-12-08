@@ -6,7 +6,8 @@ API (``from dnd_sim.rules.classes.cleric import apply_cleric``) y
 declara la clase en el registro genérico de
 :mod:`dnd_sim.rules.classes.base` con su tabla de subclases.
 
-Subclases: Life Domain (PHB 2024). Light, Trickery, War pendientes.
+Subclases: Life Domain (PHB 2024), Light Domain (PHB 2024),
+Arcana Domain (SCAG 2014), Forge Domain (XGE 2014).
 La receta para añadir otra está en ``docs/receta_subclase_cleric.md`` y en
 ``TODO.md``.
 """
@@ -19,7 +20,13 @@ from ....core.classes import (
     cleric_prepared_spells,
 )
 from .features import ClericFeatures, apply_cleric
-from .subclasses import LifeFeatures, apply_life
+from dnd_sim.core.classes.cleric import _proficiency_bonus
+from .subclasses import (
+    LifeFeatures, apply_life,
+    LightFeatures, apply_light,
+    ArcanaFeatures, apply_arcana,
+    ForgeFeatures, apply_forge,
+)
 
 #: Definición de lanzamiento del Clérigo (PHB 2024): completo, SAB, lista ``cleric``.
 CLERIC_SPELLS = SpellcastingDef(
@@ -49,8 +56,33 @@ CLERIC_CLASS = register_class(ClassDef(
             apply=apply_life,
             min_level=3,
         ),
+        "light": SubclassDef(
+            name="Light Domain",
+            class_name="cleric",
+            apply=apply_light,
+            min_level=3,
+        ),
+        "arcana": SubclassDef(
+            name="Arcana Domain",
+            class_name="cleric",
+            apply=apply_arcana,
+            min_level=3,
+        ),
+        "forge": SubclassDef(
+            name="Forge Domain",
+            class_name="cleric",
+            apply=apply_forge,
+            min_level=3,
+        ),
     },
     spellcasting=CLERIC_SPELLS,
 ))
 
-__all__ = ["CLERIC_CLASS", "ClericFeatures", "apply_cleric", "LifeFeatures", "apply_life"]
+__all__ = [
+    "CLERIC_CLASS", "ClericFeatures", "apply_cleric",
+    "LifeFeatures", "apply_life",
+    "LightFeatures", "apply_light",
+    "ArcanaFeatures", "apply_arcana",
+    "ForgeFeatures", "apply_forge",
+    "_proficiency_bonus",
+]

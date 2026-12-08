@@ -75,6 +75,10 @@ def _escenarios_subclases() -> dict[str, dict]:
     vistos.add(("monk", "sun_soul"))
     vistos.add(("monk", "drunken_master"))
     vistos.add(("monk", "elements"))
+    # Arcana Domain y Forge Domain requieren parámetros especiales (cantrips, armadura_pesada)
+    # y tienen escenarios personalizados; saltar generación automática
+    vistos.add(("cleric", "arcana"))
+    vistos.add(("cleric", "forge"))
     for clase, definicion in sorted(CLASSES.items()):
         for clave, subclase in sorted(definicion.subclasses.items()):
             grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
@@ -384,6 +388,24 @@ def _escenarios_subclases() -> dict[str, dict]:
             "class_name": "fighter",
             "subclass_name": "champion",
             "seed": 20261218,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Forge Domain a nivel 17: Clérigo Forge con armadura
+    # pesada, campeón aliado, contra gladiador, ogro, stone-golem (armadura
+    # metálica para Heat Metal) y adult-red-dragon (fuego para probar
+    # inmunidad Saint of Forge and Fire).
+    escenarios["subclase_cleric_forge_17"] = {
+        "class_name": "cleric",
+        "subclass_name": "forge",
+        "seed": 20261208,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre", "stone-golem", "adult-red-dragon"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261209,
             "level": 17,
         }],
     }

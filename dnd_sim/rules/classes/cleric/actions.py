@@ -88,7 +88,34 @@ def _opciones_elegibles(owner: Any, ctx: Any, rng: Any) -> list[str]:
     # Preserve Life (Life Domain): aliados bloodied
     if _tiene_life_domain(owner, ctx, rng):
         opts.append("preserve_life")
+    # Radiance of the Dawn (Light Domain): nivel 3+, enemigos vivos
+    if _tiene_light_domain(owner, ctx, rng):
+        opts.append("radiance_of_the_dawn")
+    # Corona of Light (Light Domain): nivel 17+, usos disponibles
+    if _tiene_corona_of_light(owner, ctx, rng):
+        opts.append("corona_of_light")
+    # Arcane Abjuration (Arcana Domain): celestial/elemental/fey/fiend
+    if _tiene_arcana_domain(owner, ctx, rng):
+        opts.append("arcane_abjuration")
     return opts
+
+
+def _tiene_light_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Light Domain y puede usar Radiance of the Dawn."""
+    from .subclasses.light import LightFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, LightFeatures):
+            return trait.can_use_radiance_of_the_dawn(ctx, rng)
+    return False
+
+
+def _tiene_corona_of_light(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Light Domain y puede usar Corona of Light."""
+    from .subclasses.light import LightFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, LightFeatures):
+            return trait.can_use_corona_of_light(ctx, rng)
+    return False
 
 
 def _tiene_life_domain(owner: Any, ctx: Any, rng: Any) -> bool:
@@ -97,6 +124,15 @@ def _tiene_life_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LifeFeatures):
             return trait.can_preserve_life(ctx, rng)
+    return False
+
+
+def _tiene_arcana_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Arcana Domain y puede usar Arcane Abjuration."""
+    from .subclasses.arcana import ArcanaFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, ArcanaFeatures):
+            return trait.can_arcane_abjuration(ctx, rng)
     return False
 
 
@@ -157,6 +193,12 @@ def _ejecutar_efecto(owner: Any, efecto: str, ctx: Any, rng: Any) -> None:
         _turn_undead(owner, ctx, rng, wis_mod, dc, rasgo.level)
     elif efecto == "preserve_life":
         _preserve_life(owner, ctx, rng, rasgo)
+    elif efecto == "radiance_of_the_dawn":
+        _radiance_of_the_dawn(owner, ctx, rng, rasgo)
+    elif efecto == "corona_of_light":
+        _corona_of_light(owner, ctx, rng, rasgo)
+    elif efecto == "arcane_abjuration":
+        _arcane_abjuration(owner, ctx, rng, rasgo)
 
 
 def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
@@ -379,3 +421,43 @@ def _lanzar_sin_espacio(owner: Any, spell: Any, ctx: Any, rng: Any) -> None:
         return
     interno.execute(ctx)
     _log_line(ctx, f"{owner.name} usa Intervención Divina: {spell.name} (nivel {spell.level}) sin espacio")
+
+
+def _radiance_of_the_dawn(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Radiance of the Dawn (Light Domain): 2d10 + nivel, salvación CON (mitad), solo enemigos."""
+    # Buscar el rasgo LightFeatures
+    from .subclasses.light import LightFeatures
+    light_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, LightFeatures):
+            light_trait = trait
+            break
+    if light_trait is None:
+        return
+    light_trait.apply_radiance_of_the_dawn(ctx, rng)
+
+
+def _corona_of_light(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Corona of Light (Light Domain): acción Mágica, 10 rondas o hasta caer a 0 PG."""
+    from .subclasses.light import LightFeatures
+    light_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, LightFeatures):
+            light_trait = trait
+            break
+    if light_trait is None:
+        return
+    light_trait.apply_corona_of_light(ctx, rng)
+
+
+def _arcane_abjuration(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Arcane Abjuration (Arcana Domain): celestial/elemental/fey/fiend, salvación SAB."""
+    from .subclasses.arcana import ArcanaFeatures
+    arcana_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, ArcanaFeatures):
+            arcana_trait = trait
+            break
+    if arcana_trait is None:
+        return
+    arcana_trait.apply_arcane_abjuration(ctx, rng)

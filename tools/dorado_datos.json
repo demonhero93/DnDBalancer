@@ -2,119 +2,119 @@
   "entries": {
     "cache/monsters/adult-red-dragon.json": {
       "kind": "monstruo",
-      "sha256": "999067768d98073be8e8d82ba003a7b6802e93b2ed699880971303fbdf344701"
+      "sha256": "1e8c727291d595f2722c243a4416e69645701c555b4bba7e6fc4e3624f3f7c88"
     },
     "cache/monsters/chimera.json": {
       "kind": "monstruo",
-      "sha256": "a8768733f018528e3112e9e273df2573517be10b16d631aa94d4ce387b34b94a"
+      "sha256": "c8e82300615533dee390cc533d2dfe16a86104f879f3e088192dd6cee1f11878"
     },
     "cache/monsters/deva.json": {
       "kind": "monstruo",
-      "sha256": "ac88fd4c04a28b67156ceed26f846f81af8f55014378fecbb72e169a96d58a60"
+      "sha256": "450371043df6783a2b290e7f84edbf199c473b939e8f8404a50b955952fce146"
     },
     "cache/monsters/ghost.json": {
       "kind": "monstruo",
-      "sha256": "f7f88ec72976c8995100243cb6610f67feb03d5684ea7bd30096b7ff02278fee"
+      "sha256": "e7867dbf8d1eb8897fbdc157e1254e1ec1582a71f8b3ea18e60e74ecc48b420b"
     },
     "cache/monsters/ghoul.json": {
       "kind": "monstruo",
-      "sha256": "c069b5e6900198e91e80ca3394f168323feb6daa389b02c36bc3b43f214db30f"
+      "sha256": "530b12ab7fbc196bdea35e8b1a0fd4227d92b1e9cb99ea45e0ce89367e1cecfe"
     },
     "cache/monsters/giant-constrictor-snake.json": {
       "kind": "monstruo",
-      "sha256": "72d1f9a85b036b7ee485093707a00875caca83bfe3300da934f4d1668d5bd14e"
+      "sha256": "4f829d5d34f79f2952288d3578b8759905db7274af7e207d9ffc5e1db536fd21"
     },
     "cache/monsters/giant-spider.json": {
       "kind": "monstruo",
-      "sha256": "77e12d6c37480474a1bb220ec44ec1248a4e5309ff4b58800133f486bafd41c1"
+      "sha256": "8549ff6bcde1d0961a9f153ecbfdead8f4137b8a446d4d7d8ce50e66ac6d4c6c"
     },
     "cache/monsters/gladiator.json": {
       "kind": "monstruo",
-      "sha256": "a9fafd17510521a56e24500cfe93afcb5cdb544bf7b71744991c530afda582bd"
+      "sha256": "1fed4b128496200880066f4ead025d766ad2a25d53d19b08e3a746fe586682ad"
     },
     "cache/monsters/goblin-boss.json": {
       "kind": "monstruo",
-      "sha256": "093f95ec5085cb86d5c2de59792354f93cf06fb5e55e5141d5d079e5a3de7e0e"
+      "sha256": "4a6c568c78964ccffc8ddff380716a38541b9884442eefceb6cd87f6abe4d2dc"
     },
     "cache/monsters/goblin-minion.json": {
       "kind": "monstruo",
-      "sha256": "fabae455875dded46ac6906cb178285629807eb31d76cc295a63744934c2b6bf"
+      "sha256": "0520cb22cebe6c6911f91ad930d6e48e88a3890bc1df90593246d64189619809"
     },
     "cache/monsters/kraken.json": {
       "kind": "monstruo",
-      "sha256": "3fe5b892c53892d23e0d8ed3f3d03f8171fc26bde6611c212269ce88977b5936"
+      "sha256": "0a6638860f03cabc15caec0eeb9deb7e3d965284c389855365cdb0877e5ffdd0"
     },
     "cache/monsters/lich.json": {
       "kind": "monstruo",
-      "sha256": "e57d2f3a09fe31d433b7351fb8b523767a98f166950980e9f386a56767c46efb"
+      "sha256": "32054dbcb33999701b3dcae18120267eb98807c81beb0131e3938fedc6d6894c"
     },
     "cache/monsters/lion.json": {
       "kind": "monstruo",
-      "sha256": "3bfa198eb587d9bba185788a0d25511a360259ce2d1a919385325095698c4ede"
+      "sha256": "d10a27ea4d89f6a801f3a99fa9a0c421a8495454c1ed498997243a2009a6f5af"
     },
     "cache/monsters/mummy.json": {
       "kind": "monstruo",
-      "sha256": "2cc64c85b50a6ff60ae151c89991fad4aeecdb81080adaba8615f5fe97dd8bf2"
+      "sha256": "e3df54d66a32bf2680c31ee1e6fd37c2f7e0bbc94a982f2b91abfece886d7261"
     },
     "cache/monsters/ogre.json": {
       "kind": "monstruo",
-      "sha256": "02a0ae199af124ec4006db0a00b890f842b2099675bdc42d3e5940af150c1293"
+      "sha256": "b35709c40c716eea3ec21a2debc6c118be286452003204151e86a3fda0e0e295"
     },
     "cache/monsters/owlbear.json": {
       "kind": "monstruo",
-      "sha256": "54733b5a0b05de92f07086af2de55575b698c1735f028c8becf39f2cdda73cbd"
+      "sha256": "0a31884acb03c2d8534c5b2d4c7db216f379e3ef2baedf4a234ba7281aae41b9"
     },
     "cache/monsters/rakshasa.json": {
       "kind": "monstruo",
-      "sha256": "2cc7123457901d8f3e17c85913cffcd25e6f931e9ed3e338f36c88ea98831285"
+      "sha256": "057fd4cc3e2063c63cc0b023729a2577927543b63dc6223a6bbeeefc10758583"
     },
     "cache/monsters/shadow.json": {
       "kind": "monstruo",
-      "sha256": "07924cf091000c72791ab472ce1139f6b07b032cff8b8df2576892d21c24e749"
+      "sha256": "98b9e11010850bf759d75ee874b3e924c975812716eba2b34d1b0026d3e70bb7"
     },
     "cache/monsters/skeleton.json": {
       "kind": "monstruo",
-      "sha256": "5319bab6d671883d4610a132ccebab42da2774d9ac54f629c8551d9d9cfc6d64"
+      "sha256": "2f7b0dbb8f215c5eea17d00d13066ba583ada3f799f942ccb83ef76753f29de8"
     },
     "cache/monsters/specter.json": {
       "kind": "monstruo",
-      "sha256": "fa12f03330fde33cfce1e9e76d2554dae5634b5cfb8884148bdfbe0fa6032d84"
+      "sha256": "748f50c480619f830def1dbcc9697846e73d7578f88fea1b6b06b62023f072bb"
     },
     "cache/monsters/stone-golem.json": {
       "kind": "monstruo",
-      "sha256": "bbe35e9a9e88310ccd0475cc06c97d79ad7bb802ab6a500b80f5e263ec8876a5"
+      "sha256": "f93cbe7c35243c9047762c1e525dc98a8ce6104cf15830b76eed80dc17d9d551"
     },
     "cache/monsters/tarrasque.json": {
       "kind": "monstruo",
-      "sha256": "5af4b49a9e3724bfb5e8edcd26f6b9ac0624b7ed53bd43dc087d318a67ace09b"
+      "sha256": "99f4c59024643b292c6b55f051b2761dd43945a51482a6cfff7038e6eaca37f4"
     },
     "cache/monsters/tiger.json": {
       "kind": "monstruo",
-      "sha256": "8266b40a5dce0123b9e75574f983dd784dd1ef9695737127cb84f888e94b1802"
+      "sha256": "6ca0a5b1b4cbfcd610e90a659715473797530e2007fa584d08eccd414dfd2dbe"
     },
     "cache/monsters/troll.json": {
       "kind": "monstruo",
-      "sha256": "e8ae62e8e2a09397b28c639104950a370592e23134548536b8bb13c5e835b3d6"
+      "sha256": "3533141c8a13ce733d755e0d6eea8dc5719b202f5b9797bbc200f4e0a17145a2"
     },
     "cache/monsters/unicorn.json": {
       "kind": "monstruo",
-      "sha256": "89b5e8880b35328b9504d7119e28e441398e6e01f20c3c01df250b3cc4245979"
+      "sha256": "54ce3c9432571e07cbc09cb322dc4014a5dd6bd2b1e02c258a7d706668c3e1b0"
     },
     "cache/monsters/wight.json": {
       "kind": "monstruo",
-      "sha256": "a1b548f7b1657d764e412c162a926e5cfe8e0e218b87883ad48045a4ca1ff556"
+      "sha256": "462b1d8c33e8854af41a792dd73a8332d0db49b502cf53575601066aa6f1baca"
     },
     "cache/monsters/wolf.json": {
       "kind": "monstruo",
-      "sha256": "65b0f5fa5b94d215ff77666eecb01bd1b32c306fb414462269b1c112220f6dfe"
+      "sha256": "526ee3f537a323112123c8fc11e5ec565fa25c76892446ab1b99102042287f95"
     },
     "cache/monsters/wraith.json": {
       "kind": "monstruo",
-      "sha256": "9ea02a846b4741dd452666befb52d8f7564ec5708bb5efc74a9cb62bbc7f56aa"
+      "sha256": "22181d06e929ba2196e71a8ea445d85881c279aec3d338238771a4edf48103c1"
     },
     "cache/monsters/zombie.json": {
       "kind": "monstruo",
-      "sha256": "620dc6cd86ef0e81109baa8d61ec4269bad9d3c6bb04ce4c58d62f8cfd9d451a"
+      "sha256": "ec9f5eec35ddffa84d830f36a3ab36577ce84548ffd4d4419d59633094b2580b"
     },
     "cache/spells/acid-arrow.json": {
       "kind": "hechizo",
@@ -144,11 +144,19 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/animal-shapes.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
     "cache/spells/animate-dead.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "cache/spells/animate-objects.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/antilife-shell.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
@@ -191,6 +199,10 @@
     "cache/spells/aura-of-life.json": {
       "kind": "hechizo",
       "sha256": "f5aa334290608bd00ad3c1ba719e3334cf2fb51e19e9fd2308512cdd4dd28cc7"
+    },
+    "cache/spells/awaken.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "cache/spells/bane.json": {
       "kind": "hechizo",
@@ -248,6 +260,10 @@
       "kind": "hechizo",
       "sha256": "fec6ba18b0d87941901b9b22eeb87bbb350d7ccebb70e997e6fedb74d321c8e5"
     },
+    "cache/spells/call-lightning.json": {
+      "kind": "hechizo",
+      "sha256": "bca1507a0ffde4ff54225661cf91bb3aa1c267fa0dc4e7b39df607086dcd238b"
+    },
     "cache/spells/calm-emotions.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -296,6 +312,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/commune-with-nature.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
     "cache/spells/commune.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -312,6 +332,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/conjure-animals.json": {
+      "kind": "hechizo",
+      "sha256": "0f580cedf1a8e910554703d95c60e3ffc92f48c631676e0fbfc8ee8eddfd4d9c"
+    },
     "cache/spells/conjure-celestial.json": {
       "kind": "hechizo",
       "sha256": "665ef71291b10ccd009ee7bfec8d1b7f4edfba48bb7f6eb20f63d302d943a322"
@@ -320,9 +344,17 @@
       "kind": "hechizo",
       "sha256": "8e714ddeaec63da1dd4a70fd5878632585155fc99a1e2b076e94e7341bdd7451"
     },
+    "cache/spells/conjure-fey.json": {
+      "kind": "hechizo",
+      "sha256": "c292ab28621a3fb660f9805825f6071aea03e7a146a1e995b9c2a5a8287392bd"
+    },
     "cache/spells/conjure-minor-elementals.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/conjure-woodland-beings.json": {
+      "kind": "hechizo",
+      "sha256": "6ccd35b489a43087a486147d898d08779e81e3bf6cbdcfc88fc165a5df96c3ae"
     },
     "cache/spells/contact-other-plane.json": {
       "kind": "hechizo",
@@ -448,6 +480,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/dominate-beast.json": {
+      "kind": "hechizo",
+      "sha256": "e77e4200dd4591faee7d678ca87c9983e3029d8f50dd3e62e69f330e51fb2538"
+    },
     "cache/spells/dominate-monster.json": {
       "kind": "hechizo",
       "sha256": "bc3e005909bad7cfab922e430d013f5ff32d214b86eab33445f1e082550c0c14"
@@ -560,6 +596,10 @@
       "kind": "hechizo",
       "sha256": "5bd466e2bcc21beaf8bfb9329af6e6e321f38c110385cdd3f3d41b6c2db43e82"
     },
+    "cache/spells/flame-blade.json": {
+      "kind": "hechizo",
+      "sha256": "426bf57ff12fbcb72aa416afcafbe5c840153700bdca3f7616ad6494f827371d"
+    },
     "cache/spells/flame-strike.json": {
       "kind": "hechizo",
       "sha256": "dcdc519b217e3f3086ce4f503603129ee83d58ceccbd8119e0b44551d8ecb4e5"
@@ -617,6 +657,10 @@
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "cache/spells/gentle-repose.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/giant-insect.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
@@ -687,6 +731,10 @@
     "cache/spells/healing-word.json": {
       "kind": "hechizo",
       "sha256": "1c81c06a373b8f9bba45a4801f29b7fd089642a5dea7cb2309cb67929d086c29"
+    },
+    "cache/spells/heat-metal.json": {
+      "kind": "hechizo",
+      "sha256": "a35098c06b0a36644c973181119a3a463f81d6aea27b30841a020c6601026228"
     },
     "cache/spells/hellish-rebuke.json": {
       "kind": "hechizo",
@@ -796,6 +844,10 @@
       "kind": "hechizo",
       "sha256": "8ad7f219c5fcd89cfe5a73f51682cf8627c98d6ffb195830a05346f3a55c4438"
     },
+    "cache/spells/locate-animals-or-plants.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
     "cache/spells/locate-creature.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -826,7 +878,7 @@
     },
     "cache/spells/magic-missile.json": {
       "kind": "hechizo",
-      "sha256": "141f2aaf218422e3a1825056e7c30673a06d4c991071f9aa00b15dca3ab0f794"
+      "sha256": "6da1b62cac9d24ad564d6e106afa4a2672684c643e8c7afc0afa3edf5904af0e"
     },
     "cache/spells/magic-mouth.json": {
       "kind": "hechizo",
@@ -834,7 +886,7 @@
     },
     "cache/spells/magic-weapon.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "a01eb3136a40d1ca999e3582e8dc67e8f996e0f74965ae0f5afff05511b417b4"
     },
     "cache/spells/magnificent-mansion.json": {
       "kind": "hechizo",
@@ -912,6 +964,10 @@
       "kind": "hechizo",
       "sha256": "7a64085c10dfec11fd06c221b5bd2afb7ba03c2a37e14392f48719f2ae80f769"
     },
+    "cache/spells/moonbeam.json": {
+      "kind": "hechizo",
+      "sha256": "12397e297fe4b5300964469245a393798f9f8bf6f0e56d6c6b36f9c54ffa9e27"
+    },
     "cache/spells/move-earth.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -949,6 +1005,10 @@
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "cache/spells/plane-shift.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/plant-growth.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
@@ -1006,7 +1066,7 @@
     },
     "cache/spells/protection-from-energy.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "e6650de9d21535f8026dfa335b5b5428e2c0170d381f5d4b0134d37fdde319aa"
     },
     "cache/spells/protection-from-evil-and-good.json": {
       "kind": "hechizo",
@@ -1037,6 +1097,10 @@
       "sha256": "ca024c0c264ea0b5d30c71778fc68c06f0e88e7a541b510279dab495b7581d1c"
     },
     "cache/spells/regenerate.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/reincarnate.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
@@ -1164,7 +1228,15 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/speak-with-plants.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
     "cache/spells/spider-climb.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/spike-growth.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
@@ -1175,6 +1247,10 @@
     "cache/spells/spiritual-weapon.json": {
       "kind": "hechizo",
       "sha256": "b8e23b72aa2216cd132fa62f7019357dde5bd2a3e974efb029650929fe9e4f44"
+    },
+    "cache/spells/starry-wisp.json": {
+      "kind": "hechizo",
+      "sha256": "deeddeaeaa21aed3b48c9c4cfae6144ebb15cda8e0e1882f77d8043508756012"
     },
     "cache/spells/stinking-cloud.json": {
       "kind": "hechizo",
@@ -1187,6 +1263,10 @@
     "cache/spells/stoneskin.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/storm-of-vengeance.json": {
+      "kind": "hechizo",
+      "sha256": "bc53c4ac8cfe0bbc94e9d7a007f03e6a82d37d7dd7692c8bb4af4915d1c94b5a"
     },
     "cache/spells/suggestion.json": {
       "kind": "hechizo",
@@ -1244,6 +1324,14 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/transport-via-plants.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/tree-stride.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
     "cache/spells/true-polymorph.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -1259,6 +1347,10 @@
     "cache/spells/true-strike.json": {
       "kind": "hechizo",
       "sha256": "3623aca967ca997a887fa12b8d6e748ad27d580000b7d14dc5fffc25a0aedcfc"
+    },
+    "cache/spells/tsunami.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
     "cache/spells/unseen-servant.json": {
       "kind": "hechizo",
@@ -1292,6 +1384,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/wall-of-thorns.json": {
+      "kind": "hechizo",
+      "sha256": "3f9e6263b65ed6149fb5eeb9cc02961669b67d8d11fb0f60df30c3ab26ec1d05"
+    },
     "cache/spells/warding-bond.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -1312,6 +1408,14 @@
       "kind": "hechizo",
       "sha256": "c0f7446de4855f9fe1d4625ff0b14d0c7ca15bc046f632092f76d14e071bfcf5"
     },
+    "cache/spells/wind-walk.json": {
+      "kind": "hechizo",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/wind-wall.json": {
+      "kind": "hechizo",
+      "sha256": "37030753c607fcb258cbf74f17df04a89423bd6151cd7fa3182fad2cdda938e2"
+    },
     "cache/spells/wish.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -1326,7 +1430,7 @@
     },
     "tests/fixtures/adult-red-dragon.json": {
       "kind": "monstruo",
-      "sha256": "999067768d98073be8e8d82ba003a7b6802e93b2ed699880971303fbdf344701"
+      "sha256": "1e8c727291d595f2722c243a4416e69645701c555b4bba7e6fc4e3624f3f7c88"
     },
     "tests/fixtures/awakened-shrub.json": {
       "kind": "monstruo",
@@ -1335,75 +1439,75 @@
     },
     "tests/fixtures/azer.json": {
       "kind": "monstruo",
-      "sha256": "018c643729e408b3b427df9450d0db5d7276b8f16e8c269862cf2c2b5862ad42"
+      "sha256": "5cc024f295392bc7a2ae97e565efe6ec141067ed007c1ec4613482a53437d294"
     },
     "tests/fixtures/boar.json": {
       "kind": "monstruo",
-      "sha256": "645a4aed0b63ee4e695e0a1d560e8b81f8b508ad33bfe3afe3aa8ace014f7876"
+      "sha256": "5e062a03f12f1d41b925bd1da6b0d3bf3377eca3c58b168537f2ea51a75b2135"
     },
     "tests/fixtures/chimera.json": {
       "kind": "monstruo",
-      "sha256": "a8768733f018528e3112e9e273df2573517be10b16d631aa94d4ce387b34b94a"
+      "sha256": "c8e82300615533dee390cc533d2dfe16a86104f879f3e088192dd6cee1f11878"
     },
     "tests/fixtures/cloaker.json": {
       "kind": "monstruo",
-      "sha256": "a74c444241e14af323c71a5d5104d56254e6dea774f8753cbb0fcf3f0617eabc"
+      "sha256": "cdfffa24bbe932eabb6c208576db98259d178830a948fd65b33f6fd2533667d7"
     },
     "tests/fixtures/duergar.json": {
       "kind": "monstruo",
-      "sha256": "f4e86a96b6e731e5e1c9547eca1e9a66f68f35c9ea393d2eecafc9557d3d94a4"
+      "sha256": "6635ea2bf2768d95bead3d27dace479eb9e16fdef17fa36ecff3410bfd79dfc2"
     },
     "tests/fixtures/frozen/lich.json": {
       "kind": "monstruo",
-      "sha256": "e57d2f3a09fe31d433b7351fb8b523767a98f166950980e9f386a56767c46efb"
+      "sha256": "32054dbcb33999701b3dcae18120267eb98807c81beb0131e3938fedc6d6894c"
     },
     "tests/fixtures/frozen/ogre.json": {
       "kind": "monstruo",
-      "sha256": "02a0ae199af124ec4006db0a00b890f842b2099675bdc42d3e5940af150c1293"
+      "sha256": "b35709c40c716eea3ec21a2debc6c118be286452003204151e86a3fda0e0e295"
     },
     "tests/fixtures/frozen/owlbear.json": {
       "kind": "monstruo",
-      "sha256": "54733b5a0b05de92f07086af2de55575b698c1735f028c8becf39f2cdda73cbd"
+      "sha256": "0a31884acb03c2d8534c5b2d4c7db216f379e3ef2baedf4a234ba7281aae41b9"
     },
     "tests/fixtures/ghoul.json": {
       "kind": "monstruo",
-      "sha256": "c069b5e6900198e91e80ca3394f168323feb6daa389b02c36bc3b43f214db30f"
+      "sha256": "530b12ab7fbc196bdea35e8b1a0fd4227d92b1e9cb99ea45e0ce89367e1cecfe"
     },
     "tests/fixtures/giant-constrictor-snake.json": {
       "kind": "monstruo",
-      "sha256": "72d1f9a85b036b7ee485093707a00875caca83bfe3300da934f4d1668d5bd14e"
+      "sha256": "4f829d5d34f79f2952288d3578b8759905db7274af7e207d9ffc5e1db536fd21"
     },
     "tests/fixtures/giant-spider.json": {
       "kind": "monstruo",
-      "sha256": "77e12d6c37480474a1bb220ec44ec1248a4e5309ff4b58800133f486bafd41c1"
+      "sha256": "8549ff6bcde1d0961a9f153ecbfdead8f4137b8a446d4d7d8ce50e66ac6d4c6c"
     },
     "tests/fixtures/gladiator.json": {
       "kind": "monstruo",
-      "sha256": "a9fafd17510521a56e24500cfe93afcb5cdb544bf7b71744991c530afda582bd"
+      "sha256": "1fed4b128496200880066f4ead025d766ad2a25d53d19b08e3a746fe586682ad"
     },
     "tests/fixtures/hobgoblin.json": {
       "kind": "monstruo",
-      "sha256": "d2af44a46da1a0ac9d14f19fc4b860dc3c9075de51f54db191b258e6ea25445f"
+      "sha256": "17dce117641eaa0fe72b593d9c57fd9f52e7d324c46ecb42cbd08ce198cd1051"
     },
     "tests/fixtures/lich-2024.json": {
       "kind": "monstruo",
-      "sha256": "e57d2f3a09fe31d433b7351fb8b523767a98f166950980e9f386a56767c46efb"
+      "sha256": "32054dbcb33999701b3dcae18120267eb98807c81beb0131e3938fedc6d6894c"
     },
     "tests/fixtures/lich.json": {
       "kind": "monstruo",
-      "sha256": "e57d2f3a09fe31d433b7351fb8b523767a98f166950980e9f386a56767c46efb"
+      "sha256": "32054dbcb33999701b3dcae18120267eb98807c81beb0131e3938fedc6d6894c"
     },
     "tests/fixtures/ogre.json": {
       "kind": "monstruo",
-      "sha256": "02a0ae199af124ec4006db0a00b890f842b2099675bdc42d3e5940af150c1293"
+      "sha256": "b35709c40c716eea3ec21a2debc6c118be286452003204151e86a3fda0e0e295"
     },
     "tests/fixtures/owlbear.json": {
       "kind": "monstruo",
-      "sha256": "54733b5a0b05de92f07086af2de55575b698c1735f028c8becf39f2cdda73cbd"
+      "sha256": "0a31884acb03c2d8534c5b2d4c7db216f379e3ef2baedf4a234ba7281aae41b9"
     },
     "tests/fixtures/sahuagin.json": {
       "kind": "monstruo",
-      "sha256": "50ec3aff68953ee5303db7849890bd2c7ca30e34488966f1efa25bbb51565329"
+      "sha256": "adda1bd026ededa1d9c1e527d924a47feea08641c92f6690f40f3b4cc414d1af"
     },
     "tests/fixtures/spells/aid.json": {
       "kind": "hechizo",
@@ -1489,6 +1593,10 @@
       "kind": "hechizo",
       "sha256": "f1a083cef6f07704e90627e2fe279527beb73667b9e35e011cb78a2622f8683c"
     },
+    "tests/fixtures/spells/elemental-weapon.json": {
+      "kind": "hechizo",
+      "sha256": "7715cc28277ce4788d14f2896cc8407d1edf12d9c08b0da7b47b936b51f036fc"
+    },
     "tests/fixtures/spells/enlarge-reduce.json": {
       "kind": "hechizo",
       "sha256": "f470d4d31ca93057ef5bac1b8fbb7429b13e169b36cbe31445a3112804e85379"
@@ -1525,6 +1633,10 @@
       "kind": "hechizo",
       "sha256": "5bd466e2bcc21beaf8bfb9329af6e6e321f38c110385cdd3f3d41b6c2db43e82"
     },
+    "tests/fixtures/spells/flame-strike.json": {
+      "kind": "hechizo",
+      "sha256": "dac40df9667e401988b4f94a7cf3b8244208eebb300a839d6d582d16fce8f342"
+    },
     "tests/fixtures/spells/goodberry.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
@@ -1553,6 +1665,10 @@
       "kind": "hechizo",
       "sha256": "1c81c06a373b8f9bba45a4801f29b7fd089642a5dea7cb2309cb67929d086c29"
     },
+    "tests/fixtures/spells/heat-metal.json": {
+      "kind": "hechizo",
+      "sha256": "d2421e68d012acefc44c9b3e1a36713edd4ba70c4a3fd066d537a4f441d03dfc"
+    },
     "tests/fixtures/spells/hellish-rebuke.json": {
       "kind": "hechizo",
       "sha256": "200f275fa84dd0525df03926bcaed023de898ac50a5dc9324323ca888aba4f36"
@@ -1568,6 +1684,10 @@
     "tests/fixtures/spells/hunters-mark.json": {
       "kind": "hechizo",
       "sha256": "f81a90d59e28b7b596c1c9fd5f4ead9c2d78d4356852de73227d56b2d12da0f8"
+    },
+    "tests/fixtures/spells/infestation.json": {
+      "kind": "hechizo",
+      "sha256": "67f45fc91c334a90d032b59505f247fc85c2592845f6b2c5b3ab3ab997b1e8d8"
     },
     "tests/fixtures/spells/inflict-wounds.json": {
       "kind": "hechizo",
@@ -1599,7 +1719,11 @@
     },
     "tests/fixtures/spells/magic-missile.json": {
       "kind": "hechizo",
-      "sha256": "141f2aaf218422e3a1825056e7c30673a06d4c991071f9aa00b15dca3ab0f794"
+      "sha256": "d8378b5371f7196bef0055e2c5d9f7c47569ce5f4fb1b7294512f9869db7cc3d"
+    },
+    "tests/fixtures/spells/magic-weapon.json": {
+      "kind": "hechizo",
+      "sha256": "a25b0b38f3eb9b259e17e9f9e9c9bbce12484cd29b6aec0080d66f022098bdca"
     },
     "tests/fixtures/spells/mass-cure-wounds.json": {
       "kind": "hechizo",
@@ -1629,6 +1753,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "tests/fixtures/spells/protection-from-energy.json": {
+      "kind": "hechizo",
+      "sha256": "bc5ee8cd9360072867c3fbc632aaeb7d7327b6d224ae371eb26ac9f5b5c559ed"
+    },
     "tests/fixtures/spells/ray-of-frost.json": {
       "kind": "hechizo",
       "sha256": "407c1e0fc3f100784a4f0a1e8e01a1dea34702df7267c93e147c6abf5930dbba"
@@ -1648,6 +1776,10 @@
     "tests/fixtures/spells/scrying.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "tests/fixtures/spells/searing-smite.json": {
+      "kind": "hechizo",
+      "sha256": "809bc90c71e56f4d22fadc028fdbd0dced9bf8036d1a43ebd21e06ea82ad44f5"
     },
     "tests/fixtures/spells/shield.json": {
       "kind": "hechizo",
@@ -1673,30 +1805,34 @@
       "kind": "hechizo",
       "sha256": "7059331461ab3210ea0e3925370ebc1eae62f32d5445acc3bd698d33f3188152"
     },
+    "tests/fixtures/spells/wall-of-fire.json": {
+      "kind": "hechizo",
+      "sha256": "1d943c418b2ce8f6208baaa4afbf7776c05c808a4f692eed8f1287083742fed0"
+    },
     "tests/fixtures/troll.json": {
       "kind": "monstruo",
-      "sha256": "e8ae62e8e2a09397b28c639104950a370592e23134548536b8bb13c5e835b3d6"
+      "sha256": "3533141c8a13ce733d755e0d6eea8dc5719b202f5b9797bbc200f4e0a17145a2"
     },
     "tests/fixtures/veteran.json": {
       "kind": "monstruo",
-      "sha256": "bb0673f943a9fe93255b80e20c4bb9a7925e9fa5af5ce3d1d7523d4c9ec89010"
+      "sha256": "c944959b1be3dc071336c1cd9df7fdbb2284157c4064cf7696d46f748489340b"
     },
     "tests/fixtures/wolf.json": {
       "kind": "monstruo",
-      "sha256": "65b0f5fa5b94d215ff77666eecb01bd1b32c306fb414462269b1c112220f6dfe"
+      "sha256": "526ee3f537a323112123c8fc11e5ec565fa25c76892446ab1b99102042287f95"
     },
     "tests/fixtures/zombie.json": {
       "kind": "monstruo",
-      "sha256": "620dc6cd86ef0e81109baa8d61ec4269bad9d3c6bb04ce4c58d62f8cfd9d451a"
+      "sha256": "ec9f5eec35ddffa84d830f36a3ab36577ce84548ffd4d4419d59633094b2580b"
     }
   },
   "summary": {
     "errores_parser": 1,
-    "hechizos_cache": 302,
-    "hechizos_fixtures": 67,
+    "hechizos_cache": 328,
+    "hechizos_fixtures": 75,
     "monstruos_cache": 29,
     "monstruos_fixtures": 24,
-    "total": 422
+    "total": 456
   },
   "version": 1
 }

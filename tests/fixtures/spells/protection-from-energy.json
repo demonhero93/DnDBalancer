@@ -1,0 +1,20 @@
+{
+  "name": "Protection from Energy",
+  "index": "protection-from-energy",
+  "level": 3,
+  "casting_time": "1 action",
+  "range": "Touch",
+  "components": ["V", "S"],
+  "duration": "Concentration, up to 1 hour",
+  "concentration": true,
+  "ritual": false,
+  "school": {
+    "index": "abjuration",
+    "name": "Abjuration",
+    "url": "/api/2014/magic-schools/abjuration"
+  },
+  "damage": null,
+  "description": "For the duration, the willing creature you touch has resistance to one damage type of your choice: acid, cold, fire, lightning, or thunder.",
+  "higher_level": "",
+  "url": "/api/2014/spells/protection-from-energy"
+}

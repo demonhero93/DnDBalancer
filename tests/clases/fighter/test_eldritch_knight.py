@@ -14,8 +14,8 @@ from pathlib import Path
 
 from dnd_sim import Abilities, Attack, Monster, apply_class
 from dnd_sim.core.classes import (
-    eldritch_knight_cantrips,
-    eldritch_knight_prepared,
+    third_caster_cantrips,
+    ek_third_caster_prepared,
 )
 from dnd_sim.data.spell_parser import parse_spell
 from dnd_sim.engine.combat import run_combat
@@ -45,21 +45,21 @@ def test_la_tabla_de_hechizos_preparados_coincide_con_el_phb():
         19: 12, 20: 13,
     }
     for nivel, valor in esperado.items():
-        assert eldritch_knight_prepared(nivel) == valor, nivel
+        assert ek_third_caster_prepared(nivel) == valor, nivel
 
 
-def test_eldritch_knight_prepared_es_cero_por_debajo_del_nivel_3():
-    assert eldritch_knight_prepared(1) == 0
-    assert eldritch_knight_prepared(2) == 0
+def test_ek_third_caster_prepared_es_cero_por_debajo_del_nivel_3():
+    assert ek_third_caster_prepared(1) == 0
+    assert ek_third_caster_prepared(2) == 0
 
 
-def test_eldritch_knight_cantrips_es_cero_dos_o_tres():
-    assert eldritch_knight_cantrips(1) == 0
-    assert eldritch_knight_cantrips(2) == 0
-    assert eldritch_knight_cantrips(3) == 2
-    assert eldritch_knight_cantrips(9) == 2
-    assert eldritch_knight_cantrips(10) == 3
-    assert eldritch_knight_cantrips(20) == 3
+def test_third_caster_cantrips_es_cero_dos_o_tres():
+    assert third_caster_cantrips(1) == 0
+    assert third_caster_cantrips(2) == 0
+    assert third_caster_cantrips(3) == 2
+    assert third_caster_cantrips(9) == 2
+    assert third_caster_cantrips(10) == 3
+    assert third_caster_cantrips(20) == 3
 
 
 # --- A2: esqueleto, registro y vías ------------------------------------------ #
@@ -628,12 +628,12 @@ def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
     party = main._build_party(6)
     assert llamadas == [("wizard", {"nivel_lanzador": 5})]
     ek = party[5]
-    from dnd_sim.core.classes import eldritch_knight_cantrips
-    from dnd_sim.core.classes import eldritch_knight_prepared
+    from dnd_sim.core.classes import third_caster_cantrips
+    from dnd_sim.core.classes import ek_third_caster_prepared
     assert _trait(ek) is not None
     assert len(ek.spell_slots.maximos) > 0          # third: espacios creados
-    assert len(ek.spellcasting_pc.trucos) == eldritch_knight_cantrips(5)
-    assert len(ek.spellcasting_pc.preparados) == eldritch_knight_prepared(5)
+    assert len(ek.spellcasting_pc.trucos) == third_caster_cantrips(5)
+    assert len(ek.spellcasting_pc.preparados) == ek_third_caster_prepared(5)
 
 
 def test_build_party_sin_plantilla_ek_no_toca_el_cargador(monkeypatch):

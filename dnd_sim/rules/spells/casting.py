@@ -335,6 +335,15 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
         if spell.heal_table:
             cura = (dado_por_nivel(spell.heal_table, slot, sc.heal_modifier)
                     or cura)
+    # Para Magic Missile: actualizar elements (dardos) según upcast (+1 por nivel > 1)
+    elements = max(1, int(spell.elements or 1))
+    if spell.name.lower() == "magic missile" and slot > 1:
+        elements = 3 + (slot - 1)  # 3 base + 1 por nivel sobre 1
+    # Para Magic Weapon: actualizar bonus según nivel de slot
+    if spell.name.lower() == "magic weapon" and slot != nivel_propio:
+        # damage_table tiene el bonus por nivel (1, 2, 3...)
+        # El daño base se reescala pero el bonus está en damage_table
+        pass
     # El efecto interno comparte el tipo de acción del hechizo.
     tipo = spell.action_type
     if spell.kind == "attack":
@@ -345,6 +354,9 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
         efecto = _accion_condicion(spell, nombre, tipo)
     else:
         efecto = _accion_sin_tirada(spell, nombre, dano, cura, tipo)
+        # Actualizar elements en la acción para Magic Missile
+        if spell.name.lower() == "magic missile" and hasattr(efecto, "elements"):
+            efecto.elements = elements
 
     if efecto is None:
         return None

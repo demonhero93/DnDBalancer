@@ -486,6 +486,149 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
+def _parse_arcana_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                 nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Arcana Domain (Magic Missile, Magic Weapon)."""
+    nombre = spell.name.lower()
+
+    # Magic Missile (nivel 1): 3 dardos de fuerza, +1 por nivel sobre 1, impacto automático
+    if nombre == "magic missile":
+        spell.kind = "fixed"
+        spell.damage_type = "force"
+        # 3 dardos base, +1 por nivel sobre 1
+        spell.elements = 3
+        # Damage por dardo: 1d4+1
+        spell.damage_table = {str(spell.slot_level): "1d4+1"}
+        match = ONE_MORE_ELEMENT_RE.search(texto_completo)
+        if match:
+            desde = int(match.group(1))
+            tabla: dict[str, str] = {}
+            for slot in range(1, 10):
+                dardos = 3 + max(0, slot - desde)
+                tabla[str(slot)] = f"{dardos}d4+{dardos}"
+            spell.damage_table = tabla
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.area = False
+        return True
+
+    # Magic Weapon (nivel 2): +1 a ataque y daño de arma no mágica, concentración
+    if nombre == "magic weapon":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.BONUS_ACTION
+        # El bonus se aplica via trait en el caster/objetivo
+        # Guardamos el bonus por nivel de slot en damage_table
+        # PHB: +1 nivel 2, +2 nivel 3-4, +3 nivel 5+
+        spell.damage_table = {
+            "2": "1",
+            "3": "2",
+            "4": "2",
+            "5": "3",
+            "6": "3",
+            "7": "3",
+            "8": "3",
+            "9": "3",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.area = False
+        return True
+
+    return False
+
+
+def _parse_forge_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Forge Domain.
+    
+    Hechizos a implementar: Searing Smite, Heat Metal, Elemental Weapon,
+    Protection from Energy. Magic Weapon y Wall of Fire ya existen.
+    """
+    nombre = spell.name.lower()
+
+    # Searing Smite (nivel 1): bonus action, concentración, rider al impactar cuerpo a cuerpo
+    if nombre == "searing smite":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.BONUS_ACTION
+        # Damage extra en el impacto: 1d6 fire + 1d6 por nivel sobre 1
+        spell.damage_table = {
+            "1": "1d6",
+            "2": "2d6",
+            "3": "3d6",
+            "4": "4d6",
+            "5": "5d6",
+            "6": "6d6",
+            "7": "7d6",
+            "8": "8d6",
+            "9": "9d6",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "fire"
+        spell.area = False
+        return True
+
+    # Heat Metal (nivel 2): concentración, acción para repetir daño
+    if nombre == "heat metal":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        # Damage base: 2d8 + 1d8 por nivel sobre 2
+        spell.damage_table = {
+            "2": "2d8",
+            "3": "3d8",
+            "4": "4d8",
+            "5": "5d8",
+            "6": "6d8",
+            "7": "7d8",
+            "8": "8d8",
+            "9": "9d8",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "fire"
+        spell.area = False
+        return True
+
+    # Elemental Weapon (nivel 3): +1 ataque, +1d4 daño elemental, concentración
+    if nombre == "elemental weapon":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        # Bonus de ataque: +1 (slot 3-4), +2 (slot 5-6), +3 (slot 7+)
+        # Daño extra: 1d4 (slot 3-4), 2d4 (slot 5+)
+        spell.damage_table = {
+            "3": "1d4",
+            "4": "1d4",
+            "5": "2d4",
+            "6": "2d4",
+            "7": "2d4",
+            "8": "2d4",
+            "9": "2d4",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        # El tipo de daño se elige al lanzar (acid, cold, fire, lightning, thunder)
+        spell.damage_type = "fire"  # default, se sobrescribe al lanzar
+        spell.area = False
+        return True
+
+    # Protection from Energy (nivel 3): resistencia a un tipo de daño
+    if nombre == "protection from energy":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        # No hace daño, solo da resistencia
+        spell.heal = "0"
+        spell.damage_type = "fire"  # default
+        spell.area = False
+        return True
+
+    return False
+
+
 def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
                 monster_name: str, nombre: str, nivel_lanzador: int) -> None:
     damage = raw.get("damage")
@@ -717,6 +860,15 @@ def parse_spell(raw: dict, monster_name: str = "",
 
     # (5b) Hechizos especiales del Life Domain (parseo por nombre).
     if _parse_life_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5c) Hechizos especiales del Arcana Domain (Magic Missile, Magic Weapon).
+    if _parse_arcana_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5d) Hechizos especiales del Forge Domain (Searing Smite, Heat Metal,
+    # Elemental Weapon, Protection from Energy).
+    if _parse_forge_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.

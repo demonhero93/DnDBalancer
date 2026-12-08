@@ -1,0 +1,26 @@
+{
+  "subclase_cleric_arcana_17": {
+    "winner": "PJ",
+    "rounds": 6,
+    "survivors": {
+      "Imp": 0,
+      "Gladiator": 0,
+      "Ogre": 0,
+      "ClerigoArcana": 83,
+      "Gargoyle": 0,
+      "Campeon": 160
+    },
+    "action_uses": {
+      "Aguijón": 2,
+      "Esquivar": 2,
+      "Greatclub": 1,
+      "Fire Storm": 1,
+      "Garras": 3,
+      "Multiattack": 11,
+      "Oleada de Acción": 2,
+      "Insect Plague": 1,
+      "Canalizar Divinidad": 1,
+      "Sacred Flame": 3
+    }
+  }
+}

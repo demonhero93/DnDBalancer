@@ -80,6 +80,9 @@ def valid_targets(actor: Any, ctx: Any = None, combatants: Any = None,
             continue
         if not getattr(c, "alive", True):
             continue
+        # Excluir criaturas desterradas (banished): no son objetivo válido
+        if getattr(c, "banished", False):
+            continue
         try:
             if actor.is_hostile_to(c):
                 result.append(c)
@@ -100,6 +103,8 @@ def living_teams(combatants: Any) -> set:
 
     Como :func:`valid_targets`, es duck-typed y no consume RNG: lee
     ``alive`` y ``team`` de cada combatiente.
+
+    Criaturas desterradas (banished) cuentan como vivas para fin de combate.
     """
     equipos: set = set()
     for c in combatants or []:

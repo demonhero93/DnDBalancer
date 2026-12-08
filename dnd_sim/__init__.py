@@ -94,6 +94,9 @@ from .rules.classes.base import apply_class
 from .rules.classes.cleric import (
     ClericFeatures, apply_cleric, CLERIC_CLASS,
 )
+from .rules.classes.cleric.subclasses.arcana import (
+    ArcanaFeatures, apply_arcana,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -160,6 +163,7 @@ __all__ = [
     "Abilities", "ActionSurgeAction", "ActionType", "ActionUsage",
     "ArcaneArcherFeatures",
     "AncestralGuardianFeatures",
+    "ArcanaFeatures",
     "AreaSaveAction",
     "AreaTargeting", "Attach", "AttachOnHitEffect", "Attack", "AttackAction",
     "AttackEntry", "AttackModifiers", "AttackRange", "Background",
@@ -225,7 +229,7 @@ __all__ = [
     "WildMagicFeatures", "WildSurgeAction", "WorldTreeFeatures",
     "ZealotFeatures", "ZealousPresenceAction",
     "ability_check", "ability_check_bonus",
-    "ability_mod", "apply_ancestral_guardian", "apply_barbarian",
+    "ability_mod", "apply_ancestral_guardian", "apply_arcana", "apply_barbarian",
     "apply_battle_master",
     "apply_battlerager", "apply_beast", "apply_berserker", "apply_cavalier",
     "apply_champion",

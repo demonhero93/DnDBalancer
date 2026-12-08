@@ -387,9 +387,14 @@ def test_el_proyectil_magico_es_dano_automatico():
     raw = _spell_data("magic-missile")
     spell = parse_spell(raw, "Test", _spellcasting(level=18))
     assert spell.kind == "fixed"
-    assert spell.damage == "3d4+3"
+    # 3 dardos base, cada uno 1d4+1 force
+    assert spell.elements == 3
+    assert spell.damage == "1d4+1"
+    assert spell.damage_type == "force"
     accion = spell_action(spell, _spellcasting(level=18))
     assert isinstance(accion.effect, SpellFixedDamageAction)
+    assert accion.effect.elements == 3
+    assert accion.effect.damage == "1d4+1"
 
 
 def test_el_proyectil_magico_pasa_por_los_modificadores_de_dano():
@@ -640,11 +645,17 @@ def test_el_upcast_reescala_el_dano_y_la_curacion():
     sc = Spellcasting(ability="int", save_dc=20, attack_bonus=12, level=18,
                       ability_mod=6)
     mm = parse_spell(_spell_data("magic-missile"), "Test", sc)
-    assert mm.damage == "3d4+3"
-    assert spell_action(mm, sc).effect.damage == "3d4+3"      # sin upcast
+    # 3 dardos base, 1d4+1 cada uno
+    assert mm.elements == 3
+    assert mm.damage == "1d4+1"
+    base_action = spell_action(mm, sc)
+    assert base_action.effect.damage == "1d4+1"
+    assert base_action.effect.elements == 3
     subido = spell_action(mm, sc, slot_level=3)
-    assert subido.effect.damage == "5d4+5"                    # slot 3
-    assert subido.spell.level == 1                            # sigue siendo 1
+    # slot 3 = 5 dardos (3 base + 2 extra), cada uno 1d4+1
+    assert subido.effect.damage == "1d4+1"
+    assert subido.effect.elements == 5
+    assert subido.spell.level == 1
 
     cw = parse_spell(_spell_data("cure-wounds"), "Test", sc)
     assert cw.heal == "2d8+6"           # PHB 2024: 2d8 de base

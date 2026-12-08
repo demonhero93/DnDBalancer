@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1796491760.8504105,
-    "seen": 1796491956.283687,
-    "ast_hash": "932dde7d41a28eaa995997fc3d395891",
+    "mtime": 1796655119.7777543,
+    "seen": 1796655421.1570716,
+    "ast_hash": "4b046c49e041e047170b9fc6635bf5c6",
     "semantic_hash": ""
   },
   "tests/fixtures/lich-2024.json": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796652510.8602562,
-    "seen": 1796654337.3806705,
-    "ast_hash": "9f6aa8bbde99b68214d8259ad9a0b6e6",
+    "mtime": 1796655393.4690592,
+    "seen": 1796655421.1570716,
+    "ast_hash": "1a4aa52af913d73bdf1a39165232ccb9",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796641304.354762,
-    "seen": 1796643887.397697,
-    "ast_hash": "b97ed9558208da0e406085833097b1f8",
+    "mtime": 1796655131.5652664,
+    "seen": 1796655421.1570716,
+    "ast_hash": "2e1f122c3275ee0453703812a931427a",
     "semantic_hash": ""
   },
   "tests/fixtures/frozen/README.md": {
@@ -2499,6 +2499,12 @@
     "mtime": 1796651054.6513734,
     "seen": 1796652439.3078754,
     "ast_hash": "1187592fd591e1373bab6a52946fb3a7",
+    "semantic_hash": ""
+  },
+  "docs/clases/life_domain.md": {
+    "mtime": 1796655090.7070863,
+    "seen": 1796655421.1570716,
+    "ast_hash": "941559b80ed570734eceaacee822fdda",
     "semantic_hash": ""
   }
 }

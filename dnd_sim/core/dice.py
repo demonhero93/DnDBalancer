@@ -30,6 +30,9 @@ def roll_dice(expr: str, rng: random.Random, crit: bool = False,
     los dados que salgan por debajo de ese valor como el propio piso
     (1 o 2 → 3). No cambia el número de llamadas al RNG.
     """
+    # Guard: expresión "0" o vacía → 0 daño
+    if not expr or expr.strip() == "0":
+        return 0
     m = _DICE_RE.match(expr)
     if not m:
         raise ValueError(f"Expresión de dados inválida: {expr!r}")
