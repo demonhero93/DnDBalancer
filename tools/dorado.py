@@ -26,9 +26,11 @@ sys.path.insert(0, str(RAIZ))
 # Avisos de datos sin efecto (hechizos ignorados etc.) ensucian la salida.
 warnings.filterwarnings("ignore")
 
+from dnd_sim import (Attack, AttackRange, Abilities, PlayerCharacter, load_monster)  # noqa: E402
 from dnd_sim.data.loader import load_monster  # noqa: E402
 from dnd_sim.engine.stats import simulate  # noqa: E402
 from dnd_sim.rules.classes.base import CLASSES, apply_class  # noqa: E402
+from party_templates import PARTY_TEMPLATES  # noqa: E402
 
 RUTA_JSON = RAIZ / "tools" / "dorado.json"
 N = 300  # combates por escenario: suficiente y rápido (~segundos)
@@ -36,11 +38,11 @@ N = 300  # combates por escenario: suficiente y rápido (~segundos)
 # Escenarios generales: bárbaro, lanzador (EK) y legendario con guarida.
 # La matriz de subclases se añade automáticamente desde el registro.
 ESCENARIOS = {
-    "barbaro_vs_gladiador": {"seed": 12345, "party": ["Barbaro"],
+    "barbaro_vs_gladiador": {"seed": 12345, "party": ["Bárbaro"],
                              "monster": "gladiator"},
-    "ek_vs_ogro": {"seed": 67890, "party": ["Eldrich_Knight"],
+    "ek_vs_ogro": {"seed": 67890, "party": ["Guerrero"],
                    "monster": "ogre"},
-    "grupo_vs_lich": {"seed": 24680, "party": ["Eldrich_Knight", "Barbaro"],
+    "grupo_vs_lich": {"seed": 24680, "party": ["Guerrero", "Bárbaro"],
                       "monster": "lich"},
     # Monk base (sin subclase) nivel 5 y 20
     "monk_base_5": {"seed": 42, "party": ["Monje"],
@@ -75,10 +77,12 @@ def _escenarios_subclases() -> dict[str, dict]:
     vistos.add(("monk", "sun_soul"))
     vistos.add(("monk", "drunken_master"))
     vistos.add(("monk", "elements"))
-    # Arcana Domain y Forge Domain requieren parámetros especiales (cantrips, armadura_pesada)
-    # y tienen escenarios personalizados; saltar generación automática
+    # Arcana Domain, Forge Domain, Order Domain y Trickery Domain requieren
+    # parámetros especiales y tienen escenarios personalizados; saltar generación automática
     vistos.add(("cleric", "arcana"))
     vistos.add(("cleric", "forge"))
+    vistos.add(("cleric", "order"))
+    vistos.add(("cleric", "trickery"))
     for clase, definicion in sorted(CLASSES.items()):
         for clave, subclase in sorted(definicion.subclasses.items()):
             grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
@@ -409,6 +413,49 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Order Domain a nivel 17: Clérigo Order con campeón
+    # aliado y segundo aliado con arma (para Voice of Authority y Order's Wrath).
+    # Enemigos: gladiador, ogro, goblin-boss (humanoid para Hold Person) y
+    # otro no inmune a Encantado (para Order's Demand).
+    escenarios["subclase_cleric_order_17"] = {
+        "class_name": "cleric",
+        "subclass_name": "order",
+        "seed": 20261209,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre", "goblin-boss", "wolf"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261210,
+            "level": 17,
+        }, {
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261211,
+            "level": 17,
+        }],
+    }
+    # Escenario extra del Trickery Domain a nivel 17: Clérigo Trickery con
+    # Invoke Duplicity (4 duplicados, Ventaja en ataques de hechizo),
+    # Cloak of Shadows (Invisible 2 rondas con breaks), Mirror Image
+    # (75% miss chance) y Blink (50% miss + etéreo).
+    # Enemigos: gladiador, ogro, gargoyle (elemental para probar miss chances
+    # en ataques de área) y un aliado campeón.
+    escenarios["subclase_cleric_trickery_17"] = {
+        "class_name": "cleric",
+        "subclass_name": "trickery",
+        "seed": 20261209,
+        "monster": "gladiator",
+        "level": 17,
+        "extra_monsters": ["ogre", "gargoyle"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261212,
+            "level": 17,
+        }],
+    }
     return escenarios
 
 
@@ -432,39 +479,63 @@ def _combatientes(nombre_party: list[str], monstruo: str) -> list:
 
 def _combatiente_subclase(escenario: dict) -> object:
     """Construye el combatiente de una subclase con RNG de creación explícito."""
-    import main
+
+    from party_templates import PARTY_TEMPLATES_BY_CLASS
 
     clase = escenario["class_name"]
-    plantilla_nombre = {"barbarian": "Barbaro", "fighter": "Guerrero",
-                        "rogue": "Pícaro", "monk": "Monje"}.get(clase)
-    plantilla = None
-    if plantilla_nombre is not None:
-        plantilla = next(
-            (t for t in main.PARTY_TEMPLATES if t["name"] == plantilla_nombre),
-            None,
-        )
+    subclass_name = escenario["subclass_name"]
+    
+    # Buscar plantilla base y subclase
+    if clase in PARTY_TEMPLATES_BY_CLASS:
+        class_data = PARTY_TEMPLATES_BY_CLASS[clase]
+        plantilla_base = class_data.get("base")
+        plantilla_subclass = class_data.get("subclasses", {}).get(subclass_name)
+        
+        if plantilla_subclass is not None:
+            plantilla = plantilla_subclass
+            plantilla_nombre = plantilla["name"]
+            perfil_especifico = True
+        elif plantilla_base is not None:
+            plantilla = plantilla_base
+            plantilla_nombre = plantilla["name"]
+            perfil_especifico = True
+        else:
+            plantilla = None
+            plantilla_nombre = clase
+            perfil_especifico = False
     else:
-        plantilla = next(
-            (t for t in main.PARTY_TEMPLATES
-             if t.get("class_name") == clase),
-            None,
-        )
-    perfil_especifico = plantilla is not None
-    if plantilla is None:
-        plantilla = main.PARTY_TEMPLATES[0]
-        plantilla_nombre = clase
+        # Fallback a búsqueda en PARTY_TEMPLATES plano
+        plantilla_nombre = {"barbarian": "Bárbaro", "fighter": "Guerrero",
+                            "rogue": "Pícaro", "monk": "Monje", "cleric": "Clérigo"}.get(clase)
+        plantilla = None
+        if plantilla_nombre is not None:
+            plantilla = next(
+                (t for t in PARTY_TEMPLATES if t["name"] == plantilla_nombre),
+                None,
+            )
+        else:
+            plantilla = next(
+                (t for t in PARTY_TEMPLATES
+                 if t.get("class_name") == clase),
+                None,
+            )
+        perfil_especifico = plantilla is not None
+        if plantilla is None:
+            plantilla = PARTY_TEMPLATES[0]
+            plantilla_nombre = clase
+    
     habilidades = (plantilla.get("skill_proficiencies", ())
                    if perfil_especifico else ())
     # Usar ataques personalizados del escenario si existen, sino los de la plantilla
     ataques_datos = escenario.get("attacks", plantilla.get("attacks", []))
     ataques = [
-        main.Attack(
+        Attack(
             datos[0], datos[1], ability=datos[2],
-            range_type=main.AttackRange(datos[3] if len(datos) > 3 else "melee"),
+            range_type=AttackRange(datos[3] if len(datos) > 3 else "melee"),
         )
         for datos in ataques_datos
     ]
-    pj = main.PlayerCharacter(
+    pj = PlayerCharacter(
         name=f"{plantilla_nombre} [{escenario['subclass_name']}]",
         max_hp=plantilla["max_hp"],
         ac=plantilla["ac"],
@@ -474,7 +545,7 @@ def _combatiente_subclase(escenario: dict) -> object:
         skill_proficiencies=set(habilidades),
         skill_expertise=set(
             plantilla.get("skill_expertise", ()) if perfil_especifico else ()),
-        abilities=main.Abilities(**plantilla["abilities"]),
+        abilities=Abilities(**plantilla["abilities"]),
         attacks=ataques,
     )
     subclase = CLASSES[clase].subclasses[escenario["subclass_name"]]

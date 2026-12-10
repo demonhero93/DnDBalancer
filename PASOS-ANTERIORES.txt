@@ -383,7 +383,699 @@ Refactor puro: mismas salidas, MISMO ORDEN DE CONSUMO DE RNG (semillas y refs A/
 mismos nombres públicos, misma fachada.
 
 ════════════════════════════════════════════════════════════════════
+
+O38a — Plan Order Domain (2026-12-09)
+  Qué:          Reconocimiento y plan para Order Domain (Tasha's Cauldron of Everything,
+                2014). Rasgos en niveles 3 (Bonus Proficiencies, Voice of Authority,
+                Order Domain Spells, Channel Divinity: Order's Demand), 6 (Embodiment
+                of the Law), 8/14 (Divine Strike psíquico), 17 (Order's Wrath).
+  Ficheros:     dnd_sim/core/classes/cleric.py (tabla ORDER_DOMAIN_SPELLS),
+                dnd_sim/rules/classes/cleric/subclasses/order.py (OrderFeatures, apply_order),
+                dnd_sim/rules/classes/cleric/__init__.py (registro subclase),
+                dnd_sim/__init__.py (fachada),
+                tests/fixtures/spells/hold-person.json, heroism.json,
+                tests/clases/test_order_domain.py (tests por tema),
+                docs/clases/order_domain.md, ARCHITECTURE.md, AGENTS.md, MAPA.md,
+                tools/dorado.py, tools/dorado.json, TODO.md, PASOS-ANTERIORES.txt
+  Verificación: tests/arquitectura/test_arquitectura.py, tools/capas.py, tests
+                dirigidos test_order_domain.py, suite completa
+  Commit:       "O38a: plan de Order Domain y reconocimiento"
+  Decisiones:   - Reutiliza Divine Strike de Blessed Strikes para psíquico (nivel 8/14)
+                - Voice of Authority usa hook after_spell_cast + política de reacciones
+                - Order's Demand usa Encantado con ends_on_damage + duración 1 turno
+                - Hold Person: Paralizado + salvación repetida fin de turno objetivo (concentración)
+                - Heroism: PG temporales + inmunidad Asustado (o dato si no hay mecanismo)
+                - Embodiment: variante acción adicional para encantamiento (pick uniforme)
+                - Order's Wrath: rider al impacto aliado (arma o hechizo), 2d8 psíquico
+                - Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune,
+                  Dominate Person filtrados (hechizo_soportado = False)
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/cleric.py
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                dnd_sim/rules/classes/cleric/__init__.py dnd_sim/__init__.py
+                tests/fixtures/spells/hold-person.json tests/fixtures/spells/heroism.json
+                tests/clases/test_order_domain.py docs/clases/order_domain.md
+
+O38b — Esqueleto Order Domain y hechizos de dominio (2026-12-09)
+  Qué:          Módulo order.py con OrderFeatures y apply_order; tabla ORDER_DOMAIN_SPELLS
+                en core/classes/cleric.py; registro en cleric/__init__.py y fachada
+                dnd_sim/__init__.py; fixtures hold-person.json y heroism.json;
+                parsing de hechizos en data/spell_parser.py (_parse_order_domain_spells);
+                Order's Demand en ChannelDivinityAction; Voice of Authority en
+                after_spell_cast; Order's Wrath en after_dealing_hit.
+  Ficheros:     dnd_sim/core/classes/cleric.py (ORDER_DOMAIN_SPELLS, export en __init__.py),
+                dnd_sim/rules/classes/cleric/subclasses/order.py (OrderFeatures, apply_order),
+                dnd_sim/rules/classes/cleric/__init__.py (registro "order"),
+                dnd_sim/rules/classes/cleric/subclasses/__init__.py (export),
+                dnd_sim/__init__.py (fachada OrderFeatures, apply_order),
+                dnd_sim/rules/classes/cleric/actions.py (_tiene_order_domain, _order_demand),
+                dnd_sim/data/spell_parser.py (_parse_order_domain_spells),
+                tests/fixtures/spells/hold-person.json, heroism.json,
+                docs/clases/order_domain.md (inicio)
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38b: esqueleto de Order Domain y hechizos de dominio"
+  Decisiones:   - Hold Person: kind=condition, PARALYZED, concentración, repeat_save
+                - Heroism: kind=state, concentración, PG temporales + inmunidad Asustado
+                - Voice of Authority: hook after_spell_cast, pick aliado con reacción libre
+                - Order's Demand: Encantado duration_rounds=1 + ends_on_damage
+                - Order's Wrath: rider en after_dealing_hit, marca objetivo 1 ronda
+                - Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune,
+                  Dominate Person filtrados (no en _ORDER_DOMAIN_SUPPORTED)
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/cleric.py
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                dnd_sim/rules/classes/cleric/__init__.py
+                dnd_sim/rules/classes/cleric/subclasses/__init__.py
+                dnd_sim/__init__.py
+                dnd_sim/rules/classes/cleric/actions.py
+                dnd_sim/data/spell_parser.py
+                tests/fixtures/spells/hold-person.json tests/fixtures/spells/heroism.json
+                docs/clases/order_domain.md
+O38c — Divine Strike psíquico (2026-12-09)
+  Qué:          Divine Strike psíquico del Order Domain (nivel 8, 2d8 en 14).
+                Reutiliza el contador "una vez por turno" de Blessed Strikes
+                (divine_strike_used_this_turn) pero fija tipo de daño a PSÍQUICO.
+                Habilitado desde nivel 8 (también si el PJ eligió Potent Spellcasting).
+                Sobrescribe after_dealing_hit para usar la variante psíquica en lugar
+                de la base (necrotic/radiant pick). Mantiene Improved Blessed Strikes
+                (PG temporales nivel 14) solo si la opción base es divine_strike.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/order.py
+                (can_divine_strike_order, apply_divine_strike_order,
+                 after_dealing_hit_order, _encadenar_after_dealing_hit actualizado)
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38c: Divine Strike psíquico de Order Domain"
+  Decisiones:   - No hay dos Divine Strike por turno: el domain REEMPLAZA al base
+                - Tipo de daño fijo: psíquico (sin pick necrotic/radiant)
+                - Con Potent Spellcasting: mantiene +SAB a trucos + Divine Strike psíquico
+                - Crítico duplica dados psíquicos
+                - Respeta resistencias/inmunidades a psíquico
+                - RNG de PJ no-Order no cambia
+  Revertir:     git checkout HEAD -- dnd_sim/rules/classes/cleric/subclasses/order.py
+
+O38e — Channel Divinity: Order's Demand (2026-12-09)
+  Qué:          Order's Demand (nivel 3): acción, gasta 1 uso CD. Enemigos vivos
+                (cobertura 1.0) salvación SAB contra CD conjuros; fallo = Encantado
+                por el Clérigo hasta el final de su siguiente turno (duration_rounds=1)
+                o hasta recibir daño (ends_on_damage=True). El encantado no puede
+                elegir al Clérigo como objetivo (regla CHARMED del motor).
+                Implementado en OrderFeatures.apply_order_demand, enganchado en
+                ChannelDivinityAction via _tiene_order_domain y _order_demand.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/order.py
+                (can_use_order_demand, _elegibles_order_demand, apply_order_demand),
+                dnd_sim/rules/classes/cleric/actions.py
+                (_tiene_order_domain, _order_demand)
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38e: Channel Divinity Order's Demand"
+  Decisiones:   - duration_rounds=1 + ends_on_damage = termina al daño o al final
+                siguiente turno del Clérigo
+                - Solo enemigos (no aliados), no inmunes a Encantado, no ya encantados por el Clérigo
+                - Cobertura 1.0 (sin posiciones)
+  Revertir:     git checkout HEAD -- dnd_sim/rules/classes/cleric/subclasses/order.py
+                dnd_sim/rules/classes/cleric/actions.py
+
+O38f — Hold Person y Heroism (2026-12-09)
+  Qué:          Implementación completa de Hold Person y Heroism en combate.
+                - Hold Person (nivel 2, encantamiento, concentración): Paraliza humanoides
+                  (salvación SAB, repeat_save al final de turno del objetivo). Parseado como
+                  kind=condition con ConditionEffect(PARALYZED, repeat_save=True).
+                - Heroism (nivel 1, encantamiento, concentración): Objetivo gana PG temporales
+                  = mod SAB del lanzador al inicio de su turno + inmunidad a Asustado.
+                  Nueva acción HeroismAction (similar a BlessAction) que añade HeroismTrait
+                  al objetivo: on_turn_start da PG temporales (max, no se acumulan),
+                  blocks_condition(FRIGHTENED)=True. Rastrea objetivos en
+                  caster.heroism_targets para limpieza si se pierde concentración.
+                Fixtures: hold-person.json, heroism.json. Parsing en
+                _parse_order_domain_spells (spell_parser.py).
+  Ficheros:     dnd_sim/data/spell_parser.py (_parse_order_domain_spells),
+                dnd_sim/rules/spells/actions.py (HeroismTrait, HeroismAction),
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                (_añadir_hechizos_dominio usa HeroismAction para heroism),
+                tests/fixtures/spells/hold-person.json, heroism.json
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38f: Hold Person y Heroism de Order Domain"
+  Decisiones:   - Hold Person: kind=condition, PARALYZED, concentración, repeat_save
+                - Heroism: HeroismAction + HeroismTrait (on_turn_start temp HP +
+                  blocks_condition FRIGHTENED). Rastrea en caster.heroism_targets
+                - PG temporales no se acumulan (max), inmunidad a Asustado via blocks_condition
+                - Limpieza al perder concentración: remover trait del objetivo
+  Revertir:     git checkout HEAD -- dnd_sim/data/spell_parser.py
+                dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                tests/fixtures/spells/hold-person.json tests/fixtures/spells/heroism.json
+
+O38g — Embodiment of the Law (2026-12-09)
+  Qué:          Embodiment of the Law (nivel 6): reserva de usos = max(1, mod SAB),
+                recargados en reset(). Permite lanzar hechizo de escuela encantamiento
+                (tiempo normal 1 acción, slot >= 1) como acción adicional gastando 1 uso.
+                Nueva acción EmbodimentOfLawAction (tipo BONUS_ACTION) que:
+                - Lista hechizos elegibles (preparados, school=enchantment, casting_time=1 action, level>=1)
+                - Pick uniforme entre elegibles
+                - Verifica regla R5: no disponible si ya lanzó hechizo como acción adicional (bonus_action_spell_cast)
+                - Gasta 1 uso de embodiment_current, marca bonus_action_spell_cast=True
+                - Lanza el hechizo elegido como acción adicional (slot_level del hechizo)
+                - Compite por pick uniforme con otras acciones de acción adicional
+  Ficheros:     dnd_sim/rules/spells/actions.py (EmbodimentOfLawAction),
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                (apply_order añade la acción si nivel >= 6)
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38g: Embodiment of the Law de Order Domain"
+  Decisiones:   - Variante acción adicional ofrecida junto a la acción normal (pick uniforme)
+                - Respeta R5: no disponible si bonus_action_spell_cast=True
+                - Solo hechizos enchantment con tiempo 1 acción y slot >= 1
+                - Usos = max(1, mod SAB), recarga en reset()
+                - OrderFeatures.embodiment_current rastrea usos restantes
+  Revertir:     git checkout HEAD -- dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+
+O38h — Order's Wrath (2026-12-09)
+  Qué:          Order's Wrath (nivel 17): al infligir Divine Strike psíquico,
+                marca objetivo con maldición hasta inicio siguiente turno del Clérigo.
+                Primera vez que un ALIADO (distinto del Clérigo) impacte al objetivo
+                maldito (arma o ataque de hechizo con tirada), consume la maldición e
+                inflige 2d8 psíquicos extra (duplicados en crítico).
+                Implementado en _check_order_wrath_consumption (attack_effects.py)
+                que se llama desde _trigger_after_dealing_hit tras cada impacto.
+                Verifica: objetivo maldito por Clérigo Order, atacante es aliado del
+                Clérigo (distinto del Clérigo), consume maldición con order_wrath_consumir
+                (2d8 psíquico, crítico duplica dados, respeta resistencias/inmunidades).
+  Ficheros:     dnd_sim/engine/combat/attack_effects.py
+                (_check_order_wrath_consumption, _trigger_after_dealing_hit),
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+                (OrderFeatures.order_wrath_marcar, order_wrath_consumir,
+                 _order_wrath_on_divine_strike, _encadenar_after_dealing_hit)
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38h: Order's Wrath de Order Domain"
+  Decisiones:   - Se dispara SIEMPRE al infligir Divine Strike (sin decisión, sin RNG)
+                - Cuenta cualquier ataque de aliado que impacte (arma o ataque de hechizo)
+                - Incluye ataque por reacción de Voice of Authority
+                - No se consume con daño sin tirada (salvaciones, áreas)
+                - Expira al inicio siguiente turno del Clérigo o al morir objetivo
+                - Máximo 1 maldición activa (Divine Strike es 1/turno)
+  Revertir:     git checkout HEAD -- dnd_sim/engine/combat/attack_effects.py
+                dnd_sim/rules/classes/cleric/subclasses/order.py
+
+O38i — Cierre Order Domain (2026-12-09)
+  Qué:          Escenario dorado nivel 17 (subclase_cleric_order_17), documentación
+                completa (docs/clases/order_domain.md), actualización índices
+                (ARCHITECTURE.md, AGENTS.md), regeneración MAPA.md, verificación
+                completa, graphify update.
+  Ficheros:     tools/dorado.py (escenario subclase_cleric_order_17 + vistos.add),
+                tools/dorado.json (guardado), docs/clases/order_domain.md,
+                docs/ARCHITECTURE.md (lista subclases + enlace docs),
+                docs/AGENTS.md (6 subclases Cleric), MAPA.md (149 módulos),
+                tools/dorado_datos.json, PASOS-ANTERIORES.txt, TODO.md
+  Verificación: arquitectura 3 OK; suite 2777 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O38i: cierre de Order Domain"
+  Decisiones:   - Escenario: Clérigo Order 17, 2 aliados (campeón + guerrero con arma),
+                4 enemigos (gladiador, ogro, goblin-boss humanoid, lobo no inmune a Encantado)
+  Revertir:     git checkout HEAD -- tools/dorado.py tools/dorado.json
+                docs/clases/order_domain.md docs/ARCHITECTURE.md docs/AGENTS.md
+                MAPA.md tools/dorado_datos.json
+
+O39a — Plan Peace Domain (2026-12-09)
+  Qué:          Reconocimiento y plan para Peace Domain (Tasha's Cauldron of Everything,
+                2021). Rasgos en niveles 3 (Implement of Peace, Emboldening Bond,
+                Peace Domain Spells, Channel Divinity: Balm of Peace), 6 (Protective Bond),
+                8 (Potent Spellcasting), 17 (Expansive Bond). Hechizos: Sanctuary,
+                Warding Bond, Beacon of Hope, Aura of Purity.
+  Ficheros:     dnd_sim/core/classes/cleric.py (tabla PEACE_DOMAIN_SPELLS),
+                dnd_sim/rules/classes/cleric/subclasses/peace.py (PeaceFeatures, apply_peace),
+                dnd_sim/rules/classes/cleric/__init__.py (registro subclase),
+                dnd_sim/__init__.py (fachada),
+                dnd_sim/rules/spells/actions.py (acciones hechizos Peace),
+                dnd_sim/rules/spells/__init__.py (exports),
+                tests/clases/test_peace_domain.py (tests por tema),
+                tests/clases/test_peace_domain_golden.py (escenario dorado),
+                docs/clases/peace_domain.md, ARCHITECTURE.md, AGENTS.md, MAPA.md,
+                tools/dorado.py, tools/dorado.json, TODO.md, PASOS-ANTERIORES.txt
+  Verificación: tests/arquitectura/test_arquitectura.py, tools/capas.py, tests
+                dirigidos test_peace_domain.py, suite completa
+  Commit:       "O39a: plan de Peace Domain y reconocimiento"
+  Decisiones:   - Emboldening Bond: hooks grant_attack_modifiers/grant_save_modifiers + flag por aliado
+                - Balm of Peace: pool 2d6+MOD+nivel, reparto igualitario + resto aleatorio
+                - Protective Bond: modify_incoming_damage devuelve 0 + inflict_damage a protector
+                - Expansive Bond (17): Protective Bond da Resistencia (//2)
+                - Sanctuary: defensa_ante_ataque intercepta, save SAB o falla
+                - Warding Bond: +1 CA/saves, Resistencia, after_damage_taken refleja a Clérigo
+                - Beacon of Hope: flag + hooks ventaja SAB/muerte + curación máxima
+                - Aura of Purity: blocks_condition(POISONED), Resistencia veneno, ventaja vs 6 condiciones
+                - Potent Spellcasting: dato, conflictua con Divine Strike (build choice)
+                - Sending, Otiluke's Resilient Sphere, Rary's Telepathic Bond filtrados
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/cleric.py
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+                dnd_sim/rules/classes/cleric/__init__.py dnd_sim/__init__.py
+                dnd_sim/rules/spells/actions.py dnd_sim/rules/spells/__init__.py
+                tests/clases/test_peace_domain.py tests/clases/test_peace_domain_golden.py
+                docs/clases/peace_domain.md
+
+O39b — Esqueleto Peace Domain + Implement of Peace + Potent Spellcasting + Domain Spells (2026-12-09)
+  Qué:          Módulo peace.py con PeaceFeatures y apply_peace; tabla PEACE_DOMAIN_SPELLS
+                en core/classes/cleric.py; registro en cleric/__init__.py y fachada
+                dnd_sim/__init__.py; acciones de hechizos en spells/actions.py;
+                Parsing de hechizos no necesario (reutilizan existentes).
+                Implement of Peace (dato), Potent Spellcasting (dato, nivel 8+).
+  Ficheros:     dnd_sim/core/classes/cleric.py (PEACE_DOMAIN_SPELLS, export en __init__.py),
+                dnd_sim/rules/classes/cleric/subclasses/peace.py (PeaceFeatures, apply_peace),
+                dnd_sim/rules/classes/cleric/__init__.py (registro "peace"),
+                dnd_sim/rules/classes/cleric/subclasses/__init__.py (export),
+                dnd_sim/__init__.py (fachada PeaceFeatures, apply_peace),
+                dnd_sim/rules/spells/actions.py (SanctuaryAction, WardingBondAction,
+                  BeaconOfHopeAction, AuraOfPurityAction + traits),
+                dnd_sim/rules/spells/__init__.py (exports nuevos),
+                docs/clases/peace_domain.md (inicio)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39b: esqueleto de Peace Domain y hechizos de dominio"
+  Decisiones:   - Emboldening Bond: apply_emboldening_bond forma vínculos hasta PB (100 rondas)
+                - Balm of Peace: can_balm_of_peace / apply_balm_of_peace en ChannelDivinityAction
+                - Protective Bond: can_protective_bond / apply_protective_bond en modify_incoming_damage
+                - Sanctuary: grant_save_modifiers (ventaja) + defensa_ante_ataque (save SAB)
+                - Warding Bond: grant_ac_modifiers (+1), grant_save_modifiers (+1),
+                  modify_incoming_damage (Resistencia), after_damage_taken (reflexión)
+                - Beacon of Hope: grant_save_modifiers (SAB/muerte ventaja), HealEffect (máx)
+                - Aura of Purity: blocks_condition(POISONED), modify_incoming_damage (veneno //2),
+                  grant_save_modifiers (ventaja vs 6 condiciones)
+                - Potent Spellcasting: dato, apply_cleric ya configura damage_bonus_from_ability
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/cleric.py
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+                dnd_sim/rules/classes/cleric/__init__.py
+                dnd_sim/rules/classes/cleric/subclasses/__init__.py
+                dnd_sim/__init__.py
+                dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/spells/__init__.py
+                docs/clases/peace_domain.md
+
+O39c — Emboldening Bond (2026-12-09)
+  Qué:          Emboldening Bond (nivel 3): acción, gasta 1 CD. Forma vínculos entre
+                hasta PB aliados (incluido Clérigo) por 10 min (100 rondas). Una vez
+                por turno, aliado vinculado puede añadir 1d4 a tirada de ataque o salvación
+                (pick aleatorio "sí"/"no", flag emboldening_bond_used_this_turn reset en
+                on_turn_start del aliado). Hooks: grant_attack_modifiers_emboldening,
+                grant_save_modifiers_emboldening.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (can_emboldening_bond, _aliados_para_vinculo, apply_emboldening_bond,
+                 grant_attack_modifiers_emboldening, grant_save_modifiers_emboldening,
+                 on_turn_start reset flags, on_any_turn_end decay duración)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39c: Emboldening Bond de Peace Domain"
+  Decisiones:   - 1/turno por aliado via flag reset en on_turn_start
+                - pick aleatorio para decisión de usar el bono
+                - Alcance 30 ft = cobertura 1.0 (sin posiciones)
+                - Máximo PB aliados vinculados
+                - Duración 100 rondas (10 min), decrementa en on_any_turn_end
+  Revertir:     git checkout HEAD -- dnd_sim/rules/classes/cleric/subclasses/peace.py
+
+O39d — Balm of Peace (2026-12-09)
+  Qué:          Channel Divinity: Balm of Peace (nivel 3). Acción, gasta 1 uso CD.
+                Clérigo + aliados a ≤30 ft (cobertura 1.0) recuperan PG = 2d6 + mod SAB + nivel.
+                Reparto aleatorio igualitario: pool // n a cada uno, resto distribuido al azar
+                (sample sin reemplazo). Sin topes por PG máximos (diferente de Preserve Life).
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (can_balm_of_peace, _aliados_para_balm, apply_balm_of_peace),
+                dnd_sim/rules/classes/cleric/actions.py
+                (_tiene_peace_domain, _balm_of_peace — si aplica)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39d: Balm of Peace de Peace Domain"
+  Decisiones:   - Pool = 2d6 + mod SAB + nivel
+                - Reparto: base = pool // n, resto = pool % n distribuido con sample
+                - No topes por max_hp (cura hasta max_hp naturalmente)
+                - No activa Disciple of Life/Blessed Healer (no es hechizo con espacio)
+  Revertir:     git checkout HEAD -- dnd_sim/rules/classes/cleric/subclasses/peace.py
+                dnd_sim/rules/classes/cleric/actions.py
+
+O39e — Protective Bond + Expansive Bond (2026-12-09)
+  Qué:          Protective Bond (nivel 6): reacción cuando aliado vinculado recibe daño.
+                Clérigo (preferido) u otro vinculado recibe el daño en su lugar.
+                Expansive Bond (nivel 17): Protective Bond da Resistencia (daño // 2) al protector.
+                Implementado en modify_incoming_damage: devuelve 0 para objetivo original,
+                inflict_damage al protector. Consume state.reaction_used del protector.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (can_protective_bond, apply_protective_bond, Expansive Bond check nivel >= 17)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39e: Protective Bond y Expansive Bond de Peace Domain"
+  Decisiones:   - Preferencia: Clérigo → otro vinculado (pick si varios)
+                - Reacción compartida (state.reaction_used)
+                - Expansive Bond: nivel 17, Resistencia = daño // 2
+                - No requiere concentración, usa vínculo Emboldening Bond activo
+  Revertir:     git checkout HEAD -- dnd_sim/rules/classes/cleric/subclasses/peace.py
+
+O39f — Beacon of Hope + Aura of Purity (2026-12-09)
+  Qué:          Beacon of Hope (nivel 5, concentración 10 rondas): aliados a 30 ft
+                ganan curación máxima (dados al máximo), ventaja en salvaciones SAB y
+                tiradas de muerte. Aura of Purity (nivel 7, concentración 10 rondas):
+                aliados a 30 ft: Resistencia veneno, Inmunidad Envenenado (blocks_condition),
+                Ventaja en salvaciones vs Envenenado/Paralizado/Aturdido/Inconsciente/
+                Encantado/Asustado.
+  Ficheros:     dnd_sim/rules/spells/actions.py
+                (BeaconOfHopeTrait, BeaconOfHopeAction,
+                 AuraOfPurityTrait, AuraOfPurityAction),
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (apply_beacon_of_hope, grant_save_modifiers_beacon,
+                 apply_aura_of_purity, grant_save_modifiers_aura,
+                 modify_incoming_damage_aura)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39f: Beacon of Hope y Aura of Purity de Peace Domain"
+  Decisiones:   - Beacon: flag beacon_of_hope_active en Clérigo + hooks
+                - Aura: trait en Clérigo con blocks_condition(POISONED),
+                  modify_incoming_damage (veneno //2), grant_save_modifiers (ventaja vs 6)
+                - Concentración 10 rondas, termina si Clérigo cae a 0 PG
+  Revertir:     git checkout HEAD -- dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+
+O39g — Warding Bond (2026-12-09)
+  Qué:          Warding Bond (nivel 5, 1 hora = 600 rondas): objetivo gana +1 CA,
+                +1 salvaciones, Resistencia (mitad daño entrante). Cuando objetivo recibe
+                daño, Clérigo recibe el mismo daño (post-Resistencia) via after_damage_taken.
+                Trait WardingBondTrait en objetivo: grant_ac_modifiers (+1), grant_save_modifiers (+1),
+                modify_incoming_damage (Resistencia), after_damage_taken (reflexión al Clérigo).
+  Ficheros:     dnd_sim/rules/spells/actions.py
+                (WardingBondTrait, WardingBondAction),
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (apply_warding_bond, grant_ac_modifiers_warding_bond,
+                 grant_save_modifiers_warding_bond, modify_incoming_damage_warding_bond,
+                 after_damage_taken_warding_bond)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39g: Warding Bond de Peace Domain"
+  Decisiones:   - Duración 600 rondas (no expira en combate típico)
+                - Resistencia en objetivo, reflexión al Clérigo SIN Resistencia
+                - +1 CA/salvaciones via hooks
+  Revertir:     git checkout HEAD -- dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+
+O39h — Sanctuary (2026-12-09)
+  Qué:          Sanctuary (nivel 1, bonus action, 10 rondas): objetivo tiene ventaja
+                en todas las salvaciones. Ataques enemigos contra él requieren salvación
+                SAB (CD Clérigo) o fallan automáticamente. Intercepta en defensa_ante_ataque:
+                si save falla, devuelve ataque_falla=True. No afecta ataques de aliados.
+  Ficheros:     dnd_sim/rules/spells/actions.py
+                (SanctuaryTrait, SanctuaryAction),
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+                (apply_sanctuary, defensa_ante_ataque_sanctuary,
+                 grant_save_modifiers_sanctuary)
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39h: Sanctuary de Peace Domain"
+  Decisiones:   - defensa_ante_ataque intercepta antes de tirada
+                - Save SAB (CD conjuros), falla = ataque_falla
+                - Ventaja en salvaciones via grant_save_modifiers
+                - Solo enemigos (cobertura 1.0)
+  Revertir:     git checkout HEAD -- dnd_sim/rules/spells/actions.py
+                dnd_sim/rules/classes/cleric/subclasses/peace.py
+
+O39i — Cierre Peace Domain (2026-12-09)
+  Qué:          Escenario dorado nivel 17 (subclase_cleric_peace_17), documentación
+                completa (docs/clases/peace_domain.md), actualización índices
+                (ARCHITECTURE.md, AGENTS.md), regeneración MAPA.md, verificación
+                completa, graphify update.
+  Ficheros:     tools/dorado.py (escenario subclase_cleric_peace_17 + vistos.add),
+                tools/dorado.json (guardado), docs/clases/peace_domain.md,
+                docs/ARCHITECTURE.md (lista subclases + enlace docs),
+                docs/AGENTS.md (7 subclases Cleric), MAPA.md (150 módulos),
+                tools/dorado_datos.json, PASOS-ANTERIORES.txt, TODO.md
+  Verificación: arquitectura 3 OK; suite OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O39i: cierre de Peace Domain"
+  Decisiones:   - Escenario: Clérigo Peace 17, 2 aliados arqueros, 4 guerreros
+                - Ejerce: Emboldening Bond, Balm of Peace, Sanctuary, Warding Bond,
+                  Beacon→Aura, Protective+Expansive, Potent Spellcasting
+  Revertir:     git checkout HEAD -- tools/dorado.py tools/dorado.json
+                docs/clases/peace_domain.md docs/ARCHITECTURE.md docs/AGENTS.md
+                MAPA.md tools/dorado_datos.json
+
+O40i — Cierre Grave Domain (2026-12-09)
+  Qué:          Escenario dorado nivel 17 (subclase_cleric_grave_17), fix hook
+                on_creature_death, verificación completa.
+  Ficheros:     tests/clases/test_grave_domain_golden.py (nuevo),
+                dnd_sim/rules/classes/cleric/subclasses/grave.py (fix hook),
+                tools/dorado.json (guardado), TODO.md, PASOS-ANTERIORES.txt
+  Verificación: arquitectura 3 OK; suite 2825 OK; capas OK; dorado OK; dorado datos OK;
+                mapa OK; puntos OK
+  Commit:       "O40i: cierre de Grave Domain"
+  Decisiones:   - Escenario: Clérigo Grave 17, Campeón, vs Gladiador + 2 Ogros + Zombie + Ghoul
+                - Ejerce: Circle of Mortality, Path to the Grave, Sentinel, Keeper of Souls
+                - Fix: on_creature_death chain con keyword args (base Trait usa keyword-only)
+  Revertir:     git checkout HEAD -- tests/clases/test_grave_domain_golden.py
+                dnd_sim/rules/classes/cleric/subclasses/grave.py
+                tools/dorado.json
+O42a — Plan Trickery Domain (2026-12-09)
+  Qué:          Reconocimiento y plan para Trickery Domain (PHB 2024 / Tasha’s Cauldron
+                of Everything 2021). Rasgos en niveles:
+                1: Blessing of the Trickster (dato: Ventaja en Stealth fuera de combate)
+                2: Channel Divinity: Invoke Duplicity (duplicado ilusorio 10r, Ventaja
+                   ataques de hechizo, ignora cobertura)
+                3: Domain Spells (charm person, disguise self, mirror image, pass without
+                   trace, blink, dispel magic, dimension door, polymorph, dominate person,
+                   modify memory) — solo mirror image y blink con efecto de combate
+                6: Channel Divinity: Cloak of Shadows (Invisible hasta final próximo turno
+                   o atacar/lanzar/dañar, break_on_attack/cast/damage=True)
+                8: Divine Strike (psíquico/radiante pick, sobrescribe base)
+                17: Improved Duplicity (hasta 4 duplicados, Ventaja acumulativa en ataques
+                    de hechizo)
+  Ficheros:     dnd_sim/core/classes/cleric.py (tabla TRICKERY_DOMAIN_SPELLS),
+                dnd_sim/rules/classes/cleric/subclasses/trickery.py (TrickeryFeatures,
+                apply_trickery), dnd_sim/rules/classes/cleric/__init__.py (registro),
+                dnd_sim/rules/classes/cleric/subclasses/__init__.py (export),
+                dnd_sim/__init__.py (fachada TrickeryFeatures, apply_trickery),
+                dnd_sim/rules/classes/cleric/actions.py (_tiene_trickery_domain,
+                _invoke_duplicity, _cloak_of_shadows),
+                dnd_sim/data/spell_parser.py (_parse_trickery_domain_spells para
+                mirror image, blink),
+                tests/fixtures/spells/mirror-image.json, blink.json,
+                tests/clases/test_trickery_domain.py (tests por tema),
+                docs/clases/trickery_domain.md, ARCHITECTURE.md, AGENTS.md §6 (8 subclases),
+                MAPA.md, tools/dorado.py, tools/dorado.json, TODO.md, PASOS-ANTERIORES.txt
+  Verificación: tests/arquitectura/test_arquitectura.py, tools/capas.py, tests
+                dirigidos test_trickery_domain.py, suite completa
+  Commit:       "O42a: plan de Trickery Domain y reconocimiento"
+  Decisiones:   - Invoke Duplicity: Ventaja en ataques de hechizo + ignora cobertura
+                (NO invisibilidad); 10 rondas; no se rompe al atacar/castear
+                - Cloak of Shadows: Channel Divinity; Condition.INVISIBLE con
+                break_on_attack=True, break_on_cast=True, break_on_damage=True;
+                dura hasta final de próximo turno del Clérigo
+                - Mirror Image: probabilidad fija 75% (3/4) de que ataque falle
+                contra duplicado; no afecta salvaciones
+                - Blink: 50% miss chance en ataques contra Clérigo mientras concentra
+                - Divine Strike: pick radiante/psíquico (no forzar solo psíquico)
+                - Improved Duplicity: 4 duplicados → +4 Ventaja en ataques de hechizo
+                - Domain spells filtrados: charm person, disguise self, pass without
+                  trace, dispel magic, dimension door, polymorph, dominate person,
+                  modify memory (utilidad/sin posiciones)
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/cleric.py
+                dnd_sim/rules/classes/cleric/subclasses/trickery.py
+                dnd_sim/rules/classes/cleric/__init__.py dnd_sim/__init__.py
+                tests/fixtures/spells/mirror-image.json tests/fixtures/spells/blink.json
+                tests/clases/test_trickery_domain.py docs/clases/trickery_domain.md
+
+
+═════════════════════════════════════════════════════════════════════
 ESTADO ACTUAL (2026-12-07)
+
+════════════════════════════════════════════════════════════════════
+O42c — Blessing of the Trickster (2026-12-09)
+  Qué:          Dato sin efecto (ventaja en Sigilo fuera de combate). Flag
+                blessing_of_the_trickster_data en TrickeryFeatures. Test
+                congelado test_blessing_of_the_trickster_es_dato_sin_efecto.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/trickery.py (ya tenía el flag),
+                tests/clases/test_trickery_domain.py (tests añadidos)
+  Verificación: tests/clases/test_trickery_domain.py 27 passed
+  Commit:       (parte de O42c)
+  Decisiones:   Sin mecánica de combate; solo flag para paridad con tabla PHB.
+  Revertir:     git checkout HEAD -- tests/clases/test_trickery_domain.py
+
+O42d — Invoke Duplicity (2026-12-09)
+  Qué:          Channel Divinity nivel 2: duplicado ilusorio 10 rondas.
+                Ventaja en ataques de hechizo del Clérigo (pick fuentes = num duplicados).
+                Ignora cobertura. No se rompe al atacar/castear.
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/trickery.py (ya implementado),
+                tests/clases/test_trickery_domain.py (8 tests)
+  Verificación: tests 27 passed
+  Commit:       (parte de O42d)
+
+O42e — Cloak of Shadows (2026-12-09)
+  Qué:          Channel Divinity nivel 6: Invisible 2 rondas (turno actual + próximo).
+                Breaks: attack (via condition), cast (via after_spell_cast), damage (ends_on_damage).
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/trickery.py (ya implementado),
+                tests/clases/test_trickery_domain.py (6 tests)
+  Verificación: tests 27 passed
+  Commit:       (parte de O42e)
+
+O42f — Divine Strike psíquico/radiante (2026-12-09)
+  Qué:          Sobrescribe apply_divine_strike: pick radiante/psíquico (no necrótico).
+                Nivel 14+: Improved Blessed Strikes (PG temporales 2x mod SAB).
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/trickery.py (ya implementado),
+                tests/clases/test_trickery_domain.py (1 test)
+  Verificación: tests 27 passed
+  Commit:       (parte de O42f)
+
+O42g — Improved Duplicity nivel 17 (2026-12-09)
+  Qué:          4 duplicados al activar Invoke Duplicity.
+                grant_attack_modifiers añade 4 fuentes de Ventaja (pick por duplicado).
+  Ficheros:     dnd_sim/rules/classes/cleric/subclasses/trickery.py (ya implementado),
+                tests/clases/test_trickery_domain.py (2 tests)
+  Verificación: tests 27 passed
+  Commit:       (parte de O42g)
+
+O42h — Hechizos mirror image/blink (2026-12-09)
+  Qué:          Fixtures mirror-image.json, blink.json. Parser _parse_trickery_domain_spells.
+                Efectos en defensa_ante_ataque: Mirror Image 75% miss, Blink 50% miss + etéreo.
+  Ficheros:     tests/fixtures/spells/mirror-image.json, blink.json,
+                dnd_sim/data/spell_parser.py (_parse_trickery_domain_spells),
+                tests/clases/test_trickery_domain.py (tests)
+  Verificación: tests 27 passed
+  Commit:       (parte de O42h)
+
+O42i — Cierre Trickery Domain (2026-12-09)
+  Qué:          Escenario dorado subclase_cleric_trickery_17 (nivel 17),
+                docs/clases/trickery_domain.md, AGENTS.md §6 (8 subclases),
+                MAPA.md, graphify update.
+  Ficheros:     tools/dorado.py (escenario subclase_cleric_trickery_17),
+                party_templates.py (cleric trickery), docs/clases/trickery_domain.md,
+                docs/AGENTS.md, docs/TODO.md, PASOS-ANTERIORES.txt
+  Verificación: arquitectura 3 OK; tests 2852 OK; capas OK
+  Commit:       O42i: cierre de Trickery Domain
+  Decisiones:   Trickery Domain completa con 8 rasgos en niveles 1, 2, 3, 6, 8, 17.
+                Domain spells filtrados: charm person, disguise self, pass without trace,
+                dispel magic, dimension door, polymorph, dominate person, modify memory.
+  Revertir:     git checkout HEAD -- docs/clases/trickery_domain.md
+                tools/dorado.py party_templates.py dnd_sim/rules/classes/cleric/subclasses/trickery.py
+                dnd_sim/rules/classes/cleric/__init__.py dnd_sim/__init__.py
+                tests/fixtures/spells/mirror-image.json tests/fixtures/spells/blink.json
+                tests/clases/test_trickery_domain.py docs/AGENTS.md docs/TODO.md
+
+O43a — Reconocimiento y plan Refactor EK-AT (2026-12-09)
+  Qué:          Leer third_caster.py, eldritch_knight.py, arcane_trickster.py,
+                fighter/features.py, rogue/features.py, rules/spells/preparation.py,
+                rules/saves.py, engine/combat/attack.py
+  Ficheros:     dnd_sim/core/classes/third_caster.py,
+                dnd_sim/rules/classes/fighter/subclasses/eldritch_knight.py,
+                dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py,
+                dnd_sim/rules/classes/fighter/features.py,
+                dnd_sim/rules/classes/rogue/features.py,
+                dnd_sim/rules/spells/preparation.py,
+                dnd_sim/rules/saves.py,
+                dnd_sim/engine/combat/attack.py
+  Verificación: tests/arquitectura/test_arquitectura.py, tools/capas.py, tests
+                dirigidos EK/AT, suite completa
+  Commit:       "O43a: plan de refactor EK-AT y reconocimiento"
+  Decisiones:   - ThirdCasterFeatures base genérica para EK, AT, Paladin, Ranger
+                - make_third_caster_def factory con tabla custom por clase
+                - Hooks estándar: war_magic_options, eldritch_strike_mark/save,
+                  magical_ambush_save, versatile_trickster_extra_target,
+                  spell_thief_intercept
+                - ConcentrationTrait mixin para PJ lanzadores
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/third_caster.py
+                dnd_sim/rules/classes/fighter/subclasses/eldritch_knight.py
+                dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py
+                dnd_sim/rules/classes/fighter/features.py
+                dnd_sim/rules/classes/rogue/features.py
+                dnd_sim/rules/spells/preparation.py
+                dnd_sim/rules/saves.py
+                dnd_sim/engine/combat/attack.py
+
+## Respuestas K1-K10 (O43a)
+
+**K1 — Código duplicado entre apply_eldritch_knight y apply_arcane_trickster: qué se puede unificar en ThirdCasterFeatures.**
+- Ambos llaman `aplicar_lanzamiento` con `ELDRITCH_KNIGHT_SPELLS` / `ARCANE_TRICKSTER_SPELLS` (creados con `make_third_caster_def`).
+- Ambos validan nivel >= 3, buscan rasgo base (FighterFeatures / RogueFeatures), crean trait con `owner = pj` y `pj.traits.append(trait)`.
+- EK usa `ELDRITCH_KNIGHT_SPELLS` (tabla EK para trucos/preparados), AT usa `ARCANE_TRICKSTER_SPELLS` (tabla AT).
+- Diferencia: AT valida Mage Hand obligatorio y cuenta trucos (incluye Mage Hand en el conteo), EK no tiene truco obligatorio.
+- **Unificable**: creación de trait base, llamada a `aplicar_lanzamiento`, registro en `pj.traits`. Diferencia en validación de trucos/preparados por tabla.
+
+**K2 — make_third_caster_def: cómo permite tablas custom por clase (EK vs AT vs Paladin vs Ranger).**
+- En `third_caster.py` línea 108-140: `make_third_caster_def(caracteristica="int", lista_clase="wizard", min_level=3, preparados_table=None, cantrips_table=None)`.
+- Si `preparados_table` es None, usa `AT_THIRD_CASTER_PREPARED`; si `cantrips_table` es None, usa `THIRD_CASTER_CANTRIPS` (tabla EK).
+- EK pasa `preparados_table=EK_THIRD_CASTER_PREPARED, cantrips_table=EK_THIRD_CASTER_CANTRIPS`.
+- AT pasa `preparados_table=AT_THIRD_CASTER_PREPARED, cantrips_table=AT_THIRD_CASTER_CANTRIPS`.
+- **Problema**: el alias genérico `THIRD_CASTER_CANTRIPS = EK_THIRD_CASTER_CANTRIPS` y `THIRD_CASTER_PREPARED = AT_THIRD_CASTER_PREPARED` crea confusión.
+- **Solución**: añadir `third_caster_prepared_by_class(class_name)` y `third_caster_cantrips_by_class(class_name)` que devuelvan la tabla correcta según clase.
+
+**K3 — Tablas de trucos/preparados por clase: EK (guerrero) vs AT (pícaro) vs Paladin vs Ranger (PHB 2024).**
+- EK (guerrero): trucos 0/0/2/2/2/2/2/2/2/3/3/3/3/3/3/3/3/3/3/3, preparados 0/0/3/4/4/4/5/6/6/7/8/8/9/10/10/11/11/11/12/13.
+- AT (pícaro): trucos 0/0/3/3/3/3/3/3/3/4/4/4/4/4/4/4/4/4/4/4, preparados 0/0/3/4/4/4/5/6/6/7/8/8/9/10/10/11/11/11/12/13.
+- Paladin (PHB 2024): nivel 2+ (no 3), característica CARISMA, lista paladin, progresión half caster (no third).
+- Ranger (PHB 2024): nivel 2+, característica SAB, lista ranger, progresión half caster.
+- **Nota**: Paladin y Ranger son "half caster" (1/2), no "third caster" (1/3). El módulo `third_caster.py` solo sirve para EK/AT. Para Paladin/Ranger hace falta `half_caster.py` o generalizar `make_third_caster_def` a `make_partial_caster_def(progresion="third"|"half")`.
+
+**K4 — Concentración en PJ: estado actual en rules/effects.py y qué falta para Bless/Mirror Image/Blink.**
+- `apply_concentration` en `rules/effects.py` línea 54-74: crea ConditionInstance con `Condition.CONCENTRATION`, duration_rounds, source.
+- `chequeo_concentracion_al_danio` línea 77-114: al recibir daño, salva CON CD max(10, daño//2), fallo = remueve concentración.
+- **Qué falta**: al perder concentración, los efectos en objetivos (Bless, Mirror Image, Blink) NO se limpian automáticamente.
+- **Solución**: `ConcentrationTrait` mixin con `on_lose_concentration(ctx)` que itere efectos del caster y los remueva. Hook `grant_*_modifiers` debe verificar `caster.conditions.has(Condition.CONCENTRATION)` antes de dar bonus.
+
+**K5 — Hooks estándar para terceros lanzadores: War Magic (EK 7/18), Eldritch Strike (EK 10), Magical Ambush (AT 9), Versatile Trickster (AT 13), Spell Thief (AT 17).**
+- War Magic (EK 7): `sustituir_ataque_por_hechizo(restantes, ctx)` devuelve `(accion, coste)` o None. Improved War Magic (18) añade hechizo 1-2 por 2 ataques.
+- Eldritch Strike (EK 10): `after_attack_roll` marca objetivo + `modificar_salvacion` da desventaja. Patrón: marca por nombre + caducidad ronda+2 (shortcut).
+- Magical Ambush (AT 9): `modificar_salvacion` en AT: si caster Invisible -> desventaja en save.
+- Versatile Trickster (AT 13): `trip_objetivos_adicionales` devuelve lista con 0-1 objetivo extra para Trip (Cunning Strike).
+- Spell Thief (AT 17): `spell_thief_intercept` en `saves.py` / `apply_condition`: reacción, salva INT del lanzador, éxito = niega efecto + roba hechizo.
+- **Hooks estándar necesarios**:
+  - `war_magic_options(attacker, ctx, rng) -> list[tuple[str, action, coste]]`
+  - `eldritch_strike_mark(target, ctx, rng)` + `eldritch_strike_save(target, ctx, rng)`
+  - `magical_ambush_save(target, ctx, rng) -> tuple[bool, bool, int]` (desventaja, consume, bonus)
+  - `versatile_trickster_extra_target(primary, ctx, rng) -> list[target]`
+  - `spell_thief_intercept(source, effect, ctx, rng) -> bool`
+
+**K6 — Spell Thief (AT 17): intercepción en saves.py y apply_condition; qué necesita.**
+- En `saves.py` línea 107-111: `modificar_salvacion` consulta rasgos del objetivo (duck-typing). AT implementa `modificar_salvacion` pero es para Magical Ambush.
+- Spell Thief necesita intercepción **antes** de la salvación del objetivo contra el hechizo del AT.
+- En `arcane_trickster.py` línea 204-280: `spell_thief_intercept(source, effect, ctx, rng)` devuelve True si intercepta.
+- Llama a `saving_throw(source, "int", dc, rng, ctx=ctx, magical=True)` para forzar salvación al lanzador.
+- Si falla: niega efecto contra AT, roba hechizo (añade a `caster.hechizos_robados`), bloquea al lanzador (`hechizos_bloqueados_spell_thief`).
+- **Integración**: en `saving_throw` / `apply_condition` añadir consulta a rasgos con hook `spell_thief_intercept` antes de procesar efecto mágico contra el AT.
+
+**K7 — Versatile Trickster (AT 13): segundo objetivo para Trip (Cunning Strike).**
+- En `arcane_trickster.py` línea 172-202: `trip_objetivos_adicionales(target, ctx)` devuelve lista con 0-1 enemigo extra.
+- Requisitos: enemigo vivo, hostil, distinto del primary, tamaño <= Large, pick uniforme.
+- Se usa en Cunning Strike Trip (RogueFeatures).
+- **Hook estándar**: `versatile_trickster_extra_target(primary_target, ctx, rng) -> list[target]`.
+
+**K8 — Preparación de hechizos EK/AT: reglas de validación, Mage Hand obligatorio, pool legal.**
+- EK: sin truco obligatorio. `preparar_hechizos` en `rules/spells/preparation.py` filtra por `hechizo_soportado`, escuelas (ninguna), espacios disponibles.
+- AT: Mage Hand OBLIGATORIO entre trucos (línea 82-85). `_validar_trucos` verifica count + presencia Mage Hand. `_trucos_iniciales` separa Mage Hand del pool, samplea el resto.
+- Ambos usan `aplicar_lanzamiento` -> `preparar_hechizos` con kwargs `trucos`/`hechizos` explícitos.
+- **Unificable**: lógica de preparación común en `ThirdCasterFeatures.prepare_spells(pj, lista, rng, trucos, spells)`.
+
+**K9 — SpellcastingDef para terceros lanzadores: progresión "third", característica INT, lista wizard, min_level 3.**
+- En `third_caster.py`: `make_third_caster_def` crea `SpellcastingDef(progresion="third", caracteristica="int", lista_clase="wizard", ...)`.
+- `SpellcastingDef` en `core/spellcasting.py` usa `spell_slots_for("third", level)` que devuelve tabla PHB 2024 1/3 caster.
+- EK y AT reusan el mismo `SpellcastingDef` factory con tablas diferentes.
+- **Extensión**: para Paladin/Ranger (half caster) hace falta `progresion="half"`, característica CHA/SAB, lista paladin/ranger, min_level 2.
+
+**K10 — Tests actuales EK/AT: qué cubren y qué falta para refactor sin romper RNG.**
+- Tests en `tests/clases/test_eldritch_knight.py` y `tests/clases/test_arcane_trickster.py`.
+- EK: War Magic, Improved War Magic, Eldritch Strike marca/save, War Bond/Arcane Charge (datos).
+- AT: Spellcasting, Magical Ambush, Versatile Trickster, Spell Thief, Mage Hand Legerdemain.
+O43b — Base genérica ThirdCasterFeatures (2026-12-09)
+  Qué:          ThirdCasterFeatures mixin en core/classes/third_caster.py.
+                Selectores por clase: third_caster_cantrips_by_class,
+                third_caster_prepared_by_class, third_caster_characteristic,
+                third_caster_spell_list, third_caster_min_level,
+                third_caster_progression.
+                Tablas half-caster para Paladin/Ranger.
+                Factory make_partial_caster_def(caster_class).
+                ThirdCasterFeatures como mixin (no hereda Trait, evita core->rules).
+  Ficheros:     dnd_sim/core/classes/third_caster.py (reescrito),
+                dnd_sim/core/classes/__init__.py (exports)
+  Verificación: arquitectura 3 OK; tests EK/AT 71 passed
+  Commit:       (parte de O43b)
+  Decisiones:   - ThirdCasterFeatures como mixin sin herencia Trait
+                - Selectores por clase con Literal types
+                - Tablas EK/AT/Paladin/Ranger en módulo
+                - Factory make_partial_caster_def(caster_class)
+  Revertir:     git checkout HEAD -- dnd_sim/core/classes/third_caster.py
+                dnd_sim/core/classes/__init__.py
+
+- **Para refactor**: mantener MISMO orden de consumo RNG. Tests con semillas fijas (RngMax/RngExplota/helpers.ctx). Verificar que dorado `subclase_fighter_eldritch_knight_17` y `subclase_rogue_arcane_trickster_17` no cambien.ESTADO ACTUAL (2026-12-07)
 ════════════════════════════════════════════════════════════════════
 
 ✅ Completado (todo en verde):

@@ -100,6 +100,15 @@ from .rules.classes.cleric.subclasses.arcana import (
 from .rules.classes.cleric.subclasses.grave import (
     GraveFeatures, apply_grave,
 )
+from .rules.classes.cleric.subclasses.order import (
+    OrderFeatures, apply_order,
+)
+from .rules.classes.cleric.subclasses.peace import (
+    PeaceFeatures, apply_peace,
+)
+from .rules.classes.cleric.subclasses.trickery import (
+    TrickeryFeatures, apply_trickery,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -176,6 +185,9 @@ __all__ = [
     "BloodFrenzy",
     "CLERIC_CLASS", "ClericFeatures",
     "GraveFeatures", "apply_grave",
+    "OrderFeatures", "apply_order",
+    "PeaceFeatures", "apply_peace",
+    "TrickeryFeatures", "apply_trickery",
     "CavalierFeatures",
     "ChampionFeatures",
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",

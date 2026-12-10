@@ -22,5 +22,474 @@
       "Canalizar Divinidad": 1,
       "Sacred Flame": 3
     }
+  },
+  "subclase_cleric_grave_17": {
+    "winner": "PJ",
+    "rounds": 7,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Ghoul": 0,
+      "ClerigoGrave": 56,
+      "Zombie": 0,
+      "Campeon": 160
+    },
+    "action_uses": {
+      "Multiattack": 18,
+      "Greatclub": 7,
+      "Javelin": 6,
+      "Sacred Flame": 1,
+      "Slam": 1,
+      "Esquivar": 2,
+      "Oleada de Acción": 2,
+      "Harm": 1,
+      "Sunbeam": 1,
+      "Tomar Aliento": 1,
+      "Death Ward": 1,
+      "Fire Storm": 1,
+      "Guidance": 1
+    }
+  },
+  "subclase_fighter_arcane_archer_18": {
+    "winner": "PJ",
+    "rounds": 8,
+    "survivors": {
+      "ArcaneArcher": 150,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Multiattack": 15,
+      "Oleada de Acción": 2,
+      "Javelin": 3,
+      "Tomar Aliento": 2
+    }
+  },
+  "subclase_fighter_battle_master_18": {
+    "winner": "PJ",
+    "rounds": 8,
+    "survivors": {
+      "Ogre": 0,
+      "MaestroBatalla": 146,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 3,
+      "Esquivar": 1,
+      "Tomar Aliento": 2,
+      "Multiattack": 16,
+      "Ataque de Engaño": 3,
+      "Javelin": 1,
+      "Oleada de Acción": 2
+    }
+  },
+  "subclase_fighter_cavalier_18": {
+    "winner": "PJ",
+    "rounds": 8,
+    "survivors": {
+      "Ogre": 0,
+      "Cavalier": 170,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 4,
+      "Esquivar": 3,
+      "Tomar Aliento": 4,
+      "Multiattack": 14,
+      "Oleada de Acción": 2,
+      "Javelin": 2
+    }
+  },
+  "subclase_fighter_champion_18": {
+    "winner": "PJ",
+    "rounds": 6,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Campeon": 149
+    },
+    "action_uses": {
+      "Multiattack": 14,
+      "Esquivar": 1,
+      "Tomar Aliento": 3,
+      "Javelin": 2,
+      "Oleada de Acción": 2
+    }
+  },
+  "subclase_fighter_eldritch_knight_18": {
+    "winner": "PJ",
+    "rounds": 13,
+    "survivors": {
+      "Ogre": 0,
+      "EldritchKnight": 103,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 4,
+      "Esquivar": 1,
+      "Tomar Aliento": 4,
+      "Multiattack": 17,
+      "Fire Bolt": 2,
+      "Oleada de Acción": 2,
+      "Javelin": 5,
+      "Magic Missile": 2,
+      "Fireball": 1,
+      "Ray of Frost": 2
+    }
+  },
+  "subclase_fighter_psi_warrior_18": {
+    "winner": "PJ",
+    "rounds": 10,
+    "survivors": {
+      "Ogre": 0,
+      "PsiWarrior": 160,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 3,
+      "Esquivar": 2,
+      "Tomar Aliento": 1,
+      "Multiattack": 16,
+      "Bulwark of Force": 1,
+      "Javelin": 2,
+      "Oleada de Acción": 2,
+      "Telekinetic Master": 1,
+      "Ataque de Telekinetic Master": 5
+    }
+  },
+  "subclase_fighter_rune_knight_18": {
+    "winner": "PJ",
+    "rounds": 5,
+    "survivors": {
+      "Ogre": 0,
+      "RuneKnight": 170,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 1,
+      "Multiattack": 7,
+      "Frost Rune": 1,
+      "Javelin": 1,
+      "Giant's Might": 1,
+      "Hill Rune": 1,
+      "Tomar Aliento": 1
+    }
+  },
+  "subclase_fighter_samurai_18": {
+    "winner": "PJ",
+    "rounds": 8,
+    "survivors": {
+      "Ogre": 0,
+      "Samurai": 160,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Greatclub": 3,
+      "Esquivar": 1,
+      "Tomar Aliento": 3,
+      "Multiattack": 15,
+      "Javelin": 3,
+      "Oleada de Acción": 1
+    }
+  },
+  "subclase_monk_drunken_master_17": {
+    "winner": "PJ",
+    "rounds": 14,
+    "survivors": {
+      "DrunkenMaster": 122,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 14,
+      "Multiattack": 9,
+      "Esquivar": 2,
+      "Javelin": 1,
+      "Greatclub": 3
+    }
+  },
+  "subclase_monk_four_elements_17": {
+    "winner": "PJ",
+    "rounds": 8,
+    "survivors": {
+      "FourElements": 126,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 8,
+      "Greatclub": 1,
+      "Multiattack": 5,
+      "Javelin": 1
+    }
+  },
+  "subclase_monk_kensei_17": {
+    "winner": "PJ",
+    "rounds": 15,
+    "survivors": {
+      "Kensei": 175,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Katana kensei": 7,
+      "Multiattack": 14,
+      "Arco largo kensei": 8
+    }
+  },
+  "subclase_monk_long_death_17": {
+    "winner": "PJ",
+    "rounds": 16,
+    "survivors": {
+      "LongDeath": 99,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 16,
+      "Multiattack": 11,
+      "Esquivar": 2,
+      "Javelin": 1,
+      "Greatclub": 3
+    }
+  },
+  "subclase_monk_mercy_17": {
+    "winner": "PJ",
+    "rounds": 15,
+    "survivors": {
+      "Mercy": 118,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 15,
+      "Multiattack": 12,
+      "Javelin": 2,
+      "Greatclub": 1,
+      "Esquivar": 1
+    }
+  },
+  "subclase_monk_open_hand_17": {
+    "winner": "PJ",
+    "rounds": 16,
+    "survivors": {
+      "OpenHand": 104,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 16,
+      "Multiattack": 11,
+      "Esquivar": 2,
+      "Javelin": 1,
+      "Greatclub": 3
+    }
+  },
+  "subclase_monk_shadow_17": {
+    "winner": "PJ",
+    "rounds": 16,
+    "survivors": {
+      "Shadow": 94,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Golpe sin armas": 16,
+      "Multiattack": 11,
+      "Esquivar": 2,
+      "Javelin": 1,
+      "Greatclub": 3
+    }
+  },
+  "subclase_monk_sun_soul_17": {
+    "winner": "PJ",
+    "rounds": 18,
+    "survivors": {
+      "SunSoul": 111,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Radiant Sun Bolt": 16,
+      "Greatclub": 5,
+      "Multiattack": 16,
+      "Javelin": 4,
+      "Esquivar": 1
+    }
+  },
+  "subclase_rogue_arcane_trickster_17": {
+    "winner": "PJ",
+    "rounds": 12,
+    "survivors": {
+      "ArcaneTrickster": 175,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Ray of Frost": 2,
+      "Greatclub": 2,
+      "Multiattack": 11,
+      "Daga": 2,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 1,
+      "Inflict Wounds": 1,
+      "Esquivar": 2,
+      "Faerie Fire": 2,
+      "Puntería Firme": 3,
+      "Thunderwave": 1,
+      "Vicious Mockery": 1,
+      "Heroism": 1,
+      "Scorching Ray": 1
+    }
+  },
+  "subclase_rogue_assassin_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Gladiator": 0,
+      "Assassin": 35,
+      "Ogre": 0
+    },
+    "action_uses": {
+      "Multiattack": 10,
+      "Daga": 10,
+      "Acción Astuta: Esconderse": 1,
+      "Greatclub": 6,
+      "Puntería Firme": 3,
+      "Esquivar": 2,
+      "Javelin": 1
+    }
+  },
+  "subclase_rogue_inquisitive_17": {
+    "winner": "PJ",
+    "rounds": 14,
+    "survivors": {
+      "Inquisitive": 56,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Daga": 6,
+      "Greatclub": 4,
+      "Multiattack": 11,
+      "Arco corto": 8,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 2,
+      "Esquivar": 1,
+      "Puntería Firme": 6,
+      "Lucha Perspicaz": 2
+    }
+  },
+  "subclase_rogue_mastermind_17": {
+    "winner": "PJ",
+    "rounds": 16,
+    "survivors": {
+      "Mastermind": 91,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Daga": 9,
+      "Greatclub": 7,
+      "Multiattack": 14,
+      "Puntería Firme": 8,
+      "Javelin": 5,
+      "Esquivar": 2,
+      "Acción Astuta: Esconderse": 4,
+      "Ballesta de mano": 5
+    }
+  },
+  "subclase_rogue_phantom_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Phantom": 89,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Daga": 5,
+      "Caminar Fantasmal": 1,
+      "Greatclub": 4,
+      "Multiattack": 10,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 1,
+      "Ballesta de mano": 5,
+      "Esquivar": 2,
+      "Puntería Firme": 1
+    }
+  },
+  "subclase_rogue_scout_17": {
+    "winner": "PJ",
+    "rounds": 16,
+    "survivors": {
+      "Gladiator": 0,
+      "Scout": 128,
+      "Ogre": 0
+    },
+    "action_uses": {
+      "Multiattack": 12,
+      "Daga": 6,
+      "Golpe Repentino": 6,
+      "Greatclub": 8,
+      "Arco corto": 8,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 6,
+      "Puntería Firme": 6
+    }
+  },
+  "subclase_rogue_soulknife_17": {
+    "winner": "PJ",
+    "rounds": 13,
+    "survivors": {
+      "Soulknife": 76,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Psychic Blade": 12,
+      "Greatclub": 3,
+      "Multiattack": 9,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 1,
+      "Puntería Firme": 4,
+      "Esquivar": 1
+    }
+  },
+  "subclase_rogue_swashbuckler_17": {
+    "winner": "PJ",
+    "rounds": 10,
+    "survivors": {
+      "Swashbuckler": 57,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Espada corta": 4,
+      "Acción Astuta: Esconderse": 1,
+      "Greatclub": 3,
+      "Multiattack": 7,
+      "Daga": 4,
+      "Panache": 2,
+      "Puntería Firme": 2,
+      "Javelin": 1
+    }
+  },
+  "subclase_rogue_thief_17": {
+    "winner": "PJ",
+    "rounds": 7,
+    "survivors": {
+      "Thief": 76,
+      "Ogre": 0,
+      "Gladiator": 0
+    },
+    "action_uses": {
+      "Daga": 8,
+      "Greatclub": 3,
+      "Multiattack": 3,
+      "Acción Astuta: Esconderse": 1,
+      "Javelin": 2,
+      "Esquivar": 1,
+      "Puntería Firme": 1
+    }
   }
 }

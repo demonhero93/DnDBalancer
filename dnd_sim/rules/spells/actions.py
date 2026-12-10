@@ -12,12 +12,14 @@ from ...core.dice import roll_dice
 from ...core.randomness import pick, sample
 from ...core.targeting import valid_targets
 from ...core.classes.cleric import spell_save_dc
+from ...core.log import log_line as _log_line
 from ..usage import ActionUsage
 from .effects import _tiene_estado, apply_concentration
 from .reactions import trigger_reaction
 from ..saves import saving_throw
 from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
 from dnd_sim.core.enums import DamageType, parse_damage_type
+from dnd_sim.rules.traits.base import Trait
 
 
 def _romper_invisibilidad_al_lanzar(context: CombatContext) -> None:
@@ -87,6 +89,7 @@ class SpellAttackAction(CombatAction):
                 return
             target = pick(context.rng, enemies)
             log = context.log if (context.log is not None) else None
+            print(f"DEBUG SpellAttackAction: executing {atk.name} on {target.name}")
             attack_roll(context.actor, target, atk, context.rng, log, ctx=context)
 
 
@@ -568,6 +571,219 @@ class AuraOfLifeAction(CombatAction):
             caster.traits = list(getattr(caster, "traits", None) or []) + [aura_trait]
 
 
+class HeroismTrait(Trait):
+    """Trait que otorga Heroism: PG temporales al inicio del turno + inmunidad a Asustado.
+    
+    Se añade al objetivo cuando se lanza Heroism. Se elimina cuando el lanzador
+    pierde la concentración.
+    """
+    name: str = "Heroism"
+    
+    def __init__(self, caster: Any, wis_mod: int):
+        super().__init__()
+        self.caster = caster
+        self.wis_mod = max(1, wis_mod)  # mínimo 1 PG temporal
+        self.owner = None  # se asigna al añadirse al objetivo
+    
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Al inicio del turno del objetivo: otorga PG temporales = mod SAB del lanzador."""
+        if actor is not self.owner:
+            return
+        # PG temporales no se acumulan: max(actual, nuevo)
+        current_temp = int(getattr(actor, "temp_hp", 0) or 0)
+        actor.temp_hp = max(current_temp, self.wis_mod)
+        _log_line(ctx, f"Heroism: {actor.name} gana {self.wis_mod} PG temporales (total {actor.temp_hp})")
+    
+    def blocks_condition(self, condition: Any, ctx: Any = None) -> bool:
+        """Inmunidad a la condición Asustado (Frightened)."""
+        from ..conditions import Condition
+        return condition is Condition.FRIGHTENED
+    
+    def remover(self) -> None:
+        """Limpieza cuando se pierde la concentración."""
+        # Los PG temporales se mantienen hasta que se consuman o termine el combate
+        pass
+
+
+@dataclass
+class HeroismAction(CombatAction):
+    """Heroism: concentración, 1 minuto. Objetivo gana PG temporales = mod SAB
+    al inicio de cada turno + inmunidad a Asustado.
+    
+    Se rastrea en caster.heroism_targets para limpieza al perder concentración.
+    """
+    spell: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Heroísmo"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+
+    def _aliados(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            aliados.append(c)
+        return aliados
+
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False
+        except Exception:
+            pass
+        return bool(self._aliados(context))
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Seleccionar objetivo (un aliado)
+        aliados = self._aliados(context)
+        if not aliados:
+            return
+        objetivo = pick(context.rng, aliados) if len(aliados) > 1 else aliados[0]
+        caster = context.actor
+        # Calcular mod SAB del caster
+        wis_mod = max(1, caster.abilities.mod("wis"))
+        # Añadir trait Heroism al objetivo
+        from ...traits.base import Trait
+        heroism_trait = HeroismTrait(caster, wis_mod)
+        objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [heroism_trait]
+        heroism_trait.owner = objetivo
+        # Rastrear en caster para limpieza al perder concentración
+        if not hasattr(caster, "heroism_targets"):
+            caster.heroism_targets = {}
+        caster.heroism_targets[objetivo] = heroism_trait
+        _log_line(context, f"{caster.name} lanza Heroism sobre {objetivo.name}: "
+                           f"+{wis_mod} PG temporales/turno, inmunidad a Asustado")
+
+
+@dataclass
+class EmbodimentOfLawAction(CombatAction):
+    """Embodiment of the Law (Order Domain nivel 6): permite lanzar un hechizo
+    de encantamiento (tiempo normal 1 acción) como acción adicional gastando 1 uso.
+    
+    Usos = max(1, mod SAB), se recargan en reset(). Compite por pick uniforme.
+    Respeta R5: tras lanzar hechizo como acción adicional, solo truco 1 acción.
+    """
+    action_type: ActionType = ActionType.BONUS_ACTION
+    name: str = "Embodiment of the Law"
+    usage: ActionUsage | None = None
+    concentration: bool = False
+    es_accion_magia: bool = True  # marca para regla R5
+
+    def _hechizos_elegibles(self, caster: Any) -> list:
+        """Hechizos de encantamiento preparados con tiempo 1 acción y slot >= 1."""
+        elegibles = []
+        for spell in getattr(caster, "preparados", []):
+            if getattr(spell, "level", 0) >= 1:
+                school = getattr(spell, "school", "")
+                if school == "enchantment":
+                    casting_time = getattr(spell, "casting_time", "").lower()
+                    if "1 action" in casting_time or casting_time == "action":
+                        elegibles.append(spell)
+        return elegibles
+
+    def can_use(self, *args, **kwargs) -> bool:
+        # Verificar recursos de turno (acción adicional)
+        resources = kwargs.get("resources")
+        context = kwargs.get("context") or kwargs.get("ctx")
+        for arg in args:
+            if isinstance(arg, TurnResources):
+                resources = arg
+            elif hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        if resources is None and context is not None:
+            resources = getattr(context, "resources", None)
+        if resources is not None:
+            try:
+                if not resources.can_use(self.action_type):
+                    return False
+            except Exception:
+                pass
+        # Verificar regla R5: si ya lanzó hechizo como acción adicional, no puede
+        if resources is not None and getattr(resources, "bonus_action_spell_cast", False):
+            return False
+        # Buscar OrderFeatures para verificar usos
+        actor = None
+        if context is not None:
+            actor = getattr(context, "actor", None)
+        if actor is None:
+            for arg in args:
+                if hasattr(arg, "actor"):
+                    actor = arg.actor
+                    break
+        if actor is None:
+            return False
+        # Encontrar OrderFeatures
+        order_trait = None
+        for trait in getattr(actor, "traits", None) or []:
+            from dnd_sim.rules.classes.cleric.subclasses.order import OrderFeatures
+            if isinstance(trait, OrderFeatures):
+                order_trait = trait
+                break
+        if order_trait is None or order_trait.embodiment_current <= 0:
+            return False
+        # Verificar que hay hechizos elegibles
+        elegibles = self._hechizos_elegibles(actor)
+        return bool(elegibles)
+
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        actor = context.actor
+        # Encontrar OrderFeatures
+        order_trait = None
+        for trait in getattr(actor, "traits", None) or []:
+            from dnd_sim.rules.classes.cleric.subclasses.order import OrderFeatures
+            if isinstance(trait, OrderFeatures):
+                order_trait = trait
+                break
+        if order_trait is None or order_trait.embodiment_current <= 0:
+            return
+        # Hechizos elegibles
+        elegibles = self._hechizos_elegibles(actor)
+        if not elegibles:
+            return
+        # Pick uniforme entre elegibles
+        spell = pick(context.rng, elegibles) if len(elegibles) > 1 else elegibles[0]
+        # Gastar uso
+        order_trait.use_embodiment()
+        # Marcar que se lanzó hechizo como acción adicional (regla R5)
+        if context.resources is not None:
+            context.resources.bonus_action_spell_cast = True
+        # Lanzar el hechizo sin gastar slot (se gasta en la ejecución real)
+        # Usar la lógica de SpellAction pero con slot_level del hechizo
+        slot_level = spell.level
+        from .caster import spell_action
+        interno = spell_action(spell, actor.spellcasting_pc.sc, slot_level=slot_level)
+        if interno is None:
+            return
+        # Marcar como acción adicional para el efecto
+        interno.action_type = ActionType.BONUS_ACTION
+        interno.execute(context)
+        _log_line(context, f"{actor.name} usa Embodiment of the Law: "
+                           f"{spell.name} como acción adicional (usa 1 uso)")
+
+
 @dataclass
 class SpellAction(CombatAction):
     """Lanzamiento de un hechizo.
@@ -826,6 +1042,8 @@ class DeathWardAction(CombatAction):
         from ..traits.base import Trait
         class _DeathWardTrait(Trait):
             name: str = "Death Ward"
+            def __post_init__(self):
+                self.name = "Death Ward"
             def on_reduced_to_zero_hp(self, owner, amount, damage_type, source, crit, ctx, rng):
                 if getattr(owner, "has_death_ward", False):
                     owner.has_death_ward = False
@@ -835,6 +1053,7 @@ class DeathWardAction(CombatAction):
                     return 1  # nuevo HP
                 return None
         ward_trait = _DeathWardTrait()
+        ward_trait.name = "Death Ward"  # ensure name is set
         objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [ward_trait]
         _log_line(context, f"{context.actor.name} usa Death Ward en {objetivo.name}: "
                            f"protegido contra la muerte (8 horas)")
@@ -893,7 +1112,6 @@ class RayOfEnfeeblementAction(CombatAction):
         objetivo = pick(context.rng, enemigos)
         # Save CON
         dc = spell_save_dc(self.spell.slot_level or 2, context.actor.abilities.mod("wis"))
-        from ....saves import saving_throw
         sr = saving_throw(objetivo, "con", dc, context.rng, ctx=context, magical=True)
         # Daño base
         slot = self.spell.slot_level or 2
@@ -902,14 +1120,12 @@ class RayOfEnfeeblementAction(CombatAction):
         if sr.success:
             daño = daño // 2
             _log_line(context, f"{context.actor.name} Ray of Enfeeblement en {objetivo.name}: "
-                           f"save CON {sr.total} vs CD {dc}, {daño} necrótico, sin efecto adicional")
+                           f"salvación CON {sr.total} vs CD {dc}, {daño} necrótico, sin efecto adicional")
         else:
             _log_line(context, f"{context.actor.name} Ray of Enfeeblement en {objetivo.name}: "
                            f"falla CON {sr.total} vs CD {dc}, {daño} necrótico, half weapon damage")
         # Infligir daño necrótico
-        from ....core.enums import DamageType, parse_damage_type
         dt = parse_damage_type("necrotic")
-        from ....damage import apply_damage_modifiers, inflict_damage
         daño_final = apply_damage_modifiers(daño, dt, objetivo, magical=True)
         inflict_damage(objetivo, daño_final, dt, source=context.actor, ctx=context, rng=context.rng, magical=True)
         # Si falló la save, añadir trait half weapon damage
@@ -933,3 +1149,377 @@ class RayOfEnfeeblementAction(CombatAction):
             trait = _RayOfEnfeeblementTrait()
             objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [trait]
         _log_line(context, f"{context.actor.name} lanza Ray of Enfeeblement sobre {objetivo.name}")
+
+
+# --- Peace Domain Spell Actions ---
+
+@dataclass
+class SanctuaryTrait(Trait):
+    """Trait para Sanctuary: ventaja en salvaciones, ataques contra el objetivo requieren save SAB."""
+    name: str = "Sanctuary"
+    
+    def __init__(self, caster: Any, dc: int, rng: Any):
+        super().__init__()
+        self.caster = caster
+        self.dc = dc
+        self.rng = rng
+        self.owner = None  # se asigna al añadirse al objetivo
+    
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None, ctx: Any = None) -> None:
+        """Ventaja en todas las salvaciones."""
+        if target is self.owner:
+            mods.advantage_sources.append("Sanctuary")
+
+
+@dataclass
+class SanctuaryAction(CombatAction):
+    """Sanctuary: acción adicional, 1 minuto. Objetivo tiene ventaja en salvaciones
+    y los ataques contra él requieren salvación SAB (CD del lanzador) o fallan."""
+    
+    spell: Any = None
+    action_type: ActionType = ActionType.BONUS_ACTION
+    name: str = "Sagrario"
+    usage: ActionUsage | None = None
+    concentration: bool = False
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+    
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            # Solo si no tiene Sanctuary activo
+            if getattr(c, "has_sanctuary", False):
+                continue
+            aliados.append(c)
+        return aliados
+    
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        return bool(self._aliados_objetivo(context))
+    
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        aliados = self._aliados_objetivo(context)
+        if not aliados:
+            return
+        objetivo = pick(context.rng, aliados) if len(aliados) > 1 else aliados[0]
+        caster = context.actor
+        # Calcular CD
+        dc = spell_save_dc(self.spell.slot_level or 1, caster.abilities.mod("wis"))
+        # Añadir trait Sanctuary al objetivo
+        sanctuary_trait = SanctuaryTrait(caster, dc, context.rng)
+        objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [sanctuary_trait]
+        sanctuary_trait.owner = objetivo
+        objetivo.has_sanctuary = True
+        # Rastrear en caster para limpieza (opcional)
+        if not hasattr(caster, "sanctuary_targets"):
+            caster.sanctuary_targets = {}
+        caster.sanctuary_targets[objetivo] = sanctuary_trait
+        _log_line(context, f"{caster.name} lanza Sanctuary sobre {objetivo.name}: "
+                           f"ventaja en salvaciones, ataques requieren save SAB CD {dc} (10 rondas)")
+
+
+class WardingBondTrait(Trait):
+    """Trait para Warding Bond: +1 CA/salvaciones, Resistencia, daño reflejado al Clérigo."""
+    name: str = "Warding Bond"
+    
+    def __init__(self, caster: Any):
+        super().__init__()
+        self.caster = caster
+        self.owner = None  # se asigna al añadirse al objetivo
+    
+    def grant_ac_modifiers(self, mods: Any, target: Any, ctx: Any = None) -> None:
+        if target is self.owner:
+            mods.ac_bonus += 1
+    
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None, ctx: Any = None) -> None:
+        if target is self.owner:
+            mods.save_bonus += 1
+    
+    def modify_incoming_damage(self, damage: int, damage_type: Any, target: Any,
+                                attacker: Any, ctx: Any = None) -> int:
+        if target is self.owner:
+            return damage // 2  # Resistencia
+        return damage
+    
+    def after_damage_taken(self, target: Any, attacker: Any, damage: int,
+                            damage_type: Any, ctx: Any = None, rng: Any = None) -> None:
+        if target is not self.owner:
+            return
+        if damage <= 0:
+            return
+        owner = self.caster
+        if owner is None or not getattr(owner, "alive", True):
+            return
+        # El Clérigo recibe el mismo daño (tipo original, sin Resistencia)
+        from ...damage import apply_damage_modifiers, inflict_damage
+        from ....core.enums import DamageType, parse_damage_type
+        dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
+        daño_reflejado = apply_damage_modifiers(damage, dt, owner, magical=getattr(ctx, "magical", False))
+        inflict_damage(owner, daño_reflejado, dt, source=attacker, ctx=ctx, rng=rng, magical=getattr(ctx, "magical", False))
+        _log_line(ctx, f"Warding Bond: {owner.name} recibe {daño_reflejado} daño reflejado de {target.name}")
+
+
+@dataclass
+class WardingBondAction(CombatAction):
+    """Warding Bond: acción, 1 hora. +1 CA/salvaciones, Resistencia al daño.
+    Cuando el objetivo recibe daño, el Clérigo recibe el mismo daño."""
+    
+    spell: Any = None
+    caster: Any = None  # PCSpellcasting
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Vínculo Protector"
+    usage: ActionUsage | None = None
+    concentration: bool = False
+    duration_rounds: int = 600  # 1 hora = 600 rondas
+    
+    def _aliados_objetivo(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            # Solo si no tiene Warding Bond activo
+            if getattr(c, "has_warding_bond", False):
+                continue
+            aliados.append(c)
+        return aliados
+    
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        return bool(self._aliados_objetivo(context))
+    
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        aliados = self._aliados_objetivo(context)
+        if not aliados:
+            return
+        objetivo = pick(context.rng, aliados) if len(aliados) > 1 else aliados[0]
+        caster = context.actor
+        # Añadir trait Warding Bond al objetivo
+        warding_bond_trait = WardingBondTrait(caster)
+        objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [warding_bond_trait]
+        warding_bond_trait.owner = objetivo
+        objetivo.has_warding_bond = True
+        _log_line(context, f"{caster.name} lanza Warding Bond sobre {objetivo.name}: "
+                           f"+1 CA/salvaciones, Resistencia, daño reflejado al Clérigo (1 hora)")
+
+
+class BeaconOfHopeTrait(Trait):
+    """Trait para Beacon of Hope: curación máxima, ventaja en salvaciones SAB y tiradas de muerte."""
+    name: str = "Beacon of Hope"
+    
+    def __init__(self, caster: Any):
+        super().__init__()
+        self.caster = caster
+        self.owner = None  # se asigna al añadirse al caster
+    
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None, ctx: Any = None) -> None:
+        if not self._es_aliado_en_rango(target, ctx):
+            return
+        if ability == "wis" or kind == "death_save":
+            mods.advantage_sources.append("Beacon of Hope")
+    
+    def _es_aliado_en_rango(self, criatura: Any, ctx: Any) -> bool:
+        owner = self.caster
+        if owner is None or criatura is owner:
+            return True
+        try:
+            if owner.is_hostile_to(criatura):
+                return False
+        except Exception:
+            return False
+        return getattr(criatura, "alive", True)
+
+
+@dataclass
+class BeaconOfHopeAction(CombatAction):
+    """Beacon of Hope: concentración, 1 minuto. Aliados a 30 ft: curación máxima
+    (dados al máximo), ventaja en salvaciones de Sabiduría y tiradas de muerte."""
+    
+    spell: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Faro de Esperanza"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+    
+    def _aliados(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            aliados.append(c)
+        return aliados
+    
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False
+        except Exception:
+            pass
+        return bool(self._aliados(context))
+    
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Añadir trait al caster para los hooks
+        beacon_trait = BeaconOfHopeTrait(context.actor)
+        context.actor.traits = list(getattr(context.actor, "traits", None) or []) + [beacon_trait]
+        beacon_trait.owner = context.actor
+        context.actor.beacon_of_hope_active = True
+        _log_line(context, f"{context.actor.name} activa Beacon of Hope: "
+                           f"curación máxima, ventaja en SAB/muerte para aliados a 30 ft (10 rondas)")
+
+
+class AuraOfPurityTrait(Trait):
+    """Trait para Aura of Purity: Resistencia veneno, Inmune Envenenado,
+    Ventaja en salvaciones vs Envenenado/Paralizado/Aturdido/Inconsciente/Encantado/Asustado."""
+    name: str = "Aura of Purity"
+    
+    def __init__(self, caster: Any):
+        super().__init__()
+        self.caster = caster
+        self.owner = None  # se asigna al añadirse al caster
+    
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None, ctx: Any = None) -> None:
+        if not self._es_aliado_en_rango(target, ctx):
+            return
+        condiciones_con_ventaja = {"poisoned", "paralyzed", "stunned", "unconscious", "charmed", "frightened"}
+        if kind and kind.lower() in condiciones_con_ventaja:
+            mods.advantage_sources.append("Aura of Purity")
+    
+    def modify_incoming_damage(self, damage: int, damage_type: Any, target: Any,
+                                attacker: Any, ctx: Any = None) -> int:
+        if not self._es_aliado_en_rango(target, ctx):
+            return damage
+        from ....core.enums import DamageType, parse_damage_type
+        dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
+        if dt == DamageType.POISON:
+            return damage // 2  # Resistencia a veneno
+        return damage
+    
+    def _es_aliado_en_rango(self, criatura: Any, ctx: Any) -> bool:
+        owner = self.caster
+        if owner is None or criatura is owner:
+            return True
+        try:
+            if owner.is_hostile_to(criatura):
+                return False
+        except Exception:
+            return False
+        return getattr(criatura, "alive", True)
+    
+    def blocks_condition(self, condition: Any, ctx: Any = None) -> bool:
+        """Inmunidad a Envenenado (Poisoned)."""
+        from ...conditions import Condition
+        return condition is Condition.POISONED
+
+
+@dataclass
+class AuraOfPurityAction(CombatAction):
+    """Aura of Purity: concentración, 1 minuto. Aliados a 30 ft: Resistencia a veneno,
+    Inmunidad a Envenenado, Ventaja en salvaciones vs Envenenado/Paralizado/Aturdido/
+    Inconsciente/Encantado/Asustado."""
+    
+    spell: Any = None
+    action_type: ActionType = ActionType.ACTION
+    name: str = "Aura de Pureza"
+    usage: ActionUsage | None = None
+    concentration: bool = True
+    duration_rounds: int = 10  # 1 minuto = 10 rondas
+    
+    def _aliados(self, context: CombatContext) -> list:
+        actor = context.actor
+        enemigos = valid_targets(actor, ctx=context)
+        aliados = []
+        for c in getattr(context, "combatants", None) or []:
+            if c in enemigos:
+                continue
+            if getattr(c, "dead", False):
+                continue
+            aliados.append(c)
+        return aliados
+    
+    def can_use(self, *args, **kwargs) -> bool:
+        usage = getattr(self, "usage", None)
+        if usage is not None and not usage.available:
+            return False
+        context = None
+        for arg in args:
+            if hasattr(arg, "rng") and hasattr(arg, "actor"):
+                context = arg
+        context = context or kwargs.get("context") or kwargs.get("ctx")
+        if context is None:
+            return True
+        caster = context.actor
+        try:
+            if caster.conditions.has(Condition.CONCENTRATION):
+                return False
+        except Exception:
+            pass
+        return bool(self._aliados(context))
+    
+    def execute(self, context: CombatContext) -> None:
+        if not actor_is_alive(context):
+            return
+        _romper_invisibilidad_al_lanzar(context)
+        apply_concentration(context.actor, context, self.duration_rounds)
+        # Añadir trait al caster para los hooks
+        aura_trait = AuraOfPurityTrait(context.actor)
+        context.actor.traits = list(getattr(context.actor, "traits", None) or []) + [aura_trait]
+        aura_trait.owner = context.actor
+        context.actor.aura_of_purity_active = True
+        _log_line(context, f"{context.actor.name} activa Aura of Purity: "
+                           f"Resistencia veneno, Inmune Envenenado, ventaja vs condiciones para aliados a 30 ft (10 rondas)")

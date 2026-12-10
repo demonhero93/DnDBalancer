@@ -99,7 +99,8 @@ guarida. Ya congelado: Bárbaro (10 subclases), Guerrero (8), Pícaro
 base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
 Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
-Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1), **Forge Domain** (1), **Grave Domain** (1) — **5 subclases**;
+Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1), **Forge Domain** (1), **Grave Domain** (1), **Order Domain** (1), **Peace Domain** (1), **Trickery Domain** (1) — **8 subclases**;
+
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
 
@@ -113,6 +114,22 @@ Temerario (0.5), utilitarias (0.05).
   líneas), `## PLAN OPTIMIZACIÓN` ([ ]/[x]), `## DUDAS DE REGLA`,
   `## PENDIENTES CONOCIDOS`. Al cerrar: marca `[x]`, actualiza SIGUIENTE,
   mueve lo hecho a PASOS-ANTERIORES.txt.
+
+## §8 Trabaja de forma económica en peticiones y tokens, porque el proveedor tiene límites de tasa (HTTP 429)
+1. Antes de empezar, haz un plan corto y ejecútalo por pasos pequeños.
+   Una tarea o un archivo a la vez, sin saltar entre muchos frentes.
+2. No leas archivos completos si no hace falta. Usa búsquedas (grep/glob)
+   y lee solo los rangos de líneas relevantes.
+3. No lances subagentes ni tareas en paralelo. Haz las llamadas a
+   herramientas de una en una.
+4. Agrupa las ediciones: un solo cambio por archivo en lugar de muchos
+   parches pequeños.
+5. No vuelvas a leer ni a verificar lo que ya revisaste, salvo que haya
+   cambiado.
+6. Si recibes un error 429 o de límite de tasa, NO reintentes de inmediato
+   ni en bucle. Detente, dime qué tarea estabas haciendo y qué falta, y
+   espera a que te diga que continúe.
+7. Mantén tus respuestas breves y evita repetir código que no cambió.
 
 ## Verificacion al cerrar cada paso
 

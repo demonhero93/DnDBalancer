@@ -202,6 +202,59 @@ GRAVE_DOMAIN_SPELLS: dict[int, list[str]] = {
 }
 
 
+#: Hechizos de dominio Order (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2014 (TCoE, no hay versión 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune,
+#: Dominate Person: filtrados (sin efecto de combate modelable).
+ORDER_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["command", "heroism", "hold-person", "zone-of-truth"],
+    5: ["mass-healing-word", "slow"],
+    7: ["compulsion", "locate-creature"],
+    9: ["commune", "dominate-person"],
+}
+
+
+#: Hechizos de dominio Peace (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024 (TCoE 2021, no hay versión 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: Sending, Otiluke's Resilient Sphere, Rary's Telepathic Bond: filtrados (sin efecto de combate).
+#: Heroism (Order), Aid (Life), Greater Restoration (Life): reutilizados, no duplicados.
+PEACE_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["heroism", "sanctuary", "aid", "warding-bond"],
+    5: ["beacon-of-hope", "warding-bond"],  # Warding Bond se gana a nivel 5
+    7: ["aura-of-purity", "greater-restoration"],
+    9: ["greater-restoration"],  # Sending, Otiluke's Resilient Sphere, Rary's Telepathic Bond filtrados
+}
+
+
+#: Hechizos de dominio Trickery (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024 (PHB 2024 / TCoE 2021).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: charm person, disguise self, pass without trace, dispel magic, dimension door,
+#: polymorph, dominate person, modify memory: filtrados (utilidad/sin posiciones).
+#: mirror image, blink: efecto de combate (ver _parse_trickery_domain_spells).
+TRICKERY_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["charm-person", "disguise-self", "mirror-image", "pass-without-trace"],
+    5: ["blink", "dispel-magic"],
+    7: ["dimension-door", "polymorph"],
+    9: ["dominate-person", "modify-memory"],
+}
+
+
+#: Hechizos de dominio Twilight (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024 (TCoE 2021, no hay versión 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: Sleep, Leomund's Tiny Hut, Greater Invisibility: filtrados (utilidad/sin posiciones).
+#: Faerie Fire, Moonbeam, See Invisibility, Aura of Vitality, Aura of Life: efecto de combate.
+TWILIGHT_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["faerie-fire", "sleep"],
+    5: ["moonbeam", "see-invisibility"],
+    7: ["aura-of-vitality", "leomunds-tiny-hut"],
+    9: ["aura-of-life", "greater-invisibility"],
+}
+
+
 #: Umbral de CR para destierro de Arcane Abjuration por nivel de Clérigo.
 #: 5-7: ½ (0.5) ; 8-10: 1 ; 11-13: 2 ; 14-16: 3 ; 17-20: 4.
 ARCANA_BANISHMENT_CR_THRESHOLD: dict[int, float] = {
@@ -319,6 +372,9 @@ __all__ = [
     "ARCANA_DOMAIN_SPELLS",
     "FORGE_DOMAIN_SPELLS",
     "GRAVE_DOMAIN_SPELLS",
+    "ORDER_DOMAIN_SPELLS",
+    "PEACE_DOMAIN_SPELLS",
+    "TRICKERY_DOMAIN_SPELLS",
     "ARCANA_BANISHMENT_CR_THRESHOLD",
     "ARCANA_ABJURATION_TYPES",
     "preserve_life_split",

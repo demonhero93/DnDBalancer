@@ -6,11 +6,6 @@
       "index": "cleric",
       "name": "Cleric",
       "url": "/api/2024/classes/cleric"
-    },
-    {
-      "index": "paladin",
-      "name": "Paladin",
-      "url": "/api/2024/classes/paladin"
     }
   ],
   "components": [
@@ -18,11 +13,10 @@
     "S"
   ],
   "concentration": false,
-  "description": "You touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 hit points as a result of taking damage, the target instead drops to 1 hit point, and the spell ends. If the spell is still in effect when the target is subjected to an effect that would kill it instantaneously without dealing damage, that effect is instead negated against the target, and the spell ends.",
+  "description": "You touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 hit points as a result of taking damage, the target instead drops to 1 hit point, and the spell ends. If the spell is still in effect when the target is subjected to an effect that would kill it instantaneously without dealing damage, that effect is instead negated against the target, and the spell ends. At Higher Levels. When you cast this spell using a spell slot of 5th level or higher, you can target one additional creature for each slot level above 4th.",
   "duration": "8 hours",
-  "higher_level": "",
+  "higher_level": "When you cast this spell using a spell slot of 5th level or higher, you can target one additional creature for each slot level above 4th.",
   "level": 4,
-  "material": "",
   "name": "Death Ward",
   "range": "Touch",
   "ritual": false,
@@ -33,5 +27,11 @@
   },
   "updated_at": "2026-09-12T22:42:40.696Z",
   "url": "/api/2024/spells/death-ward",
-  "subclasses": []
+  "subclasses": [
+    {
+      "index": "grave",
+      "name": "Grave Domain",
+      "url": "/api/2024/subclasses/grave"
+    }
+  ]
 }

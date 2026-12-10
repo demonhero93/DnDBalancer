@@ -267,6 +267,7 @@ class AttackAction(CombatAction):
 
         target = pick(context.rng, enemies)
         log = context.log if (context.log is not None) else None
+        print(f"DEBUG AttackAction.execute: attacking {target.name} with {self.attack.name}")
         # Log solo si verbose; mantenemos compatibilidad: attack_roll decide.
         with _en_accion_de_ataque(context, self.action_type):
             attack_roll(actor, target, self.attack, context.rng, log, ctx=context)
@@ -348,9 +349,12 @@ class MultiattackAction(CombatAction):
         saltar = 0      # ataques que consume una sustitución (coste 2)
         consumidos = 0  # ataques ya hechos o sustituidos en esta acción
         total_ataques = sum(getattr(e, "count", 1) or 1 for e in chosen)
+        loop_executed = False
         for entry in chosen:
             attack_name = getattr(entry, "attack_name", None)
             count = getattr(entry, "count", 1) or 1
+            assert attack_name is not None, "Entry must have attack_name"
+            loop_executed = True
             if getattr(entry, "is_action", False):
                 # Acción del monstruo (p. ej. aliento de área).
                 accion = self._accion_por_nombre(actor, attack_name)
@@ -390,18 +394,6 @@ class MultiattackAction(CombatAction):
                 teams = {getattr(c, "team", None) for c in (context.combatants or []) if getattr(c, "alive", False)}
                 if len(teams) <= 1:
                     return
-                # War Magic / Improved War Magic (Eldritch Knight): punto
-                # de consulta perezoso ANTES de tirar el ataque; sin rasgo
-                # que lo defina, cero RNG. Va antes que la utilitaria
-                # (feature PHB primero; sin EK el orden no cambia).
-                with _en_accion_de_ataque(context, self.action_type):
-                    sust = _sustituir_ataque_por_hechizo(
-                        actor, restantes, context)
-                if sust is not None:
-                    accion_sust, coste = sust
-                    accion_sust.execute(context)
-                    saltar = max(0, coste - 1)
-                    continue
                 # Utilitaria: Agarrar/Empujar puede sustituir este ataque.
                 from ..rules.utility import ataque_utilitario
                 if ataque_utilitario(actor, context, context.rng, atk):
@@ -409,7 +401,15 @@ class MultiattackAction(CombatAction):
                 target = pick(context.rng, enemies)
                 log = context.log
                 with _en_accion_de_ataque(context, self.action_type):
-                    attack_roll(actor, target, atk, context.rng, log, ctx=context)
+                    # Si atk es un CombatAction (tiene método execute), usarlo directamente.
+                    # Si es un Attack, usar attack_roll.
+                    if hasattr(atk, 'execute') and callable(getattr(atk, 'execute', None)):
+                        atk.execute(context)
+                    else:
+                        attack_roll(actor, target, atk, context.rng, log, ctx=context)
+
+        # Verify loop executed
+        assert loop_executed, "MultiattackAction loop did not execute any entries"
 
 
 class WeaponAttackAction(CombatAction):

@@ -44,11 +44,13 @@
 4. **Sentinel at Death's Door — "efectos de crítico cancelados":** En sim, crítico = `is_crit = True` en `AttackResult`. Efectos que chequean `is_crit` deben ignorarse. **Implementado:** hook devuelve `cancel_crit=True` → motor pone `is_crit = False`.
 5. **Keeper of Souls — Hit Dice del enemigo:** `Monster` no tenía `hit_dice`. **Añadido** `hit_dice: int` a `Combatant`/`Monster` en `loader.py` (parsea "11d10+22" → 11).
 6. **Bane — dado negativo (-1d4):** `AttackModifiers`/`SaveModifiers` tienen `dice_bonus: str` (para Bless +1d4). **Soportado:** parser `roll_dice("-1d4", rng)` → negativo, restar al total.
-7. **Ray of Enfeeblement — "half damage from weapon attacks":** Implementado daño 2d8 necrótico + save CON (éxito = mitad). El trait half weapon damage (`_RayOfEnfeeblementTrait` con `modify_incoming_damage`) está implementado en `RayOfEnfeeblementAction` pero **no se usa** porque el caster crea `SpellStateAction` genérico para `kind="save"`. TODO: integrar custom action para hechizos de dominio específicos.
+7. **Ray of Enfeeblement — "half damage from weapon attacks":** Implementado daño 2d8 necrótico + save CON (éxito = mitad). **Integrado:** factory custom en `spell_action` para `ray-of-enfeeblement` crea `RayOfEnfeeblementAction` con trait `_RayOfEnfeeblementTrait` (`modify_incoming_damage`) → half weapon damage en fallo de save.
 
 8. **Vampiric Touch — ataque hechizo melee, 3d6 necrótico, cura mitad:** Implementado via hook `after_dealing_hit` en `GraveFeatures`. Detecta ataque `Vampiric Touch` y cura al lanzador `damage // 2`. No concentra, instantáneo. Upcast +1d6/slot sobre 3.
 
 9. **Blight — save CON, 8d8 necrótico:** Implementado como `SpellStateAction` genérico (`kind="save"`). Daño 8d8 necrótico, save CON (éxito = mitad). Upcast +1d8 por nivel sobre 4. No concentra, instantáneo.
+
+10. **Death Ward — protege contra muerte:** Implementado en `DeathWardAction` con trait `on_reduced_to_zero_hp` → 1 PG. Integración completa en parser via factory custom en `spell_action` (kind="utility"). Acción creada por parser, trait `has_death_ward` + hook `on_reduced_to_zero_hp` → 1 PG, consume ward.
 8. **Antilife Shell:** Requiere posiciones (emanación 10 pies, enemigos no pueden entrar). **Filtrado, dato sin efecto → TODO.**
 9. **Circle of Mortality + Supreme Healing (Life):** Life Domain ya tiene `supreme_healing` flag que usa `max_roll` en `HealEffect.amount`. Circle of Mortality solo aplica a **objetivo a 0 PG**. **No chocan:** Circle of Mortality fuerza max roll solo si objetivo `hp <= 0`; Supreme Healing fuerza max roll siempre (nivel 17+).
 10. **Domain Spells nivel 9 vs 17:** XGE lista antilife shell / raise dead en "9th" (nivel de hechizo 5). En sim, dominios PHB usan claves 3, 5, 7, 9 (nivel Clérigo). **Decidido: clave 9** (consistente con Forge/Light/Life).
@@ -69,6 +71,7 @@ Archivo: `tests/clases/test_grave_domain.py`
 - **Ray of Enfeeblement:** pick 1 enemigo, daño 2d8 + save CON (mitad si pasa), concentración 10r.
 - **Vampiric Touch:** ataque melee 3d6 necrótico, cura mitad del daño, upcast +1d6/slot, no cura en fallo.
 - **Blight:** pick 1 enemigo, daño 8d8 necrótico + save CON (mitad si pasa), upcast +1d8/slot.
+- **Death Ward:** se prepara correctamente (acción custom no integrada en parser). TODO: integrar DeathWardAction.
 - **Fachada:** exporta GraveFeatures y apply_grave.
 
 ---

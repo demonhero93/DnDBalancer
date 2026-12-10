@@ -27,6 +27,8 @@ from .subclasses import (
     ArcanaFeatures, apply_arcana,
     ForgeFeatures, apply_forge,
     GraveFeatures, apply_grave,
+    OrderFeatures, apply_order,
+    TrickeryFeatures, apply_trickery,
 )
 
 #: Definición de lanzamiento del Clérigo (PHB 2024): completo, SAB, lista ``cleric``.
@@ -81,6 +83,18 @@ CLERIC_CLASS = register_class(ClassDef(
             apply=apply_grave,
             min_level=3,
         ),
+        "order": SubclassDef(
+            name="Order Domain",
+            class_name="cleric",
+            apply=apply_order,
+            min_level=3,
+        ),
+        "trickery": SubclassDef(
+            name="Trickery Domain",
+            class_name="cleric",
+            apply=apply_trickery,
+            min_level=3,
+        ),
     },
     spellcasting=CLERIC_SPELLS,
 ))
@@ -92,5 +106,7 @@ __all__ = [
     "ArcanaFeatures", "apply_arcana",
     "ForgeFeatures", "apply_forge",
     "GraveFeatures", "apply_grave",
+    "OrderFeatures", "apply_order",
+    "TrickeryFeatures", "apply_trickery",
     "_proficiency_bonus",
 ]

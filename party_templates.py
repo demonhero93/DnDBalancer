@@ -314,7 +314,7 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
             ),
             "scout": _base_rogue(
                 "Explorador", "scout", 15, 50, _ROGUE_ATTACKS_RANGED,
-                ("nature", "perception", "stealth", "survival"),
+                ("perception", "stealth", "investigation", "insight"),
                 dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
                 ("perception", "stealth"),
             ),
@@ -326,7 +326,7 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
             ),
             "swashbuckler": _base_rogue(
                 "Espadachín", "swashbuckler", 15, 50, _ROGUE_ATTACKS_RAPIER,
-                ("acrobatics", "deception", "persuasion", "performance"),
+                ("acrobatics", "deception", "persuasion", "stealth"),
                 dict(str=8, dex=16, con=12, int=12, wis=10, cha=16),
                 ("deception", "persuasion"),
             ),
@@ -418,6 +418,31 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 "Dominio de la Forja", "forge", 17, 52, _CLERIC_ATTACKS,
                 ("insight", "religion"),
                 dict(str=14, dex=12, con=14, int=10, wis=16, cha=12),
+            ),
+            "arcana": _base_cleric(
+                "Dominio Arcano", "arcana", 15, 48, _CLERIC_ATTACKS,
+                ("insight", "religion"),
+                dict(str=12, dex=14, con=14, int=10, wis=16, cha=12),
+            ),
+            "grave": _base_cleric(
+                "Dominio de la Tumba", "grave", 15, 48, _CLERIC_ATTACKS,
+                ("insight", "religion"),
+                dict(str=12, dex=14, con=14, int=10, wis=16, cha=12),
+            ),
+            "order": _base_cleric(
+                "Dominio del Orden", "order", 16, 50, _CLERIC_ATTACKS,
+                ("insight", "religion"),
+                dict(str=14, dex=10, con=14, int=8, wis=16, cha=12),
+            ),
+            "peace": _base_cleric(
+                "Dominio de la Paz", "peace", 15, 48, _CLERIC_ATTACKS,
+                ("insight", "religion"),
+                dict(str=12, dex=14, con=14, int=10, wis=16, cha=12),
+            ),
+            "trickery": _base_cleric(
+                "Dominio del Engaño", "trickery", 15, 48, _CLERIC_ATTACKS,
+                ("insight", "religion"),
+                dict(str=12, dex=14, con=14, int=10, wis=16, cha=12),
             ),
         },
     },

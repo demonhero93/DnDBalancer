@@ -344,6 +344,24 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
         # damage_table tiene el bonus por nivel (1, 2, 3...)
         # El daño base se reescala pero el bonus está en damage_table
         pass
+
+    # Factory custom para Death Ward (kind="utility" no tiene acción genérica)
+    if spell.index == "death-ward":
+        from ..spells.actions import DeathWardAction
+        return DeathWardAction(
+            action_type=spell.action_type,
+            name=spell.name,
+        )
+
+    # Factory custom para Ray of Enfeeblement (kind="save" usa genérico sin half weapon damage)
+    if spell.index == "ray-of-enfeeblement":
+        from ..spells.actions import RayOfEnfeeblementAction
+        return RayOfEnfeeblementAction(
+            spell=spell,
+            action_type=spell.action_type,
+            name=spell.name,
+        )
+
     # El efecto interno comparte el tipo de acción del hechizo.
     tipo = spell.action_type
     if spell.kind == "attack":

@@ -1,26 +1,42 @@
 ## SIGUIENTE
-- (completado) Forge Domain implementado y verificado
+- Implementar Peace Domain (Cleric subclase) — O39a–O39i
+- Trickery Domain y War Domain del Cleric
 
 ## PLAN OPTIMIZACIÓN
-- [x] O<N>a: Reconocimiento y plan (sin código)
-- [x] O<N>b: Esqueleto de Forge Domain y hechizos de dominio
-- [x] O<N>c: Blessing of the Forge
-- [x] O<N>d: Soul of the Forge (nivel 6)
-- [x] O<N>e: Elemental Weapon y Protection from Energy
-- [x] O<N>f: Searing Smite y Heat Metal simplificado
-- [x] O<N>g: Saint of Forge and Fire (nivel 17)
-- [x] O<N>h: Cierre: escenario dorado, docs, índices, verificación
+- [x] O38a: Reconocimiento y plan (sin código)
+- [x] O38b: Esqueleto de Order Domain y hechizos de dominio
+- [x] O38c: Divine Strike psíquico (nivel 8, 2d8 en el 14), reutilizando Blessed Strikes
+- [x] O38d: Voice of Authority (nivel 3): ataque por reacción de aliado tras lanzar hechizo
+- [x] O38e: Channel Divinity: Order's Demand (nivel 3): Encantado hasta siguiente turno o daño
+- [x] O38f: Hechizos de dominio con efecto: Hold Person y Heroism, con fixtures
+- [x] O38g: Embodiment of the Law (nivel 6): reserva de usos y variante acción adicional
+- [x] O38h: Order's Wrath (nivel 17): maldición al impactar Divine Strike, 2d8 psíquico al aliado
+- [x] O38i: Cierre: escenario dorado, docs, índices, verificación, graphify
+- [x] O39a: Reconocimiento y plan Peace Domain
+- [x] O39b: Esqueleto Peace Domain + Implement of Peace + Potent Spellcasting + Domain Spells
+- [x] O39c: Emboldening Bond (acción, vínculos, 1d4/turno)
+- [x] O39d: Balm of Peace (Channel Divinity, reparto curación)
+- [x] O39e: Protective Bond (nivel 6) + Expansive Bond (nivel 17)
+- [x] O39f: Beacon of Hope + Aura of Purity (hechizos concentración)
+- [x] O39g: Warding Bond (hechizo, +1 CA/saves, Resistencia, reflexión)
+- [x] O39h: Sanctuary (hechizo bonus action, save SAB vs ataques)
+- [x] O39i: Cierre: escenario dorado nivel 17, docs, verificación
+- [x] EK/AT sobre helper genérico (ya implementado en third_caster.py)
+- [x] Escenario dorado `subclase_cleric_grave_17` (Grave + Campeón vs Gladiador + Ogros + Undead)
 
 ## DUDAS DE REGLA
-- Heat Metal: criterio para "armadura metálica" — si Monster no conserva el dato, usar `creature_type == "humanoid"` como criterio alternativo (implementado con lista `_METAL_ARMORS` + check `creature_type`)
-- Saint of Forge and Fire: cómo decide el motor que un ataque es mágico — reutilizar `Attack.magical` y rasgo "Magic Weapons" de monstruo (implementado)
-- Blessing of the Forge: punto exacto de preparación de combate donde se toma la decisión sin alterar RNG de otras clases — `on_turn_start` en primera ronda (`ctx.round == 1`) desde `begin_turn` (implementado)
+- Voice of Authority: cómo el aliado decide usar su reacción (política de reacciones del proyecto)
+- Order's Demand: semántica de Encantado en el motor (restricción de objetivo al Clérigo)
+- Hold Person: condición Paralizado y salvación repetida al final del turno ligada a concentración
+- Heroism: PG temporales (no acumulación) e inmunidad temporal a Asustado
+- Embodiment of the Law: orden acción/acción adicional del motor (R5: tras acción adicional solo truco 1 acción)
+- Divine Strike psíquico: reutilizar el de Blessed Strikes sin duplicar "una vez por turno"
+- Order's Wrath: cómo identificar aliados distintos del Clérigo para el rider
 
 ## PENDIENTES CONOCIDOS
 - Trickery Domain y War Domain del Cleric
-- Hechizos de dominio filtrados de Life, Light, Arcana, Forge (añadidos Forge)
+- Hechizos de dominio filtrados de Life, Light, Arcana, Forge (Order: Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune, Dominate Person)
 - Wall of Fire con posiciones reales
 - Greater Divine Intervention
-- EK/AT sobre helper genérico
 - Verificación final de Fighter EK
 - Blessing of the Forge sobre aliados (futuro)

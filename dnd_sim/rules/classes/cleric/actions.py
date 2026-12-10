@@ -97,6 +97,23 @@ def _opciones_elegibles(owner: Any, ctx: Any, rng: Any) -> list[str]:
     # Arcane Abjuration (Arcana Domain): celestial/elemental/fey/fiend
     if _tiene_arcana_domain(owner, ctx, rng):
         opts.append("arcane_abjuration")
+    # Order's Demand (Order Domain): nivel 3+, enemigos elegibles
+    if _tiene_order_domain(owner, ctx, rng):
+        opts.append("order_demand")
+    # Twilight Sanctuary (Twilight Domain): nivel 2+
+    if _tiene_twilight_domain(owner, ctx, rng):
+        opts.append("twilight_sanctuary")
+    # Invoke Duplicity (Trickery Domain): nivel 2+
+    if _tiene_trickery_domain(owner, ctx, rng):
+        # Verificar cuál está disponible
+        from .subclasses.trickery import TrickeryFeatures
+        for trait in getattr(owner, "traits", None) or ():
+            if isinstance(trait, TrickeryFeatures):
+                if trait.can_invoke_duplicity(ctx, rng):
+                    opts.append("invoke_duplicity")
+                if trait.can_cloak_of_shadows(ctx, rng):
+                    opts.append("cloak_of_shadows")
+                break
     return opts
 
 
@@ -133,6 +150,34 @@ def _tiene_arcana_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, ArcanaFeatures):
             return trait.can_arcane_abjuration(ctx, rng)
+    return False
+
+
+def _tiene_order_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Order Domain y puede usar Order's Demand."""
+    from .subclasses.order import OrderFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, OrderFeatures):
+            return trait.can_use_order_demand(ctx, rng)
+    return False
+
+
+def _tiene_trickery_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Trickery Domain y puede usar Invoke Duplicity o Cloak of Shadows."""
+    from .subclasses.trickery import TrickeryFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, TrickeryFeatures):
+            # Invoke Duplicity (nivel 2+) o Cloak of Shadows (nivel 6+)
+            return trait.can_invoke_duplicity(ctx, rng) or trait.can_cloak_of_shadows(ctx, rng)
+    return False
+
+
+def _tiene_twilight_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene Twilight Domain y puede usar Twilight Sanctuary."""
+    from .subclasses.twilight import TwilightFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, TwilightFeatures):
+            return trait.can_twilight_sanctuary(ctx, rng)
     return False
 
 
@@ -199,6 +244,14 @@ def _ejecutar_efecto(owner: Any, efecto: str, ctx: Any, rng: Any) -> None:
         _corona_of_light(owner, ctx, rng, rasgo)
     elif efecto == "arcane_abjuration":
         _arcane_abjuration(owner, ctx, rng, rasgo)
+    elif efecto == "order_demand":
+        _order_demand(owner, ctx, rng, rasgo)
+    elif efecto == "twilight_sanctuary":
+        _twilight_sanctuary(owner, ctx, rng, rasgo)
+    elif efecto == "invoke_duplicity":
+        _invoke_duplicity(owner, ctx, rng, rasgo)
+    elif efecto == "cloak_of_shadows":
+        _cloak_of_shadows(owner, ctx, rng, rasgo)
 
 
 def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
@@ -461,3 +514,55 @@ def _arcane_abjuration(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     if arcana_trait is None:
         return
     arcana_trait.apply_arcane_abjuration(ctx, rng)
+
+
+def _order_demand(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Order's Demand (Order Domain): Encantado hasta final siguiente turno del Clérigo o daño."""
+    from .subclasses.order import OrderFeatures
+    order_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, OrderFeatures):
+            order_trait = trait
+            break
+    if order_trait is None:
+        return
+    order_trait.apply_order_demand(ctx, rng)
+
+
+def _invoke_duplicity(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Invoke Duplicity (Trickery Domain): duplicado ilusorio 10 rondas, Ventaja en ataques de hechizo."""
+    from .subclasses.trickery import TrickeryFeatures
+    trickery_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, TrickeryFeatures):
+            trickery_trait = trait
+            break
+    if trickery_trait is None:
+        return
+    trickery_trait.apply_invoke_duplicity(ctx, rng)
+
+
+def _cloak_of_shadows(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Cloak of Shadows (Trickery Domain): Invisible 2 rondas con breaks."""
+    from .subclasses.trickery import TrickeryFeatures
+    trickery_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, TrickeryFeatures):
+            trickery_trait = trait
+            break
+    if trickery_trait is None:
+        return
+    trickery_trait.apply_cloak_of_shadows(ctx, rng)
+
+
+def _twilight_sanctuary(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Twilight Sanctuary (Twilight Domain): esfera 30 ft, 10 rondas, PG temporales."""
+    from .subclasses.twilight import TwilightFeatures
+    twilight_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, TwilightFeatures):
+            twilight_trait = trait
+            break
+    if twilight_trait is None:
+        return
+    twilight_trait.apply_twilight_sanctuary(ctx, rng)

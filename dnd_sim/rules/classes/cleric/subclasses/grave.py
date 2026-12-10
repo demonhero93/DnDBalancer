@@ -626,10 +626,11 @@ def _encadenar_hooks(base: ClericFeatures, domain: GraveFeatures) -> None:
     # Encadenar on_creature_death (para Keeper of Souls)
     original_on_death = getattr(base, "on_creature_death", None)
 
-    def on_death_encadenado(muerto: Any, source: Any, ctx: Any, rng: Any) -> None:
+    def on_death_encadenado(muerto: Any, *, source: Any = None,
+                             ctx: Any = None, rng: Any = None) -> None:
         if original_on_death:
-            original_on_death(muerto, source, ctx, rng)
-        domain.on_creature_death(muerto, source, ctx, rng)
+            original_on_death(muerto, source=source, ctx=ctx, rng=rng)
+        domain.on_creature_death(muerto, source=source, ctx=ctx, rng=rng)
 
     base.on_creature_death = on_death_encadenado
 

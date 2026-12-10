@@ -5,7 +5,7 @@ Solo tareas SIN implementar. Lo ya hecho: PASOS-ANTERIORES.txt y ARCHITECTURE.md
 
 ## SIGUIENTE
 
-Grave Domain (O40a–i) ✓ Hecho. Próximo: Dominio Trickery / War / refactor EK-AT.
+O43c — Hooks estándar para terceros lanzadores. 1. War Magic / Improved War Magic (EK 7/18): `sustituir_ataque_por_hechizo` → renombrar a hook estándar `war_magic_options(attacker, ctx, rng) -> list[tuple[str, action, coste]]`. 2. Eldritch Strike (EK 10): `after_attack_roll` + `modificar_salvacion` → unificar en `eldritch_strike_mark(target, ctx, rng)` y `eldritch_strike_save(target, ctx, rng)` (hooks estándar). 3. Magical Ambush (AT 9): `modificar_salvacion` → hook `magical_ambush_save(target, ctx, rng)` en `saving_throw`. 4. Versatile Trickster (AT 13): `trip_objetivos_adicionales` → hook `versatile_trickster_extra_target(primary, ctx, rng) -> list[target]`. 5. Spell Thief (AT 17): `spell_thief_intercept` → hook `spell_thief_intercept(source, effect, ctx, rng) -> bool` en `saving_throw` / `apply_condition`.
 
 ## PLAN OPTIMIZACIÓN — Light Domain (O34)
 
@@ -113,7 +113,7 @@ Grave Domain (O40a–i) ✓ Hecho. Próximo: Dominio Trickery / War / refactor E
 
 - Hechizos de dominio sin efecto de combate: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest, Planar Binding, Teleportation Circle (filtrados, en TODO.md).
 - Spell Breaker y Dispel Magic (requieren registro de efectos de hechizo con nivel).
-- Dominios Trickery y War.
+- Dominio War.
 - Greater Divine Intervention (Wish).
 - Lanzadores MEDIO y PACTO.
 
@@ -348,14 +348,122 @@ Grave Domain (O40a–i) ✓ Hecho. Próximo: Dominio Trickery / War / refactor E
 
 ---
 
+## PLAN OPTIMIZACIÓN — Trickery Domain (O42)
+
+- [x] O42a — Reconocimiento y plan (sin código). Lee la receta del Cleric, docs/clases/cleric.md, docs/clases/life_domain.md, docs/clases/light_domain.md, docs/clases/arcana_domain.md, docs/clases/grave_domain.md, AGENTS.md §6 y docs/clases/hechizos_pj.md. Localiza con MAPA.md/graphify y responde por escrito en la entrada de PASOS: T1–T10. Escribe el checklist en TODO.md.
+- [x] O42b — Esqueleto y datos: `TRICKERY_DOMAIN_SPELLS` en `core/classes/cleric.py`, `TrickeryFeatures` + `apply_trickery` en `subclasses/trickery.py`, registro en `__init__.py`, fachada, helper de tests para PJ Clérigo-Trickery. Tests de alta, errores, registro, hechizos preparados.
+- [x] O42c — Blessing of the Trickster (nivel 1): dato sin efecto (ventaja en Stealth fuera de combate) → congelar con test `*_son_dato_sin_efecto`.
+- [x] O42d — Invoke Duplicity (nivel 2, Channel Divinity): acción Mágica, crea duplicado ilusorio (10 rondas o hasta dismiss). El duplicado puede ser objetivo de hechizos del Clérigo (lanzar desde su posición). Sin posiciones: el duplicado concede Ventaja en ataques de hechizo del Clérigo contra enemigos a ≤30 pies (cobertura 1.0) e ignora cobertura. Estado en `TrickeryFeatures` con `invoke_duplicity_active`, `invoke_duplicity_rounds_left`. Tests: legalidad (sin usos CD o duplicado activo no se ofrece), duración 10 rondas, Ventaja en ataques de hechizo, no se rompe al atacar/cast.
+- [x] O42e — Cloak of Shadows (nivel 6, Channel Divinity): acción Mágica, Invisible (condición) hasta final de próximo turno del Clérigo o hasta atacar/lanzar/dañar (`break_on_attack=True` + `break_on_cast=True` + `break_on_damage=True`). Tests: se ofrece en nivel 6+, gasta uso CD, da Invisible, se rompe al atacar/lanzar conjuro/dañar, dura hasta final de próximo turno del Clérigo (2 turnos: el actual y el siguiente).
+- [x] O42f — Divine Strike (nivel 8): sobrescribe `can_divine_strike`/`apply_divine_strike` para daño psíquico (pick entre radiante/psíquico en PHB 2024). Tests: nivel 8+ con `blessed_strikes="divine_strike"`, una vez por turno, daño psíquico/radiante (pick), crítico duplica dados.
+- [x] O42g — Improved Duplicity (nivel 17): hasta 4 duplicados (en vez de 1). Bonus action para moverlos. En simulación: al activar Invoke Duplicity, `invoke_duplicity_count = 4`. Cada duplicado adicional da +1 a la Ventaja de ataques de hechizo (máx +4). Tests: nivel 17+, 4 duplicados, Ventaja acumulativa en ataques de hechizo.
+- [x] O42h — Hechizos de dominio con efecto: mirror image (75% miss) y blink (50% miss + etéreo) → fixtures y soporte mínimo. Tests por hechizo.
+- [x] O42i — Cierre: escenario dorado `subclase_cleric_trickery_17` (nivel 17; Clérigo Trickery con Invoke Duplicity 4 duplicados + Cloak of Shadows + mirror image/blink, contra gladiador + ogro + gargoyle). `docs/clases/trickery_domain.md` (secciones "Datos sin efecto", "DUDAS DE REGLA", "Decisiones de simulación", "Escenario dorado"); actualiza `ARCHITECTURE.md` (tabla de paquetes y lista de subclases), `AGENTS.md` §6 (8 subclases), `MAPA.md`, `tools/estado.py`, verificación completa y `python -m graphify update .`. Commit: `O42i: cierre de Trickery Domain`.
+
+---
+
+## Respuestas T1-T10 (O42a)
+
+**T1 — Invoke Duplicity: helper existente para duplicado/ilusión, cómo modelar "lanzar desde posición del duplicado" sin posiciones.**
+- **Helper:** No hay helper genérico de "duplicado ilusorio" en el motor. `Mirror Image` (hechizo) no existe aún. `Cloak of Shadows` (Monje Shadow) usa `Condition.INVISIBLE` con `break_on_attack=False`.
+- **Decisión:** En `TrickeryFeatures`, estado `invoke_duplicity_active: bool`, `invoke_duplicity_rounds_left: int`, `invoke_duplicity_count: int` (1 base, 4 en nivel 17+). Sin posiciones: el duplicado concede Ventaja en ataques de hechizo del Clérigo contra enemigos (cobertura 1.0) e ignora cobertura. No permite "lanzar desde su posición" (requiere posiciones). Hook sugerido: `grant_attack_modifiers` en el Clérigo que añade `advantage_sources.append("Invoke Duplicity")` si `invoke_duplicity_active`.
+
+**T2 — Cloak of Shadows: Condition.INVISIBLE con múltiples condiciones de rotura (attack, cast, damage), duración hasta final próximo turno del Clérigo.**
+- **Condition.INVISIBLE:** En `conditions.py` línea 44. En `roll_modifiers.py` línea 355: objetivo invisible da Desventaja a atacantes; línea 363: atacante invisible tiene Ventaja. `break_on_attack` en `StateEffect` (línea 41 en `effects.py`) quita la condición al atacar.
+- **Decisión:** Usar `apply_condition` con `Condition.INVISIBLE`, `duration_rounds=2` (turno actual + próximo turno), `break_on_attack=True`, `break_on_cast=True`, `break_on_damage=True`. En `on_any_turn_end` del rasgo, decrementar `cloak_rounds_left` y si llega a 0, remover condición. El hook `break_on_cast` no existe hoy → extender `StateEffect` o manejar en `after_spell_cast` del rasgo base.
+
+**T3 — Mirror Image: probabilidad fija 75% (3/4) de que ataque falle contra duplicado; no afecta salvaciones.**
+- **Decisión:** En `TrickeryFeatures`, hook `defensa_ante_ataque`: si `mirror_image_active`, `pick(rng, ("hit", "miss", "miss", "miss"))` → si "miss", devuelve `SimpleNamespace(resistencia=True, ac_extra=0)` y log "Mirror Image: ataque absorbido por duplicado". No afecta salvaciones (solo ataques). Duración: concentración, 1 minuto = 10 rondas.
+
+**T4 — Blink: 50% miss chance en ataques contra Clérigo mientras concentra; al final de cada turno, 50% "desaparece" (inmune a todo).**
+- **Decisión:** En `TrickeryFeatures`, hook `defensa_ante_ataque`: si `blink_active`, `pick(rng, ("hit", "miss"))` → 50% miss. Además, en `on_any_turn_end`: `pick(rng, ("stay", "ethereal"))` → si "ethereal", `blink_ethereal = True` (inmune a daño, no puede ser objetivo, no actúa). Al inicio del turno del Clérigo (`on_turn_start`), `blink_ethereal = False`. Duración: concentración, 1 minuto = 10 rondas.
+
+**T5 — Divine Strike psíquico/radiante: sobrescribe `apply_divine_strike` para `pick(radiant, psychic)` en vez de `pick(radiant, necrotic)`.**
+- **Base:** `ClericFeatures.apply_divine_strike` (línea 168-190 en `features.py`) hace `pick(rng, (("necrotic", "necrótico"), ("radiant", "radiante")))`.
+- **Decisión:** En `TrickeryFeatures`, sobrescribir `apply_divine_strike` para `pick(rng, (("radiant", "radiante"), ("psychic", "psíquico")))`. Mantener resto igual (crítico duplica dados, Improved Blessed Strikes nivel 14).
+
+**T6 — Improved Duplicity (nivel 17): 4 duplicados → Ventaja acumulativa en ataques de hechizo (hasta +4 fuentes de Ventaja).**
+- **Decisión:** En `invoke_duplicity_count = 4` (nivel 17+). En `grant_attack_modifiers` del rasgo: si `invoke_duplicity_active`, añadir `invoke_duplicity_count` fuentes de Ventaja (`advantage_sources.extend(["Invoke Duplicity"] * invoke_duplicity_count)`). El motor ya maneja múltiples fuentes de Ventaja (una basta, pero log muestra todas).
+
+**T7 — Domain spells filtrados: charm person, disguise self, pass without trace, dispel magic, dimension door, polymorph, dominate person, modify memory → utilidad/sin posiciones/no soportados.**
+- **Decisión:** En `TRICKERY_DOMAIN_SPELLS` en `core/classes/cleric.py` incluir todos para paridad con tabla PHB, pero en `_añadir_hechizos_dominio` filtrar con `hechizo_soportado(spell)` (devuelve False para estos). Solo `mirror-image` y `blink` tendrán fixture y soporte en `spell_parser.py` (`_parse_trickery_domain_spells`).
+
+**T8 — Channel Divinity options: Invoke Duplicity (nivel 2) y Cloak of Shadows (nivel 6) se añaden a `ChannelDivinityAction._opciones_elegibles` igual que Preserve Life, Radiance of the Dawn, etc.**
+- **Helper:** `_tiene_trickery_domain` en `actions.py` (patrón `_tiene_life_domain`, `_tiene_light_domain`). `TrickeryFeatures.can_invoke_duplicity(ctx, rng)` y `can_cloak_of_shadows(ctx, rng)`.
+- **Decisión:** Añadir `_tiene_trickery_domain` y `_invoke_duplicity` / `_cloak_of_shadows` en `actions.py`. `Invoke Duplicity` gasta 1 uso CD, activa `invoke_duplicity_active` por 10 rondas. `Cloak of Shadows` gasta 1 uso CD, aplica `Condition.INVISIBLE` con breaks.
+
+**T9 — Fixtures de hechizos: mirror-image.json, blink.json en `tests/fixtures/spells/`. Parser en `data/spell_parser.py` (`_parse_trickery_domain_spells`).**
+- **Mirror Image:** `kind="state"`, concentración, `duration_rounds=10`, efecto: 75% miss chance en ataques (hook defensa_ante_ataque).
+- **Blink:** `kind="state"`, concentración, `duration_rounds=10`, efecto: 50% miss chance ataques + 50% etéreo fin de turno (inmune).
+
+**T10 — Escenario dorado `subclase_cleric_trickery_17`: Clérigo Trickery 17 (Invoke Duplicity 4 duplicados, Cloak of Shadows, Mirror Image, Blink) + campeón aliado vs gladiador + ogro + enemigo con ataques de área (para probar miss chances). Semilla propia, patrón O30f/O31f/O34h/O38h/O40i.**
+
+---
+
 ## PENDIENTES CONOCIDOS (no hacer ahora)
 
-- Ray of Enfeeblement: half weapon damage trait no integrado (SpellStateAction genérico no usa RayOfEnfeeblementAction custom). TODO: integrar custom action para hechizos de dominio.
-- Death Ward: 8 horas, al bajar a 0 PG → 1 PG (`on_reduced_to_zero_hp`).
-- Antilife Shell: filtrado (posiciones).
-- Gentle Repose, Revivify, Raise Dead: filtrados (utilidad/fuera de combate).
-- Escenario dorado `subclase_cleric_grave_17` (nivel 17; Grave + aliado campeón + lanzador aliado vs gladiador + ogros + undead).
-- Dominios Trickery y War.
+- Hechizos de dominio sin efecto de combate: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest, Planar Binding, Teleportation Circle (filtrados, en TODO.md).
+- Spell Breaker y Dispel Magic (requieren registro de efectos de hechizo con nivel).
+- Dominio War.
 - Greater Divine Intervention (Wish).
-- Lanzadores MEDIO (Paladín/Explorador) y PACTO (Brujo) — solo tabla y `SpellcastingDef`.
+- Lanzadores MEDIO y PACTO.
+---
+
+## PLAN OPTIMIZACIÓN — Refactor EK-AT (O43)
+
+Objetivo: unificar código de terceros lanzadores (Eldritch Knight, Arcane Trickster) y preparar base para Paladín, Ranger, Artificier.
+
+### O43a — Reconocimiento y plan (sin código) ✓
+- Leer `third_caster.py`, `eldritch_knight.py`, `arcane_trickster.py`, `fighter/features.py`, `rogue/features.py`, `rules/spells/preparation.py`, `rules/saves.py`, `engine/combat/attack.py`
+- Responder K1-K10 en PASOS-ANTERIORES.txt; escribir checklist en TODO.md
+
+### O43b — Base genérica `ThirdCasterFeatures` (trait mixin) ✓
+- Extraer lógica común: `reset()`, `spellcasting` property, `level` check, `owner`, `rng_creacion`
+- Mover `make_third_caster_def` a `core/classes/third_caster.py` (ya está)
+- Añadir `third_caster_prepared_by_class(class_name: str)` y `third_caster_cantrips_by_class(class_name: str)` que devuelvan la tabla correcta (EK vs AT vs Paladin vs Ranger)
+- `SpellcastingDef` con `progresion="third"` + factory que acepte tabla custom
+- `ThirdCasterFeatures` como mixin (no hereda Trait para evitar core->rules)
+- Tablas half-caster para Paladin/Ranger
+- Factory `make_partial_caster_def` con `caster_class`
+
+### O43c — Hooks estándar para terceros lanzadores ✓
+1. **War Magic / Improved War Magic (EK 7/18)**: `sustituir_ataque_por_hechizo` → renombrar a hook estándar `war_magic_options(attacker, ctx, rng) -> list[tuple[str, action, coste]]`
+2. **Eldritch Strike (EK 10)**: `after_attack_roll` + `modificar_salvacion` → unificar en `eldritch_strike_mark(target, ctx, rng)` y `eldritch_strike_save(target, ctx, rng)` (hooks estándar)
+3. **Magical Ambush (AT 9)**: `modificar_salvacion` → hook `magical_ambush_save(target, ctx, rng)` en `saving_throw`
+4. **Versatile Trickster (AT 13)**: `trip_objetivos_adicionales` → hook `versatile_trickster_extra_target(primary, ctx, rng) -> list[target]`
+5. **Spell Thief (AT 17)**: `spell_thief_intercept` → hook `spell_thief_intercept(source, effect, ctx, rng) -> bool` en `saving_throw` / `apply_condition`
+
+### O43d — Concentración en PJ (pre-requisito)
+- Completar `apply_concentration` / `chequeo_concentracion_al_danio` en PJ (ya existe en `rules/effects.py`)
+- Añadir `ConcentrationTrait` mixin que los terceros lanzadores hereden
+- Hook `on_lose_concentration` para limpiar efectos en objetivos (Bless, Mirror Image, etc.)
+
+### O43e — Refactor EK
+- `EldritchKnightFeatures` hereda `ThirdCasterFeatures` + `ConcentrationTrait`
+- `apply_eldritch_knight` usa `make_third_caster_def` + `ThirdCasterFeatures.__init__`
+- War Magic → `war_magic_options` hook
+- Eldritch Strike → `after_attack_roll` (marca) + `eldritch_strike_save` hook
+- War Bond / Arcane Charge → datos sin efecto (tests congelados)
+
+### O43f — Refactor AT
+- `ArcaneTricksterFeatures` hereda `ThirdCasterFeatures` + `ConcentrationTrait`
+- `apply_arcane_trickster` usa `make_third_caster_def` + `ThirdCasterFeatures.__init__`
+- Mage Hand Legerdemain → dato sin efecto
+- Magical Ambush → `magical_ambush_save` hook
+- Versatile Trickster → `versatile_trickster_extra_target` hook
+- Spell Thief → `spell_thief_intercept` hook (en `saving_throw` y `apply_condition`)
+
+### O43g — Paladín / Ranger (esqueletos)
+- `core/classes/third_caster.py`: añadir tablas `PALADIN_THIRD_CASTER_PREPARED`, `PALADIN_THIRD_CASTER_CANTRIPS`, `RANGER_THIRD_CASTER_PREPARED`, `RANGER_THIRD_CASTER_CANTRIPS`
+- `ThirdCasterFeatures` base lista para heredar
+- Subclases: `apply_paladin`, `apply_ranger` (solo clase base, sin oath/archetype aún)
+
+### O43h — Cierre y verificación
+- Tests de EK y AT pasan (mismo RNG)
+- Tests nuevos: Paladín/Ranger base (creación PJ, espacios, preparación)
+- `tools/dorado.py`: añadir escenarios `subclase_fighter_eldritch_knight_17`, `subclase_rogue_arcane_trickster_17`
+- `docs/clases/eldritch_knight.md`, `docs/clases/arcane_trickster.md` actualizados
+- `ARCHITECTURE.md`, `AGENTS.md`, `MAPA.md`, `tools/estado.py`, `graphify update .`
+- Commit: `O43h: cierre refactor EK-AT`
+
 ---

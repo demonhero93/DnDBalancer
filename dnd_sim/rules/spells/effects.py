@@ -109,6 +109,13 @@ def apply_concentration(caster: Any, ctx: Any,
             from ....core.enums import DamageType
             aliado.resistances.discard(DamageType.NECROTIC)
         caster.aura_of_life_allies.clear()
+    # Llamar a ConcentrationTrait.on_lose_concentration si existe (nueva concentración rompe la anterior)
+    for trait in getattr(caster, "traits", None) or []:
+        if hasattr(trait, "on_lose_concentration"):
+            try:
+                trait.on_lose_concentration(ctx)
+            except Exception:
+                pass
     try:
         for instance in list(getattr(tracker, "instances", []) or []):
             if instance.condition is Condition.CONCENTRATION:
@@ -169,6 +176,13 @@ def chequeo_concentracion_al_danio(target: Any, amount: int, ctx: Any,
             aliado.resistances.discard(DamageType.NECROTIC)
         target.aura_of_life_allies.clear()
         _log_line(ctx, f"  Aura of Life de {nombre} termina (concentración perdida)")
+    # Llamar a ConcentrationTrait.on_lose_concentration si existe
+    for trait in getattr(target, "traits", None) or []:
+        if hasattr(trait, "on_lose_concentration"):
+            try:
+                trait.on_lose_concentration(ctx)
+            except Exception:
+                pass
     _log_line(ctx, f"{nombre} pierde la concentración "
                    f"(CON {sr.total} vs CD {dc})")
     return False

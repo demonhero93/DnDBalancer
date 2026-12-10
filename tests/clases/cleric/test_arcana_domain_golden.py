@@ -13,7 +13,7 @@ from dnd_sim.rules.classes.cleric.subclasses.arcana import apply_arcana
 from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
 
-FIXTURES = Path(__file__).parents[1] / "fixtures"
+FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 def _pj_arcana_17():
     """Crea Clérigo Arcana nivel 17 con todo configurado."""
@@ -112,7 +112,7 @@ def test_subclase_cleric_arcana_17():
     assert campeon.name in resultado.survivors
     
     # Guardar dorado
-    DORADO = Path(__file__).parents[1] / "tools" / "dorado.json"
+    DORADO = Path(__file__).parents[2] / "tools" / "dorado.json"
     if DORADO.exists() and DORADO.stat().st_size > 0:
         data = json.loads(DORADO.read_text(encoding="utf-8"))
     else:

@@ -26,6 +26,10 @@ __all__ = [
     "ARCANA_DOMAIN_SPELLS",
     "FORGE_DOMAIN_SPELLS",
     "GRAVE_DOMAIN_SPELLS",
+    "ORDER_DOMAIN_SPELLS",
+    "PEACE_DOMAIN_SPELLS",
+    "TRICKERY_DOMAIN_SPELLS",
+    "TWILIGHT_DOMAIN_SPELLS",
     "ARCANA_BANISHMENT_CR_THRESHOLD",
     "ARCANA_ABJURATION_TYPES",
     "MAX_LEVEL",
@@ -57,6 +61,7 @@ __all__ = [
     "cavalier_mark_extra_damage",
     "cavalier_mark_uses",
     "channel_divinity_uses",
+    "channel_nature_uses",
     "champion_crit_threshold",
     "cleric_cantrips_known",
     "cleric_prepared_spells",
@@ -103,14 +108,52 @@ __all__ = [
     "warding_maneuver_uses",
     "weapon_mastery_count",
     "RUNES",
-    # Third caster helper (EK, AT)
+    # Third/half caster helper (EK, AT, Paladin, Ranger)
     "THIRD_CASTER_CANTRIPS",
     "THIRD_CASTER_PREPARED",
     "third_caster_cantrips",
     "third_caster_prepared",
     "make_third_caster_def",
+    "PALADIN_ASI_LEVELS",
+    "PALADIN_EPIC_BOON_LEVEL",
+    "PALADIN_FEATURES",
+    "PALADIN_SAVES",
+    "PALADIN_SKILLS",
+    "PALADIN_STYLES",
+    "PALADIN_SUBCLASS_LEVEL",
+    "PALADIN_SUBCLASS_FEATURE_LEVELS",
+    "PALADIN_SPELL_SLOTS",
+    "paladin_prepared_spells",
+    "paladin_extra_attacks_for",
+    "make_paladin_spellcasting_def",
+    "PALADIN_HALF_CASTER_CANTRIPS",
+    "PALADIN_HALF_CASTER_PREPARED",
+    "RANGER_ASI_LEVELS",
+    "RANGER_EPIC_BOON_LEVEL",
+    "RANGER_FEATURES",
+    "RANGER_SAVES",
+    "RANGER_SKILLS",
+    "RANGER_STYLES",
+    "RANGER_SUBCLASS_LEVEL",
+    "RANGER_SUBCLASS_FEATURE_LEVELS",
+    "RANGER_SPELL_SLOTS",
+    "ranger_prepared_spells",
+    "ranger_extra_attacks_for",
+    "make_ranger_spellcasting_def",
+    "RANGER_HALF_CASTER_CANTRIPS",
+    "RANGER_HALF_CASTER_PREPARED",
+    "third_caster_cantrips_by_class",
+    "third_caster_prepared_by_class",
+    "third_caster_characteristic",
+    "third_caster_spell_list",
+    "third_caster_min_level",
+    "third_caster_progression",
+    "ThirdCasterFeatures",
+    "ConcentrationTrait",
+    "make_partial_caster_def",
     "_cr_to_float",
     "arcana_banishment_cr_threshold",
+    "_proficiency_bonus",
 ]
 
 _BARBARIAN_EXPORTS = frozenset({
@@ -176,6 +219,10 @@ _CLERIC_EXPORTS = frozenset({
     "ARCANA_DOMAIN_SPELLS",
     "FORGE_DOMAIN_SPELLS",
     "GRAVE_DOMAIN_SPELLS",
+    "ORDER_DOMAIN_SPELLS",
+    "PEACE_DOMAIN_SPELLS",
+    "TRICKERY_DOMAIN_SPELLS",
+    "TWILIGHT_DOMAIN_SPELLS",
     "ARCANA_BANISHMENT_CR_THRESHOLD",
     "ARCANA_ABJURATION_TYPES",
     "preserve_life_split",
@@ -188,6 +235,41 @@ _CLERIC_EXPORTS = frozenset({
     "spell_attack_bonus",
     "_cr_to_float",
     "arcana_banishment_cr_threshold",
+    "_proficiency_bonus",
+})
+
+_PALADIN_EXPORTS = frozenset({
+    "PALADIN_ASI_LEVELS",
+    "PALADIN_EPIC_BOON_LEVEL",
+    "PALADIN_FEATURES",
+    "PALADIN_SAVES",
+    "PALADIN_SKILLS",
+    "PALADIN_STYLES",
+    "PALADIN_SUBCLASS_LEVEL",
+    "PALADIN_SUBCLASS_FEATURE_LEVELS",
+    "PALADIN_SPELL_SLOTS",
+    "paladin_prepared_spells",
+    "paladin_extra_attacks_for",
+    "make_paladin_spellcasting_def",
+    "PALADIN_HALF_CASTER_CANTRIPS",
+    "PALADIN_HALF_CASTER_PREPARED",
+})
+
+_RANGER_EXPORTS = frozenset({
+    "RANGER_ASI_LEVELS",
+    "RANGER_EPIC_BOON_LEVEL",
+    "RANGER_FEATURES",
+    "RANGER_SAVES",
+    "RANGER_SKILLS",
+    "RANGER_STYLES",
+    "RANGER_SUBCLASS_LEVEL",
+    "RANGER_SUBCLASS_FEATURE_LEVELS",
+    "RANGER_SPELL_SLOTS",
+    "ranger_prepared_spells",
+    "ranger_extra_attacks_for",
+    "make_ranger_spellcasting_def",
+    "RANGER_HALF_CASTER_CANTRIPS",
+    "RANGER_HALF_CASTER_PREPARED",
 })
 
 _THIRD_CASTER_EXPORTS = frozenset({
@@ -204,6 +286,17 @@ _THIRD_CASTER_EXPORTS = frozenset({
     "ek_third_caster_prepared",
     "at_third_caster_prepared",
     "make_third_caster_def",
+    "RANGER_HALF_CASTER_CANTRIPS",
+    "RANGER_HALF_CASTER_PREPARED",
+    "third_caster_cantrips_by_class",
+    "third_caster_prepared_by_class",
+    "third_caster_characteristic",
+    "third_caster_spell_list",
+    "third_caster_min_level",
+    "third_caster_progression",
+    "ThirdCasterFeatures",
+    "ConcentrationTrait",
+    "make_partial_caster_def",
 })
 
 
@@ -219,6 +312,10 @@ def __getattr__(name: str):
         modulo = "monk"
     elif name in _CLERIC_EXPORTS:
         modulo = "cleric"
+    elif name in _PALADIN_EXPORTS:
+        modulo = "paladin"
+    elif name in _RANGER_EXPORTS:
+        modulo = "ranger"
     elif name in _THIRD_CASTER_EXPORTS:
         modulo = "third_caster"
     else:
@@ -242,6 +339,53 @@ from .third_caster import (
     ek_third_caster_prepared,
     at_third_caster_prepared,
     make_third_caster_def,
+    PALADIN_HALF_CASTER_CANTRIPS,
+    PALADIN_HALF_CASTER_PREPARED,
+    RANGER_HALF_CASTER_CANTRIPS,
+    RANGER_HALF_CASTER_PREPARED,
+    third_caster_cantrips_by_class,
+    third_caster_prepared_by_class,
+    third_caster_characteristic,
+    third_caster_spell_list,
+    third_caster_min_level,
+    third_caster_progression,
+    ThirdCasterFeatures,
+    ConcentrationTrait,
+    make_partial_caster_def,
+)
+
+
+# Eagerly load paladin for direct imports
+from .paladin import (
+    PALADIN_ASI_LEVELS,
+    PALADIN_EPIC_BOON_LEVEL,
+    PALADIN_FEATURES,
+    PALADIN_SAVES,
+    PALADIN_SKILLS,
+    PALADIN_STYLES,
+    PALADIN_SUBCLASS_LEVEL,
+    PALADIN_SUBCLASS_FEATURE_LEVELS,
+    PALADIN_SPELL_SLOTS,
+    paladin_prepared_spells,
+    paladin_extra_attacks_for,
+    make_paladin_spellcasting_def,
+)
+
+
+# Eagerly load ranger for direct imports
+from .ranger import (
+    RANGER_ASI_LEVELS,
+    RANGER_EPIC_BOON_LEVEL,
+    RANGER_FEATURES,
+    RANGER_SAVES,
+    RANGER_SKILLS,
+    RANGER_STYLES,
+    RANGER_SUBCLASS_LEVEL,
+    RANGER_SUBCLASS_FEATURE_LEVELS,
+    RANGER_SPELL_SLOTS,
+    ranger_prepared_spells,
+    ranger_extra_attacks_for,
+    make_ranger_spellcasting_def,
 )
 
 

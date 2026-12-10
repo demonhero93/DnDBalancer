@@ -147,6 +147,53 @@ def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
         trait.after_dealing_hit(target, attacker, rango, ctx=_ctx, atk=atk,
                                 damage=damage)
 
+    # Order's Wrath (Order Domain 17): si el objetivo está maldito por un
+    # Clérigo Order y el atacante es un aliado (distinto del Clérigo),
+    # consumir la maldición e infligir 2d8 psíquicos extra.
+    _check_order_wrath_consumption(attacker, target, log, rng, ctx)
+
+
+def _check_order_wrath_consumption(attacker: Any, target: Any, log: Any,
+                                   rng: Any, ctx: Any) -> None:
+    """Verifica si hay una maldición Order's Wrath activa en el objetivo
+    y si el atacante es un aliado del Clérigo que la impuso."""
+    if rng is None:
+        return
+    # Buscar Clérigos con OrderFeatures que tengan wrath en este objetivo
+    combatants = getattr(ctx, "combatants", None) if ctx else None
+    if not combatants:
+        return
+    from dnd_sim.rules.classes.cleric.subclasses.order import OrderFeatures
+    for cleric in combatants:
+        if cleric is attacker:
+            continue  # El propio Clérigo no consume su propia maldición
+        order_trait = None
+        for trait in getattr(cleric, "traits", None) or []:
+            if isinstance(trait, OrderFeatures):
+                order_trait = trait
+                break
+        if order_trait is None:
+            continue
+        if order_trait._wrath_target is not target:
+            continue
+        # Verificar que el atacante es aliado del Clérigo
+        try:
+            if cleric.is_hostile_to(attacker):
+                continue
+        except Exception:
+            continue
+        # Consumir maldición
+        extra_damage = order_trait.order_wrath_consumir(attacker, target, ctx, rng)
+        if extra_damage > 0:
+            from ...damage import apply_damage_modifiers, inflict_damage
+            from dnd_sim.core.enums import DamageType, parse_damage_type
+            dt = parse_damage_type("psychic")
+            final_damage = apply_damage_modifiers(extra_damage, dt, target, magical=True)
+            inflict_damage(target, final_damage, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
+            if log is not None:
+                log.append(f"  Order's Wrath consumida por {attacker.name} contra {target.name}: "
+                           f"{final_damage} psíquico extra")
+
 
 def _trigger_after_attack_roll(attacker: Any, target: Any, atk: Any,
                                hit: bool, log: Any, ctx: Any,

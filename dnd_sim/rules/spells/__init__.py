@@ -64,7 +64,9 @@ from .effects import (HealEffect, StateEffect, apply_concentration,
                       chequeo_concentracion_al_danio)
 from .reactions import trigger_reaction
 from .actions import (HealAction, SpellAction, SpellAttackAction,
-                      SpellFixedDamageAction, SpellStateAction)
+                      SpellFixedDamageAction, SpellStateAction,
+                      SanctuaryAction, WardingBondAction,
+                      BeaconOfHopeAction, AuraOfPurityAction)
 from .casting import (ClassSpellList, FULL_CASTER_SLOTS, Spell,
                       Spellcasting, dado_por_nivel, duracion_en_rondas,
                       spell_action)
@@ -94,6 +96,10 @@ __all__ = [
     "SpellFixedDamageAction",
     "SpellStateAction",
     "HealAction",
+    "SanctuaryAction",
+    "WardingBondAction",
+    "BeaconOfHopeAction",
+    "AuraOfPurityAction",
     "apply_concentration",
     "chequeo_concentracion_al_danio",
     "trigger_reaction",

@@ -629,6 +629,85 @@ def _parse_forge_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
+def _parse_order_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Order Domain (Hold Person, Heroism)."""
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas, REPEAT_SAVE_RE, UNTIL_NEXT_TURN_RE
+    nombre = spell.name.lower()
+
+    # Hold Person (nivel 2): concentración, paraliza humanoides, salvación SAB repetida
+    if nombre == "hold person":
+        spell.kind = "condition"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "wis"
+        spell.dc_success = "none"
+        duracion = duracion_en_rondas(spell.duration)
+        repite = bool(REPEAT_SAVE_RE.search(texto_completo))
+        spell.condition = ConditionEffect(
+            condition=Condition.PARALYZED,
+            save_ability="wis",
+            dc=int(getattr(sc, "save_dc", 10) or 10),
+            duration_rounds=duracion,
+            repeat_save=repite,
+            magical=True,
+            spell_level=int(spell.level or 0),
+            spell_index=getattr(spell, "index", None),
+            spell_name=getattr(spell, "name", None),
+        )
+        spell.area = False
+        return True
+
+    # Heroism (nivel 1): concentración, inmunidad a asustado, PG temporales al inicio del turno
+    if nombre == "heroism":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        # PG temporales = mod SAB del lanzador (se aplica via trait/hook)
+        spell.heal = "0"  # No cura, da PG temporales
+        spell.area = False
+        return True
+
+    return False
+
+
+def _parse_trickery_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                   nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Trickery Domain (Mirror Image, Blink)."""
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas
+    nombre = spell.name.lower()
+
+    # Mirror Image (nivel 2): concentración, crea duplicados, 75% miss chance en ataques
+    if nombre == "mirror image":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        # El efecto se maneja en TrickeryFeatures.defensa_ante_ataque (75% miss)
+        return True
+
+    # Blink (nivel 3): concentración, 50% miss chance + etéreo
+    if nombre == "blink":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        # El efecto se maneja en TrickeryFeatures.defensa_ante_ataque (50% miss + etéreo)
+        return True
+
+    return False
+
+
 def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
                 monster_name: str, nombre: str, nivel_lanzador: int) -> None:
     damage = raw.get("damage")
@@ -869,6 +948,14 @@ def parse_spell(raw: dict, monster_name: str = "",
     # (5d) Hechizos especiales del Forge Domain (Searing Smite, Heat Metal,
     # Elemental Weapon, Protection from Energy).
     if _parse_forge_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5e) Hechizos especiales del Order Domain (Hold Person, Heroism).
+    if _parse_order_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5f) Hechizos especiales del Trickery Domain (Mirror Image, Blink).
+    if _parse_trickery_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.

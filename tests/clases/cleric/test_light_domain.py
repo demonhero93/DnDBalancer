@@ -764,7 +764,7 @@ def _parse_spell_fixture(index: str):
     from pathlib import Path
     from dnd_sim.data.spell_parser import parse_spell
     from dnd_sim.rules.spells import Spellcasting
-    FIXTURES = Path(__file__).parents[1] / "fixtures" / "spells"
+    FIXTURES = Path(__file__).parents[2] / "fixtures" / "spells"
     data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
     sc = Spellcasting(ability="int", save_dc=20, attack_bonus=12, level=18)
     return parse_spell(data, "Test", sc)
@@ -937,7 +937,7 @@ def _parse_spell_fixture(index: str):
     from pathlib import Path
     from dnd_sim.data.spell_parser import parse_spell
     from dnd_sim.rules.spells import Spellcasting
-    FIXTURES = Path(__file__).parents[1] / "fixtures" / "spells"
+    FIXTURES = Path(__file__).parents[2] / "fixtures" / "spells"
     data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
     sc = Spellcasting(ability="int", save_dc=20, attack_bonus=12, level=18)
     return parse_spell(data, "Test", sc)

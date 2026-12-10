@@ -6,9 +6,9 @@
     "semantic_hash": "7c35e4ad712924d87267833a1ac8835a"
   },
   "dnd_sim/__init__.py": {
-    "mtime": 1796758181.162858,
-    "seen": 1796760555.145703,
-    "ast_hash": "4daaf7344c7226c56a32e831aed1d96a",
+    "mtime": 1796802814.253101,
+    "seen": 1796803775.4606547,
+    "ast_hash": "eaacec9ab4027fce7b42047f42f5b28a",
     "semantic_hash": ""
   },
   "dnd_sim/data/__init__.py": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/data/spell_parser.py": {
-    "mtime": 1796740965.6194952,
-    "seen": 1796760555.145703,
-    "ast_hash": "e290ffad7e2d0be1363c7a4f5ef1277f",
+    "mtime": 1796803433.8319447,
+    "seen": 1796803775.4716916,
+    "ast_hash": "1aa6a13b461679601cfa31f132dec988",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/charm-person.json": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "tests/fixtures/spells/hold-person.json": {
-    "mtime": 1793135057.668302,
-    "seen": 1793136931.214764,
-    "ast_hash": "081cf4a7f6bd4df968da8382c80f9cf2",
+    "mtime": 1796802877.4235363,
+    "seen": 1796803775.590165,
+    "ast_hash": "0ff810e367182969f364d1c5bb73c775",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/scorching-ray.json": {
@@ -666,15 +666,15 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/spells/actions.py": {
-    "mtime": 1796758930.7427254,
-    "seen": 1796760555.145703,
-    "ast_hash": "0bc538f97f714aca537742210f6ab33e",
+    "mtime": 1796800410.1402307,
+    "seen": 1796803775.513936,
+    "ast_hash": "204c5005806775c7a86c8f1f83b3634e",
     "semantic_hash": ""
   },
   "dnd_sim/rules/spells/casting.py": {
-    "mtime": 1796722862.9063444,
-    "seen": 1796739509.974017,
-    "ast_hash": "772ffaaec834174006eeb3cbda1fe599",
+    "mtime": 1796800338.3661604,
+    "seen": 1796803775.5144389,
+    "ast_hash": "0744606db310ea231fc56e1a26f46512",
     "semantic_hash": ""
   },
   "dnd_sim/rules/spells/effects.py": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796630988.489201,
-    "seen": 1796635744.0835986,
-    "ast_hash": "43ef3999e2cb4b204d180f2e4a782fd5",
+    "mtime": 1796802567.7703886,
+    "seen": 1796803775.624815,
+    "ast_hash": "cfe721a689758481da9c1f92d25f702a",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1796742922.0963876,
-    "seen": 1796760555.1467054,
-    "ast_hash": "9c5e5d1824fc355392dcdc44bad3dc82",
+    "mtime": 1796802573.690721,
+    "seen": 1796803775.6258166,
+    "ast_hash": "9db35f4c636d7129e4874761f1a6e658",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1520,13 +1520,13 @@
   "tools/dorado.json": {
     "mtime": 1796742430.0893407,
     "seen": 1796760555.145703,
-    "ast_hash": "1f22051a51d3ca34bf25ec869ca8a21a",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1796740005.7138627,
-    "seen": 1796760555.145703,
-    "ast_hash": "35c81c574872e17fa1a1fa053f1b3342",
+    "mtime": 1796801030.5942788,
+    "seen": 1796803775.621813,
+    "ast_hash": "4e42993170ce7d189c395b477bc5106a",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1796760496.959587,
-    "seen": 1796760555.1467054,
-    "ast_hash": "bf0359011890cc52c0ac2dcc9222f28d",
+    "mtime": 1796800521.889122,
+    "seen": 1796803775.624815,
+    "ast_hash": "c6c409e7f9aa1aed741a39e4209d9d95",
     "semantic_hash": ""
   },
   "docs/clases/arcane_archer.md": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/core/classes/__init__.py": {
-    "mtime": 1796758230.38253,
-    "seen": 1796760555.145703,
-    "ast_hash": "35e55d92d2c7d2b0cd1a51346e4f82f0",
+    "mtime": 1796802935.1843903,
+    "seen": 1796803775.4616544,
+    "ast_hash": "cbe9e62d58d307e575e3927e64da36af",
     "semantic_hash": ""
   },
   "dnd_sim/core/classes/barbarian.py": {
@@ -1668,9 +1668,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1796760502.1430464,
-    "seen": 1796760555.1467054,
-    "ast_hash": "7aad1eaa6d410b6cfcdad97e15e8752d",
+    "mtime": 1796800523.6886797,
+    "seen": 1796803775.6424205,
+    "ast_hash": "018d6a9b2cc568b02e52e7ab61fa1961",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "tools/baseline.json": {
-    "mtime": 1796728574.472278,
-    "seen": 1796739509.974837,
-    "ast_hash": "2ec2e763494bd43b43d1432f164e696b",
+    "mtime": 1796803704.0594606,
+    "seen": 1796803775.6208117,
+    "ast_hash": "54238165e70f790c6e28c68e97b5a451",
     "semantic_hash": ""
   },
   "tools/verificar.py": {
@@ -2382,21 +2382,21 @@
     "semantic_hash": ""
   },
   "dnd_sim/core/classes/cleric.py": {
-    "mtime": 1796757966.8224344,
-    "seen": 1796760555.145703,
-    "ast_hash": "b716cee967449d39d4e4f5883ec5e5c3",
+    "mtime": 1796802620.00165,
+    "seen": 1796803775.4616544,
+    "ast_hash": "41fe664e423c9ff244b2a2e51b75a48d",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/__init__.py": {
-    "mtime": 1796758163.2924862,
-    "seen": 1796760555.145703,
-    "ast_hash": "f55fb242ff892ae2ad6ec2b7f53a2e6c",
+    "mtime": 1796802797.5767207,
+    "seen": 1796803775.487253,
+    "ast_hash": "6ef4eb765a29d8c24789351482fe3dd3",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/actions.py": {
-    "mtime": 1796721581.9884088,
-    "seen": 1796739509.974017,
-    "ast_hash": "6d9e5090512cb942eefdc1373243cb3a",
+    "mtime": 1796802864.5349782,
+    "seen": 1796803775.487253,
+    "ast_hash": "a411e210dca82af8fa640c42a1ed1dcb",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/features.py": {
@@ -2406,9 +2406,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/subclasses/__init__.py": {
-    "mtime": 1796758131.699304,
-    "seen": 1796760555.145703,
-    "ast_hash": "4bb5abaa8d7cc65ed264f0a681a11604",
+    "mtime": 1796802896.2750077,
+    "seen": 1796803775.487253,
+    "ast_hash": "f1be86958d818fc1b8dd19b9c1c62d23",
     "semantic_hash": ""
   },
   "tests/clases/test_cleric_tablas.py": {
@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "tests/fixtures/spells/death-ward.json": {
-    "mtime": 1796650984.9366417,
-    "seen": 1796652439.3078754,
-    "ast_hash": "98384bf475de22c8e75430cf759deaae",
+    "mtime": 1796798077.8370316,
+    "seen": 1796803775.5791237,
+    "ast_hash": "bb0b51627e976495ac4e692158130e1c",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/greater-restoration.json": {
@@ -2586,8 +2586,8 @@
     "semantic_hash": ""
   },
   "tests/tools/dorado.json": {
-    "mtime": 1796760429.1493833,
-    "seen": 1796760555.145703,
+    "mtime": 1796803648.7940545,
+    "seen": 1796803775.6208117,
     "ast_hash": "d573be4ab941853a9eb7f82a5dfd69f8",
     "semantic_hash": ""
   },
@@ -2610,9 +2610,9 @@
     "semantic_hash": ""
   },
   "docs/TODO.md": {
-    "mtime": 1796760409.4872622,
-    "seen": 1796760555.1467054,
-    "ast_hash": "035ce229f5f1016b05f689ecc934fb35",
+    "mtime": 1796800540.701195,
+    "seen": 1796803775.62732,
+    "ast_hash": "f8fa4bb0269febc5833bfbc481abc929",
     "semantic_hash": ""
   },
   "docs/clases/arcana_domain.md": {
@@ -2628,9 +2628,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/subclasses/grave.py": {
-    "mtime": 1796759490.2763221,
-    "seen": 1796760555.145703,
-    "ast_hash": "35cf71251d24526b4eb8e2ef74a739b7",
+    "mtime": 1796764317.775,
+    "seen": 1796803775.488759,
+    "ast_hash": "995928731507fbf084e778641c5cc0a1",
     "semantic_hash": ""
   },
   "party_builders.py": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "tests/clases/test_grave_domain.py": {
-    "mtime": 1796760120.3531325,
-    "seen": 1796760555.145703,
-    "ast_hash": "4c100063a7d56e29b2c29236af67ad14",
+    "mtime": 1796800427.0671122,
+    "seen": 1796803775.5584605,
+    "ast_hash": "2ebf0017feb3f98ffa510e8debe8a7e7",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/elemental-weapon.json": {
@@ -2682,9 +2682,39 @@
     "semantic_hash": ""
   },
   "docs/clases/grave_domain.md": {
-    "mtime": 1796760314.0701773,
-    "seen": 1796760555.1467054,
-    "ast_hash": "84dec6616712bbb5216a3e0908b6b479",
+    "mtime": 1796800553.2415652,
+    "seen": 1796803775.6338806,
+    "ast_hash": "ad5f3a2ad2866f173cd3d087ef325975",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/cleric/subclasses/order.py": {
+    "mtime": 1796802775.2441237,
+    "seen": 1796803775.4892685,
+    "ast_hash": "0f63e97b11401de009db73d92e078417",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/spells/blight.json": {
+    "mtime": 1796765040.4728277,
+    "seen": 1796803775.5751083,
+    "ast_hash": "c992e9db1c3b1a75b094436718c59493",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/spells/heroism.json": {
+    "mtime": 1796802885.1314921,
+    "seen": 1796803775.590165,
+    "ast_hash": "83d1dbc0b7c05a464ec3eb8b0357614a",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/spells/ray-of-enfeeblement.json": {
+    "mtime": 1796763060.7393365,
+    "seen": 1796803775.5977292,
+    "ast_hash": "de0677fe2c5e24469ba0edf2121a3174",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/spells/vampiric-touch.json": {
+    "mtime": 1796764286.8343167,
+    "seen": 1796803775.6012452,
+    "ast_hash": "51a27240b322aa45b69a442ff5d902ee",
     "semantic_hash": ""
   }
 }

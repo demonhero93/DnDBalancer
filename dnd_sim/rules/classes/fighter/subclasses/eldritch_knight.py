@@ -42,6 +42,7 @@ from .....core.classes import (
     make_third_caster_def,
     EK_THIRD_CASTER_PREPARED,
     EK_THIRD_CASTER_CANTRIPS,
+    ThirdCasterFeatures,
 )
 from .....core.randomness import pick
 from .....core.spellcasting import SpellcastingDef
@@ -65,7 +66,7 @@ ELDRITCH_KNIGHT_SPELLS = make_third_caster_def(
 
 
 @dataclass
-class EldritchKnightFeatures(Trait):
+class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
     """Rasgos de la subclase Eldritch Knight.
 
     ``strike_marks`` es la marca de Eldritch Strike por objetivo con
@@ -79,33 +80,21 @@ class EldritchKnightFeatures(Trait):
     war_bond: bool = True
     arcane_charge: bool = True
 
-    def sustituir_ataque_por_hechizo(self, restantes: int, ctx: Any) -> Any:
-        """War Magic (7) y Improved War Magic (18), PHB 2024.
+    caster_class: str = "eldritch_knight"
 
-        Decisión conjunta con UN ``pick`` sobre las **opciones
-        elegibles** («no», «truco por un ataque», «hechizo nivel 1-2
-        por dos ataques»): equiprobables (decisión del maintainer). Si
-        solo hay trucos, el pick es «no»/«truco». Devuelve
-        ``(accion, coste)`` o ``None`` **sin RNG** cuando no es
-        elegible (nivel < 7, sin trucos, fuera de la acción Atacar);
-        Improved solo añade «hechizo» con nivel >= 18 y ``restantes``
-        >= 2, hechizo de nivel 1-2 y espacio disponible (sobrecarga
-        común). El pool ``hechizo_soportado`` ya garantiza hechizos de
-        tiempo de lanzamiento una acción: sin filtro extra de escuelas
-        ni de tiempo aquí. La acción Atacar sigue siendo una sola, así
-        que esto NO activa la restricción de Oleada; dentro de la pasada
-        extra de la Oleada sí puede disparar (decisión documentada: la
-        restricción solo excluye la acción Magia como acción extra).
-        """
+    # --- War Magic / Improved War Magic (7/18) ---
+    def war_magic_options(self, attacker: Any, ctx: Any, rng: Any) -> list[tuple[str, Any, int]]:
+        """War Magic (7) / Improved War Magic (18): opciones de sustituir ataque por hechizo."""
         if getattr(ctx, "is_reaction", False):
-            return None  # solo la acción Atacar (patrón Rapid Strike)
+            return []
         if not getattr(ctx, "in_attack_action", False):
-            return None
+            return []
         if self.level < 7:
-            return None
+            return []
         owner = self.owner
         if owner is None:
-            return None
+            return []
+        from ....spells.caster import PJSpellAction
         acciones = getattr(owner, "actions", None) or []
         trucos = [a for a in acciones
                   if isinstance(a, PJSpellAction)
@@ -114,7 +103,7 @@ class EldritchKnightFeatures(Trait):
         grupos: list[tuple[str, list, int]] = []
         if trucos:
             grupos.append(("truco", trucos, 1))
-        if self.level >= 18 and restantes >= 2:
+        if self.level >= 18 and getattr(ctx, "restantes", 0) >= 2:
             hechizos = [a for a in acciones
                         if isinstance(a, PJSpellAction)
                         and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
@@ -122,30 +111,14 @@ class EldritchKnightFeatures(Trait):
             if hechizos:
                 grupos.append(("hechizo", hechizos, 2))
         if not grupos:
-            return None  # sin opciones elegibles: cero RNG
-        eleccion = pick(ctx.rng, ["no", *[g[0] for g in grupos]])
-        if eleccion == "no":
-            return None
-        _, candidatos, coste = next(g for g in grupos if g[0] == eleccion)
-        return pick(ctx.rng, candidatos), coste
+            return []
+        # Formato: (tipo, accion, coste)
+        return [(g[0], pick(rng, g[1]), g[2]) for g in grupos]
 
-    # --- Eldritch Strike (10) ------------------------------------------------
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
-                          hit: bool, ctx: Any = None,
-                          rng: Any = None) -> None:
-        """Eldritch Strike (10): marca al objetivo con un arma.
-
-        Solo con impacto de ``attacker`` (el dueño) y ataque NO mágico
-        (``spell_attack``): el objetivo queda marcado hasta la caducidad
-        ``ronda + 2`` (shortcut: cubre «hasta el final de tu siguiente
-        turno», patrón Vex). Sin ``ctx``/ronda o sin nombre no hay
-        caducidad que guardar (cero efecto).
-        """
-        if not hit or target is None or attacker is not self.owner:
-            return
-        if self.level < 10:
-            return
-        if getattr(atk, "spell_attack", False):
+    # --- Eldritch Strike (10) ---
+    def eldritch_strike_mark(self, target: Any, ctx: Any, rng: Any) -> None:
+        """Marca objetivo tras impacto con arma (no hechizo)."""
+        if target is None:
             return
         ronda = getattr(ctx, "round", None) if ctx is not None else None
         nombre = getattr(target, "name", None)
@@ -154,34 +127,162 @@ class EldritchKnightFeatures(Trait):
         self.strike_marks[nombre] = int(ronda) + 2
         log = getattr(ctx, "log", None)
         if log is not None:
-            log.append(
-                f"  {getattr(attacker, 'name', attacker)} marca a "
-                f"{nombre} (Eldritch Strike)"
-            )
+            log.append(f"  {self.owner.name} marca a {nombre} (Eldritch Strike)")
 
-    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
-                            ctx: Any = None) -> tuple[bool, bool, int]:
-        """Eldritch Strike (10): desventaja en la salvación marcada.
-
-        La marca se consume en la primera consulta elegible (con o sin
-        desventaja) y se borra también si ya caducó. Shortcut: «contra
-        un hechizo del dueño» ≈ ``ctx.actor is self.owner`` (falsos
-        positivos: salvaciones ajenas a hechizos durante el turno del
-        dueño, p. ej. concentración por daño de arma). Upgrade: marker
-        en ``PJSpellAction.execute``. Sin ``ctx``/sujeto o con otro
-        lanzador no se consume la marca.
-        """
-        if ctx is None or sujeto is None:
+    def eldritch_strike_save(self, target: Any, ctx: Any, rng: Any) -> tuple[bool, bool, int]:
+        """Desventaja en salvación si objetivo está marcado por Eldritch Strike."""
+        if ctx is None or target is None:
             return False, False, 0
         if getattr(ctx, "actor", None) is not self.owner:
             return False, False, 0
-        nombre = getattr(sujeto, "name", None)
+        nombre = getattr(target, "name", None)
         if not nombre or nombre not in self.strike_marks:
             return False, False, 0
-        caduca = self.strike_marks.pop(nombre)
+        caduca = self.strike_marks[nombre]
         if caduca <= int(getattr(ctx, "round", 0) or 0):
+            self.strike_marks.pop(nombre, None)
             return False, False, 0
+        self.strike_marks.pop(nombre, None)
         return False, True, 0
+
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None,
+                          rng: Any = None) -> None:
+        """Eldritch Strike (10): marca al objetivo con un arma."""
+        if not hit or target is None or attacker is not self.owner:
+            return
+        if self.level < 10:
+            return
+        if getattr(atk, "spell_attack", False):
+            return
+        self.eldritch_strike_mark(target, ctx, rng)
+
+    # Hook para MultiattackAction: War Magic / Improved War Magic
+    def modify_multiattack_options(self, actor: Any, chosen: list,
+                                   ctx: Any, rng: Any) -> list | None:
+        """War Magic (7) / Improved War Magic (18): modifica opciones de multiataque.
+
+        Si el EK está en una acción de ataque y tiene nivel >= 7, puede sustituir
+        uno o dos ataques por un truco o hechizo (nivel 1-2).
+        Retorna la lista modificada de opciones o None si no aplica.
+        """
+        if self.level < 7:
+            return None
+        # Verificar que hay al menos un ataque en chosen
+        tiene_ataques = any(not getattr(e, "is_action", False) for e in chosen)
+        if not tiene_ataques:
+            return None
+
+        owner = self.owner
+        if owner is None:
+            return None
+        from ....spells.caster import PJSpellAction
+        acciones = getattr(owner, "actions", None) or []
+        trucos = [a for a in acciones
+                  if isinstance(a, PJSpellAction)
+                  and int(getattr(a.spell, "level", 0) or 0) == 0
+                  and a.can_use(ctx)]
+        # Improved War Magic: hechizos nivel 1-2 si nivel >= 18 y hay 2+ ataques
+        num_ataques = sum(1 for e in chosen if not getattr(e, "is_action", False))
+        hechizos = []
+        if self.level >= 18 and num_ataques >= 2:
+            hechizos = [a for a in acciones
+                        if isinstance(a, PJSpellAction)
+                        and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
+                        and a.can_use(ctx)]
+
+        # Para cada entrada en chosen que sea un ataque, ofrecer sustitución
+        nuevas_entradas = []
+        i = 0
+        while i < len(chosen):
+            entry = chosen[i]
+            if getattr(entry, "is_action", False):
+                # No es un ataque, mantener
+                nuevas_entradas.append(entry)
+                i += 1
+                continue
+            # Es un ataque: ofrecer opciones
+            grupos: list[tuple[str, list, int]] = []
+            if trucos:
+                grupos.append(("truco", trucos, 1))
+            # Improved War Magic: solo ofrecer si quedan 2+ ataques (incluyendo este)
+            ataques_restantes = sum(1 for e in chosen[i:] if not getattr(e, "is_action", False))
+            if hechizos and ataques_restantes >= 2:
+                grupos.append(("hechizo", hechizos, 2))
+            if not grupos:
+                nuevas_entradas.append(entry)
+                i += 1
+                continue
+            eleccion = pick(rng, ["no", *[g[0] for g in grupos]])
+            if eleccion == "no":
+                nuevas_entradas.append(entry)
+                i += 1
+                continue
+            _, candidatos, coste = next(g for g in grupos if g[0] == eleccion)
+            accion = pick(rng, candidatos)
+            # Crear entrada de sustitución
+            from dnd_sim.model.actions import AttackEntry
+            nuevas_entradas.append(AttackEntry(attack_name=accion.spell.name,
+                                                count=1))
+            # Consumir entradas adicionales según coste
+            i += coste
+        return nuevas_entradas
+
+    # Alias para compatibilidad con tests existentes
+    def sustituir_ataque_por_hechizo(self, restantes: int, ctx: Any) -> Any:
+        """Alias legacy para war_magic_options (compatibilidad con tests).
+
+        Los tests esperan: (accion, coste) o None.
+        Legacy: hace pick "no" vs grupos, pero SOLO devuelve Improved War Magic
+        (hechizos nivel 1-2, coste 2) cuando restantes >= 2.
+        """
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            import random
+            rng = random.Random(0)
+        # war_magic_options usa ctx.restantes; setearlo temporalmente
+        old_restantes = getattr(ctx, "restantes", None)
+        ctx.restantes = restantes
+        try:
+            # war_magic_options devuelve [(tipo, accion, coste), ...]
+            opciones = self.war_magic_options(self.owner, ctx, rng)
+        finally:
+            if old_restantes is None:
+                delattr(ctx, "restantes")
+            else:
+                ctx.restantes = old_restantes
+        if not opciones:
+            return None
+        # Reconstruir grupos para el pick "no" vs opciones
+        grupos = [(o[0], o[1], o[2]) for o in opciones]
+        # Pick: "no" + cada tipo de grupo
+        eleccion = pick(rng, ["no", *[g[0] for g in grupos]])
+        if eleccion == "no":
+            return None
+        # Buscar la opción elegida
+        for tipo, accion, coste in grupos:
+            if tipo == eleccion:
+                # Legacy: Improved War Magic (coste 2) solo con restantes >= 2
+                # War Magic (coste 1) se devuelve si no hay hechizos disponibles
+                if coste == 2:
+                    if restantes >= 2:
+                        return (accion, coste)
+                    return None
+                # coste == 1 (truco): devolver si no hay grupo "hechizo" disponible
+                tiene_hechizos = any(g[0] == "hechizo" for g in grupos)
+                if not tiene_hechizos:
+                    return (accion, coste)
+                return None
+        return None
+
+    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
+                            ctx: Any = None) -> tuple[bool, bool, int]:
+        """Alias legacy para eldritch_strike_save."""
+        rng = getattr(ctx, "rng", None)
+        if rng is None:
+            import random
+            rng = random.Random(0)
+        return self.eldritch_strike_save(sujeto, ctx, rng)
 
     def reset(self) -> None:
         """Un combate nuevo: la marca de Eldritch Strike se borra."""

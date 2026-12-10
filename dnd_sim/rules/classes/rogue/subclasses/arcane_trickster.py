@@ -16,7 +16,7 @@ from typing import Any
 from .....core.classes import (
     MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL, make_third_caster_def,
     at_third_caster_cantrips, at_third_caster_prepared, AT_THIRD_CASTER_PREPARED,
-    AT_THIRD_CASTER_CANTRIPS)
+    AT_THIRD_CASTER_CANTRIPS, ThirdCasterFeatures)
 from .....core.randomness import sample, pick
 from .....core.spellcasting import SpellcastingDef
 from .....core.log import log_line as _log_line
@@ -98,7 +98,7 @@ def _validar_hechizos(hechizos: Any, nivel: int) -> list:
 
 
 @dataclass
-class ArcaneTricksterFeatures(Trait):
+class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
     """Rasgos del Arcane Trickster y estado por combate."""
 
     level: int = ROGUE_SUBCLASS_LEVEL
@@ -106,6 +106,8 @@ class ArcaneTricksterFeatures(Trait):
     #: La mano espectral se asume lanzada antes del combate (decisión del
     #: mantenedor): siempre activa desde el nivel 3.
     hand_active: bool = True
+
+    caster_class: str = "arcane_trickster"
 
     @property
     def spellcasting(self) -> bool:
@@ -151,15 +153,10 @@ class ArcaneTricksterFeatures(Trait):
         """Un combate nuevo: la mano vuelve a estar activa."""
         self.hand_active = True
 
-    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
-                            ctx: Any = None) -> tuple[bool, bool, int]:
-        """Magical Ambush (9): desventaja en salvación si el lanzador es Invisible.
-
-        Se evalúa cuando ``ctx.actor`` es el Arcane Trickster (el lanzador del
-        hechizo). Si este tiene la condición Invisible en el momento del
-        lanzamiento, el objetivo ``sujeto`` tiene desventaja en su salvación.
-        """
-        if ctx is None or sujeto is None:
+        # --- Magical Ambush (9) ---
+    def magical_ambush_save(self, target: Any, ctx: Any, rng: Any) -> tuple[bool, bool, int]:
+        """Desventaja en salvación si caster es Invisible."""
+        if ctx is None or target is None:
             return False, False, 0
         if getattr(ctx, "actor", None) is not self.owner:
             return False, False, 0
@@ -169,14 +166,17 @@ class ArcaneTricksterFeatures(Trait):
             return False, False, 0
         return False, True, 0
 
-    def trip_objetivos_adicionales(self, target: Any,
-                                   ctx: Any = None) -> list:
-        """Versatile Trickster (13): segundo objetivo para Trip.
+    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
+                            ctx: Any = None) -> tuple[bool, bool, int]:
+        """Magical Ambush (9): desventaja en salvación si el lanzador es Invisible.
 
-        Devuelve una lista con 0 o 1 objetivo adicional (pick uniforme entre
-        enemigos vivos, hostiles, distintos del primer objetivo, tamaño Large
-        o menor). La proximidad a la mano espectral se da por cumplida.
+        Delega al hook estándar magical_ambush_save.
         """
+        return self.magical_ambush_save(sujeto, ctx, getattr(ctx, "rng", None))
+
+    # --- Versatile Trickster (13) ---
+    def versatile_trickster_extra_target(self, primary: Any, ctx: Any, rng: Any) -> list[Any]:
+        """Objetivo adicional para Trip (Cunning Strike)."""
         if not self.versatile_trickster:
             return []
         if ctx is None or not hasattr(ctx, "combatants"):
@@ -184,7 +184,7 @@ class ArcaneTricksterFeatures(Trait):
         owner = self.owner
         candidatos = []
         for c in ctx.combatants:
-            if c is owner or c is target:
+            if c is owner or c is primary:
                 continue
             if not getattr(c, "alive", True):
                 continue
@@ -195,14 +195,22 @@ class ArcaneTricksterFeatures(Trait):
             candidatos.append(c)
         if not candidatos:
             return []
-        rng = getattr(ctx, "rng", None)
         if rng is None:
             return []
         elegido = pick(rng, candidatos)
         return [elegido]
 
+    def trip_objetivos_adicionales(self, target: Any,
+                                    ctx: Any = None) -> list:
+        """Versatile Trickster (13): segundo objetivo para Trip.
+
+        Delega al hook estándar versatile_trickster_extra_target.
+        """
+        return self.versatile_trickster_extra_target(target, ctx, getattr(ctx, "rng", None))
+
+    # Spell Thief (17)
     def spell_thief_intercept(self, source: Any, effect: Any,
-                              ctx: Any) -> bool:
+                              ctx: Any, rng: Any = None) -> bool:
         """Spell Thief (17): reacción para negar y robar un hechizo.
 
         Se evalúa cuando el Arcane Trickster es el objetivo de un hechizo

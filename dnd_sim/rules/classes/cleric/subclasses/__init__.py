@@ -3,6 +3,7 @@
 Dominios PHB 2024: Life, Light, Trickery, War, Knowledge, Nature, Tempest, etc.
 Dominio SCAG 2014: Arcana (sin versión 2024).
 Dominio XGE 2014: Forge (sin versión 2024), Grave (XGE 2014 / TCE 2021).
+Dominio TCoE 2021: Order, Peace, Twilight (sin versión 2024).
 Cada uno se añade siguiendo ``docs/receta_subclase_cleric.md``.
 """
 from __future__ import annotations
@@ -12,6 +13,10 @@ from .light import LightFeatures, apply_light
 from .arcana import ArcanaFeatures, apply_arcana
 from .forge import ForgeFeatures, apply_forge
 from .grave import GraveFeatures, apply_grave
+from .order import OrderFeatures, apply_order
+from .peace import PeaceFeatures, apply_peace
+from .trickery import TrickeryFeatures, apply_trickery
+from .twilight import TwilightFeatures, apply_twilight
 
 __all__ = [
     "LifeFeatures",
@@ -24,4 +29,12 @@ __all__ = [
     "apply_forge",
     "GraveFeatures",
     "apply_grave",
+    "OrderFeatures",
+    "apply_order",
+    "PeaceFeatures",
+    "apply_peace",
+    "TrickeryFeatures",
+    "apply_trickery",
+    "TwilightFeatures",
+    "apply_twilight",
 ]

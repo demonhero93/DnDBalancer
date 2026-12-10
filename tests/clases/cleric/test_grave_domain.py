@@ -768,7 +768,7 @@ class TestGraveDomainRayOfEnfeeblement:
 
         # Verificar que se aplicó a uno de los dos (no se rompe)
         log_text = " ".join(ctx.log)
-        assert "salvación CON" in log_text  # el log del save
+        assert "salvación CON" in log_text or "falla CON" in log_text  # el log del save
 
     def test_ray_of_enfeeblement_dano_y_save(self):
         """Daño 2d8 necrótico, save CON, éxito = mitad."""
@@ -977,6 +977,34 @@ def _lista_con_blight(pj):
         area=False,
     )
     return [blight]
+
+
+def _lista_con_death_ward(pj):
+    """Lista mock con death-ward."""
+    from types import SimpleNamespace
+    from dnd_sim.model.actions import ActionType
+    dw = SimpleNamespace(
+        index="death-ward",
+        name="Death Ward",
+        level=4,
+        slot_level=4,
+        is_cantrip=False,
+        kind="utility",
+        action_type=ActionType.ACTION,
+        concentration=False,
+        duration="8 hours",
+        ignored="",
+        damage="",
+        heal="",
+        elements=1,
+        damage_table={},
+        heal_table={},
+        damage_type="",
+        dc_ability="",
+        dc_success="none",
+        area=False,
+    )
+    return [dw]
 
 
 class TestGraveDomainVampiricTouch:
@@ -1242,6 +1270,93 @@ class TestGraveDomainBlight:
 
         # Se aplicó daño (9d8)
         assert enemigo.hp < hp_antes
+
+
+class TestGraveDomainDeathWard:
+    """Tests de Death Ward (nivel 7, dominio Grave)."""
+
+    def test_death_ward_hechizo_preparado(self):
+        """Death Ward se añade a hechizos preparados."""
+        pj = _pj_base(nivel=7)
+        lista = _lista_con_death_ward(pj)
+        apply_cleric(pj, level=7, lista=lista)
+        apply_grave(pj, level=7, lista=lista)
+
+        caster = pj.spellcasting_pc
+        indices_preparados = {s.index for s in caster.preparados}
+        assert "death-ward" in indices_preparados
+
+    def test_death_ward_no_duplica(self):
+        """Death Ward no se duplica si ya está preparado."""
+        pj = _pj_base(nivel=7)
+        lista = _lista_con_death_ward(pj)
+        apply_cleric(pj, level=7, lista=lista)
+        apply_grave(pj, level=7, lista=lista)
+
+        caster = pj.spellcasting_pc
+        count = sum(1 for s in caster.preparados if s.index == "death-ward")
+        assert count == 1
+
+    def test_death_ward_action_integracion(self):
+        """Death Ward: acción integrada protege contra muerte → 1 PG."""
+        from tests.helpers import contexto
+        from dnd_sim.model.combatant import Combatant
+        from dnd_sim.core.abilities import Abilities
+        import random
+
+        pj = _pj_base(nivel=7)
+        lista = _lista_con_death_ward(pj)
+        apply_cleric(pj, level=7, lista=lista)
+        apply_grave(pj, level=7, lista=lista)
+
+        # Aliado sin Death Ward
+        aliado = Combatant(
+            name="Aliado", max_hp=50, ac=15,
+            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+        )
+        aliado.hp = 50
+        aliado.hostile = False
+
+        ctx = contexto(pj, [aliado], seed=42)
+        ctx.round = 1
+
+        # Buscar la acción (ahora creada por parser via factory custom)
+        dw_action = None
+        for a in pj.actions:
+            if getattr(a, "name", "").lower().startswith("death ward"):
+                dw_action = a
+                break
+        assert dw_action is not None, "Acción Death Ward no encontrada en pj.actions"
+
+        # Aplicar Death Ward
+        dw_action.execute(ctx)
+
+        # Verificar que el aliado tiene has_death_ward
+        assert aliado.has_death_ward is True, "Aliado debería tener has_death_ward=True tras ejecutar Death Ward"
+
+        # Simular daño que bajaría a 0 PG
+        aliado.hp = 5
+        # Forzar hook on_reduced_to_zero_hp directamente (el motor lo llama al aplicar daño)
+        from dnd_sim.rules.spells.actions import DeathWardAction
+        # Buscar el trait en el aliado
+        ward_trait = None
+        for t in getattr(aliado, "traits", []) or []:
+            if getattr(t, "name", "") == "Death Ward":
+                ward_trait = t
+                break
+        assert ward_trait is not None, "Trait Death Ward debería estar en aliado"
+
+        # Simular hook on_reduced_to_zero_hp
+        class MockCtx:
+            log = []
+            round = 3
+            rng = random.Random(42)
+        ctx2 = MockCtx()
+
+        nuevo_hp = ward_trait.on_reduced_to_zero_hp(aliado, 10, "slashing", None, False, ctx2, ctx2.rng)
+        assert nuevo_hp == 1, f"Death Ward debería retornar 1 HP, retornó {nuevo_hp}"
+        assert aliado.hp == 1, f"Aliado debería quedar con 1 HP, tiene {aliado.hp}"
+        assert aliado.has_death_ward is False, "has_death_ward debería ser False tras consumirse"
 
 
 class TestGraveDomainRegistroFachada:
