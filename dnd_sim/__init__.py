@@ -109,6 +109,9 @@ from .rules.classes.cleric.subclasses.peace import (
 from .rules.classes.cleric.subclasses.trickery import (
     TrickeryFeatures, apply_trickery,
 )
+from .rules.classes.cleric.subclasses.war import (
+    WarFeatures, apply_war,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -188,6 +191,7 @@ __all__ = [
     "OrderFeatures", "apply_order",
     "PeaceFeatures", "apply_peace",
     "TrickeryFeatures", "apply_trickery",
+    "WarFeatures", "apply_war",
     "CavalierFeatures",
     "ChampionFeatures",
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",

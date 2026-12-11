@@ -255,6 +255,19 @@ TWILIGHT_DOMAIN_SPELLS: dict[int, list[str]] = {
 }
 
 
+#: Hechizos de dominio War (siempre preparados, no cuentan contra el límite).
+#: Índices de la API SRD 2024 (PHB 2024).
+#: Cada nivel corresponde al nivel de Clérigo en que se ganan (3, 5, 7, 9).
+#: Divine Favor, Shield of Faith, Magic Weapon, Spiritual Weapon, Crusader's Mantle,
+#: Spirit Guardians, Freedom of Movement, Stoneskin.
+WAR_DOMAIN_SPELLS: dict[int, list[str]] = {
+    3: ["divine-favor", "shield-of-faith"],
+    5: ["magic-weapon", "spiritual-weapon"],
+    7: ["crusaders-mantle", "spirit-guardians"],
+    9: ["freedom-of-movement", "stoneskin"],
+}
+
+
 #: Umbral de CR para destierro de Arcane Abjuration por nivel de Clérigo.
 #: 5-7: ½ (0.5) ; 8-10: 1 ; 11-13: 2 ; 14-16: 3 ; 17-20: 4.
 ARCANA_BANISHMENT_CR_THRESHOLD: dict[int, float] = {
@@ -375,6 +388,8 @@ __all__ = [
     "ORDER_DOMAIN_SPELLS",
     "PEACE_DOMAIN_SPELLS",
     "TRICKERY_DOMAIN_SPELLS",
+    "TWILIGHT_DOMAIN_SPELLS",
+    "WAR_DOMAIN_SPELLS",
     "ARCANA_BANISHMENT_CR_THRESHOLD",
     "ARCANA_ABJURATION_TYPES",
     "preserve_life_split",

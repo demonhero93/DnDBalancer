@@ -65,7 +65,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hook
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
@@ -168,92 +168,6 @@ class OrderFeatures(Trait):
         # 2d8 psíquico, crítico duplica dados
         crit = bool(getattr(ctx, "crit", False)) if ctx else False
         return roll_dice("2d8", rng, crit=crit)
-
-    # --- Divine Strike psíquico (nivel 8/14) ---
-    # Reutiliza el contador "una vez por turno" de Blessed Strikes
-    # pero fija el tipo de daño a PSÍQUICO y habilita desde nivel 8
-
-    def can_divine_strike_order(self, attacker: Any, atk: Any, ctx: Any = None,
-                                rng: Any = None) -> bool:
-        """¿Puede usar el Divine Strike psíquico del Order Domain?
-        Nivel >= 8, arma (no hechizo), flag de turno libre (reutiliza el de base)."""
-        if (self.level < 8
-                or attacker is not self.owner
-                or rng is None
-                or atk is None
-                or getattr(atk, "spell_attack", False)):
-            return False
-        # Verificar que el contador base no esté usado (compartido)
-        rasgo_base = None
-        for trait in getattr(self.owner, "traits", None) or ():
-            if isinstance(trait, ClericFeatures):
-                rasgo_base = trait
-                break
-        if rasgo_base is None:
-            return False
-        # Si ya usó Divine Strike este turno (base o domain), no puede
-        if rasgo_base.divine_strike_used_this_turn:
-            return False
-        return True
-
-    def apply_divine_strike_order(self, target: Any, ctx: Any = None,
-                                  rng: Any = None) -> int:
-        """Aplica Divine Strike psíquico: +Xd8 psíquico (sin pick).
-        Crítico duplica dados. Marca used_this_turn en el rasgo base."""
-        from .....core.classes import divine_strike_dice
-        dice = divine_strike_dice(self.level)  # "1d8" (7-13) o "2d8" (14+)
-        if dice == "0d8":
-            return 0
-        crit = bool(getattr(ctx, "crit", False)) if ctx else False
-        daño = roll_dice(dice, rng, crit=crit)
-        # Marcar como usado en el rasgo base (compartido)
-        rasgo_base = None
-        for trait in getattr(self.owner, "traits", None) or ():
-            if isinstance(trait, ClericFeatures):
-                rasgo_base = trait
-                break
-        if rasgo_base is not None:
-            rasgo_base.divine_strike_used_this_turn = True
-        # Improved Blessed Strikes (nivel 14): PG temporales = 2 * mod SAB
-        # Solo si el rasgo base tiene la opción divine_strike
-        if self.level >= 14:
-            rasgo_base = None
-            for trait in getattr(self.owner, "traits", None) or ():
-                if isinstance(trait, ClericFeatures):
-                    rasgo_base = trait
-                    break
-            if (rasgo_base is not None
-                    and rasgo_base.blessed_strikes == "divine_strike"):
-                wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
-                temp_hp = max(1, 2 * wis_mod)
-                actual = int(getattr(self.owner, "temp_hp", 0) or 0)
-                self.owner.temp_hp = max(actual, temp_hp)
-                _log_line(ctx, f"  Improved Blessed Strikes: {self.owner.name} gana "
-                               f"{temp_hp} PG temporales (total {self.owner.temp_hp})")
-        return daño
-
-    def after_dealing_hit_order(self, target: Any, attacker: Any, rango: Any,
-                                ctx: Any = None, atk: Any = None,
-                                damage: int | None = None) -> None:
-        """Divine Strike psíquico: una vez por turno al impactar con arma.
-        También marca Order's Wrath si impacta."""
-        if not self.can_divine_strike_order(attacker, atk, ctx, getattr(ctx, "rng", None)):
-            return
-        if int(damage or 0) <= 0:
-            return
-        rng = getattr(ctx, "rng", None)
-        if rng is None:
-            return
-        daño_extra = self.apply_divine_strike_order(target, ctx, rng)
-        if daño_extra > 0:
-            from ....damage import apply_damage_modifiers, inflict_damage
-            from .....core.enums import DamageType, parse_damage_type
-            dt = parse_damage_type("psychic")
-            daño_final = apply_damage_modifiers(daño_extra, dt, target, magical=True)
-            inflict_damage(target, daño_final, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
-            _log_line(ctx, f"{attacker.name} Divine Strike (psíquico): {daño_final} daño extra")
-            # Order's Wrath: marcar objetivo para el rider
-            self.order_wrath_marcar(target, ctx)
 
     def can_use_order_demand(self, ctx: Any, rng: Any) -> bool:
         """¿Puede usar Order's Demand? (nivel 3+, uso CD, enemigos no inmunes/encantados)."""
@@ -385,11 +299,14 @@ def apply_order(pj: Any, level: int | None = None, rng: Any = None,
     trait.bonus_proficiencies_data = (lvl >= 3)
     trait.order_demand_data = (lvl >= 3)
 
-    # Registrar hook after_spell_cast en el rasgo base (duck-typing) para Voice of Authority
-    _encadenar_after_spell_cast(rasgo_base, trait)
+    # Order Domain: Divine Strike psíquico
+    rasgo_base.divine_strike_damage_types = (("psychic", "psíquico"),)
 
-    # Registrar hook after_dealing_hit para Order's Wrath (se dispara al infligir Divine Strike)
-    _encadenar_after_dealing_hit(rasgo_base, trait)
+    # Registrar hook after_spell_cast en el rasgo base (duck-typing) para Voice of Authority
+    _encadenar_hook(rasgo_base, trait, "after_spell_cast")
+
+    # Registrar hook after_dealing_hit para Order's Wrath (se dispara tras Divine Strike)
+    _encadenar_hook(rasgo_base, trait, "after_dealing_hit")
 
     # Embodiment of the Law (nivel 6): añadir acción de acción adicional
     if lvl >= 6:
@@ -445,15 +362,7 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
 
 def _encadenar_after_spell_cast(base: ClericFeatures, domain: OrderFeatures) -> None:
     """Encadena after_spell_cast de OrderFeatures tras el de ClericFeatures (Voice of Authority)."""
-    original = base.after_spell_cast
-
-    def encadenado(actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
-        if original:
-            original(actor, spell, slot_level, ctx)
-        # Voice of Authority: disparar tras lanzar hechizo con espacio que apunte a aliado
-        domain._voice_of_authority(actor, spell, slot_level, ctx)
-
-    base.after_spell_cast = encadenado
+    _encadenar_hook(base, domain, "after_spell_cast")
 
 
 # --- Order's Wrath ---
@@ -471,26 +380,23 @@ def _order_wrath_on_divine_strike(self: OrderFeatures, target: Any, attacker: An
 
 
 def _encadenar_after_dealing_hit(base: ClericFeatures, domain: OrderFeatures) -> None:
-    """Encadena after_dealing_hit para Divine Strike psíquico + Order's Wrath.
-    Para Order Domain nivel 8+: reemplaza el Divine Strike base (necrotic/radiant)
-    por el psíquico, reutilizando el contador 'una vez por turno'."""
+    """Encadena after_dealing_hit para Order's Wrath (se dispara tras Divine Strike)."""
     original = base.after_dealing_hit
 
     def encadenado(target: Any, attacker: Any, rango: Any,
                    ctx: Any = None, atk: Any = None,
                    damage: int | None = None) -> None:
-        # Primero: intentar Divine Strike psíquico del Order Domain (nivel 8+)
-        # Si aplica, lo ejecuta y NO llama al original (evita doble Divine Strike)
-        if domain.can_divine_strike_order(attacker, atk, ctx, getattr(ctx, "rng", None)):
-            domain.after_dealing_hit_order(target, attacker, rango, ctx, atk, damage)
-            return
-        # Si no aplica Order Domain DS, llamar al original (base Cleric DS u otros)
         if original:
             original(target, attacker, rango, ctx, atk, damage)
         # Order's Wrath: si el Divine Strike del dominio impactó, marcar objetivo
-        # (ya se marca dentro de after_dealing_hit_order)
-        # Nota: el original también puede disparar Order's Wrath si es base DS
-        _order_wrath_on_divine_strike(domain, target, attacker, ctx, atk, damage)
+        # El daño extra del Divine Strike se aplicó en el original; aquí marcamos la maldición
+        if (domain.level >= 17
+                and attacker is domain.owner
+                and damage is not None
+                and int(damage) > 0
+                and hasattr(base, "divine_strike_used_this_turn")
+                and base.divine_strike_used_this_turn):
+            domain.order_wrath_marcar(target, ctx)
 
     base.after_dealing_hit = encadenado
 

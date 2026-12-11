@@ -162,7 +162,7 @@
     },
     "cache/spells/antilife-shell.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "11a4df222e4f20a01d47104ff0d91d37ca4667b7065b1f98466727575990656f"
     },
     "cache/spells/antimagic-field.json": {
       "kind": "hechizo",
@@ -222,7 +222,7 @@
     },
     "cache/spells/beacon-of-hope.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "9a618b418c686441ac541874b6ed7eb220b289f58b0d715ffc93755bf6a64846"
     },
     "cache/spells/befuddlement.json": {
       "kind": "hechizo",
@@ -642,7 +642,7 @@
     },
     "cache/spells/freedom-of-movement.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "078f9bd9d72f459ea97681ab51e7f846fe951a03a679607a52f47295e676c4f8"
     },
     "cache/spells/freezing-sphere.json": {
       "kind": "hechizo",
@@ -970,7 +970,7 @@
     },
     "cache/spells/moonbeam.json": {
       "kind": "hechizo",
-      "sha256": "12397e297fe4b5300964469245a393798f9f8bf6f0e56d6c6b36f9c54ffa9e27"
+      "sha256": "171935d61eae47b4b6f147ed8aab6b59bc7b793a061176c5c285bd14d4add67c"
     },
     "cache/spells/move-earth.json": {
       "kind": "hechizo",
@@ -1090,7 +1090,7 @@
     },
     "cache/spells/ray-of-enfeeblement.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "dc33c31af06e5986aae67ce1c72295bac1d49895164f621118a9d2e3e6500787"
     },
     "cache/spells/ray-of-frost.json": {
       "kind": "hechizo",
@@ -1142,7 +1142,7 @@
     },
     "cache/spells/sanctuary.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "81e481499293bbdc94dbacc24147e5f28c19ee85a7f6b7d96e102285ba3cf97f"
     },
     "cache/spells/scorching-ray.json": {
       "kind": "hechizo",
@@ -1158,7 +1158,7 @@
     },
     "cache/spells/see-invisibility.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "8d5d9bd32e7966c715a809c5a7147b1f54b0890b3d3a631c598826f86844c853"
     },
     "cache/spells/seeming.json": {
       "kind": "hechizo",
@@ -1182,7 +1182,7 @@
     },
     "cache/spells/shield-of-faith.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "e65ed2a1e9e14c92f90478ea5229890a7f120cc684605e70e2656276200a2af7"
     },
     "cache/spells/shield.json": {
       "kind": "hechizo",
@@ -1246,11 +1246,11 @@
     },
     "cache/spells/spirit-guardians.json": {
       "kind": "hechizo",
-      "sha256": "050aa7b538a02fa1e771958fcc69dd9e05891f44e9fcfc4242403055c6ad3442"
+      "sha256": "6fb9865f9185eb135db643b0da313a30545528bdcde8c963f8a5f83b0a5c12dc"
     },
     "cache/spells/spiritual-weapon.json": {
       "kind": "hechizo",
-      "sha256": "b8e23b72aa2216cd132fa62f7019357dde5bd2a3e974efb029650929fe9e4f44"
+      "sha256": "197040d4a3fea2f3165fa87a3786b0108a378f2c0ccd839b89573ac93a7510f2"
     },
     "cache/spells/starry-wisp.json": {
       "kind": "hechizo",
@@ -1266,7 +1266,7 @@
     },
     "cache/spells/stoneskin.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "44b738a499feefd4143d288c279738f994ecfaae4e9f1ace662c7f44f51bb9e8"
     },
     "cache/spells/storm-of-vengeance.json": {
       "kind": "hechizo",
@@ -1362,7 +1362,7 @@
     },
     "cache/spells/vampiric-touch.json": {
       "kind": "hechizo",
-      "sha256": "b0bcbac112e72a0b6459576b9e1442776bc07d0b516d9745abf6bc88bfd7352e"
+      "sha256": "fce1213b662a8fed226cf849770ac5fdaa95a38255f433b66672c04ade327325"
     },
     "cache/spells/vicious-mockery.json": {
       "kind": "hechizo",
@@ -1394,7 +1394,7 @@
     },
     "cache/spells/warding-bond.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "964650dbdc106bb8383fe36606ed12a8bd03d9f1688e949958c40de8291ebcf2"
     },
     "cache/spells/water-breathing.json": {
       "kind": "hechizo",
@@ -1539,7 +1539,7 @@
     },
     "tests/fixtures/spells/blight.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "c118e7024fa6ccce3bc26eb8db73ace9096e1067dfed09a39d5bd9cd4eecc538"
     },
     "tests/fixtures/spells/blink.json": {
       "kind": "hechizo",
@@ -1779,7 +1779,7 @@
     },
     "tests/fixtures/spells/ray-of-enfeeblement.json": {
       "kind": "hechizo",
-      "sha256": "3df31ee003f5e12eb1bc232c349649c2db1ce649561d4bf649599cd4e026c47a"
+      "sha256": "678b9c665b8f0574e1f3be4bbea63a93e9d3f47523e7da0d6fe859e4363e2c09"
     },
     "tests/fixtures/spells/ray-of-frost.json": {
       "kind": "hechizo",
@@ -1827,7 +1827,7 @@
     },
     "tests/fixtures/spells/vampiric-touch.json": {
       "kind": "hechizo",
-      "sha256": "2a5a6c54e4a3d2a100c32fcc931d8803925ee9edf484fa785bb78f296cd9d733"
+      "sha256": "a093f183269b783bd54cf8b627820622f15ead5d440ba8bca7ba9c697ce784e1"
     },
     "tests/fixtures/spells/vicious-mockery.json": {
       "kind": "hechizo",

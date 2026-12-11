@@ -113,9 +113,24 @@ O43c — Hooks estándar para terceros lanzadores. 1. War Magic / Improved War M
 
 - Hechizos de dominio sin efecto de combate: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest, Planar Binding, Teleportation Circle (filtrados, en TODO.md).
 - Spell Breaker y Dispel Magic (requieren registro de efectos de hechizo con nivel).
-- Dominio War.
 - Greater Divine Intervention (Wish).
 - Lanzadores MEDIO y PACTO.
+
+---
+
+## PLAN OPTIMIZACIÓN — War Domain (O44)
+
+- [x] O44a — Reconocimiento y plan (sin código). Lee la receta del Cleric, docs/clases/cleric.md, docs/clases/life_domain.md, docs/clases/light_domain.md, docs/clases/arcana_domain.md, docs/clases/grave_domain.md, docs/clases/trickery_domain.md, AGENTS.md §6 y docs/clases/hechizos_pj.md. Localiza con MAPA.md/graphify y responde por escrito en la entrada de PASOS: W1–W10. Escribe el checklist en TODO.md.
+- [x] O44b — Esqueleto y datos: `WAR_DOMAIN_SPELLS` en `core/classes/cleric.py`, `WarFeatures` + `apply_war` en `subclasses/war.py`, registro en `__init__.py`, fachada, helper de tests para PJ Clérigo-War. Tests de alta, errores, registro, hechizos preparados.
+- [x] O44c — War Priest (nivel 1): bonus action attack, usos = mod SAB (mín 1), recarga en `reset()` (descanso largo). Hook para bonus action attack en `on_turn_start` o acción propia.
+- [x] O44d — Channel Divinity: Guided Strike (nivel 2): +10 a tirada de ataque tras ver el resultado. Hook `after_attack_roll` (nuevo) o `defensa_ante_ataque` en ataque del Clérigo.
+- [x] O44e — Channel Divinity: War God's Blessing (nivel 6): aliado a ≤30 pies (cobertura 1.0) +10 a tirada de ataque o salvación. Hook `grant_attack_modifiers` / `grant_save_modifiers`.
+- [x] O44f — Divine Strike (nivel 8): usa hook `after_dealing_hit` de ClericFeatures (ya existe, Blessed Strikes = divine_strike). Sobrescribe para daño radiante/necrótico (pick) si War Domain lo elige.
+- [x] O44g — Avatar of Battle (nivel 17): resistencia a contundente/perforante/cortante no mágico + velocidad de vuelo = velocidad de tierra. Hook `grant_damage_resistance` (nuevo) y `grant_speed_modifiers`.
+- [x] O44h — Hechizos de dominio con efecto: Shield of Faith, Spiritual Weapon, Crusader's Mantle, Spirit Guardians, Freedom of Movement, Stoneskin. Parseo en `_parse_war_domain_spells` (data/spell_parser.py). Fixtures y tests.
+- [x] O44i — Cierre: escenario dorado `subclase_cleric_war_17` (nivel 17; Clérigo War con War Priest, Guided Strike, War God's Blessing, Divine Strike, Avatar of Battle, contra enemigos variados). `docs/clases/war_domain.md` (secciones "Datos sin efecto", "DUDAS DE REGLA", "Decisiones de simulación", "Escenario dorado"); actualiza `ARCHITECTURE.md` (tabla de paquetes y lista de subclases), `AGENTS.md` §6 (9 subclases), `MAPA.md`, `tools/estado.py`, verificación completa y `python -m graphify update .`. Commit: `O44i: cierre de War Domain`.
+
+---
 
 ## Respuestas K1-K10 (O34a)
 
@@ -404,9 +419,9 @@ O43c — Hooks estándar para terceros lanzadores. 1. War Magic / Improved War M
 
 - Hechizos de dominio sin efecto de combate: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest, Planar Binding, Teleportation Circle (filtrados, en TODO.md).
 - Spell Breaker y Dispel Magic (requieren registro de efectos de hechizo con nivel).
-- Dominio War.
 - Greater Divine Intervention (Wish).
 - Lanzadores MEDIO y PACTO.
+
 ---
 
 ## PLAN OPTIMIZACIÓN — Refactor EK-AT (O43)
@@ -467,3 +482,71 @@ Objetivo: unificar código de terceros lanzadores (Eldritch Knight, Arcane Trick
 - Commit: `O43h: cierre refactor EK-AT`
 
 ---
+
+## PLAN OPTIMIZACIÓN — Revisión Completa Clérigo y Subclases (O45-O53)
+
+### O45 — Refactor Channel Divinity Registry
+- [x] O45a — Crear registry pattern en `actions.py`: `CHANNEL_DIVINITY_OPTIONS: dict[str, Callable]`
+- [x] O45b — Cada subclase registra sus opciones via función de registro (no decorator por simplicidad)
+- [x] O45c — Eliminar las 10+ funciones `_tiene_*_domain` hardcodeadas en `_opciones_elegibles`
+- [x] O45d — Tests: verificar que todas las opciones CD siguen funcionando (Life, Light, Arcana, Forge, Grave, Order, Peace, Trickery, Twilight, War)
+
+### O46 — Unificar Domain Spell Addition
+- [x] O46a — Crear helper `_añadir_hechizos_dominio_genérico(pj, caster, nivel, lista, DOMAIN_SPELLS_TABLE)` en `features.py`
+- [x] O46b — Refactorizar las 9 subclases para usar la función común (eliminar `_añadir_hechizos_dominio` duplicado)
+- [x] O46c — Tests: verificar hechizos preparados en cada nivel (3, 5, 7, 9) para todos los dominios
+
+### O47 — Estandarizar Hook Chaining
+- [ ] O47a — Crear helper `_encadenar_hook(base, domain, hook_name)` en `features.py`
+- [ ] O47b — Unificar `_encadenar_hooks`, `_encadenar_after_spell_cast`, `_encadenar_after_dealing_hit`, etc.
+- [ ] O47c — Tests: verificar que hooks se disparan en orden correcto (base → domain)
+
+### O48 — Divine Strike Consistency
+- [ ] O48a — Documentar comportamiento base vs overrides en docstring de `ClericFeatures.apply_divine_strike`
+- [ ] O48b — Añadir atributo `divine_strike_damage_types: tuple[tuple[str,str], ...] = (("necrotic","necrótico"),("radiant","radiante"))` en `ClericFeatures` para evitar overrides completos
+- [ ] O48c — Life Domain: solo radiante (ya sobrescribe `after_dealing_hit`)
+- [ ] O48d — Trickery Domain: radiante/psíquico (ya sobrescribe `after_dealing_hit`)
+- [ ] O48e — War Domain: radiante/necrótico (ya sobrescribe `after_dealing_hit`)
+- [ ] O48f — Tests: verificar tipos de daño por dominio (Life=radiante, Light=radiante/necrótico base, Arcana=radiante/necrótico base, Forge=radiante/necrótico base, Grave=radiante/necrótico base, Order=radiante/necrótico base, Peace=radiante/necrótico base, Trickery=radiante/psíquico, Twilight=radiante, War=radiante/necrótico)
+
+### O49 — Completar Spell Parsing (Forge, Grave, Order, Peace, Twilight)
+- [ ] O49a — Forge: completar `_parse_forge_domain_spells` (Heat Metal, Elemental Weapon, Protection from Energy, Wall of Fire)
+- [ ] O49b — Grave: completar `_parse_grave_domain_spells` (Ray of Enfeeblement, Vampiric Touch, Blight, Antilife Shell)
+- [ ] O49c — Order: completar `_parse_order_domain_spells` (Zone of Truth, Slow, Compulsion, Locate Creature, Commune, Dominate Person)
+- [ ] O49d — Peace: completar `_parse_peace_domain_spells` (Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity)
+- [ ] O49e — Twilight: completar `_parse_twilight_domain_spells` (Moonbeam, See Invisibility, Aura of Vitality, Aura of Life)
+- [ ] O49f — Tests por hechizo con efecto de combate
+
+### O50 — Revisar Documentación y DUDAS DE REGLA
+- [ ] O50a — Completar secciones "DUDAS DE REGLA" en cada `*_domain.md`
+- [ ] O50b — Verificar que "Decisiones de simulación" coinciden con implementación actual
+- [ ] O50c — Actualizar "Escenario dorado" si cambió la implementación
+- [ ] O50d — Documentar Sear Undead (nivel 5) en base class docstring
+- [ ] O50e — Documentar Potent Spellcasting: solo trucos de Clérigo (no Arcana Domain wizard cantrips)
+
+### O51 — Tests de Integración Cross-Domain
+- [ ] O51a — Tests que combinen múltiples dominios en un mismo combate (ej. Light + Life allies)
+- [ ] O51b — Tests de Channel Divinity con múltiples opciones disponibles (pick uniforme)
+- [ ] O51c — Tests de Divine Intervention con hechizos de dominio (incluir domain spells nivel ≤5)
+- [ ] O51d — Tests de Blessed Strikes: Potent Spellcasting solo en trucos de Clérigo (no Arcana wizard cantrips)
+
+### O52 — Optimizaciones de Rendimiento
+- [ ] O52a — Cachear `spell_save_dc` y `divine_spark_dice` en `ClericFeatures` (se recalculan mucho)
+- [ ] O52b — Revisar imports diferidos en hot paths (`_rasgo_cleric`, imports en `_opciones_elegibles`)
+- [ ] O52c — Benchmark antes/después con `tools/verificar.py`
+
+### O53 — Cierre y Verificación Final
+- [ ] O53a — Suite completa de tests (`pytest tests/clases/cleric -q`)
+- [ ] O53b — `tools/verificar.py` todo OK
+- [ ] O53c — Actualizar `ARCHITECTURE.md`, `AGENTS.md`, `MAPA.md`
+- [ ] O53d — `python tools/estado.py`, `graphify update .`
+- [ ] O53e — Commit: `O53: cierre revisión completa Clérigo y subclases`
+
+---
+
+## PENDIENTES CONOCIDOS (no hacer ahora)
+
+- Hechizos de dominio sin efecto de combate: Detect Magic, Nystul's Magic Aura, Magic Circle, Arcane Eye, Leomund's Secret Chest, Planar Binding, Teleportation Circle (filtrados, en TODO.md).
+- Spell Breaker y Dispel Magic (requieren registro de efectos de hechizo con nivel).
+- Greater Divine Intervention (Wish).
+- Lanzadores MEDIO y PACTO.

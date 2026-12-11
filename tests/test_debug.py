@@ -1,50 +1,43 @@
-import sys
-import os
-sys.path.insert(0, 'C:/Users/Jose Maria/Desktop/DnDBalancer')
-os.chdir('C:/Users/Jose Maria/Desktop/DnDBalancer')
+"""Debug del Eldritch Knight: hook ``modify_multiattack_options`` directo.
 
-from tests.helpers import pj, contexto as ctx
-from dnd_sim import apply_fighter, apply_eldritch_knight, load_monster
-from tests.clases.fighter.test_eldritch_knight import _lista
-import random
+Convertido de script suelto (ejecutaba al importar y rompía la colección
+de pytest) a test real. Ver ``tests/clases/fighter/test_eldritch_knight.py``.
+"""
 
-ek = pj()
-apply_fighter(ek, level=7, skills=['athletics'])
-apply_eldritch_knight(ek, level=7, lista=_lista(), cantrips=['fire-bolt'], spells=['magic-missile'])
+from __future__ import annotations
 
-victima = load_monster('orco')
-victima.max_hp = 100
-victima.hp = 100
+from dnd_sim import Abilities, Monster
+from dnd_sim.model.actions import AttackEntry, MultiattackAction
+from dnd_sim.rules.classes.fighter import EldritchKnightFeatures
+from tests.clases.fighter.test_eldritch_knight import _ek
+from tests.helpers import contexto as ctx
 
-rng = random.Random(1)
-context = ctx(ek, [victima], rng=rng)
 
-print('EK traits:', [type(t).__name__ for t in ek.traits])
+class _RngTruco:
+    """pick elige siempre «truco» (índice 1 de ``["no", "truco"]``)."""
 
-# Check if EK has the hook
-for t in ek.traits:
-    if hasattr(t, 'modify_multiattack_options'):
-        print(f'Found modify_multiattack_options in {type(t).__name__}')
+    def randrange(self, n):
+        return n - 1
 
-# Get the multiattack action
-multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))
-print('MultiattackAction found:', multi)
 
-# Set up context
-from dnd_sim.model.actions import MultiattackAction
+def test_ek_hook_modify_multiattack_options_sustituye_por_truco():
+    # _ek convierte índices ("fire-bolt") a objetos Spell; pasar strings
+    # a apply_eldritch_knight no está en el pool legal y lanza ValueError.
+    ek = _ek(7, cantrips=["fire-bolt"], spells=["magic-missile"])
+    victima = Monster(name="Orco", max_hp=100, ac=12,
+                      abilities=Abilities(), attacks=[])
 
-# Set up context
-context.in_attack_action = True
-context.restantes = 2
+    # La acción de multiataque existe (chequeo original del script).
+    multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))
+    assert multi is not None
 
-# Call modify_multiattack_options directly
-for t in ek.traits:
-    if hasattr(t, 'modify_multiattack_options'):
-        print('Calling modify_multiattack_options...')
-        nuevo = t.modify_multiattack_options(context, context.rng)
-        print(f'Hook returned: {type(nuevo)} len={len(nuevo) if nuevo else None}')
-        if nuevo:
-            for e in nuevo:
-                print(f'  - {getattr(e, "attack_name", "N/A")} (is_action={getattr(e, "is_action", False)})')
+    context = ctx(ek, [victima], rng=_RngTruco())
+    context.in_attack_action = True
 
-print('Test completed successfully')
+    trait = next(t for t in ek.traits if isinstance(t, EldritchKnightFeatures))
+    chosen = [AttackEntry(attack_name="Espada larga", count=2)]
+    # Firma real: (actor, chosen, ctx, rng) — ver MultiattackAction.execute.
+    nuevo = trait.modify_multiattack_options(ek, chosen, context, context.rng)
+
+    assert nuevo is not None
+    assert [e.attack_name for e in nuevo] == ["Fire Bolt"]

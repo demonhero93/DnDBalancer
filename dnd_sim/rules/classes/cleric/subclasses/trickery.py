@@ -254,31 +254,6 @@ class TrickeryFeatures(Trait):
 
         _log_line(ctx, f"{owner.name} Cloak of Shadows: Invisible 2 rondas (breaks en ataque/castear/daño)")
 
-    # --- Divine Strike sobrescrito (nivel 8): psíquico/radiante ---
-    def apply_divine_strike(self, target: Any, ctx: Any = None,
-                            rng: Any = None) -> int:
-        """Aplica Divine Strike: +Xd8 psíquico/radiante (pick).
-
-        Sobrescribe ClericFeatures.apply_divine_strike para cambiar necrótico -> psíquico.
-        """
-        from dnd_sim.core.classes import divine_strike_dice
-        dice = divine_strike_dice(self.level)  # "1d8" o "2d8"
-        if dice == "0d8":
-            return 0
-        tipo, _ = pick(rng, (("radiant", "radiante"), ("psychic", "psíquico")))
-        crit = bool(getattr(ctx, "crit", False)) if ctx else False
-        daño = roll_dice(dice, rng, crit=crit)
-        self.owner.divine_strike_used_this_turn = True  # type: ignore[attr-defined]
-        # Improved Blessed Strikes (nivel 14): PG temporales = 2 * mod SAB
-        if self.level >= 14:
-            wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
-            temp_hp = max(1, 2 * wis_mod)
-            actual = int(getattr(self.owner, "temp_hp", 0) or 0)
-            self.owner.temp_hp = max(actual, temp_hp)
-            _log_line(ctx, f"  Improved Blessed Strikes: {self.owner.name} gana "
-                           f"{temp_hp} PG temporales (total {self.owner.temp_hp})")
-        return daño
-
     # --- after_spell_cast: break Cloak of Shadows on casting ---
     def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
                          ctx: Any = None) -> None:
@@ -449,10 +424,8 @@ def _encadenar_hooks(base: ClericFeatures, domain: TrickeryFeatures) -> None:
 
     base.grant_attack_modifiers = grant_atk_encadenada
 
-    # Encadenar apply_divine_strike (para psíquico/radiante en nivel 8+)
-    # Sobrescribimos directamente en el rasgo base para que use la versión del dominio
-    if domain.level >= 8:
-        base.apply_divine_strike = domain.apply_divine_strike.__get__(base, ClericFeatures)
+    # Trickery Domain: Divine Strike psíquico/radiante
+    base.divine_strike_damage_types = (("radiant", "radiante"), ("psychic", "psíquico"))
 
     # Encadenar after_spell_cast (para romper Cloak of Shadows al castear)
     original_after_spell = getattr(base, "after_spell_cast", None)

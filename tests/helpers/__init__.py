@@ -453,6 +453,9 @@ class RngMax:
     def randint(self, a: int, b: int) -> int:
         return b
 
+    def randrange(self, n: int) -> int:
+        return n - 1
+
     def random(self) -> float:
         return 1.0
 

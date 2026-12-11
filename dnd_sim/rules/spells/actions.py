@@ -1228,10 +1228,10 @@ class SanctuaryAction(CombatAction):
         objetivo.traits = list(getattr(objetivo, "traits", None) or []) + [sanctuary_trait]
         sanctuary_trait.owner = objetivo
         objetivo.has_sanctuary = True
-        # Rastrear en caster para limpieza (opcional)
+        # Rastrear en caster para limpieza (opcional) - usar id() como clave
         if not hasattr(caster, "sanctuary_targets"):
             caster.sanctuary_targets = {}
-        caster.sanctuary_targets[objetivo] = sanctuary_trait
+        caster.sanctuary_targets[id(objetivo)] = sanctuary_trait
         _log_line(context, f"{caster.name} lanza Sanctuary sobre {objetivo.name}: "
                            f"ventaja en salvaciones, ataques requieren save SAB CD {dc} (10 rondas)")
 

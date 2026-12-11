@@ -708,6 +708,328 @@ def _parse_trickery_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
+def _parse_war_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                              nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del War Domain.
+    
+    Hechizos: Shield of Faith, Spiritual Weapon, Crusader's Mantle,
+    Spirit Guardians, Freedom of Movement, Stoneskin.
+    Divine Favor ya está en SPELL_STATES, Magic Weapon en Arcana Domain.
+    """
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas
+    nombre = spell.name.lower()
+
+    # Shield of Faith (nivel 1): bonus action, self, 10 min, concentración, +2 CA
+    if nombre == "shield of faith":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "10 minutes"
+        spell.action_type = ActionType.BONUS_ACTION
+        spell.heal = "0"
+        spell.area = False
+        # +2 CA se aplica via hook grant_attack_modifiers / grant_save_modifiers
+        return True
+
+    # Spiritual Weapon (nivel 2): bonus action, crea arma espectral, 1 min, daño de fuerza
+    if nombre == "spiritual weapon":
+        spell.kind = "fixed"
+        spell.damage_type = "force"
+        # 1d8 + mod SAB, +1d8 por nivel sobre 2
+        spell.damage_table = {str(spell.slot_level): "1d8"}
+        match = UPCAST_DAMAGE_RE.search(texto_completo)
+        if match:
+            # Higher level: +1d8 por nivel sobre 2
+            spell.damage_table = _extender_tabla(
+                spell.damage_table, match.group(1), int(match.group(2)),
+                "", spell.name)
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.action_type = ActionType.BONUS_ACTION
+        spell.duration = "1 minute"
+        spell.concentration = False
+        spell.area = False
+        return True
+
+    # Crusader's Mantle (nivel 3): action, self, 1 min, concentración, radiant damage on hit
+    if nombre == "crusader's mantle":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        # 1d4 radiante extra a ataques de armas del caster y aliados a 30ft
+        return True
+
+    # Spirit Guardians (nivel 3): action, self, 10 min, concentración, daño a enemigos en 15ft
+    if nombre == "spirit guardians":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "10 minutes"
+        spell.action_type = ActionType.ACTION
+        # Daño: 3d8 radiante (o necrótico si mal) + 1d8 por nivel sobre 3
+        spell.damage_table = {str(spell.slot_level): "3d8"}
+        match = UPCAST_DAMAGE_RE.search(texto_completo)
+        if match:
+            spell.damage_table = _extender_tabla(
+                spell.damage_table, match.group(1), int(match.group(2)),
+                "", spell.name)
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "radiant"
+        spell.area = True
+        # Radio 15ft (cobertura 1.0 en simulación sin posiciones)
+        return True
+
+    # Freedom of Movement (nivel 4): action, self/aliado, 1 hora, inmunidad difficult terrain/restrained
+    if nombre == "freedom of movement":
+        spell.kind = "state"
+        spell.concentration = False
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        return True
+
+    # Stoneskin (nivel 4): action, self, 1 hora, concentración, resistencia a B/P/S no mágico
+    if nombre == "stoneskin":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        # Resistencia a contundente, perforante, cortante no mágico
+        # Se aplica via grant_damage_resistance hook
+        return True
+
+    return False
+
+
+def _parse_grave_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Grave Domain.
+    
+    Hechizos: Ray of Enfeeblement, Vampiric Touch, Blight, Death Ward, Antilife Shell.
+    """
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas
+    nombre = spell.name.lower()
+
+    # Ray of Enfeeblement (nivel 2): concentración, 1 min, daño necrótico + penalidad FUE
+    if nombre == "ray of enfeeblement":
+        spell.kind = "save"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "con"
+        spell.dc_success = "half"
+        # Daño: 2d8 necrótico + 1d8 por nivel sobre 2
+        spell.damage_table = {
+            "2": "2d8",
+            "3": "3d8",
+            "4": "4d8",
+            "5": "5d8",
+            "6": "6d8",
+            "7": "7d8",
+            "8": "8d8",
+            "9": "9d8",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "necrotic"
+        spell.area = False
+        return True
+
+    # Vampiric Touch (nivel 3): concentración, 1 min, daño necrótico + cura mitad
+    if nombre == "vampiric touch":
+        spell.kind = "attack"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.attack_type = "melee"
+        # Daño: 3d6 necrótico + 1d6 por nivel sobre 3
+        spell.damage_table = {
+            "3": "3d6",
+            "4": "4d6",
+            "5": "5d6",
+            "6": "6d6",
+            "7": "7d6",
+            "8": "8d6",
+            "9": "9d6",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "necrotic"
+        spell.area = False
+        return True
+
+    # Blight (nivel 4): daño necrótico, salvación CON
+    if nombre == "blight":
+        spell.kind = "save"
+        spell.duration = "Instantaneous"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "con"
+        spell.dc_success = "half"
+        # Daño: 8d8 necrótico + 1d8 por nivel sobre 4
+        spell.damage_table = {
+            "4": "8d8",
+            "5": "9d8",
+            "6": "10d8",
+            "7": "11d8",
+            "8": "12d8",
+            "9": "13d8",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "necrotic"
+        spell.area = False
+        return True
+
+    # Death Ward (nivel 4): protección contra la muerte
+    if nombre == "death ward":
+        spell.kind = "state"
+        spell.concentration = False
+        spell.duration = "8 hours"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        return True
+
+    # Antilife Shell (nivel 5): barrera contra criaturas vivas (requiere posiciones)
+    if nombre == "antilife shell":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = True
+        return True
+
+    return False
+
+
+def _parse_peace_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Peace Domain.
+    
+    Hechizos: Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity.
+    Heroism y Aid ya están en otros dominios (Order/Life).
+    """
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas
+    nombre = spell.name.lower()
+
+    # Sanctuary (nivel 1): bonus action, 1 min, salvación SAB para atacar al protegido
+    if nombre == "sanctuary":
+        spell.kind = "state"
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.BONUS_ACTION
+        spell.heal = "0"
+        spell.area = False
+        return True
+
+    # Warding Bond (nivel 2): 1 hora, +1 CA/saves, resistencia, daño compartido
+    if nombre == "warding bond":
+        spell.kind = "state"
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        return True
+
+    # Beacon of Hope (nivel 3): concentración, 1 min, Ventaja en salvaciones SAB/CAR,
+    # curación máxima
+    if nombre == "beacon of hope":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = True
+        return True
+
+    # Aura of Purity (nivel 4): concentración, 10 min, inmunidad enfermedad/veneno,
+    # ventaja contra frágil/encantado/aturdido
+    if nombre == "aura of purity":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "10 minutes"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = True
+        return True
+
+    return False
+
+
+def _parse_twilight_domain_spells(spell: Spell, raw: dict, texto_completo: str,
+                                   nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+    """Parseo especial para hechizos del Twilight Domain.
+    
+    Hechizos: Moonbeam, See Invisibility, Aura of Vitality, Aura of Life.
+    Faerie Fire ya está en SPELL_STATES.
+    """
+    from ..core.enums import DamageType, parse_damage_type
+    from ..rules.conditions import Condition, ConditionEffect
+    from .spell_parser import duracion_en_rondas
+    nombre = spell.name.lower()
+
+    # Moonbeam (nivel 2): concentración, 1 min, daño radiante en área
+    if nombre == "moonbeam":
+        spell.kind = "save"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "con"
+        spell.dc_success = "half"
+        # Daño: 2d10 radiante + 1d10 por nivel sobre 2
+        spell.damage_table = {
+            "2": "2d10",
+            "3": "3d10",
+            "4": "4d10",
+            "5": "5d10",
+            "6": "6d10",
+            "7": "7d10",
+            "8": "8d10",
+            "9": "9d10",
+        }
+        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.damage_type = "radiant"
+        spell.area = True
+        return True
+
+    # See Invisibility (nivel 2): 1 hora, ve invisibles
+    if nombre == "see invisibility":
+        spell.kind = "state"
+        spell.duration = "1 hour"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = False
+        return True
+
+    # Aura of Vitality (nivel 3): concentración, 1 min, acción bonus cura 2d6
+    if nombre == "aura of vitality":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "2d6"  # por acción bonus
+        spell.area = True
+        return True
+
+    # Aura of Life (nivel 4): concentración, 10 min, PG temporales + estabilización
+    if nombre == "aura of life":
+        spell.kind = "state"
+        spell.concentration = True
+        spell.duration = "10 minutes"
+        spell.action_type = ActionType.ACTION
+        spell.heal = "0"
+        spell.area = True
+        return True
+
+    return False
+
+
 def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
                 monster_name: str, nombre: str, nivel_lanzador: int) -> None:
     damage = raw.get("damage")
@@ -956,6 +1278,26 @@ def parse_spell(raw: dict, monster_name: str = "",
 
     # (5f) Hechizos especiales del Trickery Domain (Mirror Image, Blink).
     if _parse_trickery_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5g) Hechizos especiales del War Domain (Shield of Faith, Spiritual Weapon,
+    # Crusader's Mantle, Spirit Guardians, Freedom of Movement, Stoneskin).
+    if _parse_war_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5h) Hechizos especiales del Grave Domain (Ray of Enfeeblement, Vampiric Touch,
+    # Blight, Death Ward, Antilife Shell).
+    if _parse_grave_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5i) Hechizos especiales del Peace Domain (Sanctuary, Warding Bond,
+    # Beacon of Hope, Aura of Purity).
+    if _parse_peace_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
+    # (5j) Hechizos especiales del Twilight Domain (Moonbeam, See Invisibility,
+    # Aura of Vitality, Aura of Life).
+    if _parse_twilight_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.

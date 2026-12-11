@@ -1,0 +1,48 @@
+{
+  "name": "@objctp/opencode-better-prompt",
+  "version": "0.9.0",
+  "description": "Automatically corrects, translates and enhances user prompts before submission to an LLM Model via Claude Code or OpenCode.",
+  "author": {
+    "name": "objct",
+    "url": "https://objct.link"
+  },
+  "homepage": "https://github.com/objctp/better-prompt",
+  "repository": "https://github.com/objctp/better-prompt",
+  "license": "MIT",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "claude-code",
+    "claude-code-plugin",
+    "prompt",
+    "prompt-quality",
+    "prompt-correction",
+    "prompt-translation",
+    "prompt-grammar",
+    "prompt-spellcheck",
+    "prompt-enhancement",
+    "cognigraphy"
+  ],
+  "scripts": {
+    "postinstall": "mkdir -p ~/.config/opencode && [ ! -f ~/.config/opencode/better-prompt.local.md ] && cp config/better-prompt.local.md.example ~/.config/opencode/better-prompt.local.md || true"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "exports": {
+    "./server": {
+      "import": "./plugins/better-prompt.ts"
+    },
+    "./tui": {
+      "import": "./plugins/better-prompt-tui.tsx"
+    }
+  },
+  "files": [
+    "agents/",
+    "plugins/",
+    "config/",
+    "opencode.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

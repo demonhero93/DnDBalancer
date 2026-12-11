@@ -5,7 +5,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/abilities.py · 65 · Las 6 características de D&D. · ability_mod, normalize_ability, Abilities
 - dnd_sim/core/backgrounds.py · 35 · Transfondos (backgrounds): datos puros de sus competencias. · normalize_tool, Background
 - dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
-- dnd_sim/core/classes/cleric.py · 378 · Tablas de nivel, rasgos y habilidades del Clérigo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, CLERIC_EPIC_BOON_LEVEL, CLERIC_SUBCLASS_LEVEL, channel_divinity_uses, cleric_cantrips_known
+- dnd_sim/core/classes/cleric.py · 406 · Tablas de nivel, rasgos y habilidades del Clérigo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, CLERIC_EPIC_BOON_LEVEL, CLERIC_SUBCLASS_LEVEL, channel_divinity_uses, cleric_cantrips_known
 - dnd_sim/core/classes/fighter.py · 388 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
 - dnd_sim/core/classes/monk.py · 218 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
 - dnd_sim/core/classes/paladin.py · 187 · Tablas de nivel, rasgos y habilidades del Paladín (PHB 2024). · MIN_LEVEL, MAX_LEVEL, PALADIN_EPIC_BOON_LEVEL, PALADIN_SUBCLASS_LEVEL, channel_divinity_uses, paladin_prepared_spells
@@ -35,7 +35,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/multiattack_parser.py · 128 · Parseo del Multiataque de la API de dnd5eapi.co. · extract_multiattack_alternatives, resolve_multiattack
 - dnd_sim/data/race_parser.py · 147 · Parsea las razas (species) de la API de dnd5eapi.co. · parse_race, load_race
 - dnd_sim/data/save_builder.py · 146 · Construye los efectos y las acciones de daño con salvación desde el JSON de la API. · damage_options, damage_dice_of, damage_type_of, build_save_effect, build_save_action, build_condition_action
-- dnd_sim/data/spell_parser.py · 1128 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
+- dnd_sim/data/spell_parser.py · 1470 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
 - dnd_sim/data/trait_parser.py · 95 · Interpreta ``special_abilities`` y devuelve los rasgos modelables. · parse_traits
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
 - dnd_sim/engine/combat/attack.py · 582 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
@@ -65,16 +65,18 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 232 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
 - dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 473 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
 - dnd_sim/rules/classes/base.py · 136 · Registro genérico de clases y subclases jugables. · SubclassDef, ClassDef, normalize_class_name, register_class, apply_class
-- dnd_sim/rules/classes/cleric/actions.py · 541 · Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.). · ChannelDivinityAction, DivineInterventionAction
-- dnd_sim/rules/classes/cleric/features.py · 342 · Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones. · ClericFeatures, apply_cleric
+- dnd_sim/rules/classes/cleric/actions.py · 809 · Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.). · registrar_opcion_canalizar_divinidad, ChannelDivinityAction, DivineInterventionAction, registrar_todas_opciones_canalizar_divinidad
+- dnd_sim/rules/classes/cleric/features.py · 413 · Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones. · ClericFeatures, apply_cleric
 - dnd_sim/rules/classes/cleric/subclasses/arcana.py · 484 · Subclase Arcana Domain (Dominio Arcano, SCAG 2014). · ArcanaFeatures, apply_arcana
 - dnd_sim/rules/classes/cleric/subclasses/forge.py · 443 · Subclase Forge Domain (Dominio de la Forja, XGE 2014). · ForgeFeatures, apply_forge
 - dnd_sim/rules/classes/cleric/subclasses/grave.py · 638 · Subclase Grave Domain (Dominio de la Tumba, XGE 2014 / TCE 2021). · SpareTheDyingAction, GraveFeatures, apply_grave
-- dnd_sim/rules/classes/cleric/subclasses/life.py · 298 · Subclase Life Domain (Dominio de la Vida, PHB 2024). · LifeFeatures, apply_life
+- dnd_sim/rules/classes/cleric/subclasses/life.py · 253 · Subclase Life Domain (Dominio de la Vida, PHB 2024). · LifeFeatures, apply_life
 - dnd_sim/rules/classes/cleric/subclasses/light.py · 409 · Subclase Light Domain (Dominio de la Luz, PHB 2024). · LightFeatures, apply_light
-- dnd_sim/rules/classes/cleric/subclasses/order.py · 646 · Subclase Order Domain (Dominio del Orden, TCoE 2014). · OrderFeatures, apply_order
-- dnd_sim/rules/classes/cleric/subclasses/peace.py · 856 · Subclase Peace Domain (Dominio de la Paz, TCoE 2021). · PeaceFeatures, apply_peace
-- dnd_sim/rules/classes/cleric/subclasses/trickery.py · 469 · Subclase Trickery Domain (Dominio del Engaño, PHB 2024 / TCoE 2021). · TrickeryFeatures, apply_trickery
+- dnd_sim/rules/classes/cleric/subclasses/order.py · 552 · Subclase Order Domain (Dominio del Orden, TCoE 2014). · OrderFeatures, apply_order
+- dnd_sim/rules/classes/cleric/subclasses/peace.py · 896 · Subclase Peace Domain (Dominio de la Paz, TCoE 2021). · PeaceFeatures, apply_peace
+- dnd_sim/rules/classes/cleric/subclasses/trickery.py · 442 · Subclase Trickery Domain (Dominio del Engaño, PHB 2024 / TCoE 2021). · TrickeryFeatures, apply_trickery
+- dnd_sim/rules/classes/cleric/subclasses/twilight.py · 455 · Subclase Twilight Domain (Dominio del Crepúsculo, TCoE 2021). · TwilightFeatures, apply_twilight
+- dnd_sim/rules/classes/cleric/subclasses/war.py · 510 · Subclase War Domain (Dominio de la Guerra, PHB 2024). · WarFeatures, apply_war
 - dnd_sim/rules/classes/common.py · 94 · Utilidades puras compartidas por las clases y sus subclases. · asignar_maestrias
 - dnd_sim/rules/classes/fighter/_util.py · 12 · Utilidades compartidas de las subclases del Fighter. · —
 - dnd_sim/rules/classes/fighter/actions.py · 133 · Acciones bonus de la clase Fighter (Guerrero). · SecondWindAction, ActionSurgeAction
@@ -136,9 +138,9 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 298 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 302 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
-- dnd_sim/core/classes/__init__.py · 392 · Fachada pública de las tablas de clases, separadas por clase. · —
+- dnd_sim/core/classes/__init__.py · 396 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
 - dnd_sim/engine/__init__.py · 5 · Capa **engine**: orquestacion de la simulacion. · —
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
@@ -148,7 +150,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/barbarian/__init__.py · 120 · Paquete de la clase bárbaro: código base + registro de sus subclases. · BARBARIAN_CLASS
 - dnd_sim/rules/classes/barbarian/subclasses/__init__.py · 85 · Subclases del bárbaro: reexporta la de cada una (fachada del paquete). · —
 - dnd_sim/rules/classes/cleric/__init__.py · 112 · Paquete de la clase Cleric (Clérigo): código base + subclases. · CLERIC_SPELLS, CLERIC_CLASS
-- dnd_sim/rules/classes/cleric/subclasses/__init__.py · 37 · Subclases del Clérigo (Dominios): registro de dominios implementados. · —
+- dnd_sim/rules/classes/cleric/subclasses/__init__.py · 43 · Subclases del Clérigo (Dominios): registro de dominios implementados. · —
 - dnd_sim/rules/classes/fighter/__init__.py · 87 · Paquete de la clase Fighter (Guerrero): código base + sus subclases. · FIGHTER_CLASS
 - dnd_sim/rules/classes/fighter/subclasses/__init__.py · 30 · Subclases del Fighter: Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai. · —
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/__init__.py · 154 · Subclase Battle Master (Maestro de Batalla, PHB 2024) del Fighter. · apply_battle_master

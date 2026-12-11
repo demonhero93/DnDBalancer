@@ -304,14 +304,12 @@ def test_divine_strike_psiquico_radiante_pick():
     pj = _pj_trickery(8)
     rasgo = _rasgo_trickery(pj)
 
-    # Verificar que el método sobrescrito está en el rasgo base
+    # Verificar que divine_strike_damage_types está configurado correctamente
     rasgo_base = next(t for t in pj.traits if t.__class__.__name__ == "ClericFeatures")
-    # apply_divine_strike debe ser el de TrickeryFeatures
-    import inspect
-    source = inspect.getsource(rasgo_base.apply_divine_strike)
-    assert "psychic" in source
-    assert "radiant" in source
-    assert "necrotic" not in source
+    damage_types = rasgo_base.divine_strike_damage_types
+    assert ("radiant", "radiante") in damage_types
+    assert ("psychic", "psíquico") in damage_types
+    assert ("necrotic", "necrótico") not in damage_types
 
 
 # ---------------------------------------------------------------------------

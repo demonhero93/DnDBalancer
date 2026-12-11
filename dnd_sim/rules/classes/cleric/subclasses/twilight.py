@@ -47,7 +47,7 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hook
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
@@ -321,6 +321,9 @@ class TwilightFeatures(Trait):
         inflict_damage(target, extra_aplicado, dt, source=actor, ctx=ctx, rng=rng, magical=True)
         _log_line(ctx, f"{actor.name} Divine Strike: +{extra_aplicado} radiante a {target.name}")
 
+    # Twilight Domain usa divine_strike_damage_types en rasgo base (solo radiante)
+    # No necesita sobrescribir after_dealing_hit
+
 
 # Hechizos de Twilight Domain que SÍ tienen efecto en combate
 _TWILIGHT_DOMAIN_SUPPORTED: set[str] = {
@@ -368,6 +371,9 @@ def apply_twilight(pj: Any, level: int | None = None, rng: Any = None,
     trait.improved_twilight_sanctuary = (lvl >= 17)
     trait.twilight_shroud_data = (lvl >= 8)
     trait.divine_strike_data = (lvl >= 8)
+
+    # Twilight Domain: Divine Strike solo radiante
+    rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
 
     # Registrar hooks en el rasgo base (duck-typing)
     _encadenar_hooks(rasgo_base, trait)
@@ -443,27 +449,7 @@ def _encadenar_hooks(base: ClericFeatures, domain: TwilightFeatures) -> None:
     base.grant_speed_modifiers = grant_speed_encadenada
 
     # Encadenar grant_save_modifiers (para Twilight Shroud)
-    original_grant_save = getattr(base, "grant_save_modifiers", None)
-
-    def grant_save_encadenada(mods: Any, target: Any, ability: str,
-                               kind: str | None = None, ctx: Any = None,
-                               rng: Any = None) -> None:
-        if original_grant_save:
-            original_grant_save(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_shroud(mods, target, ability, kind, ctx)
-
-    base.grant_save_modifiers = grant_save_encadenada
-
-    # Encadenar after_dealing_hit (para Divine Strike)
-    original_after_hit = getattr(base, "after_dealing_hit", None)
-
-    def after_hit_encadenada(actor: Any, target: Any, damage: int, damage_type: Any,
-                              attack_type: str | None = None, ctx: Any = None, rng: Any = None) -> None:
-        if original_after_hit:
-            original_after_hit(actor, target, damage, damage_type, attack_type, ctx, rng)
-        domain.after_dealing_hit(actor, target, damage, damage_type, attack_type, ctx, rng)
-
-    base.after_dealing_hit = after_hit_encadenada
+    _encadenar_hook(base, domain, "grant_save_modifiers")
 
 
 __all__ = ["TwilightFeatures", "apply_twilight"]

@@ -45,8 +45,7 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
-from ....spells.caster import PCSpellcasting
+from ..features import ClericFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hook
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
 from ...common import _es_aliado_vivo, _cobertura
@@ -233,66 +232,22 @@ def apply_life(pj: Any, level: int | None = None, rng: Any = None,
     # Añadir hechizos de dominio al caster
     caster = getattr(pj, "spellcasting_pc", None)
     if caster is not None and lista is not None:
-        _añadir_hechizos_dominio(pj, caster, lvl, lista)
+        _añadir_hechizos_dominio_genérico(pj, caster, lvl, lista, LIFE_DOMAIN_SPELLS)
 
     # Crear rasgo de dominio
     trait = LifeFeatures(name="Life Domain", level=lvl)
     trait.owner = pj
     trait.supreme_healing = (lvl >= 17)
 
+    # Life Domain: Divine Strike solo radiante
+    rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
+
     # Registrar hook after_spell_cast en el rasgo base (duck-typing)
     # ClericFeatures ya tiene after_spell_cast vacío; lo encadenamos
-    _encadenar_after_spell_cast(rasgo_base, trait)
+    _encadenar_hook(rasgo_base, trait, "after_spell_cast")
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
-
-
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
-    """Añade hechizos de Life Domain a preparados (si están en pool legal).
-
-    Los domain spells no cuentan contra el límite de preparados.
-    Se ganan en niveles de Clérigo 3, 5, 7, 9.
-    """
-    from .....core.classes import LIFE_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
-    from ....spells.caster import PJSpellAction
-
-    # Recolectar índices de domain spells para niveles <= nivel del PJ
-    domain_indices = set()
-    for clvl, spells in LIFE_DOMAIN_SPELLS.items():
-        if clvl <= nivel:
-            domain_indices.update(spells)
-
-    # Buscar en lista_clase los hechizos con esos índices
-    for spell in lista_clase:
-        idx = getattr(spell, "index", None)
-        if idx in domain_indices and hechizo_soportado(spell):
-            # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
-            if not ya_preparado:
-                caster.preparados.append(spell)
-                # También crear PJSpellAction para el hechizo y añadir a pj.actions
-                pj_action = PJSpellAction(spell=spell, caster=caster)
-                # Buscar si ya existe una acción para este hechizo
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
-                if not ya_accion:
-                    pj.actions.append(pj_action)
-
-
-def _encadenar_after_spell_cast(base: ClericFeatures, domain: LifeFeatures) -> None:
-    """Encadena after_spell_cast de LifeFeatures tras el de ClericFeatures."""
-    original = base.after_spell_cast
-
-    def encadenado(actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
-        if original:
-            original(actor, spell, slot_level, ctx)
-        domain.after_spell_cast(actor, spell, slot_level, ctx)
-
-    base.after_spell_cast = encadenado
 
 
 __all__ = ["LifeFeatures", "apply_life"]

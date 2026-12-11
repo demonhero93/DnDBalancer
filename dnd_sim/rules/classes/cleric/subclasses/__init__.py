@@ -17,6 +17,7 @@ from .order import OrderFeatures, apply_order
 from .peace import PeaceFeatures, apply_peace
 from .trickery import TrickeryFeatures, apply_trickery
 from .twilight import TwilightFeatures, apply_twilight
+from .war import WarFeatures, apply_war
 
 __all__ = [
     "LifeFeatures",
@@ -37,4 +38,6 @@ __all__ = [
     "apply_trickery",
     "TwilightFeatures",
     "apply_twilight",
+    "WarFeatures",
+    "apply_war",
 ]

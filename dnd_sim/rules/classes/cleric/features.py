@@ -91,6 +91,13 @@ class ClericFeatures(Trait):
     # Blessed Strikes (nivel 7): "divine_strike" | "potent_spellcasting".
     blessed_strikes: str = "divine_strike"
 
+    # Divine Strike damage types: tupla de (tipo_interno, tipo_display).
+    # Base Clérigo: necrótico/radiante. Subclases pueden sobrescribir.
+    divine_strike_damage_types: tuple[tuple[str, str], ...] = (
+        ("necrotic", "necrótico"),
+        ("radiant", "radiante"),
+    )
+
     # Canalizar Divinidad (nivel 2).
     channel_divinity_max: int = 0
     channel_divinity_current: int = 0
@@ -166,16 +173,17 @@ class ClericFeatures(Trait):
         return True
 
     def apply_divine_strike(self, target: Any, ctx: Any = None,
-                            rng: Any = None) -> int:
-        """Aplica Divine Strike: +Xd8 necrótico/radiante (pick).
+                            rng: Any = None) -> tuple[int, str]:
+        """Aplica Divine Strike: +Xd8 daño (pick de divine_strike_damage_types).
 
         El crítico duplica los dados (usa roll_dice con crit=True).
+        Retorna tupla (daño, tipo_interno).
         """
         from ....core.classes import divine_strike_dice
         dice = divine_strike_dice(self.level)  # "1d8" o "2d8"
         if dice == "0d8":
-            return 0
-        tipo, _ = pick(rng, (("necrotic", "necrótico"), ("radiant", "radiante")))
+            return 0, ""
+        tipo_interno, _ = pick(rng, self.divine_strike_damage_types)
         crit = bool(getattr(ctx, "crit", False)) if ctx else False
         daño = roll_dice(dice, rng, crit=crit)
         self.divine_strike_used_this_turn = True
@@ -187,7 +195,7 @@ class ClericFeatures(Trait):
             self.owner.temp_hp = max(actual, temp_hp)
             _log_line(ctx, f"  Improved Blessed Strikes: {self.owner.name} gana "
                            f"{temp_hp} PG temporales (total {self.owner.temp_hp})")
-        return daño
+        return daño, tipo_interno
 
     def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
                           ctx: Any = None, atk: Any = None,
@@ -200,19 +208,16 @@ class ClericFeatures(Trait):
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return
-        daño_extra = self.apply_divine_strike(target, ctx, rng)
+        daño_extra, tipo_interno = self.apply_divine_strike(target, ctx, rng)
         if daño_extra > 0:
             from ...damage import apply_damage_modifiers, inflict_damage
             from ....core.enums import DamageType, parse_damage_type
-            # Divine Strike ya eligió necrotic/radiant en apply_divine_strike
-            # Recalculamos el tipo (pick ya se hizo, pero no guardamos el tipo).
-            # Para simplicidad: pick de nuevo aquí (misma semilla = mismo resultado).
-            # Nota: apply_divine_strike ya marcó used_this_turn.
-            tipo, _ = pick(rng, (("necrotic", "necrótico"), ("radiant", "radiante")))
-            dt = parse_damage_type(tipo)
+            dt = parse_damage_type(tipo_interno)
             daño_final = apply_damage_modifiers(daño_extra, dt, target, magical=True)
             inflict_damage(target, daño_final, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
-            _log_line(ctx, f"{attacker.name} Divine Strike ({tipo}): {daño_final} daño extra")
+            # Mostrar tipo display
+            tipo_display = next((disp for intn, disp in self.divine_strike_damage_types if intn == tipo_interno), tipo_interno)
+            _log_line(ctx, f"{attacker.name} Divine Strike ({tipo_display}): {daño_final} daño extra")
 
     # --- Divine Intervention (nivel 10) ---
     def can_divine_intervention(self, rng: Any) -> bool:
@@ -339,4 +344,70 @@ def apply_cleric(pj, skills=(), level=None, rng=None,
     return trait
 
 
-__all__ = ["ClericFeatures", "apply_cleric"]
+def _encadenar_hook(base: Any, domain: Any, hook_name: str) -> None:
+    """Encadena un hook del dominio tras el del rasgo base.
+
+    Args:
+        base: Rasgo base (ClericFeatures) que ya tiene el hook.
+        domain: Rasgo de dominio (ej. LifeFeatures) con el hook a encadenar.
+        hook_name: Nombre del método hook (ej. "after_spell_cast", "on_turn_start").
+    """
+    original = getattr(base, hook_name, None)
+    domain_hook = getattr(domain, hook_name, None)
+
+    if domain_hook is None:
+        return
+
+    def encadenado(*args: Any, **kwargs: Any) -> None:
+        if original:
+            original(*args, **kwargs)
+        domain_hook(*args, **kwargs)
+
+    setattr(base, hook_name, encadenado)
+
+
+def _añadir_hechizos_dominio_genérico(
+    pj: Any,
+    caster: Any,
+    nivel: int,
+    lista_clase: Any,
+    domain_spells_table: dict[int, list[str]],
+) -> None:
+    """Añade hechizos de dominio a preparados (si están en pool legal y soportados).
+
+    Función genérica para evitar duplicación en cada subclase.
+
+    Args:
+        pj: El personaje jugador
+        caster: El caster del PJ (spellcasting_pc)
+        nivel: Nivel de Clérigo del PJ
+        lista_clase: Lista de hechizos de la clase Clérigo
+        domain_spells_table: Tabla de hechizos de dominio (ej. LIFE_DOMAIN_SPELLS)
+    """
+    from dnd_sim.rules.spells import hechizo_soportado
+    from dnd_sim.rules.spells.caster import PJSpellAction
+
+    # Recolectar índices de domain spells para niveles <= nivel del PJ
+    domain_indices = set()
+    for clvl, spells in domain_spells_table.items():
+        if clvl <= nivel:
+            domain_indices.update(spells)
+
+    # Buscar en lista_clase los hechizos con esos índices
+    for spell in lista_clase:
+        idx = getattr(spell, "index", None)
+        if idx in domain_indices and hechizo_soportado(spell):
+            # Verificar que no esté ya preparado
+            ya_preparado = any(getattr(s, "index", None) == idx
+                               for s in caster.preparados)
+            if not ya_preparado:
+                caster.preparados.append(spell)
+                # También crear PJSpellAction para el hechizo y añadir a pj.actions
+                pj_action = PJSpellAction(spell=spell, caster=caster)
+                ya_accion = any(getattr(a, "spell", None) is spell
+                                for a in pj.actions)
+                if not ya_accion:
+                    pj.actions.append(pj_action)
+
+
+__all__ = ["ClericFeatures", "apply_cleric", "_añadir_hechizos_dominio_genérico", "_encadenar_hook"]

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from ....model.actions import ActionType, CombatAction
 from ....core.randomness import pick
@@ -11,6 +11,43 @@ from ...conditions import Condition, apply_condition
 from ....core.dice import roll_dice
 from ..common import _cobertura, _es_aliado_vivo
 from ...spells import hechizo_soportado
+
+
+# Registry para opciones de Canalizar Divinidad por subclase
+# Cada entrada: clave -> (check_fn, execute_fn)
+# check_fn(owner, ctx, rng) -> bool: si la opción está disponible
+# execute_fn(owner, ctx, rng, rasgo_base) -> None: ejecuta el efecto
+_CHANNEL_DIVINITY_OPTIONS: dict[str, tuple[Callable, Callable]] = {}
+
+
+def registrar_opcion_canalizar_divinidad(
+    clave: str,
+    check_fn: Callable[[Any, Any, Any], bool],
+    execute_fn: Callable[[Any, Any, Any, Any], None],
+) -> None:
+    """Registra una opción de Canalizar Divinidad para una subclase.
+
+    Args:
+        clave: nombre único de la opción (ej. "preserve_life", "guided_strike")
+        check_fn: función (owner, ctx, rng) -> bool que verifica disponibilidad
+        execute_fn: función (owner, ctx, rng, rasgo_base) -> None que ejecuta el efecto
+    """
+    if clave in _CHANNEL_DIVINITY_OPTIONS:
+        raise ValueError(f"Opción de Canalizar Divinidad duplicada: {clave}")
+    _CHANNEL_DIVINITY_OPTIONS[clave] = (check_fn, execute_fn)
+
+
+def _obtener_opciones_canalizar_divinidad(owner: Any, ctx: Any, rng: Any) -> list[str]:
+    """Devuelve lista de claves de efectos elegibles con objetivo válido usando el registry."""
+    opts = []
+    for clave, (check_fn, _) in _CHANNEL_DIVINITY_OPTIONS.items():
+        try:
+            if check_fn(owner, ctx, rng):
+                opts.append(clave)
+        except Exception:
+            # Si falla el check, no añadir la opción
+            pass
+    return opts
 
 
 @dataclass
@@ -76,6 +113,7 @@ def _opciones_elegibles(owner: Any, ctx: Any, rng: Any) -> list[str]:
     if rasgo is None or rasgo.level < 2:
         return []
     opts = []
+    # Opciones base (siempre disponibles si hay objetivo válido)
     # Divine Spark curar: aliado herido
     if _hay_aliado_herido(owner, ctx):
         opts.append("spark_heal")
@@ -85,35 +123,8 @@ def _opciones_elegibles(owner: Any, ctx: Any, rng: Any) -> list[str]:
     # Turn Undead: no-muerto vivo
     if _hay_no_muerto(owner, ctx):
         opts.append("turn_undead")
-    # Preserve Life (Life Domain): aliados bloodied
-    if _tiene_life_domain(owner, ctx, rng):
-        opts.append("preserve_life")
-    # Radiance of the Dawn (Light Domain): nivel 3+, enemigos vivos
-    if _tiene_light_domain(owner, ctx, rng):
-        opts.append("radiance_of_the_dawn")
-    # Corona of Light (Light Domain): nivel 17+, usos disponibles
-    if _tiene_corona_of_light(owner, ctx, rng):
-        opts.append("corona_of_light")
-    # Arcane Abjuration (Arcana Domain): celestial/elemental/fey/fiend
-    if _tiene_arcana_domain(owner, ctx, rng):
-        opts.append("arcane_abjuration")
-    # Order's Demand (Order Domain): nivel 3+, enemigos elegibles
-    if _tiene_order_domain(owner, ctx, rng):
-        opts.append("order_demand")
-    # Twilight Sanctuary (Twilight Domain): nivel 2+
-    if _tiene_twilight_domain(owner, ctx, rng):
-        opts.append("twilight_sanctuary")
-    # Invoke Duplicity (Trickery Domain): nivel 2+
-    if _tiene_trickery_domain(owner, ctx, rng):
-        # Verificar cuál está disponible
-        from .subclasses.trickery import TrickeryFeatures
-        for trait in getattr(owner, "traits", None) or ():
-            if isinstance(trait, TrickeryFeatures):
-                if trait.can_invoke_duplicity(ctx, rng):
-                    opts.append("invoke_duplicity")
-                if trait.can_cloak_of_shadows(ctx, rng):
-                    opts.append("cloak_of_shadows")
-                break
+    # Opciones de subclases (via registry)
+    opts.extend(_obtener_opciones_canalizar_divinidad(owner, ctx, rng))
     return opts
 
 
@@ -181,6 +192,15 @@ def _tiene_twilight_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     return False
 
 
+def _tiene_war_domain(owner: Any, ctx: Any, rng: Any) -> bool:
+    """Verifica si el PJ tiene War Domain y puede usar Guided Strike o War God's Blessing."""
+    from .subclasses.war import WarFeatures
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, WarFeatures):
+            return trait.can_guided_strike(ctx, rng) or trait.can_war_gods_blessing(ctx, rng)
+    return False
+
+
 def _hay_aliado_herido(owner: Any, ctx: Any) -> bool:
     if not ctx or not hasattr(ctx, "combatants"):
         return False
@@ -230,28 +250,17 @@ def _ejecutar_efecto(owner: Any, efecto: str, ctx: Any, rng: Any) -> None:
     from ....core.classes import divine_spark_dice
     spark_dice = divine_spark_dice(rasgo.level)  # "1d8", "2d8", etc.
 
+    # Opciones base (siempre usan rasgo base)
     if efecto == "spark_heal":
         _divine_spark_heal(owner, ctx, rng, wis_mod, spark_dice, dc)
     elif efecto == "spark_damage":
         _divine_spark_damage(owner, ctx, rng, wis_mod, spark_dice, dc)
     elif efecto == "turn_undead":
         _turn_undead(owner, ctx, rng, wis_mod, dc, rasgo.level)
-    elif efecto == "preserve_life":
-        _preserve_life(owner, ctx, rng, rasgo)
-    elif efecto == "radiance_of_the_dawn":
-        _radiance_of_the_dawn(owner, ctx, rng, rasgo)
-    elif efecto == "corona_of_light":
-        _corona_of_light(owner, ctx, rng, rasgo)
-    elif efecto == "arcane_abjuration":
-        _arcane_abjuration(owner, ctx, rng, rasgo)
-    elif efecto == "order_demand":
-        _order_demand(owner, ctx, rng, rasgo)
-    elif efecto == "twilight_sanctuary":
-        _twilight_sanctuary(owner, ctx, rng, rasgo)
-    elif efecto == "invoke_duplicity":
-        _invoke_duplicity(owner, ctx, rng, rasgo)
-    elif efecto == "cloak_of_shadows":
-        _cloak_of_shadows(owner, ctx, rng, rasgo)
+    # Opciones de subclase (delegar al trait de dominio via registry)
+    elif efecto in _CHANNEL_DIVINITY_OPTIONS:
+        _, execute_fn = _CHANNEL_DIVINITY_OPTIONS[efecto]
+        execute_fn(owner, ctx, rng, rasgo)
 
 
 def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
@@ -566,3 +575,235 @@ def _twilight_sanctuary(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     if twilight_trait is None:
         return
     twilight_trait.apply_twilight_sanctuary(ctx, rng)
+
+
+def _guided_strike(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """Guided Strike (War Domain): +10 a tirada de ataque tras ver el resultado."""
+    from .subclasses.war import WarFeatures
+    war_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, WarFeatures):
+            war_trait = trait
+            break
+    if war_trait is None:
+        return
+    # Guided Strike se aplica en el hook after_attack_roll, no aquí.
+    # Esta función solo gasta el uso de Canalizar Divinidad.
+    # El +10 se aplica via WarFeatures.apply_guided_strike cuando se dispara el hook.
+    from .features import ClericFeatures
+    rasgo_base = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, ClericFeatures):
+            rasgo_base = trait
+            break
+    if rasgo_base is not None:
+        rasgo_base.use_channel_divinity(rng)
+    _log_line(ctx, f"{owner.name} usa Guided Strike (Canalizar Divinidad)")
+
+
+def _war_gods_blessing(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
+    """War God's Blessing (War Domain): aliado +10 a siguiente ataque o salvación."""
+    from .subclasses.war import WarFeatures
+    war_trait = None
+    for trait in getattr(owner, "traits", None) or ():
+        if isinstance(trait, WarFeatures):
+            war_trait = trait
+            break
+    if war_trait is None:
+        return
+    war_trait.apply_war_gods_blessing(ctx, rng)
+
+
+# ============================================================
+# Registro de opciones de Canalizar Divinidad por subclase
+# ============================================================
+
+def _registrar_opciones_base() -> None:
+    """Registra opciones base de Canalizar Divinidad (siempre disponibles)."""
+    # Divine Spark (curar)
+    registrar_opcion_canalizar_divinidad(
+        "spark_heal",
+        lambda owner, ctx, rng: _hay_aliado_herido(owner, ctx),
+        lambda owner, ctx, rng, rasgo: _divine_spark_heal(owner, ctx, rng, owner.abilities.mod("wis"),
+            divine_spark_dice(_rasgo_cleric(owner).level), 8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4)),
+    )
+    # Divine Spark (dañar)
+    registrar_opcion_canalizar_divinidad(
+        "spark_damage",
+        lambda owner, ctx, rng: _hay_enemigo(owner, ctx),
+        lambda owner, ctx, rng, rasgo: _divine_spark_damage(owner, ctx, rng, owner.abilities.mod("wis"),
+            divine_spark_dice(_rasgo_cleric(owner).level), 8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4)),
+    )
+    # Turn Undead
+    registrar_opcion_canalizar_divinidad(
+        "turn_undead",
+        lambda owner, ctx, rng: _hay_no_muerto(owner, ctx),
+        lambda owner, ctx, rng, rasgo: _turn_undead(owner, ctx, rng, owner.abilities.mod("wis"),
+            8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4), _rasgo_cleric(owner).level),
+    )
+
+
+def _registrar_opciones_life_domain() -> None:
+    """Registra opciones de Life Domain (Preserve Life)."""
+    from .subclasses.life import LifeFeatures
+    registrar_opcion_canalizar_divinidad(
+        "preserve_life",
+        lambda owner, ctx, rng: any(
+            isinstance(t, LifeFeatures) and t.can_preserve_life(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_preserve_life(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, LifeFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_light_domain() -> None:
+    """Registra opciones de Light Domain (Radiance of the Dawn, Corona of Light)."""
+    from .subclasses.light import LightFeatures
+    registrar_opcion_canalizar_divinidad(
+        "radiance_of_the_dawn",
+        lambda owner, ctx, rng: any(
+            isinstance(t, LightFeatures) and t.can_use_radiance_of_the_dawn(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_radiance_of_the_dawn(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, LightFeatures)),
+            None
+        ),
+    )
+    registrar_opcion_canalizar_divinidad(
+        "corona_of_light",
+        lambda owner, ctx, rng: any(
+            isinstance(t, LightFeatures) and t.can_use_corona_of_light(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_corona_of_light(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, LightFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_arcana_domain() -> None:
+    """Registra opciones de Arcana Domain (Arcane Abjuration)."""
+    from .subclasses.arcana import ArcanaFeatures
+    registrar_opcion_canalizar_divinidad(
+        "arcane_abjuration",
+        lambda owner, ctx, rng: any(
+            isinstance(t, ArcanaFeatures) and t.can_arcane_abjuration(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_arcane_abjuration(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, ArcanaFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_order_domain() -> None:
+    """Registra opciones de Order Domain (Order's Demand)."""
+    from .subclasses.order import OrderFeatures
+    registrar_opcion_canalizar_divinidad(
+        "order_demand",
+        lambda owner, ctx, rng: any(
+            isinstance(t, OrderFeatures) and t.can_use_order_demand(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_order_demand(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, OrderFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_twilight_domain() -> None:
+    """Registra opciones de Twilight Domain (Twilight Sanctuary)."""
+    from .subclasses.twilight import TwilightFeatures
+    registrar_opcion_canalizar_divinidad(
+        "twilight_sanctuary",
+        lambda owner, ctx, rng: any(
+            isinstance(t, TwilightFeatures) and t.can_twilight_sanctuary(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_twilight_sanctuary(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, TwilightFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_trickery_domain() -> None:
+    """Registra opciones de Trickery Domain (Invoke Duplicity, Cloak of Shadows)."""
+    from .subclasses.trickery import TrickeryFeatures
+    registrar_opcion_canalizar_divinidad(
+        "invoke_duplicity",
+        lambda owner, ctx, rng: any(
+            isinstance(t, TrickeryFeatures) and t.can_invoke_duplicity(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_invoke_duplicity(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, TrickeryFeatures)),
+            None
+        ),
+    )
+    registrar_opcion_canalizar_divinidad(
+        "cloak_of_shadows",
+        lambda owner, ctx, rng: any(
+            isinstance(t, TrickeryFeatures) and t.can_cloak_of_shadows(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        lambda owner, ctx, rng, rasgo: next(
+            (t.apply_cloak_of_shadows(ctx, rng) for t in getattr(owner, "traits", None) or ()
+             if isinstance(t, TrickeryFeatures)),
+            None
+        ),
+    )
+
+
+def _registrar_opciones_war_domain() -> None:
+    """Registra opciones de War Domain (Guided Strike, War God's Blessing)."""
+    from .subclasses.war import WarFeatures
+    registrar_opcion_canalizar_divinidad(
+        "guided_strike",
+        lambda owner, ctx, rng: any(
+            isinstance(t, WarFeatures) and t.can_guided_strike(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        _guided_strike,
+    )
+    registrar_opcion_canalizar_divinidad(
+        "war_gods_blessing",
+        lambda owner, ctx, rng: any(
+            isinstance(t, WarFeatures) and t.can_war_gods_blessing(ctx, rng)
+            for t in getattr(owner, "traits", None) or ()
+        ),
+        _war_gods_blessing,
+    )
+
+
+def registrar_todas_opciones_canalizar_divinidad() -> None:
+    """Registra todas las opciones de Canalizar Divinidad.
+    
+    Debe llamarse una vez al importar el módulo para poblar el registry.
+    """
+    _registrar_opciones_base()
+    _registrar_opciones_life_domain()
+    _registrar_opciones_light_domain()
+    _registrar_opciones_arcana_domain()
+    _registrar_opciones_order_domain()
+    _registrar_opciones_twilight_domain()
+    _registrar_opciones_trickery_domain()
+    _registrar_opciones_war_domain()
+
+
+# Registrar todas las opciones al importar el módulo
+registrar_todas_opciones_canalizar_divinidad()

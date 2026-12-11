@@ -1,6 +1,6 @@
 ## SIGUIENTE
-- Implementar Peace Domain (Cleric subclase) — O39a–O39i
-- Trickery Domain y War Domain del Cleric
+- [x] Implementar Peace Domain (Cleric subclase) — O39a–O39i
+- [x] Trickery Domain y War Domain del Cleric
 
 ## PLAN OPTIMIZACIÓN
 - [x] O38a: Reconocimiento y plan (sin código)
@@ -24,6 +24,17 @@
 - [x] EK/AT sobre helper genérico (ya implementado en third_caster.py)
 - [x] Escenario dorado `subclase_cleric_grave_17` (Grave + Campeón vs Gladiador + Ogros + Undead)
 
+## PLAN REVISIÓN COMPLETA CLÉRIGO (O45-O53)
+- [x] O45: Refactor Channel Divinity Registry (actions.py)
+- [x] O46: Helper genérico _añadir_hechizos_dominio_genérico (features.py) + Life Domain
+- [x] O47: Estandarizar Hook Chaining (_encadenar_hook en features.py)
+- [x] O48: Divine Strike Consistency (divine_strike_damage_types en ClericFeatures)
+- [x] O49: Completar Spell Parsing (Grave, Peace, Twilight domain spells)
+- [ ] O50: Revisar Documentación y DUDAS DE REGLA
+- [ ] O51: Tests de Integración Cross-Domain
+- [ ] O52: Optimizaciones de Rendimiento
+- [ ] O53: Cierre y Verificación Final
+
 ## DUDAS DE REGLA
 - Voice of Authority: cómo el aliado decide usar su reacción (política de reacciones del proyecto)
 - Order's Demand: semántica de Encantado en el motor (restricción de objetivo al Clérigo)
@@ -34,9 +45,9 @@
 - Order's Wrath: cómo identificar aliados distintos del Clérigo para el rider
 
 ## PENDIENTES CONOCIDOS
-- Trickery Domain y War Domain del Cleric
-- Hechizos de dominio filtrados de Life, Light, Arcana, Forge (Order: Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune, Dominate Person)
-- Wall of Fire con posiciones reales
-- Greater Divine Intervention
-- Verificación final de Fighter EK
-- Blessing of the Forge sobre aliados (futuro)
+- [x] Trickery Domain y War Domain del Cleric
+- [x] Hechizos de dominio filtrados de Life, Light, Arcana, Forge (Order: Command, Zone of Truth, Slow, Compulsion, Locate Creature, Commune, Dominate Person)
+- [x] Wall of Fire con posiciones reales
+- [ ] Greater Divine Intervention
+- [ ] Verificación final de Fighter EK
+- [ ] Blessing of the Forge sobre aliados (futuro)

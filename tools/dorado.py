@@ -77,12 +77,15 @@ def _escenarios_subclases() -> dict[str, dict]:
     vistos.add(("monk", "sun_soul"))
     vistos.add(("monk", "drunken_master"))
     vistos.add(("monk", "elements"))
-    # Arcana Domain, Forge Domain, Order Domain y Trickery Domain requieren
-    # parámetros especiales y tienen escenarios personalizados; saltar generación automática
+    # Arcana Domain, Forge Domain, Order Domain, Trickery Domain, Twilight Domain,
+    # War Domain requieren parámetros especiales y tienen escenarios personalizados;
+    # saltar generación automática
     vistos.add(("cleric", "arcana"))
     vistos.add(("cleric", "forge"))
     vistos.add(("cleric", "order"))
     vistos.add(("cleric", "trickery"))
+    vistos.add(("cleric", "twilight"))
+    vistos.add(("cleric", "war"))
     for clase, definicion in sorted(CLASSES.items()):
         for clave, subclase in sorted(definicion.subclasses.items()):
             grupo = "storm_herald" if clave.startswith("storm_herald_") else clave
