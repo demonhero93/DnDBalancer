@@ -81,11 +81,12 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
 from ...common import _es_aliado_vivo, _cobertura
+from ....saves import saving_throw
 
 _RNG_CREACION = random.Random(0)
 
@@ -669,6 +670,26 @@ class PeaceFeatures(Trait):
             return damage // 2
         return damage
 
+    def modify_incoming_damage(self, target: Any, amount: int,
+                                damage_type: Any, source: Any,
+                                ctx: Any = None) -> int | None:
+        """Hook combinado para modify_incoming_damage: Protective Bond, Warding Bond, Aura of Purity.
+        
+        Returns modified damage amount or None to leave unchanged.
+        Priority: Protective Bond (redirects, returns 0) > Warding Bond (resistance) > Aura of Purity (poison resistance).
+        """
+        # Protective Bond is handled in apply_protective_bond, not here
+        # Warding Bond: resistance for bonded target
+        if self._warding_bond_target is target:
+            return amount // 2
+        # Aura of Purity: poison resistance for allies in range
+        if self._aura_of_purity_active and self._es_aliado_en_rango_aura(target, ctx):
+            from .....core.enums import DamageType, parse_damage_type
+            dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
+            if dt == DamageType.POISON:
+                return amount // 2
+        return None
+
 
 def apply_peace(pj: Any, level: int | None = None, rng: Any = None,
               lista: Any = None) -> PeaceFeatures:
@@ -707,8 +728,15 @@ def apply_peace(pj: Any, level: int | None = None, rng: Any = None,
     trait.potent_spellcasting_data = (lvl >= 8)
     trait.expansive_bond_data = (lvl >= 17)
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "grant_attack_modifiers": "accumulate",      # Emboldening Bond
+        "grant_save_modifiers": "accumulate",        # Emboldening Bond, Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity
+        "defensa_ante_ataque": "short_circuit",      # Sanctuary
+        "grant_ac_modifiers": "accumulate",          # Warding Bond +1 CA
+        "modify_incoming_damage": "modify",          # Protective Bond, Warding Bond Resistencia, Aura of Purity
+        "after_damage_taken": "chain",               # Warding Bond reflexión
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -803,94 +831,5 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                     if not ya_accion:
                         pj.actions.append(pj_action)
 
-
-def _encadenar_hooks(base: ClericFeatures, domain: PeaceFeatures) -> None:
-    """Encadena hooks de PeaceFeatures tras los de ClericFeatures."""
-    # Encadenar grant_attack_modifiers (para Emboldening Bond)
-    # Expected signature: (mods, attacker, target, rango, ctx, rng, atk)
-    original_grant_attack = getattr(base, "grant_attack_modifiers", None)
-
-    def grant_attack_encadenada(mods: Any, attacker: Any, target: Any,
-                                 rango: Any = None, ctx: Any = None, rng: Any = None, atk: Any = None) -> None:
-        if original_grant_attack:
-            original_grant_attack(mods, attacker, target, rango, ctx, rng, atk)
-        domain.grant_attack_modifiers_emboldening(mods, attacker, target, ctx, rng)
-
-    base.grant_attack_modifiers = grant_attack_encadenada
-
-    # Encadenar grant_save_modifiers (para Emboldening Bond, Sanctuary, Warding Bond,
-    # Beacon of Hope, Aura of Purity)
-    original_grant_save = getattr(base, "grant_save_modifiers", None)
-
-    def grant_save_encadenada(mods: Any, target: Any, ability: str,
-                               kind: str | None = None, ctx: Any = None,
-                               rng: Any = None) -> None:
-        if original_grant_save:
-            original_grant_save(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_emboldening(mods, target, ability, kind, ctx, rng)
-        domain.grant_save_modifiers_sanctuary(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_warding_bond(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_beacon(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_aura(mods, target, ability, kind, ctx)
-
-    base.grant_save_modifiers = grant_save_encadenada
-
-    # Encadenar defensa_ante_ataque (para Sanctuary)
-    original_defensa = getattr(base, "defensa_ante_ataque", None)
-
-    def defensa_encadenada(target: Any, attacker: Any, rango: Any,
-                           total: int | None = None, ca: int | None = None,
-                           ctx: Any = None, rng: Any = None) -> Any:
-        if original_defensa:
-            resultado = original_defensa(target, attacker, rango, total, ca, ctx, rng)
-            if resultado is not None:
-                return resultado
-        return domain.defensa_ante_ataque_sanctuary(target, attacker, rango, total, ca, ctx, rng)
-
-    base.defensa_ante_ataque = defensa_encadenada
-
-    # Encadenar grant_ac_modifiers (para Warding Bond +1 CA)
-    original_grant_ac = getattr(base, "grant_ac_modifiers", None)
-
-    def grant_ac_encadenada(mods: Any, target: Any, ctx: Any = None) -> None:
-        if original_grant_ac:
-            original_grant_ac(mods, target, ctx)
-        domain.grant_ac_modifiers_warding_bond(mods, target, ctx)
-
-    base.grant_ac_modifiers = grant_ac_encadenada
-
-    # Encadenar modify_incoming_damage (para Protective Bond, Warding Bond Resistencia, Aura of Purity)
-    original_modify_damage = getattr(base, "modify_incoming_damage", None)
-
-    def modify_damage_encadenada(damage: int, damage_type: Any, target: Any,
-                                  attacker: Any, ctx: Any = None) -> int:
-        # Protective Bond se maneja aparte (necesita devolver 0 y aplicar a protector)
-        # Warding Bond Resistencia
-        damage = domain.modify_incoming_damage_warding_bond(damage, damage_type, target, attacker, ctx)
-        # Aura of Purity Resistencia veneno
-        damage = domain.modify_incoming_damage_aura(damage, damage_type, target, attacker, ctx)
-        if original_modify_damage:
-            damage = original_modify_damage(damage, damage_type, target, attacker, ctx)
-        return damage
-
-    base.modify_incoming_damage = modify_damage_encadenada
-
-    # Encadenar after_damage_taken (para Warding Bond reflexión, Protective Bond se hace en modify)
-    # Base signature: (target, amount, damage_type, source, ctx)
-    # Domain signature: (target, attacker, damage, damage_type, ctx, rng)
-    original_after_damage = getattr(base, "after_damage_taken", None)
-
-    def after_damage_encadenada(target: Any, amount: int, damage_type: Any,
-                                 source: Any, ctx: Any = None) -> None:
-        if original_after_damage:
-            original_after_damage(target, amount, damage_type, source, ctx)
-        # Call domain method with mapped arguments: attacker=source, damage=amount, rng=None
-        domain.after_damage_taken_warding_bond(target, source, amount, damage_type, ctx, None)
-
-    base.after_damage_taken = after_damage_encadenada
-
-
-# Import needed for Sanctuary defense hook
-from ....saves import saving_throw
 
 __all__ = ["PeaceFeatures", "apply_peace"]

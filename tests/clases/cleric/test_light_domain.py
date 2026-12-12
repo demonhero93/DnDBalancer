@@ -174,7 +174,7 @@ def test_warding_flare_no_si_ataque_ya_tiene_desventaja():
     # El test verifica que no se ofrece si ya hay Desventaja
     # En el hook actual no se verifica esto directamente, pero la decisión "no" por pick lo cubre
 
-    # Test simplificado: si pick dice "no", no se gasta uso ni reacción
+    # Test simplificado: si pick dice "no", no se gasta uso ni reacción (hook retorna None)
     class MockRng:
         def choice(self, seq): return "no"
         def randint(self, a, b): return 1
@@ -182,8 +182,8 @@ def test_warding_flare_no_si_ataque_ya_tiene_desventaja():
     rng = MockRng()
     resultado = rasgo_base.defensa_ante_ataque(
         target=pj, attacker=enemigo, rango=None, total=20, ca=12, ctx=ctx, rng=rng)
-    # Hook devuelve resultado (se ofreció) pero no gasta recursos si pick="no"
-    assert resultado is not None
+    # Hook retorna None cuando la decisión es "no" (no se aplica nada)
+    assert resultado is None
     assert rasgo.warding_flare_current == 1
     assert pj.state.reaction_used is False
 
@@ -329,7 +329,7 @@ def test_warding_flare_sin_improved_no_da_pg_temporales():
 
 
 def test_warding_flare_decision_no_no_gasta_ni_reaccion():
-    """Si la decisión es 'no', no gasta uso ni reacción."""
+    """Si la decisión es 'no', no gasta uso ni reacción (hook retorna None)."""
     pj = _pj_light(3)
     rasgo_base = _get_cleric_features(pj)
     rasgo = next(t for t in pj.traits if isinstance(t, __import__(
@@ -347,8 +347,8 @@ def test_warding_flare_decision_no_no_gasta_ni_reaccion():
     resultado = rasgo_base.defensa_ante_ataque(
         target=pj, attacker=_enemigo(), rango=None, total=20, ca=12, ctx=ctx, rng=rng)
     
-    # Hook devuelve resultado (se ofreció) pero no gasta recursos si pick="no"
-    assert resultado is not None
+    # Hook retorna None cuando la decisión es "no" (no se aplica nada)
+    assert resultado is None
     assert rasgo.warding_flare_current == 2  # no gastado
     assert pj.state.reaction_used is False  # no gastada
 
@@ -370,7 +370,7 @@ def test_warding_flare_desventaja_cancela_ventaja():
     class MockRng:
         def choice(self, seq): return "si"
         def randint(self, a, b): return 5
-        def randrange(self, stop): return 0
+        def randrange(self, stop): return stop - 1  # pick last option ("si")
     rng = MockRng()
 
     resultado = rasgo_base.defensa_ante_ataque(
@@ -447,17 +447,54 @@ def test_improved_warding_flare_formula_2d6_mas_mod_sab():
 def test_encadenar_hooks_warding_flare():
     """El hook defensa_ante_ataque se encadena correctamente."""
     from dnd_sim.rules.classes.cleric.features import ClericFeatures
-    from dnd_sim.rules.classes.cleric.subclasses.light import LightFeatures, _encadenar_hooks
+    from dnd_sim.rules.classes.cleric.subclasses.light import LightFeatures
+    from dnd_sim.rules.classes.cleric.features import _encadenar_hooks
     
     base = ClericFeatures(name="Clérigo", level=3)
     domain = LightFeatures(name="Light Domain", level=3)
     domain.owner = base.owner = object()  # dummy owner
     
-    _encadenar_hooks(base, domain)
+    _encadenar_hooks(base, domain, {
+        "defensa_ante_ataque": "short_circuit",
+        "grant_save_modifiers": "accumulate",
+    })
     
     # El hook original (None) + el nuevo deben estar encadenados
     assert base.defensa_ante_ataque is not None
     assert hasattr(base.defensa_ante_ataque, "__call__")
+
+
+def test_encadenar_hooks_orden_base_antes_domain():
+    """Verifica que los hooks encadenados se ejecutan en orden: base → domain."""
+    from dnd_sim.rules.classes.cleric.features import ClericFeatures
+    from dnd_sim.rules.classes.cleric.subclasses.light import LightFeatures
+    from dnd_sim.rules.classes.cleric.features import _encadenar_hooks
+
+    base = ClericFeatures(name="Clérigo", level=3)
+    domain = LightFeatures(name="Light Domain", level=3)
+    domain.owner = base.owner = object()  # dummy owner
+
+    call_order: list[str] = []
+
+    # Sobrescribir hooks para rastrear orden de llamada
+    def base_after_spell_cast(*args, **kwargs):
+        call_order.append("base")
+
+    def domain_after_spell_cast(*args, **kwargs):
+        call_order.append("domain")
+
+    base.after_spell_cast = base_after_spell_cast
+    domain.after_spell_cast = domain_after_spell_cast
+
+    _encadenar_hooks(base, domain, {
+        "after_spell_cast": "chain",
+    })
+
+    # Llamar al hook encadenado
+    base.after_spell_cast(None, None, 1)
+
+    # Verificar orden: base primero, luego domain
+    assert call_order == ["base", "domain"]
 
 
 # ---------------------------------------------------------------------------

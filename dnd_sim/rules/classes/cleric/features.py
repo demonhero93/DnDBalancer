@@ -123,6 +123,19 @@ class ClericFeatures(Trait):
             return
         self.divine_strike_used_this_turn = False
 
+    def grant_damage_resistance(self, mods: Any, target: Any, damage_type: Any,
+                                source: Any = None, ctx: Any = None) -> None:
+        """Hook: subclases pueden añadir resistencias a daño (p.ej. Avatar of Battle).
+        Base no hace nada; se encadena via `_encadenar_hooks` modo 'accumulate'.
+        """
+        pass
+
+    def grant_ac_modifiers(self, mods: Any, target: Any, ctx: Any = None) -> None:
+        """Hook: subclases pueden modificar CA (p.ej. Warding Bond +1).
+        Base no hace nada; se encadena via `_encadenar_hooks` modo 'accumulate'.
+        """
+        pass
+
     # --- Spellcasting: CD y ataque de conjuro (delegado a spellcasting_pc) ---
 
     # --- Divine Order (nivel 1) ---
@@ -176,8 +189,14 @@ class ClericFeatures(Trait):
                             rng: Any = None) -> tuple[int, str]:
         """Aplica Divine Strike: +Xd8 daño (pick de divine_strike_damage_types).
 
-        El crítico duplica los dados (usa roll_dice con crit=True).
+        **Comportamiento base (ClericFeatures)**: usa ``divine_strike_damage_types``
+        (por defecto necrótico/radiante). El crítico duplica los dados.
         Retorna tupla (daño, tipo_interno).
+
+        **Subclases**: sobrescriben ``divine_strike_damage_types`` en ``apply_*``
+        (Life=radiante, Trickery=radiante/psíquico, War=radiante/necrótico,
+        Twilight=radiante). **No** sobrescriben ``after_dealing_hit`` salvo
+        lógica adicional (p.ej. War Priest). El hook base llama a este método.
         """
         from ....core.classes import divine_strike_dice
         dice = divine_strike_dice(self.level)  # "1d8" o "2d8"
@@ -345,7 +364,7 @@ def apply_cleric(pj, skills=(), level=None, rng=None,
 
 
 def _encadenar_hook(base: Any, domain: Any, hook_name: str) -> None:
-    """Encadena un hook del dominio tras el del rasgo base.
+    """Encadena un hook del dominio tras el del rasgo base (modo 'chain': void-return).
 
     Args:
         base: Rasgo base (ClericFeatures) que ya tiene el hook.
@@ -364,6 +383,80 @@ def _encadenar_hook(base: Any, domain: Any, hook_name: str) -> None:
         domain_hook(*args, **kwargs)
 
     setattr(base, hook_name, encadenado)
+
+
+def _encadenar_hooks(
+    base: Any,
+    domain: Any,
+    hooks_config: dict[str, str],
+) -> None:
+    """Encadena múltiples hooks del dominio al rasgo base según configuración.
+
+    Args:
+        base: Rasgo base (ClericFeatures) que ya tiene los hooks.
+        domain: Rasgo de dominio con los hooks a encadenar.
+        hooks_config: Dict {hook_name: modo} donde modo ∈ {
+            "chain": void-return, llama base luego domain (por defecto),
+            "short_circuit": retorno valor, devuelve 1º no-None (defensa_ante_ataque),
+            "accumulate": muta objeto pasado (grant_*_modifiers),
+            "modify": valor de entrada/salida, pipea retorno (modify_incoming_damage),
+        }
+    """
+    for hook_name, mode in hooks_config.items():
+        original = getattr(base, hook_name, None)
+        domain_hook = getattr(domain, hook_name, None)
+
+        if domain_hook is None:
+            continue
+
+        # domain_hook es un método ligado a `domain`. Al llamar desde el hook encadenado
+        # en `base`, el chained function es un plain function (instance attr, no class method).
+        # El motor llama con args normales (target, attacker, rango, ...). Tanto original
+        # (bound method) como dh (bound to domain) esperan los MISMOS args. NO quitar args[0].
+        # CRÍTICO: capturar domain_hook en default args para evitar closure bug del loop.
+        def make_short_circuit(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    res = orig(*args, **kwargs)
+                    if res is not None:
+                        return res
+                return dh(*args, **kwargs)
+            return encadenado
+
+        def make_accumulate(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    orig(*args, **kwargs)
+                dh(*args, **kwargs)
+            return encadenado
+
+        def make_modify(orig, dh=domain_hook):
+            def encadenado(target, amount, damage_type, source, ctx=None):
+                val = dh(target, amount, damage_type, source, ctx)
+                if val is not None:
+                    amount = val
+                if orig:
+                    val2 = orig(target, amount, damage_type, source, ctx)
+                    if val2 is not None:
+                        amount = val2
+                return amount
+            return encadenado
+
+        def make_chain(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    orig(*args, **kwargs)
+                dh(*args, **kwargs)
+            return encadenado
+
+        if mode == "short_circuit":
+            setattr(base, hook_name, make_short_circuit(original))
+        elif mode == "accumulate":
+            setattr(base, hook_name, make_accumulate(original))
+        elif mode == "modify":
+            setattr(base, hook_name, make_modify(original))
+        else:  # "chain"
+            setattr(base, hook_name, make_chain(original))
 
 
 def _añadir_hechizos_dominio_genérico(
@@ -410,4 +503,4 @@ def _añadir_hechizos_dominio_genérico(
                     pj.actions.append(pj_action)
 
 
-__all__ = ["ClericFeatures", "apply_cleric", "_añadir_hechizos_dominio_genérico", "_encadenar_hook"]
+__all__ = ["ClericFeatures", "apply_cleric", "_añadir_hechizos_dominio_genérico", "_encadenar_hook", "_encadenar_hooks"]

@@ -112,6 +112,20 @@ from .rules.classes.cleric.subclasses.trickery import (
 from .rules.classes.cleric.subclasses.war import (
     WarFeatures, apply_war,
 )
+from .rules.classes.paladin import (
+    PaladinFeatures, apply_paladin, PALADIN_CLASS,
+    AncientsFeatures, apply_ancients,
+    CrownFeatures, apply_crown,
+    DevotionFeatures, apply_devotion,
+    GloryFeatures, apply_glory,
+    VengeanceFeatures, apply_vengeance,
+    WatchersFeatures, apply_watchers,
+    ConquestFeatures, apply_conquest,
+    RedemptionFeatures, apply_redemption,
+)
+from .rules.classes.paladin.actions import (
+    ChannelDivinityAction, DivineSmiteAction, LayOnHandsAction,
+)
 from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   AssassinFeatures, CunningHideAction,
                                   InquisitiveFeatures,
@@ -187,11 +201,20 @@ __all__ = [
     "BerserkerFeatures",
     "BloodFrenzy",
     "CLERIC_CLASS", "ClericFeatures",
+    "ConquestFeatures", "apply_conquest",
+    "CrownFeatures", "apply_crown",
+    "DevotionFeatures", "apply_devotion",
+    "GloryFeatures", "apply_glory",
     "GraveFeatures", "apply_grave",
     "OrderFeatures", "apply_order",
+    "PaladinFeatures", "apply_paladin", "PALADIN_CLASS",
+    "ChannelDivinityAction", "DivineSmiteAction", "LayOnHandsAction",
     "PeaceFeatures", "apply_peace",
+    "RedemptionFeatures", "apply_redemption",
     "TrickeryFeatures", "apply_trickery",
+    "VengeanceFeatures", "apply_vengeance",
     "WarFeatures", "apply_war",
+    "WatchersFeatures", "apply_watchers",
     "CavalierFeatures",
     "ChampionFeatures",
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",

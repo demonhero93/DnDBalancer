@@ -1,0 +1,23 @@
+[
+  {"level": 1, "features": [{"name": "Divine Sense"}, {"name": "Lay on Hands"}, {"name": "Fighting Style"}]},
+  {"level": 2, "features": [{"name": "Spellcasting"}, {"name": "Divine Smite"}, {"name": "Paladin Subclass"}]},
+  {"level": 3, "features": [{"name": "Divine Health"}, {"name": "Channel Divinity"}]},
+  {"level": 4, "features": [{"name": "Ability Score Improvement"}]},
+  {"level": 5, "features": [{"name": "Extra Attack"}, {"name": "Tactical Mind"}]},
+  {"level": 6, "features": [{"name": "Aura of Protection"}]},
+  {"level": 6, "features": [{"name": "Aura of Protection"}]},
+  {"level": 7, "features": [{"name": "Paladin Subclass"}]},
+  {"level": 8, "features": [{"name": "Ability Score Improvement"}]},
+  {"level": 9, "features": [{"name": "Tactical Master"}]},
+  {"level": 10, "features": [{"name": "Aura of Courage"}, {"name": "Paladin Subclass"}]},
+  {"level": 11, "features": [{"name": "Improved Divine Smite"}]},
+  {"level": 12, "features": [{"name": "Ability Score Improvement"}]},
+  {"level": 13, "features": [{"name": "Paladin Subclass"}]},
+  {"level": 14, "features": [{"name": "Cleansing Touch"}]},
+  {"level": 15, "features": [{"name": "Paladin Subclass"}]},
+  {"level": 16, "features": [{"name": "Ability Score Improvement"}]},
+  {"level": 17, "features": [{"name": "Paladin Subclass"}]},
+  {"level": 18, "features": [{"name": "Aura Improvements"}]},
+  {"level": 19, "features": [{"name": "Epic Boon"}]},
+  {"level": 20, "features": [{"name": "Paladin Subclass"}]}
+]

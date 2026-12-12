@@ -6,14 +6,14 @@ from typing import Any
 
 from ....core.randomness import pick
 from ....model.actions import CombatAction, ActionType, AttackAction
-from ....model.combatant import CombatContext
+from ....model.actions import CombatContext
 
 
 class DivineSmiteAction(CombatAction):
     """Divine Smite (nivel 2): gasta 1 slot para añadir 2d8 radiante (3d8 a no-muertos/fiends)."""
 
     name: str = "Divine Smite"
-    action_type: ActionType = ActionType.NO_ACTION  # Se declara tras impactar
+    action_type: ActionType = ActionType.REACTION  # Se declara tras impactar
 
     def __init__(self, smite_dice: str = "2d8", **kwargs):
         super().__init__(**kwargs)
@@ -45,6 +45,11 @@ class ChannelDivinityAction(CombatAction):
         super().__init__(**kwargs)
         self.option = option  # "sacred_weapon" | "turn_undead" | subclass option
 
+    def execute(self, ctx: CombatContext) -> None:
+        # El uso de Canalizar Divinidad se gestiona en el rasgo PaladinFeatures
+        # Aquí solo marcamos que se usó la acción
+        pass
+
 
 class LayOnHandsAction(CombatAction):
     """Imposición de Manos (nivel 1): acción, cura PG del pool."""
@@ -55,6 +60,10 @@ class LayOnHandsAction(CombatAction):
     def __init__(self, heal_amount: int = 5, **kwargs):
         super().__init__(**kwargs)
         self.heal_amount = heal_amount
+
+    def execute(self, ctx: CombatContext) -> None:
+        # La curación real se gestiona en el rasgo PaladinFeatures
+        pass
 
 
 def _has_paladin(actor: Any) -> bool:

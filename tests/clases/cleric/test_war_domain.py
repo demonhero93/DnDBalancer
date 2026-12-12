@@ -15,7 +15,7 @@ from dnd_sim.rules.classes.cleric.subclasses.war import (
     WarFeatures,
     apply_war,
 )
-from dnd_sim.rules.classes.cleric.features import apply_cleric
+from dnd_sim.rules.classes.cleric.features import apply_cleric, ClericFeatures
 from dnd_sim.model.combatant import Combatant
 from dnd_sim.core.abilities import Abilities
 from dnd_sim.model.attack import Attack
@@ -393,17 +393,21 @@ def test_divine_strike_solo_ataques_arma():
 def test_divine_strike_dano_radiante_o_necrotico():
     """Divine Strike hace daño radiante o necrótico (pick)."""
     pj = _pj_war(8)
-    rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
+    # El Divine Strike está en ClericFeatures (base), encadenado con WarFeatures
+    rasgo_base = next(t for t in pj.traits if isinstance(t, ClericFeatures))
     enemigo = _enemigo()
     ctx = contexto(pj, [pj, enemigo], seed=1)
 
     from tests.helpers import RngMax
+    from dnd_sim.model.attack import Attack
     rng_max = RngMax()
     ctx.rng = rng_max
 
     hp_antes = enemigo.hp
     # Nueva firma: target, attacker, rango, ctx, atk=None, damage=None
-    rasgo.after_dealing_hit(enemigo, pj, "melee", ctx, damage=10)
+    # can_divine_strike requiere atk no-None y que no sea spell_attack
+    atk = Attack("Espada", "1d8", "str", "melee")
+    rasgo_base.after_dealing_hit(enemigo, pj, "melee", ctx, atk=atk, damage=10)
 
     # Debería haber hecho daño extra (1d8 = 8 con RngMax) además del daño base
     # El hook after_dealing_hit se llama DESPUÉS de aplicar el daño base

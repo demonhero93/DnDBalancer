@@ -47,7 +47,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hook
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
@@ -313,34 +313,13 @@ class WarFeatures(Trait):
             creature._war_gods_blessing_active = False
             creature._war_gods_blessing_source = None
 
-    # --- Divine Strike (nivel 8) ---
+    # after_dealing_hit: base (ClericFeatures) ya aplica Divine Strike.
+    # Este método existe para compatibilidad con tests que llaman al trait del dominio.
     def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
                            ctx: Any = None, atk: Any = None,
                            damage: int | None = None) -> None:
-        """Hook: Divine Strike añade 1d8 radiante/necrótico a ataques con arma (una vez por turno)."""
-        if not self.divine_strike_data:
-            return
-        if attacker is not self.owner:
-            return
-        if self._divine_strike_used_this_turn:
-            return
-        # Solo ataques con arma (no hechizos, no Divine Spark)
-        # attack_type se infiere del rango
-        if rango not in ("melee", "ranged", "weapon"):
-            return
-        # Decisión aleatoria: pick uniforme
-        rng = getattr(ctx, "rng", None) if ctx else None
-        if rng is None or pick(rng, ("no", "si")) == "no":
-            return
-
-        self._divine_strike_used_this_turn = True
-        extra = roll_dice("1d8", rng)
-        # War Domain PHB 2024: elegir radiante o necrótico (pick)
-        tipo, _ = pick(rng, (("radiant", "radiante"), ("necrotic", "necrótico")))
-        dt = parse_damage_type(tipo)
-        extra_aplicado = apply_damage_modifiers(extra, dt, target, magical=True)
-        inflict_damage(target, extra_aplicado, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
-        _log_line(ctx, f"{attacker.name} Divine Strike ({tipo}): +{extra_aplicado} daño extra a {target.name}")
+        # Base se encarga via hook encadenado; no-op aquí.
+        pass
 
     # --- Avatar of Battle (nivel 17) ---
     def grant_damage_resistance_avatar(self, mods: Any, target: Any, damage_type: DamageType,
@@ -427,8 +406,17 @@ def apply_war(pj: Any, level: int | None = None, rng: Any = None,
     trait.divine_strike_data = (lvl >= 8)
     trait.avatar_of_battle_data = (lvl >= 17)
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # War Domain: Divine Strike radiante/necrótico
+    rasgo_base.divine_strike_damage_types = (("radiant", "radiante"), ("necrotic", "necrótico"))
+
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "on_turn_start": "chain",                # War Priest reset, Divine Strike reset
+        "grant_attack_modifiers": "accumulate",  # War God's Blessing + Avatar of Battle vuelo
+        "grant_save_modifiers": "accumulate",    # War God's Blessing
+        "after_dealing_hit": "chain",            # Divine Strike
+        "grant_damage_resistance": "accumulate", # Avatar of Battle
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -466,45 +454,6 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                                 for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
-
-
-def _encadenar_hooks(base: ClericFeatures, domain: WarFeatures) -> None:
-    """Encadena hooks de WarFeatures tras los de ClericFeatures."""
-    # Encadenar on_turn_start (para War Priest reset / Divine Strike reset)
-    _encadenar_hook(base, domain, "on_turn_start")
-
-    # Encadenar grant_attack_modifiers (para War God's Blessing + Avatar of Battle vuelo)
-    # Necesitamos un wrapper que llame a ambos hooks del dominio
-    original_grant_attack = getattr(base, "grant_attack_modifiers", None)
-
-    def grant_attack_encadenada(mods: Any, creature: Any, ctx: Any = None) -> None:
-        if original_grant_attack:
-            original_grant_attack(mods, creature, ctx)
-        domain.grant_attack_modifiers_war_blessing(mods, creature, ctx)
-        domain.grant_speed_modifiers_avatar(mods, creature, ctx)
-
-    base.grant_attack_modifiers = grant_attack_encadenada
-
-    # Encadenar grant_save_modifiers (para War God's Blessing)
-    _encadenar_hook(base, domain, "grant_save_modifiers")
-
-    # Encadenar after_dealing_hit (para Divine Strike)
-    _encadenar_hook(base, domain, "after_dealing_hit")
-
-    # Encadenar grant_damage_resistance (para Avatar of Battle) - NUEVO HOOK
-    # Añadir hook grant_damage_resistance a ClericFeatures si no existe
-    if not hasattr(base, "grant_damage_resistance"):
-        base.grant_damage_resistance = lambda mods, target, dt, source=None, ctx=None: None
-
-    original_grant_resistance = getattr(base, "grant_damage_resistance", None)
-
-    def grant_resistance_encadenada(mods: Any, target: Any, damage_type: DamageType,
-                                     source: Any = None, ctx: Any = None) -> None:
-        if original_grant_resistance:
-            original_grant_resistance(mods, target, damage_type, source, ctx)
-        domain.grant_damage_resistance_avatar(mods, target, damage_type, source, ctx)
-
-    base.grant_damage_resistance = grant_resistance_encadenada
 
 
 __all__ = ["WarFeatures", "apply_war"]

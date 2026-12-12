@@ -20,7 +20,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/races.py · 31 · Razas (species en la API 2024): competencias y hechizos que aportan. · Race
 - dnd_sim/core/randomness.py · 54 · Utilidades de aleatoriedad reproducible (elección uniforme). · T, pick, sample
 - dnd_sim/core/skills.py · 97 · Habilidades de D&D 5e: registro (habilidad -> característica) y alias. · normalize_skill, skill_ability
-- dnd_sim/core/spellcasting.py · 189 · Espacios de conjuro y definición de lanzador de PJ (PHB 2024). · spell_slots_for, SpellcastingDef, SpellSlots
+- dnd_sim/core/spellcasting.py · 195 · Espacios de conjuro y definición de lanzador de PJ (PHB 2024). · spell_slots_for, SpellcastingDef, SpellSlots
 - dnd_sim/core/targeting.py · 129 · Selección de objetivos: hostiles vivos (fuente única de verdad). · valid_targets, living_teams, combat_finished
 - dnd_sim/data/api_client.py · 328 · Cliente HTTP para la API de dnd5eapi.co con caché en disco. · API_VERSION, API_BASE_URL, CACHE_DIR, SPELL_CACHE_DIR, BACKGROUND_CACHE_DIR, RACE_CACHE_DIR
 - dnd_sim/data/area_classifier.py · 54 · Clasificador heurístico: ¿una acción con ``dc`` + daño es de área? Decide si una acción de la API afecta a **varios** objetivos (área) o a **uno** (objetivo único). · AREA_PATTERN, is_area_action
@@ -103,8 +103,16 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/monk/subclasses/open_hand.py · 518 · Subclase Warrior of the Open Hand del Monje (PHB 2024). · OPEN_HAND_TECHNIQUE_LEVEL, WHOLENESS_OF_BODY_LEVEL, FLEET_STEP_LEVEL, QUIVERING_PALM_LEVEL, QUIVERING_PALM_COST, QUIVERING_PALM_DAMAGE
 - dnd_sim/rules/classes/monk/subclasses/shadow.py · 432 · Subclase Warrior of Shadow del Monje (PHB 2024). · SHADOW_ARTS_LEVEL, SHADOW_STEP_LEVEL, IMPROVED_SHADOW_STEP_LEVEL, CLOAK_OF_SHADOWS_LEVEL, SHADOW_STEP_COST, IMPROVED_SHADOW_STEP_COST
 - dnd_sim/rules/classes/monk/subclasses/sun_soul.py · 728 · Subclase Way of the Sun Soul del Monje (SCAG / XGE). · RADIANT_SUN_BOLT_LEVEL, SEARING_ARC_STRIKE_LEVEL, SEARING_SUNBURST_LEVEL, SUN_SHIELD_LEVEL, RADIANT_SUN_BOLT_BONUS_COST, SEARING_ARC_STRIKE_MIN_COST
-- dnd_sim/rules/classes/paladin/actions.py · 72 · Acciones del Paladín (PHB 2024). · DivineSmiteAction, ChannelDivinityAction, LayOnHandsAction
-- dnd_sim/rules/classes/paladin/features.py · 162 · Rasgos base del Paladín (PHB 2024). · PaladinFeatures, apply_paladin
+- dnd_sim/rules/classes/paladin/actions.py · 81 · Acciones del Paladín (PHB 2024). · DivineSmiteAction, ChannelDivinityAction, LayOnHandsAction
+- dnd_sim/rules/classes/paladin/features.py · 297 · Rasgos base del Paladín (PHB 2024). · PaladinFeatures, apply_paladin
+- dnd_sim/rules/classes/paladin/subclasses/ancients.py · 409 · Subclase Oath of the Ancients (Juramento de los Ancestrales, PHB 2024). · AncientsFeatures, apply_ancients
+- dnd_sim/rules/classes/paladin/subclasses/conquest.py · 422 · Subclase Oath of Conquest (Juramento de la Conquista, XGTE). · ConquestFeatures, apply_conquest
+- dnd_sim/rules/classes/paladin/subclasses/crown.py · 424 · Subclase Oath of the Crown (Juramento de la Corona, PHB 2024 / SCAG). · CrownFeatures, apply_crown
+- dnd_sim/rules/classes/paladin/subclasses/devotion.py · 375 · Subclase Oath of Devotion (Juramento de Devoción, PHB 2024). · DevotionFeatures, apply_devotion
+- dnd_sim/rules/classes/paladin/subclasses/glory.py · 350 · Subclase Oath of Glory (Juramento de la Gloria, PHB 2024 / TCE). · GloryFeatures, apply_glory
+- dnd_sim/rules/classes/paladin/subclasses/redemption.py · 378 · Subclase Oath of Redemption (Juramento de la Redención, XGTE). · RedemptionFeatures, apply_redemption
+- dnd_sim/rules/classes/paladin/subclasses/vengeance.py · 433 · Subclase Oath of Vengeance (Juramento de Venganza, PHB 2024). · VengeanceFeatures, apply_vengeance
+- dnd_sim/rules/classes/paladin/subclasses/watchers.py · 424 · Subclase Oath of the Watchers (Juramento de los Vigilantes, PHB 2024 / TCE). · WatchersFeatures, apply_watchers
 - dnd_sim/rules/classes/ranger/actions.py · 38 · Acciones del Ranger (PHB 2024). · HuntersMarkAction, ChannelNatureAction
 - dnd_sim/rules/classes/ranger/features.py · 120 · Rasgos base del Ranger (PHB 2024). · RangerFeatures, apply_ranger
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
@@ -138,7 +146,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 302 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 325 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
 - dnd_sim/core/classes/__init__.py · 396 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
@@ -146,7 +154,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
 - dnd_sim/model/__init__.py · 6 · Capa **model**: dataclasses del dominio (combatientes, acciones). · —
 - dnd_sim/rules/__init__.py · 7 · Capa **rules**: reglas del D&D 5e. · —
-- dnd_sim/rules/classes/__init__.py · 89 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
+- dnd_sim/rules/classes/__init__.py · 91 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
 - dnd_sim/rules/classes/barbarian/__init__.py · 120 · Paquete de la clase bárbaro: código base + registro de sus subclases. · BARBARIAN_CLASS
 - dnd_sim/rules/classes/barbarian/subclasses/__init__.py · 85 · Subclases del bárbaro: reexporta la de cada una (fachada del paquete). · —
 - dnd_sim/rules/classes/cleric/__init__.py · 112 · Paquete de la clase Cleric (Clérigo): código base + subclases. · CLERIC_SPELLS, CLERIC_CLASS
@@ -157,8 +165,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/fighter/subclasses/rune_knight/__init__.py · 134 · Subclase Rune Knight (Caballero de las Runas, TCE) del Guerrero. · apply_rune_knight
 - dnd_sim/rules/classes/monk/__init__.py · 123 · Paquete de la clase Monk (Monje): código base + subclases. · MONK_CLASS
 - dnd_sim/rules/classes/monk/subclasses/__init__.py · 74 · Subclases del Monje. · —
-- dnd_sim/rules/classes/paladin/__init__.py · 11 · Fachada del Paladín (PHB 2024). · —
-- dnd_sim/rules/classes/paladin/subclasses/__init__.py · 22 · Registro de subclases de Paladín (PHB 2024). · register_paladin_subclass, get_paladin_subclass
+- dnd_sim/rules/classes/paladin/__init__.py · 122 · Paquete de la clase Paladín: código base + registro de sus subclases. · PALADIN_SPELLS, PALADIN_CLASS
+- dnd_sim/rules/classes/paladin/subclasses/__init__.py · 60 · Registro de subclases de Paladín (PHB 2024 + XGTE). · register_paladin_subclass, get_paladin_subclass
 - dnd_sim/rules/classes/ranger/__init__.py · 11 · Fachada del Ranger (PHB 2024). · —
 - dnd_sim/rules/classes/ranger/subclasses/__init__.py · 22 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS

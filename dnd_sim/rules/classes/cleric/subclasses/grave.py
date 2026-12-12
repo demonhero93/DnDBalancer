@@ -63,7 +63,7 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
@@ -438,8 +438,14 @@ def apply_grave(pj: Any, level: int | None = None, rng: Any = None,
     trait.circle_of_mortality = (lvl >= 3)
     trait.reset()
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "after_spell_cast": "chain",              # Circle of Mortality
+        "defensa_ante_ataque": "short_circuit",   # Sentinel at Death's Door
+        "after_attack_roll": "chain",             # Path to the Grave (add vulnerability)
+        "after_dealing_hit": "chain",             # Path to the Grave (cleanup)
+        "on_creature_death": "chain",             # Keeper of Souls
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -516,123 +522,3 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                     pj.actions.append(pj_action)
 
 
-def _encadenar_hooks(base: ClericFeatures, domain: GraveFeatures) -> None:
-    """Encadena hooks de GraveFeatures tras los de ClericFeatures."""
-    # Encadenar after_spell_cast (para Circle of Mortality)
-    original_after = getattr(base, "after_spell_cast", None)
-
-    def after_encadenado(actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
-        if original_after:
-            original_after(actor, spell, slot_level, ctx)
-        domain.after_spell_cast(actor, spell, slot_level, ctx)
-
-    base.after_spell_cast = after_encadenado
-
-    # Encadenar defensa_ante_ataque (para Sentinel at Death's Door)
-    original_defensa = getattr(base, "defensa_ante_ataque", None)
-
-    def defensa_encadenada(target: Any, attacker: Any, rango: Any,
-                           total: int | None = None,
-                           ca: int | None = None,
-                           ctx: Any = None,
-                           rng: Any = None) -> Any:
-        if original_defensa:
-            resultado = original_defensa(target, attacker, rango, total, ca, ctx, rng)
-            if resultado is not None:
-                return resultado
-        # Sentinel at Death's Door: solo si el ataque es crítico y target es owner/aliado
-        owner = domain.owner
-        if owner is None:
-            return None
-        # Verificar si es crítico (natural 20 o rango ampliado)
-        # El motor pasa total y ca; crítico = total >= ca + 10 o natural 20
-        # Aquí asumimos que si total >= ca + 10 O (atacante.rng_attack == 20) es crítico
-        # Como no tenemos acceso directo al d20, usamos: si total > ca y (total - ca) >= 10
-        # O más simple: si el motor marca is_crit en el resultado del ataque
-        # Para Warding Flare, se ofrece si total >= ca. Aquí igual pero con pick.
-        es_aliado = (target is owner) or _es_aliado_vivo(owner, target)
-        if not es_aliado:
-            return None
-        # Heurística: si total >= ca + 10, considerar crítico
-        # (en el motor, crítico natural 20 siempre impacta y tiene is_crit=True)
-        if total is not None and ca is not None and total >= ca + 10:
-            if domain.can_use_sentinel_at_deaths_door(ctx, rng):
-                return domain.use_sentinel_at_deaths_door(ctx, rng)
-        return None
-
-    base.defensa_ante_ataque = defensa_encadenada
-
-    # Encadenar after_attack_roll (para Path to the Grave: añadir vulnerabilidad ANTES del daño)
-    original_after_roll = getattr(base, "after_attack_roll", None)
-
-    def after_roll_encadenado(attacker: Any, target: Any, atk: Any,
-                               hit: bool, ctx: Any, rng: Any) -> None:
-        if original_after_roll:
-            original_after_roll(attacker, target, atk, hit, ctx, rng)
-        # Path to the Grave: si target es el maldito, atacante es owner/aliado, y el ataque impacta
-        if not hit:
-            return
-        if domain.path_to_the_grave_target is not target:
-            return
-        owner = domain.owner
-        if owner is None:
-            return
-        es_aliado_atacante = (attacker is owner) or _es_aliado_vivo(owner, attacker)
-        if not es_aliado_atacante:
-            return
-        # Añadir vulnerabilidad temporal a TODOS los tipos de daño del ataque
-        # Guardar los tipos originales para limpiar después
-        damage_types = set()
-        dt_main = getattr(atk, "damage_type", None)
-        if dt_main:
-            damage_types.add(dt_main)
-        for extra in getattr(atk, "extra_damage", []) or []:
-            dt_extra = getattr(extra, "damage_type", None)
-            if dt_extra:
-                damage_types.add(dt_extra)
-        # Añadir vulnerabilidades temporales
-        if not hasattr(target, "vulnerabilities"):
-            target.vulnerabilities = set()
-        target.vulnerabilities |= damage_types
-        # Guardar para limpieza
-        domain._path_to_the_grave_vuln_types = damage_types
-        _log_line(ctx, f"{owner.name} Path to the Grave: {target.name} vulnerable a {', '.join(str(dt) for dt in damage_types)}")
-
-    base.after_attack_roll = after_roll_encadenado
-
-    # Encadenar after_dealing_hit (para Path to the Grave: limpiar vulnerabilidad tras el daño)
-    original_after_hit = getattr(base, "after_dealing_hit", None)
-
-    def after_hit_encadenado(target: Any, attacker: Any, rango: Any,
-                              ctx: Any, atk: Any, damage: Any) -> None:
-        if original_after_hit:
-            original_after_hit(target, attacker, rango, ctx, atk, damage)
-        # Path to the Grave: limpiar vulnerabilidades temporales
-        vuln_types = getattr(domain, "_path_to_the_grave_vuln_types", None)
-        if vuln_types:
-            if hasattr(target, "vulnerabilities"):
-                target.vulnerabilities -= vuln_types
-            domain._path_to_the_grave_vuln_types = None
-        # Si este era el objetivo maldito, limpiar la maldición
-        if domain.path_to_the_grave_target is target:
-            owner = domain.owner
-            if owner is not None:
-                _log_line(ctx, f"{owner.name} Path to the Grave termina en {target.name}")
-            domain.path_to_the_grave_target = None
-            domain.path_to_the_grave_until_round = 0
-
-    base.after_dealing_hit = after_hit_encadenado
-
-    # Encadenar on_creature_death (para Keeper of Souls)
-    original_on_death = getattr(base, "on_creature_death", None)
-
-    def on_death_encadenado(muerto: Any, *, source: Any = None,
-                             ctx: Any = None, rng: Any = None) -> None:
-        if original_on_death:
-            original_on_death(muerto, source=source, ctx=ctx, rng=rng)
-        domain.on_creature_death(muerto, source=source, ctx=ctx, rng=rng)
-
-    base.on_creature_death = on_death_encadenado
-
-
-__all__ = ["GraveFeatures", "apply_grave"]

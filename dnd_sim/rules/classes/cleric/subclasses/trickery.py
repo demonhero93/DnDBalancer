@@ -39,7 +39,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
@@ -353,8 +353,15 @@ def apply_trickery(pj: Any, level: int | None = None, rng: Any = None,
     trait.blessing_of_the_trickster_data = (lvl >= 1)
     trait.reset()
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # Trickery Domain: Divine Strike psíquico/radiante
+    rasgo_base.divine_strike_damage_types = (("radiant", "radiante"), ("psychic", "psíquico"))
+
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "defensa_ante_ataque": "short_circuit",   # Mirror Image, Blink
+        "grant_attack_modifiers": "accumulate",   # Invoke Duplicity Ventaja
+        "after_spell_cast": "chain",              # Cloak of Shadows break on cast
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -393,50 +400,6 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                                 for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
-
-
-def _encadenar_hooks(base: ClericFeatures, domain: TrickeryFeatures) -> None:
-    """Encadena hooks de TrickeryFeatures tras los de ClericFeatures."""
-    # Encadenar defensa_ante_ataque (para Mirror Image, Blink)
-    original_defensa = getattr(base, "defensa_ante_ataque", None)
-
-    def defensa_encadenada(target: Any, attacker: Any, rango: Any,
-                           total: int | None = None,
-                           ca: int | None = None,
-                           ctx: Any = None,
-                           rng: Any = None) -> Any:
-        if original_defensa:
-            resultado = original_defensa(target, attacker, rango, total, ca, ctx, rng)
-            if resultado is not None:
-                return resultado
-        return domain.defensa_ante_ataque(target, attacker, rango, total, ca, ctx, rng)
-
-    base.defensa_ante_ataque = defensa_encadenada
-
-    # Encadenar grant_attack_modifiers (para Invoke Duplicity Ventaja)
-    original_grant_atk = getattr(base, "grant_attack_modifiers", None)
-
-    def grant_atk_encadenada(mods: Any, attacker: Any, target: Any, rango: Any,
-                             ctx: Any = None, rng: Any = None, atk: Any = None) -> None:
-        if original_grant_atk:
-            original_grant_atk(mods, attacker, target, rango, ctx=ctx, rng=rng, atk=atk)
-        domain.grant_attack_modifiers(mods, attacker, target, rango, ctx=ctx, rng=rng, atk=atk)
-
-    base.grant_attack_modifiers = grant_atk_encadenada
-
-    # Trickery Domain: Divine Strike psíquico/radiante
-    base.divine_strike_damage_types = (("radiant", "radiante"), ("psychic", "psíquico"))
-
-    # Encadenar after_spell_cast (para romper Cloak of Shadows al castear)
-    original_after_spell = getattr(base, "after_spell_cast", None)
-
-    def after_spell_encadenada(actor: Any, spell: Any, slot_level: int,
-                               ctx: Any = None) -> None:
-        if original_after_spell:
-            original_after_spell(actor, spell, slot_level, ctx)
-        domain.after_spell_cast(actor, spell, slot_level, ctx)
-
-    base.after_spell_cast = after_spell_encadenada
 
 
 __all__ = ["TrickeryFeatures", "apply_trickery"]

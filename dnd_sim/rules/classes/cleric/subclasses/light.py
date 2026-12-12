@@ -33,7 +33,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from typing import Any
-from types import SimpleNamespace
+
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
@@ -46,7 +46,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
@@ -270,17 +270,49 @@ class LightFeatures(Trait):
         except Exception:
             pass
         # Verificar si la salvación viene de un hechizo de Fuego/Radiante
-        # kind podría ser el índice del hechizo o "turn" etc.
-        # Para simplificar: si kind contiene "fire" o "radiant" o es un hechizo conocido
-        # Nota: implementación completa requeriría pasar info del hechizo
         spell_info = getattr(ctx, "spell_info", None)
         if spell_info:
             damage_types = spell_info.get("damage_types", [])
             if "fire" in damage_types or "radiant" in damage_types:
                 mods.disadvantage_sources.append("Corona of Light")
-        # También para Radiance of the Dawn
         if kind == "radiance_of_the_dawn":
             mods.disadvantage_sources.append("Corona of Light")
+
+    # --- Hooks para encadenado declarativo ---
+    def defensa_ante_ataque(self, target: Any, attacker: Any, rango: Any,
+                            total: int | None = None, ca: int | None = None,
+                            ctx: Any = None, rng: Any = None):
+        """Hook: Warding Flare impone Desventaja a ataque contra el Clérigo."""
+        owner = self.owner
+        if owner is None:
+            return None
+        # Solo si el objetivo es el Clérigo
+        if target is not owner:
+            return None
+        # Solo si el ataque iba a impactar (o crítico)
+        if total is None or ca is None or total < ca:
+            return None
+        # Solo contra enemigos (no aliados)
+        try:
+            if not owner.is_hostile_to(attacker):
+                return None
+        except Exception:
+            return None
+        # Verificar si puede usar Warding Flare
+        if not self.can_use_warding_flare(ctx, rng):
+            return None
+        # Decisión aleatoria: pick uniforme
+        if pick(rng, ("no", "si")) == "no":
+            return None
+        # Usa Warding Flare: impone Desventaja (via resistencia en hook)
+        self.use_warding_flare(target, attacker, ctx, rng)
+        from types import SimpleNamespace
+        return SimpleNamespace(ac_extra=0, resistencia=True)
+
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None, ctx: Any = None) -> None:
+        """Hook: Corona of Light - delega a grant_save_modifiers_corona."""
+        self.grant_save_modifiers_corona(mods, target, ability, kind, ctx)
 
 
 def apply_light(pj: Any, level: int | None = None, rng: Any = None,
@@ -315,8 +347,11 @@ def apply_light(pj: Any, level: int | None = None, rng: Any = None,
     trait.owner = pj
     trait.reset()
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "defensa_ante_ataque": "short_circuit",  # Warding Flare
+        "grant_save_modifiers": "accumulate",    # Corona of Light
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -354,56 +389,6 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                                 for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
-
-
-def _encadenar_hooks(base: ClericFeatures, domain: LightFeatures) -> None:
-    """Encadena hooks de LightFeatures tras los de ClericFeatures."""
-    # Encadenar defensa_ante_ataque (para Warding Flare)
-    original_defensa = getattr(base, "defensa_ante_ataque", None)
-
-    def defensa_encadenada(target: Any, attacker: Any, rango: Any,
-                           total: int | None = None,
-                           ca: int | None = None,
-                           ctx: Any = None,
-                           rng: Any = None) -> Any:
-        if original_defensa:
-            resultado = original_defensa(target, attacker, rango, total, ca, ctx, rng)
-            if resultado is not None:
-                return resultado
-        # Warding Flare: solo si el ataque iba a impactar o es crítico
-        if target is domain.owner and total is not None and ca is not None:
-            if total >= ca:
-                # El ataque iba a impactar: ofrecer Warding Flare
-                # Solo contra enemigos (no aliados)
-                hostil = False
-                try:
-                    hostil = domain.owner.is_hostile_to(attacker)
-                except Exception:
-                    pass
-                if not hostil:
-                    return None
-                if domain.can_use_warding_flare(ctx, rng):
-                    # La decisión se toma en execute, aquí solo indicamos que se puede
-                    # El motor espera ac_extra/resistencia; Warding Flare impone Desventaja
-                    # no CA extra. Devolvemos resistencia para que el motor lo sepa.
-                    # También consumimos el recurso (usos y reacción).
-                    domain.use_warding_flare(target, attacker, ctx, rng)
-                    return SimpleNamespace(ac_extra=0, resistencia=True)
-        return None
-
-    base.defensa_ante_ataque = defensa_encadenada
-
-    # Encadenar grant_save_modifiers (para Corona of Light)
-    original_grant_save = getattr(base, "grant_save_modifiers", None)
-
-    def grant_save_encadenada(mods: Any, target: Any, ability: str,
-                              kind: str | None = None,
-                              ctx: Any = None) -> None:
-        if original_grant_save:
-            original_grant_save(mods, target, ability, kind, ctx)
-        domain.grant_save_modifiers_corona(mods, target, ability, kind, ctx)
-
-    base.grant_save_modifiers = grant_save_encadenada
 
 
 __all__ = ["LightFeatures", "apply_light"]

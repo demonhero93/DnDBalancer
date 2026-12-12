@@ -45,7 +45,7 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hook
+from ..features import ClericFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
 from ...common import _es_aliado_vivo, _cobertura
@@ -242,9 +242,10 @@ def apply_life(pj: Any, level: int | None = None, rng: Any = None,
     # Life Domain: Divine Strike solo radiante
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
 
-    # Registrar hook after_spell_cast en el rasgo base (duck-typing)
-    # ClericFeatures ya tiene after_spell_cast vacío; lo encadenamos
-    _encadenar_hook(rasgo_base, trait, "after_spell_cast")
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "after_spell_cast": "chain",
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

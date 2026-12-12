@@ -45,7 +45,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
@@ -265,8 +265,10 @@ def apply_forge(pj: Any, level: int | None = None, rng: Any = None,
             pj.nonmagical_resistances.add(DamageType.PIERCING)
             pj.nonmagical_resistances.add(DamageType.SLASHING)
 
-    # Registrar hook on_turn_start en el rasgo base (duck-typing)
-    _encadenar_on_turn_start(rasgo_base, trait)
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "on_turn_start": "chain",  # Blessing of the Forge duration
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -426,18 +428,6 @@ def _crear_elemental_weapon_hardcoded(sc: Spellcasting):
         dc_success="none",
     )
     return spell
-
-
-def _encadenar_on_turn_start(base: ClericFeatures, domain: ForgeFeatures) -> None:
-    """Encadena on_turn_start de ForgeFeatures tras el de ClericFeatures."""
-    original = base.on_turn_start
-
-    def encadenado(actor: Any, ctx: Any = None) -> None:
-        if original:
-            original(actor, ctx)
-        domain.on_turn_start(actor, ctx)
-
-    base.on_turn_start = encadenado
 
 
 __all__ = ["ForgeFeatures", "apply_forge"]

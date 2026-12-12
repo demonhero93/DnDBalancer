@@ -56,11 +56,13 @@ from .rogue import (AssassinFeatures, CunningHideAction,
                     apply_phantom, apply_rogue, apply_scout,
                     apply_soulknife, apply_swashbuckler, apply_thief)
 from .cleric import CLERIC_CLASS, ClericFeatures, apply_cleric
+from .paladin import PALADIN_CLASS, PaladinFeatures, apply_paladin
 
 __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "ActionSurgeAction",
            "BATTLERAGER_FEATURES", "CLASSES", "ClassDef",
            "CLERIC_CLASS", "ClericFeatures",
+           "PALADIN_CLASS", "PaladinFeatures",
            "BarbarianFeatures", "BattleMasterFeatures", "BeastFeatures",
            "BattleragerFeatures", "CavalierFeatures", "ChampionFeatures",
            "EldritchKnightFeatures",
@@ -71,7 +73,7 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "SpikedArmorAction",
            "apply_ancestral_guardian", "apply_barbarian", "apply_battlerager",
            "apply_battle_master", "apply_cavalier", "apply_champion",
-           "apply_beast", "apply_class", "apply_cleric",
+           "apply_beast", "apply_class", "apply_cleric", "apply_paladin",
            "apply_eldritch_knight", "apply_fighter", "apply_psi_warrior",
            "apply_rune_knight", "apply_samurai",
            "ROGUE_CLASS", "RogueFeatures", "apply_rogue",

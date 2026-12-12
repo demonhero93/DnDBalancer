@@ -65,7 +65,7 @@ from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hook
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
@@ -302,11 +302,11 @@ def apply_order(pj: Any, level: int | None = None, rng: Any = None,
     # Order Domain: Divine Strike psíquico
     rasgo_base.divine_strike_damage_types = (("psychic", "psíquico"),)
 
-    # Registrar hook after_spell_cast en el rasgo base (duck-typing) para Voice of Authority
-    _encadenar_hook(rasgo_base, trait, "after_spell_cast")
-
-    # Registrar hook after_dealing_hit para Order's Wrath (se dispara tras Divine Strike)
-    _encadenar_hook(rasgo_base, trait, "after_dealing_hit")
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "after_spell_cast": "chain",         # Voice of Authority
+        "after_dealing_hit": "chain",        # Order's Wrath
+    })
 
     # Embodiment of the Law (nivel 6): añadir acción de acción adicional
     if lvl >= 6:
@@ -360,11 +360,6 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                         pj.actions.append(pj_action)
 
 
-def _encadenar_after_spell_cast(base: ClericFeatures, domain: OrderFeatures) -> None:
-    """Encadena after_spell_cast de OrderFeatures tras el de ClericFeatures (Voice of Authority)."""
-    _encadenar_hook(base, domain, "after_spell_cast")
-
-
 # --- Order's Wrath ---
 
 def _order_wrath_on_divine_strike(self: OrderFeatures, target: Any, attacker: Any,
@@ -377,28 +372,6 @@ def _order_wrath_on_divine_strike(self: OrderFeatures, target: Any, attacker: An
     # Asumimos que si hay damage > 0 y el atacante es el Clérigo Order, fue Divine Strike
     if damage and damage > 0:
         self.order_wrath_marcar(target, ctx)
-
-
-def _encadenar_after_dealing_hit(base: ClericFeatures, domain: OrderFeatures) -> None:
-    """Encadena after_dealing_hit para Order's Wrath (se dispara tras Divine Strike)."""
-    original = base.after_dealing_hit
-
-    def encadenado(target: Any, attacker: Any, rango: Any,
-                   ctx: Any = None, atk: Any = None,
-                   damage: int | None = None) -> None:
-        if original:
-            original(target, attacker, rango, ctx, atk, damage)
-        # Order's Wrath: si el Divine Strike del dominio impactó, marcar objetivo
-        # El daño extra del Divine Strike se aplicó en el original; aquí marcamos la maldición
-        if (domain.level >= 17
-                and attacker is domain.owner
-                and damage is not None
-                and int(damage) > 0
-                and hasattr(base, "divine_strike_used_this_turn")
-                and base.divine_strike_used_this_turn):
-            domain.order_wrath_marcar(target, ctx)
-
-    base.after_dealing_hit = encadenado
 
 
 # --- Voice of Authority ---

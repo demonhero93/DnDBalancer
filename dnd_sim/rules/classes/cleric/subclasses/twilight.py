@@ -47,7 +47,7 @@ from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hook
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
@@ -375,8 +375,13 @@ def apply_twilight(pj: Any, level: int | None = None, rng: Any = None,
     # Twilight Domain: Divine Strike solo radiante
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
 
-    # Registrar hooks en el rasgo base (duck-typing)
-    _encadenar_hooks(rasgo_base, trait)
+    # Encadenar hooks del dominio (declarativo)
+    _encadenar_hooks(rasgo_base, trait, {
+        "on_any_turn_end": "chain",           # Twilight Sanctuary, Steps of Night
+        "on_turn_start": "chain",             # Divine Strike reset
+        "grant_speed_modifiers": "accumulate", # Steps of Night
+        "grant_save_modifiers": "accumulate",  # Twilight Shroud
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -414,42 +419,6 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
                                 for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
-
-
-def _encadenar_hooks(base: ClericFeatures, domain: TwilightFeatures) -> None:
-    """Encadena hooks de TwilightFeatures tras los de ClericFeatures."""
-    # Encadenar on_any_turn_end (para Twilight Sanctuary y Steps of Night)
-    original_turn_end = getattr(base, "on_any_turn_end", None)
-
-    def turn_end_encadenada(actor: Any, ctx: Any = None) -> None:
-        if original_turn_end:
-            original_turn_end(actor, ctx)
-        domain.on_any_turn_end(actor, ctx)
-
-    base.on_any_turn_end = turn_end_encadenada
-
-    # Encadenar on_turn_start (para Divine Strike reset)
-    original_turn_start = getattr(base, "on_turn_start", None)
-
-    def turn_start_encadenada(actor: Any, ctx: Any = None) -> None:
-        if original_turn_start:
-            original_turn_start(actor, ctx)
-        domain.on_turn_start(actor, ctx)
-
-    base.on_turn_start = turn_start_encadenada
-
-    # Encadenar grant_speed_modifiers (para Steps of Night)
-    original_grant_speed = getattr(base, "grant_speed_modifiers", None)
-
-    def grant_speed_encadenada(mods: Any, creature: Any, ctx: Any = None) -> None:
-        if original_grant_speed:
-            original_grant_speed(mods, creature, ctx)
-        domain.grant_speed_modifiers_steps(mods, creature, ctx)
-
-    base.grant_speed_modifiers = grant_speed_encadenada
-
-    # Encadenar grant_save_modifiers (para Twilight Shroud)
-    _encadenar_hook(base, domain, "grant_save_modifiers")
 
 
 __all__ = ["TwilightFeatures", "apply_twilight"]

@@ -34,6 +34,7 @@ _ABILITIES = {
     "fisico_dx": dict(str=16, dex=12, con=14, int=10, wis=12, cha=8),
     "fuerza14": dict(str=14, dex=14, con=14, int=10, wis=10, cha=10),
     "clerigo": dict(str=12, dex=12, con=12, int=10, wis=16, cha=14),
+    "gallardo": dict(str=16, dex=10, con=14, int=10, wis=10, cha=16),
 }
 
 
@@ -146,6 +147,9 @@ _PJ = {
         name="Mago", max_hp=200, ac=12, proficiency=2,
         abilities=abilities(int=16, dex=14, con=12, wis=10, cha=8),
         attacks=[]),
+    "gallardo": lambda: dict(
+        name="Gallardo", max_hp=80, ac=16, level=5, proficiency=3,
+        abilities=abilities("gallardo"), attacks=_hacha()),
 }
 
 

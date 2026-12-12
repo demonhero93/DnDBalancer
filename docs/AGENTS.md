@@ -100,6 +100,7 @@ base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
 Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
 Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1), **Forge Domain** (1), **Grave Domain** (1), **Order Domain** (1), **Peace Domain** (1), **Trickery Domain** (1), **War Domain** (1) — **9 subclases**;
+Paladín base (niveles 1-20) con **Oath of Devotion** (1), **Oath of the Ancients** (1), **Oath of Vengeance** (1), **Oath of the Crown** (1), **Oath of Glory** (1), **Oath of the Watchers** (1), **Oath of Conquest** (1), **Oath of Redemption** (1) — **8 subclases**;
 
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque
 Temerario (0.5), utilitarias (0.05).
@@ -122,14 +123,26 @@ Temerario (0.5), utilitarias (0.05).
    y lee solo los rangos de líneas relevantes.
 3. No lances subagentes ni tareas en paralelo. Haz las llamadas a
    herramientas de una en una.
-4. Agrupa las ediciones: un solo cambio por archivo en lugar de muchos
+4. **Agrupa lecturas relacionadas: pide varios ficheros en una sola ronda
+   de herramientas y responde una sola vez con el análisis completo.**
+5. Agrupa las ediciones: un solo cambio por archivo en lugar de muchos
    parches pequeños.
-5. No vuelvas a leer ni a verificar lo que ya revisaste, salvo que haya
+6. No vuelvas a leer ni a verificar lo que ya revisaste, salvo que haya
    cambiado.
-6. Si recibes un error 429 o de límite de tasa, NO reintentes de inmediato
+7. Si recibes un error 429 o de límite de tasa, NO reintentes de inmediato
    ni en bucle. Detente, dime qué tarea estabas haciendo y qué falta, y
    espera a que te diga que continúe.
-7. Mantén tus respuestas breves y evita repetir código que no cambió.
+8. Mantén tus respuestas breves y evita repetir código que no cambió.
+9. **Usa `grep -l` / `glob` antes de `read`** — localiza ficheros primero,
+   luego lee solo los que importan.
+10. **Limita salidas de herramientas:** `grep -c` en vez de `grep -n`,
+    `pytest -q`, `tail -15` en logs. Parámetro `limit` en `grep`/`glob`.
+11. **Comprime contexto proactivamente:** si la conversación pasa ~60 %,
+    usa `compress` *antes* de seguir (no esperes al harness).
+12. **Evita `read` de ficheros >250 líneas enteros:** `grep -n "^def \|^class "`
+    + `read` con `offset`/`limit` al rango.
+13. **Una herramienta por tipo por ronda:** si necesitas 3 `read`, 2 `grep`,
+    1 `glob` → lánzalos todos juntos, no intercalados con respuestas.
 
 ## Verificacion al cerrar cada paso
 
