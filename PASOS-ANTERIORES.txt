@@ -1385,3 +1385,22 @@ O42a — Plan Drakewarden + reconocimiento (2026-12-13)
                   Parámetros drake_essence (por defecto fire) y drake_mobility (swim/fly, dato sin efecto).
                   RNG: decisiones por pick uniforme; combates sin Drakewarden intactos.
   Dudas/consultas API: (ninguna en este paso; se usan datos del prompt)
+
+O42b — Extraer lo común del compañero (2026-12-13)
+  Qué:          Evaluado si la lógica compartida (crear Combatant ligado, Dodge por defecto,
+                  órdenes con Bonus Action, Incapacitated, retirada si muere el Ranger) está
+                  en beast_master.py para moverla a módulo hermano. Conclusión: NO se extrae.
+                  Beast Master (PHB 2024): actúa DURANTE el turno del Ranger, puede sacrificar
+                  ataque, stat block con CA=13+SAB, ataque=PB+SAB, daño variable por kind.
+                  Drakewarden (Fizban's): actúa DESPUÉS del turno del Ranger, solo Bonus Action,
+                  stat block con CA=14+PB, ataque=+3+PB, daño 1d6+PB + dados esencia.
+                  Las diferencias son sustanciales; forzar base común añadiría complejidad sin
+                  beneficio. Código del Drakewarden se escribirá directamente en drakewarden.py
+                  reutilizando patrones, no herencia.
+  Ficheros:     (ninguno; paso omitido)
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK; dorado OK
+  Commit:       "O42b: extraer común del compañero omitido (no procede)"
+  Decisiones:   No hay módulo base compartido. Drakewarden implementará su lógica propia
+                  siguiendo los mismos patrones (hooks on_turn_end, on_creature_death,
+                  command_companion, reset) pero adaptados a sus reglas.
+  Dudas/consultas API: (ninguna)
