@@ -81,8 +81,10 @@ class DrakewardenFeatures(Trait):
     # Invocación del Drake
     # ---------------------------------------------------------------------
     def can_summon_drake(self) -> bool:
-        """Nivel 3: invocar drake (1 gratis/descanso largo; en simulación: al crear PJ)."""
-        return self.level >= 3 and self.drake is None
+        """Nivel 3: invocar drake (1 gratis/descanso largo; en simulación: al crear PJ).
+        También permite reinvocar si el drake anterior murió.
+        """
+        return self.level >= 3 and (self.drake is None or not self.drake.alive)
 
     def _build_drake(self, ctx: Any = None) -> Combatant:
         """Construye el Combatant del Drake Companion con cifras finales."""
@@ -172,7 +174,7 @@ class DrakewardenFeatures(Trait):
         drake.drake_base_dmg = base_dmg
 
         if ctx is not None:
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"{ranger.name} invoca a {drake.name} (esencia {self.drake_essence})")
 
         return drake
@@ -184,6 +186,10 @@ class DrakewardenFeatures(Trait):
         free=False: cuesta slot de nivel 1+ (el Ranger debe tener slots).
         """
         if not self.can_summon_drake():
+            return False
+
+        # Si es gratis pero ya se usó el gratis, fallar
+        if free and self._drake_summoned_free:
             return False
 
         # Verificar slot si no es gratis
@@ -200,14 +206,14 @@ class DrakewardenFeatures(Trait):
         ranger = self.owner
         if not hasattr(ranger, "spell_slots"):
             return False
-        slots = ranger.spell_slots
-        for lvl in range(min_level, len(slots)):
-            if slots[lvl] > 0:
-                slots[lvl] -= 1
-                if ctx and hasattr(ctx, "log"):
-                    from ....core.log import log_line as _log_line
-                    _log_line(ctx, f"  → {ranger.name} gasta slot nivel {lvl} para invocar drake")
-                return True
+        spell_slots = ranger.spell_slots
+        # Usar la API de SpellSlots: buscar niveles disponibles >= min_level
+        for lvl in spell_slots.niveles_disponibles(min_level):
+            spell_slots.spend(lvl)
+            if ctx and hasattr(ctx, "log"):
+                from dnd_sim.core.log import log_line as _log_line
+                _log_line(ctx, f"  → {ranger.name} gasta slot nivel {lvl} para invocar drake")
+            return True
         return False
 
     # ---------------------------------------------------------------------
@@ -232,6 +238,8 @@ class DrakewardenFeatures(Trait):
         # Si el Ranger está incapacitado, el drake actúa por su cuenta
         if self._owner_incapacitated():
             self._drake_acts_independently(ctx)
+            # Resetear flag para siguiente turno
+            self._drake_commanded_this_turn = False
             return
 
         # Si el drake no fue ordenado este turno, hace Dodge
@@ -245,14 +253,17 @@ class DrakewardenFeatures(Trait):
         """Verifica si el Ranger tiene la condición Incapacitated."""
         if not self.owner:
             return False
-        return Condition.INCAPACITATED in getattr(self.owner, "conditions", {})
+        conditions = getattr(self.owner, "conditions", None)
+        if conditions is None:
+            return False
+        return conditions.has(Condition.INCAPACITATED)
 
     def _drake_dodges(self, ctx: Any) -> None:
         """El drake toma la acción Dodge (por defecto)."""
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"  → {self.drake.name} esquiva (Dodge por defecto)")
-        self.drake.dodging = True
+        self.drake.state.dodging = True
 
     def _drake_acts_independently(self, ctx: Any) -> None:
         """Drake actúa por su cuenta cuando el Ranger está incapacitado.
@@ -261,7 +272,7 @@ class DrakewardenFeatures(Trait):
         # Help si hay enemigo vivo
         if hasattr(self.owner, "enemies_alive") and self.owner.enemies_alive:
             options.append("Help")
-        choice = pick(options, ctx.rng if ctx else None)
+        choice = pick(ctx.rng if ctx else None, options)
         if choice == "Bite":
             self.command_drake(ctx, use_bonus_action=False)
         elif choice == "Help":
@@ -272,7 +283,7 @@ class DrakewardenFeatures(Trait):
     def _drake_help(self, ctx: Any) -> None:
         """El drake usa Help: siguiente ataque de aliado contra enemigo al alcance tiene ventaja."""
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"  → {self.drake.name} usa Help")
         self.drake.help_granted = True
 
@@ -280,7 +291,7 @@ class DrakewardenFeatures(Trait):
     # Órdenes al Drake (Bonus Action del Ranger)
     # ---------------------------------------------------------------------
     def command_drake(self, ctx: Any = None, use_bonus_action: bool = True) -> bool:
-        """Ordena al drake usar Bite contra el objetivo del Ranger.
+        """Ordena al drake: elige uniformemente entre Bite, Dodge, Help.
         
         Solo con Bonus Action (no sacrificar ataque).
         """
@@ -290,21 +301,33 @@ class DrakewardenFeatures(Trait):
         # Marcar que el drake fue ordenado este turno (evita Dodge por defecto)
         self._drake_commanded_this_turn = True
 
-        # El drake hace Bite contra el objetivo del Ranger
-        if ctx is not None and hasattr(ctx, "target") and ctx.target is not None:
-            target = ctx.target
-            for atk in self.drake.attacks:
-                if atk.name == "Bite":
-                    from .....engine.combat import attack_roll
-                    attack_roll(
-                        self.drake,
-                        target,
-                        atk,
-                        getattr(ctx, "rng", None),
-                        log=getattr(ctx, "log", None),
-                        ctx=ctx,
-                    )
-                    break
+        # Opciones elegibles: Bite, Dodge, Help (si hay enemigo vivo)
+        options = ["Bite", "Dodge"]
+        if hasattr(self.owner, "enemies_alive") and self.owner.enemies_alive:
+            options.append("Help")
+        
+        choice = pick(ctx.rng if ctx else None, options)
+
+        if choice == "Bite":
+            # El drake hace Bite contra el objetivo del Ranger
+            if ctx is not None and hasattr(ctx, "target") and ctx.target is not None:
+                target = ctx.target
+                for atk in self.drake.attacks:
+                    if atk.name == "Bite":
+                        from .....engine.combat import attack_roll
+                        attack_roll(
+                            self.drake,
+                            target,
+                            atk,
+                            getattr(ctx, "rng", None),
+                            log=getattr(ctx, "log", None),
+                            ctx=ctx,
+                        )
+                        break
+        elif choice == "Dodge":
+            self._drake_dodges(ctx)
+        elif choice == "Help":
+            self._drake_help(ctx)
 
         return True
 
@@ -346,7 +369,7 @@ class DrakewardenFeatures(Trait):
         dmg_type = DamageType[self.drake_essence.upper()]
 
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"  → Infused Strikes ({self.drake_essence}): +{extra} a {target.name}")
 
         from ....damage import inflict_damage
@@ -364,13 +387,13 @@ class DrakewardenFeatures(Trait):
         """Hook: si el Ranger muere, el drake desaparece. Si el drake muere, se retira."""
         if muerto is self.owner and self.drake is not None:
             if ctx and hasattr(ctx, "log"):
-                from ....core.log import log_line as _log_line
+                from dnd_sim.core.log import log_line as _log_line
                 _log_line(ctx, f"  → {self.drake.name} desaparece (su Ranger ha muerto)")
             self.drake.hp = 0
-            self.drake.alive = False
+            self.drake.dead = True
         elif muerto is self.drake:
             if ctx and hasattr(ctx, "log"):
-                from ....core.log import log_line as _log_line
+                from dnd_sim.core.log import log_line as _log_line
                 _log_line(ctx, f"  → {self.drake.name} ha sido reducido a 0 PG y desaparece")
             self.drake = None
 
@@ -414,7 +437,7 @@ class DrakewardenFeatures(Trait):
             return False
 
         # Tipo de daño: pick entre los 5 (no tiene que coincidir con esencia)
-        breath_type = pick(list(DRAKE_ESSENCE_TYPES), ctx.rng if ctx else None)
+        breath_type = pick(ctx.rng if ctx else None, list(DRAKE_ESSENCE_TYPES))
         dmg_type = DamageType[breath_type.upper()]
 
         # CD del aliento
@@ -434,7 +457,7 @@ class DrakewardenFeatures(Trait):
             return False
 
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"{self.owner.name} usa Drake's Breath ({breath_type}, {breath_dice}, CD {dc})")
 
         # Cada objetivo hace salvación DES
@@ -491,8 +514,83 @@ class DrakewardenFeatures(Trait):
         # La resistencia se aplica via hook modify_incoming_damage en el target
         target.reflexive_resistance = True
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"  → Reflexive Resistance: {target.name} gana resistencia a este daño")
+
+
+def _get_drakewarden_trait(actor: Any) -> DrakewardenFeatures | None:
+    """Obtiene el rasgo Drakewarden del actor."""
+    for trait in getattr(actor, "traits", []) or []:
+        if isinstance(trait, DrakewardenFeatures):
+            return trait
+    return None
+
+
+class CommandDrakeAction(CombatAction):
+    """Ordenar al drake (Bonus Action): elige uniformemente entre Bite, Dodge, Help."""
+
+    def __init__(self) -> None:
+        self.name = "Command Drake"
+        self.action_type = ActionType.BONUS_ACTION
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = kwargs.get("context") or kwargs.get("ctx")
+        if ctx is None:
+            for arg in args:
+                if hasattr(arg, "actor") and hasattr(arg, "rng"):
+                    ctx = arg
+                    break
+        if ctx is None:
+            return False
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        trait = _get_drakewarden_trait(actor)
+        return trait is not None and trait.drake is not None and trait.drake.alive
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _get_drakewarden_trait(actor)
+        if trait is None:
+            return
+        # El Ranger elige uniformemente entre Bite, Dodge, Help (si hay enemigo)
+        trait.command_drake(context)
+
+
+class DrakesBreathAction(CombatAction):
+    """Drake's Breath (Acción): cono 30 ft, salvación DES, daño de esencia."""
+
+    def __init__(self) -> None:
+        self.name = "Drake's Breath"
+        self.action_type = ActionType.ACTION
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = kwargs.get("context") or kwargs.get("ctx")
+        if ctx is None:
+            for arg in args:
+                if hasattr(arg, "actor") and hasattr(arg, "rng"):
+                    ctx = arg
+                    break
+        if ctx is None:
+            return False
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        trait = _get_drakewarden_trait(actor)
+        return trait is not None and trait.can_drakes_breath()
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _get_drakewarden_trait(actor)
+        if trait is None:
+            return
+        # Por defecto usa el gratis si disponible, sino slot
+        free = not trait._breath_used_free
+        trait.use_drakes_breath(context, free=free)
 
 
 def apply_drakewarden(
@@ -515,17 +613,10 @@ def apply_drakewarden(
     pj.traits = list(getattr(pj, "traits", []) or []) + [trait]
 
     # Añadir acción bonus para ordenar al drake
-    class CommandDrakeAction(CombatAction):
-        name: str = "Command Drake"
-        action_type: ActionType = ActionType.BONUS_ACTION
-
     pj.actions = list(getattr(pj, "actions", []) or []) + [CommandDrakeAction()]
 
     # Añadir acción para Drake's Breath (nivel 11+)
     if lvl >= 11:
-        class DrakesBreathAction(CombatAction):
-            name: str = "Drake's Breath"
-            action_type: ActionType = ActionType.ACTION
         pj.actions = list(pj.actions) + [DrakesBreathAction()]
 
     # Invocar drake al crear el PJ (simula invocación gratuita pre-combate)

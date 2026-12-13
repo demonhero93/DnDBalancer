@@ -1449,3 +1449,23 @@ O42d — El drake como Combatant (2026-12-13)
                   Drake actúa en on_turn_end del Ranger (inmediatamente después).
                   Invocación gratuita simulada al crear PJ (_drake_summoned_free).
   Dudas/consultas API: (ninguna)
+
+O42e — Turno, órdenes e invocación (2026-12-13)
+  Qué:          Completada la implementación del turno del drake inmediatamente después del Ranger:
+                  - on_turn_end: el drake actúa tras el Ranger; Dodge por defecto; orden con Bonus Action
+                    (pick uniforme entre Bite, Dodge, Help); Incapacitated = drake elige libremente.
+                  - Invocación: summon_drake(free=True) al crear PJ; reinvocación con slot nivel 1+.
+                  - Retirada: drake a 0 PG o Ranger muerto → drake desaparece (hook on_creature_death).
+                  - Acciones bonus: CommandDrakeAction (Bonus Action) y DrakesBreathAction (Action, nivel 11+).
+                  - Tests de comportamiento: drake actúa tras Ranger, Dodge por defecto, orden con BA,
+                    Incapacitated, reinvocación con slot, invariante RNG.
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/drakewarden.py,
+                  tests/clases/ranger/test_drakewarden_turno.py (15 tests)
+  Verificación: arquitectura 3 OK; suite 3446 OK; dorado OK; capas OK
+  Commit:       "O42e: turno, órdenes e invocación del Drakewarden"
+  Decisiones:   Import diferido de attack_roll para respetar capas.
+                  Sin posiciones: distancia ≤30ft y línea de visión asumidas.
+                  Drake actúa en on_turn_end del Ranger (inmediatamente después).
+                  Invocación gratuita simulada al crear PJ; reinvocación usa SpellSlots API.
+                  _drake_summoned_free trackea uso del gratis.
+  Dudas/consultas API: (ninguna)
