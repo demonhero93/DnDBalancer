@@ -154,6 +154,9 @@ verificación de capas no lee este fichero, solo lo citan docstrings):
 - [Forge Domain / Dominio de la Forja (Clérigo, XGE 2014)](docs/clases/forge_domain.md)
 - [Grave Domain / Dominio de la Tumba (Clérigo, XGE 2014 / TCE 2021)](docs/clases/grave_domain.md)
 - [Order Domain / Dominio del Orden (Clérigo, TCoE 2014)](docs/clases/order_domain.md)
+- [Ranger / Explorador (PHB 2024)](docs/clases/ranger.md)
+- [Beast Master / Maestro de Bestias (Ranger, PHB 2024)](docs/clases/ranger/beast_master.md)
+- [Hunter / Cazador (Ranger, PHB 2024)](docs/clases/ranger/hunter.md)
 
 ## Cómo comprobar que todo sigue en orden
 

@@ -100,6 +100,7 @@ base (niveles 1-20) con Assassin, Inquisitive, Mastermind, Phantom,
 Scout, Soulknife, Swashbuckler, Thief y **Arcane Trickster** (9 subclases);
 Monje base (niveles 1-20) con **Ascendant Dragon** (1), **Astral Self** (1), **Drunken Master** (1), **Warrior of the Elements** (1), **Kensei** (1), **Long Death** (1), **Warrior of Mercy** (1), **Warrior of the Open Hand** (1), **Warrior of Shadow** (1) y **Way of the Sun Soul** (1) — **10 subclases**;
 Clérigo base (niveles 1-20) con **Life Domain** (1), **Light Domain** (1), **Arcana Domain** (1), **Forge Domain** (1), **Grave Domain** (1), **Order Domain** (1), **Peace Domain** (1), **Trickery Domain** (1), **War Domain** (1) — **9 subclases**;
+Ranger base (niveles 1-20) con **Beast Master** (1), **Hunter** (1) — **2 subclases**;
 Paladín base (niveles 1-20) con **Oath of Devotion** (1), **Oath of the Ancients** (1), **Oath of Vengeance** (1), **Oath of the Crown** (1), **Oath of Glory** (1), **Oath of the Watchers** (1), **Oath of Conquest** (1), **Oath of Redemption** (1) — **8 subclases**;
 
 legendarios/guaridas, inmunidades, resistencia a la magia, Ataque

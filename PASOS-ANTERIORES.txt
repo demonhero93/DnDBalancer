@@ -1544,3 +1544,25 @@ O42h — Nivel 11: Drake's Breath (2026-12-13)
                   Tipo daño: pick uniforme entre 5 opciones (no ligado a esencia).
                   1 gratis/descanso largo; luego slot nivel 3+.
   Dudas/consultas API: (ninguna)
+
+O42j — Cierre Drakewarden (2026-12-13)
+  Qué:          Finalización completa del Drakewarden:
+                  - --list-classes y plantillas de grupo con drakewarden (drake_essence, drake_mobility)
+                  - Escenarios dorados: subclase_ranger_drakewarden_5, _11, _15 (añadidos a tools/dorado.py)
+                  - Documentación: docs/clases/ranger/drakewarden.md (completa con
+                    Rasgos por nivel, Decisiones de simulación, Datos sin efecto,
+                    DUDAS DE REGLA, Escenario dorado, Tests, Archivos clave)
+                  - ARCHITECTURE.md: enlaces a Ranger y Drakewarden
+                  - AGENTS.md §6: Drakewarden añadido a Ranger
+                  - python tools/mapa.py (174 módulos), python tools/verificar.py (7/7 OK)
+                  - python -m graphify update . (grafo regenerado)
+                  - dorado --comparar: sin diferencias fuera de los escenarios nuevos del Drakewarden
+                  - dorado --guardar actualizado (72 escenarios)
+  Ficheros:     docs/clases/ranger/drakewarden.md, docs/ARCHITECTURE.md,
+                  docs/AGENTS.md, PASOS-ANTERIORES.txt, TODO.md,
+                  tools/dorado.py, tools/dorado.json, graphify-out/
+  Verificación: arquitectura 3 OK; suite 3483 OK; dorado OK; capas OK
+  Commit:       "O42j: cierre del Drakewarden"
+  Decisiones:   Dorado regenerado solo si --comparar difiere en escenarios Drakewarden.
+                  Documentación completa siguiendo patrón receta_subclase.
+  Dudas/consultas API: (ninguna)

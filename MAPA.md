@@ -9,7 +9,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/classes/fighter.py · 388 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
 - dnd_sim/core/classes/monk.py · 218 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
 - dnd_sim/core/classes/paladin.py · 187 · Tablas de nivel, rasgos y habilidades del Paladín (PHB 2024). · MIN_LEVEL, MAX_LEVEL, PALADIN_EPIC_BOON_LEVEL, PALADIN_SUBCLASS_LEVEL, channel_divinity_uses, paladin_prepared_spells
-- dnd_sim/core/classes/ranger.py · 187 · Tablas de nivel, rasgos y habilidades del Ranger (PHB 2024). · MIN_LEVEL, MAX_LEVEL, RANGER_EPIC_BOON_LEVEL, RANGER_SUBCLASS_LEVEL, channel_nature_uses, ranger_prepared_spells
+- dnd_sim/core/classes/ranger.py · 421 · Tablas de nivel, rasgos y habilidades del Ranger (PHB 2024). · MIN_LEVEL, MAX_LEVEL, RANGER_EPIC_BOON_LEVEL, RANGER_SUBCLASS_LEVEL, channel_nature_uses, ranger_prepared_spells
 - dnd_sim/core/classes/rogue.py · 181 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
 - dnd_sim/core/classes/third_caster.py · 648 · Helper genérico para lanzadores de un tercio (Eldritch Knight, Arcane Trickster) y medio (Paladín, Ranger). · THIRD_CASTER_CANTRIPS, THIRD_CASTER_PREPARED, ek_third_caster_cantrips, at_third_caster_cantrips, third_caster_cantrips, ek_third_caster_prepared
 - dnd_sim/core/combat_state.py · 142 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
@@ -42,7 +42,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/attack_bonuses.py · 167 · Modificadores de la tirada de ataque y daño base del arma. · —
 - dnd_sim/engine/combat/attack_damage.py · 320 · Daño del golpe, modificadores de daño y etiqueta del log. · daño_base_arma
 - dnd_sim/engine/combat/attack_defense.py · 80 · Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune). · —
-- dnd_sim/engine/combat/attack_effects.py · 238 · Riders de condición y disparadores de rasgos tras el impacto. · —
+- dnd_sim/engine/combat/attack_effects.py · 255 · Riders de condición y disparadores de rasgos tras el impacto. · —
 - dnd_sim/engine/combat/encounter.py · 495 · Bucle del combate: iniciativa, política de objetivo, turno a turno y resultado del encuentro. · CombatResult, roll_initiative, run_combat
 - dnd_sim/engine/stats.py · 399 · Simulaciones repetidas y estadísticas. · simulate, print_report
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
@@ -114,7 +114,10 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/paladin/subclasses/vengeance.py · 429 · Subclase Oath of Vengeance (Juramento de Venganza, PHB 2024). · VengeanceFeatures, apply_vengeance
 - dnd_sim/rules/classes/paladin/subclasses/watchers.py · 408 · Subclase Oath of the Watchers (Juramento de los Vigilantes, PHB 2024 / TCE). · WatchersFeatures, apply_watchers
 - dnd_sim/rules/classes/ranger/actions.py · 38 · Acciones del Ranger (PHB 2024). · HuntersMarkAction, ChannelNatureAction
-- dnd_sim/rules/classes/ranger/features.py · 120 · Rasgos base del Ranger (PHB 2024). · RangerFeatures, apply_ranger
+- dnd_sim/rules/classes/ranger/features.py · 287 · Rasgos base del Ranger (PHB 2024). · RangerFeatures, apply_ranger
+- dnd_sim/rules/classes/ranger/subclasses/beast_master.py · 408 · Beast Master (PHB 2024) – Ranger Subclass: Primal Companion. · BeastMasterFeatures, apply_beast_master
+- dnd_sim/rules/classes/ranger/subclasses/drakewarden.py · 675 · Drakewarden (Ranger, Fizban's Treasury of Dragons) – Subclase con Drake Companion. · DrakewardenFeatures, CommandDrakeAction, DrakesBreathAction, apply_drakewarden
+- dnd_sim/rules/classes/ranger/subclasses/hunter.py · 218 · Hunter (PHB 2024) – Ranger Subclass. · HunterPrey, DefensiveTactic, SuperiorDefense, HunterFeatures, apply_hunter
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 398 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures
@@ -139,14 +142,14 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/spells/effects.py · 195 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
 - dnd_sim/rules/spells/preparation.py · 146 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
 - dnd_sim/rules/spells/reactions.py · 94 · Represalias del lanzador: cuando recibe daño mientras sostiene un hechizo, la acción de reacción que puede usar. · trigger_reaction
-- dnd_sim/rules/traits/base.py · 513 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
+- dnd_sim/rules/traits/base.py · 526 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
 - dnd_sim/rules/traits/defense.py · 208 · Rasgos defensivos: reducen el daﾃｱo recibido o se oponen al ataque. · DamageTransfer, HeatedBody, TurnResistance, Parry
 - dnd_sim/rules/traits/offense.py · 130 · Rasgos ofensivos: mejoran los ataques del portador. · BloodFrenzy, aliados_capaces, PackTactics, MartialAdvantage
 - dnd_sim/rules/traits/stealth.py · 44 · Rasgos de sigilo: Superior Invisibility (pixie). · SuperiorInvisibility
 - dnd_sim/rules/traits/survival.py · 238 · Rasgos de supervivencia: quiﾃｩn aguanta a 0 PV y quiﾃｩn se recupera. · Regeneration, Relentless, UndeadFortitude
 - dnd_sim/rules/usage.py · 254 · Usos limitados y recarga de acciones (D&D 5e). · UsageKind, ActionUsage, begin_turn
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
-- dnd_sim/__init__.py · 325 · Simulador de combate D&D 5e. · —
+- dnd_sim/__init__.py · 329 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
 - dnd_sim/core/classes/__init__.py · 396 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
@@ -154,7 +157,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
 - dnd_sim/model/__init__.py · 6 · Capa **model**: dataclasses del dominio (combatientes, acciones). · —
 - dnd_sim/rules/__init__.py · 7 · Capa **rules**: reglas del D&D 5e. · —
-- dnd_sim/rules/classes/__init__.py · 91 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
+- dnd_sim/rules/classes/__init__.py · 94 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
 - dnd_sim/rules/classes/barbarian/__init__.py · 120 · Paquete de la clase bárbaro: código base + registro de sus subclases. · BARBARIAN_CLASS
 - dnd_sim/rules/classes/barbarian/subclasses/__init__.py · 85 · Subclases del bárbaro: reexporta la de cada una (fachada del paquete). · —
 - dnd_sim/rules/classes/cleric/__init__.py · 112 · Paquete de la clase Cleric (Clérigo): código base + subclases. · CLERIC_SPELLS, CLERIC_CLASS
@@ -167,8 +170,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/monk/subclasses/__init__.py · 74 · Subclases del Monje. · —
 - dnd_sim/rules/classes/paladin/__init__.py · 122 · Paquete de la clase Paladín: código base + registro de sus subclases. · PALADIN_SPELLS, PALADIN_CLASS
 - dnd_sim/rules/classes/paladin/subclasses/__init__.py · 60 · Registro de subclases de Paladín (PHB 2024 + XGTE). · register_paladin_subclass, get_paladin_subclass
-- dnd_sim/rules/classes/ranger/__init__.py · 11 · Fachada del Ranger (PHB 2024). · —
-- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 22 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
+- dnd_sim/rules/classes/ranger/__init__.py · 80 · Paquete de la clase Ranger: código base + registro de sus subclases. · RANGER_SPELLS, RANGER_CLASS
+- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 30 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
 - dnd_sim/rules/spells/__init__.py · 106 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —

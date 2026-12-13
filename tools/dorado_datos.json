@@ -528,6 +528,10 @@
       "kind": "hechizo",
       "sha256": "f470d4d31ca93057ef5bac1b8fbb7429b13e169b36cbe31445a3112804e85379"
     },
+    "cache/spells/ensnaring-strike.json": {
+      "kind": "hechizo",
+      "sha256": "f1bc94c45f4aeabf4c1f6b30e224057f4faedfb613bea31f421d405b7ed9af58"
+    },
     "cache/spells/entangle.json": {
       "kind": "hechizo",
       "sha256": "a25804692a1e1ac26625d28a86ec9f618717dac932da7ef4e76105f0c6239020"
@@ -1860,11 +1864,11 @@
   },
   "summary": {
     "errores_parser": 1,
-    "hechizos_cache": 329,
+    "hechizos_cache": 330,
     "hechizos_fixtures": 81,
     "monstruos_cache": 30,
     "monstruos_fixtures": 24,
-    "total": 464
+    "total": 465
   },
   "version": 1
 }

@@ -10,7 +10,7 @@
 - [x] O42g · Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite)
 - [x] O42h · Nivel 11: Drake's Breath
 - [x] O42i · Reflexive Resistance (nivel 15) - ya implementado como parte de O42g
-- [ ] O42j · Cierre (dorado, docs, verificación completa)
+- [x] O42j · Cierre (dorado, docs, verificación completa)
 
 ## Pendiente (aplazado, con razón y dónde retomarlo)
 - O42i: Reflexive Resistance - si cuesta más de un paso o rompe alguna invariante, déjalo descrito aquí sin implementarlo

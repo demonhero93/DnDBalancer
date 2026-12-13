@@ -123,6 +123,9 @@ from .rules.classes.paladin import (
     ConquestFeatures, apply_conquest,
     RedemptionFeatures, apply_redemption,
 )
+from .rules.classes.ranger import (
+    RangerFeatures, apply_ranger, RANGER_CLASS,
+)
 from .rules.classes.paladin.actions import (
     ChannelDivinityAction, DivineSmiteAction, LayOnHandsAction,
 )
@@ -208,6 +211,7 @@ __all__ = [
     "GraveFeatures", "apply_grave",
     "OrderFeatures", "apply_order",
     "PaladinFeatures", "apply_paladin", "PALADIN_CLASS",
+    "RANGER_CLASS", "RangerFeatures", "apply_ranger",
     "ChannelDivinityAction", "DivineSmiteAction", "LayOnHandsAction",
     "PeaceFeatures", "apply_peace",
     "RedemptionFeatures", "apply_redemption",

@@ -88,7 +88,7 @@ class TestDrakewardenLevel7:
         damage = 20
         
         # Aplicar daño de frío (tipo de esencia)
-        reduced = trait.modify_incoming_damage(pj, damage, DamageType.COLD, ctx)
+        reduced = trait.modify_incoming_damage(pj, damage, DamageType.COLD, source=None, ctx=ctx)
         
         assert reduced == damage // 2  # 10
         assert any("Resistance (Drake)" in msg for msg in ctx.log)
@@ -107,7 +107,7 @@ class TestDrakewardenLevel7:
         damage = 20
         
         # Aplicar daño de fuego (no es el tipo de esencia)
-        reduced = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, ctx)
+        reduced = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, source=None, ctx=ctx)
         
         assert reduced is None  # No se reduce
         assert not any("Resistance (Drake)" in msg for msg in ctx.log)
@@ -129,7 +129,7 @@ class TestDrakewardenLevel7:
         ctx = MockCtx(random.Random(42))
         damage = 20
         
-        reduced = trait.modify_incoming_damage(pj, damage, DamageType.COLD, ctx)
+        reduced = trait.modify_incoming_damage(pj, damage, DamageType.COLD, source=None, ctx=ctx)
         
         assert reduced is None  # No se reduce porque drake muerto
 
@@ -246,7 +246,7 @@ class TestDrakewardenLevel15:
         ctx = MockCtx(random.Random(0))  # seed 0 debería dar True en pick([True, False])
         damage = 30
         
-        reduced = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, ctx)
+        reduced = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, source=None, ctx=ctx)
         
         # Con seed 0, pick debería devolver True
         if trait._reflexive_resistance_used:
@@ -266,7 +266,7 @@ class TestDrakewardenLevel15:
         ctx = MockCtx(random.Random(0))
         damage = 30
         
-        reduced = trait.modify_incoming_damage(trait.drake, damage, DamageType.FIRE, ctx)
+        reduced = trait.modify_incoming_damage(trait.drake, damage, DamageType.FIRE, source=None, ctx=ctx)
         
         if trait._reflexive_resistance_used:
             assert reduced == damage // 2
@@ -285,9 +285,9 @@ class TestDrakewardenLevel15:
         damage = 30
         
         # Primera vez
-        reduced1 = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, ctx)
+        reduced1 = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, source=None, ctx=ctx)
         # Segunda vez en misma ronda
-        reduced2 = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, ctx)
+        reduced2 = trait.modify_incoming_damage(pj, damage, DamageType.FIRE, source=None, ctx=ctx)
         
         # La primera puede haber reducido, la segunda no
         if trait._reflexive_resistance_used:

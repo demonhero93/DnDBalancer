@@ -6,9 +6,9 @@
     "semantic_hash": "7c35e4ad712924d87267833a1ac8835a"
   },
   "dnd_sim/__init__.py": {
-    "mtime": 1797089335.082491,
-    "seen": 1797134174.3056502,
-    "ast_hash": "b6062c8a4063f0a0f12715f886a3074d",
+    "mtime": 1797136468.2485151,
+    "seen": 1797140214.981217,
+    "ast_hash": "0a8baa3a7e73b5d99aa3eea121dc68cd",
     "semantic_hash": ""
   },
   "dnd_sim/data/__init__.py": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/traits/base.py": {
-    "mtime": 1796636105.6109843,
-    "seen": 1796638943.9771826,
-    "ast_hash": "6beba65a700ce9d7d51e2b7e6d34fd2f",
+    "mtime": 1797155237.9896007,
+    "seen": 1797157782.7076962,
+    "ast_hash": "258e163ba8695c33e0d0a4d49ab408cc",
     "semantic_hash": ""
   },
   "dnd_sim/rules/traits/defense.py": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/__init__.py": {
-    "mtime": 1797089335.0840049,
-    "seen": 1797134174.3187919,
-    "ast_hash": "fcd4a092c3c44ea5db3d5f1133f227b1",
+    "mtime": 1797136428.0531907,
+    "seen": 1797140214.9969182,
+    "ast_hash": "66c6ca8722bcaee4352542874618330b",
     "semantic_hash": ""
   },
   "tests/fixtures/barbarian_levels.json": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "PASOS-ANTERIORES.txt": {
-    "mtime": 1796842581.919669,
-    "seen": 1796975273.5162444,
-    "ast_hash": "eb1a8b14ccc8d0c516cd97fab1bc58ea",
+    "mtime": 1797157480.9280727,
+    "seen": 1797157782.7981908,
+    "ast_hash": "8ea1f396fa3ccf0c54843ea1b3d7bf81",
     "semantic_hash": ""
   },
   "REGLAS-DEL-PROYECTO.txt": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1797131864.8451087,
-    "seen": 1797134174.427571,
-    "ast_hash": "8fd9bfbc58d3bcb85e4b22790798caae",
+    "mtime": 1797157465.2119324,
+    "seen": 1797157782.7981908,
+    "ast_hash": "eeb42f1861589041d502fab0ddb45b88",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/barbarian/subclasses/berserker.py": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "tools/dorado.py": {
-    "mtime": 1796975672.889568,
-    "seen": 1797000776.202052,
-    "ast_hash": "285e0de6f1b6ebb77d5cadf09d347d91",
+    "mtime": 1797157604.7291965,
+    "seen": 1797157782.7946744,
+    "ast_hash": "9e6e39f3795891e65096f2d10d254b04",
     "semantic_hash": ""
   },
   "tools/medir.py": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "MAPA.md": {
-    "mtime": 1797132915.316488,
-    "seen": 1797134174.4262218,
-    "ast_hash": "0f2ee6d5da96258c7f26cac79abce41d",
+    "mtime": 1797157740.6906533,
+    "seen": 1797157782.7981908,
+    "ast_hash": "65bcc2c6fc9d535195488c85577d0bed",
     "semantic_hash": ""
   },
   "_helpers_plan.json": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "docs/puntos_de_extension.md": {
-    "mtime": 1797101616.3441694,
-    "seen": 1797134174.4406848,
-    "ast_hash": "ccb4d8146f16d3347e244e7700dfbeec",
+    "mtime": 1797142277.1006186,
+    "seen": 1797157782.8112094,
+    "ast_hash": "163ed3fecea4cd0ffc28eb93889f64e2",
     "semantic_hash": ""
   },
   "tools/estado.py": {
@@ -1638,9 +1638,9 @@
     "semantic_hash": ""
   },
   "tools/dorado_datos.json": {
-    "mtime": 1797099856.046517,
-    "seen": 1797134174.4232192,
-    "ast_hash": "9b6784e8a136122ccddc42bd16aad13d",
+    "mtime": 1797137620.558776,
+    "seen": 1797140215.113024,
+    "ast_hash": "aa12f854401fbfb0f7bd2182ec1dc018",
     "semantic_hash": ""
   },
   "tools/dorado_datos.py": {
@@ -1668,9 +1668,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/engine/combat/attack_effects.py": {
-    "mtime": 1796811326.412946,
-    "seen": 1796975273.385951,
-    "ast_hash": "8ab204efc70911ddfd86346fe7cd3538",
+    "mtime": 1797155043.274667,
+    "seen": 1797157782.676064,
+    "ast_hash": "7b0adac931fefd3f41bfbfd01db0ed77",
     "semantic_hash": ""
   },
   "dnd_sim/rules/damage_mitigation.py": {
@@ -2364,21 +2364,21 @@
     "semantic_hash": ""
   },
   "tests/tools/dorado.json": {
-    "mtime": 1797134036.5209198,
-    "seen": 1797134174.4232192,
+    "mtime": 1797157272.457649,
+    "seen": 1797157782.7946744,
     "ast_hash": "850ad06342e418e076bd379f99ed9756",
     "semantic_hash": ""
   },
   "docs/AGENTS.md": {
-    "mtime": 1797089335.104077,
-    "seen": 1797134174.427571,
-    "ast_hash": "94f2257e3601d8b6d58579c7e7d7483e",
+    "mtime": 1797142007.7700129,
+    "seen": 1797157782.7981908,
+    "ast_hash": "55971b04ffd0e204ca5c1ed619be3444",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796975186.8449438,
-    "seen": 1796975273.5162444,
-    "ast_hash": "23dd75be7f224baad0dc55616763a485",
+    "mtime": 1797141882.751013,
+    "seen": 1797157782.7981908,
+    "ast_hash": "041b8d88404e77bc264ec080fcf2f4bc",
     "semantic_hash": ""
   },
   "docs/ARGUMENTOS-CLI.md": {
@@ -2406,9 +2406,9 @@
     "semantic_hash": ""
   },
   "party_templates.py": {
-    "mtime": 1796854346.4453797,
-    "seen": 1796975273.4191751,
-    "ast_hash": "19e18d87e503ea87f0db06256f764918",
+    "mtime": 1797157552.2245474,
+    "seen": 1797157782.7152126,
+    "ast_hash": "c2d46d31e59375bc0cd67d5208b3cef1",
     "semantic_hash": ""
   },
   "tests/fixtures/spells/elemental-weapon.json": {
@@ -2472,9 +2472,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/core/classes/ranger.py": {
-    "mtime": 1796853549.113549,
-    "seen": 1796975273.3729029,
-    "ast_hash": "62b58b52e6465f92bb3bd0fbf1790769",
+    "mtime": 1797150443.3885558,
+    "seen": 1797157782.6680896,
+    "ast_hash": "a5491a33ce81729257a803a2dae70a28",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/cleric/subclasses/peace.py": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/ranger/__init__.py": {
-    "mtime": 1796853394.6977303,
-    "seen": 1796975273.4061139,
-    "ast_hash": "976ae43445b8b4c971cd9e1b6a17dfbf",
+    "mtime": 1797151580.1301455,
+    "seen": 1797157782.6991858,
+    "ast_hash": "78b33d98e7474153b81d72d7cddc5d23",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/ranger/actions.py": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/ranger/features.py": {
-    "mtime": 1796853564.3773656,
-    "seen": 1796975273.4061139,
-    "ast_hash": "ad49cbf28cbe98e88bd3be5b2980f5d4",
+    "mtime": 1797137161.9730108,
+    "seen": 1797140215.0210495,
+    "ast_hash": "49831854854c00a836dca2c4e4fae546",
     "semantic_hash": ""
   },
   "dnd_sim/rules/classes/ranger/subclasses/__init__.py": {
@@ -3345,6 +3345,72 @@
     "mtime": 1797097559.3699083,
     "seen": 1797134174.4425044,
     "ast_hash": "3d78b24eb0a7f25fe9a7527b3294472f",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/ranger/subclasses/beast_master.py": {
+    "mtime": 1797141568.3639085,
+    "seen": 1797157782.7001867,
+    "ast_hash": "24bcf779ff9c8ecbf5073f1c6ae98d9e",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/ranger/subclasses/hunter.py": {
+    "mtime": 1797138320.6692028,
+    "seen": 1797140215.0210495,
+    "ast_hash": "d06d94b69820a240555385fbc43dc3fa",
+    "semantic_hash": ""
+  },
+  "dnd_sim/rules/classes/ranger/subclasses/drakewarden.py": {
+    "mtime": 1797157088.3415647,
+    "seen": 1797157782.7001867,
+    "ast_hash": "ef1e93c0a2b48a6e0b135122ab90bd96",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drake_companion_core.py": {
+    "mtime": 1797150484.5194778,
+    "seen": 1797157782.7395546,
+    "ast_hash": "dceb29ac3fd2c8ce75b7a73f459f6d63",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drakewarden_breath.py": {
+    "mtime": 1797157199.5962691,
+    "seen": 1797157782.7395546,
+    "ast_hash": "269e43818cd565cf9e600ad2bb9ef3eb",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drakewarden_core.py": {
+    "mtime": 1797151638.7006557,
+    "seen": 1797157782.7395546,
+    "ast_hash": "0bc8cfea6e952e9cc889f54cf7b72adf",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drakewarden_infused_strikes.py": {
+    "mtime": 1797155741.5340064,
+    "seen": 1797157782.7395546,
+    "ast_hash": "32d081bb7e4619cd24ce85b24819df34",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drakewarden_level7_15.py": {
+    "mtime": 1797156233.6073306,
+    "seen": 1797157782.7395546,
+    "ast_hash": "873632fb25780ef5ccfc38c4cc03f922",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_drakewarden_turno.py": {
+    "mtime": 1797153713.0137453,
+    "seen": 1797157782.7395546,
+    "ast_hash": "74fc9f78c3a75733fee83bc2a7609f35",
+    "semantic_hash": ""
+  },
+  "tests/clases/ranger/test_primal_companion_core.py": {
+    "mtime": 1797140611.4160054,
+    "seen": 1797157782.7395546,
+    "ast_hash": "e5854383757367f96f8a0dd54555d5a6",
+    "semantic_hash": ""
+  },
+  "docs/clases/ranger/beast_master.md": {
+    "mtime": 1797141857.057686,
+    "seen": 1797157782.8087053,
+    "ast_hash": "a44d6cbbb8d761b23ddd852ee432a1d9",
     "semantic_hash": ""
   }
 }

@@ -16,7 +16,15 @@ def get_ranger_subclass(name: str) -> Callable[[Any, int], Any] | None:
     return _RANGER_SUBCLASSES.get(name.lower())
 
 
+# Re-exportar las funciones apply para uso en ranger/__init__.py
+from .beast_master import apply_beast_master
+from .hunter import apply_hunter
+from .drakewarden import apply_drakewarden
+
 __all__ = [
     "register_ranger_subclass",
     "get_ranger_subclass",
+    "apply_beast_master",
+    "apply_hunter",
+    "apply_drakewarden",
 ]

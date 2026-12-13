@@ -459,6 +459,54 @@ def _escenarios_subclases() -> dict[str, dict]:
             "level": 17,
         }],
     }
+    # Escenario extra del Drakewarden a nivel 5: drake Small, sin aliento,
+    # Infused Strikes, órdenes Bonus Action.
+    escenarios["subclase_ranger_drakewarden_5"] = {
+        "class_name": "ranger",
+        "subclass_name": "drakewarden",
+        "seed": 20261213,
+        "monster": "gladiator",
+        "level": 5,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261214,
+            "level": 5,
+        }],
+    }
+    # Escenario extra del Drakewarden a nivel 11: drake Medium, aliento 8d6,
+    # Infused Strikes, Drake's Breath, órdenes Bonus Action.
+    escenarios["subclase_ranger_drakewarden_11"] = {
+        "class_name": "ranger",
+        "subclass_name": "drakewarden",
+        "seed": 20261213,
+        "monster": "gladiator",
+        "level": 11,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261214,
+            "level": 11,
+        }],
+    }
+    # Escenario extra del Drakewarden a nivel 15: drake Large, aliento 10d6,
+    # Infused Strikes, Drake's Breath, Reflexive Resistance, Empowered Bite.
+    escenarios["subclase_ranger_drakewarden_15"] = {
+        "class_name": "ranger",
+        "subclass_name": "drakewarden",
+        "seed": 20261213,
+        "monster": "gladiator",
+        "level": 15,
+        "extra_monsters": ["ogre"],
+        "extra_allies": [{
+            "class_name": "fighter",
+            "subclass_name": "champion",
+            "seed": 20261214,
+            "level": 15,
+        }],
+    }
     return escenarios
 
 

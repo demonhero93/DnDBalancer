@@ -535,7 +535,8 @@ class DrakewardenFeatures(Trait):
     # Hook: modify_incoming_damage (Nivel 7 Resistance + Nivel 15 Reflexive)
     # ---------------------------------------------------------------------
     def modify_incoming_damage(self, target: Combatant, amount: int,
-                               damage_type: Any, ctx: Any) -> int | None:
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Hook: reduce daño entrante al Ranger o al drake.
         
         Nivel 7: Resistance al tipo de esencia del Ranger mientras drake vivo.

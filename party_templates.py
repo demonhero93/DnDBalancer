@@ -138,8 +138,8 @@ def _base_cleric(name: str, subclass: str, ac: int, hp: int, attacks, skills: tu
     )
 
 
-def _base_generic(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, saves: tuple) -> dict:
-    return dict(
+def _base_generic(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, saves: tuple, **extra) -> dict:
+    d = dict(
         name=name,
         max_hp=hp,
         ac=ac,
@@ -149,6 +149,8 @@ def _base_generic(name: str, ac: int, hp: int, attacks, skills: tuple, abilities
         abilities=abilities,
         attacks=attacks,
     )
+    d.update(extra)
+    return d
 
 
 # =============================================================================
@@ -446,6 +448,38 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    "ranger": {
+        "base": _base_generic(
+            "Explorador", 15, 48, _GENERIC_ATTACKS["ranger"],
+            ("nature", "perception", "stealth", "survival"),
+            dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+            ("str", "dex"),
+        ),
+        "subclasses": {
+            "beast_master": _base_generic(
+                "Maestro de Bestias", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                ("str", "dex"),
+                beast_kind="land",
+                beast_damage_type="slashing",
+            ),
+            "hunter": _base_generic(
+                "Cazador", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                ("str", "dex"),
+            ),
+            "drakewarden": _base_generic(
+                "Campeón Dracónico", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                ("str", "dex"),
+                drake_essence="fire",
+                drake_mobility="fly",
+            ),
+        },
+    },
     "generic": {
         "base": None,
         "subclasses": {
@@ -467,12 +501,6 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
                 ("int", "wis"),
             ),
-            "ranger": _base_generic(
-                "Explorador", 15, 48, _GENERIC_ATTACKS["ranger"],
-                ("nature", "perception", "stealth", "survival"),
-                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
-                ("str", "dex"),
-            ),
             "bard": _base_generic(
                 "Bardo", 14, 45, _GENERIC_ATTACKS["bard"],
                 ("deception", "insight", "performance", "persuasion"),
@@ -491,10 +519,10 @@ PARTY_TEMPLATES = [
     PARTY_TEMPLATES_BY_CLASS["rogue"]["base"],
     PARTY_TEMPLATES_BY_CLASS["monk"]["base"],
     PARTY_TEMPLATES_BY_CLASS["cleric"]["base"],
+    PARTY_TEMPLATES_BY_CLASS["ranger"]["base"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["paladin"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["druid"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["wizard"],
-    PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["ranger"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["bard"],
 ]
 
