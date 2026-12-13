@@ -461,14 +461,11 @@ class DrakewardenFeatures(Trait):
         dc = drake_companion_breath_dc(self.drake.drake_pb, self.drake.drake_wis_mod)
 
         # Objetivos en cono 30 ft (sin posiciones: usa módulo de área)
-        # Reutilizar lógica de área existente
-        from ....area import select_cone_targets
-        targets = select_cone_targets(
-            attacker=self.drake if self.drake else self.owner,
-            allies=[c for c in ctx.combatants if getattr(c, "combatant_type", "") == "PLAYER" and c.alive],
-            enemies=[c for c in ctx.combatants if getattr(c, "combatant_type", "") != "PLAYER" and c.alive],
-            rng=ctx.rng if ctx else None,
-        )
+        # Reutilizar lógica de área existente: selecciona hostiles vivos como objetivo
+        from ....area import select_area_targets, AreaTargeting
+        targeting = AreaTargeting(min_targets=1, max_targets=None)  # Puede alcanzar a todos los hostiles
+        actor = self.drake if self.drake else self.owner
+        targets = select_area_targets(actor, ctx, targeting)
 
         if not targets:
             return False
@@ -485,7 +482,7 @@ class DrakewardenFeatures(Trait):
             if success:
                 dmg = dmg // 2
             from ....damage import inflict_damage
-            inflict_damage(target, dmg, dmg_type, ctx, attacker=self.owner)
+            inflict_damage(target, dmg, dmg_type, source=self.owner, ctx=ctx, magical=True)
 
         if free:
             self._breath_used_free = True

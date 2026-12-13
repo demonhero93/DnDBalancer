@@ -8,8 +8,8 @@
 - [x] O42e · Turno, órdenes e invocación
 - [x] O42f · Infused Strikes
 - [x] O42g · Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite)
-- [ ] O42h · Nivel 11: Drake's Breath
-- [ ] O42i · Reflexive Resistance (nivel 15) - ya implementado como parte de O42g
+- [x] O42h · Nivel 11: Drake's Breath
+- [x] O42i · Reflexive Resistance (nivel 15) - ya implementado como parte de O42g
 - [ ] O42j · Cierre (dorado, docs, verificación completa)
 
 ## Pendiente (aplazado, con razón y dónde retomarlo)

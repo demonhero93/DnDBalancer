@@ -1525,3 +1525,22 @@ O42g — Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite
                   Reflexive Resistance: pick uniforme, una vez por ronda,
                   recuperada en on_drake_turn_start (igual que Infused Strikes).
   Dudas/consultas API: (ninguna)
+
+O42h — Nivel 11: Drake's Breath (2026-12-13)
+  Qué:          Implementado Drake's Breath (nivel 11) del Drakewarden.
+                  - Cono 30 ft, salvación DES contra CD (8 + PB + mod SAB).
+                  - Daño: 8d6 (niv 11-14), 10d6 (niv 15+); mitad en éxito.
+                  - Tipo de daño: pick entre acid, cold, fire, lightning, poison
+                    (no tiene que coincidir con esencia del drake).
+                  - 1 uso gratis por descanso largo; siguientes cuestan slot nivel 3+.
+                  - Reutiliza select_area_targets del módulo de área.
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/drakewarden.py
+                  (use_drakes_breath, can_drakes_breath, breath_dice, breath_dc),
+                  tests/clases/ranger/test_drakewarden_breath.py (10 tests)
+  Verificación: arquitectura 3 OK; suite 3482 OK; dorado OK; capas OK
+  Commit:       "O42h: Drake's Breath del Drakewarden"
+  Decisiones:   Cono sin posiciones: select_area_targets con AreaTargeting.
+                  CD = 8 + PB + mod SAB (core function).
+                  Tipo daño: pick uniforme entre 5 opciones (no ligado a esencia).
+                  1 gratis/descanso largo; luego slot nivel 3+.
+  Dudas/consultas API: (ninguna)
