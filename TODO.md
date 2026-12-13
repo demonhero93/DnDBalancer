@@ -6,7 +6,7 @@
 - [x] O42c · Núcleo puro de escala (core/classes/ranger.py)
 - [x] O42d · El drake como Combatant (rules/classes/ranger/subclasses/drakewarden.py)
 - [x] O42e · Turno, órdenes e invocación
-- [ ] O42f · Infused Strikes
+- [x] O42f · Infused Strikes
 - [ ] O42g · Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite)
 - [ ] O42h · Nivel 11: Drake's Breath
 - [ ] O42i · Reflexive Resistance (nivel 15) - puede aplazarse

@@ -94,6 +94,18 @@ class Trait:
         """
         return None
 
+    # --- Aliado impacta con arma (hook para reacciones como Infused Strikes) ---
+    def on_ally_weapon_hit(self, attacker: Any, target: Any, atk: Any,
+                           ctx: Any = None, rng: Any = None) -> None:
+        """Hook: un aliado del dueño del rasgo ha impactado con un ataque con arma.
+
+        Se llama en TODOS los combatientes tras un impacto de arma (no hechizo),
+        para permitir reacciones como Infused Strikes (Drakewarden).
+        ``attacker`` es quien hizo el ataque, ``target`` el objetivo, ``atk``
+        el objeto ataque. Por defecto no hace nada.
+        """
+        return None
+
     # --- Tras la tirada de ataque (hook de dnd_sim.engine.combat.attack_roll) -
     def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
                           hit: bool, ctx: Any = None,
@@ -466,6 +478,7 @@ HOOK_NAMES: tuple[str, ...] = (
     "extra_actions",
     "reset",
     "modify_multiattack_options",
+    "on_ally_weapon_hit",
 )
 
 

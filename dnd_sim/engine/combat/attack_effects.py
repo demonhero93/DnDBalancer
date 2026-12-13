@@ -147,6 +147,23 @@ def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
         trait.after_dealing_hit(target, attacker, rango, ctx=_ctx, atk=atk,
                                 damage=damage)
 
+    # Nuevo hook: on_ally_weapon_hit — se llama en TODOS los combatientes
+    # para reacciones como Infused Strikes (Drakewarden) cuando un aliado
+    # impacta con ataque con arma.
+    if ctx is not None and hasattr(ctx, "combatants"):
+        from ...rules.traits import hooks
+        for combatant in ctx.combatants:
+            if not combatant.alive:
+                continue
+            c_traits = getattr(combatant, "traits", None)
+            if not c_traits:
+                continue
+            hookable = hooks(c_traits, "on_ally_weapon_hit")
+            if not hookable:
+                continue
+            for trait in hookable:
+                trait.on_ally_weapon_hit(attacker, target, atk, ctx=_ctx, rng=rng)
+
     # Order's Wrath (Order Domain 17): si el objetivo está maldito por un
     # Clérigo Order y el atacante es un aliado (distinto del Clérigo),
     # consumir la maldición e infligir 2d8 psíquicos extra.

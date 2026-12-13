@@ -334,7 +334,7 @@ class DrakewardenFeatures(Trait):
     # ---------------------------------------------------------------------
     # Infused Strikes (Reacción del drake)
     # ---------------------------------------------------------------------
-    def can_infused_strikes(self, attacker: Combatant, target: Combatant, ctx: Any) -> bool:
+    def can_infused_strikes(self, attacker: Combatant, target: Combatant, atk: Any, ctx: Any) -> bool:
         """Verifica si Infused Strikes puede aplicarse.
         
         Condiciones (4.3 + decisión 8):
@@ -353,6 +353,9 @@ class DrakewardenFeatures(Trait):
         if attacker is self.drake:
             return False
         if not getattr(attacker, "combatant_type", "") == "PLAYER":
+            return False
+        # El ataque debe ser con arma, no hechizo
+        if getattr(atk, "spell_attack", False):
             return False
         # Sin posiciones: asumimos ≤ 30 ft y línea de visión
         return True
@@ -373,7 +376,20 @@ class DrakewardenFeatures(Trait):
             _log_line(ctx, f"  → Infused Strikes ({self.drake_essence}): +{extra} a {target.name}")
 
         from ....damage import inflict_damage
-        inflict_damage(target, extra, dmg_type, ctx, attacker=self.drake)
+        inflict_damage(target, extra, dmg_type, source=self.drake, ctx=ctx, magical=True)
+
+    def on_ally_weapon_hit(self, attacker: Combatant, target: Combatant, atk: Any, ctx: Any, rng: Any = None) -> None:
+        """Hook: se llama cuando un aliado impacta con un ataque con arma.
+        
+        Verifica si el drake puede usar Infused Strikes (reacción).
+        Decide con pick uniforme si la usa o no.
+        """
+        if not self.can_infused_strikes(attacker, target, atk, ctx):
+            return
+        # Decidir si usar la reacción (pick uniforme)
+        if not pick(rng, [True, False]):
+            return
+        self.apply_infused_strikes(target, ctx)
 
     def on_drake_turn_start(self, ctx: Any = None) -> None:
         """Recupera la reacción del drake al empezar su turno."""

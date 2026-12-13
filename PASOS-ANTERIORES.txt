@@ -1469,3 +1469,30 @@ O42e — Turno, órdenes e invocación (2026-12-13)
                   Invocación gratuita simulada al crear PJ; reinvocación usa SpellSlots API.
                   _drake_summoned_free trackea uso del gratis.
   Dudas/consultas API: (ninguna)
+
+O42f — Infused Strikes (2026-12-13)
+  Qué:          Implementada la reacción Infused Strikes del drake (nivel 3).
+                  - Nuevo hook on_ally_weapon_hit en Trait base y HOOK_NAMES.
+                  - Se dispara en _trigger_after_dealing_hit para TODOS los combatientes
+                    cuando un aliado impacta con ataque con arma (no hechizo).
+                  - Condiciones: drake vivo, atacante aliado del Ranger (bando PLAYER,
+                    no el drake), ataque con arma, impacto, reacción no usada esta ronda,
+                    ≤30ft (sin posiciones: asumido sí).
+                  - Decisión con pick uniforme (sí/no).
+                  - Daño: 1d6 del tipo de esencia (no escala con nivel).
+                  - Recuperación: on_drake_turn_start (al empezar turno del drake).
+                  - Crítico duplica el dado (usa inflict_damage existente).
+  Ficheros:     dnd_sim/rules/traits/base.py (hook + HOOK_NAMES),
+                  dnd_sim/engine/combat/attack_effects.py (_trigger_after_dealing_hit),
+                  dnd_sim/rules/classes/ranger/subclasses/drakewarden.py
+                  (can_infused_strikes, apply_infused_strikes, on_ally_weapon_hit,
+                   on_drake_turn_start, _infused_strikes_used),
+                  tests/clases/ranger/test_drakewarden_infused_strikes.py (10 tests)
+  Verificación: arquitectura 3 OK; suite 3456 OK; dorado OK; capas OK
+  Commit:       "O42f: Infused Strikes del Drakewarden"
+  Decisiones:   Hook genérico on_ally_weapon_hit para reutilización futura.
+                  Import diferido de attack_roll para capas.
+                  Sin posiciones: ≤30ft y línea de visión asumidas.
+                  Infused Strikes siempre 1d6 (no escala con nivel, Magic Fang da +1d6
+                  aparte via essence_dice en core).
+  Dudas/consultas API: (ninguna)
