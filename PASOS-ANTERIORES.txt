@@ -1422,3 +1422,30 @@ O42c — Núcleo puro de escala del Drake Companion (2026-12-13)
                   Tests parametrizados con tabla 4.4 del prompt (niveles 3,5,7,11,15,20)
                   y todos los niveles 3–20 para cada función.
   Dudas/consultas API: (ninguna; todo en core, sin API)
+
+O42d — El drake como Combatant (2026-12-13)
+  Qué:          Creado rules/classes/ranger/subclasses/drakewarden.py con:
+                  - Registro con register_ranger_subclass ("drakewarden")
+                  - Stat block 4.3: Small dragon, CA 14+PB, PG 5+5×nivel, Vel 40ft,
+                    FUE 16/DES 12/CON 15/INT 8/SAB 14/CAR 8, Salvaciones DES=+1+PB, SAB=+2+PB,
+                    Inmunidad al daño = esencia elegida, PB = PB Ranger
+                  - Bite: acción, +3+PB, alcance 5ft, 1d6+PB perforante + dados extra esencia
+                  - Infused Strikes (reacción): aliado a ≤30ft impacta con arma → +1d6 esencia
+                  - Parámetros plantilla: drake_essence (defecto fire), drake_mobility (swim/fly, dato)
+                  - Empieza invocado con PG máximos (invocación gratuita pre-combate)
+                  - Hooks: on_turn_end (turno tras Ranger), on_creature_death (retira si muere Ranger/drake),
+                    command_drake (Bonus Action), can_infused_strikes/apply_infused_strikes,
+                    on_drake_turn_start (recupera reacción)
+                  - Nivel 7: has_magic_fang, has_drake_resistance
+                  - Nivel 11: can_drakes_breath, use_drakes_breath (esqueleto)
+                  - Nivel 15: has_empowered_bite, has_reflexive_resistance, can_reflexive_resistance/apply_reflexive_resistance
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/drakewarden.py,
+                  dnd_sim/rules/classes/ranger/__init__.py (import),
+                  tests/clases/ranger/test_drakewarden_core.py (14 tests)
+  Verificación: arquitectura 3 OK; suite 3431 OK (3417 + 14); dorado OK; capas OK
+  Commit:       "O42d: el drake como Combatant"
+  Decisiones:   Import diferido de attack_roll para respetar capas (rules no importa engine).
+                  Sin posiciones: distancia ≤30ft y línea de visión asumidas para Infused Strikes.
+                  Drake actúa en on_turn_end del Ranger (inmediatamente después).
+                  Invocación gratuita simulada al crear PJ (_drake_summoned_free).
+  Dudas/consultas API: (ninguna)
