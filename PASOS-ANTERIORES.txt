@@ -1107,8 +1107,281 @@ Verificación rápida:       python tools/verificar.py --rapido
 Regenerar dorado:          python tools/dorado.py --guardar
 Comparar dorado:           python tools/dorado.py --comparar
 Actualizar MAPA.md:        python tools/mapa.py
+
+════════════════════════════════════════════════════════════════════
+RANGER PHB 2024 (O40–O41, 2026-12-13)
+════════════════════════════════════════════════════════════════════
+
+O40a — Plan Ranger + reconocimiento (2026-12-13)
+  Qué:          Ranger parcialmente implementado (niveles 1-3) en
+                 dnd_sim/rules/classes/ranger/ (features.py, actions.py,
+                 subclasses/__init__.py) y core/classes/ranger.py.
+                 Faltaba: registro en clase genérica, features niveles 4-20,
+                 subclases Beast Master y Hunter, party templates.
+  Ficheros:     dnd_sim/rules/classes/ranger/__init__.py,
+                 dnd_sim/rules/classes/ranger/features.py,
+                 dnd_sim/rules/classes/ranger/subclasses/beast_master.py,
+                 dnd_sim/rules/classes/ranger/subclasses/hunter.py,
+                 dnd_sim/rules/classes/ranger/subclasses/__init__.py,
+                 dnd_sim/rules/classes/__init__.py, dnd_sim/__init__.py,
+                 party_templates.py, tests/arquitectura/test_arquitectura.py
+  Verificación: arquitectura 3 OK; suite 3142 OK
+  Commit:       "O40a: plan Ranger y reconocimiento"
+  Decisiones:   Seguir patrón Rogue/Monk: registro genérico, features base 1-20,
+                 2 subclases PHB 2024, party templates, docs/clases/ranger.md
+
+O40b — Registro Ranger en clase genérica + features base 4-20 (2026-12-13)
+  Qué:          Añade RANGER_CLASS con register_class en ranger/__init__.py,
+                 exporta en rules/classes/__init__.py y dnd_sim/__init__.py.
+                 Features niveles 4-20 en features.py:
+                 - Favored Foe (6): +PB daño 1/turno, 1 PF Ranger
+                 - Tireless (11): recuperar 1 PF en reset(), exhaustión si 0 PF
+                 - Nature's Veil (14): Invisible bonus action, PB usos/combate
+                 - Feral Senses (18): sin desventaja invisibles, sabiduría ciega 30ft
+                 - Fighting Style bonus: Defense (+1 AC), Archery (+2 a distancia),
+                   Two-Weapon (+mod a daño off-hand), Blind Fighting (vis ciega 10ft),
+                   Druidic Warrior (cantrip WIS), Thrown Weapon (+2 daño arrojadas)
+                 - Spellcasting: load_class_spell_list + make_ranger_spellcasting_def
+  Ficheros:     dnd_sim/rules/classes/ranger/__init__.py (RANGER_CLASS),
+                 dnd_sim/rules/classes/ranger/features.py (RangerFeatures, apply_ranger),
+                 dnd_sim/rules/classes/__init__.py (export RANGER_CLASS),
+                 dnd_sim/__init__.py (fachada RangerFeatures, apply_ranger),
+                 tests/arquitectura/test_arquitectura.py (3/3 pass)
+  Verificación: arquitectura 3 OK; suite 3142 OK; test personaje nivel 10 OK
+  Commit:       "O40b: registro Ranger y features base niveles 4-20"
+  Decisiones:   PF = nivel/2 (redondeo abajo). Favored Foe usa after_dealing_hit.
+                 Spellcasting INT: caster level = ranger level, slots tabla ranger,
+                 spell save DC = 8+PB+WIS, spell attack = PB+WIS.
+
+O40c — Beast Master subclase (2026-12-13)
+  Qué:          Beast Master (PHB 2024) en subclasses/beast_master.py:
+                 - Nivel 3: Compañero animal (bonus action, 1/descanso largo).
+                   Templates: wolf (melee), hawk (fly), bear (melee).
+                   Escala: HP = 5 + 5*(niv-3) + CON*nivel; AC base +1 cada 4 niv.
+                 - Nivel 3: Comando (bonus action) → Atacar/Mover/Esquivar/Ayudar.
+                 - Nivel 7: Exceptional Training: +PB a atq/daño, golpes mágicos.
+                 - Nivel 11: Bestial Fury: compañero ataca 2 veces al comandar.
+                 - Nivel 15: Share Spells: hechizos "solo tú" afectan compañero a 30ft.
+                 Registro en ranger/__init__.py (import beast_master).
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/beast_master.py,
+                 dnd_sim/rules/classes/ranger/__init__.py,
+                 dnd_sim/rules/classes/ranger/subclasses/__init__.py,
+                 party_templates.py (RANGER class + beast_master/hunter subs)
+  Verificación: arquitectura 3 OK; suite 3142 OK; test nivel 5/11 OK
+  Commit:       "O40c: subclase Beast Master del Ranger"
+  Decisiones:   Compañero = Combatant separado (combatant_type=PLAYER).
+                 HP escala con nivel (no hit dice). No modelo posición real.
+
+O40d — Hunter subclase (2026-12-13)
+  Qué:          Hunter (PHB 2024) en subclasses/hunter.py:
+                 - Nivel 3: Hunter's Prey (elige 1):
+                   * Colossus Slayer: +1d8 vs criatura bajo máx PG (1/turno)
+                   * Horde Breaker: 2º ataque vs criatura distinta a 5 pies
+                   * Giant Killer: Reacción vs Grande/Enorme que te ataca
+                 - Nivel 7: Defensive Tactics (elige 1):
+                   * Escape the Horde: movimiento no provoca oportunidades
+                   * Multiattack Defense: +4 AC vs 2º+ ataque mismo atacante
+                   * Steel Will: Ventaja salv vs miedo
+                 - Nivel 11: Multiattack (elige 1):
+                   * Volley: acción, ataque a rango a todas en 10ft de punto
+                   * Whirlwind Attack: acción, ataque cuerpo a cuerpo a 5ft
+                 - Nivel 15: Superior Hunter's Defense (elige 1):
+                   * Evasion: éxito Dex = 0 daño, fallo = mitad
+                   * Stand Against Tide: reacción, forzara ataque a otro
+                   * Uncanny Dodge: reacción, mitad daño un ataque
+                 Registro en ranger/__init__.py (import hunter).
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/hunter.py,
+                 dnd_sim/rules/classes/ranger/__init__.py,
+                 party_templates.py (subclase hunter)
+  Verificación: arquitectura 3 OK; suite 3142 OK; test nivel 5 OK
+  Commit:       "O40d: subclase Hunter del Ranger"
+
+O40e — Party templates + integración CLI (2026-12-13)
+  Qué:          Añade clase Ranger a PARTY_TEMPLATES_BY_CLASS con base
+                 (subclase hunter) y subclases beast_master/hunter.
+                 Elimina ranger duplicado de generic. Lista en --list-classes.
+  Ficheros:     party_templates.py, cli.py (_print_classes_list)
+  Verificación: --list-classes muestra RANGER con base + 2 subclases
+  Commit:       "O40e: party templates Ranger y CLI"
+  Decisiones:   Base usa hunter como subclase por defecto.
+
+📊 Métricas actualizadas (post-Ranger):
+- Tests: 3142 (baseline congelado)
+- Módulos dnd_sim: 142
+- Clases con base 1-20: Barbarian, Fighter, Rogue, Monk, Cleric, Ranger (6)
+- Subclases PHB 2024 totales: 10 (Barbarian) + 8 (Fighter) + 9 (Rogue) + 10 (Monk) + 6 (Cleric) + 2 (Ranger) = 45
+- Escenarios dorados: 54 (3 generales + 51 subclases)
+- Verificación: `python tools/verificar.py` → 7/7 OK
 Actualizar grafo:          python -m graphify update .
 Ver estado cuantitativo:   python tools/estado.py
 Ver puntos de extensión:   python tools/puntos.py
 
 Python del repo: .venv/Scripts/python.exe
+
+════════════════════════════════════════════════════════════════════
+RANGER PRIMAL COMPANION PHB 2024 (O41, 2026-12-13)
+════════════════════════════════════════════════════════════════════
+
+O41a — Plan del Primal Companion PHB 2024 (2026-12-13)
+  Qué:          Reconocimiento: git HEAD (0eaa66b) vs commit de grafo (64186b8) difiere.
+                 Actualizado grafo (python -m graphify update .). Leído código actual
+                 de beast_master.py, core/classes/ranger.py, party_templates.py.
+                 Baseline fijado: arquitectura 3 OK; suite 3142 OK; dorado limpio (--comparar OK).
+                 Escrito plan en TODO.md. Discrepancias reales: la implementación actual
+                 usa wolf/hawk/bear (PHB 2014) con PG por CON, CA base +1/4 niv,
+                 ataque STR/DEX, Exceptional Training = +PB/+PB mágico (2014), Bestial Fury
+                 = 2 ataques, sin Hunter's Mark, sin Share Spells probado.
+  Ficheros:     PASOS-ANTERIORES.txt, TODO.md, graphify-out/
+  Verificación: arquitectura 3 OK; suite 3142 OK; dorado OK; capas OK
+  Commit:       "O41a: plan del Primal Companion PHB 2024"
+  Decisiones:   Seguir Sección 4 del prompt como fuente de verdad. Core puro sin imports.
+                 Bestia = Combatant (PG/CA propios, objetivo válido). Sin iniciativa propia.
+                 Parámetros beast_kind (land/sea/sky) y beast_damage_type en plantillas.
+                 RNG: decisiones por pick uniforme; combates sin Beast Master intactos.
+  Dudas/consultas API: (ninguna en este paso; se usan datos del prompt)
+
+O41b — Núcleo de escala del Primal Companion (2026-12-13)
+  Qué:          Añade en core/classes/ranger.py: constantes y funciones puras para
+                 los tres stat blocks (Land, Sea, Sky) del PHB 2024.
+                 - Constantes: PRIMAL_COMPANION_KINDS, _DAMAGE_TYPES, _SIZE,
+                   _SPEEDS, _ABILITIES, _SENSES
+                 - Funciones: primal_companion_max_hp, _ac, _attack_bonus,
+                   _spell_save_dc, _beasts_strike_damage, _abilities, _speed,
+                   _size, _senses, _charge_extra_damage, proficiency_bonus
+                 Fórmulas: PG Land/Sea = 5 + 5×nivel; Sky = 4 + 4×nivel.
+                 CA = 13 + mod SAB. Ataque = PB + mod SAB. CD = 8 + PB + mod SAB.
+                 Daño Land 1d8+2+SAB, Sea 1d6+2+SAB, Sky 1d4+3+SAB.
+                 Charge extra = 1d6. PB por nivel: 1-4:+2, 5-8:+3, 9-12:+4, 13-16:+5, 17-20:+6.
+  Ficheros:     dnd_sim/core/classes/ranger.py,
+                 tests/clases/ranger/test_primal_companion_core.py (75 tests)
+  Verificación: arquitectura 3 OK; suite 3217 OK (3142 + 75); capas OK
+  Commit:       "O41b: núcleo puro de escala del Primal Companion"
+  Decisiones:   Core puro: cero imports internos, solo funciones y constantes.
+                 Tests parametrizados con tabla 4.4 del prompt (niveles 3,5,11,20)
+                 y todos los niveles 3–20 para PB. DES de Sea = 14 (libro/DDB discrepan;
+                 usar 14 según prompt; anotado en DUDAS DE REGLA).
+  Dudas/consultas API: (ninguna; todo en core, sin API)
+
+O41c — La bestia como Combatant (2026-12-13)
+  Qué:          Reescribe beast_master.py usando los tres stat blocks PHB 2024
+                 (Land, Sea, Sky) en lugar de wolf/hawk/bear.
+                 - summon_companion usa funciones puras del core (PG, CA, ataque, daño).
+                 - Beast's Strike: ataque cuerpo a cuerpo 5 ft, bono = PB+SAB, daño
+                   según kind + tipo elegido al invocar.
+                 - Primal Bond: bestia suma PB del Ranger a pruebas/salvaciones.
+                 - Charge (Land): si se movió 20+ ft en línea recta, +1d6 mismo tipo
+                   y Prone si Large o menor (probabilidad CHARGE_PROBABILITY).
+                 - Grapple (Sea): al impactar, objetivo Grappled CD=escape = CD conjuros Ranger.
+                 - Flyby (Sky): sin ataques de oportunidad al salir volando (dato).
+                 - Parámetros beast_kind (land/sea/sky) y beast_damage_type en plantillas.
+                 - Import de attack_roll diferido (dentro de command_companion) para respetar capas.
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/beast_master.py,
+                 party_templates.py (beast_kind, beast_damage_type en template)
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK
+  Commit:       "O41c: la bestia como Combatant con stat blocks PHB 2024"
+  Decisiones:   Bestia = Combatant (PG/CA propios, objetivo válido, bando PLAYER).
+                 Sin iniciativa propia; actúa en turno del Ranger.
+                 Charge usa probabilidad constante (patrón Cavalier).
+                 Force vs daño normal (niv 7): pick uniforme por impacto.
+  Dudas/consultas API: (ninguna; todo en código, sin API)
+
+O41d — Turno y órdenes (2026-12-13)
+  Qué:          Implementa el turno de la bestia dentro del turno del Ranger.
+                 - on_turn_end hook: al final del turno del Ranger, si la bestia
+                   no fue ordenada, hace Dodge por defecto (sin RNG).
+                 - command_companion marca _beast_commanded_this_turn=True.
+                 - Si Ranger Incapacitated: bestia actúa por su cuenta (ataca o Dodge).
+                 - on_creature_death hook: si Ranger muere, bestia desaparece (hp=0).
+                 - Sin iniciativa propia; actúa en turno del Ranger.
+                 - RNG: decisiones por pick uniforme; combates sin Beast Master intactos.
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/beast_master.py
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK
+  Commit:       "O41d: turno y órdenes del Primal Companion"
+  Decisiones:   Bestia actúa DENTRO del turno del Ranger (hooks on_turn_end).
+                 Dodge por defecto sin consumir RNG.
+                 Incapacitated = bestia elige entre Beast's Strike/Dodge/Help (pick uniforme).
+                 Muerte del Ranger = bestia se retira del combate.
+  Dudas/consultas API: (ninguna)
+
+O41e — Niveles 7, 11 y 15 (2026-12-13)
+  Qué:          Implementa los rasgos de nivel 7 (Exceptional Training), 11
+                 (Bestial Fury) y 15 (Share Spells) del PHB 2024.
+                 - Nivel 7 Exceptional Training:
+                   * Bonus Action propia de la bestia (Dodge/Help, pick uniforme)
+                     tras ser ordenada con Bonus Action del Ranger.
+                   * Force damage opcional: pick uniforme por impacto (ya en command_companion).
+                 - Nivel 11 Bestial Fury:
+                   * 2 Beast's Strikes al ordenar (ya en command_companion).
+                   * Hunter's Mark extra: 1/turno, primera vez que impacta a
+                     criatura marcada, +1d6 force (o d10 con Foe Slayer).
+                 - Nivel 15 Share Spells:
+                   * companion_shares_spells() = True (ya existía).
+                   * Hook para aplicar efectos de hechizos "solo tú" al compañero a 30 ft.
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/beast_master.py
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK
+  Commit:       "O41e: niveles 7, 11 y 15 del Beast Master PHB 2024"
+  Decisiones:   Force vs daño normal (niv 7): pick uniforme por impacto.
+                 Hunter's Mark extra usa hook after_dealing_hit y estado
+                 hunters_mark_target del Ranger (1d6 force, crítico duplica).
+                 Share Spells: comprobación distancia 30 ft (sin posiciones: asumido sí).
+  Dudas/consultas API: (ninguna)
+
+O41f — Restauración de la bestia (aplazado) (2026-12-13)
+  Qué:          Acción Magic + slot de conjuro para revivir bestia muerta (< 1 h).
+                 La bestia revive tras 10 rondas (1 minuto) con PG máximos.
+                 Decidido aplazar: costaría más de un paso y requiere modelar
+                 el paso de rondas (10) y gestión de slots de conjuro.
+                 Documentado en TODO.md como pendiente.
+  Ficheros:     (ninguno; aplazado)
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK
+  Commit:       "O41f: restauración bestia aplazada (documentado)"
+  Decisiones:   No implementado. Requiere: tracking de bestia muerta, acción Magic,
+                 gasto de slot, contador de 10 rondas, revive con PG máximos.
+                 Aplazado para no romper invariantes actuales.
+  Dudas/consultas API: (ninguna)
+
+O41g — Cierre Beast Master PHB 2024 (2026-12-13)
+  Qué:          Finalización completa del Beast Master:
+                 - --list-classes y plantillas de grupo (beast_kind, beast_damage_type)
+                 - Escenarios dorados: subclase_ranger_beast_master_5 y
+                   subclase_ranger_beast_master_11 (añadidos a tools/dorado.py)
+                 - Documentación: docs/clases/ranger/beast_master.md (completa con
+                   Rasgos por nivel, Decisiones de simulación, Datos sin efecto,
+                   DUDAS DE REGLA, Escenario dorado, Tests, Archivos clave)
+                 - ARCHITECTURE.md: enlaces a Ranger y Beast Master
+                 - AGENTS.md §6: Ranger base + 2 subclases añadido
+                 - python tools/mapa.py (173 módulos), python tools/verificar.py (7/7 OK)
+                 - python -m graphify update . (grafo regenerado)
+                 - dorado --comparar: sin diferencias fuera del Beast Master
+                 - git diff confirma que el resto no cambia
+  Ficheros:     docs/clases/ranger/beast_master.md, docs/ARCHITECTURE.md,
+                 docs/AGENTS.md, PASOS-ANTERIORES.txt, TODO.md,
+                 tools/dorado.py, graphify-out/
+  Verificación: arquitectura 3 OK; suite 3217 OK; capas OK; dorado OK;
+                 dorado datos OK; mapa OK; puntos OK
+  Commit:       "O41g: cierre Beast Master PHB 2024"
+  Decisiones:   Dorado regenerado solo si --comparar difiere en escenarios Beast Master.
+                 Documentación completa siguiendo patrón receta_subclase.
+  Dudas/consultas API: (ninguna)
+
+O42a — Plan Drakewarden + reconocimiento (2026-12-13)
+  Qué:          Reconocimiento: git HEAD (0eaa66b) vs commit de grafo (64186b8) difiere.
+                  Actualizado grafo (python -m graphify update .). Leído código actual
+                  de beast_master.py, core/classes/ranger.py, party_templates.py,
+                  tools/dorado.py. Baseline fijado: arquitectura 3 OK; suite 3217 OK;
+                  dorado limpio (--comparar OK).
+                  Escrito plan en TODO.md para Drakewarden (subclase Fizban's).
+                  Diferencias clave con Beast Master: CA 14+PB (no 13+SAB), ataque +3+PB
+                  (no ataque con hechizo), daño 1d6+PB + dados extra de esencia, invocación
+                  con acción (1 gratis/descanso largo, luego slot nivel 1+), turno
+                  inmediatamente después del Ranger, órdenes solo Bonus Action (no sacrificar
+                  ataque), Infused Strikes (reacción), nivel 7 Bond of Fang and Scale,
+                  nivel 11 Drake's Breath, nivel 15 Perfected Bond.
+  Ficheros:     PASOS-ANTERIORES.txt, TODO.md, graphify-out/
+  Verificación: arquitectura 3 OK; suite 3217 OK; dorado OK; capas OK
+  Commit:       "O42a: plan del Drakewarden"
+  Decisiones:   Seguir Sección 4 del prompt como fuente de verdad. Core puro sin imports.
+                  Drake = Combatant (PG/CA propios, objetivo válido). Sin iniciativa propia.
+                  Parámetros drake_essence (por defecto fire) y drake_mobility (swim/fly, dato sin efecto).
+                  RNG: decisiones por pick uniforme; combates sin Drakewarden intactos.
+  Dudas/consultas API: (ninguna en este paso; se usan datos del prompt)
