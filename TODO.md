@@ -7,9 +7,9 @@
 - [x] O42d · El drake como Combatant (rules/classes/ranger/subclasses/drakewarden.py)
 - [x] O42e · Turno, órdenes e invocación
 - [x] O42f · Infused Strikes
-- [ ] O42g · Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite)
+- [x] O42g · Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite)
 - [ ] O42h · Nivel 11: Drake's Breath
-- [ ] O42i · Reflexive Resistance (nivel 15) - puede aplazarse
+- [ ] O42i · Reflexive Resistance (nivel 15) - ya implementado como parte de O42g
 - [ ] O42j · Cierre (dorado, docs, verificación completa)
 
 ## Pendiente (aplazado, con razón y dónde retomarlo)

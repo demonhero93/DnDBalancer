@@ -394,6 +394,7 @@ class DrakewardenFeatures(Trait):
     def on_drake_turn_start(self, ctx: Any = None) -> None:
         """Recupera la reacción del drake al empezar su turno."""
         self._infused_strikes_used = False
+        self._reflexive_resistance_used = False
 
     # ---------------------------------------------------------------------
     # Muerte del Ranger o Drake
@@ -532,6 +533,36 @@ class DrakewardenFeatures(Trait):
         if ctx and hasattr(ctx, "log"):
             from dnd_sim.core.log import log_line as _log_line
             _log_line(ctx, f"  → Reflexive Resistance: {target.name} gana resistencia a este daño")
+
+    # ---------------------------------------------------------------------
+    # Hook: modify_incoming_damage (Nivel 7 Resistance + Nivel 15 Reflexive)
+    # ---------------------------------------------------------------------
+    def modify_incoming_damage(self, target: Combatant, amount: int,
+                               damage_type: Any, ctx: Any) -> int | None:
+        """Hook: reduce daño entrante al Ranger o al drake.
+        
+        Nivel 7: Resistance al tipo de esencia del Ranger mientras drake vivo.
+        Nivel 15: Reflexive Resistance (una vez por ronda, pick uniforme).
+        """
+        # Nivel 7: Bond of Fang and Scale - Resistance al tipo de esencia
+        if self.has_drake_resistance() and target is self.owner:
+            from dnd_sim.core.enums import DamageType, parse_damage_type
+            essence_type = parse_damage_type(self.drake_essence)
+            if damage_type == essence_type:
+                if ctx and hasattr(ctx, "log"):
+                    from dnd_sim.core.log import log_line as _log_line
+                    _log_line(ctx, f"  → Resistance (Drake): {target.name} reduce daño {essence_type.value} a la mitad")
+                return amount // 2
+        
+        # Nivel 15: Reflexive Resistance - reacción para dar resistencia
+        if self.has_reflexive_resistance() and not self._reflexive_resistance_used:
+            if target is self.owner or (self.drake and target is self.drake):
+                # Decidir con pick uniforme si usar la reacción
+                if pick(ctx.rng if ctx else None, [True, False]):
+                    self.apply_reflexive_resistance(target, ctx)
+                    return amount // 2
+        
+        return None
 
 
 def _get_drakewarden_trait(actor: Any) -> DrakewardenFeatures | None:

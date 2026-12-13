@@ -1496,3 +1496,32 @@ O42f — Infused Strikes (2026-12-13)
                   Infused Strikes siempre 1d6 (no escala con nivel, Magic Fang da +1d6
                   aparte via essence_dice en core).
   Dudas/consultas API: (ninguna)
+
+O42g — Nivel 7 y parte ofensiva del 15 (Magic Fang, Resistance, Empowered Bite) (2026-12-13)
+  Qué:          Implementados los rasgos de nivel 7 (Bond of Fang and Scale) y parte
+                  ofensiva del 15 (Perfected Bond) del Drakewarden.
+                  - Nivel 7 Magic Fang: el Bite causa +1d6 extra de esencia (ya escalado
+                    en core via drake_companion_essence_dice: nivel 7-14 = 1d6).
+                  - Nivel 7 Resistance: el Ranger tiene resistencia al tipo de esencia
+                    mientras el drake esté vivo (hook modify_incoming_damage en el
+                    Ranger, reduce daño a la mitad).
+                  - Nivel 15 Empowered Bite: el Bite causa otro +1d6 de esencia
+                    (total 2d6 extra; core: drake_companion_essence_dice = 2d6 en 15+).
+                  - Nivel 15 Reflexive Resistance: reacción del Ranger para dar
+                    resistencia a una instancia de daño al Ranger o al drake (hook
+                    modify_incoming_damage, pick uniforme, una vez por ronda,
+                    recuperada en on_drake_turn_start).
+  Ficheros:     dnd_sim/rules/classes/ranger/subclasses/drakewarden.py
+                  (modify_incoming_damage, has_magic_fang, has_drake_resistance,
+                   has_empowered_bite, has_reflexive_resistance,
+                   can_reflexive_resistance, apply_reflexive_resistance,
+                   on_drake_turn_start actualizado),
+                  tests/clases/ranger/test_drakewarden_level7_15.py (17 tests)
+  Verificación: arquitectura 3 OK; suite 3473 OK; dorado OK; capas OK
+  Commit:       "O42g: nivel 7 y 15 del Drakewarden (Magic Fang, Resistance, Empowered Bite)"
+  Decisiones:   Resistance y Reflexive Resistance usan hook modify_incoming_damage
+                  (patrón existente en Peace Domain, Monk Deflect, etc.).
+                  Magic Fang y Empowered Bite son datos en core (essence_dice).
+                  Reflexive Resistance: pick uniforme, una vez por ronda,
+                  recuperada en on_drake_turn_start (igual que Infused Strikes).
+  Dudas/consultas API: (ninguna)
