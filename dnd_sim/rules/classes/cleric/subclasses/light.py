@@ -363,32 +363,62 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
+
+    Para Light Domain, los hechizos de dominio son de múltiples listas:
+    Wizard (burning-hands, scorching-ray, fireball, wall-of-fire, see-invisibility),
+    Sorcerer (burning-hands, scorching-ray, fireball),
+    Druid (faerie-fire),
+    Cleric (daylight, flame-strike).
+    Se buscan en lista_clase (cleric), wizard, sorcerer y druid.
     """
     from .....core.classes import LIGHT_DOMAIN_SPELLS
     from ....spells import hechizo_soportado
     from ....spells.caster import PJSpellAction
+    from .....data.class_spells import load_class_spell_list
+
+    print(f"DEBUG _añadir_hechizos_dominio START: nivel={nivel}, caster={caster is not None}", flush=True)
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
     for clvl, spells in LIGHT_DOMAIN_SPELLS.items():
         if clvl <= nivel:
             domain_indices.update(spells)
+    print(f"DEBUG: domain_indices={domain_indices}", flush=True)
 
-    # Buscar en lista_clase los hechizos con esos índices
-    for spell in lista_clase:
-        idx = getattr(spell, "index", None)
-        if idx in domain_indices and hechizo_soportado(spell):
-            # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
-            if not ya_preparado:
-                caster.preparados.append(spell)
-                # También crear PJSpellAction para el hechizo y añadir a pj.actions
-                pj_action = PJSpellAction(spell=spell, caster=caster)
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
-                if not ya_accion:
-                    pj.actions.append(pj_action)
+    # Cargar listas adicionales (cacheadas en el PJ)
+    spell_lists = [lista_clase]
+    for class_name in ("wizard", "sorcerer", "druid"):
+        cache_attr = f"_{class_name}_spell_list_cache"
+        spell_list = None
+        if hasattr(pj, cache_attr):
+            spell_list = getattr(pj, cache_attr)
+        else:
+            try:
+                spell_list = load_class_spell_list(class_name, nivel_lanzador=nivel)
+                setattr(pj, cache_attr, spell_list)
+            except Exception:
+                spell_list = []
+        if spell_list:
+            spell_lists.append(spell_list)
+
+    # Buscar en todas las listas
+    for spell_list in spell_lists:
+        if not spell_list:
+            continue
+        for spell in spell_list:
+            idx = getattr(spell, "index", None)
+            if idx in domain_indices and hechizo_soportado(spell):
+                # Verificar que no esté ya preparado
+                ya_preparado = any(getattr(s, "index", None) == idx
+                                   for s in caster.preparados)
+                if not ya_preparado:
+                    caster.preparados.append(spell)
+                    # También crear PJSpellAction para el hechizo y añadir a pj.actions
+                    pj_action = PJSpellAction(spell=spell, caster=caster)
+                    ya_accion = any(getattr(a, "spell", None) is spell
+                                    for a in pj.actions)
+                    if not ya_accion:
+                        pj.actions.append(pj_action)
 
 
 __all__ = ["LightFeatures", "apply_light"]

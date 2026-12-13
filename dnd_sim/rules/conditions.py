@@ -52,6 +52,11 @@ class Condition(Enum):
     # agarrador en ``source``; el escape lo intenta al inicio de su turno.
     GRAPPLED = "grappled"
     RESTRAINED = "restrained"
+    # Ralentizado (hechizo Slow): velocidad a la mitad, -2 CA y salv. DEX,
+    # no reacciones, solo acción O bonus action, 1 ataque máx.
+    SLOWED = "slowed"
+    # Obligado (hechizo Compulsion): forzado a moverse en dirección elegida.
+    COMPULSION = "compulsion"
     STUNNED = "stunned"
     UNCONSCIOUS = "unconscious"
     # Marca del cazador (PHB 2024): el **portador** inflige +1d6 Fuerza
@@ -93,6 +98,8 @@ CONDITION_LABELS: dict[Condition, str] = {
     Condition.PRONE: "derribado",
     Condition.GRAPPLED: "agarrado",
     Condition.RESTRAINED: "inmovilizado",
+    Condition.SLOWED: "ralentizado",
+    Condition.COMPULSION: "obligado",
     Condition.STUNNED: "aturdido",
     Condition.UNCONSCIOUS: "inconsciente",
     Condition.HUNTERS_MARK: "marcado por la caza",

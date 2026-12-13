@@ -48,7 +48,7 @@ Los siguientes datos existen en la implementación pero no tienen efecto mecáni
 |------|-------|--------|
 | Spell Breaker | 6 | Motor no registra efectos de hechizo con nivel/origen; no hay API para terminar uno |
 | Dispel Magic | 3 (hechizo dominio) | Filtrado por `hechizo_soportado` = False; misma razón que Spell Breaker |
-| Potent Spellcasting | 8 | Clase base 2024 ya da +SAB a trucos vía Blessed Strikes opción Potent Spellcasting. Un Clérigo con Divine Strike NO obtiene bonificador por este rasgo. |
+| Potent Spellcasting | 8 | **Sí tiene efecto**. Clase base 2024 da +SAB a daño de trucos de Clérigo vía Blessed Strikes (opción Potent Spellcasting). Los trucos de Wizard de **Arcane Initiate también reciben el bonificador** (PHB 2024: "cuentan como trucos de Clérigo para ti"). Un Clérigo que eligió Divine Strike NO obtiene bonificador. Implementado en `apply_cleric` (base) y `_validar_arcane_initiate` (dominio). |
 
 ## DUDAS DE REGLA
 
@@ -70,13 +70,14 @@ Los siguientes datos existen en la implementación pero no tienen efecto mecáni
 | **Magic Weapon** | Bonus plano (+1/+2/+3 según slot) a `Attack` con arma no mágica (`Attack.magical == False`). Trait `_MagicWeaponTrait` con `grant_attack_modifiers`. Concentración. | Similar a Bless pero bonus plano a arma. |
 | **Reaparición desterrado** | `on_any_turn_end` decrementa contador; a las 10 rondas `banished=False`, `can_act=True`, HP intactos. | Estado ligero, no persiste entre combates (`reset()` limpia). |
 | **Combate con todos desterrados** | `valid_targets` devuelve [] → PJ pasa turno. Combate continúa hasta reaparecer o `max_rounds`. | Sin posiciones, comportamiento consistente. |
+| **Potent Spellcasting + Arcane Initiate** | Trucos de Wizard de Arcane Initiate reciben `damage_bonus_from_ability = True` si el Clérigo tiene `blessed_strikes="potent_spellcasting"` y nivel ≥ 8. Se aplica en `_validar_arcane_initiate`. | PHB 2024: los trucos de Wizard de Arcane Initiate "cuentan como trucos de Clérigo para ti". |
 
 ## Escenario dorado: `subclase_cleric_arcana_17`
 
 **Nivel:** 17 (Arcane Mastery activo)
 
 **Equipo PJ (Arcana Domain):**
-- Clérigo Arcana 17 (WIS 16, CON 14, HP ~130, Divine Strike 2d8 radiante, Potent Spellcasting DATO)
+- Clérigo Arcana 17 (WIS 16, CON 14, HP ~130, Divine Strike 2d8 radiante, Potent Spellcasting +SAB a trucos Clérigo + Arcane Initiate)
 - **Campeón aliado** (Guerrero 17, HP ~160, 3 ataques/turno)
 - **2 trucos Wizard**: fire-bolt, ray-of-frost (usan CD/ataque SAB, reciben Potent Spellcasting)
 - **4 hechizos Arcane Mastery**: chain-lightning (6), finger-of-death (7), sunburst (8), meteor-swarm (9) — siempre preparados
@@ -97,7 +98,7 @@ Los siguientes datos existen en la implementación pero no tienen efecto mecáni
 - **Destierro**: Imp desaparece (no actúa, no objetivo, rompe concentración), reaparece ronda +10. Combate sigue con Gladiador+Ogro.
 - **Arcane Mastery**: 4 hechizos nivel 6/7/8/9 Wizard siempre preparados, no cuentan contra límite.
 - **Spell Breaker / Dispel Magic**: DATO (no implementados).
-- **Potent Spellcasting**: DATO (ya cubierto por Blessed Strikes).
+- **Potent Spellcasting**: +SAB a daño de trucos de Clérigo Y trucos de Wizard de Arcane Initiate (si blessed_strikes="potent_spellcasting").
 
 **Verificación:** dorado guardado y comparado.
 

@@ -19,9 +19,11 @@ Rasgos por nivel:
 - **Spell Breaker** (6): DATO. Requiere que el motor registre efectos de
   hechizo activos con nivel, origen y permita terminar uno. Si no, queda
   como dato sin efecto (documentado en TODO.md).
-- **Potent Spellcasting** (8): DATO sin efecto. La clase base 2024 ya da el
-  bonificador de SAB a trucos vía Blessed Strikes (opción Potent Spellcasting).
-  Un Clérigo que eligió Divine Strike NO obtiene el bonificador por este rasgo.
+- **Potent Spellcasting** (8): **Sí tiene efecto**. La clase base 2024 da +SAB
+  a daño de trucos de Clérigo vía Blessed Strikes (opción Potent Spellcasting).
+  Los trucos de Wizard de **Arcane Initiate también reciben el bonificador**
+  (PHB 2024: "cuentan como trucos de Clérigo para ti"). Un Clérigo que eligió
+  Divine Strike NO obtiene bonificador. Se aplica en `_validar_arcane_initiate`.
 - **Arcane Mastery** (17): cuatro hechizos de Wizard (niveles 6, 7, 8, 9) como
   parámetro del PJ. Se añaden a hechizos de dominio (siempre preparados, no
   cuentan contra límite). Validación: exactamente cuatro, niveles 6/7/8/9
@@ -36,7 +38,10 @@ Decisiones de simulación:
   válido, no recibe daño de áreas, rompe concentración. Reaparece a las
   10 rondas (`ctx.round >= banished_until_round`).
 - Spell Breaker / Dispel Magic: DATO (motor no registra efectos con nivel).
-- Potent Spellcasting: DATO (ya cubierto por clase base).
+- **Potent Spellcasting + Arcane Initiate**: Trucos de Wizard de Arcane Initiate
+  reciben `damage_bonus_from_ability = True` si el Clérigo tiene
+  `blessed_strikes="potent_spellcasting"` y nivel ≥ 8. Se aplica en
+  `_validar_arcane_initiate`.
 - Trucos de Wizard: se convierten en trucos de Clérigo (usan SAB, escalan,
   reciben bonificadores de clase base).
 """

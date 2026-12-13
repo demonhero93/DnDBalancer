@@ -20,14 +20,14 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/races.py · 31 · Razas (species en la API 2024): competencias y hechizos que aportan. · Race
 - dnd_sim/core/randomness.py · 54 · Utilidades de aleatoriedad reproducible (elección uniforme). · T, pick, sample
 - dnd_sim/core/skills.py · 97 · Habilidades de D&D 5e: registro (habilidad -> característica) y alias. · normalize_skill, skill_ability
-- dnd_sim/core/spellcasting.py · 195 · Espacios de conjuro y definición de lanzador de PJ (PHB 2024). · spell_slots_for, SpellcastingDef, SpellSlots
+- dnd_sim/core/spellcasting.py · 189 · Espacios de conjuro y definición de lanzador de PJ (PHB 2024). · spell_slots_for, SpellcastingDef, SpellSlots
 - dnd_sim/core/targeting.py · 129 · Selección de objetivos: hostiles vivos (fuente única de verdad). · valid_targets, living_teams, combat_finished
 - dnd_sim/data/api_client.py · 328 · Cliente HTTP para la API de dnd5eapi.co con caché en disco. · API_VERSION, API_BASE_URL, CACHE_DIR, SPELL_CACHE_DIR, BACKGROUND_CACHE_DIR, RACE_CACHE_DIR
 - dnd_sim/data/area_classifier.py · 54 · Clasificador heurístico: ¿una acción con ``dc`` + daño es de área? Decide si una acción de la API afecta a **varios** objetivos (área) o a **uno** (objetivo único). · AREA_PATTERN, is_area_action
 - dnd_sim/data/attach_parser.py · 32 · Detecta el enganche en el texto de un ataque (p. · ATTACH_RE, parse_attach_effects
 - dnd_sim/data/background_parser.py · 84 · Parsea los transfondos (backgrounds) de la API de dnd5eapi.co. · parse_background, load_background
 - dnd_sim/data/class_spells.py · 138 · Listas de hechizos de clase jugable desde la API (con caché en disco). · CLASS_SPELL_CACHE_DIR, load_class_spell_list
-- dnd_sim/data/condition_parser.py · 444 · Parsea las condiciones de la API de dnd5eapi.co (vocabulario cerrado). · SAVE_OR_CONDITION_RE, SAVE_AGAINST_OR_CONDITION_RE, SAVE_OR_DAMAGE_AND_CONDITION_RE, DC_SAVE_RE, DC_SAVE_2024_RE, FAILURE_CONDITION_RE
+- dnd_sim/data/condition_parser.py · 446 · Parsea las condiciones de la API de dnd5eapi.co (vocabulario cerrado). · SAVE_OR_CONDITION_RE, SAVE_AGAINST_OR_CONDITION_RE, SAVE_OR_DAMAGE_AND_CONDITION_RE, DC_SAVE_RE, DC_SAVE_2024_RE, FAILURE_CONDITION_RE
 - dnd_sim/data/escape_parser.py · 102 · Parsea las pruebas de escape de la API de dnd5eapi.co. · CHECK_RE, ESCAPE_DC_RE, AS_AN_ACTION_RE, parse_escape, has_escape_text
 - dnd_sim/data/lair_loader.py · 176 · Carga las acciones de guarida del repo (``data/lairs/<index>.json``). · LAIR_DIR, load_lair
 - dnd_sim/data/legendary_parser.py · 368 · Convierte las acciones legendarias de la API en un ``LegendaryState``. · COST_PATTERN, TEXT_SAVE_PATTERN, MOVEMENT_MARKERS, DETECTION_MARKERS, HEAL_MARKERS, SPELL_MARKERS
@@ -35,7 +35,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/multiattack_parser.py · 128 · Parseo del Multiataque de la API de dnd5eapi.co. · extract_multiattack_alternatives, resolve_multiattack
 - dnd_sim/data/race_parser.py · 147 · Parsea las razas (species) de la API de dnd5eapi.co. · parse_race, load_race
 - dnd_sim/data/save_builder.py · 146 · Construye los efectos y las acciones de daño con salvación desde el JSON de la API. · damage_options, damage_dice_of, damage_type_of, build_save_effect, build_save_action, build_condition_action
-- dnd_sim/data/spell_parser.py · 1470 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
+- dnd_sim/data/spell_parser.py · 1559 · Interpreta el JSON de los hechizos de la API (dnd5eapi.co, PHB 2024). · LONG_CASTING_RE, CASTING_TIME_RE, SPELL_ATTACK_RE, SAVE_RE, HALF_RE, UPCAST_DAMAGE_RE
 - dnd_sim/data/trait_parser.py · 95 · Interpreta ``special_abilities`` y devuelve los rasgos modelables. · parse_traits
 - dnd_sim/data/usage_parser.py · 79 · Convierte el campo ``usage`` de la API de dnd5eapi en ``ActionUsage``. · UnknownUsageError, parse_usage
 - dnd_sim/engine/combat/attack.py · 582 · Tirada de ataque completa: modificadores, ventajas, críticos, daño, impactos reaccionarios y represalias. · resolve_roll_mode, attack_roll
@@ -65,18 +65,18 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 232 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
 - dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 473 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
 - dnd_sim/rules/classes/base.py · 136 · Registro genérico de clases y subclases jugables. · SubclassDef, ClassDef, normalize_class_name, register_class, apply_class
-- dnd_sim/rules/classes/cleric/actions.py · 809 · Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.). · registrar_opcion_canalizar_divinidad, ChannelDivinityAction, DivineInterventionAction, registrar_todas_opciones_canalizar_divinidad
-- dnd_sim/rules/classes/cleric/features.py · 413 · Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones. · ClericFeatures, apply_cleric
-- dnd_sim/rules/classes/cleric/subclasses/arcana.py · 484 · Subclase Arcana Domain (Dominio Arcano, SCAG 2014). · ArcanaFeatures, apply_arcana
-- dnd_sim/rules/classes/cleric/subclasses/forge.py · 443 · Subclase Forge Domain (Dominio de la Forja, XGE 2014). · ForgeFeatures, apply_forge
-- dnd_sim/rules/classes/cleric/subclasses/grave.py · 638 · Subclase Grave Domain (Dominio de la Tumba, XGE 2014 / TCE 2021). · SpareTheDyingAction, GraveFeatures, apply_grave
-- dnd_sim/rules/classes/cleric/subclasses/life.py · 253 · Subclase Life Domain (Dominio de la Vida, PHB 2024). · LifeFeatures, apply_life
-- dnd_sim/rules/classes/cleric/subclasses/light.py · 409 · Subclase Light Domain (Dominio de la Luz, PHB 2024). · LightFeatures, apply_light
-- dnd_sim/rules/classes/cleric/subclasses/order.py · 552 · Subclase Order Domain (Dominio del Orden, TCoE 2014). · OrderFeatures, apply_order
-- dnd_sim/rules/classes/cleric/subclasses/peace.py · 896 · Subclase Peace Domain (Dominio de la Paz, TCoE 2021). · PeaceFeatures, apply_peace
-- dnd_sim/rules/classes/cleric/subclasses/trickery.py · 442 · Subclase Trickery Domain (Dominio del Engaño, PHB 2024 / TCoE 2021). · TrickeryFeatures, apply_trickery
-- dnd_sim/rules/classes/cleric/subclasses/twilight.py · 455 · Subclase Twilight Domain (Dominio del Crepúsculo, TCoE 2021). · TwilightFeatures, apply_twilight
-- dnd_sim/rules/classes/cleric/subclasses/war.py · 510 · Subclase War Domain (Dominio de la Guerra, PHB 2024). · WarFeatures, apply_war
+- dnd_sim/rules/classes/cleric/actions.py · 788 · Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.). · registrar_opcion_canalizar_divinidad, ChannelDivinityAction, DivineInterventionAction, registrar_todas_opciones_canalizar_divinidad
+- dnd_sim/rules/classes/cleric/features.py · 542 · Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones. · ClericFeatures, apply_cleric
+- dnd_sim/rules/classes/cleric/subclasses/arcana.py · 489 · Subclase Arcana Domain (Dominio Arcano, SCAG 2014). · ArcanaFeatures, apply_arcana
+- dnd_sim/rules/classes/cleric/subclasses/forge.py · 433 · Subclase Forge Domain (Dominio de la Forja, XGE 2014). · ForgeFeatures, apply_forge
+- dnd_sim/rules/classes/cleric/subclasses/grave.py · 524 · Subclase Grave Domain (Dominio de la Tumba, XGE 2014 / TCE 2021). · SpareTheDyingAction, GraveFeatures, apply_grave
+- dnd_sim/rules/classes/cleric/subclasses/life.py · 254 · Subclase Life Domain (Dominio de la Vida, PHB 2024). · LifeFeatures, apply_life
+- dnd_sim/rules/classes/cleric/subclasses/light.py · 424 · Subclase Light Domain (Dominio de la Luz, PHB 2024). · LightFeatures, apply_light
+- dnd_sim/rules/classes/cleric/subclasses/order.py · 525 · Subclase Order Domain (Dominio del Orden, TCoE 2014). · OrderFeatures, apply_order
+- dnd_sim/rules/classes/cleric/subclasses/peace.py · 835 · Subclase Peace Domain (Dominio de la Paz, TCoE 2021). · PeaceFeatures, apply_peace
+- dnd_sim/rules/classes/cleric/subclasses/trickery.py · 405 · Subclase Trickery Domain (Dominio del Engaño, PHB 2024 / TCoE 2021). · TrickeryFeatures, apply_trickery
+- dnd_sim/rules/classes/cleric/subclasses/twilight.py · 424 · Subclase Twilight Domain (Dominio del Crepúsculo, TCoE 2021). · TwilightFeatures, apply_twilight
+- dnd_sim/rules/classes/cleric/subclasses/war.py · 459 · Subclase War Domain (Dominio de la Guerra, PHB 2024). · WarFeatures, apply_war
 - dnd_sim/rules/classes/common.py · 94 · Utilidades puras compartidas por las clases y sus subclases. · asignar_maestrias
 - dnd_sim/rules/classes/fighter/_util.py · 12 · Utilidades compartidas de las subclases del Fighter. · —
 - dnd_sim/rules/classes/fighter/actions.py · 133 · Acciones bonus de la clase Fighter (Guerrero). · SecondWindAction, ActionSurgeAction
@@ -104,15 +104,15 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/monk/subclasses/shadow.py · 432 · Subclase Warrior of Shadow del Monje (PHB 2024). · SHADOW_ARTS_LEVEL, SHADOW_STEP_LEVEL, IMPROVED_SHADOW_STEP_LEVEL, CLOAK_OF_SHADOWS_LEVEL, SHADOW_STEP_COST, IMPROVED_SHADOW_STEP_COST
 - dnd_sim/rules/classes/monk/subclasses/sun_soul.py · 728 · Subclase Way of the Sun Soul del Monje (SCAG / XGE). · RADIANT_SUN_BOLT_LEVEL, SEARING_ARC_STRIKE_LEVEL, SEARING_SUNBURST_LEVEL, SUN_SHIELD_LEVEL, RADIANT_SUN_BOLT_BONUS_COST, SEARING_ARC_STRIKE_MIN_COST
 - dnd_sim/rules/classes/paladin/actions.py · 81 · Acciones del Paladín (PHB 2024). · DivineSmiteAction, ChannelDivinityAction, LayOnHandsAction
-- dnd_sim/rules/classes/paladin/features.py · 297 · Rasgos base del Paladín (PHB 2024). · PaladinFeatures, apply_paladin
-- dnd_sim/rules/classes/paladin/subclasses/ancients.py · 409 · Subclase Oath of the Ancients (Juramento de los Ancestrales, PHB 2024). · AncientsFeatures, apply_ancients
-- dnd_sim/rules/classes/paladin/subclasses/conquest.py · 422 · Subclase Oath of Conquest (Juramento de la Conquista, XGTE). · ConquestFeatures, apply_conquest
-- dnd_sim/rules/classes/paladin/subclasses/crown.py · 424 · Subclase Oath of the Crown (Juramento de la Corona, PHB 2024 / SCAG). · CrownFeatures, apply_crown
-- dnd_sim/rules/classes/paladin/subclasses/devotion.py · 375 · Subclase Oath of Devotion (Juramento de Devoción, PHB 2024). · DevotionFeatures, apply_devotion
-- dnd_sim/rules/classes/paladin/subclasses/glory.py · 350 · Subclase Oath of Glory (Juramento de la Gloria, PHB 2024 / TCE). · GloryFeatures, apply_glory
-- dnd_sim/rules/classes/paladin/subclasses/redemption.py · 378 · Subclase Oath of Redemption (Juramento de la Redención, XGTE). · RedemptionFeatures, apply_redemption
-- dnd_sim/rules/classes/paladin/subclasses/vengeance.py · 433 · Subclase Oath of Vengeance (Juramento de Venganza, PHB 2024). · VengeanceFeatures, apply_vengeance
-- dnd_sim/rules/classes/paladin/subclasses/watchers.py · 424 · Subclase Oath of the Watchers (Juramento de los Vigilantes, PHB 2024 / TCE). · WatchersFeatures, apply_watchers
+- dnd_sim/rules/classes/paladin/features.py · 371 · Rasgos base del Paladín (PHB 2024). · PaladinFeatures, apply_paladin
+- dnd_sim/rules/classes/paladin/subclasses/ancients.py · 407 · Subclase Oath of the Ancients (Juramento de los Ancestrales, PHB 2024). · AncientsFeatures, apply_ancients
+- dnd_sim/rules/classes/paladin/subclasses/conquest.py · 424 · Subclase Oath of Conquest (Juramento de la Conquista, XGTE). · ConquestFeatures, apply_conquest
+- dnd_sim/rules/classes/paladin/subclasses/crown.py · 426 · Subclase Oath of the Crown (Juramento de la Corona, PHB 2024 / SCAG). · CrownFeatures, apply_crown
+- dnd_sim/rules/classes/paladin/subclasses/devotion.py · 355 · Subclase Oath of Devotion (Juramento de Devoción, PHB 2024). · DevotionFeatures, apply_devotion
+- dnd_sim/rules/classes/paladin/subclasses/glory.py · 352 · Subclase Oath of Glory (Juramento de la Gloria, PHB 2024 / TCE). · GloryFeatures, apply_glory
+- dnd_sim/rules/classes/paladin/subclasses/redemption.py · 386 · Subclase Oath of Redemption (Juramento de la Redención, XGTE). · RedemptionFeatures, apply_redemption
+- dnd_sim/rules/classes/paladin/subclasses/vengeance.py · 429 · Subclase Oath of Vengeance (Juramento de Venganza, PHB 2024). · VengeanceFeatures, apply_vengeance
+- dnd_sim/rules/classes/paladin/subclasses/watchers.py · 408 · Subclase Oath of the Watchers (Juramento de los Vigilantes, PHB 2024 / TCE). · WatchersFeatures, apply_watchers
 - dnd_sim/rules/classes/ranger/actions.py · 38 · Acciones del Ranger (PHB 2024). · HuntersMarkAction, ChannelNatureAction
 - dnd_sim/rules/classes/ranger/features.py · 120 · Rasgos base del Ranger (PHB 2024). · RangerFeatures, apply_ranger
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
@@ -126,18 +126,18 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/soulknife.py · 375 · Subclase Soulknife (Pícaro, PHB 2024). · PSIONIC_POWER_LEVEL, PSYCHIC_BLADES_LEVEL, PSI_BOLSTERED_KNACK_LEVEL, PSYCHIC_WHISPERS_LEVEL, SOUL_BLADES_LEVEL, PSYCHIC_VEIL_LEVEL
 - dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py · 271 · Subclase Swashbuckler (Pícaro, XGE 2014). · FANCY_FOOTWORK_LEVEL, RAKISH_AUDACITY_LEVEL, PANACHE_LEVEL, ELEGANT_MANEUVER_LEVEL, MASTER_DUELIST_LEVEL, SwashbucklerFeatures
 - dnd_sim/rules/classes/rogue/subclasses/thief.py · 126 · Subclase Thief (Pícaro, PHB 2024). · FAST_HANDS_LEVEL, SECOND_STORY_WORK_LEVEL, SUPREME_SNEAK_LEVEL, USE_MAGIC_DEVICE_LEVEL, THIEFS_REFLEXES_LEVEL, ThiefFeatures
-- dnd_sim/rules/conditions.py · 735 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
+- dnd_sim/rules/conditions.py · 742 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 478 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
 - dnd_sim/rules/legendary.py · 462 · Acciones legendarias y resistencia legendaria (D&D 5e). · DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction, LairAction, LegendaryState, legendary_phase
 - dnd_sim/rules/mastery.py · 298 · Motor de Maestría con Armas (PHB 2024) para los combatientes. · maestria_de, resolver_maestria, al_acertar, al_fallar, consumir_marcas
-- dnd_sim/rules/roll_modifiers.py · 690 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
+- dnd_sim/rules/roll_modifiers.py · 700 · Reglas centralizadas de ventaja/desventaja y fallos automáticos. · RANGED_COVER_AC_BONUS, cobertura_bulwark_activa, effective_ac, umbral_critico, evaluar_d20, AttackModifiers
 - dnd_sim/rules/saves.py · 503 · Tiradas de salvación y daño con salvación (D&D 5e). · SaveResult, saving_throw, registrar_resistencia, SaveDamage, SaveDamageOutcome, apply_save_damage
 - dnd_sim/rules/spells/actions.py · 1525 · Acciones de hechizo que el motor ejecuta en un turno. · SpellAttackAction, SpellFixedDamageAction, HealAction, MultiTargetHealAction, SpellStateAction, BlessAction
 - dnd_sim/rules/spells/caster.py · 220 · Lanzamiento de hechizo de un PJ: estadísticas, espacios y acción Magia. · PCSpellcasting, estadisticas_lanzador, PJSpellAction, construir_acciones, aplicar_lanzamiento
 - dnd_sim/rules/spells/casting.py · 389 · Definición del hechizo, datos del lanzador y construcción de la acción a partir de la ficha. · Spellcasting, Spell, dado_por_nivel, duracion_en_rondas, spell_action
-- dnd_sim/rules/spells/effects.py · 188 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
-- dnd_sim/rules/spells/preparation.py · 143 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
+- dnd_sim/rules/spells/effects.py · 195 · Efectos que aplican los hechizos: curaciones, estados y su mantenimiento (concentración). · HealEffect, StateEffect, apply_concentration, chequeo_concentracion_al_danio
+- dnd_sim/rules/spells/preparation.py · 146 · Pool de hechizos soportado para un PJ lanzador. · hechizo_soportado, preparar_hechizos
 - dnd_sim/rules/spells/reactions.py · 94 · Represalias del lanzador: cuando recibe daño mientras sostiene un hechizo, la acción de reacción que puede usar. · trigger_reaction
 - dnd_sim/rules/traits/base.py · 513 · Base de los rasgos: la clase base y el despacho de hooks. · Trait, hooks, AtaqueSustituido
 - dnd_sim/rules/traits/defense.py · 208 · Rasgos defensivos: reducen el daﾃｱo recibido o se oponen al ataque. · DamageTransfer, HeatedBody, TurnResistance, Parry

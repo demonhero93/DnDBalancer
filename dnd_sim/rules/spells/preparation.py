@@ -34,6 +34,9 @@ def hechizo_soportado(spell: Any) -> bool:
     if not str(getattr(spell, "kind", "") or ""):
         return False
     tipo = getattr(spell, "action_type", ActionType.ACTION)
+    # action_type puede ser None (no establecido aún) -> tratar como ACTION
+    if tipo is None:
+        tipo = ActionType.ACTION
     return tipo is ActionType.ACTION
 
 

@@ -1224,5 +1224,19 @@ def test_wall_of_fire_con_corona_activa_desventaja():
     assert "Corona of Light" in mods.disadvantage_sources
 
 
+# ---------------------------------------------------------------------------
+# 9) Divine Strike (nivel 8): radiante/necrótico (base)
+# ---------------------------------------------------------------------------
+
+def test_divine_strike_damage_types_light_domain():
+    """Light Domain: Divine Strike usa radiante/necrótico (base, no override)."""
+    pj = _pj_light(8)
+    rasgo_base = next(t for t in pj.traits if t.name == "Clérigo")
+
+    # Verificar que divine_strike_damage_types es el base (necrótico/radiante)
+    expected = (("necrotic", "necrótico"), ("radiant", "radiante"))
+    assert rasgo_base.divine_strike_damage_types == expected
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

@@ -1,7 +1,7 @@
 """Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones.
 
 Este módulo concentra el código base del clérigo. Los rasgos de combate
-(Channel Divinity, Divine Spark, Turn Undead, Blessed Strikes,
+(Channel Divinity, Divine Spark, Turn Undead, Sear Undead, Blessed Strikes,
 Divine Intervention...) se añaden en pasos posteriores; la subclase vive
 en :mod:`subclasses` y de momento está vacía. ``apply_cleric`` es la
 puerta de entrada y equivale a ``apply_class(pj, "cleric")``.
@@ -23,10 +23,16 @@ Decisiones de simulación documentadas:
 - **Channel Divinity** (nivel 2): reserva de usos (2/3/4 según nivel),
   recarga en ``reset()``. Cada uso elige un efecto con ``pick`` uniforme:
   Divine Spark (curar/dañar), Turn Undead (y Sear Undead a nivel 5+).
+- **Sear Undead** (nivel 5): al usar Turn Undead, si el Clérigo es nivel 5+,
+  los no-muertos que fallan la salvación SAB reciben daño radiante =
+  mod SAB d8 (mín 1d8), tirado una vez y aplicado a todos los que fallan.
+  Se implementa en ``_turn_undead`` (actions.py). No gasta acción extra.
 - **Blessed Strikes** (nivel 7): elección fija del PJ
   (``blessed_strikes="divine_strike"`` o ``"potent_spellcasting"``).
   Divine Strike: 1/turno al impactar con arma, +1d8 necrótico/radiante
   (``pick``). Potent Spellcasting: +mod SAB a daño de trucos de Clérigo.
+  **Los trucos de Wizard de Arcane Initiate (Arcana Domain) TAMBIÉN
+  reciben el bonificador** pues "cuentan como trucos de Clérigo" (PHB 2024).
 - **Divine Intervention** (nivel 10): 1/combate, hechizo de Clérigo ≤5 sin
   Reacción y soportado, sin gastar espacio ni componentes. Usa
   ``aplicar_lanzamiento`` con bandera "sin espacio".
@@ -108,6 +114,11 @@ class ClericFeatures(Trait):
     # Divine Intervention (nivel 10): un uso por combate.
     divine_intervention_used: bool = False
 
+    # Cache de valores calculados (se recalculan en reset si cambia nivel/WIS).
+    _cached_spell_save_dc: int | None = None
+    _cached_divine_spark_dice: str | None = None
+    _cached_wis_mod: int | None = None
+
     # Dueño (para que ``reset`` pueda apagar los flags en el combatiente).
     owner: Any = field(default=None, repr=False, compare=False)
 
@@ -116,6 +127,10 @@ class ClericFeatures(Trait):
         self.channel_divinity_current = self.channel_divinity_max
         self.divine_strike_used_this_turn = False
         self.divine_intervention_used = False
+        # Invalidar cache (nivel/WIS pueden haber cambiado si se recalculan)
+        self._cached_spell_save_dc = None
+        self._cached_divine_spark_dice = None
+        self._cached_wis_mod = None
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Reinicia flags de 'una vez por turno' al empezar el turno propio."""
@@ -153,14 +168,33 @@ class ClericFeatures(Trait):
         if self.channel_divinity_current > 0:
             self.channel_divinity_current -= 1
 
+    @property
+    def spell_save_dc(self) -> int:
+        """CD de conjuros cacheada: 8 + mod SAB + competencia."""
+        if self._cached_spell_save_dc is None and self.owner is not None:
+            wis_mod = self.owner.abilities.mod("wis")
+            self._cached_wis_mod = wis_mod
+            self._cached_spell_save_dc = 8 + wis_mod + self._proficiency_bonus(self.level)
+        return self._cached_spell_save_dc or 0
+
+    @property
+    def divine_spark_dice(self) -> str:
+        """Dados de Divine Spark cacheados por nivel."""
+        if self._cached_divine_spark_dice is None:
+            from ....core.classes import divine_spark_dice as _divine_spark_dice
+            self._cached_divine_spark_dice = _divine_spark_dice(self.level)
+        return self._cached_divine_spark_dice or "1d8"
+
+    def _proficiency_bonus(self, level: int) -> int:
+        """Bono de competencia sin importar otro módulo de ``core``."""
+        return 2 + (min(max(level, 1), 20) - 1) // 4
+
     # --- Divine Spark (acción Mágica) ---
     def divine_spark_heal_amount(self, rng: Any) -> int:
         """Cantidad de curación/daño: Xd8 + mod SAB (mod se suma una vez)."""
-        from ....core.classes import divine_spark_dice
-        dice = divine_spark_dice(self.level)
-        # dice es "1d8", "2d8", etc.
+        dice = self.divine_spark_dice
         roll = roll_dice(dice, rng)
-        wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
+        wis_mod = self._cached_wis_mod if self._cached_wis_mod is not None else (self.owner.abilities.mod("wis") if self.owner else 0)
         return roll + wis_mod
 
     # --- Turn Undead (acción Mágica) ---
@@ -321,6 +355,8 @@ def apply_cleric(pj, skills=(), level=None, rng=None,
     trait.blessed_strikes = blessed_strikes
     trait.channel_divinity_max = channel_divinity_uses(lvl)
     trait.channel_divinity_current = trait.channel_divinity_max
+    # Divine Strike (nivel 7+): flag para daño en arma si blessed_strikes="divine_strike"
+    trait.divine_strike_data = (blessed_strikes == "divine_strike" and lvl >= 7)
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
     # El Clérigo elige de sus armas sencillas (o marciales si Protector).

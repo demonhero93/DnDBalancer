@@ -109,7 +109,7 @@ class Spell:
     # para identificar el hechizo.
     desc: list[str] = field(default_factory=list, repr=False)
     # Tiempo de casteo -> tipo de acción (acción, acción bonus o reacción).
-    action_type: ActionType = ActionType.ACTION
+    action_type: ActionType | None = None
     # Nivel de slot por defecto con el que se lanza (0 = cantrip).
     slot_level: int = 0
     # --- Efecto ---

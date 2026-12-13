@@ -830,3 +830,17 @@ def test_peace_reset_limpia_estado():
     assert rasgo._beacon_of_hope_rounds_left == 0
     assert rasgo._aura_of_purity_active is False
     assert rasgo._aura_of_purity_rounds_left == 0
+
+
+# ---------------------------------------------------------------------------
+# 15) Divine Strike (nivel 8): radiante/necrótico (base)
+# ---------------------------------------------------------------------------
+
+def test_divine_strike_damage_types_peace_domain():
+    """Peace Domain: Divine Strike usa radiante/necrótico (base, no override)."""
+    pj = _pj_peace(8)
+    rasgo_base = _get_cleric_features(pj)
+
+    # Verificar que divine_strike_damage_types es el base (necrótico/radiante)
+    expected = (("necrotic", "necrótico"), ("radiant", "radiante"))
+    assert rasgo_base.divine_strike_damage_types == expected

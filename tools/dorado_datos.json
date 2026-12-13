@@ -130,7 +130,7 @@
     },
     "cache/spells/aid.json": {
       "kind": "hechizo",
-      "sha256": "afdb6d68e787b4e270ab4855a918bfe63179e645b0a5a8ae382e85ff70318c90"
+      "sha256": "d27e621cd03e7b02e7eb5b92bd31b1c58dfb2d66f3f0313cd9398ddd9cee8dfc"
     },
     "cache/spells/alarm.json": {
       "kind": "hechizo",
@@ -322,7 +322,7 @@
     },
     "cache/spells/commune.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "bca4b06745ebb0fbeedc9af15e54255c679f10e1d5ccb35413f3ddd622f75360"
     },
     "cache/spells/comprehend-languages.json": {
       "kind": "hechizo",
@@ -494,7 +494,7 @@
     },
     "cache/spells/dominate-person.json": {
       "kind": "hechizo",
-      "sha256": "d78f9b2fd6fabd64fbaed6ea3ba9ae52398cacbb4eebb3b700f5dd9633327dcc"
+      "sha256": "e6dd83cab9739228f248e46f08ac9cee5faad71056e52516e4a18d520141c2cb"
     },
     "cache/spells/dragons-breath.json": {
       "kind": "hechizo",
@@ -854,7 +854,7 @@
     },
     "cache/spells/locate-creature.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "ed0f86f68b8e40ad02673b868dc1d3e9e848a81914157d70be5f1cc247332981"
     },
     "cache/spells/locate-object.json": {
       "kind": "hechizo",
@@ -882,7 +882,7 @@
     },
     "cache/spells/magic-missile.json": {
       "kind": "hechizo",
-      "sha256": "6da1b62cac9d24ad564d6e106afa4a2672684c643e8c7afc0afa3edf5904af0e"
+      "sha256": "7d158a945f8d47ee7f2226ebc9110f2488446557da5f4affdb5861471d2d40a7"
     },
     "cache/spells/magic-mouth.json": {
       "kind": "hechizo",
@@ -902,7 +902,7 @@
     },
     "cache/spells/mass-cure-wounds.json": {
       "kind": "hechizo",
-      "sha256": "07d1d4d58b3f4c54f641f9b17f94906ab3229f8db0423f788856d805ce64fa3f"
+      "sha256": "4c2c809b89438ce724cd7b6aab3933ab7ca68ab92dd267e532d6fd6e02e540c2"
     },
     "cache/spells/mass-heal.json": {
       "kind": "hechizo",
@@ -910,7 +910,7 @@
     },
     "cache/spells/mass-healing-word.json": {
       "kind": "hechizo",
-      "sha256": "74d2f7e14fb1d52220f1e996c8f8c6d3a5124ebc10e6f5bd01bda6b48da15c13"
+      "sha256": "638e1d40937f2e590eb44e0919daf3cc57557db27d2a374b47766ac7b2b1ae82"
     },
     "cache/spells/mass-suggestion.json": {
       "kind": "hechizo",
@@ -1218,7 +1218,11 @@
     },
     "cache/spells/slow.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "8f3cd38d419ff2e2aa925dbea659f79108d93b2e83017242ccad2727f66f1ef5"
+    },
+    "cache/spells/sorcerous-burst.json": {
+      "kind": "hechizo",
+      "sha256": "455d58a219a01e9742a4a3a7d3e2baaf385cdaf2c26eab70d1b661bd502f9675"
     },
     "cache/spells/spare-the-dying.json": {
       "kind": "hechizo",
@@ -1430,7 +1434,7 @@
     },
     "cache/spells/zone-of-truth.json": {
       "kind": "hechizo",
-      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      "sha256": "aeeae834ac4d9643a40f2c6f03cf8ac10b50201270f4bb5f1a7d112c4ebf52e8"
     },
     "tests/fixtures/adult-red-dragon.json": {
       "kind": "monstruo",
@@ -1515,7 +1519,7 @@
     },
     "tests/fixtures/spells/aid.json": {
       "kind": "hechizo",
-      "sha256": "bb770ce5eecb5949544b0f835bfbf507a26d0d7db05979edada3696d59f016be"
+      "sha256": "cbd7b734b3a00872c716268d5d76b23175734af5e1088d577cfb09db64707f83"
     },
     "tests/fixtures/spells/animal-friendship.json": {
       "kind": "hechizo",
@@ -1735,7 +1739,7 @@
     },
     "tests/fixtures/spells/magic-missile.json": {
       "kind": "hechizo",
-      "sha256": "d8378b5371f7196bef0055e2c5d9f7c47569ce5f4fb1b7294512f9869db7cc3d"
+      "sha256": "0cd397d42f6e7b4d1f0152f19c5129a495afc0ff58831d162dab85a5765f6fa9"
     },
     "tests/fixtures/spells/magic-weapon.json": {
       "kind": "hechizo",
@@ -1743,11 +1747,11 @@
     },
     "tests/fixtures/spells/mass-cure-wounds.json": {
       "kind": "hechizo",
-      "sha256": "c57c9d36d888b25afb034dea74ab00f4282189f7eac356e4ab8da07174f27e84"
+      "sha256": "d291700f25d82051d4e144192a42fe28587611753a7ace3825b9a4ed88466bbf"
     },
     "tests/fixtures/spells/mass-healing-word.json": {
       "kind": "hechizo",
-      "sha256": "5c8c679c2c28399db4ce2b3b65f71ee66d7a681bdcca32f196a879c181303048"
+      "sha256": "8f2d131d5c343b88b7c1faab1410eeabee9f2be6fa540a76aaeaa0a099931b01"
     },
     "tests/fixtures/spells/mending.json": {
       "kind": "hechizo",
@@ -1856,11 +1860,11 @@
   },
   "summary": {
     "errores_parser": 1,
-    "hechizos_cache": 328,
+    "hechizos_cache": 329,
     "hechizos_fixtures": 81,
     "monstruos_cache": 30,
     "monstruos_fixtures": 24,
-    "total": 463
+    "total": 464
   },
   "version": 1
 }

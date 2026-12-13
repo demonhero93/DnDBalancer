@@ -1,0 +1,3 @@
+Before apply_light
+spellcasting_pc: PCSpellcasting(ability='wis', level=17, sc=Spellcasting(ability='wis', save_dc=17, attack_bonus=9, level=17, slots={}, spells=[], ability_mod=3), slots=SpellSlots(maximos=(4, 3, 3, 3, 2, 1, 1, 1, 1)))
+traits: ['Clérigo', 'Life Domain']

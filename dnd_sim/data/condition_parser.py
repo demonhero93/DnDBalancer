@@ -37,6 +37,7 @@ from .escape_parser import parse_escape
 CONDITION_KEYWORDS: dict[str, Condition] = {
     "blinded": Condition.BLINDED,
     "charmed": Condition.CHARMED,
+    "compulsion": Condition.COMPULSION,
     "frightened": Condition.FRIGHTENED,
     "incapacitated": Condition.INCAPACITATED,
     "paralyzed": Condition.PARALYZED,
@@ -45,6 +46,7 @@ CONDITION_KEYWORDS: dict[str, Condition] = {
     "prone": Condition.PRONE,
     "grappled": Condition.GRAPPLED,
     "restrained": Condition.RESTRAINED,
+    "slowed": Condition.SLOWED,
     "stunned": Condition.STUNNED,
     "unconscious": Condition.UNCONSCIOUS,
 }

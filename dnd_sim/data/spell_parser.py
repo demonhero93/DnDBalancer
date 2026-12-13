@@ -412,20 +412,18 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     """Parseo especial para hechizos del Life Domain que no encajan en el parseo general."""
     nombre = spell.name.lower()
 
-    # Aid: sube PG máximos y actuales (no es curación)
+    # Aid: sube PG máximos y actuales (es curación, no daño)
     if nombre == "aid":
-        spell.kind = "fixed"
-        spell.damage = "0"
-        spell.damage_type = "force"
-        # Usar damage para guardar el bonus de PG (5 + 5 por nivel sobre 2)
-        spell.damage_table = {str(spell.slot_level): "5"}
-        match = UPCAST_DAMAGE_RE.search(texto_completo)
+        spell.kind = "heal"
+        # Bonus de PG: 5 + 5 por nivel sobre 2
+        spell.heal_table = {str(spell.slot_level): "5"}
+        match = UPCAST_HEAL_RE.search(texto_completo)
         if match:
             # Higher level: +5 por nivel sobre 2
-            spell.damage_table = _extender_tabla(
-                spell.damage_table, match.group(1), int(match.group(2)),
+            spell.heal_table = _extender_tabla(
+                spell.heal_table, match.group(1), int(match.group(2)),
                 "", spell.name)
-        spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
+        spell.heal = dado_por_nivel(spell.heal_table, spell.slot_level)
         spell.elements = 3  # hasta 3 objetivos
         spell.area = False
         return True
@@ -438,8 +436,8 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
         spell.action_type = ActionType.BONUS_ACTION if "lesser" in nombre else ActionType.ACTION
         return True
 
-    # Mass Healing Word / Mass Cure Wounds: curación multi-objetivo
-    if nombre in ("mass healing word", "mass cure wounds"):
+    # Mass Cure Wounds: curación multi-objetivo (no es hechizo de dominio)
+    if nombre == "mass cure wounds":
         spell.kind = "heal"
         match = HEAL_RE.search(texto_completo)
         if match:
@@ -631,7 +629,7 @@ def _parse_forge_domain_spells(spell: Spell, raw: dict, texto_completo: str,
 
 def _parse_order_domain_spells(spell: Spell, raw: dict, texto_completo: str,
                                 nivel_lanzador: int, sc: Spellcasting | None) -> bool:
-    """Parseo especial para hechizos del Order Domain (Hold Person, Heroism)."""
+    """Parseo especial para hechizos del Order Domain (Hold Person, Heroism, Slow, Compulsion, Dominate Person, Mass Healing Word)."""
     from ..core.enums import DamageType, parse_damage_type
     from ..rules.conditions import Condition, ConditionEffect
     from .spell_parser import duracion_en_rondas, REPEAT_SAVE_RE, UNTIL_NEXT_TURN_RE
@@ -670,6 +668,112 @@ def _parse_order_domain_spells(spell: Spell, raw: dict, texto_completo: str,
         # PG temporales = mod SAB del lanzador (se aplica via trait/hook)
         spell.heal = "0"  # No cura, da PG temporales
         spell.area = False
+        return True
+
+    # Slow (nivel 3): concentración, 1 min, debuff a AC, DEX saves, speed, acciones
+    if nombre == "slow":
+        spell.kind = "condition"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "wis"
+        spell.dc_success = "none"
+        duracion = duracion_en_rondas(spell.duration)
+        repite = bool(REPEAT_SAVE_RE.search(texto_completo))
+        spell.condition = ConditionEffect(
+            condition=Condition.SLOWED,
+            save_ability="wis",
+            dc=int(getattr(sc, "save_dc", 10) or 10),
+            duration_rounds=duracion,
+            repeat_save=repite,
+            magical=True,
+            spell_level=int(spell.level or 0),
+            spell_index=getattr(spell, "index", None),
+            spell_name=getattr(spell, "name", None),
+        )
+        spell.area = True
+        return True
+
+    # Compulsion (nivel 4): concentración, 1 min, fuerza movimiento a criaturas
+    if nombre == "compulsion":
+        spell.kind = "condition"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "wis"
+        spell.dc_success = "none"
+        duracion = duracion_en_rondas(spell.duration)
+        repite = bool(REPEAT_SAVE_RE.search(texto_completo))
+        spell.condition = ConditionEffect(
+            condition=Condition.COMPULSION,
+            save_ability="wis",
+            dc=int(getattr(sc, "save_dc", 10) or 10),
+            duration_rounds=duracion,
+            repeat_save=repite,
+            magical=True,
+            spell_level=int(spell.level or 0),
+            spell_index=getattr(spell, "index", None),
+            spell_name=getattr(spell, "name", None),
+        )
+        spell.area = True
+        return True
+
+    # Dominate Person (nivel 5): concentración, 1 min, encanta humanoides
+    if nombre == "dominate person":
+        spell.kind = "condition"
+        spell.concentration = True
+        spell.duration = "1 minute"
+        spell.action_type = ActionType.ACTION
+        spell.dc_ability = "wis"
+        spell.dc_success = "none"
+        duracion = duracion_en_rondas(spell.duration)
+        repite = bool(REPEAT_SAVE_RE.search(texto_completo))
+        spell.condition = ConditionEffect(
+            condition=Condition.CHARMED,
+            save_ability="wis",
+            dc=int(getattr(sc, "save_dc", 10) or 10),
+            duration_rounds=duracion,
+            repeat_save=repite,
+            magical=True,
+            spell_level=int(spell.level or 0),
+            spell_index=getattr(spell, "index", None),
+            spell_name=getattr(spell, "name", None),
+        )
+        spell.area = False
+        return True
+
+    # Mass Healing Word (nivel 3): bonus action, cura hasta 6 criaturas 2d4+mod
+    if nombre == "mass healing word":
+        spell.kind = "heal"
+        spell.duration = "Instantaneous"
+        spell.action_type = ActionType.BONUS_ACTION
+        # Curación base: 2d4 + mod SAB por nivel de slot sobre 3
+        spell.heal_table = {
+            "3": "2d4",
+            "4": "3d4",
+            "5": "4d4",
+            "6": "5d4",
+            "7": "6d4",
+            "8": "7d4",
+            "9": "8d4",
+        }
+        spell.heal = dado_por_nivel(spell.heal_table, spell.slot_level)
+        spell.area = True
+        return True
+
+    # Zone of Truth (nivel 2): zona donde no se puede mentir - utilidad, sin efecto combate
+    if nombre == "zone of truth":
+        spell.ignored = "utilidad sin efecto en combate (zona de verdad)"
+        return True
+
+    # Locate Creature (nivel 4): localiza criatura - utilidad
+    if nombre == "locate creature":
+        spell.ignored = "utilidad sin efecto en combate (localizar criatura)"
+        return True
+
+    # Commune (nivel 5): ritual, pregunta a deidad - utilidad
+    if nombre == "commune":
+        spell.ignored = "ritual sin efecto en combate"
         return True
 
     return False
@@ -1233,6 +1337,28 @@ def parse_spell(raw: dict, monster_name: str = "",
     sc = spellcasting
     nivel_lanzador = int(getattr(sc, "level", 0) or 0) or max(1, nivel)
 
+    # (0) Hechizos especiales de dominio (parseo por nombre, antes de ritual/casteo).
+    # Estos tienen prioridad para manejar hechizos que son rituales o tienen
+    # casteo largo pero sí tienen efectos de combate (ej. Commune en Order).
+    if _parse_life_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_arcana_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_forge_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_order_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_trickery_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_war_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_grave_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_peace_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+    if _parse_twilight_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
+        return spell
+
     # (1) Ritual: no se modela el componente ni el tiempo.
     if raw.get("ritual"):
         spell.ignored = "ritual"
@@ -1245,9 +1371,13 @@ def parse_spell(raw: dict, monster_name: str = "",
         return None
     # (3) Tiempo de lanzamiento -> tipo de acción («Action», «Bonus
     #     Action», «Reaction, which you take...»).
-    match = CASTING_TIME_RE.match(spell.casting_time)
-    if match:
-        spell.action_type = _ACTION_TYPES[match.group(1).lower()]
+    # Solo si no lo ha establecido ya un parser de dominio.
+    if spell.action_type is None:
+        match = CASTING_TIME_RE.match(spell.casting_time)
+        if match:
+            spell.action_type = _ACTION_TYPES[match.group(1).lower()]
+        else:
+            spell.action_type = ActionType.ACTION
 
     # (4) Hechizos de estado sin salvación (vocabulario cerrado).
     estado = SPELL_STATES.get(nombre.lower())
@@ -1257,47 +1387,6 @@ def parse_spell(raw: dict, monster_name: str = "",
     # (5) True Strike: ataque real con el arma del lanzador (genérica 1d8
     #     Radiante) + daño extra Radiante según el nivel del lanzador.
     if _parse_true_strike(spell, texto_completo, nivel_lanzador):
-        return spell
-
-    # (5b) Hechizos especiales del Life Domain (parseo por nombre).
-    if _parse_life_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5c) Hechizos especiales del Arcana Domain (Magic Missile, Magic Weapon).
-    if _parse_arcana_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5d) Hechizos especiales del Forge Domain (Searing Smite, Heat Metal,
-    # Elemental Weapon, Protection from Energy).
-    if _parse_forge_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5e) Hechizos especiales del Order Domain (Hold Person, Heroism).
-    if _parse_order_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5f) Hechizos especiales del Trickery Domain (Mirror Image, Blink).
-    if _parse_trickery_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5g) Hechizos especiales del War Domain (Shield of Faith, Spiritual Weapon,
-    # Crusader's Mantle, Spirit Guardians, Freedom of Movement, Stoneskin).
-    if _parse_war_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5h) Hechizos especiales del Grave Domain (Ray of Enfeeblement, Vampiric Touch,
-    # Blight, Death Ward, Antilife Shell).
-    if _parse_grave_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5i) Hechizos especiales del Peace Domain (Sanctuary, Warding Bond,
-    # Beacon of Hope, Aura of Purity).
-    if _parse_peace_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
-        return spell
-
-    # (5j) Hechizos especiales del Twilight Domain (Moonbeam, See Invisibility,
-    # Aura of Vitality, Aura of Life).
-    if _parse_twilight_domain_spells(spell, raw, texto_completo, nivel_lanzador, sc):
         return spell
 
     # (6) Puntos de vida temporales: no se modelan.

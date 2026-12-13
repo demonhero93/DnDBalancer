@@ -41,6 +41,13 @@ class HealEffect:
 
         if max_heal:
             return self._max_amount()
+        # Si heal es un número plano (p.ej. "5" para Aid), devolverlo directamente
+        texto = str(self.heal or "").strip()
+        if texto and "d" not in texto and texto.replace("+", "").replace("-", "").isdigit():
+            try:
+                return int(texto)
+            except Exception:
+                pass
         try:
             return int(roll_dice(self.heal, rng))
         except Exception:

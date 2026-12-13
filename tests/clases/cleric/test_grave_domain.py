@@ -1369,5 +1369,23 @@ class TestGraveDomainRegistroFachada:
         assert apply_grave is not None
 
 
+# ---------------------------------------------------------------------------
+# Divine Strike (nivel 8): radiante/necrótico (base)
+# ---------------------------------------------------------------------------
+
+def test_divine_strike_damage_types_grave_domain():
+    """Grave Domain: Divine Strike usa radiante/necrótico (base, no override)."""
+    pj = _pj_base(nivel=8)
+    from dnd_sim.rules.classes.cleric import apply_cleric
+    from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
+    apply_cleric(pj, level=8, lista=[])
+    apply_grave(pj, level=8, lista=[])
+    rasgo_base = next(t for t in pj.traits if t.name == "Clérigo")
+
+    # Verificar que divine_strike_damage_types es el base (necrótico/radiante)
+    expected = (("necrotic", "necrótico"), ("radiant", "radiante"))
+    assert rasgo_base.divine_strike_damage_types == expected
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

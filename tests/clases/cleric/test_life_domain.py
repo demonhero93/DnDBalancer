@@ -354,3 +354,16 @@ def test_supreme_healing_divine_spark_nivel_17():
         num = int(match.group(1))
         max_roll = num * 8
     assert max_roll == 24
+
+
+# ---------------------------------------------------------------------------
+# 6) Divine Strike (nivel 8): solo radiante
+# ---------------------------------------------------------------------------
+
+def test_divine_strike_damage_types_life_domain():
+    """Life Domain: Divine Strike usa solo daño radiante (override)."""
+    pj = _pj_life(8)
+    rasgo_base = next(t for t in pj.traits if t.name == "Clérigo")
+
+    # Verificar que divine_strike_damage_types está configurado correctamente
+    assert rasgo_base.divine_strike_damage_types == (("radiant", "radiante"),)

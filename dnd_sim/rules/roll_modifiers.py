@@ -298,6 +298,10 @@ def _mods_atacante(mods: AttackModifiers, attacker: Any, target: Any,
         mods.disadvantage_sources.append("atacante derribado")
     if Condition.RESTRAINED in cond_atacante:
         mods.disadvantage_sources.append("atacante inmovilizado")
+    if Condition.SLOWED in cond_atacante:
+        # Ralentizado: solo puede hacer 1 ataque por turno (se maneja en attack_roll)
+        # y no reacciones. No da desventaja intrínseca al ataque.
+        pass
     if Condition.INVISIBLE in cond_atacante:
         # «An invisible creature has advantage on attack rolls against
         # creatures that can't see it». Este ataque **sí** se resuelve con
@@ -337,6 +341,9 @@ def _mods_objetivo(mods: AttackModifiers, target: Any, cond_objetivo: Any,
         mods.advantage_sources.append("objetivo inconsciente")
     if Condition.PETRIFIED in cond_objetivo:
         mods.advantage_sources.append("objetivo petrificado")
+    if Condition.SLOWED in cond_objetivo:
+        # Ralentizado (hechizo Slow): -2 CA y desventaja en salv. DEX
+        mods.advantage_sources.append("objetivo ralentizado")
     if Condition.PRONE in cond_objetivo:
         if rango is AttackRange.RANGED:
             mods.disadvantage_sources.append("objetivo derribado, a distancia")
@@ -499,6 +506,9 @@ def save_modifiers(target: Any, ability: str,
         mods.disadvantage_sources.append("efecto fijo")
     if Condition.RESTRAINED in cond and str(ability).strip().lower() in ("dex", "dexterity"):
         mods.disadvantage_sources.append("inmovilizado")
+    if Condition.SLOWED in cond and str(ability).strip().lower() in ("dex", "dexterity"):
+        # Ralentizado (hechizo Slow): desventaja en salvaciones de Destreza
+        mods.disadvantage_sources.append("ralentizado")
     # Agrandado (Enlarge del duergar / hechizo Enlarge): ventaja en FUE.
     if (Condition.ENLARGED in cond
             and str(ability).strip().lower() in ("str", "strength")):

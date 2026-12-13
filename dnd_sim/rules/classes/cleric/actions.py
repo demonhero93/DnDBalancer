@@ -11,6 +11,14 @@ from ...conditions import Condition, apply_condition
 from ....core.dice import roll_dice
 from ..common import _cobertura, _es_aliado_vivo
 from ...spells import hechizo_soportado
+from .features import ClericFeatures
+from .subclasses.life import LifeFeatures
+from .subclasses.light import LightFeatures
+from .subclasses.arcana import ArcanaFeatures
+from .subclasses.order import OrderFeatures
+from .subclasses.trickery import TrickeryFeatures
+from .subclasses.twilight import TwilightFeatures
+from .subclasses.war import WarFeatures
 
 
 # Registry para opciones de Canalizar Divinidad por subclase
@@ -100,7 +108,6 @@ class ChannelDivinityAction(CombatAction):
 
 
 def _rasgo_cleric(actor: Any) -> Any:
-    from .features import ClericFeatures
     for trait in getattr(actor, "traits", None) or ():
         if isinstance(trait, ClericFeatures):
             return trait
@@ -130,7 +137,6 @@ def _opciones_elegibles(owner: Any, ctx: Any, rng: Any) -> list[str]:
 
 def _tiene_light_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Light Domain y puede usar Radiance of the Dawn."""
-    from .subclasses.light import LightFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LightFeatures):
             return trait.can_use_radiance_of_the_dawn(ctx, rng)
@@ -139,7 +145,6 @@ def _tiene_light_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_corona_of_light(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Light Domain y puede usar Corona of Light."""
-    from .subclasses.light import LightFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LightFeatures):
             return trait.can_use_corona_of_light(ctx, rng)
@@ -148,7 +153,6 @@ def _tiene_corona_of_light(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_life_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Life Domain y puede usar Preserve Life."""
-    from .subclasses.life import LifeFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LifeFeatures):
             return trait.can_preserve_life(ctx, rng)
@@ -157,7 +161,6 @@ def _tiene_life_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_arcana_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Arcana Domain y puede usar Arcane Abjuration."""
-    from .subclasses.arcana import ArcanaFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, ArcanaFeatures):
             return trait.can_arcane_abjuration(ctx, rng)
@@ -166,7 +169,6 @@ def _tiene_arcana_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_order_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Order Domain y puede usar Order's Demand."""
-    from .subclasses.order import OrderFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, OrderFeatures):
             return trait.can_use_order_demand(ctx, rng)
@@ -175,7 +177,6 @@ def _tiene_order_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_trickery_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Trickery Domain y puede usar Invoke Duplicity o Cloak of Shadows."""
-    from .subclasses.trickery import TrickeryFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TrickeryFeatures):
             # Invoke Duplicity (nivel 2+) o Cloak of Shadows (nivel 6+)
@@ -185,7 +186,6 @@ def _tiene_trickery_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_twilight_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene Twilight Domain y puede usar Twilight Sanctuary."""
-    from .subclasses.twilight import TwilightFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TwilightFeatures):
             return trait.can_twilight_sanctuary(ctx, rng)
@@ -194,7 +194,6 @@ def _tiene_twilight_domain(owner: Any, ctx: Any, rng: Any) -> bool:
 
 def _tiene_war_domain(owner: Any, ctx: Any, rng: Any) -> bool:
     """Verifica si el PJ tiene War Domain y puede usar Guided Strike o War God's Blessing."""
-    from .subclasses.war import WarFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, WarFeatures):
             return trait.can_guided_strike(ctx, rng) or trait.can_war_gods_blessing(ctx, rng)
@@ -240,23 +239,20 @@ def _hay_no_muerto(owner: Any, ctx: Any) -> bool:
 
 
 def _ejecutar_efecto(owner: Any, efecto: str, ctx: Any, rng: Any) -> None:
-    from .features import ClericFeatures
     rasgo = _rasgo_cleric(owner)
     if rasgo is None:
         return
-    wis_mod = owner.abilities.mod("wis")
-    dc = 8 + wis_mod + (2 + (rasgo.level - 1) // 4)  # spell_save_dc
-    # Divine Spark dados
-    from ....core.classes import divine_spark_dice
-    spark_dice = divine_spark_dice(rasgo.level)  # "1d8", "2d8", etc.
+    # Usar propiedades cacheadas del rasgo base
+    dc = rasgo.spell_save_dc
+    spark_dice = rasgo.divine_spark_dice
 
     # Opciones base (siempre usan rasgo base)
     if efecto == "spark_heal":
-        _divine_spark_heal(owner, ctx, rng, wis_mod, spark_dice, dc)
+        _divine_spark_heal(owner, ctx, rng, rasgo._cached_wis_mod or 0, spark_dice, dc)
     elif efecto == "spark_damage":
-        _divine_spark_damage(owner, ctx, rng, wis_mod, spark_dice, dc)
+        _divine_spark_damage(owner, ctx, rng, rasgo._cached_wis_mod or 0, spark_dice, dc)
     elif efecto == "turn_undead":
-        _turn_undead(owner, ctx, rng, wis_mod, dc, rasgo.level)
+        _turn_undead(owner, ctx, rng, rasgo._cached_wis_mod or 0, dc, rasgo.level)
     # Opciones de subclase (delegar al trait de dominio via registry)
     elif efecto in _CHANNEL_DIVINITY_OPTIONS:
         _, execute_fn = _CHANNEL_DIVINITY_OPTIONS[efecto]
@@ -272,7 +268,6 @@ def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
     """
     # Verificar Supreme Healing
     supreme_healing = False
-    from .subclasses.life import LifeFeatures
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LifeFeatures) and trait.supreme_healing:
             supreme_healing = True
@@ -393,7 +388,6 @@ def _turn_undead(owner: Any, ctx: Any, rng: Any, wis_mod: int,
 
 def _preserve_life(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Preserve Life (Life Domain): cura pool de 5*nivel entre aliados heridos."""
-    from .subclasses.life import LifeFeatures
     life_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LifeFeatures):
@@ -487,8 +481,6 @@ def _lanzar_sin_espacio(owner: Any, spell: Any, ctx: Any, rng: Any) -> None:
 
 def _radiance_of_the_dawn(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Radiance of the Dawn (Light Domain): 2d10 + nivel, salvación CON (mitad), solo enemigos."""
-    # Buscar el rasgo LightFeatures
-    from .subclasses.light import LightFeatures
     light_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LightFeatures):
@@ -501,7 +493,6 @@ def _radiance_of_the_dawn(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _corona_of_light(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Corona of Light (Light Domain): acción Mágica, 10 rondas o hasta caer a 0 PG."""
-    from .subclasses.light import LightFeatures
     light_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, LightFeatures):
@@ -514,7 +505,6 @@ def _corona_of_light(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _arcane_abjuration(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Arcane Abjuration (Arcana Domain): celestial/elemental/fey/fiend, salvación SAB."""
-    from .subclasses.arcana import ArcanaFeatures
     arcana_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, ArcanaFeatures):
@@ -527,7 +517,6 @@ def _arcane_abjuration(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _order_demand(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Order's Demand (Order Domain): Encantado hasta final siguiente turno del Clérigo o daño."""
-    from .subclasses.order import OrderFeatures
     order_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, OrderFeatures):
@@ -540,7 +529,6 @@ def _order_demand(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _invoke_duplicity(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Invoke Duplicity (Trickery Domain): duplicado ilusorio 10 rondas, Ventaja en ataques de hechizo."""
-    from .subclasses.trickery import TrickeryFeatures
     trickery_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TrickeryFeatures):
@@ -553,7 +541,6 @@ def _invoke_duplicity(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _cloak_of_shadows(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Cloak of Shadows (Trickery Domain): Invisible 2 rondas con breaks."""
-    from .subclasses.trickery import TrickeryFeatures
     trickery_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TrickeryFeatures):
@@ -566,7 +553,6 @@ def _cloak_of_shadows(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _twilight_sanctuary(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Twilight Sanctuary (Twilight Domain): esfera 30 ft, 10 rondas, PG temporales."""
-    from .subclasses.twilight import TwilightFeatures
     twilight_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TwilightFeatures):
@@ -579,7 +565,6 @@ def _twilight_sanctuary(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _guided_strike(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """Guided Strike (War Domain): +10 a tirada de ataque tras ver el resultado."""
-    from .subclasses.war import WarFeatures
     war_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, WarFeatures):
@@ -590,12 +575,7 @@ def _guided_strike(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     # Guided Strike se aplica en el hook after_attack_roll, no aquí.
     # Esta función solo gasta el uso de Canalizar Divinidad.
     # El +10 se aplica via WarFeatures.apply_guided_strike cuando se dispara el hook.
-    from .features import ClericFeatures
-    rasgo_base = None
-    for trait in getattr(owner, "traits", None) or ():
-        if isinstance(trait, ClericFeatures):
-            rasgo_base = trait
-            break
+    rasgo_base = rasgo
     if rasgo_base is not None:
         rasgo_base.use_channel_divinity(rng)
     _log_line(ctx, f"{owner.name} usa Guided Strike (Canalizar Divinidad)")
@@ -603,7 +583,6 @@ def _guided_strike(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 def _war_gods_blessing(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
     """War God's Blessing (War Domain): aliado +10 a siguiente ataque o salvación."""
-    from .subclasses.war import WarFeatures
     war_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, WarFeatures):

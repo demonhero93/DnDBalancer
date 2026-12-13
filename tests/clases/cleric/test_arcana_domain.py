@@ -702,5 +702,19 @@ def test_clerico_base_life_light_no_cambian_rng():
     assert len(pj_arcana.traits) >= 2
 
 
+# ---------------------------------------------------------------------------
+# 10) Divine Strike (nivel 8): radiante/necrótico (base)
+# ---------------------------------------------------------------------------
+
+def test_divine_strike_damage_types_arcana_domain():
+    """Arcana Domain: Divine Strike usa radiante/necrótico (base, no override)."""
+    pj = _pj_arcana_abj(8)
+    rasgo_base = next(t for t in pj.traits if t.name == "Clérigo")
+
+    # Verificar que divine_strike_damage_types es el base (necrótico/radiante)
+    expected = (("necrotic", "necrótico"), ("radiant", "radiante"))
+    assert rasgo_base.divine_strike_damage_types == expected
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
