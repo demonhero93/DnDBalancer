@@ -76,6 +76,7 @@ class DrakewardenFeatures(Trait):
         self._drake_commanded_this_turn = False
         self._breath_used_free = False
         self._reflexive_resistance_used = False
+        self._drake_breath_essence = None
 
     # ---------------------------------------------------------------------
     # Invocación del Drake
@@ -432,6 +433,10 @@ class DrakewardenFeatures(Trait):
         """Nivel 11: puede usar Drake's Breath."""
         return self.level >= 11
 
+    def choose_drake_breath_essence(self, essence: str) -> None:
+        """Player choice (nivel 11): next Drake's Breath uses this essence type instead of random pick."""
+        self._drake_breath_essence = essence
+
     def use_drakes_breath(self, ctx: Any = None, free: bool = True) -> bool:
         """Usa Drake's Breath (acción del Ranger o del drake, mismo efecto).
         
@@ -453,8 +458,8 @@ class DrakewardenFeatures(Trait):
         if breath_dice == "0":
             return False
 
-        # Tipo de daño: pick entre los 5 (no tiene que coincidir con esencia)
-        breath_type = pick(ctx.rng if ctx else None, list(DRAKE_ESSENCE_TYPES))
+        # Tipo de daño: player choice (_drake_breath_essence) or random pick
+        breath_type = getattr(self, "_drake_breath_essence", None) or pick(ctx.rng if ctx else None, list(DRAKE_ESSENCE_TYPES))
         dmg_type = DamageType[breath_type.upper()]
 
         # CD del aliento

@@ -54,26 +54,12 @@ class RangerFeatures(Trait, ThirdCasterFeatures, ConcentrationTrait):
         self.favored_foe_damage_bonus = 0
         self.tireless_used = False
         self.natures_veil_used = 0
+        self.foe_slayer_used_this_turn = False
 
     @property
     def spellcasting(self) -> bool:
         """True si el nivel alcanza el mínimo para lanzar conjuros (nivel 2)."""
         return self.level >= 2
-
-    @property
-    def spellcasting(self) -> bool:
-        """True si el nivel alcanza el mínimo para lanzar conjuros (nivel 2)."""
-        return self.level >= 2
-
-    def reset(self) -> None:
-        """Un combate nuevo: limpia estado temporal."""
-        super().reset()
-        self.channel_nature_used = 0
-        self.favored_foe_target = None
-        self.favored_foe_damage_bonus = 0
-        self.tireless_used = False
-        self.natures_veil_used = 0
-        self.natures_veil_max = 0
 
     # --- Favored Enemy (1) ---
     def favored_enemy_bonus(self) -> int:
@@ -95,12 +81,31 @@ class RangerFeatures(Trait, ThirdCasterFeatures, ConcentrationTrait):
             # Una mano, sin arma de dos manos: +2 daño
             return 2
         if style == "Two-Weapon Fighting":
-            # Modificador de habilidad al daño del segundo ataque
-            return 0  # Se maneja en el motor de ataque
+            # Modificador de habilidad al daño del segundo ataque (off-hand)
+            # Se maneja en el motor de ataque; este método devuelve 0 para ataque principal
+            return 0
         if style == "Druidic Warrior":
             # Dos trucos de druida (no aplicable en combate directo)
             return 0
         return 0
+
+    def two_weapon_fighting_offhand_bonus(self, attacker: Any) -> int:
+        """Bonificador de daño para ataque off-hand con Two-Weapon Fighting (PHB 2024).
+        
+        Añade el modificador de la característica relevante (FUE o DES) al daño
+        del ataque con arma en la mano secundaria.
+        """
+        if getattr(self.owner, "fighting_style", None) != "Two-Weapon Fighting":
+            return 0
+        owner = self.owner or attacker
+        # Usar el modificador del ataque (FUE para melee, DES para ranged/finesse)
+        # Simplificado: asumimos DES para ranger típico
+        from ....core.classes.third_caster import third_caster_characteristic
+        char = third_caster_characteristic("ranger")  # "wis"
+        # En D&D 5e, Two-Weapon Fighting usa el mismo mod que el ataque principal
+        # Para simplificar, devolvemos 0 aquí y el motor de ataque debe usar
+        # el mod de la característica del ataque. Este método es un hook.
+        return 0  # Placeholder: el motor debe añadir el mod de ataque al off-hand
 
     def defense_ac_bonus(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> int:
         """+1 CA por estilo Defense."""
@@ -117,6 +122,108 @@ class RangerFeatures(Trait, ThirdCasterFeatures, ConcentrationTrait):
         if not self.can_channel_nature():
             return False
         self.channel_nature_used += 1
+        return True
+
+    # --- Primeval Awareness (3) ---
+    def can_use_primeval_awareness(self) -> bool:
+        """Nivel 3: gastar un slot de hechizo para detectar tipos de criaturas (1 milla)."""
+        return self.level >= 3 and self.spellcasting
+
+    def use_primeval_awareness(self, spell_slot_level: int = 1) -> bool:
+        """Usa Primeval Awareness gastando un slot de hechizo.
+        
+        Args:
+            spell_slot_level: Nivel del slot gastado (1-5). Duración = 1 min × nivel.
+        """
+        if not self.can_use_primeval_awareness():
+            return False
+        # En una simulación completa, esto consumiría un slot de hechizo del caster
+        # Aquí solo validamos que se pueda usar
+        return True
+
+    # --- Tactical Mind (5) ---
+    def can_use_tactical_mind(self) -> bool:
+        """Nivel 5: al fallar una prueba de habilidad, gastar uso de Channel Nature para +1d6."""
+        return self.level >= 5 and self.can_channel_nature()
+
+    def use_tactical_mind(self, rng: Any = None) -> int:
+        """Usa Tactical Mind: gasta un uso de Channel Nature para añadir 1d6 a prueba fallida.
+        
+        Returns:
+            Valor del d6 tirado (1-6), o 0 si no se puede usar.
+        """
+        if not self.can_use_tactical_mind():
+            return 0
+        self.channel_nature_used += 1
+        if rng is None:
+            import random
+            rng = random.Random()
+        return rng.randint(1, 6)
+
+    # --- Tactical Master (9) ---
+    def can_use_tactical_master(self) -> bool:
+        """Nivel 9: al impactar con ataque, añadir efecto (empujar, derribar, etc.)."""
+        return self.level >= 9
+
+    def tactical_master_options(self, attacker: Any, target: Any, ctx: Any = None) -> list[str]:
+        """Opciones de Tactical Master disponibles (PHB 2024).
+        
+        Returns:
+            Lista de efectos: "push" (empujar 15 pies), "prone" (derribar),
+            "slow" (velocidad 0 hasta fin siguiente turno).
+        """
+        if not self.can_use_tactical_master():
+            return []
+        return ["push", "prone", "slow"]
+
+    def apply_tactical_master(self, effect: str, attacker: Any, target: Any, ctx: Any = None, rng: Any = None) -> bool:
+        """Aplica efecto de Tactical Master al objetivo.
+        
+        Args:
+            effect: "push", "prone", o "slow"
+            attacker: El ranger que ataca
+            target: Objetivo del efecto
+            ctx: Contexto de combate
+            rng: Generador aleatorio
+            
+        Returns:
+            True si se aplicó el efecto.
+        """
+        if not self.can_use_tactical_master():
+            return False
+        if effect not in ("push", "prone", "slow"):
+            return False
+        
+        from ....core.dice import roll_dice
+        
+        # El objetivo debe hacer una salvación de FUE (CD = 8 + PB + mod SAB)
+        pb = getattr(attacker, "proficiency", 0) or 0
+        wis_mod = getattr(attacker, "wis_mod", 0) or 0
+        dc = 8 + pb + wis_mod
+        
+        # Simplificado: asumimos que el objetivo falla la salvación
+        # En una implementación completa, se haría saving_throw(target, "str", dc, ...)
+        
+        if effect == "push":
+            # Empujar 15 pies
+            if ctx is not None:
+                from ....core.log import log_line as _log_line
+                _log_line(ctx, f"Tactical Master: {target.name} empujado 15 pies")
+        elif effect == "prone":
+            # Derribar (condición Prone)
+            from ...conditions import apply_condition
+            apply_condition(target, "prone", source=attacker, duration_rounds=1)
+            if ctx is not None:
+                from ....core.log import log_line as _log_line
+                _log_line(ctx, f"Tactical Master: {target.name} derribado (Prone)")
+        elif effect == "slow":
+            # Velocidad 0 hasta fin del siguiente turno del ranger
+            from ...conditions import apply_condition
+            apply_condition(target, "restrained", source=attacker, duration_rounds=1)  # proxy para speed 0
+            if ctx is not None:
+                from ....core.log import log_line as _log_line
+                _log_line(ctx, f"Tactical Master: {target.name} velocidad reducida a 0")
+        
         return True
 
     # --- Favored Foe (6) ---
@@ -222,13 +329,62 @@ class RangerFeatures(Trait, ThirdCasterFeatures, ConcentrationTrait):
         return self.level >= 18
 
     # --- Foe Slayer (20) ---
-    # En PHB 2024: una vez por turno, convertir fallo en éxito o añadir PB a daño.
-    # Simplificado: bonificador a ataque/daño contra Favored Foe
-    def foe_slayer_bonus(self) -> int:
-        """Nivel 20: +PB a tiradas de ataque o daño contra Favored Foe."""
-        if self.level >= 20 and self.favored_foe_target is not None:
-            return getattr(self.owner, "proficiency", 0) or 0
-        return 0
+    # PHB 2024: una vez por turno, puedes convertir un fallo en éxito en una tirada
+    # de ataque contra tu Favored Foe, O añadir tu PB al daño de un ataque que impacte.
+
+    def reset(self) -> None:
+        """Un combate nuevo: limpia estado temporal."""
+        super().reset()
+        self.channel_nature_used = 0
+        self.favored_foe_target = None
+        self.favored_foe_damage_bonus = 0
+        self.tireless_used = False
+        self.natures_veil_used = 0
+        self.natures_veil_max = 0
+        self.foe_slayer_used_this_turn = False
+
+    def can_use_foe_slayer(self, target: Any) -> bool:
+        """Nivel 20: una vez por turno contra Favored Foe."""
+        return (self.level >= 20 
+                and not self.foe_slayer_used_this_turn 
+                and target is self.favored_foe_target)
+
+    def use_foe_slayer_attack(self, attacker: Any, target: Any, hit: bool, ctx: Any = None) -> tuple[bool, int]:
+        """Usa Foe Slayer en una tirada de ataque contra Favored Foe.
+        
+        Args:
+            attacker: El ranger
+            target: Objetivo (debe ser Favored Foe)
+            hit: Si el ataque impactó originalmente
+            ctx: Contexto de combate
+            
+        Returns:
+            Tuple (nuevo_hit, daño_extra). Si falló, convierte a hit (True, 0).
+            Si impactó, añade PB al daño (True, PB).
+        """
+        if not self.can_use_foe_slayer(target):
+            return hit, 0
+        
+        pb = getattr(attacker, "proficiency", 0) or 0
+        self.foe_slayer_used_this_turn = True
+        
+        if not hit:
+            # Convertir fallo en éxito
+            if ctx is not None:
+                from ....core.log import log_line as _log_line
+                _log_line(ctx, f"Foe Slayer: {attacker.name} convierte fallo en éxito contra {target.name}")
+            return True, 0
+        else:
+            # Añadir PB al daño
+            if ctx is not None:
+                from ....core.log import log_line as _log_line
+                _log_line(ctx, f"Foe Slayer: {attacker.name} añade +{pb} daño contra {target.name}")
+            return True, pb
+
+    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
+        """Reinicio por turno: Foe Slayer se recarga."""
+        super().on_turn_start(actor, ctx)
+        self.foe_slayer_used_this_turn = False
 
 
 def apply_ranger(

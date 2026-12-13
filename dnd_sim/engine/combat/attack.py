@@ -125,6 +125,22 @@ def _oportunidad_contra_bando(target: Any, attacker: Any, *,
                 metodo(attacker, target, ctx=ctx, rng=rng, log=log)
 
 
+def _pre_resolve_attack_range(attacker: Any, atk: Any, ctx: Any, rng: Any) -> None:
+    """Hook: permite a los rasgos del atacante modificar el ataque antes de resolver el rango.
+
+    Duck-typing: cada rasgo del atacante puede definir
+    ``pre_resolve_attack_range(attacker, atk, *, ctx, rng)``.
+    Se llama ANTES de ``resolve_attack_range`` para que cambios en
+    ``atk.range_type`` afecten la resolución de rango.
+    """
+    if attacker is None or atk is None or ctx is None or rng is None:
+        return
+    for rasgo in (getattr(attacker, "traits", None) or []):
+        metodo = getattr(rasgo, "pre_resolve_attack_range", None)
+        if callable(metodo):
+            metodo(attacker, atk, ctx=ctx, rng=rng)
+
+
 def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any,
                       ctx: Any, rng: Any) -> Any:
     """Primer resultado no-None de ``sustituir_ataque`` de los rasgos.
@@ -325,6 +341,8 @@ def _preparar_tirada(
             state.attacked_this_turn = True
         except Exception:
             pass
+    # (1) Hook: permite a los rasgos modificar el ataque antes de resolver rango.
+    _pre_resolve_attack_range(attacker, atk, ctx, rng)
     # (1) Rango resuelto.
     rango = resolve_attack_range(atk, rng)
     # (2) Estado de distancia del atacante.

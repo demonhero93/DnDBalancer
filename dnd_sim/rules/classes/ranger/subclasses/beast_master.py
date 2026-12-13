@@ -268,11 +268,9 @@ class BeastMasterFeatures(Trait):
             # Verificar que la bestia tenga el ataque
             for atk in self.companion.attacks:
                 if atk.name == "Beast's Strike":
-                    # Nivel 7: elegir Force en lugar de tipo normal (pick uniforme)
-                    if self.level >= 7:
-                        if pick([True, False], ctx.rng if ctx else None):
-                            atk.damage_type = DamageType.FORCE
-                            self._force_damage_chosen = True
+                    # Nivel 7: elegir Force en lugar de tipo normal (player choice via flag)
+                    if self.level >= 7 and self._force_damage_chosen:
+                        atk.damage_type = DamageType.FORCE
 
                     # Realizar el ataque
                     attack_roll(
@@ -325,6 +323,10 @@ class BeastMasterFeatures(Trait):
         inflict_damage(target, extra, DamageType.FORCE, ctx, attacker=self.companion)
 
     # --- Nivel 7: Exceptional Training ---
+    def choose_beasts_strike_force_damage(self, use_force: bool) -> None:
+        """Player choice (nivel 7): next Beast's Strike uses force damage instead of normal type."""
+        self._force_damage_chosen = use_force
+
     def beast_bonus_action_options(self) -> list[str]:
         """Acciones de Bonus Action propia de la bestia (nivel 7): Dodge, Help."""
         # Dash y Disengage no tienen efecto sin posiciones

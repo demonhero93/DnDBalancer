@@ -20,6 +20,11 @@ def get_ranger_subclass(name: str) -> Callable[[Any, int], Any] | None:
 from .beast_master import apply_beast_master
 from .hunter import apply_hunter
 from .drakewarden import apply_drakewarden
+from .fey_wanderer import apply_fey_wanderer
+from .gloom_stalker import apply_gloom_stalker
+from .horizon_walker import apply_horizon_walker
+from .monster_slayer import apply_monster_slayer
+from .swarmkeeper import apply_swarmkeeper
 
 __all__ = [
     "register_ranger_subclass",
@@ -27,4 +32,9 @@ __all__ = [
     "apply_beast_master",
     "apply_hunter",
     "apply_drakewarden",
+    "apply_fey_wanderer",
+    "apply_gloom_stalker",
+    "apply_horizon_walker",
+    "apply_monster_slayer",
+    "apply_swarmkeeper",
 ]

@@ -206,15 +206,6 @@ PRIMAL_COMPANION_SENSES: dict[str, tuple[str, int]] = {
 }
 
 
-def _clamp(level: int) -> int:
-    """Clamp level to 1-20."""
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
-
 def proficiency_bonus(level: int) -> int:
     """PB por nivel: 1-4:+2, 5-8:+3, 9-12:+4, 13-16:+5, 17-20:+6."""
     lvl = _clamp(level)
@@ -390,7 +381,6 @@ __all__ = [
     # Drake Companion
     "DRAKE_ESSENCE_TYPES",
     # Funciones
-    "_clamp",
     "channel_nature_uses",
     "ranger_prepared_spells",
     "ranger_extra_attacks_for",

@@ -16,7 +16,7 @@ from enum import Enum
 from typing import Any
 
 from .....core.dice import roll_dice
-from .....core.enums import DamageType
+from .....core.enums import AttackRange, DamageType
 from .....model.attack import Attack
 from ..features import RangerFeatures
 from .....core.proficiency import proficiency_bonus
@@ -70,6 +70,12 @@ class HunterFeatures(Trait):
 
     def reset(self) -> None:
         """Nuevo combate: limpia estado temporal."""
+        self._colossus_slayer_used = False
+        self._multiattack_defense_count = 0
+        self._uncanny_dodge_used = False
+
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
+        """Al empezar el turno, resetear estado por turno."""
         self._colossus_slayer_used = False
         self._multiattack_defense_count = 0
         self._uncanny_dodge_used = False
@@ -197,6 +203,132 @@ class HunterFeatures(Trait):
         return damage
 
 
+def _get_hunter_trait(actor: Any) -> HunterFeatures | None:
+    """Obtiene el rasgo HunterFeatures del actor."""
+    for trait in getattr(actor, "traits", []) or []:
+        if isinstance(trait, HunterFeatures):
+            return trait
+    return None
+
+
+class VolleyAction(CombatAction):
+    """Volley (Action): ataque a rango a todas las criaturas en 10 pies de un punto."""
+
+    def __init__(self) -> None:
+        self.name = "Volley"
+        self.action_type = ActionType.ACTION
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = kwargs.get("context") or kwargs.get("ctx")
+        if ctx is None:
+            for arg in args:
+                if hasattr(arg, "actor") and hasattr(arg, "rng"):
+                    ctx = arg
+                    break
+        if ctx is None:
+            return False
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        trait = _get_hunter_trait(actor)
+        return trait is not None and trait.level >= 11
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _get_hunter_trait(actor)
+        if trait is None:
+            return
+        # En simulación sin posiciones: ataca a todos los enemigos
+        targets = trait.volley(actor, context)
+        if not targets:
+            return
+        for target in targets:
+            # Hacer un ataque por objetivo
+            for atk in actor.attacks:
+                if atk.range_type == AttackRange.RANGED:
+                    from .....engine.combat import attack_roll
+                    attack_roll(actor, target, atk, getattr(context, "rng", None),
+                                log=getattr(context, "log", None), ctx=context)
+                    break
+
+
+class WhirlwindAttackAction(CombatAction):
+    """Whirlwind Attack (Action): ataque cuerpo a cuerpo a todas a 5 pies."""
+
+    def __init__(self) -> None:
+        self.name = "Whirlwind Attack"
+        self.action_type = ActionType.ACTION
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = kwargs.get("context") or kwargs.get("ctx")
+        if ctx is None:
+            for arg in args:
+                if hasattr(arg, "actor") and hasattr(arg, "rng"):
+                    ctx = arg
+                    break
+        if ctx is None:
+            return False
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        trait = _get_hunter_trait(actor)
+        return trait is not None and trait.level >= 11
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _get_hunter_trait(actor)
+        if trait is None:
+            return
+        targets = trait.whirlwind_attack(actor, context)
+        if not targets:
+            return
+        for target in targets:
+            for atk in actor.attacks:
+                if atk.range_type == AttackRange.MELEE:
+                    from .....engine.combat import attack_roll
+                    attack_roll(actor, target, atk, getattr(context, "rng", None),
+                                log=getattr(context, "log", None), ctx=context)
+                    break
+
+
+class StandAgainstTideAction(CombatAction):
+    """Stand Against the Tide (Reaction): forzar a atacante a atacar a otro."""
+
+    def __init__(self) -> None:
+        self.name = "Stand Against the Tide"
+        self.action_type = ActionType.REACTION
+
+    def can_use(self, *args: Any, **kwargs: Any) -> bool:
+        if not super().can_use(*args, **kwargs):
+            return False
+        ctx = kwargs.get("context") or kwargs.get("ctx")
+        if ctx is None:
+            for arg in args:
+                if hasattr(arg, "actor") and hasattr(arg, "rng"):
+                    ctx = arg
+                    break
+        if ctx is None:
+            return False
+        actor = getattr(ctx, "actor", None)
+        if actor is None:
+            return False
+        trait = _get_hunter_trait(actor)
+        return trait is not None and trait.level >= 15 and trait.superior_defense == SuperiorDefense.STAND_AGAINST_TIDE
+
+    def execute(self, context: Any) -> None:
+        actor = context.actor
+        trait = _get_hunter_trait(actor)
+        if trait is None:
+            return
+        attacker = getattr(context, "attacker", None)
+        if attacker:
+            trait.stand_against_tide(attacker, context)
+
+
 def apply_hunter(pj: Any, level: int | None = None) -> HunterFeatures:
     """Aplica la subclase Hunter al Ranger."""
     lvl = level if level is not None else getattr(pj, "level", 3)
@@ -209,6 +341,12 @@ def apply_hunter(pj: Any, level: int | None = None) -> HunterFeatures:
     )
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", []) or []) + [trait]
+
+    # Registrar acciones de combate
+    if lvl >= 11:
+        pj.actions = list(getattr(pj, "actions", []) or []) + [VolleyAction(), WhirlwindAttackAction()]
+    if lvl >= 15:
+        pj.actions = list(pj.actions) + [StandAgainstTideAction()]
 
     return trait
 

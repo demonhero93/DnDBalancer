@@ -117,7 +117,12 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/ranger/features.py · 287 · Rasgos base del Ranger (PHB 2024). · RangerFeatures, apply_ranger
 - dnd_sim/rules/classes/ranger/subclasses/beast_master.py · 408 · Beast Master (PHB 2024) – Ranger Subclass: Primal Companion. · BeastMasterFeatures, apply_beast_master
 - dnd_sim/rules/classes/ranger/subclasses/drakewarden.py · 675 · Drakewarden (Ranger, Fizban's Treasury of Dragons) – Subclase con Drake Companion. · DrakewardenFeatures, CommandDrakeAction, DrakesBreathAction, apply_drakewarden
-- dnd_sim/rules/classes/ranger/subclasses/hunter.py · 218 · Hunter (PHB 2024) – Ranger Subclass. · HunterPrey, DefensiveTactic, SuperiorDefense, HunterFeatures, apply_hunter
+- dnd_sim/rules/classes/ranger/subclasses/fey_wanderer.py · 560 · Fey Wanderer (Ranger, Tasha's Cauldron of Everything / PHB 2024) – Subclase feérica. · FeyWandererFeatures, CommandFeySpiritAction, MistyWandererAction, FeyReinforcementsAction, apply_fey_wanderer
+- dnd_sim/rules/classes/ranger/subclasses/gloom_stalker.py · 231 · Gloom Stalker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de acecho en la oscuridad. · GloomStalkerFeatures, apply_gloom_stalker
+- dnd_sim/rules/classes/ranger/subclasses/horizon_walker.py · 396 · Horizon Walker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de caminante planar. · HorizonWalkerFeatures, PlanarWarriorAction, EtherealStepAction, DetectPortalAction, apply_horizon_walker
+- dnd_sim/rules/classes/ranger/subclasses/hunter.py · 356 · Hunter (PHB 2024) – Ranger Subclass. · HunterPrey, DefensiveTactic, SuperiorDefense, HunterFeatures, VolleyAction, WhirlwindAttackAction
+- dnd_sim/rules/classes/ranger/subclasses/monster_slayer.py · 469 · Monster Slayer (PHB 2024) – Ranger Subclass: cazador de monstruos sobrenaturales. · MonsterSlayerFeatures, HuntersSenseAction, SlayersPreyAction, MagicUsersNemesisAction, SlayersCounterAction, apply_monster_slayer
+- dnd_sim/rules/classes/ranger/subclasses/swarmkeeper.py · 487 · Swarmkeeper (Ranger, Tasha's Cauldron of Everything / PHB 2024) – Subclase de enjambre. · SwarmkeeperFeatures, WrithingTideAction, SwarmkeepersDefenseAction, SwarmkeepersCounterAction, apply_swarmkeeper
 - dnd_sim/rules/classes/rogue/actions.py · 112 · Acciones bonus del Pícaro: Cunning Action (Hide) y Steady Aim. · CunningHideAction, SteadyAimAction
 - dnd_sim/rules/classes/rogue/features.py · 671 · Clase Rogue (Pícaro, PHB 2024): rasgos base y acciones. · RogueFeatures, apply_rogue
 - dnd_sim/rules/classes/rogue/subclasses/arcane_trickster.py · 398 · Subclase Arcane Trickster (Pícaro, PHB 2024). · MAGICAL_AMBUSH_LEVEL, VERSATILE_TRICKSTER_LEVEL, SPELL_THIEF_LEVEL, MAGE_HAND, ARCANE_TRICKSTER_SPELLS, ArcaneTricksterFeatures
@@ -170,8 +175,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/monk/subclasses/__init__.py · 74 · Subclases del Monje. · —
 - dnd_sim/rules/classes/paladin/__init__.py · 122 · Paquete de la clase Paladín: código base + registro de sus subclases. · PALADIN_SPELLS, PALADIN_CLASS
 - dnd_sim/rules/classes/paladin/subclasses/__init__.py · 60 · Registro de subclases de Paladín (PHB 2024 + XGTE). · register_paladin_subclass, get_paladin_subclass
-- dnd_sim/rules/classes/ranger/__init__.py · 80 · Paquete de la clase Ranger: código base + registro de sus subclases. · RANGER_SPELLS, RANGER_CLASS
-- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 30 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
+- dnd_sim/rules/classes/ranger/__init__.py · 92 · Paquete de la clase Ranger: código base + registro de sus subclases. · RANGER_SPELLS, RANGER_CLASS
+- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 40 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
 - dnd_sim/rules/spells/__init__.py · 106 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —

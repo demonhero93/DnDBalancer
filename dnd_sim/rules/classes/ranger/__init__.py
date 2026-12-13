@@ -18,14 +18,19 @@ from .subclasses import (
     apply_beast_master,
     apply_hunter,
     apply_drakewarden,
+    apply_horizon_walker,
 )
+from ....core.classes.ranger import make_ranger_spellcasting_def
 from ....core.classes.ranger import make_ranger_spellcasting_def
 
 # Subclases PHB 2024 (se registran al importar sus módulos)
 from .subclasses import beast_master  # noqa: F401
 from .subclasses import hunter  # noqa: F401
-# Subclase Fizban's (no PHB 2024)
-from .subclasses import drakewarden  # noqa: F401
+# Subclases Xanathar's / PHB 2024
+from .subclasses import drakewarden  # noqa: F401 (Fizban's)
+from .subclasses import fey_wanderer  # noqa: F401
+from .subclasses import gloom_stalker  # noqa: F401
+from .subclasses import horizon_walker  # noqa: F401
 
 #: Definición de lanzamiento del Ranger (PHB 2024): half caster, WIS, lista ``ranger``.
 from ....core.spellcasting import SpellcastingDef
@@ -70,6 +75,12 @@ RANGER_CLASS = register_class(ClassDef(
             apply=apply_drakewarden,
             min_level=3,
         ),
+        "horizon_walker": SubclassDef(
+            name="Horizon Walker",
+            class_name="ranger",
+            apply=apply_horizon_walker,
+            min_level=3,
+        ),
     },
     spellcasting=RANGER_SPELLS,
 ))
@@ -77,4 +88,5 @@ RANGER_CLASS = register_class(ClassDef(
 __all__ = ["RANGER_CLASS", "RangerFeatures", "apply_ranger",
            "register_ranger_subclass", "get_ranger_subclass",
            "apply_beast_master", "apply_hunter", "apply_drakewarden",
+           "apply_fey_wanderer", "apply_gloom_stalker", "apply_horizon_walker",
            "RANGER_SPELLS"]
