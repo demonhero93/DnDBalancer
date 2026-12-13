@@ -1404,3 +1404,21 @@ O42b — Extraer lo común del compañero (2026-12-13)
                   siguiendo los mismos patrones (hooks on_turn_end, on_creature_death,
                   command_companion, reset) pero adaptados a sus reglas.
   Dudas/consultas API: (ninguna)
+
+O42c — Núcleo puro de escala del Drake Companion (2026-12-13)
+  Qué:          Añadido en core/classes/ranger.py las funciones puras para el Drake Companion
+                  según tabla 4.4 del prompt (Fizban's Treasury of Dragons).
+                  Funciones: drake_companion_max_hp, _ac, _bite_bonus, _bite_base_damage,
+                  _essence_dice, _size, _breath_dice, _breath_dc, DRAKE_ESSENCE_TYPES.
+                  Fórmulas: PG = 5 + 5×nivel; CA = 14 + PB; Bono mordisco = +3 + PB;
+                  Daño base = 1d6 + PB; Dados esencia: 0 (3-6), 1d6 (7-14), 2d6 (15+);
+                  Tamaño: Small (3-6), Medium (7-14), Large (15+);
+                  Aliento: 0 (3-10), 8d6 (11-14), 10d6 (15+); CD = 8 + PB + mod SAB.
+  Ficheros:     dnd_sim/core/classes/ranger.py,
+                  tests/clases/ranger/test_drake_companion_core.py (200 tests)
+  Verificación: arquitectura 3 OK; suite 3417 OK (3217 + 200); capas OK; dorado OK
+  Commit:       "O42c: núcleo puro de escala del Drake Companion"
+  Decisiones:   Core puro: cero imports internos, solo funciones y constantes.
+                  Tests parametrizados con tabla 4.4 del prompt (niveles 3,5,7,11,15,20)
+                  y todos los niveles 3–20 para cada función.
+  Dudas/consultas API: (ninguna; todo en core, sin API)

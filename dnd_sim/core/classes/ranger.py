@@ -162,6 +162,211 @@ def make_ranger_spellcasting_def(
     )
 
 
+# =============================================================================
+# PRIMAL COMPANION (PHB 2024) — datos y funciones puras
+# =============================================================================
+
+#: Tipos de bestia disponibles
+PRIMAL_COMPANION_KINDS: tuple[str, ...] = ("land", "sea", "sky")
+
+#: Tipos de daño elegibles por bestia al invocar
+PRIMAL_COMPANION_DAMAGE_TYPES: dict[str, tuple[str, ...]] = {
+    "land": ("bludgeoning", "piercing", "slashing"),
+    "sea": ("bludgeoning", "piercing"),
+    "sky": ("slashing",),
+}
+
+#: Tamaño por bestia
+PRIMAL_COMPANION_SIZE: dict[str, str] = {
+    "land": "medium",
+    "sea": "medium",
+    "sky": "small",
+}
+
+#: Velocidades por bestia (ft)
+PRIMAL_COMPANION_SPEEDS: dict[str, dict[str, int]] = {
+    "land": {"walk": 40, "climb": 40},
+    "sea": {"walk": 5, "swim": 60},
+    "sky": {"walk": 10, "fly": 60},
+}
+
+#: Habilidades base por bestia (antes de Primal Bond: solo mods, sin PB)
+PRIMAL_COMPANION_ABILITIES: dict[str, tuple[int, int, int, int, int, int]] = {
+    # STR, DEX, CON, INT, WIS, CHA
+    "land": (14, 14, 15, 8, 14, 11),
+    "sea": (14, 14, 15, 8, 14, 11),  # DES 14 (libro/DDB discrepan; usar 14)
+    "sky": (6, 16, 13, 8, 14, 11),
+}
+
+#: Sentidos por bestia
+PRIMAL_COMPANION_SENSES: dict[str, tuple[str, int]] = {
+    "land": ("darkvision", 60),
+    "sea": ("darkvision", 90),
+    "sky": ("darkvision", 60),
+}
+
+
+def _clamp(level: int) -> int:
+    """Clamp level to 1-20."""
+    try:
+        value = int(level)
+    except (TypeError, ValueError):
+        value = MIN_LEVEL
+    return max(MIN_LEVEL, min(MAX_LEVEL, value))
+
+
+def proficiency_bonus(level: int) -> int:
+    """PB por nivel: 1-4:+2, 5-8:+3, 9-12:+4, 13-16:+5, 17-20:+6."""
+    lvl = _clamp(level)
+    return 2 + (lvl - 1) // 4
+
+
+def primal_companion_max_hp(kind: str, ranger_level: int) -> int:
+    """PG máximos del Primal Companion.
+
+    Land/Sea: 5 + 5 × nivel Ranger
+    Sky: 4 + 4 × nivel Ranger
+    """
+    lvl = _clamp(ranger_level)
+    if kind == "sky":
+        return 4 + 4 * lvl
+    return 5 + 5 * lvl
+
+
+def primal_companion_ac(ranger_wis_mod: int) -> int:
+    """CA = 13 + mod SAB del Ranger (igual para las tres)."""
+    return 13 + ranger_wis_mod
+
+
+def primal_companion_attack_bonus(ranger_pb: int, ranger_wis_mod: int) -> int:
+    """Bono de ataque = PB + mod SAB del Ranger (es ataque con hechizo)."""
+    return ranger_pb + ranger_wis_mod
+
+
+def primal_companion_spell_save_dc(ranger_pb: int, ranger_wis_mod: int) -> int:
+    """CD de conjuros = 8 + PB + mod SAB del Ranger."""
+    return 8 + ranger_pb + ranger_wis_mod
+
+
+def primal_companion_beasts_strike_damage(
+    kind: str, ranger_wis_mod: int, damage_type: str
+) -> str:
+    """Cadena de daño para Beast's Strike.
+
+    Land: 1d8 + 2 + mod SAB (tipo elegido: bludgeoning/piercing/slashing)
+    Sea:  1d6 + 2 + mod SAB (tipo elegido: bludgeoning/piercing)
+    Sky:  1d4 + 3 + mod SAB (solo slashing)
+    """
+    if kind == "sky":
+        return f"1d4 + {3 + ranger_wis_mod}"
+    if kind == "sea":
+        return f"1d6 + {2 + ranger_wis_mod}"
+    return f"1d8 + {2 + ranger_wis_mod}"
+
+
+def primal_companion_abilities(kind: str) -> tuple[int, int, int, int, int, int]:
+    """Tupla (STR, DEX, CON, INT, WIS, CHA) para la bestia."""
+    return PRIMAL_COMPANION_ABILITIES[kind]
+
+
+def primal_companion_speed(kind: str, mode: str = "walk") -> int:
+    """Velocidad de la bestia en el modo indicado (walk/climb/swim/fly)."""
+    return PRIMAL_COMPANION_SPEEDS[kind].get(mode, 0)
+
+
+def primal_companion_size(kind: str) -> str:
+    """Tamaño de la bestia."""
+    return PRIMAL_COMPANION_SIZE[kind]
+
+
+def primal_companion_senses(kind: str) -> tuple[str, int]:
+    """Sentidos: (tipo, distancia)."""
+    return PRIMAL_COMPANION_SENSES[kind]
+
+
+def primal_companion_charge_extra_damage() -> str:
+    """Daño extra de Charge (Land): 1d6 del mismo tipo."""
+    return "1d6"
+
+
+# =============================================================================
+# DRAKE COMPANION (Fizban's Treasury of Dragons) — datos y funciones puras
+# =============================================================================
+
+#: Tipos de esencia dracónica disponibles
+DRAKE_ESSENCE_TYPES: tuple[str, ...] = ("acid", "cold", "fire", "lightning", "poison")
+
+
+def drake_companion_max_hp(ranger_level: int) -> int:
+    """PG máximos del Drake Companion: 5 + 5 × nivel Ranger (igual para todos)."""
+    lvl = _clamp(ranger_level)
+    return 5 + 5 * lvl
+
+
+def drake_companion_ac(ranger_pb: int) -> int:
+    """CA del Drake: 14 + PB del Ranger."""
+    return 14 + ranger_pb
+
+
+def drake_companion_bite_bonus(ranger_pb: int) -> int:
+    """Bono de ataque del Bite: +3 + PB del Ranger (NO usa ataque con hechizo)."""
+    return 3 + ranger_pb
+
+
+def drake_companion_bite_base_damage(ranger_pb: int) -> str:
+    """Daño base del Bite: 1d6 + PB."""
+    return f"1d6 + {ranger_pb}"
+
+
+def drake_companion_essence_dice(ranger_level: int) -> str:
+    """Dados extra de daño de esencia del Bite por nivel.
+    
+    Nivel 3-6: 0
+    Nivel 7-14: 1d6
+    Nivel 15+: 2d6
+    """
+    lvl = _clamp(ranger_level)
+    if lvl >= 15:
+        return "2d6"
+    if lvl >= 7:
+        return "1d6"
+    return "0"
+
+
+def drake_companion_size(ranger_level: int) -> str:
+    """Tamaño del Drake por nivel.
+    
+    Nivel 3-6: Small
+    Nivel 7-14: Medium
+    Nivel 15+: Large
+    """
+    lvl = _clamp(ranger_level)
+    if lvl >= 15:
+        return "large"
+    if lvl >= 7:
+        return "medium"
+    return "small"
+
+
+def drake_companion_breath_dice(ranger_level: int) -> str:
+    """Dados del aliento del Drake (Drake's Breath, nivel 11+).
+    
+    Nivel 11-14: 8d6
+    Nivel 15+: 10d6
+    """
+    lvl = _clamp(ranger_level)
+    if lvl >= 15:
+        return "10d6"
+    if lvl >= 11:
+        return "8d6"
+    return "0"
+
+
+def drake_companion_breath_dc(ranger_pb: int, ranger_wis_mod: int) -> int:
+    """CD del aliento: 8 + PB + mod SAB del Ranger."""
+    return 8 + ranger_pb + ranger_wis_mod
+
+
 __all__ = [
     # Constantes
     "MIN_LEVEL",
@@ -175,12 +380,41 @@ __all__ = [
     "RANGER_STYLES",
     "RANGER_FEATURES",
     "RANGER_SPELL_SLOTS",
+    # Primal Companion
+    "PRIMAL_COMPANION_KINDS",
+    "PRIMAL_COMPANION_DAMAGE_TYPES",
+    "PRIMAL_COMPANION_SIZE",
+    "PRIMAL_COMPANION_SPEEDS",
+    "PRIMAL_COMPANION_ABILITIES",
+    "PRIMAL_COMPANION_SENSES",
+    # Drake Companion
+    "DRAKE_ESSENCE_TYPES",
     # Funciones
     "_clamp",
     "channel_nature_uses",
     "ranger_prepared_spells",
     "ranger_extra_attacks_for",
     "make_ranger_spellcasting_def",
+    "proficiency_bonus",
+    "primal_companion_max_hp",
+    "primal_companion_ac",
+    "primal_companion_attack_bonus",
+    "primal_companion_spell_save_dc",
+    "primal_companion_beasts_strike_damage",
+    "primal_companion_abilities",
+    "primal_companion_speed",
+    "primal_companion_size",
+    "primal_companion_senses",
+    "primal_companion_charge_extra_damage",
+    # Drake Companion
+    "drake_companion_max_hp",
+    "drake_companion_ac",
+    "drake_companion_bite_bonus",
+    "drake_companion_bite_base_damage",
+    "drake_companion_essence_dice",
+    "drake_companion_size",
+    "drake_companion_breath_dice",
+    "drake_companion_breath_dc",
     # Re-export de third_caster
     "RANGER_HALF_CASTER_CANTRIPS",
     "RANGER_HALF_CASTER_PREPARED",
