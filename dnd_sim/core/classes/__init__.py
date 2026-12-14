@@ -5,6 +5,15 @@ from __future__ import annotations
 from importlib import import_module as _import_module
 
 __all__ = [
+    "BARD_ASI_LEVELS",
+    "BARD_EPIC_BOON_LEVEL",
+    "BARD_FEATURES",
+    "BARD_SAVES",
+    "BARD_SKILLS",
+    "BARD_SUBCLASS_FEATURE_LEVELS",
+    "BARD_SUBCLASS_LEVEL",
+    "BARD_EXPERTISE_LEVELS",
+    "BARD_MAGICAL_SECRETS_LEVELS",
     "BARBARIAN_FEATURES",
     "BARBARIAN_PRIMAL_SKILLS",
     "BARBARIAN_SKILLS",
@@ -58,6 +67,13 @@ __all__ = [
     "arcane_trickster_prepared",
     "arcane_shot_uses",
     "assassinate_extra_damage",
+    "bard_cantrips_known",
+    "bard_prepared_spells",
+    "bardic_inspiration_die",
+    "animating_performance_statblock",
+    "creative_crescendo_max_items",
+    "mote_of_potential_options",
+    "performance_of_creation_gp_value",
     "bulwark_targets",
     "cavalier_mark_extra_damage",
     "cavalier_mark_uses",
@@ -66,6 +82,7 @@ __all__ = [
     "champion_crit_threshold",
     "cleric_cantrips_known",
     "cleric_prepared_spells",
+    "countercharm",
     "cunning_strike_max_effects",
     "deflect_redirect_damage",
     "deflect_reduce_damage",
@@ -80,10 +97,13 @@ __all__ = [
     "fighting_spirit_temp_hp",
     "fighting_spirit_uses",
     "focus_points",
+    "font_of_inspiration",
     "giants_might_die_sides",
     "giants_might_uses",
     "heroic_rally_amount",
     "indomitable_uses",
+    "jack_of_all_trades",
+    "magical_secrets_count",
     "maneuvers_known_count",
     "martial_arts_die",
     "monk_save_dc",
@@ -98,10 +118,12 @@ __all__ = [
     "runic_shield_uses",
     "second_wind_uses",
     "sneak_attack_dice",
+    "song_of_rest_die",
     "spell_attack_bonus",
     "spell_save_dc",
     "stunning_strike_dc",
     "stroke_of_luck_uses",
+    "superior_inspiration",
     "superiority_die_sides",
     "superiority_dice_count",
     "unarmored_movement_bonus",
@@ -257,6 +279,34 @@ _PALADIN_EXPORTS = frozenset({
     "PALADIN_HALF_CASTER_PREPARED",
 })
 
+_BARD_EXPORTS = frozenset({
+    "BARD_ASI_LEVELS",
+    "BARD_EPIC_BOON_LEVEL",
+    "BARD_FEATURES",
+    "BARD_SAVES",
+    "BARD_SKILLS",
+    "BARD_SUBCLASS_FEATURE_LEVELS",
+    "BARD_SUBCLASS_LEVEL",
+    "BARD_EXPERTISE_LEVELS",
+    "BARD_MAGICAL_SECRETS_LEVELS",
+    "bard_cantrips_known",
+    "bard_prepared_spells",
+    "bardic_inspiration_die",
+    "font_of_inspiration",
+    "song_of_rest_die",
+    "jack_of_all_trades",
+    "countercharm",
+    "magical_secrets_count",
+    "superior_inspiration",
+    "spell_save_dc",
+    "spell_attack_bonus",
+    "_proficiency_bonus",
+    "mote_of_potential_options",
+    "performance_of_creation_gp_value",
+    "animating_performance_statblock",
+    "creative_crescendo_max_items",
+})
+
 _RANGER_EXPORTS = frozenset({
     "RANGER_ASI_LEVELS",
     "RANGER_EPIC_BOON_LEVEL",
@@ -306,7 +356,9 @@ def __getattr__(name: str):
     """Carga perezosamente el modulo que define cada nombre publico."""
     if name not in __all__ and name != "_clamp":
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    if name in _ROGUE_EXPORTS:
+    if name in _BARD_EXPORTS:
+        modulo = "bard"
+    elif name in _ROGUE_EXPORTS:
         modulo = "rogue"
     elif name in _BARBARIAN_EXPORTS:
         modulo = "barbarian"

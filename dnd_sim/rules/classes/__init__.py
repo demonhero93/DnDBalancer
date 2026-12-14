@@ -55,12 +55,18 @@ from .rogue import (AssassinFeatures, CunningHideAction,
                     apply_assassin, apply_inquisitive, apply_mastermind,
                     apply_phantom, apply_rogue, apply_scout,
                     apply_soulknife, apply_swashbuckler, apply_thief)
+from .bard import BardicInspirationAction, CountercharmAction, SongOfRestAction
+from .bard import LoreFeatures, apply_lore, ValorFeatures, apply_valor
+from .bard import CreationFeatures, apply_creation, DanceFeatures, apply_dance, EloquenceFeatures, apply_eloquence
+from .bard import GlamourFeatures, apply_glamour, SpiritsFeatures, apply_spirits, SwordsFeatures, apply_swords, WhispersFeatures, apply_whispers
 from .cleric import CLERIC_CLASS, ClericFeatures, apply_cleric
 from .paladin import PALADIN_CLASS, PaladinFeatures, apply_paladin
 from .ranger import RANGER_CLASS, RangerFeatures, apply_ranger
+from .bard import BARD_CLASS, BardFeatures, apply_bard
 
 __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "ActionSurgeAction",
+           "BARD_CLASS", "BardFeatures", "apply_bard",
            "BATTLERAGER_FEATURES", "CLASSES", "ClassDef",
            "CLERIC_CLASS", "ClericFeatures",
            "PALADIN_CLASS", "PaladinFeatures",
@@ -90,5 +96,10 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "SwashbucklerFeatures", "apply_swashbuckler",
            "ThiefFeatures", "apply_thief",
            "CunningHideAction", "SteadyAimAction",
+           "BardicInspirationAction", "CountercharmAction", "SongOfRestAction",
+           "LoreFeatures", "apply_lore", "ValorFeatures", "apply_valor",
+           "CreationFeatures", "apply_creation", "DanceFeatures", "apply_dance", "EloquenceFeatures", "apply_eloquence",
+           "GlamourFeatures", "apply_glamour", "SpiritsFeatures", "apply_spirits",
+           "SwordsFeatures", "apply_swords", "WhispersFeatures", "apply_whispers",
            "normalize_class_name",
            "register_class"]

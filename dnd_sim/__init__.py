@@ -126,6 +126,16 @@ from .rules.classes.paladin import (
 from .rules.classes.ranger import (
     RangerFeatures, apply_ranger, RANGER_CLASS,
 )
+from .rules.classes.bard import (
+    BardFeatures, apply_bard, BARD_CLASS,
+    LoreFeatures, apply_lore, ValorFeatures, apply_valor,
+    CreationFeatures, apply_creation, DanceFeatures, apply_dance,
+    EloquenceFeatures, apply_eloquence,
+    GlamourFeatures, apply_glamour,
+    SpiritsFeatures, apply_spirits,
+    SwordsFeatures, apply_swords,
+    WhispersFeatures, apply_whispers,
+)
 from .rules.classes.paladin.actions import (
     ChannelDivinityAction, DivineSmiteAction, LayOnHandsAction,
 )
@@ -142,6 +152,9 @@ from .rules.classes.rogue import (ArcaneTricksterFeatures,
                                   apply_phantom, apply_rogue, apply_scout,
                                   apply_soulknife, apply_swashbuckler,
                                   apply_thief)
+from .rules.classes.bard import (
+    BardicInspirationAction, CountercharmAction, SongOfRestAction,
+)
 from .rules.checks import (CheckResult, ability_check, ability_check_bonus,
                            skill_bonus, skill_check)
 from .rules.conditions import (
@@ -199,6 +212,14 @@ __all__ = [
     "AreaSaveAction",
     "AreaTargeting", "Attach", "AttachOnHitEffect", "Attack", "AttackAction",
     "AttackEntry", "AttackModifiers", "AttackRange", "Background",
+    "BARD_CLASS", "BardFeatures", "apply_bard",
+    "LoreFeatures", "apply_lore", "ValorFeatures", "apply_valor",
+    "CreationFeatures", "apply_creation", "DanceFeatures", "apply_dance",
+    "EloquenceFeatures", "apply_eloquence",
+    "GlamourFeatures", "apply_glamour",
+    "SpiritsFeatures", "apply_spirits",
+    "SwordsFeatures", "apply_swords",
+    "WhispersFeatures", "apply_whispers",
     "BarbarianFeatures", "BattleragerFeatures", "BattleMasterFeatures",
     "BeastFeatures",
     "BerserkerFeatures",
@@ -224,7 +245,7 @@ __all__ = [
     "CheckModifiers", "CheckResult", "CombatAction", "CombatContext",
     "CombatResult", "CombatState", "Combatant", "CombatantType", "Condition",
     "ConditionAction", "ConditionEffect", "ConditionInstance",
-    "ConditionTracker", "CunningHideAction", "D20Result",
+    "ConditionTracker", "CunningHideAction", "CountercharmAction", "D20Result",
     "DEFAULT_LEGENDARY_POINTS",
     "DamageTransfer", "DamageType", "EXCLUDED_CONDITIONS", "EscapeCheck",
     "EldritchKnightFeatures", "ExtendRageAction", "FighterFeatures", "FormOfTheBeast", "GiantFeatures",
@@ -268,7 +289,7 @@ __all__ = [
     "SecondWindAction", "Spell",
     "SpellAction", "SpellAttackAction", "SpellFixedDamageAction",
     "SpellStateAction", "Spellcasting", "SpikedArmorAction", "StateEffect",
-    "SteadyAimAction",
+    "SongOfRestAction", "SteadyAimAction",
     "StormAuraAction", "StormHeraldFeatures",
     "SuperiorInvisibility",
     "Trait", "TurnResistance", "TurnResources", "UndeadFortitude",
