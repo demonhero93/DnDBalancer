@@ -56,9 +56,16 @@ from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, EscapeCheck, apply_condition
 from ....damage import inflict_damage
-from ....traits.base import Trait
 from .._util import _de, _orden_de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (nombres en inglés como la API).
 GIANT_FEATURES: dict[int, tuple[str, ...]] = {
@@ -96,7 +103,7 @@ def _objetivos_impel(actor: Any, ctx: Any) -> list:
 
 
 @dataclass
-class GiantFeatures(Trait):
+class GiantFeatures(SubclassTrait):
     """Features de la subclase y estado de tamaño/arma elemental."""
 
     level: int = MIN_LEVEL
@@ -107,7 +114,6 @@ class GiantFeatures(Trait):
     #: Estado previo del arma para restaurarla al terminar la Furia.
     arma_previo_tipo: Any = field(default=None, repr=False, compare=False)
     arma_previo_rango: Any = field(default=None, repr=False, compare=False)
-    owner: Any = field(default=None, repr=False, compare=False)
 
     # --- Ciclo de Furia ------------------------------------------------------
     def on_rage_start(self, actor: Any, ctx: Any = None) -> None:
@@ -269,16 +275,13 @@ def apply_giant(pj: Any, level: int | None = None) -> GiantFeatures:
     (:func:`apply_barbarian`). Añade el trait de subclase y la acción
     bonus de Lanzamiento potente.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = GiantFeatures(name="Giant", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
-    pj.actions.append(MightyImpelAction())
+    # Usar factory helper para el boilerplate común
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Giant", pj)
+
+    trait = create_subclass_trait(GiantFeatures, "Giant", lvl, pj)
+    attach_trait(pj, trait)
+    attach_actions(pj, MightyImpelAction())
     return trait
 
 

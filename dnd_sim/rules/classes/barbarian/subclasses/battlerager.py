@@ -42,6 +42,14 @@ from ....damage import apply_damage_modifiers, inflict_damage
 from ....traits.base import Trait
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ....classes.subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (SCAG; nombres en inglés como la API).
 BATTLERAGER_FEATURES: dict[int, tuple[str, ...]] = {
@@ -59,7 +67,7 @@ def _nuevo_ataque() -> Attack:
 
 
 @dataclass
-class BattleragerFeatures(Trait):
+class BattleragerFeatures(SubclassTrait):
     """Features de la subclase y estado de los PV temporales."""
 
     level: int = MIN_LEVEL
@@ -174,16 +182,12 @@ def apply_battlerager(pj: Any, level: int | None = None) -> BattleragerFeatures:
     (:func:`apply_barbarian`). Añade el trait de subclase y la acción
     bonus de la armadura con púas.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = BattleragerFeatures(name="Battlerager", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
-    pj.actions.append(SpikedArmorAction(_nuevo_ataque()))
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Battlerager", pj)
+
+    trait = create_subclass_trait(BattleragerFeatures, "Battlerager", lvl, pj)
+    attach_trait(pj, trait)
+    attach_actions(pj, SpikedArmorAction(_nuevo_ataque()))
     return trait
 
 

@@ -71,6 +71,15 @@ from ....saves import saving_throw
 from ....traits.base import Trait
 from ....traits.defense import _ve_al_atacante
 from ..features import BarbarianFeatures, _rasgo
+from ....classes.subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+    get_creation_rng,
+)
 
 #: Fracción de PG por debajo de la cual el Mordisco cura (estrictamente).
 BITE_HEAL_BELOW_FRACTION = 0.5
@@ -121,7 +130,7 @@ FORMS: tuple[FormOfTheBeast, ...] = tuple(FormOfTheBeast)
 
 
 @dataclass
-class BeastFeatures(Trait):
+class BeastFeatures(SubclassTrait):
     """Rasgos del Camino de la Bestia (3/6/10/14) con su estado por combate."""
 
     level: int = MIN_LEVEL
@@ -287,7 +296,7 @@ class BeastFeatures(Trait):
                     # Patrón de HealAction: nunca por encima del máximo.
                     owner.hp = min(int(owner.max_hp), antes + curar)
                     _log_line(ctx, f"{owner.name} recupera {owner.hp - antes} "
-                                   f"PV (Mordisco)")
+                               f"PV (Mordisco)")
         # Fiereza infecciosa (10): impacto con arma natural en Furia.
         if self.level >= 10 and self.infectious_uses > 0:
             self._fiereza_infecciosa(target, owner, ctx)
@@ -540,10 +549,9 @@ def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
     - Usos por día de Fiereza infecciosa y Call the Hunt = bono de
       competencia; ``reset()`` los restaura.
     """
-    if _rasgo(pj) is None:
-        raise ValueError("Primero aplica la clase bárbaro con apply_barbarian(pj).")
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Camino de la Bestia", pj)
+
     try:
         pb = int(getattr(pj, "proficiency", 0) or 0)
     except Exception:
@@ -551,17 +559,19 @@ def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
     if pb <= 0:
         from .....core.proficiency import proficiency_bonus
         pb = proficiency_bonus(lvl)
-    trait = BeastFeatures(
-        name="Camino de la Bestia",
-        level=lvl,
+
+    trait = create_subclass_trait(
+        BeastFeatures,
+        "Camino de la Bestia",
+        lvl,
+        pj,
         natural_attacks={forma: arma.to_attack(magical=lvl >= 6)
                          for forma, arma in NATURAL_WEAPONS.items()},
         infectious_uses_max=pb, infectious_uses=pb,
         hunt_uses_max=pb, hunt_uses=pb,
     )
-    trait.owner = pj
+    attach_trait(pj, trait)
     _habilitar_armas_naturales(pj, lvl)
-    pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 

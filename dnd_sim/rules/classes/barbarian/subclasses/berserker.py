@@ -65,6 +65,14 @@ from ....traits.base import Trait
 from ....usage import ActionUsage, UsageKind
 from .._util import _de, _furia_de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés como la API).
 BERSERKER_FEATURES: dict[int, tuple[str, ...]] = {
@@ -98,7 +106,7 @@ def _golpe_sin_armas() -> Attack:
 
 
 @dataclass
-class BerserkerFeatures(Trait):
+class BerserkerFeatures(SubclassTrait):
     """Features de la subclase y estado de Frenzy/Presencia."""
 
     level: int = MIN_LEVEL
@@ -111,7 +119,6 @@ class BerserkerFeatures(Trait):
         default_factory=lambda: ActionUsage(UsageKind.PER_DAY, 1),
         repr=False, compare=False,
     )
-    owner: Any = field(default=None, repr=False, compare=False)
 
     @property
     def _furiosa(self) -> bool:
@@ -299,16 +306,13 @@ def apply_berserker(pj: Any, level: int | None = None) -> BerserkerFeatures:
     (:func:`apply_barbarian`). Añade el trait de subclase y la acción
     bonus de Presencia intimidante.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = BerserkerFeatures(name="Berserker", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
-    pj.actions.append(IntimidatingPresenceAction())
+    # Usar factory helper para el boilerplate común
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Berserker", pj)
+
+    trait = create_subclass_trait(BerserkerFeatures, "Berserker", lvl, pj)
+    attach_trait(pj, trait)
+    attach_actions(pj, IntimidatingPresenceAction())
     return trait
 
 

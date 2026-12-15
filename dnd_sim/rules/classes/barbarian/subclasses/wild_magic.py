@@ -66,9 +66,16 @@ from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....damage import inflict_damage
 from ....saves import registrar_resistencia, saving_throw
-from ....traits.base import Trait
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (TCE 2020; nombres en inglés).
 WILD_MAGIC_FEATURES: dict[int, tuple[str, ...]] = {
@@ -199,7 +206,7 @@ WILD_SURGE_TABLE: tuple[tuple[str, Any], ...] = (
 
 
 @dataclass
-class WildMagicFeatures(Trait):
+class WildMagicFeatures(SubclassTrait):
     """Features de la subclase y estado del efecto de Wild Surge."""
 
     level: int = MIN_LEVEL
@@ -377,18 +384,16 @@ def apply_wild_magic(pj: Any, level: int | None = None) -> WildMagicFeatures:
     """Aplica la subclase Path of Wild Magic a un PJ bárbaro.
 
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
-    (:func:`apply_barbarian`).
+    (:func:`apply_barbarian`). Añade el trait de subclase y la acción
+    bonus de Espíritu intangible.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = WildMagicFeatures(name="Wild Magic", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
-    pj.actions.append(WildSurgeAction())
+    # Usar factory helper para el boilerplate común
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Wild Magic", pj)
+
+    trait = create_subclass_trait(WildMagicFeatures, "Wild Magic", lvl, pj)
+    attach_trait(pj, trait)
+    attach_actions(pj, WildSurgeAction())
     return trait
 
 

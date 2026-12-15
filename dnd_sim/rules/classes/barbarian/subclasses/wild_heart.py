@@ -57,10 +57,17 @@ from .....core.enums import AttackRange, DamageType
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from ....conditions import Condition, EscapeCheck, apply_condition
-from ....traits.base import Trait
 from .._util import _de, _orden_de
 from ...common import _cobertura
 from ..features import BarbarianFeatures
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
 WILD_HEART_FEATURES: dict[int, tuple[str, ...]] = {
@@ -121,7 +128,7 @@ def _con_beneficio(combatiente: Any) -> bool:
 
 
 @dataclass
-class WildHeartFeatures(Trait):
+class WildHeartFeatures(SubclassTrait):
     """Features de la subclase y estado de las opciones por Furia."""
 
     level: int = MIN_LEVEL
@@ -259,20 +266,17 @@ def apply_wild_heart(pj: Any, level: int | None = None,
     (:func:`apply_barbarian`). ``aspecto`` es la elección permanente de
     Aspect of the Wilds (nivel 6): ``owl``/``panther``/``salmon``.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
     if aspecto not in ASPECTOS:
         raise ValueError(
             f"Aspecto desconocido {aspecto!r}: válidos {list(ASPECTOS)}."
         )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = WildHeartFeatures(name="Wild Heart", level=lvl,
-                              aspecto=aspecto)
-    trait.owner = pj
-    pj.traits.append(trait)
+    # Usar factory helper para el boilerplate común
+    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Wild Heart", pj)
+
+    trait = create_subclass_trait(WildHeartFeatures, "Wild Heart", lvl, pj,
+                                  aspecto=aspecto)
+    attach_trait(pj, trait)
     return trait
 
 

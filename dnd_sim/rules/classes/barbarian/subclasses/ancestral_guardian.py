@@ -33,8 +33,14 @@ from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.dice import roll_dice
 from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
-from ....traits.base import Trait
 from ..features import BarbarianFeatures
+from ....classes.subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+)
 
 #: Features de subclase por nivel (XGtE; nombres en inglés como la API).
 ANCESTRAL_FEATURES: dict[int, tuple[str, ...]] = {
@@ -46,7 +52,7 @@ ANCESTRAL_FEATURES: dict[int, tuple[str, ...]] = {
 
 
 @dataclass
-class AncestralGuardianFeatures(Trait):
+class AncestralGuardianFeatures(SubclassTrait):
     """Features de la subclase y estado de la marca ancestral."""
 
     level: int = MIN_LEVEL
@@ -55,17 +61,9 @@ class AncestralGuardianFeatures(Trait):
     #: Ronda en la que ya se marcó (para respetar «la primera» del turno).
     mark_hit_round: int = -1
 
-    @staticmethod
-    def _barbaro(actor: Any) -> BarbarianFeatures | None:
-        """Rasgo de clase (Furia) de ``actor``, si lo lleva."""
-        for trait in getattr(actor, "traits", None) or []:
-            if isinstance(trait, BarbarianFeatures):
-                return trait
-        return None
-
     @property
     def _furiosa(self) -> bool:
-        barb = self._barbaro(self.owner)
+        barb = self._base_trait(BarbarianFeatures)
         return bool(barb and barb.rage_active)
 
     def _limpiar_marca(self) -> None:
@@ -86,7 +84,7 @@ class AncestralGuardianFeatures(Trait):
         """Marca a la primera criatura golpeada en el turno, con Furia."""
         if self.level < 3:
             return
-        barb = self._barbaro(attacker)
+        barb = self._base_trait(BarbarianFeatures)
         if barb is None or not barb.rage_active:
             return
         round_ = int(getattr(ctx, "round", 0) or 0)
@@ -163,17 +161,11 @@ def apply_ancestral_guardian(pj: Any, level: int | None = None,
     por defecto es el del PJ (o 1, como en la clase); por debajo de 3 la
     marca no se aplica, igual que en la mesa.
     """
-    if AncestralGuardianFeatures._barbaro(pj) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    if lvl is None:
-        lvl = MIN_LEVEL
-    lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = AncestralGuardianFeatures(name="Guardian Ancestral", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Guardian Ancestral", pj)
+
+    trait = create_subclass_trait(AncestralGuardianFeatures, "Guardian Ancestral", lvl, pj)
+    attach_trait(pj, trait)
     return trait
 
 

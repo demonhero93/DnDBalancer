@@ -52,7 +52,14 @@ from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from ....conditions import Condition, EscapeCheck, apply_condition
 from ....saves import registrar_resistencia, saving_throw
-from ....traits.base import Trait
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 from .._util import _de
 from ..features import BarbarianFeatures
 
@@ -115,7 +122,7 @@ def _cd_ataque(actor: Any, atk: Any) -> int:
 
 
 @dataclass
-class WorldTreeFeatures(Trait):
+class WorldTreeFeatures(SubclassTrait):
     """Features de la subclase Path of the World Tree."""
 
     level: int = MIN_LEVEL
@@ -216,15 +223,12 @@ def apply_world_tree(pj: Any, level: int | None = None) -> WorldTreeFeatures:
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
     (:func:`apply_barbarian`).
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = WorldTreeFeatures(name="World Tree", level=lvl)
-    trait.owner = pj
-    pj.traits.append(trait)
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "World Tree", pj)
+
+    trait = create_subclass_trait(WorldTreeFeatures, "World Tree", lvl, pj)
+    attach_trait(pj, trait)
+    attach_actions(pj)
     return trait
 
 

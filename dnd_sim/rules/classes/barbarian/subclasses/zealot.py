@@ -69,11 +69,18 @@ from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....damage import inflict_damage
 from ....saves import SaveResult, saving_throw
-from ....traits.base import Trait
 from ....usage import ActionUsage, UsageKind
 from .._util import _de, _furia_de
 from ...common import _cobertura, _es_aliado_vivo
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
 ZEALOT_FEATURES: dict[int, tuple[str, ...]] = {
@@ -119,7 +126,7 @@ def _es_aliado(owner: Any, criatura: Any, rng: Any) -> bool:
 
 
 @dataclass
-class ZealotFeatures(Trait):
+class ZealotFeatures(SubclassTrait):
     """Features de la subclase y estado de Furia divina/Presencia."""
 
     level: int = MIN_LEVEL
@@ -450,21 +457,16 @@ def apply_zealot(pj: Any, level: int | None = None) -> ZealotFeatures:
     """Aplica la subclase Path of the Zealot a un PJ bárbaro.
 
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
-    (:func:`apply_barbarian`). Añade el trait y las dos acciones bonus
-    de la subclase.
+    (:func:`apply_barbarian`). Añade el trait de subclase y las acciones
+    bonus de la subclase.
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = ZealotFeatures(name="Zealot", level=lvl)
-    trait.owner = pj
-    trait.dados_restantes = _reserva_dados(lvl)
-    pj.traits.append(trait)
-    pj.actions.append(WarriorHealAction())
-    pj.actions.append(ZealousPresenceAction())
+    # Usar factory helper para el boilerplate común
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Zealot", pj)
+
+    trait = create_subclass_trait(ZealotFeatures, "Zealot", lvl, pj, dados_restantes=_reserva_dados(lvl))
+    attach_trait(pj, trait)
+    attach_actions(pj, WarriorHealAction(), ZealousPresenceAction())
     return trait
 
 

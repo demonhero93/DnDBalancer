@@ -74,6 +74,14 @@ from ....saves import (SaveDamage, apply_save_damage, registrar_resistencia,
 from ....traits.base import Trait
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (XGE 2014; nombres en inglés).
 STORM_HERALD_FEATURES: dict[int, tuple[str, ...]] = {
@@ -171,7 +179,7 @@ def _aliados_en_aura(actor: Any, ctx: Any, *,
 
 
 @dataclass
-class StormHeraldFeatures(Trait):
+class StormHeraldFeatures(SubclassTrait):
     """Features de la subclase y estado del aura/concesiones."""
 
     level: int = MIN_LEVEL
@@ -402,21 +410,18 @@ def apply_storm_herald(pj: Any, level: int | None = None,
     (``desert``/``sea``/``tundra``). En nivel ≥ 6 la resistencia de
     Storm Soul se añade ya (es permanente: sobrevive a ``reset``).
     """
-    if _de(pj, BarbarianFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase bárbaro con apply_barbarian(pj)."
-        )
+    # Usar factory helper para el boilerplate común
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    lvl = validate_subclass_level(level, 3, "Storm Herald", pj)
+    
     if entorno not in ENTORNOS:
         raise ValueError(
             f"Entorno desconocido {entorno!r}: válidos {list(ENTORNOS)}."
         )
-    lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
-    trait = StormHeraldFeatures(name="Storm Herald", level=lvl,
-                                entorno=entorno)
-    trait.owner = pj
-    pj.traits.append(trait)
-    pj.actions.append(StormAuraAction())
+
+    trait = create_subclass_trait(StormHeraldFeatures, "Storm Herald", lvl, pj, entorno=entorno)
+    attach_trait(pj, trait)
+    attach_actions(pj, StormAuraAction())
     if lvl >= 6:
         # Storm Soul (6): permanente, como los datos de la ficha.
         tipo = parse_damage_type(_TIPO_POR_ENTORNO[entorno])
