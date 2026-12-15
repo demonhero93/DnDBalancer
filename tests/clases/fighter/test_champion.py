@@ -429,7 +429,8 @@ def test_sin_subclase_atletismo_tira_normal_sin_ventaja_ni_rng_extra():
 
 def test_moverse_tras_un_critico_es_dato_sin_efecto():
     pj, _ = _champion()
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
 
 
 # --- A5: Additional Fighting Style --------------------------------------------

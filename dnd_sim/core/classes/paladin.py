@@ -7,6 +7,8 @@ tabla oficial y sirve de paridad con la API; el motor consulta el
 """
 from __future__ import annotations
 
+from ..shared import clamp, channel_divinity_uses, half_caster_prepared_spells, extra_attacks_standard
+
 from .third_caster import (
     PALADIN_HALF_CASTER_CANTRIPS,
     PALADIN_HALF_CASTER_PREPARED,
@@ -15,15 +17,6 @@ from .third_caster import (
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
-
-
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
 
 #: Niveles con Mejora de Puntuación de Característica (ASI).
 PALADIN_ASI_LEVELS: tuple[int, ...] = (4, 8, 12, 16)
@@ -45,33 +38,10 @@ PALADIN_SKILLS: tuple[str, ...] = (
     "religion",
 )
 
-#: Usos de Canalizar Divinidad por nivel.
-def channel_divinity_uses(level: int) -> int:
-    """Usos de Canalizar Divinidad: 2 (2-5), 3 (6-17), 4 (18-20)."""
-    lvl = _clamp(level)
-    if lvl < 2:
-        return 0
-    if lvl <= 5:
-        return 2
-    if lvl <= 17:
-        return 3
-    return 4
-
-
 #: Hechizos preparados de nivel 1+ por nivel (half caster, nivel 2+).
 def paladin_prepared_spells(level: int) -> int:
     """Hechizos preparados según tabla PHB 2024 (half caster)."""
-    lvl = _clamp(level)
-    if lvl < 2:
-        return 0
-    tabla = {
-        2: 2, 3: 3, 4: 3, 5: 4, 6: 4,
-        7: 5, 8: 5, 9: 6, 10: 6,
-        11: 7, 12: 7, 13: 8, 14: 8,
-        15: 9, 16: 9, 17: 10, 18: 10,
-        19: 11, 20: 11,
-    }
-    return tabla[lvl]
+    return half_caster_prepared_spells(level)
 
 
 #: Slots de hechizo por nivel (PHB 2024 half caster).
@@ -101,14 +71,7 @@ PALADIN_SPELL_SLOTS: dict[int, tuple[int, ...]] = {
 #: Golpes de la acción Atacar del Paladín (1/2/3 en 1/5/11/20).
 def paladin_extra_attacks_for(level: int) -> int:
     """Golpes extra: 1/2/3/4 en 1/5/11/20."""
-    lvl = _clamp(level)
-    if lvl >= 20:
-        return 4
-    if lvl >= 11:
-        return 3
-    if lvl >= 5:
-        return 2
-    return 1
+    return extra_attacks_standard(level)
 
 
 #: Nivel en el que el Paladín gana cada feature (PHB 2024).
@@ -176,7 +139,6 @@ __all__ = [
     "PALADIN_FEATURES",
     "PALADIN_SPELL_SLOTS",
     # Funciones
-    "_clamp",
     "channel_divinity_uses",
     "paladin_prepared_spells",
     "paladin_extra_attacks_for",

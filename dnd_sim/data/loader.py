@@ -625,6 +625,24 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         except (ValueError, IndexError):
             hit_dice = 0
 
+    # Parse speed from API data (e.g., {"walk": "30 ft.", "fly": "60 ft."})
+    speed_data = data.get("speed") or {}
+    speed = {}
+    if isinstance(speed_data, dict):
+        for mode, value in speed_data.items():
+            if isinstance(value, str):
+                # Parse "30 ft." -> 30
+                try:
+                    speed[mode.strip().lower()] = int(value.split()[0])
+                except (ValueError, IndexError):
+                    pass
+    elif isinstance(speed_data, str):
+        # Simple string like "30 ft."
+        try:
+            speed["walk"] = int(speed_data.split()[0])
+        except (ValueError, IndexError):
+            pass
+
     return Monster(
         name=monster_name,
         combatant_type=combatant_type,
@@ -651,4 +669,5 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         creature_type=str(data.get("type") or "").strip().lower(),
         challenge_rating=str(data.get("challenge_rating") or "0"),
         hit_dice=hit_dice,
+        speed=speed,
     )

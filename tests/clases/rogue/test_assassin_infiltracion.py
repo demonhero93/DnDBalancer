@@ -34,5 +34,6 @@ def test_infiltration_expertise_no_anade_hooks_ni_estado_al_pj():
     apply_rogue(pj, level=9)
     apply_assassin(pj, level=9)
     assert "modify_check_modifiers" not in AssassinFeatures.__dict__
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     assert not hasattr(pj, "disguise")

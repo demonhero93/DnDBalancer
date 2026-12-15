@@ -7,25 +7,33 @@ tabla oficial y sirve de paridad con la API; el motor consulta el
 """
 from __future__ import annotations
 
+from ..shared import (
+    clamp,
+    proficiency_bonus,
+    spell_save_dc,
+    spell_attack_bonus,
+    full_caster_cantrips_known,
+    full_caster_prepared_spells,
+    channel_divinity_uses,
+    ASI_LEVELS,
+    EPIC_BOON_LEVEL,
+    SUBCLASS_LEVEL,
+    SUBCLASS_FEATURE_LEVELS_COMMON,
+    heal_pool_split as preserve_life_split,
+    cr_to_float,
+)
+
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
 
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
-
 #: Niveles con Mejora de Puntuación de Característica (ASI).
-CLERIC_ASI_LEVELS: tuple[int, ...] = (4, 8, 12, 16)
+CLERIC_ASI_LEVELS: tuple[int, ...] = ASI_LEVELS
 #: Nivel del don épico.
-CLERIC_EPIC_BOON_LEVEL = 19
+CLERIC_EPIC_BOON_LEVEL = EPIC_BOON_LEVEL
 #: Nivel mínimo de subclase y niveles con rasgo de subclase.
-CLERIC_SUBCLASS_LEVEL = 3
-CLERIC_SUBCLASS_FEATURE_LEVELS: tuple[int, ...] = (3, 6, 10, 14)
+CLERIC_SUBCLASS_LEVEL = SUBCLASS_LEVEL
+CLERIC_SUBCLASS_FEATURE_LEVELS: tuple[int, ...] = SUBCLASS_FEATURE_LEVELS_COMMON
 
 #: Salvaciones competentes de la clase (Sabiduría y Carisma).
 CLERIC_SAVES: tuple[str, ...] = ("wis", "cha")
@@ -38,23 +46,13 @@ CLERIC_SKILLS: tuple[str, ...] = (
     "religion",
 )
 
-#: Usos de Canalizar Divinidad por nivel.
-def channel_divinity_uses(level: int) -> int:
-    """Usos de Canalizar Divinidad: 2 (2-5), 3 (6-17), 4 (18-20)."""
-    lvl = _clamp(level)
-    if lvl < 2:
-        return 0
-    if lvl <= 5:
-        return 2
-    if lvl <= 17:
-        return 3
-    return 4
+#: Usos de Canalizar Divinidad por nivel (shared).
+channel_divinity_uses = channel_divinity_uses
 
-
-#: Trucos conocidos por nivel.
+#: Trucos conocidos por nivel (clérigo tiene 3/4/5 vs 2/3/4 full caster estándar).
 def cleric_cantrips_known(level: int) -> int:
     """Trucos conocidos: 3 (1-3), 4 (4-9), 5 (10-20)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 3:
         return 3
     if lvl <= 9:
@@ -62,22 +60,14 @@ def cleric_cantrips_known(level: int) -> int:
     return 5
 
 
-#: Hechizos preparados de nivel 1+ por nivel.
-def cleric_prepared_spells(level: int) -> int:
-    """Hechizos preparados según tabla PHB 2024."""
-    lvl = _clamp(level)
-    tabla = {
-        1: 4, 2: 5, 3: 6, 4: 7, 5: 9, 6: 10, 7: 11, 8: 12,
-        9: 14, 10: 15, 11: 16, 12: 16, 13: 17, 14: 17,
-        15: 18, 16: 18, 17: 19, 18: 20, 19: 21, 20: 22,
-    }
-    return tabla[lvl]
+#: Hechizos preparados de nivel 1+ por nivel (full caster).
+cleric_prepared_spells = full_caster_prepared_spells
 
 
 #: Dados de Divine Spark por nivel (1d8, 2d8 a 7, 3d8 a 13, 4d8 a 18).
 def divine_spark_dice(level: int) -> str:
     """Dados de Divine Spark: 1d8 (1-6), 2d8 (7-12), 3d8 (13-17), 4d8 (18-20)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 6:
         return "1d8"
     if lvl <= 12:
@@ -90,7 +80,7 @@ def divine_spark_dice(level: int) -> str:
 #: Dados de Divine Strike por nivel (1d8 a 7, 2d8 a 14).
 def divine_strike_dice(level: int) -> str:
     """Dados de Divine Strike: 1d8 (7-13), 2d8 (14-20)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 7:
         return "0d8"
     if lvl <= 13:
@@ -122,21 +112,6 @@ CLERIC_FEATURES: dict[int, tuple[str, ...]] = {
     19: ("Epic Boon",),
     20: ("Greater Divine Intervention",),
 }
-
-
-def _proficiency_bonus(level: int) -> int:
-    """Bono de competencia sin importar otro módulo de ``core``."""
-    return 2 + (_clamp(level) - 1) // 4
-
-
-def spell_save_dc(level: int, wis_mod: int) -> int:
-    """CD de conjuros del Clérigo: 8 + mod SAB + competencia."""
-    return 8 + wis_mod + _proficiency_bonus(level)
-
-
-def spell_attack_bonus(level: int, wis_mod: int) -> int:
-    """Bonificador de ataque de conjuro del Clérigo: competencia + mod SAB."""
-    return _proficiency_bonus(level) + wis_mod
 
 
 #: Hechizos de dominio Life (siempre preparados, no cuentan contra el límite).
@@ -282,27 +257,13 @@ ARCANA_BANISHMENT_CR_THRESHOLD: dict[int, float] = {
 #: Tipos de criatura afectados por Arcane Abjuration.
 ARCANA_ABJURATION_TYPES: set[str] = {"celestial", "elemental", "fey", "fiend"}
 
-
-def _cr_to_float(cr: str) -> float:
-    """Convierte un CR string (ej. '1/2', '1/4', '5') a float."""
-    if not cr:
-        return 0.0
-    cr = cr.strip()
-    if "/" in cr:
-        num, den = cr.split("/")
-        try:
-            return float(num) / float(den)
-        except (ValueError, ZeroDivisionError):
-            return 0.0
-    try:
-        return float(cr)
-    except ValueError:
-        return 0.0
+# Re-export shared cr_to_float
+cr_to_float = cr_to_float
 
 
 def arcana_banishment_cr_threshold(level: int) -> float:
     """Umbral de CR para destierro según nivel de Clérigo (0 si < 5)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 5:
         return 0.0
     return ARCANA_BANISHMENT_CR_THRESHOLD.get(lvl, 4.0)
@@ -370,6 +331,15 @@ def preserve_life_split(pool: int, topes: list[int]) -> list[int]:
     return dado
 
 
+# Aliases para compatibilidad hacia atrás (funciones compartidas)
+_proficiency_bonus = proficiency_bonus
+_spell_save_dc = spell_save_dc
+_spell_attack_bonus = spell_attack_bonus
+_cr_to_float = cr_to_float
+_preserve_life_split = preserve_life_split
+_channel_divinity_uses = channel_divinity_uses
+
+
 __all__ = [
     "MIN_LEVEL",
     "MAX_LEVEL",
@@ -398,9 +368,12 @@ __all__ = [
     "cleric_prepared_spells",
     "divine_spark_dice",
     "divine_strike_dice",
-    "_proficiency_bonus",
-    "spell_save_dc",
-    "spell_attack_bonus",
-    "_cr_to_float",
+    "cr_to_float",
     "arcana_banishment_cr_threshold",
+    "_proficiency_bonus",
+    "_spell_save_dc",
+    "_spell_attack_bonus",
+    "_cr_to_float",
+    "_preserve_life_split",
+    "_channel_divinity_uses",
 ]

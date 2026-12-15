@@ -1,0 +1,145 @@
+{
+  "index": "earth-elemental",
+  "actions": [
+    {
+      "name": "Multiattack",
+      "desc": "The elemental makes two slam attacks.",
+      "damage": [],
+      "attack_bonus": 0,
+      "actions": [
+        {
+          "name": "Slam",
+          "desc": "Melee Attack Roll: +8, reach 10 ft. Hit: 14 (2d6 + 5) Bludgeoning damage.",
+          "damage": [
+            {
+              "damage_type": {
+                "index": "bludgeoning",
+                "name": "Bludgeoning",
+                "url": "/api/2024/damage-types/bludgeoning"
+              },
+              "damage_dice": "2d6+5"
+            }
+          ],
+          "attack_bonus": 8,
+          "actions": [],
+          "attacks": []
+        },
+        {
+          "name": "Slam",
+          "desc": "Melee Attack Roll: +8, reach 10 ft. Hit: 14 (2d6 + 5) Bludgeoning damage.",
+          "damage": [
+            {
+              "damage_type": {
+                "index": "bludgeoning",
+                "name": "Bludgeoning",
+                "url": "/api/2024/damage-types/bludgeoning"
+              },
+              "damage_dice": "2d6+5"
+            }
+          ],
+          "attack_bonus": 8,
+          "actions": [],
+          "attacks": []
+        }
+      ]
+    }
+  ],
+  "alignment": "neutral",
+  "armor_class": [
+    {
+      "value": 17,
+      "armor": []
+    }
+  ],
+  "challenge_rating": 5,
+  "charisma": 11,
+  "condition_immunities": [
+    {
+      "index": "exhaustion",
+      "name": "Exhaustion",
+      "url": "/api/2024/conditions/exhaustion"
+    },
+    {
+      "index": "paralyzed",
+      "name": "Paralyzed",
+      "url": "/api/2024/conditions/paralyzed"
+    },
+    {
+      "index": "petrified",
+      "name": "Petrified",
+      "url": "/api/2024/conditions/petrified"
+    },
+    {
+      "index": "poisoned",
+      "name": "Poisoned",
+      "url": "/api/2024/conditions/poisoned"
+    },
+    {
+      "index": "unconscious",
+      "name": "Unconscious",
+      "url": "/api/2024/conditions/unconscious"
+    }
+  ],
+  "constitution": 15,
+  "damage_immunities": [
+    "poison"
+  ],
+  "damage_resistances": [
+    "bludgeoning",
+    "piercing",
+    "slashing"
+  ],
+  "damage_vulnerabilities": [
+    "thunder"
+  ],
+  "dexterity": 8,
+  "hit_dice": "14d10 + 42",
+  "hit_points": 126,
+  "hit_points_roll": "14d10 + 42",
+  "image": "/api/images/monsters/earth-elemental-NYI.png",
+  "intelligence": 6,
+  "languages": "Terran",
+  "legendary_actions": [],
+  "name": "Earth Elemental",
+  "proficiencies": [
+    {
+      "value": 5,
+      "proficiency": {
+        "index": "saving-throw-con",
+        "name": "Saving Throw: CON",
+        "url": "/api/2024/proficiencies/saving-throw-con"
+      }
+    }
+  ],
+  "proficiency_bonus": 3,
+  "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+  },
+  "size": "Large",
+  "special_abilities": [
+    {
+      "name": "Earth Glide",
+      "desc": "The elemental can burrow through nonmagical, unworked earth and stone. While doing so, the elemental doesn't disturb the material it moves through.",
+      "damage": []
+    },
+    {
+      "name": "Siege Monster",
+      "desc": "The elemental deals double damage to objects and structures.",
+      "damage": []
+    }
+  ],
+  "speed": {
+    "walk": "30 ft.",
+    "burrow": "30 ft."
+  },
+  "strength": 20,
+  "type": "elemental",
+  "updated_at": "2026-09-22T23:01:02.695Z",
+  "url": "/api/2024/monsters/earth-elemental",
+  "wisdom": 10,
+  "xp": 1800,
+  "bonus_actions": [],
+  "reactions": [],
+  "forms": []
+}

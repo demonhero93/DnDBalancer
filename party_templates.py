@@ -23,6 +23,12 @@ _BARBARIAN_ATTACKS_MACE = [("Maza", "1d6", "str", "melee")]
 _BARBARIAN_ATTACKS_GREATAXE = [("Hacha grande", "1d12", "str", "melee")]
 _BARBARIAN_ATTACKS_SPEAR = [("Lanza", "1d10", "str", "melee")]
 
+_PALADIN_ATTACKS = [("Espada larga", "1d8", "str", "melee")]
+_PALADIN_ATTACKS_GREATSWORD = [("Espadón", "1d10", "str", "melee")]
+_PALADIN_ATTACKS_WARHAMMER = [("Hacha de guerra", "1d8", "str", "melee")]
+_PALADIN_ATTACKS_LANCE = [("Lanza", "1d10", "str", "melee")]
+_PALADIN_ATTACKS_HALBERD = [("Alería", "1d10", "str", "melee")]
+
 _FIGHTER_ATTACKS = [("Espada larga", "1d8", "str", "melee")]
 _FIGHTER_ATTACKS_RANGED = [("Arco largo", "1d8", "dex", "ranged")]
 _FIGHTER_ATTACKS_GREATSWORD = [("Espadón", "1d10", "str", "melee")]
@@ -56,11 +62,28 @@ _FIGHTER_SKILLS = ("acrobatics", "animal-handling", "athletics", "history", "ins
 _ROGUE_SKILLS = ("acrobatics", "athletics", "deception", "insight", "intimidation", "investigation", "perception", "performance", "persuasion", "sleight-of-hand", "stealth")
 _MONK_SKILLS = ("acrobatics", "athletics", "history", "insight", "religion", "stealth")
 _CLERIC_SKILLS = ("history", "insight", "medicine", "persuasion", "religion")
+_PALADIN_SKILLS = ("athletics", "insight", "persuasion", "religion")
 
 
 # =============================================================================
 # HELPERS PARA CREAR PLANTILLAS BASE
 # =============================================================================
+
+def _base_paladin(name: str, subclass: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, spell_list: str = "paladin") -> dict:
+    return dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="paladin",
+        subclass_name=subclass,
+        save_proficiencies=("wis", "cha"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+        spell_list=spell_list,
+    )
+
 
 def _base_barbarian(name: str, subclass: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict) -> dict:
     return dict(
@@ -136,6 +159,23 @@ def _base_cleric(name: str, subclass: str, ac: int, hp: int, attacks, skills: tu
         abilities=abilities,
         attacks=attacks,
     )
+
+
+def _base_druid(name: str, subclass: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, **extra) -> dict:
+    d = dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="druid",
+        subclass_name=subclass,
+        save_proficiencies=("int", "wis"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+    )
+    d.update(extra)
+    return d
 
 
 def _base_generic(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, saves: tuple, **extra) -> dict:
@@ -448,6 +488,108 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    "paladin": {
+        "base": _base_paladin(
+            "Paladín", "devotion", 18, 55, _PALADIN_ATTACKS,
+            ("athletics", "insight", "persuasion", "religion"),
+            dict(str=16, dex=10, con=14, int=8, wis=12, cha=16),
+        ),
+        "subclasses": {
+            "ancients": _base_paladin(
+                "Juramento de los Ancestros", "ancients", 17, 53, _PALADIN_ATTACKS,
+                ("athletics", "insight", "persuasion", "religion"),
+                dict(str=16, dex=10, con=14, int=8, wis=14, cha=16),
+            ),
+            "conquest": _base_paladin(
+                "Juramento de la Conquista", "conquest", 18, 55, _PALADIN_ATTACKS_GREATSWORD,
+                ("athletics", "intimidation", "persuasion", "religion"),
+                dict(str=16, dex=10, con=14, int=8, wis=12, cha=16),
+            ),
+            "crown": _base_paladin(
+                "Juramento de la Corona", "crown", 18, 55, _PALADIN_ATTACKS_WARHAMMER,
+                ("athletics", "insight", "persuasion", "religion"),
+                dict(str=16, dex=10, con=14, int=10, wis=12, cha=16),
+            ),
+            "devotion": _base_paladin(
+                "Juramento de Devoción", "devotion", 18, 55, _PALADIN_ATTACKS,
+                ("athletics", "insight", "persuasion", "religion"),
+                dict(str=16, dex=10, con=14, int=8, wis=12, cha=16),
+            ),
+            "glory": _base_paladin(
+                "Juramento de la Gloria", "glory", 17, 53, _PALADIN_ATTACKS_LANCE,
+                ("athletics", "insight", "persuasion", "religion"),
+                dict(str=16, dex=12, con=14, int=8, wis=12, cha=16),
+            ),
+            "vengeance": _base_paladin(
+                "Juramento de Venganza", "vengeance", 17, 53, _PALADIN_ATTACKS,
+                ("athletics", "insight", "intimidation", "persuasion"),
+                dict(str=16, dex=12, con=14, int=8, wis=12, cha=16),
+            ),
+            "watchers": _base_paladin(
+                "Juramento de los Vigilantes", "watchers", 17, 53, _PALADIN_ATTACKS_HALBERD,
+                ("athletics", "insight", "perception", "religion"),
+                dict(str=16, dex=12, con=14, int=10, wis=14, cha=16),
+            ),
+            "oathbreaker": _base_paladin(
+                "Rompejuramentos", "oathbreaker", 17, 53, _PALADIN_ATTACKS_GREATSWORD,
+                ("athletics", "intimidation", "persuasion", "religion"),
+                dict(str=16, dex=10, con=14, int=8, wis=12, cha=16),
+            ),
+        },
+    },
+    "druid": {
+        "base": _base_druid(
+            "Druida", "land", 14, 45, _GENERIC_ATTACKS["druid"],
+            ("medicine", "nature"),
+            dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
+        ),
+        "subclasses": {
+            "land_arid": _base_druid(
+                "Círculo de la Tierra (Árida)", "land", 14, 45, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
+                land_type="arid",
+            ),
+            "land_polar": _base_druid(
+                "Círculo de la Tierra (Polar)", "land", 14, 45, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
+                land_type="polar",
+            ),
+            "land_temperate": _base_druid(
+                "Círculo de la Tierra (Templada)", "land", 14, 45, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
+                land_type="temperate",
+            ),
+            "land_tropical": _base_druid(
+                "Círculo de la Tierra (Tropical)", "land", 14, 45, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
+                land_type="tropical",
+            ),
+            "moon": _base_druid(
+                "Círculo de la Luna", "moon", 13, 42, _GENERIC_ATTACKS["druid"],
+                ("animal-handling", "nature"),
+                dict(str=14, dex=14, con=14, int=8, wis=16, cha=8),
+            ),
+            "sea": _base_druid(
+                "Círculo del Mar", "sea", 14, 45, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=14, con=14, int=10, wis=16, cha=10),
+            ),
+            "stars": _base_druid(
+                "Círculo de las Estrellas", "stars", 13, 42, _GENERIC_ATTACKS["druid"],
+                ("arcana", "medicine"),
+                dict(str=10, dex=14, con=14, int=12, wis=16, cha=10),
+            ),
+            "spores": _base_druid(
+                "Círculo de las Esporas", "spores", 15, 48, _GENERIC_ATTACKS["druid"],
+                ("medicine", "nature"),
+                dict(str=12, dex=12, con=16, int=10, wis=16, cha=8),
+            ),
+        },
+    },
     "ranger": {
         "base": _base_generic(
             "Explorador", 15, 48, _GENERIC_ATTACKS["ranger"],
@@ -489,12 +631,6 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 dict(str=16, dex=10, con=14, int=8, wis=12, cha=14),
                 ("wis", "cha"),
             ),
-            "druid": _base_generic(
-                "Druida", 14, 45, _GENERIC_ATTACKS["druid"],
-                ("medicine", "nature", "perception", "survival"),
-                dict(str=12, dex=12, con=14, int=10, wis=16, cha=10),
-                ("int", "wis"),
-            ),
             "wizard": _base_generic(
                 "Mago", 13, 38, _GENERIC_ATTACKS["wizard"],
                 ("arcana", "history", "insight", "investigation"),
@@ -519,9 +655,9 @@ PARTY_TEMPLATES = [
     PARTY_TEMPLATES_BY_CLASS["rogue"]["base"],
     PARTY_TEMPLATES_BY_CLASS["monk"]["base"],
     PARTY_TEMPLATES_BY_CLASS["cleric"]["base"],
+    PARTY_TEMPLATES_BY_CLASS["druid"]["base"],
     PARTY_TEMPLATES_BY_CLASS["ranger"]["base"],
-    PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["paladin"],
-    PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["druid"],
+    PARTY_TEMPLATES_BY_CLASS["paladin"]["base"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["wizard"],
     PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["bard"],
 ]

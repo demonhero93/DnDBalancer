@@ -153,7 +153,12 @@ class DanceFeatures(Trait):
         rasgo_bard.bardic_inspiration_current -= 1
 
         # Movimiento = mitad speed (asumimos 30ft base -> 15ft)
-        speed = getattr(actor, "speed", 30)
+        # speed puede ser int (legacy) o dict {"walk": 30, "fly": 40, ...}
+        raw_speed = getattr(actor, "speed", 30)
+        if isinstance(raw_speed, dict):
+            speed = raw_speed.get("walk", 30)
+        else:
+            speed = raw_speed
         half_speed = speed // 2
 
         _log_line(ctx, f"{actor.name} usa Inspiring Movement: se mueve {half_speed}ft "

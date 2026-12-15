@@ -62,10 +62,11 @@
       "Gladiator": 0
     },
     "action_uses": {
-      "Multiattack": 15,
+      "Multiattack": 16,
       "Oleada de Acción": 2,
-      "Javelin": 3,
-      "Tomar Aliento": 2
+      "Javelin": 2,
+      "Tomar Aliento": 1,
+      "Esquivar": 1
     }
   },
   "subclase_fighter_battle_master_18": {
@@ -493,6 +494,300 @@
       "Javelin": 2,
       "Esquivar": 1,
       "Puntería Firme": 1
+    }
+  },
+  "subclase_druid_moon_17": {
+    "winner": "PJ",
+    "rounds": 10,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaMoon17": 13,
+      "Campeon17": 160
+    },
+    "action_uses": {
+      "Multiattack": 30,
+      "Esquivar": 3,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Poison Spray": 1,
+      "Ice Storm": 1,
+      "Conjure Animals": 1,
+      "Tomar Aliento": 1,
+      "Sunburst": 1
+    }
+  },
+  "subclase_druid_stars_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaStars17": 47,
+      "Campeon17": 143
+    },
+    "action_uses": {
+      "Multiattack": 34,
+      "Esquivar": 2,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 2,
+      "Ice Knife": 2,
+      "Insect Plague": 1,
+      "Flesh to Stone": 1,
+      "Conjure Animals": 2,
+      "Tomar Aliento": 2,
+      "Moonbeam": 1
+    }
+  },
+  "subclase_druid_sea_17": {
+    "winner": "PJ",
+    "rounds": 10,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaSea17": 86,
+      "Campeon17": 160
+    },
+    "action_uses": {
+      "Multiattack": 29,
+      "Esquivar": 2,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Oceanic Gift": 1,
+      "Greater Restoration": 2,
+      "Wind Wall": 1,
+      "Conjure Animals": 2,
+      "Tomar Aliento": 1,
+      "Ice Storm": 1,
+      "Cure Wounds": 1
+    }
+  },
+  "subclase_druid_land_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaLand17": 76,
+      "Campeon17": 131
+    },
+    "action_uses": {
+      "Multiattack": 33,
+      "Esquivar": 2,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Poison Spray": 1,
+      "Bastón": 1,
+      "Wild Shape": 1,
+      "Tomar Aliento": 1,
+      "Fire Storm": 1
+    }
+  },
+  "subclase_druid_spores_17": {
+    "winner": "PJ",
+    "rounds": 6,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaSpores17": 81,
+      "Campeon17": 160
+    },
+    "action_uses": {
+      "Multiattack": 17,
+      "Esquivar": 2,
+      "Control Water": 1,
+      "Oleada de Acción": 2,
+      "Greatclub": 1,
+      "Flaming Sphere": 1,
+      "Tomar Aliento": 1,
+      "Wall of Thorns": 1,
+      "Hold Person": 1,
+      "Halo of Spores": 1,
+      "Poison Spray": 1
+    }
+  },
+  "subclase_druid_archdruid_20": {
+    "winner": "PJ",
+    "rounds": 7,
+    "survivors": {
+      "Ogre": 0,
+      "Fire Elemental": 0,
+      "Campeon20": 180,
+      "DruidaArchdruid20": 85,
+      "Gladiator": 0,
+      "Mammoth": 0
+    },
+    "action_uses": {
+      "Greatclub": 1,
+      "Multiattack": 21,
+      "Oleada de Acción": 2,
+      "Esquivar": 3,
+      "Tomar Aliento": 4,
+      "Bastón": 1,
+      "Sunburst": 2,
+      "Contagion": 1,
+      "Starry Wisp": 1
+    }
+  },
+  "subclase_druid_dreams_17": {
+    "winner": "PJ",
+    "rounds": 13,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaDreams17": 50,
+      "Campeon17": 137
+    },
+    "action_uses": {
+      "Multiattack": 38,
+      "Esquivar": 3,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Poison Spray": 1,
+      "Tomar Aliento": 2,
+      "Greater Restoration": 2,
+      "Storm of Vengeance": 1
+    }
+  },
+  "subclase_druid_shepherd_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaShepherd17": 76,
+      "Campeon17": 131
+    },
+    "action_uses": {
+      "Multiattack": 33,
+      "Esquivar": 2,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Poison Spray": 1,
+      "Bastón": 1,
+      "Wild Shape": 1,
+      "Tomar Aliento": 1,
+      "Fire Storm": 1
+    }
+  },
+  "subclase_druid_wildfire_17": {
+    "winner": "PJ",
+    "rounds": 11,
+    "survivors": {
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Earth Elemental": 0,
+      "DruidaWildfire17": 57,
+      "Campeon17": 151
+    },
+    "action_uses": {
+      "Multiattack": 30,
+      "Esquivar": 1,
+      "Antilife Shell": 1,
+      "Oleada de Acción": 2,
+      "Javelin": 1,
+      "Wall of Fire": 1,
+      "Ice Knife": 1,
+      "Flaming Sphere": 1,
+      "Bastón": 1,
+      "Ice Storm": 1,
+      "Conjure Animals": 2,
+      "Burning Hands": 1,
+      "Tomar Aliento": 3,
+      "Starry Wisp": 1,
+      "Conjure Elemental": 1
+    }
+  },
+  "subclase_druid_archdruid_20_moon": {
+    "winner": "PJ",
+    "rounds": 7,
+    "survivors": {
+      "Ogre": 0,
+      "Fire Elemental": 0,
+      "Campeon20": 180,
+      "DruidaArchdruid20": 85,
+      "Gladiator": 0,
+      "Mammoth": 0
+    },
+    "action_uses": {
+      "Greatclub": 1,
+      "Multiattack": 21,
+      "Oleada de Acción": 2,
+      "Esquivar": 3,
+      "Tomar Aliento": 4,
+      "Bastón": 1,
+      "Sunburst": 2,
+      "Contagion": 1,
+      "Starry Wisp": 1
+    }
+  },
+  "subclase_druid_archdruid_20_land": {
+    "winner": "PJ",
+    "rounds": 9,
+    "survivors": {
+      "Mammoth": 0,
+      "DruidaArchdruidLand20": 61,
+      "Campeon20": 180,
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Fire Elemental": 0
+    },
+    "action_uses": {
+      "Multiattack": 28,
+      "Ice Storm": 1,
+      "Oleada de Acción": 2,
+      "Esquivar": 4,
+      "Bastón": 1,
+      "Contagion": 2,
+      "Tomar Aliento": 4,
+      "Conjure Animals": 1,
+      "Wind Wall": 1,
+      "Ice Knife": 1,
+      "Sunbeam": 1
+    }
+  },
+  "subclase_druid_archdruid_20_wildfire": {
+    "winner": "PJ",
+    "rounds": 7,
+    "survivors": {
+      "Mammoth": 0,
+      "DruidaArchdruidWildfire20": 103,
+      "Campeon20": 152,
+      "Gladiator": 0,
+      "Ogre": 0,
+      "Fire Elemental": 0
+    },
+    "action_uses": {
+      "Multiattack": 25,
+      "Ice Storm": 1,
+      "Oleada de Acción": 2,
+      "Esquivar": 1,
+      "Bastón": 1,
+      "Guidance": 1,
+      "Tomar Aliento": 4,
+      "Flame Strike": 1,
+      "Poison Spray": 1,
+      "Summon Wildfire Spirit": 1,
+      "Fire Storm": 1
     }
   }
 }

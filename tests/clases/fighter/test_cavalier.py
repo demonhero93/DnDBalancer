@@ -549,8 +549,9 @@ def test_sin_subclase_el_dano_no_consulta_ataques_especiales():
 
 def test_la_velocidad_cero_del_ataque_especial_es_dato_sin_efecto():
     pj, trait, marcado, _, _ = _especial()
-    assert not hasattr(pj, "speed")
-    assert not hasattr(marcado, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío (sin datos de velocidad especial)
+    assert getattr(pj, "speed", {}) == {}
+    assert getattr(marcado, "speed", {}) == {}
 
 
 # --- A5: Warding Maneuver -----------------------------------------------------

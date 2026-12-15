@@ -8,25 +8,29 @@ tabla oficial y sirve de paridad con la API; el motor consulta el
 from __future__ import annotations
 from typing import Any
 
+from ..shared import (
+    clamp,
+    proficiency_bonus,
+    spell_save_dc,
+    spell_attack_bonus,
+    full_caster_cantrips_known,
+    full_caster_prepared_spells,
+    SUBCLASS_FEATURE_LEVELS_BARD,
+)
+
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
 
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
-
 #: Niveles con Mejora de Puntuación de Característica (ASI).
-BARD_ASI_LEVELS: tuple[int, ...] = (4, 8, 12, 16)
+from ..shared import ASI_LEVELS, EPIC_BOON_LEVEL, SUBCLASS_LEVEL
+
+BARD_ASI_LEVELS: tuple[int, ...] = ASI_LEVELS
 #: Nivel del don épico.
-BARD_EPIC_BOON_LEVEL = 19
+BARD_EPIC_BOON_LEVEL = EPIC_BOON_LEVEL
 #: Nivel mínimo de subclase y niveles con rasgo de subclase.
-BARD_SUBCLASS_LEVEL = 3
-BARD_SUBCLASS_FEATURE_LEVELS: tuple[int, ...] = (3, 6, 14)
+BARD_SUBCLASS_LEVEL = SUBCLASS_LEVEL
+BARD_SUBCLASS_FEATURE_LEVELS: tuple[int, ...] = SUBCLASS_FEATURE_LEVELS_BARD
 
 #: Salvaciones competentes de la clase (Destreza y Carisma).
 BARD_SAVES: tuple[str, ...] = ("dex", "cha")
@@ -53,30 +57,19 @@ BARD_MAGICAL_SECRETS_LEVELS: tuple[int, ...] = (10, 14, 18)
 #: Trucos conocidos por nivel.
 def bard_cantrips_known(level: int) -> int:
     """Trucos conocidos: 2 (1-3), 3 (4-9), 4 (10+)."""
-    lvl = _clamp(level)
-    if lvl <= 3:
-        return 2
-    if lvl <= 9:
-        return 3
-    return 4
+    return full_caster_cantrips_known(level)
 
 
 #: Hechizos preparados de nivel 1+ por nivel (full caster).
 def bard_prepared_spells(level: int) -> int:
     """Hechizos preparados según tabla PHB 2024 (full caster)."""
-    lvl = _clamp(level)
-    tabla = {
-        1: 4, 2: 5, 3: 6, 4: 7, 5: 9, 6: 10, 7: 11, 8: 12,
-        9: 14, 10: 15, 11: 16, 12: 16, 13: 17, 14: 17,
-        15: 18, 16: 18, 17: 19, 18: 20, 19: 21, 20: 22,
-    }
-    return tabla[lvl]
+    return full_caster_prepared_spells(level)
 
 
 #: Dado de Inspiración Barda por nivel.
 def bardic_inspiration_die(level: int) -> str:
     """Dado de inspiración: d6 (1-4), d8 (5-9), d10 (10-14), d12 (15+)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 4:
         return "1d6"
     if lvl <= 9:
@@ -89,13 +82,13 @@ def bardic_inspiration_die(level: int) -> str:
 #: Font of Inspiration (nivel 5+): recarga en descanso corto.
 def font_of_inspiration(level: int) -> bool:
     """True desde nivel 5: recarga usos de inspiración en descanso corto."""
-    return _clamp(level) >= 5
+    return clamp(level) >= 5
 
 
 #: Song of Rest (nivel 2+): dado extra de curación en descanso corto.
 def song_of_rest_die(level: int) -> str:
     """Dado de Song of Rest: d6 (2), d8 (9), d10 (13), d12 (17)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 2:
         return "0d6"
     if lvl <= 8:
@@ -110,19 +103,19 @@ def song_of_rest_die(level: int) -> str:
 #: Jack of All Trades (nivel 2+): mitad PB a skills sin competencia.
 def jack_of_all_trades(level: int) -> bool:
     """True desde nivel 2."""
-    return _clamp(level) >= 2
+    return clamp(level) >= 2
 
 
 #: Countercharm (nivel 6+): acción bonus, ventaja vs frightened/charmed.
 def countercharm(level: int) -> bool:
     """True desde nivel 6."""
-    return _clamp(level) >= 6
+    return clamp(level) >= 6
 
 
 #: Magical Secrets: hechizos extra preparados de cualquier lista.
 def magical_secrets_count(level: int) -> int:
     """Hechizos extra de Magical Secrets: 2 (10), 4 (14), 6 (18)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 10:
         return 0
     if lvl < 14:
@@ -135,7 +128,7 @@ def magical_secrets_count(level: int) -> int:
 #: Superior Inspiration (nivel 20): recupera 1 uso al iniciar combate si 0.
 def superior_inspiration(level: int) -> bool:
     """True desde nivel 20."""
-    return _clamp(level) >= 20
+    return clamp(level) >= 20
 
 
 #: College of Creation — Mote of Potential (nivel 3): efectos por tipo de tirada.
@@ -145,7 +138,7 @@ def mote_of_potential_options(level: int) -> dict[str, str]:
     Devuelve dict con claves: "ability" (prueba de habilidad), "attack" (tirada de ataque),
     "save" (salvación). Valores son descripciones del efecto mecánico.
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return {}
     return {
@@ -158,7 +151,7 @@ def mote_of_potential_options(level: int) -> dict[str, str]:
 #: College of Creation — Performance of Creation (nivel 3): valor máximo en gp.
 def performance_of_creation_gp_value(level: int) -> int:
     """Valor máximo del objeto creado: 20 gp × nivel de Bardo."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     return 20 * lvl
@@ -170,7 +163,7 @@ def animating_performance_statblock(level: int) -> dict[str, Any]:
 
     HP = 5 × nivel, AC = 13 + PB, atk = +spell_mod (fuerza), dmg = 1d6 + spell_mod (force).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 6:
         return {}
     pb = _proficiency_bonus(lvl)
@@ -191,7 +184,7 @@ def creative_crescendo_max_items(level: int) -> int:
 
     1 item en nivel 14, escala: 2 (15), 3 (16), 4 (17), 5 (18), 6 (19), 7 (20).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 14:
         return 0
     if lvl <= 14:
@@ -215,7 +208,7 @@ BEGUILING_MAGIC_SPELLS: tuple[str, ...] = ("charm_person", "mirror_image")
 #: College of Glamour — Mantle of Inspiration (nivel 3): objetivos máximos = mod CHA (mín 1).
 def mantle_of_inspiration_targets(level: int, cha_mod: int) -> int:
     """Número de aliados que pueden recibir Mantle of Inspiration."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     return max(1, cha_mod)
@@ -277,7 +270,7 @@ def spiritual_focus_bonus_die(level: int) -> str:
     """Dado extra de Spiritual Focus: d6 desde nivel 6, d8 nivel 11, d10 nivel 16.
     Solo aplica a hechizos de la lista de bardo que curan o dañan.
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 6:
         return "0d6"
     if lvl <= 10:
@@ -324,19 +317,7 @@ def shadow_lore_save_dc(level: int, cha_mod: int) -> int:
 SHADOW_LORE_DURATION_ROUNDS: int = 480
 
 
-def _proficiency_bonus(level: int) -> int:
-    """Bono de competencia sin importar otro módulo de ``core``."""
-    return 2 + (_clamp(level) - 1) // 4
 
-
-def spell_save_dc(level: int, cha_mod: int) -> int:
-    """CD de conjuros del Bardo: 8 + mod CHA + competencia."""
-    return 8 + cha_mod + _proficiency_bonus(level)
-
-
-def spell_attack_bonus(level: int, cha_mod: int) -> int:
-    """Bonificador de ataque de conjuro del Bardo: competencia + mod CHA."""
-    return _proficiency_bonus(level) + cha_mod
 
 
 #: Nivel en el que el Bardo gana cada rasgo (PHB 2024).
@@ -365,6 +346,10 @@ BARD_FEATURES: dict[int, tuple[str, ...]] = {
 }
 
 
+# Aliases para compatibilidad hacia atrás (funciones compartidas)
+_proficiency_bonus = proficiency_bonus
+
+
 __all__ = [
     "MIN_LEVEL",
     "MAX_LEVEL",
@@ -377,7 +362,6 @@ __all__ = [
     "BARD_EXPERTISE_LEVELS",
     "BARD_MAGICAL_SECRETS_LEVELS",
     "BARD_FEATURES",
-    "_clamp",
     "bard_cantrips_known",
     "bard_prepared_spells",
     "bardic_inspiration_die",
@@ -387,9 +371,6 @@ __all__ = [
     "countercharm",
     "magical_secrets_count",
     "superior_inspiration",
-    "_proficiency_bonus",
-    "spell_save_dc",
-    "spell_attack_bonus",
     "mote_of_potential_options",
     "performance_of_creation_gp_value",
     "animating_performance_statblock",
@@ -411,4 +392,5 @@ __all__ = [
     "psychic_blades_die",
     "shadow_lore_save_dc",
     "SHADOW_LORE_DURATION_ROUNDS",
+    "_proficiency_bonus",
 ]

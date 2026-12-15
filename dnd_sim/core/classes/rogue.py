@@ -8,6 +8,8 @@ tabla oficial y sirve de paridad con la API; el motor consulta el
 
 from __future__ import annotations
 
+from ..shared import clamp, proficiency_bonus
+
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
@@ -50,34 +52,26 @@ ROGUE_CUNNING_STRIKES: dict[str, int] = {
 }
 
 
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
-
 def sneak_attack_dice(level: int) -> int:
     """Dados de Sneak Attack: ``ceil(nivel / 2)`` d6 (1 a 10)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     return (lvl + 1) // 2
 
 
 def expertise_count(level: int) -> int:
     """Habilidades con Expertise: 2 en niveles 1-5, 4 desde el 6."""
-    return 4 if _clamp(level) >= 6 else 2
+    return 4 if clamp(level) >= 6 else 2
 
 
 def rogue_weapon_mastery_count(level: int) -> int:
     """Armas con Maestría: siempre 2 (no escala con el nivel)."""
-    _clamp(level)
+    clamp(level)
     return 2
 
 
 def cunning_strike_max_effects(level: int) -> int:
     """Efectos de Cunning Strike por Sneak Attack: 1, o 2 desde el 11."""
-    return 2 if _clamp(level) >= 11 else 1
+    return 2 if clamp(level) >= 11 else 1
 
 
 def assassinate_extra_damage(level: int) -> int:
@@ -85,12 +79,12 @@ def assassinate_extra_damage(level: int) -> int:
 
     Es una cifra fija (no dados), así que el crítico no la duplica.
     """
-    return _clamp(level)
+    return clamp(level)
 
 
 def stroke_of_luck_uses(level: int) -> int:
     """Usos de Stroke of Luck por combate (1 desde el nivel 20)."""
-    return 1 if _clamp(level) >= 20 else 0
+    return 1 if clamp(level) >= 20 else 0
 
 
 def unerring_eye_uses(wis_mod: int) -> int:
@@ -109,12 +103,7 @@ def eye_for_weakness_dice(level: int) -> int:
     Devuelve 0 por debajo del nivel 17. Son dados que no se pueden
     sacrificar para pagar Cunning Strike.
     """
-    return 3 if _clamp(level) >= 17 else 0
-
-
-def _proficiency_bonus(level: int) -> int:
-    """Bono de competencia sin importar otro módulo de ``core``."""
-    return 2 + (_clamp(level) - 1) // 4
+    return 3 if clamp(level) >= 17 else 0
 
 
 def wails_from_the_grave_dice(level: int) -> int:
@@ -128,17 +117,17 @@ def wails_from_the_grave_dice(level: int) -> int:
 
 def wails_from_the_grave_uses(level: int) -> int:
     """Usos de Wails from the Grave por combate: bono de competencia."""
-    return _proficiency_bonus(level)
+    return proficiency_bonus(level)
 
 
 def tokens_of_the_departed_max(level: int) -> int:
     """Trinkets máximos de Tokens of the Departed: bono de competencia."""
-    return _proficiency_bonus(level)
+    return proficiency_bonus(level)
 
 
 def superior_mobility_bonus(level: int) -> int:
     """Superior Mobility (Scout 9): +10 pies de Velocidad desde el nivel 9."""
-    return 10 if _clamp(level) >= 9 else 0
+    return 10 if clamp(level) >= 9 else 0
 
 
 def swashbuckler_initiative_bonus(level: int, charisma_modifier: int) -> int:
@@ -147,12 +136,9 @@ def swashbuckler_initiative_bonus(level: int, charisma_modifier: int) -> int:
     El texto dice «puede sumar»: un Carisma negativo no resta. Sin el
     rasgo (nivel < 3) el bono es 0.
     """
-    if _clamp(level) < 3:
+    if clamp(level) < 3:
         return 0
     return max(0, int(charisma_modifier))
-
-
-
 
 
 #: Nivel en el que el pícaro gana cada rasgo (PHB 2024).
@@ -179,3 +165,31 @@ ROGUE_FEATURES: dict[int, tuple[str, ...]] = {
     19: ("Epic Boon",),
     20: ("Stroke of Luck",),
 }
+
+
+__all__ = [
+    "MIN_LEVEL",
+    "MAX_LEVEL",
+    "ROGUE_ASI_LEVELS",
+    "ROGUE_EPIC_BOON_LEVEL",
+    "ROGUE_SUBCLASS_LEVEL",
+    "ROGUE_SUBCLASS_FEATURE_LEVELS",
+    "ROGUE_SAVES",
+    "ROGUE_SKILLS",
+    "ROGUE_CUNNING_ACTIONS",
+    "ROGUE_CUNNING_STRIKES",
+    "ROGUE_FEATURES",
+    "sneak_attack_dice",
+    "expertise_count",
+    "rogue_weapon_mastery_count",
+    "cunning_strike_max_effects",
+    "assassinate_extra_damage",
+    "stroke_of_luck_uses",
+    "unerring_eye_uses",
+    "eye_for_weakness_dice",
+    "wails_from_the_grave_dice",
+    "wails_from_the_grave_uses",
+    "tokens_of_the_departed_max",
+    "superior_mobility_bonus",
+    "swashbuckler_initiative_bonus",
+]

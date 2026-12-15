@@ -1597,7 +1597,8 @@ def test_la_velocidad_y_el_alcance_son_dato_sin_efecto():
     pj, trait = _giant_pj()
     GiantsMightAction().execute(_ctx(pj))
     assert trait.giants_might_activo is True
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     assert all(not hasattr(ataque, "reach") for ataque in pj.attacks)
 
 
@@ -1607,7 +1608,8 @@ def test_las_distancias_de_las_runas_son_dato_sin_efecto():
     pj, trait = _invocada("cloud")
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
     ctx = _ctx(pj, enemigo)
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     assert enemigo in valid_targets(pj, ctx)
 
 

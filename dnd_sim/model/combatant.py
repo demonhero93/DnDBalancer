@@ -124,6 +124,9 @@ class Combatant:
     #: defecto). Lo rellena ``load_monster``; lo consume
     #: ``dnd_sim.rules.utility`` (Agarrar: un tamaño mayor como máximo).
     size: str = "medium"
+    #: Velocidades de movimiento (walk, fly, swim, climb, burrow).
+    #: Lo rellena ``load_monster`` desde la API.
+    speed: dict[str, int] = field(default_factory=dict)
     #: Tipo de criatura (PHB 2024): "undead", "humanoid", "fiend", etc.
     #: Lo rellena ``load_monster`` desde la API; lo consume Turn Undead.
     creature_type: str = ""

@@ -168,7 +168,8 @@ def test_telekinetic_movement_y_psi_powered_leap_son_dato_sin_efecto():
     assert trait.telekinetic_movement is True
     assert trait.psi_powered_leap is True
     assert trait.dados_restantes == psionic_dice_count(7)
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
 
 
 def test_sin_subclase_no_hay_rasgo_ni_datos_de_psi_warrior():
@@ -947,7 +948,8 @@ def test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto(
     pj, trait, enemigo, ctx = _bajo_golpe(level=7)
     _ataca(pj, enemigo, ctx)
     assert enemigo.conditions.has(Condition.PRONE)
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     assert enemigo.state.at_range is False
 
 
@@ -955,14 +957,16 @@ def test_las_distancias_de_30_ft_son_dato_sin_efecto():
     from dnd_sim.core.targeting import valid_targets
 
     pj, trait, enemigo, ctx = _master()
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     assert enemigo in valid_targets(pj, ctx)
 
 
 def test_el_efecto_de_telekinesis_solo_concede_el_ataque_adicional():
     pj, trait, enemigo, ctx = _master()
     assert not getattr(pj, "spells", None)
-    assert not hasattr(pj, "speed")
+    # speed ahora es dict por defecto; verificar que está vacío
+    assert getattr(pj, "speed", {}) == {}
     TelekineticMasterAction().execute(ctx)
     assert trait.telekinetic_master_activo
     assert TelekineticMasterAttackAction().can_use(ctx)

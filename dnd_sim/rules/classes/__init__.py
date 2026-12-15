@@ -60,6 +60,7 @@ from .bard import LoreFeatures, apply_lore, ValorFeatures, apply_valor
 from .bard import CreationFeatures, apply_creation, DanceFeatures, apply_dance, EloquenceFeatures, apply_eloquence
 from .bard import GlamourFeatures, apply_glamour, SpiritsFeatures, apply_spirits, SwordsFeatures, apply_swords, WhispersFeatures, apply_whispers
 from .cleric import CLERIC_CLASS, ClericFeatures, apply_cleric
+from .druid import DRUID_CLASS, DruidFeatures, apply_druid
 from .paladin import PALADIN_CLASS, PaladinFeatures, apply_paladin
 from .ranger import RANGER_CLASS, RangerFeatures, apply_ranger
 from .bard import BARD_CLASS, BardFeatures, apply_bard
@@ -69,6 +70,7 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "BARD_CLASS", "BardFeatures", "apply_bard",
            "BATTLERAGER_FEATURES", "CLASSES", "ClassDef",
            "CLERIC_CLASS", "ClericFeatures",
+           "DRUID_CLASS", "DruidFeatures", "apply_druid",
            "PALADIN_CLASS", "PaladinFeatures",
            "RANGER_CLASS", "RangerFeatures",
            "BarbarianFeatures", "BattleMasterFeatures", "BeastFeatures",
@@ -81,7 +83,7 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "SpikedArmorAction",
            "apply_ancestral_guardian", "apply_barbarian", "apply_battlerager",
            "apply_battle_master", "apply_cavalier", "apply_champion",
-           "apply_beast", "apply_class", "apply_cleric", "apply_paladin",
+           "apply_beast", "apply_class", "apply_cleric", "apply_druid", "apply_paladin",
            "apply_eldritch_knight", "apply_fighter", "apply_psi_warrior",
            "apply_rune_knight", "apply_samurai",
            "apply_ranger",

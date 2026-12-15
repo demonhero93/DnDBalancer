@@ -7,6 +7,8 @@ tabla oficial y sirve de paridad con la API; el motor consulta el
 """
 from __future__ import annotations
 
+from ..shared import clamp, channel_nature_uses, half_caster_prepared_spells, extra_attacks_standard, proficiency_bonus
+
 from .third_caster import (
     RANGER_HALF_CASTER_CANTRIPS,
     RANGER_HALF_CASTER_PREPARED,
@@ -15,15 +17,6 @@ from .third_caster import (
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
-
-
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
 
 #: Niveles con Mejora de Puntuación de Característica (ASI).
 RANGER_ASI_LEVELS: tuple[int, ...] = (4, 8, 12, 16)
@@ -47,33 +40,10 @@ RANGER_SKILLS: tuple[str, ...] = (
     "survival",
 )
 
-#: Usos de Canalizar Naturaleza (Channel Nature) por nivel.
-def channel_nature_uses(level: int) -> int:
-    """Usos de Canalizar Naturaleza: 2 (2-5), 3 (6-17), 4 (18-20)."""
-    lvl = _clamp(level)
-    if lvl < 2:
-        return 0
-    if lvl <= 5:
-        return 2
-    if lvl <= 17:
-        return 3
-    return 4
-
-
 #: Hechizos preparados de nivel 1+ por nivel (half caster, nivel 2+).
 def ranger_prepared_spells(level: int) -> int:
     """Hechizos preparados según tabla PHB 2024 (half caster)."""
-    lvl = _clamp(level)
-    if lvl < 2:
-        return 0
-    tabla = {
-        2: 2, 3: 3, 4: 3, 5: 4, 6: 4,
-        7: 5, 8: 5, 9: 6, 10: 6,
-        11: 7, 12: 7, 13: 8, 14: 8,
-        15: 9, 16: 9, 17: 10, 18: 10,
-        19: 11, 20: 11,
-    }
-    return tabla[lvl]
+    return half_caster_prepared_spells(level)
 
 
 #: Slots de hechizo por nivel (PHB 2024 half caster).
@@ -103,14 +73,7 @@ RANGER_SPELL_SLOTS: dict[int, tuple[int, ...]] = {
 #: Golpes de la acción Atacar del Ranger (1/2/3 en 1/5/11/20).
 def ranger_extra_attacks_for(level: int) -> int:
     """Golpes extra: 1/2/3/4 en 1/5/11/20."""
-    lvl = _clamp(level)
-    if lvl >= 20:
-        return 4
-    if lvl >= 11:
-        return 3
-    if lvl >= 5:
-        return 2
-    return 1
+    return extra_attacks_standard(level)
 
 
 #: Nivel en el que el Ranger gana cada feature (PHB 2024).
@@ -206,19 +169,13 @@ PRIMAL_COMPANION_SENSES: dict[str, tuple[str, int]] = {
 }
 
 
-def proficiency_bonus(level: int) -> int:
-    """PB por nivel: 1-4:+2, 5-8:+3, 9-12:+4, 13-16:+5, 17-20:+6."""
-    lvl = _clamp(level)
-    return 2 + (lvl - 1) // 4
-
-
 def primal_companion_max_hp(kind: str, ranger_level: int) -> int:
     """PG máximos del Primal Companion.
 
     Land/Sea: 5 + 5 × nivel Ranger
     Sky: 4 + 4 × nivel Ranger
     """
-    lvl = _clamp(ranger_level)
+    lvl = clamp(ranger_level)
     if kind == "sky":
         return 4 + 4 * lvl
     return 5 + 5 * lvl
@@ -290,7 +247,7 @@ DRAKE_ESSENCE_TYPES: tuple[str, ...] = ("acid", "cold", "fire", "lightning", "po
 
 def drake_companion_max_hp(ranger_level: int) -> int:
     """PG máximos del Drake Companion: 5 + 5 × nivel Ranger (igual para todos)."""
-    lvl = _clamp(ranger_level)
+    lvl = clamp(ranger_level)
     return 5 + 5 * lvl
 
 
@@ -316,7 +273,7 @@ def drake_companion_essence_dice(ranger_level: int) -> str:
     Nivel 7-14: 1d6
     Nivel 15+: 2d6
     """
-    lvl = _clamp(ranger_level)
+    lvl = clamp(ranger_level)
     if lvl >= 15:
         return "2d6"
     if lvl >= 7:
@@ -331,7 +288,7 @@ def drake_companion_size(ranger_level: int) -> str:
     Nivel 7-14: Medium
     Nivel 15+: Large
     """
-    lvl = _clamp(ranger_level)
+    lvl = clamp(ranger_level)
     if lvl >= 15:
         return "large"
     if lvl >= 7:
@@ -345,7 +302,7 @@ def drake_companion_breath_dice(ranger_level: int) -> str:
     Nivel 11-14: 8d6
     Nivel 15+: 10d6
     """
-    lvl = _clamp(ranger_level)
+    lvl = clamp(ranger_level)
     if lvl >= 15:
         return "10d6"
     if lvl >= 11:

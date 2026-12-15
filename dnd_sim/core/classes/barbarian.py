@@ -2,20 +2,14 @@
 
 from __future__ import annotations
 
+from ..shared import clamp, extra_attacks_standard
+
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
-
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
 def rage_uses(level: int) -> int:
     """Usos de Furia (Rage) por descanso según el nivel (tabla PHB 2024)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 2:
         return 2
     if lvl <= 5:
@@ -29,7 +23,7 @@ def rage_uses(level: int) -> int:
 
 def rage_damage(level: int) -> int:
     """Daño extra de Furia en ataques con FUE (tabla PHB 2024)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 8:
         return 2
     if lvl <= 15:
@@ -39,7 +33,7 @@ def rage_damage(level: int) -> int:
 
 def extra_attacks_for(level: int) -> int:
     """Golpes de la acción Atacar (1 en niveles 1-4, 2 desde el 5)."""
-    return 2 if _clamp(level) >= 5 else 1
+    return extra_attacks_standard(level)
 
 #: Nivel en el que el bárbaro gana cada feature (PHB 2024, vía API).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.

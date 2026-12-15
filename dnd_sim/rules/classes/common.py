@@ -92,3 +92,97 @@ def asignar_maestrias(pj: Any, rng: Any, cantidad: int) -> list[str]:
             if clave and atk.name in nombres:
                 atk.mastery = clave
     return elegidas
+
+
+def _encadenar_hook(base: Any, domain: Any, hook_name: str) -> None:
+    """Encadena un hook del dominio tras el del rasgo base (modo 'chain': void-return).
+
+    Args:
+        base: Rasgo base (ej. ClericFeatures) que ya tiene el hook.
+        domain: Rasgo de dominio (ej. LifeFeatures) con el hook a encadenar.
+        hook_name: Nombre del método hook (ej. "after_spell_cast", "on_turn_start").
+    """
+    original = getattr(base, hook_name, None)
+    domain_hook = getattr(domain, hook_name, None)
+
+    if domain_hook is None:
+        return
+
+    def encadenado(*args: Any, **kwargs: Any) -> None:
+        if original:
+            original(*args, **kwargs)
+        domain_hook(*args, **kwargs)
+
+    setattr(base, hook_name, encadenado)
+
+
+def _encadenar_hooks(
+    base: Any,
+    domain: Any,
+    hooks_config: dict[str, str],
+) -> None:
+    """Encadena múltiples hooks del dominio al rasgo base según configuración.
+
+    Args:
+        base: Rasgo base (ej. ClericFeatures) que ya tiene los hooks.
+        domain: Rasgo de dominio con los hooks a encadenar.
+        hooks_config: Dict {hook_name: modo} donde modo ∈ {
+            "chain": void-return, llama base luego domain (por defecto),
+            "short_circuit": retorno valor, devuelve 1º no-None (defensa_ante_ataque),
+            "accumulate": muta objeto pasado (grant_*_modifiers),
+            "modify": valor de entrada/salida, pipea retorno (modify_incoming_damage),
+        }
+    """
+    for hook_name, mode in hooks_config.items():
+        original = getattr(base, hook_name, None)
+        domain_hook = getattr(domain, hook_name, None)
+
+        if domain_hook is None:
+            continue
+
+        def make_short_circuit(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    res = orig(*args, **kwargs)
+                    if res is not None:
+                        return res
+                return dh(*args, **kwargs)
+            return encadenado
+
+        def make_accumulate(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    orig(*args, **kwargs)
+                dh(*args, **kwargs)
+            return encadenado
+
+        def make_modify(orig, dh=domain_hook):
+            def encadenado(target, amount, damage_type, source, ctx=None):
+                val = dh(target, amount, damage_type, source, ctx)
+                if val is not None:
+                    amount = val
+                if orig:
+                    val2 = orig(target, amount, damage_type, source, ctx)
+                    if val2 is not None:
+                        amount = val2
+                return amount
+            return encadenado
+
+        def make_chain(orig, dh=domain_hook):
+            def encadenado(*args, **kwargs):
+                if orig:
+                    orig(*args, **kwargs)
+                dh(*args, **kwargs)
+            return encadenado
+
+        if mode == "short_circuit":
+            setattr(base, hook_name, make_short_circuit(original))
+        elif mode == "accumulate":
+            setattr(base, hook_name, make_accumulate(original))
+        elif mode == "modify":
+            setattr(base, hook_name, make_modify(original))
+        else:  # "chain"
+            setattr(base, hook_name, make_chain(original))
+
+
+__all__ = ["asignar_maestrias", "_encadenar_hook", "_encadenar_hooks"]

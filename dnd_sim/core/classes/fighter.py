@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
+from ..shared import clamp, proficiency_bonus, fighter_extra_attacks
+
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
 
-def _clamp(level: int) -> int:
-    try:
-        value = int(level)
-    except (TypeError, ValueError):
-        value = MIN_LEVEL
-    return max(MIN_LEVEL, min(MAX_LEVEL, value))
-
 def action_surge_uses(level: int) -> int:
     """Usos de Oleada de Acción (Action Surge) por descanso según el nivel."""
-    return 2 if _clamp(level) >= 17 else 1
+    return 2 if clamp(level) >= 17 else 1
 
 
 def second_wind_uses(level: int) -> int:
     """Usos de Tomar Aliento (Second Wind) por descanso según el nivel."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl <= 3:
         return 2
     if lvl <= 9:
@@ -30,7 +25,7 @@ def second_wind_uses(level: int) -> int:
 
 def indomitable_uses(level: int) -> int:
     """Usos de Indomitable por descanso (0 por debajo del nivel 9)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 9:
         return 0
     if lvl <= 12:
@@ -42,7 +37,7 @@ def indomitable_uses(level: int) -> int:
 
 def weapon_mastery_count(level: int) -> int:
     """Armas con Maestría elegibles (3/4/5/6 en los niveles 1/4/10/16)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 16:
         return 6
     if lvl >= 10:
@@ -54,7 +49,7 @@ def weapon_mastery_count(level: int) -> int:
 
 def arcane_shot_options_known(level: int) -> int:
     """Opciones de Arcane Shot conocidas (0/2/3/4/5/6 en <3/3/7/10/15/18)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 18:
         return 6
     if lvl >= 15:
@@ -70,7 +65,7 @@ def arcane_shot_options_known(level: int) -> int:
 
 def arcane_shot_uses(level: int) -> int:
     """Usos de Arcane Shot por descanso (0 <3, 2 en 3-14, 3 en 15+)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     return 3 if lvl >= 15 else 2
@@ -78,7 +73,7 @@ def arcane_shot_uses(level: int) -> int:
 
 def superiority_dice_count(level: int) -> int:
     """Dados de superioridad de Combat Superiority (0/4/5/6 en <3/3-6/7-14/15+)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     if lvl < 7:
@@ -90,7 +85,7 @@ def superiority_dice_count(level: int) -> int:
 
 def superiority_die_sides(level: int) -> int:
     """Caras del dado de superioridad (d8/d10/d12 en <10/10-17/18+)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 18:
         return 12
     if lvl >= 10:
@@ -100,7 +95,7 @@ def superiority_die_sides(level: int) -> int:
 
 def maneuvers_known_count(level: int) -> int:
     """Maniobras conocidas (0/3/5/7/9 en <3/3-6/7-9/10-14/15+)."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     if lvl < 7:
@@ -124,23 +119,7 @@ def warding_maneuver_uses(con_mod: int) -> int:
 
 def cavalier_mark_extra_damage(level: int) -> int:
     """Daño extra del ataque especial de Unwavering Mark (nivel // 2)."""
-    return _clamp(level) // 2
-
-
-def fighter_extra_attacks_for(level: int) -> int:
-    """Golpes de la acción Atacar del Fighter (1/2/3/4 en 1/5/11/20).
-
-    Aparte de :func:`extra_attacks_for` (bárbaro): el bárbaro no pasa
-    nunca de 2 y esa tabla no debe cambiar.
-    """
-    lvl = _clamp(level)
-    if lvl >= 20:
-        return 4
-    if lvl >= 11:
-        return 3
-    if lvl >= 5:
-        return 2
-    return 1
+    return clamp(level) // 2
 
 
 def champion_crit_threshold(level: int) -> int:
@@ -151,7 +130,7 @@ def champion_crit_threshold(level: int) -> int:
     el 20 natural. Un 1 natural sigue fallando siempre y los ataques
     de hechizo no consultan esta tabla.
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 15:
         return 18
     if lvl >= 3:
@@ -171,11 +150,10 @@ def psionic_dice_count(level: int) -> int:
     5-8 / 9-12 / 13-16 / 17+. Un combate = día descansado: el rasgo los
     gasta y ``reset`` los rellena todos (patrón dados de superioridad).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
-    pb = 2 + (lvl - 1) // 4  # bonificador de competencia (tabla PHB)
-    return 2 * pb
+    return 2 * proficiency_bonus(lvl)
 
 
 def psionic_die_sides(level: int) -> int:
@@ -183,7 +161,7 @@ def psionic_die_sides(level: int) -> int:
 
     d6 en niveles < 5, d8 en 5-10, d10 en 11-16 y d12 en 17+.
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 17:
         return 12
     if lvl >= 11:
@@ -204,7 +182,7 @@ def runes_known_count(level: int) -> int:
     0 por debajo del nivel 3; 2 en 3-6, 3 en 7-9 (Runic Shield), 4 en
     10-14 (Great Stature) y 5 en 15+ (Master of Runes).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     if lvl >= 15:
@@ -222,7 +200,7 @@ def giants_might_die_sides(level: int) -> int:
     d6 por debajo del nivel 10, d8 en 10-17 (Great Stature) y d10 en
     18+ (Runic Juggernaut).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl >= 18:
         return 10
     if lvl >= 10:
@@ -232,20 +210,18 @@ def giants_might_die_sides(level: int) -> int:
 
 def rune_uses(level: int) -> int:
     """Usos por runa conocida: 1 por combate; 2 desde el nivel 15."""
-    lvl = _clamp(level)
+    lvl = clamp(level)
     return 2 if lvl >= 15 else 1
 
 
 def runic_shield_uses(level: int) -> int:
     """Usos de Runic Shield: bonificador de competencia."""
-    lvl = _clamp(level)
-    return 2 + (lvl - 1) // 4  # bonificador de competencia (tabla PHB)
+    return proficiency_bonus(clamp(level))
 
 
 def giants_might_uses(level: int) -> int:
     """Usos de Giant's Might: bonificador de competencia."""
-    lvl = _clamp(level)
-    return 2 + (lvl - 1) // 4  # bonificador de competencia (tabla PHB)
+    return proficiency_bonus(clamp(level))
 
 
 def fighting_spirit_uses(level: int) -> int:
@@ -254,7 +230,7 @@ def fighting_spirit_uses(level: int) -> int:
     En el simulador cada combate empieza con los usos completos (mismo
     criterio que Action Surge: sin descansos dentro del combate).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     return 3 if lvl >= 3 else 0
 
 
@@ -264,7 +240,7 @@ def fighting_spirit_temp_hp(level: int) -> int:
     0 por debajo del nivel 3; 5 en 3-9, 10 en 10-14 (Tireless Spirit) y
     15 en 15+ (Rapid Strike da más margen de nivel, tabla XGE).
     """
-    lvl = _clamp(level)
+    lvl = clamp(level)
     if lvl < 3:
         return 0
     if lvl >= 15:
@@ -272,8 +248,6 @@ def fighting_spirit_temp_hp(level: int) -> int:
     if lvl >= 10:
         return 10
     return 5
-
-
 
 
 #: Pool de runas de Rune Knight (TCE). El orden fija la muestra.
@@ -386,3 +360,44 @@ SAMURAI_BONUS_SKILLS: tuple[str, ...] = (
 #: ``RECKLESS_USE_PROBABILITY``): con 0 la carga nunca ocurre y no se
 #: consume RNG. CLI ``--charge-p`` en main.py.
 CHARGE_MOVE_PROBABILITY: float = 0.5
+
+
+__all__ = [
+    # Constantes
+    "MIN_LEVEL",
+    "MAX_LEVEL",
+    # Funciones de progresión
+    "action_surge_uses",
+    "second_wind_uses",
+    "indomitable_uses",
+    "weapon_mastery_count",
+    "arcane_shot_options_known",
+    "arcane_shot_uses",
+    "superiority_dice_count",
+    "superiority_die_sides",
+    "maneuvers_known_count",
+    "cavalier_mark_uses",
+    "warding_maneuver_uses",
+    "cavalier_mark_extra_damage",
+    "champion_crit_threshold",
+    "heroic_rally_amount",
+    "psionic_dice_count",
+    "psionic_die_sides",
+    "bulwark_targets",
+    "runes_known_count",
+    "giants_might_die_sides",
+    "rune_uses",
+    "runic_shield_uses",
+    "giants_might_uses",
+    "fighting_spirit_uses",
+    "fighting_spirit_temp_hp",
+    # Constantes de datos
+    "RUNES",
+    "FIGHTER_FEATURES",
+    "FIGHTER_SKILLS",
+    "FIGHTER_STYLES",
+    "BATTLE_MASTER_MANEUVERS",
+    "CAVALIER_BONUS_SKILLS",
+    "SAMURAI_BONUS_SKILLS",
+    "CHARGE_MOVE_PROBABILITY",
+]

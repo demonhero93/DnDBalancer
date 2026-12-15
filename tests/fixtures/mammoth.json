@@ -1,0 +1,90 @@
+{
+  "index": "mammoth",
+  "actions": [
+    {
+      "name": "Gore",
+      "desc": "Melee Attack Roll: +10, reach 10 ft. Hit: 25 (4d6 + 8) Piercing damage. If the target is a creature, it must succeed on a DC 18 Strength saving throw or be knocked Prone.",
+      "damage": [
+        {
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2024/damage-types/piercing"
+          },
+          "damage_dice": "4d6+8"
+        }
+      ],
+      "attack_bonus": 10,
+      "actions": [],
+      "attacks": []
+    },
+    {
+      "name": "Trample",
+      "desc": "Melee Attack Roll: +10, reach 10 ft. Hit: 29 (4d10 + 8) Bludgeoning damage. If the target is a creature, it must succeed on a DC 18 Strength saving throw or be knocked Prone.",
+      "damage": [
+        {
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2024/damage-types/bludgeoning"
+          },
+          "damage_dice": "4d10+8"
+        }
+      ],
+      "attack_bonus": 10,
+      "actions": [],
+      "attacks": []
+    }
+  ],
+  "alignment": "unaligned",
+  "armor_class": [
+    {
+      "value": 13,
+      "armor": []
+    }
+  ],
+  "challenge_rating": 6,
+  "charisma": 6,
+  "condition_immunities": [],
+  "constitution": 15,
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "damage_vulnerabilities": [],
+  "dexterity": 9,
+  "hit_dice": "18d12 + 54",
+  "hit_points": 126,
+  "hit_points_roll": "18d12 + 54",
+  "image": "/api/images/monsters/mammoth-NYI.png",
+  "intelligence": 3,
+  "languages": "",
+  "legendary_actions": [],
+  "name": "Mammoth",
+  "proficiencies": [
+    {
+      "value": 5,
+      "proficiency": {
+        "index": "saving-throw-con",
+        "name": "Saving Throw: CON",
+        "url": "/api/2024/proficiencies/saving-throw-con"
+      }
+    }
+  ],
+  "proficiency_bonus": 3,
+  "senses": {
+    "passive_perception": 12
+  },
+  "size": "Huge",
+  "special_abilities": [],
+  "speed": {
+    "walk": "40 ft."
+  },
+  "strength": 24,
+  "type": "beast",
+  "updated_at": "2026-09-22T23:01:02.695Z",
+  "url": "/api/2024/monsters/mammoth",
+  "wisdom": 10,
+  "xp": 2300,
+  "bonus_actions": [],
+  "reactions": [],
+  "forms": []
+}
