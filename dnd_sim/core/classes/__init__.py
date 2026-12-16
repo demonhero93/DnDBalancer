@@ -58,6 +58,32 @@ __all__ = [
     "MONK_SKILLS",
     "MONK_SUBCLASS_FEATURE_LEVELS",
     "MONK_SUBCLASS_LEVEL",
+    # Wizard (Phase 4)
+    "WIZARD_ASI_LEVELS",
+    "WIZARD_EPIC_BOON_LEVEL",
+    "WIZARD_FEATURES",
+    "WIZARD_SAVES",
+    "WIZARD_SKILLS",
+    "WIZARD_SUBCLASS_LEVEL",
+    "WIZARD_SUBCLASS_FEATURE_LEVELS",
+    "wizard_cantrips_known",
+    "wizard_prepared_spells",
+    "arcane_recovery_slots_max",
+    "arcane_recovery_max_slot_level",
+    "SPELL_MASTERY_CANTRIPS_COUNT",
+    "SPELL_MASTERY_SPELLS_COUNT",
+    "SPELL_MASTERY_MAX_SPELL_LEVEL",
+    "SIGNATURE_SPELLS_COUNT",
+    "SIGNATURE_SPELLS_LEVEL",
+    "ABJURATION_SCHOOL_SPELLS",
+    "DIVINATION_SCHOOL_SPELLS",
+    "ENCHANTMENT_SCHOOL_SPELLS",
+    "EVOCATION_SCHOOL_SPELLS",
+    "ILLUSION_SCHOOL_SPELLS",
+    "NECROMANCY_SCHOOL_SPELLS",
+    "TRANSMUTATION_SCHOOL_SPELLS",
+    "SCHOOL_SPELLS_MAP",
+    "WIZARD_SPELLS",
     "ROGUE_ASI_LEVELS",
     "ROGUE_CUNNING_ACTIONS",
     "ROGUE_CUNNING_STRIKES",
@@ -235,6 +261,16 @@ __all__ = [
     "ThirdCasterFeatures",
     "ConcentrationTrait",
     "make_partial_caster_def",
+    # Base caster classes (Phase 4)
+    "CasterFeatures",
+    "FullCaster",
+    "HalfCaster",
+    "ThirdCaster",
+    "make_full_caster_def",
+    "make_half_caster_def",
+    "make_third_caster_def",
+    "CasterClass",
+    "CasterProgression",
     "_cr_to_float",
     "arcana_banishment_cr_threshold",
     "_proficiency_bonus",
@@ -463,6 +499,47 @@ _THIRD_CASTER_EXPORTS = frozenset({
     "make_partial_caster_def",
 })
 
+_BASE_CASTER_EXPORTS = frozenset({
+    "CasterFeatures",
+    "FullCaster",
+    "HalfCaster",
+    "ThirdCaster",
+    "make_full_caster_def",
+    "make_half_caster_def",
+    "make_third_caster_def",
+    "CasterClass",
+    "CasterProgression",
+})
+
+_WIZARD_EXPORTS = frozenset({
+    "WIZARD_ASI_LEVELS",
+    "WIZARD_EPIC_BOON_LEVEL",
+    "WIZARD_FEATURES",
+    "WIZARD_SAVES",
+    "WIZARD_SKILLS",
+    "WIZARD_SUBCLASS_LEVEL",
+    "WIZARD_SUBCLASS_FEATURE_LEVELS",
+    "wizard_cantrips_known",
+    "wizard_prepared_spells",
+    "arcane_recovery_slots_max",
+    "arcane_recovery_max_slot_level",
+    "SPELL_MASTERY_CANTRIPS_COUNT",
+    "SPELL_MASTERY_SPELLS_COUNT",
+    "SPELL_MASTERY_MAX_SPELL_LEVEL",
+    "SIGNATURE_SPELLS_COUNT",
+    "SIGNATURE_SPELLS_LEVEL",
+    "ABJURATION_SCHOOL_SPELLS",
+    "DIVINATION_SCHOOL_SPELLS",
+    "ENCHANTMENT_SCHOOL_SPELLS",
+    "EVOCATION_SCHOOL_SPELLS",
+    "ILLUSION_SCHOOL_SPELLS",
+    "NECROMANCY_SCHOOL_SPELLS",
+    "TRANSMUTATION_SCHOOL_SPELLS",
+    "SCHOOL_SPELLS_MAP",
+    "WIZARD_SPELLS",
+    "_proficiency_bonus",
+})
+
 _SHARED_EXPORTS = frozenset({
     "extra_attacks_for",
     "fighter_extra_attacks_for",
@@ -505,6 +582,10 @@ def __getattr__(name: str):
         modulo = "druid"
     elif name in _THIRD_CASTER_EXPORTS:
         modulo = "third_caster"
+    elif name in _BASE_CASTER_EXPORTS:
+        modulo = "base_caster"
+    elif name in _WIZARD_EXPORTS:
+        modulo = "wizard"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
@@ -573,6 +654,49 @@ from .ranger import (
     ranger_prepared_spells,
     ranger_extra_attacks_for,
     make_ranger_spellcasting_def,
+)
+
+
+# Eagerly load base_caster for direct imports
+from .base_caster import (
+    CasterFeatures,
+    FullCaster,
+    HalfCaster,
+    ThirdCaster,
+    make_full_caster_def,
+    make_half_caster_def,
+    make_third_caster_def,
+    CasterClass,
+    CasterProgression,
+)
+
+# Eagerly load wizard for direct imports
+from .wizard import (
+    WIZARD_ASI_LEVELS,
+    WIZARD_EPIC_BOON_LEVEL,
+    WIZARD_FEATURES,
+    WIZARD_SAVES,
+    WIZARD_SKILLS,
+    WIZARD_SUBCLASS_LEVEL,
+    WIZARD_SUBCLASS_FEATURE_LEVELS,
+    wizard_cantrips_known,
+    wizard_prepared_spells,
+    arcane_recovery_slots_max,
+    arcane_recovery_max_slot_level,
+    SPELL_MASTERY_CANTRIPS_COUNT,
+    SPELL_MASTERY_SPELLS_COUNT,
+    SPELL_MASTERY_MAX_SPELL_LEVEL,
+    SIGNATURE_SPELLS_COUNT,
+    SIGNATURE_SPELLS_LEVEL,
+    ABJURATION_SCHOOL_SPELLS,
+    DIVINATION_SCHOOL_SPELLS,
+    ENCHANTMENT_SCHOOL_SPELLS,
+    EVOCATION_SCHOOL_SPELLS,
+    ILLUSION_SCHOOL_SPELLS,
+    NECROMANCY_SCHOOL_SPELLS,
+    TRANSMUTATION_SCHOOL_SPELLS,
+    SCHOOL_SPELLS_MAP,
+    WIZARD_SPELLS,
 )
 
 

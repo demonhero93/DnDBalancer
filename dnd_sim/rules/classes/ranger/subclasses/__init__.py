@@ -22,6 +22,7 @@ from .hunter import apply_hunter
 from .drakewarden import apply_drakewarden
 from .fey_wanderer import apply_fey_wanderer
 from .gloom_stalker import apply_gloom_stalker
+from .hollow_warden import apply_hollow_warden
 from .horizon_walker import apply_horizon_walker
 from .monster_slayer import apply_monster_slayer
 from .swarmkeeper import apply_swarmkeeper
@@ -34,6 +35,7 @@ __all__ = [
     "apply_drakewarden",
     "apply_fey_wanderer",
     "apply_gloom_stalker",
+    "apply_hollow_warden",
     "apply_horizon_walker",
     "apply_monster_slayer",
     "apply_swarmkeeper",
