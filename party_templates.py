@@ -48,6 +48,7 @@ _GENERIC_ATTACKS = {
     "paladin": [("Maza", "1d6", "str", "melee")],
     "druid": [("Bastón", "1d6", "str", "melee")],
     "wizard": [("Dardo de fuego", "1d10", "int", "ranged")],
+    "sorcerer": [("Dardo de fuego", "1d10", "cha", "ranged")],
     "ranger": [("Arco largo", "1d8", "dex", "ranged")],
     "bard": [("Rapier", "1d6", "dex", "melee")],
 }
@@ -644,6 +645,15 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 ("dex", "cha"),
             ),
         },
+    },
+    "sorcerer": {
+        "base": _base_generic(
+            "Hechicero", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+            ("arcana", "deception", "insight", "persuasion"),
+            dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+            ("dex", "cha"),
+        ),
+        "subclasses": {},
     },
 }
 

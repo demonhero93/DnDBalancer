@@ -84,6 +84,34 @@ __all__ = [
     "TRANSMUTATION_SCHOOL_SPELLS",
     "SCHOOL_SPELLS_MAP",
     "WIZARD_SPELLS",
+    # Sorcerer (Phase 4)
+    "SORCERER_ASI_LEVELS",
+    "SORCERER_EPIC_BOON_LEVEL",
+    "SORCERER_FEATURES",
+    "SORCERER_SAVES",
+    "SORCERER_SKILLS",
+    "SORCERER_SUBCLASS_LEVEL",
+    "SORCERER_SUBCLASS_FEATURE_LEVELS",
+    "sorcerer_cantrips_known",
+    "sorcerer_prepared_spells",
+    "SORCERY_POINTS_BY_LEVEL",
+    "sorcery_points_max",
+    "METAMAGIC_COSTS",
+    "METAMAGIC_KNOWN",
+    "metamagic_known_count",
+    "SPELL_SLOT_COST",
+    "max_creatable_slot_level",
+    "slot_to_sorcery_points",
+    "sorcerous_restoration_points",
+    "DRACONIC_FIRE_SPELLS",
+    "ABERRANT_MIND_PSIONIC_SPELLS",
+    "CLOCKWORK_SOUL_SPELLS",
+    "DIVINE_SOUL_AFFINITY_SPELLS",
+    "SHADOW_MAGIC_SPELLS",
+    "STORM_SORCERY_SPELLS",
+    "WILD_MAGIC_SURGE_TABLE",
+    "WILD_MAGIC_SURGE_D100",
+    "SORCERER_SPELLS",
     "ROGUE_ASI_LEVELS",
     "ROGUE_CUNNING_ACTIONS",
     "ROGUE_CUNNING_STRIKES",
@@ -540,6 +568,37 @@ _WIZARD_EXPORTS = frozenset({
     "_proficiency_bonus",
 })
 
+_SORCERER_EXPORTS = frozenset({
+    "SORCERER_ASI_LEVELS",
+    "SORCERER_EPIC_BOON_LEVEL",
+    "SORCERER_FEATURES",
+    "SORCERER_SAVES",
+    "SORCERER_SKILLS",
+    "SORCERER_SUBCLASS_LEVEL",
+    "SORCERER_SUBCLASS_FEATURE_LEVELS",
+    "sorcerer_cantrips_known",
+    "sorcerer_prepared_spells",
+    "SORCERY_POINTS_BY_LEVEL",
+    "sorcery_points_max",
+    "METAMAGIC_COSTS",
+    "METAMAGIC_KNOWN",
+    "metamagic_known_count",
+    "SPELL_SLOT_COST",
+    "max_creatable_slot_level",
+    "slot_to_sorcery_points",
+    "sorcerous_restoration_points",
+    "DRACONIC_FIRE_SPELLS",
+    "ABERRANT_MIND_PSIONIC_SPELLS",
+    "CLOCKWORK_SOUL_SPELLS",
+    "DIVINE_SOUL_AFFINITY_SPELLS",
+    "SHADOW_MAGIC_SPELLS",
+    "STORM_SORCERY_SPELLS",
+    "WILD_MAGIC_SURGE_TABLE",
+    "WILD_MAGIC_SURGE_D100",
+    "SORCERER_SPELLS",
+    "_proficiency_bonus",
+})
+
 _SHARED_EXPORTS = frozenset({
     "extra_attacks_for",
     "fighter_extra_attacks_for",
@@ -586,6 +645,8 @@ def __getattr__(name: str):
         modulo = "base_caster"
     elif name in _WIZARD_EXPORTS:
         modulo = "wizard"
+    elif name in _SORCERER_EXPORTS:
+        modulo = "sorcerer"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
@@ -697,6 +758,37 @@ from .wizard import (
     TRANSMUTATION_SCHOOL_SPELLS,
     SCHOOL_SPELLS_MAP,
     WIZARD_SPELLS,
+)
+
+# Eagerly load sorcerer for direct imports
+from .sorcerer import (
+    SORCERER_ASI_LEVELS,
+    SORCERER_EPIC_BOON_LEVEL,
+    SORCERER_FEATURES,
+    SORCERER_SAVES,
+    SORCERER_SKILLS,
+    SORCERER_SUBCLASS_LEVEL,
+    SORCERER_SUBCLASS_FEATURE_LEVELS,
+    sorcerer_cantrips_known,
+    sorcerer_prepared_spells,
+    SORCERY_POINTS_BY_LEVEL,
+    sorcery_points_max,
+    METAMAGIC_COSTS,
+    METAMAGIC_KNOWN,
+    metamagic_known_count,
+    SPELL_SLOT_COST,
+    max_creatable_slot_level,
+    slot_to_sorcery_points,
+    sorcerous_restoration_points,
+    DRACONIC_FIRE_SPELLS,
+    ABERRANT_MIND_PSIONIC_SPELLS,
+    CLOCKWORK_SOUL_SPELLS,
+    DIVINE_SOUL_AFFINITY_SPELLS,
+    SHADOW_MAGIC_SPELLS,
+    STORM_SORCERY_SPELLS,
+    WILD_MAGIC_SURGE_TABLE,
+    WILD_MAGIC_SURGE_D100,
+    SORCERER_SPELLS,
 )
 
 

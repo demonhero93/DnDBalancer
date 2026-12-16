@@ -1566,3 +1566,109 @@ O42j — Cierre Drakewarden (2026-12-13)
   Decisiones:   Dorado regenerado solo si --comparar difiere en escenarios Drakewarden.
                   Documentación completa siguiendo patrón receta_subclase.
   Dudas/consultas API: (ninguna)
+
+═══════════════════════════════════════════════════════════════════════
+DETALLE — SORCERER PHB 2024 (O43, 2026-12-16)
+═════════════════════════════════════════════════════════════════════
+
+O43a — Datos puros core (2026-12-16)
+  Qué:          dnd_sim/core/classes/sorcerer.py con tablas nivel (ASI, Epic Boon,
+                Subclass Level, Saves, Skills, cantrips, prepared), Sorcery Points
+                (2→20), Metamagic (10 opciones con costes), Font of Magic (slot costs),
+                Sorcerous Restoration (nv20), Wild Magic Surge tabla 50 entradas,
+                Psionic Spells (Aberrant Mind p145), Divine Soul affinity spells,
+                hechizos de origen por subclase, SORCERER_SPELLS (SpellcastingDef)
+  Ficheros:     dnd_sim/core/classes/sorcerer.py (nuevo),
+                dnd_sim/core/classes/__init__.py (_SORCERER_EXPORTS + eager load)
+  Antes → después: 4306 → 4337 tests; módulos +1
+  Verificación: tests/clases/sorcerer/test_sorcerer_base.py (40 OK); suite completa OK
+  Commit:       "O43a: datos puros del Sorcerer (core/classes/sorcerer.py)"
+  Decisiones:   Full Caster, CHA, lista sorcerer; metamagic costes PHB 2024;
+                Wild Magic Surge 50 entradas; Psionic Spells p145; Divine Soul XGE p50
+
+O43b — Rasgos base rules (2026-12-16)
+  Qué:          SorcererFeatures(FullCaster) con characteristic="cha"; apply_sorcerer
+                (valida 2 skills, Font of Magic, Metamagic, Sorcerous Restoration,
+                aplica Spellcasting); _añadir_hechizos_origen helper para hechizos
+                siempre preparados
+  Ficheros:     dnd_sim/rules/classes/sorcerer/features.py (nuevo)
+  Antes → después: 4306 → 4337 tests
+  Verificación: tests/clases/sorcerer/test_sorcerer_base.py (SorcererBase, SorceryPoints,
+                Metamagic, FontOfMagic, SorcerousRestoration, CoreTables, OriginSpells,
+                Cache, ApplyConLista — todos OK)
+  Commit:       "O43b: rasgos base Sorcerer (rules/classes/sorcerer/features.py)"
+  Decisiones:   Hereda de FullCaster de base_caster.py; owner asignado en apply_sorcerer;
+                aplicar_lanzamiento con load_class_spell_list("sorcerer")
+
+O43c — Acciones (2026-12-16)
+  Qué:          FontOfMagicAction (crear slot Action / convertir slot Bonus Action),
+                MetamagicAction (tracking y validación durante el cast)
+  Ficheros:     dnd_sim/rules/classes/sorcerer/actions.py (nuevo)
+  Verificación: tests/clases/sorcerer/test_sorcerer_base.py (FontOfMagic OK)
+  Commit:       "O43c: acciones Sorcerer (rules/classes/sorcerer/actions.py)"
+
+O43d — 7 subclases (2026-12-16)
+  Qué:          Draconic Bloodline (Dragon Ancestor, Draconic Resilience, Elemental
+                Affinity, Dragon Wings, Draconic Presence), Wild Magic (Surge tabla 50,
+                Tides of Chaos, Bend Luck, Controlled Chaos, Spell Bombardment),
+                Aberrant Mind (Telepathy, Psionic Sorcery, Psychic Defenses,
+                Revelation in Flesh, Warping Implosion), Clockwork Soul (Restore Balance,
+                Trance of Order, Bastion of Law, Clockwork Cavalcade), Divine Soul
+                (Favored by the Gods, Divine Magic cleric list + affinity spell,
+                Empowered Healing, Otherworldly Wings, Unearthly Recovery),
+                Shadow Magic (Eyes of Dark, Strength of Grave, Hound of Ill Omen,
+                Shadow Walk, Umbral Form), Storm Sorcery (Wind Speaker, Tempestuous
+                Magic, Heart of Storm, Storm Guide, Storm's Fury)
+  Ficheros:     dnd_sim/rules/classes/sorcerer/subclasses/*.py (7 nuevos + __init__.py),
+                rules/classes/sorcerer/__init__.py (SORCERER_CLASS con 7 subclases)
+  Antes → después: 4306 → 4337 tests
+  Verificación: 7 tests de subclase (81 tests OK); suite completa OK
+  Commit:       "O43d: 7 subclases Sorcerer (rules/classes/sorcerer/subclasses/)"
+
+O43e — Registro y exports (2026-12-16)
+  Qué:          Registrar SORCERER_CLASS en rules/classes/__init__.py; añadir sorcerer
+                a party_templates.py (_GENERIC_ATTACKS + top-level PARTY_TEMPLATES_BY_CLASS)
+                para dorado; actualizar core/classes/__init__.py exports
+  Ficheros:     dnd_sim/rules/classes/__init__.py, party_templates.py,
+                dnd_sim/core/classes/__init__.py
+  Verificación: tests/clases/sorcerer/test_sorcerer_subclasses.py (integración 7 subclases OK)
+  Commit:       "O43e: registro SORCERER_CLASS y party_templates"
+  Decisiones:   Sorcerer como clave top-level en PARTY_TEMPLATES_BY_CLASS para dorado
+
+O43f — Tests (2026-12-16)
+  Qué:          9 archivos de test, 121 tests totales, todos pasan
+  Ficheros:     tests/clases/sorcerer/ (9 archivos)
+  Antes → después: 4216 → 4337 tests
+  Verificación: pytest tests/clases/sorcerer/ -q: 121 passed; suite completa 4337 OK
+  Commit:       "O43f: tests del Sorcerer (tests/clases/sorcerer/)"
+
+O43g — Graphify actualizado (2026-12-16)
+  Qué:          python -m graphify update . (grafo regenerado con sorcerer)
+  Ficheros:     graphify-out/ (graph.json, graph.html, GRAPH_REPORT.md actualizados)
+  Verificación: 14,885 nodos, 398 comunidades, 46,160 edges; sorcerer/features.py
+                y sorcerer/subclasses en el grafo
+  Commit:       "O43g: graphify update tras Sorcerer"
+
+═════════════════════════════════════════════════════════════════════
+PENDIENTE SORCERER (O43)
+═════════════════════════════════════════════════════════════════════
+
+O43h — Golden scenarios (bloqueado)
+  Qué:          tools/dorado.py --guardar bloqueado por error preexistente de Druid
+                (monstruo `quipper` no existe en API). Una vez resuelto, Sorcerer se
+                incluye automáticamente (registrado en SORCERER_CLASS y
+                PARTY_TEMPLATES_BY_CLASS["sorcerer"]).
+  Estado:       BLOQUEADO por Druid quipper, no por Sorcerer
+
+O43i — Documentación (2026-12-16)
+  Qué:          docs/clases/sorcerer.md creado (tabla de rasgos, saves, skills,
+                progresión, sorcery points, metamagic, restoration, 7 subclases,
+                notas de simulación, tests, pendiente dorado)
+  Ficheros:     docs/clases/sorcerer.md (nuevo)
+  Estado:       CREADO
+
+O43j — PASOS-ANTERIORES.txt y TODO.md (2026-12-16)
+  Qué:          Añadir entrada O43a–O43j en PASOS-ANTERIORES.txt; actualizar TODO.md
+  Ficheros:     PASOS-ANTERIORES.txt, TODO.md
+  Estado:       CREADO (esta entrada y TODO.md actualizado)
+  Dudas/consultas API: (ninguna)
