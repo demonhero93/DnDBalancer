@@ -528,7 +528,7 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
             ),
             "watchers": _base_paladin(
                 "Juramento de los Vigilantes", "watchers", 17, 53, _PALADIN_ATTACKS_HALBERD,
-                ("athletics", "insight", "perception", "religion"),
+                ("athletics", "insight", "intimidation", "religion"),
                 dict(str=16, dex=12, con=14, int=10, wis=14, cha=16),
             ),
             "oathbreaker": _base_paladin(
@@ -649,7 +649,7 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
     "sorcerer": {
         "base": _base_generic(
             "Hechicero", 13, 42, _GENERIC_ATTACKS["sorcerer"],
-            ("arcana", "deception", "insight", "persuasion"),
+            ("arcana", "persuasion"),
             dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
             ("dex", "cha"),
         ),

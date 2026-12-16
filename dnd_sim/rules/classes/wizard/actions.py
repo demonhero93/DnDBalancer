@@ -102,8 +102,10 @@ class ArcaneRecoveryAction(CombatAction):
             "total_level": total_level,
         }]
 
-    def execute(self, actor: Any, candidate: dict, ctx: Any = None, rng: Any = None) -> bool:
+    def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
         """Ejecuta la recuperación de slots."""
+        if candidate is None:
+            return False
         from ..wizard.features import _rasgo
         trait = _rasgo(actor)
         if trait is None:

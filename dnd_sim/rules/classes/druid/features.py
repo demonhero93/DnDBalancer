@@ -166,7 +166,7 @@ class DruidFeatures(Trait):
     def _get_beast_statblock(self, form: str, rng: Any) -> dict[str, Any] | None:
         """Carga el stat block de una bestia desde la API (con caché simple)."""
         from ....data.loader import load_monster
-        from ....data.api_client import NetworkError
+        from ....data.api_client import MonsterNotFoundError, NetworkError
 
         try:
             monster = load_monster(form)
@@ -181,7 +181,7 @@ class DruidFeatures(Trait):
                 "saves": getattr(monster, "save_proficiencies", set()),
                 "skills": getattr(monster, "skill_proficiencies", set()),
             }
-        except (NetworkError, FileNotFoundError, KeyError):
+        except (MonsterNotFoundError, NetworkError, FileNotFoundError, KeyError):
             return None
 
     def assume_wild_shape(self, form: str, rng: Any, ctx: Any = None) -> bool:

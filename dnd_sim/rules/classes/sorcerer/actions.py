@@ -67,7 +67,9 @@ class FontOfMagicAction(CombatAction):
 
         return candidates
 
-    def execute(self, actor: Any, candidate: dict, ctx: Any = None, rng: Any = None) -> bool:
+    def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
+        if candidate is None:
+            return False
         rasgo = _de(actor, SorcererFeatures)
         if rasgo is None:
             return False
@@ -138,7 +140,7 @@ class MetamagicAction(CombatAction):
                 })
         return candidates
 
-    def execute(self, actor: Any, candidate: dict, ctx: Any = None, rng: Any = None) -> bool:
+    def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
         """Ejecuta la metamagia (gasta puntos, retorna True si éxito).
         
         La lógica real de cada metamagia se aplica en el spellcasting system

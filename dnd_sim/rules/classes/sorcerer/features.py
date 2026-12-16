@@ -271,7 +271,7 @@ def apply_sorcerer(pj, skills=(), level=None, rng=None, metamagic=(),
 
     # Acciones bonus por nivel
     acciones = []
-    if lvl >= 2:  # Font of Magic + Metamagic
+    if lvl >= 2:  # Font of Magic + Metamagic (en pj.actions; execute tolera candidate=None para el motor)
         acciones.append(FontOfMagicAction())
         acciones.append(MetamagicAction())
 

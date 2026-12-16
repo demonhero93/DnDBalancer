@@ -255,7 +255,7 @@ class CosmicOmenAction(CombatAction):
         actor = ctx.actor
         from .stars import StarsFeatures
         from dnd_sim.core.classes import COSMIC_OMEN_DIE
-        from ....core.dice import roll_dice
+        from dnd_sim.core.dice import roll_dice
 
         for t in getattr(actor, "traits", None) or ():
             if isinstance(t, StarsFeatures):
@@ -333,7 +333,7 @@ class SymbioticEntityAction(CombatAction):
                 t.wild_shape_uses_current -= 1
                 t.symbiotic_active = True
                 # Temp HP = 1d6 * level (roll once)
-                from ....core.dice import roll_dice
+                from dnd_sim.core.dice import roll_dice
                 temp_hp = roll_dice("1d6", ctx.rng) * t.level
                 actor.temp_hp = max(getattr(actor, "temp_hp", 0), temp_hp)
                 t.symbiotic_damage_bonus = True
