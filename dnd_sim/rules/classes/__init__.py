@@ -66,6 +66,7 @@ from .ranger import RANGER_CLASS, RangerFeatures, apply_ranger
 from .bard import BARD_CLASS, BardFeatures, apply_bard
 from .wizard import WIZARD_CLASS, WizardFeatures, apply_wizard
 from .sorcerer import SORCERER_CLASS, SorcererFeatures, apply_sorcerer
+from .warlock import WARLOCK_CLASS, WarlockFeatures, apply_warlock
 
 __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "ActionSurgeAction",
@@ -77,6 +78,7 @@ __all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
            "RANGER_CLASS", "RangerFeatures",
            "WIZARD_CLASS", "WizardFeatures", "apply_wizard",
            "SORCERER_CLASS", "SorcererFeatures", "apply_sorcerer",
+           "WARLOCK_CLASS", "WarlockFeatures", "apply_warlock",
            "BarbarianFeatures", "BattleMasterFeatures", "BeastFeatures",
            "BattleragerFeatures", "CavalierFeatures", "ChampionFeatures",
            "EldritchKnightFeatures",

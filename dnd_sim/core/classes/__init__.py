@@ -112,6 +112,20 @@ __all__ = [
     "WILD_MAGIC_SURGE_TABLE",
     "WILD_MAGIC_SURGE_D100",
     "SORCERER_SPELLS",
+    # Warlock
+    "WARLOCK_ASI_LEVELS",
+    "WARLOCK_EPIC_BOON_LEVEL",
+    "WARLOCK_FEATURES",
+    "WARLOCK_SAVES",
+    "WARLOCK_SKILLS",
+    "WARLOCK_SUBCLASS_LEVEL",
+    "WARLOCK_SUBCLASS_FEATURE_LEVELS",
+    "warlock_cantrips_known",
+    "warlock_prepared_spells",
+    "WARLOCK_SPELL_SLOTS",
+    "warlock_slot_level",
+    "WARLOCK_FEATURES",
+    "WARLOCK_SPELLS",
     "ROGUE_ASI_LEVELS",
     "ROGUE_CUNNING_ACTIONS",
     "ROGUE_CUNNING_STRIKES",
@@ -599,6 +613,22 @@ _SORCERER_EXPORTS = frozenset({
     "_proficiency_bonus",
 })
 
+_WARLOCK_EXPORTS = frozenset({
+    "WARLOCK_ASI_LEVELS",
+    "WARLOCK_EPIC_BOON_LEVEL",
+    "WARLOCK_FEATURES",
+    "WARLOCK_SAVES",
+    "WARLOCK_SKILLS",
+    "WARLOCK_SUBCLASS_LEVEL",
+    "WARLOCK_SUBCLASS_FEATURE_LEVELS",
+    "warlock_cantrips_known",
+    "warlock_prepared_spells",
+    "WARLOCK_SPELL_SLOTS",
+    "warlock_slot_level",
+    "WARLOCK_SPELLS",
+    "_proficiency_bonus",
+})
+
 _SHARED_EXPORTS = frozenset({
     "extra_attacks_for",
     "fighter_extra_attacks_for",
@@ -647,6 +677,8 @@ def __getattr__(name: str):
         modulo = "wizard"
     elif name in _SORCERER_EXPORTS:
         modulo = "sorcerer"
+    elif name in _WARLOCK_EXPORTS:
+        modulo = "warlock"
     else:
         modulo = "fighter"
     return getattr(_import_module(f".{modulo}", __name__), name)
@@ -789,6 +821,22 @@ from .sorcerer import (
     WILD_MAGIC_SURGE_TABLE,
     WILD_MAGIC_SURGE_D100,
     SORCERER_SPELLS,
+)
+
+# Eagerly load warlock for direct imports
+from .warlock import (
+    WARLOCK_ASI_LEVELS,
+    WARLOCK_EPIC_BOON_LEVEL,
+    WARLOCK_FEATURES,
+    WARLOCK_SAVES,
+    WARLOCK_SKILLS,
+    WARLOCK_SUBCLASS_LEVEL,
+    WARLOCK_SUBCLASS_FEATURE_LEVELS,
+    warlock_cantrips_known,
+    warlock_prepared_spells,
+    WARLOCK_SPELL_SLOTS,
+    warlock_slot_level,
+    WARLOCK_SPELLS,
 )
 
 

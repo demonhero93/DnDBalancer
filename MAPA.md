@@ -4,15 +4,20 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 
 - dnd_sim/core/abilities.py · 65 · Las 6 características de D&D. · ability_mod, normalize_ability, Abilities
 - dnd_sim/core/backgrounds.py · 35 · Transfondos (backgrounds): datos puros de sus competencias. · normalize_tool, Background
-- dnd_sim/core/classes/barbarian.py · 86 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
-- dnd_sim/core/classes/bard.py · 414 · Tablas de nivel, rasgos y habilidades del Bardo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, BARD_EPIC_BOON_LEVEL, BARD_SUBCLASS_LEVEL, bard_cantrips_known, bard_prepared_spells
-- dnd_sim/core/classes/cleric.py · 406 · Tablas de nivel, rasgos y habilidades del Clérigo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, CLERIC_EPIC_BOON_LEVEL, CLERIC_SUBCLASS_LEVEL, channel_divinity_uses, cleric_cantrips_known
-- dnd_sim/core/classes/fighter.py · 388 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
-- dnd_sim/core/classes/monk.py · 218 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
-- dnd_sim/core/classes/paladin.py · 187 · Tablas de nivel, rasgos y habilidades del Paladín (PHB 2024). · MIN_LEVEL, MAX_LEVEL, PALADIN_EPIC_BOON_LEVEL, PALADIN_SUBCLASS_LEVEL, channel_divinity_uses, paladin_prepared_spells
-- dnd_sim/core/classes/ranger.py · 411 · Tablas de nivel, rasgos y habilidades del Ranger (PHB 2024). · MIN_LEVEL, MAX_LEVEL, RANGER_EPIC_BOON_LEVEL, RANGER_SUBCLASS_LEVEL, channel_nature_uses, ranger_prepared_spells
-- dnd_sim/core/classes/rogue.py · 181 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
-- dnd_sim/core/classes/third_caster.py · 648 · Helper genérico para lanzadores de un tercio (Eldritch Knight, Arcane Trickster) y medio (Paladín, Ranger). · THIRD_CASTER_CANTRIPS, THIRD_CASTER_PREPARED, ek_third_caster_cantrips, at_third_caster_cantrips, third_caster_cantrips, ek_third_caster_prepared
+- dnd_sim/core/classes/barbarian.py · 80 · Tablas de nivel, rasgos y habilidades del bárbaro. · MIN_LEVEL, MAX_LEVEL, rage_uses, rage_damage, extra_attacks_for
+- dnd_sim/core/classes/bard.py · 396 · Tablas de nivel, rasgos y habilidades del Bardo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, BARD_EPIC_BOON_LEVEL, BARD_SUBCLASS_LEVEL, bard_cantrips_known, bard_prepared_spells
+- dnd_sim/core/classes/base_caster.py · 431 · Clases base unificadas para lanzadores de conjuros (Full / Half / Third Caster). · CasterFeatures, FullCaster, HalfCaster, ThirdCaster, make_full_caster_def, make_half_caster_def
+- dnd_sim/core/classes/cleric.py · 379 · Tablas de nivel, rasgos y habilidades del Clérigo (PHB 2024). · MIN_LEVEL, MAX_LEVEL, CLERIC_EPIC_BOON_LEVEL, CLERIC_SUBCLASS_LEVEL, cleric_cantrips_known, divine_spark_dice
+- dnd_sim/core/classes/druid.py · 505 · Tablas de nivel, rasgos y habilidades del Druida (PHB 2024). · MIN_LEVEL, MAX_LEVEL, DRUID_EPIC_BOON_LEVEL, DRUID_SUBCLASS_LEVEL, wild_shape_uses, wild_shape_max_cr
+- dnd_sim/core/classes/fighter.py · 403 · Tablas de nivel, rasgos y habilidades del guerrero y sus subclases. · MIN_LEVEL, MAX_LEVEL, action_surge_uses, second_wind_uses, indomitable_uses, weapon_mastery_count
+- dnd_sim/core/classes/monk.py · 206 · Tablas de nivel, rasgos y habilidades del monje (PHB 2024). · MIN_LEVEL, MAX_LEVEL, MONK_EPIC_BOON_LEVEL, MONK_SUBCLASS_LEVEL, martial_arts_die, focus_points
+- dnd_sim/core/classes/paladin.py · 149 · Tablas de nivel, rasgos y habilidades del Paladín (PHB 2024). · MIN_LEVEL, MAX_LEVEL, PALADIN_EPIC_BOON_LEVEL, PALADIN_SUBCLASS_LEVEL, paladin_prepared_spells, paladin_extra_attacks_for
+- dnd_sim/core/classes/ranger.py · 368 · Tablas de nivel, rasgos y habilidades del Ranger (PHB 2024). · MIN_LEVEL, MAX_LEVEL, RANGER_EPIC_BOON_LEVEL, RANGER_SUBCLASS_LEVEL, ranger_prepared_spells, ranger_extra_attacks_for
+- dnd_sim/core/classes/rogue.py · 195 · Tablas de nivel, rasgos y habilidades del pícaro (PHB 2024). · MIN_LEVEL, MAX_LEVEL, ROGUE_EPIC_BOON_LEVEL, ROGUE_SUBCLASS_LEVEL, sneak_attack_dice, expertise_count
+- dnd_sim/core/classes/sorcerer.py · 368 · Tablas de nivel, rasgos y habilidades del Hechicero (Sorcerer, PHB 2024). · MIN_LEVEL, MAX_LEVEL, SORCERER_EPIC_BOON_LEVEL, SORCERER_SUBCLASS_LEVEL, sorcerer_cantrips_known, sorcerer_prepared_spells
+- dnd_sim/core/classes/third_caster.py · 537 · Helper genérico para lanzadores de un tercio (Eldritch Knight, Arcane Trickster) y medio (Paladín, Ranger). · THIRD_CASTER_CANTRIPS, THIRD_CASTER_PREPARED, third_caster_cantrips_by_class, third_caster_prepared_by_class, third_caster_characteristic, third_caster_spell_list
+- dnd_sim/core/classes/warlock.py · 178 · Tablas de nivel, rasgos y habilidades del Brujo (Warlock, PHB 2024). · MIN_LEVEL, MAX_LEVEL, WARLOCK_EPIC_BOON_LEVEL, WARLOCK_SUBCLASS_LEVEL, warlock_cantrips_known, warlock_prepared_spells
+- dnd_sim/core/classes/wizard.py · 236 · Tablas de nivel, rasgos y habilidades del Mago (Wizard, PHB 2024). · MIN_LEVEL, MAX_LEVEL, WIZARD_EPIC_BOON_LEVEL, WIZARD_SUBCLASS_LEVEL, wizard_cantrips_known, wizard_prepared_spells
 - dnd_sim/core/combat_state.py · 142 · Estado de combate de un combatiente (posiciones, cobertura y enganche). · CombatState
 - dnd_sim/core/dice.py · 84 · Tiradas de dados. · RollMode, D20Result, roll_dice, doblar_dados, roll_d20, d20
 - dnd_sim/core/enums.py · 56 · Enums puros del dominio: tipo de daño y alcance de un ataque. · DamageType, parse_damage_type, AttackRange
@@ -20,6 +25,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/core/proficiency.py · 32 · Bonificación de competencia (proficiency bonus) según el nivel. · MIN_LEVEL, MAX_LEVEL, proficiency_bonus
 - dnd_sim/core/races.py · 31 · Razas (species en la API 2024): competencias y hechizos que aportan. · Race
 - dnd_sim/core/randomness.py · 54 · Utilidades de aleatoriedad reproducible (elección uniforme). · T, pick, sample
+- dnd_sim/core/shared.py · 452 · Utilidades compartidas entre todas las clases (deduplicación de código). · MIN_LEVEL, MAX_LEVEL, EPIC_BOON_LEVEL, SUBCLASS_LEVEL, SUBCLASS_FEATURE_LEVELS_DRUID, SUBCLASS_FEATURE_LEVELS_CLERIC
 - dnd_sim/core/skills.py · 97 · Habilidades de D&D 5e: registro (habilidad -> característica) y alias. · normalize_skill, skill_ability
 - dnd_sim/core/spellcasting.py · 189 · Espacios de conjuro y definición de lanzador de PJ (PHB 2024). · spell_slots_for, SpellcastingDef, SpellSlots
 - dnd_sim/core/targeting.py · 129 · Selección de objetivos: hostiles vivos (fuente única de verdad). · valid_targets, living_teams, combat_finished
@@ -32,7 +38,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/data/escape_parser.py · 102 · Parsea las pruebas de escape de la API de dnd5eapi.co. · CHECK_RE, ESCAPE_DC_RE, AS_AN_ACTION_RE, parse_escape, has_escape_text
 - dnd_sim/data/lair_loader.py · 176 · Carga las acciones de guarida del repo (``data/lairs/<index>.json``). · LAIR_DIR, load_lair
 - dnd_sim/data/legendary_parser.py · 368 · Convierte las acciones legendarias de la API en un ``LegendaryState``. · COST_PATTERN, TEXT_SAVE_PATTERN, MOVEMENT_MARKERS, DETECTION_MARKERS, HEAL_MARKERS, SPELL_MARKERS
-- dnd_sim/data/loader.py · 654 · Carga de monstruos de la API como Combatant. · load_monster
+- dnd_sim/data/loader.py · 673 · Carga de monstruos de la API como Combatant. · load_monster
 - dnd_sim/data/multiattack_parser.py · 128 · Parseo del Multiataque de la API de dnd5eapi.co. · extract_multiattack_alternatives, resolve_multiattack
 - dnd_sim/data/race_parser.py · 147 · Parsea las razas (species) de la API de dnd5eapi.co. · parse_race, load_race
 - dnd_sim/data/save_builder.py · 146 · Construye los efectos y las acciones de daño con salvación desde el JSON de la API. · damage_options, damage_dice_of, damage_type_of, build_save_effect, build_save_action, build_condition_action
@@ -49,34 +55,35 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/engine/tactics.py · 50 · Políticas de decisión para el combate (aleatoria pura). · random_policy, first_target_policy
 - dnd_sim/model/actions.py · 517 · Economía de acciones y contexto de combate. · ActionType, CombatAction, AttackEntry, TurnResources, CombatContext, actor_is_alive
 - dnd_sim/model/attack.py · 79 · Definición de un ataque. · ExtraDamage, Attack
-- dnd_sim/model/combatant.py · 592 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
+- dnd_sim/model/combatant.py · 595 · Personajes (PJ) y monstruos (NPC). · CombatantType, Combatant, PlayerCharacter, Monster
 - dnd_sim/rules/area.py · 176 · Áreas de efecto: acciones que afectan a varios objetivos hostiles. · AreaTargeting, select_area_targets, AreaSaveAction
 - dnd_sim/rules/attach.py · 225 · Enganche: una criatura se latcha sobre otra (cloaker). · DC_DESENGANCHE, Attach, AttachOnHitEffect, enganchador_de, desenganchar, intentar_desenganche
 - dnd_sim/rules/checks.py · 226 · Pruebas de característica de D&D 5e. · CheckResult, ability_check_bonus, skill_bonus, ability_check, skill_check
 - dnd_sim/rules/classes/barbarian/_util.py · 23 · Utilidades compartidas de las subclases del Barbarian. · —
 - dnd_sim/rules/classes/barbarian/features.py · 545 · Clase bárbaro (PHB 2024), sin subclases. · RECKLESS_USE_PROBABILITY, BarbarianFeatures, RageAction, ExtendRageAction, apply_barbarian
-- dnd_sim/rules/classes/barbarian/subclasses/ancestral_guardian.py · 181 · Subclase Guardián Ancestral del bárbaro (XGtE). · AncestralGuardianFeatures, apply_ancestral_guardian
-- dnd_sim/rules/classes/barbarian/subclasses/battlerager.py · 191 · Subclase Battlerager del bárbaro (SCAG). · BattleragerFeatures, SpikedArmorAction, apply_battlerager
-- dnd_sim/rules/classes/barbarian/subclasses/beast.py · 569 · Path of the Beast (Tasha's Cauldron of Everything, 2014). · BITE_HEAL_BELOW_FRACTION, CALL_THE_HUNT_TEMP_HP, INFECTIOUS_FURY_DICE, FormOfTheBeast, NaturalWeapon, BeastFeatures
-- dnd_sim/rules/classes/barbarian/subclasses/berserker.py · 316 · Subclase Path of the Berserker del bárbaro (PHB 2024). · BerserkerFeatures, IntimidatingPresenceAction, apply_berserker
-- dnd_sim/rules/classes/barbarian/subclasses/giant.py · 286 · Subclase Path of the Giant del bárbaro (Camino del Gigante). · GiantFeatures, MightyImpelAction, apply_giant
-- dnd_sim/rules/classes/barbarian/subclasses/storm_herald.py · 428 · Subclase Path of the Storm Herald del bárbaro (XGE 2014). · StormHeraldFeatures, StormAuraAction, apply_storm_herald
-- dnd_sim/rules/classes/barbarian/subclasses/wild_heart.py · 281 · Subclase Path of the Wild Heart del bárbaro (PHB 2024). · WildHeartFeatures, apply_wild_heart
-- dnd_sim/rules/classes/barbarian/subclasses/wild_magic.py · 397 · Subclase Path of Wild Magic del bárbaro (TCE 2020). · WildMagicFeatures, WildSurgeAction, apply_wild_magic
-- dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 232 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
-- dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 473 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
+- dnd_sim/rules/classes/barbarian/subclasses/ancestral_guardian.py · 173 · Subclase Guardián Ancestral del bárbaro (XGtE). · AncestralGuardianFeatures, apply_ancestral_guardian
+- dnd_sim/rules/classes/barbarian/subclasses/battlerager.py · 195 · Subclase Battlerager del bárbaro (SCAG). · BattleragerFeatures, SpikedArmorAction, apply_battlerager
+- dnd_sim/rules/classes/barbarian/subclasses/beast.py · 579 · Path of the Beast (Tasha's Cauldron of Everything, 2014). · BITE_HEAL_BELOW_FRACTION, CALL_THE_HUNT_TEMP_HP, INFECTIOUS_FURY_DICE, FormOfTheBeast, NaturalWeapon, BeastFeatures
+- dnd_sim/rules/classes/barbarian/subclasses/berserker.py · 320 · Subclase Path of the Berserker del bárbaro (PHB 2024). · BerserkerFeatures, IntimidatingPresenceAction, apply_berserker
+- dnd_sim/rules/classes/barbarian/subclasses/giant.py · 289 · Subclase Path of the Giant del bárbaro (Camino del Gigante). · GiantFeatures, MightyImpelAction, apply_giant
+- dnd_sim/rules/classes/barbarian/subclasses/storm_herald.py · 433 · Subclase Path of the Storm Herald del bárbaro (XGE 2014). · StormHeraldFeatures, StormAuraAction, apply_storm_herald
+- dnd_sim/rules/classes/barbarian/subclasses/wild_heart.py · 285 · Subclase Path of the Wild Heart del bárbaro (PHB 2024). · WildHeartFeatures, apply_wild_heart
+- dnd_sim/rules/classes/barbarian/subclasses/wild_magic.py · 402 · Subclase Path of Wild Magic del bárbaro (TCE 2020). · WildMagicFeatures, WildSurgeAction, apply_wild_magic
+- dnd_sim/rules/classes/barbarian/subclasses/world_tree.py · 236 · Subclase Path of the World Tree del bárbaro (PHB 2024). · WorldTreeFeatures, apply_world_tree
+- dnd_sim/rules/classes/barbarian/subclasses/zealot.py · 475 · Subclase Path of the Zealot del bárbaro (PHB 2024). · ZealotFeatures, WarriorHealAction, ZealousPresenceAction, apply_zealot
 - dnd_sim/rules/classes/bard/actions.py · 88 · Acciones del Bardo (PHB 2024). · BardicInspirationAction, SongOfRestAction, CountercharmAction
-- dnd_sim/rules/classes/bard/features.py · 331 · Clase Bard (Bardo, PHB 2024): rasgos base y acciones. · BardFeatures, apply_bard
+- dnd_sim/rules/classes/bard/features.py · 336 · Clase Bard (Bardo, PHB 2024): rasgos base y acciones. · BardFeatures, apply_bard
 - dnd_sim/rules/classes/bard/subclasses/actions.py · 184 · Acciones de subclases de Bardo: Creation (TCE 2021), Glamour (PHB 2024). · PerformanceOfCreationAction, AnimateObjectAction, MantleOfInspirationAction, MantleOfMajestyAction, UnbreakableMajestyAction
-- dnd_sim/rules/classes/bard/subclasses/creation.py · 238 · College of Creation (Colegio de la Creación) - TCE 2021. · AnimatedObject, CreationFeatures, apply_creation
-- dnd_sim/rules/classes/bard/subclasses/dance.py · 392 · College of Dance (Colegio de la Danza) - PHB 2024 p64. · DanceFeatures, apply_dance
-- dnd_sim/rules/classes/bard/subclasses/eloquence.py · 332 · College of Eloquence (Colegio de la Elocuencia) - PHB 2024 / TCE 2021. · EloquenceFeatures, apply_eloquence
-- dnd_sim/rules/classes/bard/subclasses/glamour.py · 526 · College of Glamour (Colegio del Glamour) - PHB 2024 p65. · GlamourFeatures, apply_glamour
-- dnd_sim/rules/classes/bard/subclasses/lore.py · 192 · College of Lore (Colegio del Conocimiento) - PHB 2024. · LoreFeatures, apply_lore
-- dnd_sim/rules/classes/bard/subclasses/spirits.py · 498 · College of Spirits (Colegio de los Espíritus) - TCE 2020. · SpiritsFeatures, apply_spirits
-- dnd_sim/rules/classes/bard/subclasses/swords.py · 250 · College of Swords (Colegio de las Espadas) - XGE 2017 / TCE 2020. · SwordsFeatures, apply_swords
-- dnd_sim/rules/classes/bard/subclasses/valor.py · 219 · College of Valor (Colegio del Valor) - PHB 2024. · ValorFeatures, apply_valor
-- dnd_sim/rules/classes/bard/subclasses/whispers.py · 198 · College of Whispers (Colegio de los Susurros) - XGE 2017. · WhispersFeatures, apply_whispers
+- dnd_sim/rules/classes/bard/subclasses/creation.py · 242 · College of Creation (Colegio de la Creación) - TCE 2021. · AnimatedObject, CreationFeatures, apply_creation
+- dnd_sim/rules/classes/bard/subclasses/dance.py · 362 · College of Dance (Colegio de la Danza) - PHB 2024 p64. · DanceFeatures, apply_dance
+- dnd_sim/rules/classes/bard/subclasses/eloquence.py · 325 · College of Eloquence (Colegio de la Elocuencia) - PHB 2024 / TCE 2021. · EloquenceFeatures, apply_eloquence
+- dnd_sim/rules/classes/bard/subclasses/glamour.py · 495 · College of Glamour (Colegio del Glamour) - PHB 2024 p65. · GlamourFeatures, apply_glamour
+- dnd_sim/rules/classes/bard/subclasses/lore.py · 175 · College of Lore (Colegio del Conocimiento) - PHB 2024. · LoreFeatures, apply_lore
+- dnd_sim/rules/classes/bard/subclasses/spirits.py · 452 · College of Spirits (Colegio de los Espíritus) - TCE 2020. · SpiritsFeatures, apply_spirits
+- dnd_sim/rules/classes/bard/subclasses/swords.py · 217 · College of Swords (Colegio de las Espadas) - XGE 2017 / TCE 2020. · SwordsFeatures, apply_swords
+- dnd_sim/rules/classes/bard/subclasses/valor.py · 178 · College of Valor (Colegio del Valor) - PHB 2024. · ValorFeatures, apply_valor
+- dnd_sim/rules/classes/bard/subclasses/whispers.py · 170 · College of Whispers (Colegio de los Susurros) - XGE 2017. · WhispersFeatures, apply_whispers
+- dnd_sim/rules/classes/bard/utils.py · 126 · Utilidades comunes para la clase Bardo y subclases. · P, R, get_bard_features, get_bardic_inspiration_die, chain_hook, chain_hook_void
 - dnd_sim/rules/classes/base.py · 136 · Registro genérico de clases y subclases jugables. · SubclassDef, ClassDef, normalize_class_name, register_class, apply_class
 - dnd_sim/rules/classes/cleric/actions.py · 788 · Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.). · registrar_opcion_canalizar_divinidad, ChannelDivinityAction, DivineInterventionAction, registrar_todas_opciones_canalizar_divinidad
 - dnd_sim/rules/classes/cleric/features.py · 542 · Clase Cleric (Clérigo, PHB 2024): rasgos base y acciones. · ClericFeatures, apply_cleric
@@ -90,7 +97,18 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/cleric/subclasses/trickery.py · 405 · Subclase Trickery Domain (Dominio del Engaño, PHB 2024 / TCoE 2021). · TrickeryFeatures, apply_trickery
 - dnd_sim/rules/classes/cleric/subclasses/twilight.py · 424 · Subclase Twilight Domain (Dominio del Crepúsculo, TCoE 2021). · TwilightFeatures, apply_twilight
 - dnd_sim/rules/classes/cleric/subclasses/war.py · 459 · Subclase War Domain (Dominio de la Guerra, PHB 2024). · WarFeatures, apply_war
-- dnd_sim/rules/classes/common.py · 94 · Utilidades puras compartidas por las clases y sus subclases. · asignar_maestrias
+- dnd_sim/rules/classes/common.py · 188 · Utilidades puras compartidas por las clases y sus subclases. · asignar_maestrias
+- dnd_sim/rules/classes/druid/actions.py · 120 · Acciones de la clase Druida (PHB 2024). · WildShapeAction, WildCompanionAction, RevertWildShapeAction
+- dnd_sim/rules/classes/druid/features.py · 431 · Clase Druid (Druida, PHB 2024): rasgos base y acciones. · DruidFeatures, apply_druid
+- dnd_sim/rules/classes/druid/subclasses/actions.py · 514 · Acciones de subclases del Druida. · NatureSanctuaryAction, MoonCombatWildShapeAction, MoonPrimalStrikeAction, MoonElementalWildShapeAction, MoonThousandFormsAction, WrathOfTheSeaAction
+- dnd_sim/rules/classes/druid/subclasses/dreams.py · 98 · Circle of the Dreams (Círculo de los Sueños) - XGE, adaptado a PHB 2024 levels 3, 6, 10, 14. · DreamsFeatures, apply_dreams
+- dnd_sim/rules/classes/druid/subclasses/land.py · 174 · Circle of the Land (Circulo de la Tierra) - PHB 2024. · LandFeatures, apply_land
+- dnd_sim/rules/classes/druid/subclasses/moon.py · 84 · Circle of the Moon (Circulo de la Luna) - PHB 2024. · MoonFeatures, apply_moon
+- dnd_sim/rules/classes/druid/subclasses/sea.py · 173 · Circle of the Sea (Circulo del Mar) - PHB 2024. · SeaFeatures, apply_sea
+- dnd_sim/rules/classes/druid/subclasses/shepherd.py · 211 · Circle of the Shepherd (Círculo del Pastor) - XGE, adaptado a PHB 2024 levels 3, 6, 10, 14. · ShepherdFeatures, apply_shepherd
+- dnd_sim/rules/classes/druid/subclasses/spores.py · 200 · Circle of Spores (Circulo de las Esporas) - PHB 2024. · SporesFeatures, apply_spores
+- dnd_sim/rules/classes/druid/subclasses/stars.py · 178 · Circle of the Stars (Circulo de las Estrellas) - PHB 2024. · StarsFeatures, apply_stars
+- dnd_sim/rules/classes/druid/subclasses/wildfire.py · 406 · Circle of the Wildfire (Círculo del Fuego Salvaje) - TCE p39, adaptado a PHB 2024 levels 3, 6, 10, 14. · WildfireFeatures, apply_wildfire
 - dnd_sim/rules/classes/fighter/_util.py · 12 · Utilidades compartidas de las subclases del Fighter. · —
 - dnd_sim/rules/classes/fighter/actions.py · 133 · Acciones bonus de la clase Fighter (Guerrero). · SecondWindAction, ActionSurgeAction
 - dnd_sim/rules/classes/fighter/features.py · 567 · Clase Fighter (Guerrero, PHB 2024), sin subclases. · FighterFeatures, apply_fighter
@@ -132,6 +150,7 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/ranger/subclasses/drakewarden.py · 680 · Drakewarden (Ranger, Fizban's Treasury of Dragons) – Subclase con Drake Companion. · DrakewardenFeatures, CommandDrakeAction, DrakesBreathAction, apply_drakewarden
 - dnd_sim/rules/classes/ranger/subclasses/fey_wanderer.py · 560 · Fey Wanderer (Ranger, Tasha's Cauldron of Everything / PHB 2024) – Subclase feérica. · FeyWandererFeatures, CommandFeySpiritAction, MistyWandererAction, FeyReinforcementsAction, apply_fey_wanderer
 - dnd_sim/rules/classes/ranger/subclasses/gloom_stalker.py · 234 · Gloom Stalker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de acecho en la oscuridad. · GloomStalkerFeatures, apply_gloom_stalker
+- dnd_sim/rules/classes/ranger/subclasses/hollow_warden.py · 234 · Hollow Warden (Ranger, Homebrew – Ravenloft/Horror Theme) – Subclase de guardián del vacío. · HollowWardenFeatures, apply_hollow_warden
 - dnd_sim/rules/classes/ranger/subclasses/horizon_walker.py · 405 · Horizon Walker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de caminante planar. · HorizonWalkerFeatures, PlanarWarriorAction, EtherealStepAction, DetectPortalAction, apply_horizon_walker
 - dnd_sim/rules/classes/ranger/subclasses/hunter.py · 356 · Hunter (PHB 2024) – Ranger Subclass. · HunterPrey, DefensiveTactic, SuperiorDefense, HunterFeatures, VolleyAction, WhirlwindAttackAction
 - dnd_sim/rules/classes/ranger/subclasses/monster_slayer.py · 469 · Monster Slayer (PHB 2024) – Ranger Subclass: cazador de monstruos sobrenaturales. · MonsterSlayerFeatures, HuntersSenseAction, SlayersPreyAction, MagicUsersNemesisAction, SlayersCounterAction, apply_monster_slayer
@@ -147,6 +166,37 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/soulknife.py · 375 · Subclase Soulknife (Pícaro, PHB 2024). · PSIONIC_POWER_LEVEL, PSYCHIC_BLADES_LEVEL, PSI_BOLSTERED_KNACK_LEVEL, PSYCHIC_WHISPERS_LEVEL, SOUL_BLADES_LEVEL, PSYCHIC_VEIL_LEVEL
 - dnd_sim/rules/classes/rogue/subclasses/swashbuckler.py · 271 · Subclase Swashbuckler (Pícaro, XGE 2014). · FANCY_FOOTWORK_LEVEL, RAKISH_AUDACITY_LEVEL, PANACHE_LEVEL, ELEGANT_MANEUVER_LEVEL, MASTER_DUELIST_LEVEL, SwashbucklerFeatures
 - dnd_sim/rules/classes/rogue/subclasses/thief.py · 126 · Subclase Thief (Pícaro, PHB 2024). · FAST_HANDS_LEVEL, SECOND_STORY_WORK_LEVEL, SUPREME_SNEAK_LEVEL, USE_MAGIC_DEVICE_LEVEL, THIEFS_REFLEXES_LEVEL, ThiefFeatures
+- dnd_sim/rules/classes/sorcerer/actions.py · 168 · Acciones del Hechicero (PHB 2024): Font of Magic, Metamagic. · FontOfMagicAction, MetamagicAction
+- dnd_sim/rules/classes/sorcerer/features.py · 323 · Clase Sorcerer (Hechicero, PHB 2024): rasgos base y aplicación. · SorcererFeatures, apply_sorcerer
+- dnd_sim/rules/classes/sorcerer/subclasses/aberrant_mind.py · 184 · Aberrant Mind (Mente Aberrante) - PHB 2024 / TCE. · AberrantMindFeatures, apply_aberrant_mind
+- dnd_sim/rules/classes/sorcerer/subclasses/clockwork_soul.py · 178 · Clockwork Soul (Alma Maquinaria) - TCE / PHB 2024 adaptado. · ClockworkSoulFeatures, apply_clockwork_soul
+- dnd_sim/rules/classes/sorcerer/subclasses/divine_soul.py · 170 · Divine Soul (Alma Divina) - XGE / PHB 2024 adaptado. · DivineSoulFeatures, apply_divine_soul
+- dnd_sim/rules/classes/sorcerer/subclasses/draconic.py · 248 · Draconic Bloodline (Linaje Draconiano) - PHB 2024. · DraconicFeatures, apply_draconic
+- dnd_sim/rules/classes/sorcerer/subclasses/shadow_magic.py · 219 · Shadow Magic (Magia de las Sombras) - XGE / PHB 2024 adaptado. · ShadowMagicFeatures, apply_shadow_magic
+- dnd_sim/rules/classes/sorcerer/subclasses/storm_sorcery.py · 158 · Storm Sorcery (Hechicería de la Tormenta) - XGE/SCAG / PHB 2024 adaptado. · StormSorceryFeatures, apply_storm_sorcery
+- dnd_sim/rules/classes/sorcerer/subclasses/wild_magic.py · 175 · Wild Magic (Magia Salvaje) - PHB 2024. · WildMagicFeatures, apply_wild_magic
+- dnd_sim/rules/classes/subclass_factory.py · 322 · Factory helpers para subclases: abstracción de boilerplate común. · T, B, SubclassLevels, MIN_LEVEL, MAX_LEVEL, SubclassTrait
+- dnd_sim/rules/classes/warlock/actions.py · 232 · Acciones del Brujo (PHB 2024): Pact Magic, Eldritch Master, etc. · PactMagicAction, EldritchMasterAction, MysticArcanumAction, build_pact_magic_actions, PactBoonAction
+- dnd_sim/rules/classes/warlock/features.py · 587 · Clase Brujo (Warlock, PHB 2024): rasgos base y aplicación. · WarlockFeatures, apply_warlock
+- dnd_sim/rules/classes/warlock/subclasses/archfey.py · 227 · Subclase Archfey (Archifey) - PHB 2024. · FEY_PRESENCE_LEVEL, MISTY_ESCAPE_LEVEL, BEGUILING_DEFENSES_LEVEL, DARK_DELIRIUM_LEVEL, ArchfeyFeatures, apply_archfey
+- dnd_sim/rules/classes/warlock/subclasses/celestial.py · 245 · Subclase Celestial (Celestial) - PHB 2024. · CELESTIAL_SPELLS_LEVEL, HEALING_LIGHT_LEVEL, RADIANT_SOUL_LEVEL, CELESTIAL_RESILIENCE_LEVEL, SEARING_VENGEANCE_LEVEL, CelestialFeatures
+- dnd_sim/rules/classes/warlock/subclasses/fathomless.py · 299 · Subclase Fathomless (Insondable) - TCE p72 / PHB'24. · TENTACLE_LEVEL, GIFT_OF_THE_SEA_LEVEL, OCEANIC_SOUL_LEVEL, GUARDIAN_COIL_LEVEL, GRASPING_TENTACLES_LEVEL, FATHOMLESS_PLUNGE_LEVEL
+- dnd_sim/rules/classes/warlock/subclasses/fiend.py · 227 · Subclase Fiend (Endemoniado) - PHB 2024. · DARK_ONES_BLESSING_LEVEL, DARK_ONES_OWN_LUCK_LEVEL, FIENDISH_RESILIENCE_LEVEL, HURL_THROUGH_HELL_LEVEL, FiendFeatures, apply_fiend
+- dnd_sim/rules/classes/warlock/subclasses/genie.py · 303 · Subclase Genie (Gino) - TCE p73. · GENIE_VESSEL_LEVEL, ELEMENTAL_GIFT_LEVEL, SANCTUARY_VESSEL_LEVEL, LIMITED_WISH_LEVEL, GenieFeatures, apply_genie
+- dnd_sim/rules/classes/warlock/subclasses/great_old_one.py · 150 · Subclase Great Old One (Antiguo Unico) - PHB 2024. · AWAKENED_MIND_LEVEL, ENTROPIC_WARD_LEVEL, THOUGHT_SHIELD_LEVEL, CREATE_THRALL_LEVEL, GreatOldOneFeatures, apply_great_old_one
+- dnd_sim/rules/classes/warlock/subclasses/hexblade.py · 220 · Subclase Hexblade (Hoja Oscura) - PHB 2024. · HEXBLADES_CURSE_LEVEL, HEX_WARRIOR_LEVEL, ACCURSED_SPECTER_LEVEL, ARMOR_OF_HEXES_LEVEL, HexbladeFeatures, apply_hexblade
+- dnd_sim/rules/classes/wizard/actions.py · 140 · Acciones del Mago (PHB 2024): Arcane Recovery. · ArcaneRecoveryAction
+- dnd_sim/rules/classes/wizard/features.py · 355 · Clase Wizard (Mago, PHB 2024): rasgos base y acciones. · WizardFeatures, apply_wizard
+- dnd_sim/rules/classes/wizard/subclasses/abjuration.py · 176 · Subclase Abjuration School (Escuela de Abjuración) - PHB 2024. · AbjurationFeatures, apply_abjuration
+- dnd_sim/rules/classes/wizard/subclasses/bladesinger.py · 322 · Subclase Bladesinger (Escuela de Bladesinging) - TCE p76 / PHB 2024. · BladesingerFeatures, apply_bladesinger
+- dnd_sim/rules/classes/wizard/subclasses/divination.py · 138 · Subclase Divination School (Escuela de Adivinación) - PHB 2024. · DivinationFeatures, apply_divination
+- dnd_sim/rules/classes/wizard/subclasses/enchantment.py · 174 · Subclase Enchantment School (Escuela de Encantamiento) - PHB 2024. · EnchantmentFeatures, apply_enchantment
+- dnd_sim/rules/classes/wizard/subclasses/evocation.py · 125 · Subclase Evocation School (Escuela de Evocación) - PHB 2024. · EvocationFeatures, apply_evocation
+- dnd_sim/rules/classes/wizard/subclasses/illusion.py · 128 · Subclase Illusion School (Escuela de Ilusión) - PHB 2024. · IllusionFeatures, apply_illusion
+- dnd_sim/rules/classes/wizard/subclasses/necromancy.py · 161 · Subclase Necromancy School (Escuela de Nigromancia) - PHB 2024. · NecromancyFeatures, apply_necromancy
+- dnd_sim/rules/classes/wizard/subclasses/scribes.py · 347 · Subclase Order of Scribes (Orden de los Escribas) - TCE p77 / PHB 2024. · ScribesFeatures, apply_scribes
+- dnd_sim/rules/classes/wizard/subclasses/transmutation.py · 179 · Subclase Transmutation School (Escuela de Transmutación) - PHB 2024. · TransmutationFeatures, apply_transmutation
+- dnd_sim/rules/classes/wizard/subclasses/war.py · 297 · Subclase War Magic (Magia de Guerra) - XGE p59. · ArcaneDeflectionPenaltyCondition, WarMagicFeatures, apply_war
 - dnd_sim/rules/conditions.py · 742 · Condiciones de D&D 5e: estado, duración e implicaciones. · Condition, RepeatSave, EscapeCheck, ConditionInstance, ConditionTracker, ConditionEffect
 - dnd_sim/rules/damage.py · 478 · Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad). · apply_damage_modifiers, DAMAGE_TAKEN_CALLBACKS, DAMAGE_TAKEN_REACTIONS, DamageRecorder, inflict_damage
 - dnd_sim/rules/damage_mitigation.py · 92 · Walkers de mitigación de daño (fases 1a/1b y turno extra pendiente). · —
@@ -169,19 +219,21 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/utility.py · 192 · Utilitarias de combate: Esquivar, Agarrar y Empujar (PHB 2024). · UTILITY_ACTION_PROBABILITY, debe_usar_utilitaria, hay_utilitaria_accion, DodgeAction, ataque_utilitario
 - dnd_sim/__init__.py · 350 · Simulador de combate D&D 5e. · —
 - dnd_sim/core/__init__.py · 5 · Capa **core**: primitivas puras sin dependencias internas. · —
-- dnd_sim/core/classes/__init__.py · 448 · Fachada pública de las tablas de clases, separadas por clase. · —
+- dnd_sim/core/classes/__init__.py · 845 · Fachada pública de las tablas de clases, separadas por clase. · —
 - dnd_sim/data/__init__.py · 1 · Capa de datos para dnd5eapi.co. · —
 - dnd_sim/engine/__init__.py · 5 · Capa **engine**: orquestacion de la simulacion. · —
 - dnd_sim/engine/combat/__init__.py · 9 · Motor de combate: ataques, iniciativa y bucle de rondas. · —
 - dnd_sim/model/__init__.py · 6 · Capa **model**: dataclasses del dominio (combatientes, acciones). · —
 - dnd_sim/rules/__init__.py · 7 · Capa **rules**: reglas del D&D 5e. · —
-- dnd_sim/rules/classes/__init__.py · 105 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
+- dnd_sim/rules/classes/__init__.py · 113 · Clases jugables (PHB 2024): registro genérico + clases con fachada. · —
 - dnd_sim/rules/classes/barbarian/__init__.py · 120 · Paquete de la clase bárbaro: código base + registro de sus subclases. · BARBARIAN_CLASS
 - dnd_sim/rules/classes/barbarian/subclasses/__init__.py · 85 · Subclases del bárbaro: reexporta la de cada una (fachada del paquete). · —
-- dnd_sim/rules/classes/bard/__init__.py · 100 · Paquete de la clase Bard (Bardo): código base + subclases. · BARD_SPELLS, BARD_CLASS
+- dnd_sim/rules/classes/bard/__init__.py · 104 · Paquete de la clase Bard (Bardo): código base + subclases. · BARD_SPELLS, BARD_CLASS
 - dnd_sim/rules/classes/bard/subclasses/__init__.py · 26 · Subclases de Bardo (Colleges) - PHB 2024 / TCE 2020/2021 / XGE 2017. · —
 - dnd_sim/rules/classes/cleric/__init__.py · 112 · Paquete de la clase Cleric (Clérigo): código base + subclases. · CLERIC_SPELLS, CLERIC_CLASS
 - dnd_sim/rules/classes/cleric/subclasses/__init__.py · 43 · Subclases del Clérigo (Dominios): registro de dominios implementados. · —
+- dnd_sim/rules/classes/druid/__init__.py · 117 · Paquete de la clase Druid (Druida): código base + subclases. · DRUID_SPELLS, DRUID_CLASS
+- dnd_sim/rules/classes/druid/subclasses/__init__.py · 32 · Subclases del Druida (Circles): registro de círculos implementados. · —
 - dnd_sim/rules/classes/fighter/__init__.py · 87 · Paquete de la clase Fighter (Guerrero): código base + sus subclases. · FIGHTER_CLASS
 - dnd_sim/rules/classes/fighter/subclasses/__init__.py · 30 · Subclases del Fighter: Arcane Archer, Battle Master, Cavalier, Champion, Eldritch Knight, Psi Warrior, Rune Knight y Samurai. · —
 - dnd_sim/rules/classes/fighter/subclasses/battle_master/__init__.py · 154 · Subclase Battle Master (Maestro de Batalla, PHB 2024) del Fighter. · apply_battle_master
@@ -191,8 +243,14 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/paladin/__init__.py · 122 · Paquete de la clase Paladín: código base + registro de sus subclases. · PALADIN_SPELLS, PALADIN_CLASS
 - dnd_sim/rules/classes/paladin/subclasses/__init__.py · 60 · Registro de subclases de Paladín (PHB 2024 + XGTE). · register_paladin_subclass, get_paladin_subclass
 - dnd_sim/rules/classes/ranger/__init__.py · 92 · Paquete de la clase Ranger: código base + registro de sus subclases. · RANGER_SPELLS, RANGER_CLASS
-- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 40 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
+- dnd_sim/rules/classes/ranger/subclasses/__init__.py · 42 · Registro de subclases de Ranger (PHB 2024). · register_ranger_subclass, get_ranger_subclass
 - dnd_sim/rules/classes/rogue/__init__.py · 83 · Paquete de la clase Rogue (Pícaro): código base + subclases. · ROGUE_CLASS
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
+- dnd_sim/rules/classes/sorcerer/__init__.py · 145 · Paquete de la clase Sorcerer (Hechicero): código base + subclases. · SORCERER_SPELLS, SORCERER_CLASS
+- dnd_sim/rules/classes/sorcerer/subclasses/__init__.py · 20 · Subclases de Sorcerer (Orígenes Hechiceros). · —
+- dnd_sim/rules/classes/warlock/__init__.py · 107 · Paquete de la clase Brujo (Warlock): código base + subclases. · WARLOCK_SPELLS, WARLOCK_CLASS
+- dnd_sim/rules/classes/warlock/subclasses/__init__.py · 20 · Subclases del Brujo (Pactos). · —
+- dnd_sim/rules/classes/wizard/__init__.py · 131 · Paquete de la clase Wizard (Mago): código base + subclases. · WIZARD_SPELLS, WIZARD_CLASS
+- dnd_sim/rules/classes/wizard/subclasses/__init__.py · 39 · Subclases del Mago (Escuelas) - PHB 2024 / TCE. · —
 - dnd_sim/rules/spells/__init__.py · 106 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —
 - dnd_sim/rules/traits/__init__.py · 231 · Rasgos especiales de monstruos (features de la ficha). · —
