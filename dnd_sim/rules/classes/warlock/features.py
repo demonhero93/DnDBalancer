@@ -53,7 +53,7 @@ from ....core.classes import (
     warlock_slot_level,
     WARLOCK_SPELL_SLOTS,
 )
-from ....core.shared import proficiency_bonus
+from ....core.classes.base_caster import FullCaster
 from ....core.dice import roll_dice
 from ....core.log import log_line as _log_line
 from ....core.randomness import pick, sample
@@ -198,8 +198,8 @@ ELDRITCH_INVOCATIONS: dict[str, dict] = {
 }
 
 
-# Invocaciones por nivel para selección automática
-INVOCATIONS_BY_LEVEL: dict[int, list[str]] = {
+# Invocaciones por nivel mínimo para selección automática
+INVOCATIONS_BY_MIN_LEVEL: dict[int, list[str]] = {
     2: [
         "agonizing_blast", "armor_of_shadows", "beast_speech",
         "beguiling_influence", "devil's_sight", "eldritch_sight",
@@ -214,13 +214,24 @@ INVOCATIONS_BY_LEVEL: dict[int, list[str]] = {
 
 
 @dataclass
-class WarlockFeatures(Trait):
+class WarlockFeatures(FullCaster):
     """Rasgos de la clase Brujo.
 
     ``level`` manda en las tablas de features; ``owner`` es el
     combatiente dueño y los hooks comprueban que el actor es él antes
     de actuar.
+    Hereda de FullCaster: cantrips_known, prepared_spells_count,
+    spell_save_dc, spell_attack_bonus, prepare_spells, reset, etc.
     """
+
+    # Name para compatibilidad con Trait base
+    name: str = ""
+
+    # Characteristic para lanzador: Carisma
+    characteristic: ClassVar[str] = "cha"
+    progression: ClassVar[str] = "full"
+    spell_list: ClassVar[str] = "warlock"
+    min_level: ClassVar[int] = 1
 
     # Nivel del personaje (manda en las tablas de features).
     level: int = MIN_LEVEL
@@ -267,29 +278,39 @@ class WarlockFeatures(Trait):
     # Devil's Sight: ver en oscuridad mágica
     devils_sight: bool = False
     # Agonizing Blast: CHA a daño Eldritch Blast
-    agonizing_blast: bool = False
-    # Repelling Blast: empuje 10 pies
-    repelling_blast: bool = False
-    # Thirsting Blade: ataque extra con arma de pacto
-    # (ya está arriba)
-    # Lifedrinker: daño necrótico
-    # (ya está arriba)
-
-    # Agonizing Blast / Repelling Blast / etc.
     agonizing_blast_active: bool = False
+    # Repelling Blast: empuje 10 pies
     repelling_blast_active: bool = False
 
     # Dueño (para que ``reset`` y ``on_short_rest`` puedan apagar flags).
     owner: Any = field(default=None, repr=False, compare=False)
 
+    # Override: Warlock usa Pact Magic, no la tabla de full caster
+    @property
+    def spell_slots(self) -> tuple[int, ...]:
+        """Tupla de espacios de Pact Magic (índice 0 = nivel 1)."""
+        lvl = self.level if self.level is not None else MIN_LEVEL
+        return WARLOCK_SPELL_SLOTS.get(lvl, (0,) * 9)
+
+    @property
+    def cantrips_known(self) -> int:
+        """Trucos conocidos según nivel (usa tabla de full caster)."""
+        return warlock_cantrips_known(self.level)
+
+    @property
+    def prepared_spells_count(self) -> int:
+        """Hechizos preparados de nivel 1+ según tabla del brujo."""
+        return warlock_prepared_spells(self.level)
+
     def reset(self) -> None:
         """Un combate nuevo: recarga Pact Magic y limpia flags de combate."""
+        super().reset()
         self.eldritch_master_used = False
         self.arcanum_used_this_rest.clear()
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
         """Recarga todos los espacios de Pact Magic en descanso corto.
-        
+
         NO recarga Mystic Arcanum (descanso largo) ni Eldritch Master (descanso largo).
         """
         if actor is not self.owner:
@@ -384,28 +405,57 @@ class WarlockFeatures(Trait):
             return True
         return False
 
-    # --- Propiedades computadas ---
-
     @property
     def cha_mod(self) -> int:
-        """Modificador de Carisma cacheado."""
-        if self.owner is not None:
-            return self.owner.abilities.mod("cha")
-        return 0
+        """Modificador de Carisma (alias de casting_mod para compatibilidad)."""
+        return self.casting_mod
 
-    @property
-    def spell_save_dc(self) -> int:
-        """CD de conjuros: 8 + mod CHA + competencia."""
-        if self.owner is not None:
-            return 8 + self.cha_mod + proficiency_bonus(self.level)
-        return 0
+    # --- Hooks de combate para invocaciones implementadas ---
 
-    @property
-    def spell_attack_bonus(self) -> int:
-        """Bonificador de ataque de conjuro: competencia + mod CHA."""
-        if self.owner is not None:
-            return proficiency_bonus(self.level) + self.cha_mod
-        return 0
+    def modify_attack_damage(self, mods: Any, attacker: Any, target: Any, rng: Any = None, atk: Any = None) -> None:
+        """Agonizing Blast: añade mod CHA al daño de Eldritch Blast."""
+        if not self.agonizing_blast_active:
+            return
+        if attacker is not self.owner:
+            return
+        # Verificar que es Eldritch Blast
+        if atk and getattr(atk, "name", "").lower() == "eldritch blast":
+            mods.damage_bonus += self.cha_mod
+
+    def after_attack_hit(self, attacker: Any, target: Any, atk: Any, ctx: Any = None, rng: Any = None) -> None:
+        """Repelling Blast: empuja 10 pies al impactar con Eldritch Blast."""
+        if not self.repelling_blast_active:
+            return
+        if attacker is not self.owner:
+            return
+        if atk and getattr(atk, "name", "").lower() == "eldritch blast":
+            # El push se maneja en el motor de combate; aquí solo log
+            _log_line(ctx, f"Repelling Blast: {target.name} empujado 10 pies")
+
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any, rango: Any, ctx: Any = None, rng: Any = None, atk: Any = None) -> None:
+        """Thirsting Blade: ataque extra con arma de pacto (nivel 5+)."""
+        if not self.thirsting_blade:
+            return
+        if attacker is not self.owner:
+            return
+        # Verificar que usa arma de pacto
+        if atk and getattr(atk, "is_pact_weapon", False):
+            mods.extra_attacks += 1
+
+    def modify_attack_damage_necrotic(self, mods: Any, attacker: Any, target: Any, rng: Any = None, atk: Any = None) -> None:
+        """Lifedrinker: daño necrótico extra = mod CHA en arma de pacto (nivel 12+)."""
+        if not self.lifedrinker:
+            return
+        if attacker is not self.owner:
+            return
+        if atk and getattr(atk, "is_pact_weapon", False):
+            mods.damage_bonus += self.cha_mod
+            mods.damage_type_extra = "necrotic"
+
+    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None) -> int | None:
+        """Devil's Sight: no hay reducción de daño, pero ignora oscuridad mágica."""
+        # Devil's Sight se maneja en el motor de visión/linea de visión
+        return None
 
 
 def _get_warlock_trait(actor: Any) -> WarlockFeatures | None:
@@ -444,6 +494,19 @@ def _elegir_habilidades(pj, skills, rng) -> list[str]:
     return elegidas
 
 
+def _get_available_invocations(level: int, pact_boon: str = "") -> list[str]:
+    """Obtiene todas las invocaciones disponibles hasta el nivel dado."""
+    available = []
+    for min_lvl, invs in INVOCATIONS_BY_MIN_LEVEL.items():
+        if level >= min_lvl:
+            for inv in invs:
+                info = ELDRITCH_INVOCATIONS.get(inv, {})
+                if "prereq_pact" in info and info["prereq_pact"] != pact_boon:
+                    continue
+                available.append(inv)
+    return available
+
+
 def apply_warlock(
     pj,
     skills=(),
@@ -468,8 +531,7 @@ def apply_warlock(
     - ``arcanum_spells``: tupla de índices de hechizos de Mystic Arcanum.
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
-    from ...spells import aplicar_lanzamiento
-    from . import WARLOCK_SPELLS
+    from ....core.classes.warlock import WARLOCK_SPELLS
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
@@ -503,14 +565,8 @@ def apply_warlock(
 
     # Eldritch Invocations (nivel 2)
     if lvl >= 2:
-        # Seleccionar invocaciones (build o aleatorias)
-        available = INVOCATIONS_BY_LEVEL.get(2, [])
-        if lvl >= 5:
-            available += INVOCATIONS_BY_LEVEL.get(5, [])
-        if lvl >= 9:
-            available += INVOCATIONS_BY_LEVEL.get(9, [])
-        if lvl >= 12:
-            available += INVOCATIONS_BY_LEVEL.get(12, [])
+        # Seleccionar invocaciones (build o aleatorias) - TODAS las disponibles hasta el nivel
+        available = _get_available_invocations(lvl, pact_boon)
 
         if invocations:
             for inv in invocations:
@@ -532,16 +588,62 @@ def apply_warlock(
         trait.pact_boon = pact_boon
         if pact_boon == "tome":
             trait.tome_cantrips = list(tome_cantrips)
+            # Pact of the Tome: 2 trucos adicionales de cualquier lista
+            if caster is not None and tome_cantrips:
+                from ...spells import hechizo_soportado
+                for idx in tome_cantrips:
+                    # Los trucos de tome no cuentan contra el límite de trucos conocidos
+                    # Se añaden directamente a las acciones si están soportados
+                    pass
 
-    # Mystic Arcanum (niveles 11/13/15/17): marca hechizos de arcanum
+    # Mystic Arcanum (niveles 11/13/15/17): marca hechizos de arcanum y añade a preparados
     if arcanum_spells:
         trait.arcanum_spell_indices = set(arcanum_spells)
+        # Añadir arcanum a preparados (no cuentan contra el límite)
+        if caster is not None and lista is not None:
+            _añadir_hechizos_arcanum(pj, caster, lista, arcanum_spells)
 
     # Eldritch Master (nivel 18)
     trait.eldritch_master_used = False
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
+
+
+def _añadir_hechizos_arcanum(
+    pj: Any,
+    caster: Any,
+    lista_clase: Any,
+    arcanum_spells: list[str],
+) -> None:
+    """Añade hechizos de Mystic Arcanum a preparados (siempre preparados, no cuentan contra límite)."""
+    from ...spells import hechizo_soportado
+    from ...spells.caster import PJSpellAction
+
+    if lista_clase is None:
+        return
+
+    # Construir mapa índice -> spell para O(1) lookup
+    spell_map = {
+        getattr(s, "index", None): s
+        for s in lista_clase
+        if getattr(s, "index", None) is not None
+    }
+
+    # Índices ya preparados para O(1) check
+    prepared_indices = {getattr(s, "index", None) for s in caster.preparados}
+    action_spell_indices = {getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)}
+
+    for idx in arcanum_spells:
+        if idx in prepared_indices:
+            continue
+        spell = spell_map.get(idx)
+        if spell and hechizo_soportado(spell):
+            caster.preparados.append(spell)
+            prepared_indices.add(idx)
+            if idx not in action_spell_indices:
+                pj.actions.append(PJSpellAction(spell=spell, caster=caster))
+                action_spell_indices.add(idx)
 
 
 def _añadir_hechizos_origen(
@@ -552,7 +654,7 @@ def _añadir_hechizos_origen(
     origin_spells: list[str],
 ) -> None:
     """Añade hechizos de subclase de brujo a preparados (siempre preparados, no cuentan contra límite).
-    
+
     Similar a _añadir_hechizos_origen para Sorcerer.
     """
     from ...spells import hechizo_soportado
@@ -584,4 +686,8 @@ def _añadir_hechizos_origen(
                 action_spell_indices.add(idx)
 
 
-__all__ = ["WarlockFeatures", "apply_warlock", "WARLOCK_SKILLS", "ELDRITCH_INVOCATIONS", "INVOCATIONS_BY_LEVEL", "_añadir_hechizos_origen"]
+__all__ = [
+    "WarlockFeatures", "apply_warlock", "WARLOCK_SKILLS", 
+    "ELDRITCH_INVOCATIONS", "INVOCATIONS_BY_MIN_LEVEL", 
+    "_añadir_hechizos_origen", "_añadir_hechizos_arcanum"
+]

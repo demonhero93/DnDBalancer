@@ -185,6 +185,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/warlock/subclasses/genie.py · 303 · Subclase Genie (Gino) - TCE p73. · GENIE_VESSEL_LEVEL, ELEMENTAL_GIFT_LEVEL, SANCTUARY_VESSEL_LEVEL, LIMITED_WISH_LEVEL, GenieFeatures, apply_genie
 - dnd_sim/rules/classes/warlock/subclasses/great_old_one.py · 150 · Subclase Great Old One (Antiguo Unico) - PHB 2024. · AWAKENED_MIND_LEVEL, ENTROPIC_WARD_LEVEL, THOUGHT_SHIELD_LEVEL, CREATE_THRALL_LEVEL, GreatOldOneFeatures, apply_great_old_one
 - dnd_sim/rules/classes/warlock/subclasses/hexblade.py · 220 · Subclase Hexblade (Hoja Oscura) - PHB 2024. · HEXBLADES_CURSE_LEVEL, HEX_WARRIOR_LEVEL, ACCURSED_SPECTER_LEVEL, ARMOR_OF_HEXES_LEVEL, HexbladeFeatures, apply_hexblade
+- dnd_sim/rules/classes/warlock/subclasses/undead.py · 317 · Subclase Undead (No-muerto) - RHW p24. · FORM_OF_DREAD_LEVEL, GRAVE_TOUCHED_LEVEL, NECROTIC_HUSK_LEVEL, SUPERIOR_DREAD_LEVEL, UndeadFeatures, apply_undead
+- dnd_sim/rules/classes/warlock/subclasses/undying.py · 185 · Subclase Undying (Inmortal) - SCAG p139. · AMONG_THE_DEAD_LEVEL, DEFY_DEATH_LEVEL, UNDYING_NATURE_LEVEL, INDESTRUCTIBLE_LIFE_LEVEL, UndyingFeatures, apply_undying
 - dnd_sim/rules/classes/wizard/actions.py · 140 · Acciones del Mago (PHB 2024): Arcane Recovery. · ArcaneRecoveryAction
 - dnd_sim/rules/classes/wizard/features.py · 355 · Clase Wizard (Mago, PHB 2024): rasgos base y acciones. · WizardFeatures, apply_wizard
 - dnd_sim/rules/classes/wizard/subclasses/abjuration.py · 176 · Subclase Abjuration School (Escuela de Abjuración) - PHB 2024. · AbjurationFeatures, apply_abjuration
@@ -248,8 +250,8 @@ Generado por `python tools/mapa.py`. Una línea por módulo: ruta · líneas · 
 - dnd_sim/rules/classes/rogue/subclasses/__init__.py · 33 · Subclases del Pícaro. · —
 - dnd_sim/rules/classes/sorcerer/__init__.py · 145 · Paquete de la clase Sorcerer (Hechicero): código base + subclases. · SORCERER_SPELLS, SORCERER_CLASS
 - dnd_sim/rules/classes/sorcerer/subclasses/__init__.py · 20 · Subclases de Sorcerer (Orígenes Hechiceros). · —
-- dnd_sim/rules/classes/warlock/__init__.py · 107 · Paquete de la clase Brujo (Warlock): código base + subclases. · WARLOCK_SPELLS, WARLOCK_CLASS
-- dnd_sim/rules/classes/warlock/subclasses/__init__.py · 20 · Subclases del Brujo (Pactos). · —
+- dnd_sim/rules/classes/warlock/__init__.py · 123 · Paquete de la clase Brujo (Warlock): código base + subclases. · WARLOCK_SPELLS, WARLOCK_CLASS
+- dnd_sim/rules/classes/warlock/subclasses/__init__.py · 24 · Subclases del Brujo (Pactos). · —
 - dnd_sim/rules/classes/wizard/__init__.py · 131 · Paquete de la clase Wizard (Mago): código base + subclases. · WIZARD_SPELLS, WIZARD_CLASS
 - dnd_sim/rules/classes/wizard/subclasses/__init__.py · 39 · Subclases del Mago (Escuelas) - PHB 2024 / TCE. · —
 - dnd_sim/rules/spells/__init__.py · 106 · Hechizos (D&D 5e): modelo, reglas y acciones de lanzamiento. · —

@@ -20,10 +20,9 @@ from ..shared import (
     spell_attack_bonus,
     ASI_LEVELS,
     EPIC_BOON_LEVEL,
-    SUBCLASS_LEVEL,
-    SUBCLASS_FEATURE_LEVELS_COMMON,
+    FULL_CASTER_CANTRIPS_KNOWN,
+    full_caster_cantrips_known,
 )
-from .base_caster import FullCaster, make_full_caster_def
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -51,9 +50,9 @@ WARLOCK_SKILLS: tuple[str, ...] = (
 )
 
 #: Trucos conocidos por nivel (PHB 2024 Brujo: 2 (1-3), 3 (4-9), 4 (10+)).
+#: Usa la tabla estándar de full caster.
 def warlock_cantrips_known(level: int) -> int:
     """Trucos conocidos del Brujo según nivel."""
-    from ..shared import full_caster_cantrips_known
     return full_caster_cantrips_known(level)
 
 
@@ -73,7 +72,7 @@ def warlock_prepared_spells(level: int) -> int:
 
 #: Espacios de Pact Magic del Brujo por nivel (PHB 2024).
 #: Pocos espacios, todos del mismo nivel (el nivel del slot sube con el brujo).
-#: Índice 0 = nivel 1, índice 4 = nivel 5. Niveles 11-20: todos en nivel 5 (índice 4).
+#: Índice 0 = nivel 1, índice 8 = nivel 9. Solo se usan índices 0-4 (niveles 1-5).
 WARLOCK_SPELL_SLOTS: dict[int, tuple[int, ...]] = {
     1: (1, 0, 0, 0, 0, 0, 0, 0, 0),
     2: (2, 0, 0, 0, 0, 0, 0, 0, 0),
@@ -137,19 +136,18 @@ WARLOCK_FEATURES: dict[int, tuple[str, ...]] = {
     20: (),
 }
 
+
 #: Definición de lanzamiento del Brujo (PHB 2024): completo, CHA, lista ``warlock``.
 #: Usa progresión "full" con tablas personalizadas del Brujo.
+from .base_caster import make_full_caster_def
+
 WARLOCK_SPELLS = make_full_caster_def(
     characteristic="cha",
     spell_list="warlock",
     min_level=1,
-    cantrips_table=WARLOCK_SPELLS_KNOWN,
+    cantrips_table=FULL_CASTER_CANTRIPS_KNOWN,
     prepared_table=WARLOCK_SPELLS_KNOWN,
 )
-
-
-# Aliases para compatibilidad hacia atrás
-_proficiency_bonus = proficiency_bonus
 
 
 __all__ = [
@@ -173,6 +171,4 @@ __all__ = [
     "warlock_slot_level",
     # Mystic Arcanum / Eldritch Master
     "WARLOCK_SPELLS",
-    # Compatibilidad
-    "_proficiency_bonus",
 ]

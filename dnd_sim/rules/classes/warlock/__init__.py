@@ -11,11 +11,11 @@ Subclases: Archfey, Fiend, Great Old One, Hexblade, Celestial, Fathomless (PHB 2
 from __future__ import annotations
 
 from ..base import ClassDef, SubclassDef, register_class
-from ....core.spellcasting import SpellcastingDef
 from ....core.classes import (
     warlock_cantrips_known,
     warlock_prepared_spells,
 )
+from ....core.classes.warlock import WARLOCK_SPELLS
 from .features import WarlockFeatures, apply_warlock
 from .subclasses import (
     ArchfeyFeatures, apply_archfey,
@@ -25,23 +25,8 @@ from .subclasses import (
     GenieFeatures, apply_genie,
     GreatOldOneFeatures, apply_great_old_one,
     HexbladeFeatures, apply_hexblade,
-)
-
-#: Definición de lanzamiento del Brujo (PHB 2024): completo, CHA, lista ``warlock``.
-WARLOCK_SPELLS = SpellcastingDef(
-    progresion="full",
-    caracteristica="cha",
-    lista_clase="warlock",
-    trucos_conocidos={
-        nivel: warlock_cantrips_known(nivel)
-        for nivel in range(1, 21)
-    },
-    preparados={
-        nivel: warlock_prepared_spells(nivel)
-        for nivel in range(1, 21)
-    },
-    escuelas=None,
-    min_level=1,
+    UndeadFeatures, apply_undead,
+    UndyingFeatures, apply_undying,
 )
 
 #: Registro de la clase Brujo con sus subclases (claves normalizadas).
@@ -91,6 +76,18 @@ WARLOCK_CLASS = register_class(ClassDef(
             min_level=1,
             apply=apply_genie,
         ),
+        "undead": SubclassDef(
+            name="Undead",
+            class_name="warlock",
+            min_level=3,
+            apply=apply_undead,
+        ),
+        "undying": SubclassDef(
+            name="Undying",
+            class_name="warlock",
+            min_level=1,
+            apply=apply_undying,
+        ),
     },
     spellcasting=WARLOCK_SPELLS,
 ))
@@ -104,4 +101,6 @@ __all__ = [
     "GenieFeatures", "apply_genie",
     "GreatOldOneFeatures", "apply_great_old_one",
     "HexbladeFeatures", "apply_hexblade",
+    "UndeadFeatures", "apply_undead",
+    "UndyingFeatures", "apply_undying",
 ]
