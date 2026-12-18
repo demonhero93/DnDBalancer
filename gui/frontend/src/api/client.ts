@@ -2,7 +2,7 @@
  * Cliente API centralizado para el frontend de DnD Sim GUI.
  *
  * Trazabilidad Hito 2:
- *   B1 — Endpoint dificultad oficial (GET /api/dificultad/xp-budget)
+ *   B1 — Endpoint dificultad oficial (GET /api/difficulty/xp-budget, POST /api/difficulty/)
  *   B2 — Paridad CLI vs API (endpoints /api/party/generate, /api/simulate)
  *   B3 — D5 progress-callback (documentado, sin aplicar al working tree)
  *   B4 — D6 issue hash estable (documentado, sin aplicar al working tree)
@@ -232,5 +232,26 @@ export interface XpBudgetResponse {
   tabla_consultada_oficial: TablaConsultadaOficial;
 }
 export async function getXpBudget(): Promise<XpBudgetResponse> {
-  return request<XpBudgetResponse>("/dificultad/xp-budget");
+  return request<XpBudgetResponse>("/difficulty/xp-budget");
+}
+
+export interface DifficultyRequest {
+  party_levels: number[];
+  monsters: Array<Record<string, unknown>>;
+}
+export interface DifficultyResponse {
+  xp_total: number;
+  party_xp_budget: { low: number; moderate: number; high: number };
+  xp_per_level: Array<Record<string, unknown>>;
+  label: string;
+  label_es: string;
+  position: number;
+}
+export async function calculateDifficulty(
+  req: DifficultyRequest,
+): Promise<DifficultyResponse> {
+  return request<DifficultyResponse>("/difficulty/", {
+    method: "POST",
+    body: JSON.stringify(req),
+  });
 }

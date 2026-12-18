@@ -55,7 +55,7 @@ def data_dir() -> Path:
 
 def cache_dir() -> Path:
     """Directorio de caché (monstruos, hechizos, listas de clase)."""
-    d = data_dir() / "cache"
+    d = data_dir()
     d.mkdir(parents=True, exist_ok=True)
     return d
 

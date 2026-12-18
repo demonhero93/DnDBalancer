@@ -225,7 +225,7 @@ describe("client.getXpBudget (B1)", () => {
     };
     mockOk(data);
     const res = await getXpBudget();
-    expect(mockFetch).toHaveBeenCalledWith(`${BASE}/dificultad/xp-budget`, expect.anything());
+    expect(mockFetch).toHaveBeenCalledWith(`${BASE}/difficulty/xp-budget`, expect.anything());
     expect(res.tabla["5"]).toEqual({ low: 500, moderate: 750, high: 1100 });
     expect(res.tabla_consultada_oficial.consultada).toBe(true);
     expect(res.tabla_consultada_oficial.url).toContain("dnd.wizards.com");
