@@ -1,0 +1,10 @@
+{
+  "_comment": "Valores de partida, calibrar con ejecuciones reales. Editar en Ajustes > Dificultad.",
+  "simulated": {
+    "low_max_p_fall": 0.25,
+    "medium_max_p_fall": 0.60,
+    "high_min_p_fall": 0.60,
+    "high_max_p_defeat": 0.05,
+    "extreme_min_p_defeat": 0.25
+  }
+}
