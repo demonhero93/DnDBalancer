@@ -1,0 +1,587 @@
+"""Adaptador único entre la GUI y el motor + módulos raíz (party_*).
+
+REGLA D2: Este es el ÚNICO módulo de la GUI que importa de:
+- dnd_sim (API pública y subpaquetes internos)
+- party_templates, party_builders (raíz)
+
+Todos los demás módulos GUI deben importar SOLO de este adaptador.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+# API pública del motor (fachada)
+from dnd_sim import (
+    Abilities,
+    Attack,
+    AttackRange,
+    Combatant,
+    CombatantType,
+    Monster,
+    PlayerCharacter,
+    apply_class,
+    load_monster,
+    run_combat,
+    simulate,
+)
+
+# Internos necesarios (solo aquí, nunca en routes)
+from dnd_sim.data.api_client import (
+    API_BASE_URL,
+    CACHE_DIR,
+    MonsterNotFoundError,
+    NetworkError,
+)
+from dnd_sim.data.class_spells import load_class_spell_list
+
+# Módulos internos del motor (necesarios para reconstrucción en worker)
+# CombatantType already imported from dnd_sim at line 21
+# Módulos raíz (party_templates, party_builders)
+from party_templates import PARTY_TEMPLATES_BY_CLASS, PARTY_TEMPLATES_RANDOM
+
+# =============================================================================
+# Construcción de PJ (replica party_builders con claves de plantilla)
+# =============================================================================
+
+
+@dataclass
+class PJTemplate:
+    """Plantilla con claves para serialización determinista."""
+
+    class_name: str
+    subclass_name: str
+    data: dict
+
+
+def build_pj(
+    template_data: dict,
+    reckless_p: float = 0.5,
+    charge_p: float = 0.5,
+    rng: random.Random | None = None,
+) -> tuple[PlayerCharacter, PJTemplate]:
+    """
+    Construye un PJ y devuelve (pj, template_info) para trazabilidad.
+
+    Equivalente a party_builders._build_pj pero devuelve también las claves
+    de clase/subclase que la serialización necesita.
+    """
+    ataques = []
+    for datos in template_data["attacks"]:
+        nombre, dado, habilidad = datos[0], datos[1], datos[2]
+        rango = datos[3] if len(datos) > 3 else "melee"
+        ataques.append(Attack(nombre, dado, ability=habilidad, range_type=AttackRange(rango)))
+
+    pj = PlayerCharacter(
+        name=template_data["name"],
+        max_hp=template_data["max_hp"],
+        ac=template_data["ac"],
+        level=template_data["level"],
+        save_proficiencies=set(template_data.get("save_proficiencies", ())),
+        skill_proficiencies=set(template_data.get("skill_proficiencies", ())),
+        skill_expertise=set(template_data.get("skill_expertise", ())),
+        abilities=Abilities(**template_data["abilities"]),
+        attacks=ataques,
+    )
+
+    class_name = template_data.get("class_name", "")
+    subclass_name = template_data.get("subclass_name", "")
+
+    if class_name:
+        extra: dict = {}
+        if template_data.get("spell_list"):
+            extra["lista"] = load_class_spell_list(
+                template_data["spell_list"], nivel_lanzador=template_data["level"]
+            )
+        if rng is not None:
+            extra["rng"] = rng
+        # Validar skills: el motor puede rechazar skills inválidas para la clase
+        skills = template_data.get("skill_proficiencies", ())
+        try:
+            apply_class(
+                pj, class_name, subclass_name, skills=skills, level=template_data["level"], **extra
+            )
+        except ValueError as e:
+            # Filtrar skills inválidas y reintentar
+            if "no es una habilidad de la clase" in str(e):
+                import re
+
+                match = re.search(r"opciones \[(.*?)\]", str(e))
+                if match:
+                    valid_skills = [s.strip().strip("'\"") for s in match.group(1).split(",")]
+                    filtered_skills = tuple(s for s in skills if s in valid_skills)
+                    apply_class(
+                        pj,
+                        class_name,
+                        subclass_name,
+                        skills=filtered_skills,
+                        level=template_data["level"],
+                        **extra,
+                    )
+                else:
+                    raise
+            else:
+                raise
+        # Guardar claves para serialización
+        pj._class_key = class_name
+        pj._subclass_key = subclass_name
+
+    if reckless_p is not None:
+        from dnd_sim.rules.classes.barbarian.features import BarbarianFeatures
+
+        for trait in getattr(pj, "traits", None) or []:
+            if isinstance(trait, BarbarianFeatures):
+                trait.reckless_probability = float(reckless_p)
+
+    if charge_p is not None:
+        for trait in getattr(pj, "traits", None) or []:
+            if hasattr(trait, "charge_probability"):
+                trait.charge_probability = float(charge_p)
+
+    return pj, PJTemplate(class_name, subclass_name, template_data)
+
+
+def select_templates(
+    mode: str,
+    size: int,
+    class_key: str | None,
+    subclass_keys: list[str],
+    members: list[dict],
+    rng: random.Random,
+) -> list[dict]:
+    """
+    Réplica de la selección de party_builders.
+    Devuelve lista de plantillas (dicts con class_name/subclass_name).
+    """
+    if mode == "manual":
+        return []
+
+    if mode == "random":
+        if not 1 <= size <= len(PARTY_TEMPLATES_RANDOM):
+            raise ValueError(
+                f"El grupo debe tener entre 1 y {len(PARTY_TEMPLATES_RANDOM)} personajes."
+            )
+        return rng.sample(PARTY_TEMPLATES_RANDOM, size)
+
+    if mode == "diverse":
+        classes_with_templates = [
+            c for c, d in PARTY_TEMPLATES_BY_CLASS.items() if d["base"] or d["subclasses"]
+        ]
+        if not 1 <= size <= len(classes_with_templates):
+            raise ValueError(
+                f"Grupo diverso: entre 1 y {len(classes_with_templates)} personajes (clases disponibles: {', '.join(classes_with_templates)})"  # noqa: E501
+            )
+        chosen_classes = rng.sample(classes_with_templates, size)
+        templates = []
+        for cls in chosen_classes:
+            class_data = PARTY_TEMPLATES_BY_CLASS[cls]
+            options = []
+            if class_data["base"]:
+                options.append(class_data["base"])
+            options.extend(class_data["subclasses"].values())
+            templates.append(rng.choice(options))
+        return templates
+
+    if mode == "by_class":
+        class_key = (class_key or "").lower()
+        if class_key not in PARTY_TEMPLATES_BY_CLASS:
+            raise ValueError(
+                f"Clase desconocida: {class_key}. Disponibles: {list(PARTY_TEMPLATES_BY_CLASS)}"
+            )
+        class_data = PARTY_TEMPLATES_BY_CLASS[class_key]
+        templates = []
+        if class_data["base"]:
+            templates.append(class_data["base"])
+        templates.extend(class_data["subclasses"].values())
+        if not 1 <= size <= len(templates):
+            raise ValueError(
+                f"Para la clase {class_key}, el grupo debe tener entre 1 y {len(templates)} personajes."  # noqa: E501
+            )
+        if size >= len(templates):
+            return templates
+        return rng.sample(templates, size)
+
+    # by_subclass
+    templates = []
+    for key in subclass_keys:
+        found = None
+        for class_data in PARTY_TEMPLATES_BY_CLASS.values():
+            if key in class_data["subclasses"]:
+                found = class_data["subclasses"][key]
+                break
+            if class_data["base"] and class_data["base"].get("subclass_name") == key:
+                found = class_data["base"]
+                break
+        if found is None:
+            raise ValueError(f"Subclase desconocida: {key}")
+        templates.append(found)
+    return templates
+
+
+def build_party_from_templates(
+    templates: list[dict], reckless_p: float, charge_p: float, rng: random.Random | None = None
+) -> list[PlayerCharacter]:
+    """Construye lista de PJ desde plantillas."""
+    party = []
+    for t in templates:
+        pj, _ = build_pj(t, reckless_p, charge_p, rng)
+        party.append(pj)
+    return party
+
+
+def build_party_from_recipe(
+    mode: str,
+    size: int,
+    class_key: str | None,
+    subclass_keys: list[str],
+    members: list[dict],
+    seed: int,
+    reckless_p: float,
+    charge_p: float,
+) -> list[PlayerCharacter]:
+    """
+    Construye el grupo de PJ desde una receta (paridad exacta CLI).
+
+    Usa random.Random(seed) directamente como la CLI (main.py:60).
+    El orden de construcción importa por _RNG_CREACION compartido en fighter.
+    """
+    import random
+
+    rng = random.Random(seed)
+
+    if mode == "manual":
+        templates = []
+        for m in members:
+            from party_templates import PARTY_TEMPLATES_BY_CLASS
+
+            template_base = PARTY_TEMPLATES_BY_CLASS[m["class_key"]]["subclasses"][
+                m["subclass_key"]
+            ]
+            merged = {**template_base}
+            if m.get("overrides"):
+                for k, v in m["overrides"].items():
+                    if k in merged and isinstance(merged[k], dict) and isinstance(v, dict):
+                        merged[k] = {**merged[k], **v}
+                    else:
+                        merged[k] = v
+            merged["level"] = m["level"]
+            templates.append(merged)
+    elif mode == "random" or mode == "diverse" or mode == "by_class":
+        templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+    elif mode == "by_subclass":
+        # CLI NO pasa rng a _build_party_by_subclasses (usa random global)
+        # Para paridad exacta, usamos el mismo estado global
+        import random as _random
+
+        _random.seed(seed)
+        templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+    else:
+        raise ValueError(f"Modo desconocido: {mode}")
+
+    # Construir PJs en orden (importante para _RNG_CREACION)
+    return build_party_from_templates(templates, reckless_p, charge_p, rng)
+
+
+# =============================================================================
+# Serialización determinista para worker
+# =============================================================================
+
+
+def serialize_combatants_for_worker(combatants: list[Combatant]) -> list[dict]:
+    """
+    Serializa combatants para pasarlos al worker (spawn fresco).
+    Incluye class_name/subclass_name/spell_list para que apply_class se llame en el worker.
+    También serializa probabilidades de traits (reckless, charge) para restaurarlas.
+    """
+    result = []
+    for c in combatants:
+        if c.combatant_type == CombatantType.PLAYER:
+            assert isinstance(c, PlayerCharacter)
+            data = {
+                "type": "PJ",
+                "name": c.name,
+                "max_hp": c.max_hp,
+                "ac": c.ac,
+                "level": c.level,
+                "abilities": {
+                    "str": c.abilities.str,
+                    "dex": c.abilities.dex,
+                    "con": c.abilities.con,
+                    "int": c.abilities.int,
+                    "wis": c.abilities.wis,
+                    "cha": c.abilities.cha,
+                },
+                "attacks": [
+                    {
+                        "name": a.name,
+                        "damage": a.damage,
+                        "ability": a.ability,
+                        "range": a.range_type.value,
+                        "mastery": a.mastery,
+                    }
+                    for a in c.attacks
+                    if isinstance(a, Attack)
+                ],
+            }
+            # Clase/subclase: usamos las claves guardadas en el PJ
+            if hasattr(c, "_class_key"):
+                data["class_name"] = c._class_key
+            if hasattr(c, "_subclass_key"):
+                data["subclass_name"] = c._subclass_key
+            # Hechizos y skills
+            for trait in getattr(c, "traits", []) or []:
+                if hasattr(trait, "spell_list"):
+                    data["spell_list"] = trait.spell_list
+                # Serializar probabilidades de IA que el worker debe restaurar
+                if hasattr(trait, "reckless_probability"):
+                    data["reckless_probability"] = trait.reckless_probability
+                if hasattr(trait, "charge_probability"):
+                    data["charge_probability"] = trait.charge_probability
+                # Serializar estado de Fighter (estilo, maestrias) para paridad CLI
+                if hasattr(trait, "estilo") and trait.estilo:
+                    data["fighter_estilo"] = trait.estilo
+                if hasattr(trait, "maestrias") and trait.maestrias:
+                    data["fighter_maestrias"] = list(trait.maestrias)
+                if hasattr(trait, "estilos_extra") and trait.estilos_extra:
+                    data["fighter_estilos_extra"] = list(trait.estilos_extra)
+            if hasattr(c, "skill_proficiencies"):
+                data["skill_proficiencies"] = list(c.skill_proficiencies)
+            if hasattr(c, "save_proficiencies"):
+                data["save_proficiencies"] = list(c.save_proficiencies)
+            if hasattr(c, "skill_expertise"):
+                data["skill_expertise"] = list(c.skill_expertise)
+            result.append(data)
+        else:
+            assert isinstance(c, Monster)
+            base_index = getattr(c, "index", None)
+            if not base_index:
+                import re
+
+                base_index = re.sub(r"\s+\d+$", "", c.name).lower().replace(" ", "-")
+            result.append(
+                {
+                    "type": "NPC",
+                    "index": base_index,
+                    "name": c.name,
+                }
+            )
+    return result
+
+
+def deserialize_combatants_from_worker(data_list: list[dict]) -> list[Combatant]:
+    """
+    Reconstruye combatants desde datos serializados (en worker fresco).
+    Igual que CLI: aplica apply_class y load_monster en proceso limpio.
+    Restaura probabilidades de traits (reckless, charge) tras apply_class.
+    """
+    combatants: list[Combatant] = []
+    for c_data in data_list:
+        if c_data["type"] == "PJ":
+            abilities = Abilities(**c_data["abilities"])
+            attacks = [
+                Attack(
+                    a["name"], a["damage"], ability=a["ability"], range_type=AttackRange(a["range"])
+                )
+                for a in c_data.get("attacks", [])
+            ]
+            pj = PlayerCharacter(
+                name=c_data["name"],
+                max_hp=c_data["max_hp"],
+                ac=c_data["ac"],
+                level=c_data["level"],
+                abilities=abilities,
+                attacks=attacks,
+            )
+            if c_data.get("class_name"):
+                extra = {}
+                if c_data.get("spell_list"):
+                    extra["lista"] = load_class_spell_list(c_data["spell_list"], c_data["level"])
+                apply_class(
+                    pj,
+                    c_data["class_name"],
+                    c_data.get("subclass_name"),
+                    skills=c_data.get("skill_proficiencies", ()),
+                    level=c_data["level"],
+                    **extra,
+                )
+            # Restaurar estado de Fighter (estilo, maestrias) para paridad CLI
+            for trait in getattr(pj, "traits", []) or []:
+                if hasattr(trait, "estilo") and "fighter_estilo" in c_data:
+                    trait.estilo = c_data["fighter_estilo"]
+                if hasattr(trait, "maestrias") and "fighter_maestrias" in c_data:
+                    trait.maestrias = list(c_data["fighter_maestrias"])
+                if hasattr(trait, "estilos_extra") and "fighter_estilos_extra" in c_data:
+                    trait.estilos_extra = list(c_data["fighter_estilos_extra"])
+            # Restaurar probabilidades de IA serializadas
+            for trait in getattr(pj, "traits", []) or []:
+                if hasattr(trait, "reckless_probability") and "reckless_probability" in c_data:
+                    trait.reckless_probability = c_data["reckless_probability"]
+                if hasattr(trait, "charge_probability") and "charge_probability" in c_data:
+                    trait.charge_probability = c_data["charge_probability"]
+            combatants.append(pj)
+        else:
+            monster = load_monster(c_data["index"])
+            combatants.append(monster)
+    return combatants
+
+
+# =============================================================================
+# Simulación (paridad CLI: seed maestra directa)
+# =============================================================================
+
+
+def run_simulation_parity(
+    combatants: list[Combatant],
+    n: int,
+    seed: int,
+    show_first_combat: bool,
+    legendary_p: float,
+    resistance_p: float,
+    legendary_points: int | None,
+    reckless_p: float,
+    charge_p: float,
+    utility_p: float,
+) -> tuple[dict, list[str] | None]:
+    """
+    Ejecuta simulación con paridad exacta CLI:
+    - simulate(combatants, n=n, seed=seed)  # semilla maestra directa
+    - run_combat para primer log con random.Random(seed)
+    - Aplica reckless/charge en traits (como party_builders)
+    - utility_p: global del motor (ver set_utility_probability)
+    """
+    import random as _random
+
+    # Aplicar parámetros IA a combatantes ya construidos
+    for c in combatants:
+        if c.combatant_type == CombatantType.PLAYER:
+            for trait in getattr(c, "traits", []) or []:
+                if hasattr(trait, "reckless_probability"):
+                    trait.reckless_probability = reckless_p
+                if hasattr(trait, "charge_probability"):
+                    trait.charge_probability = charge_p
+        else:
+            if hasattr(c, "legendary") and c.legendary:
+                c.legendary.use_probability = legendary_p
+                c.legendary.resistance_probability = resistance_p
+                if legendary_points is not None:
+                    c.legendary.points_max = legendary_points
+                    c.legendary.points_left = legendary_points
+
+    # utility_p global (motor no lo expone en fachada -> [PENDIENTE A5])
+    if utility_p != 0.05:
+        from dnd_sim.rules import utility
+
+        utility.UTILITY_ACTION_PROBABILITY = utility_p
+
+    # Simulación con semilla maestra directa (paridad CLI)
+    stats = simulate(combatants, n=n, seed=seed)
+
+    first_log = None
+    if n > 0 and show_first_combat:
+        first_result = run_combat(combatants, _random.Random(seed), verbose=True)
+        first_log = first_result.log
+
+    return stats, first_log
+
+
+# =============================================================================
+# Configuración global motor (utility_p)
+# =============================================================================
+
+
+def set_utility_probability(p: float) -> None:
+    """Setter para UTILITY_ACTION_PROBABILITY global del motor."""
+    from dnd_sim.rules import utility
+
+    utility.UTILITY_ACTION_PROBABILITY = p
+
+
+def get_utility_probability() -> float:
+    """Getter para UTILITY_ACTION_PROBABILITY."""
+    from dnd_sim.rules import utility
+
+    return utility.UTILITY_ACTION_PROBABILITY
+
+
+# =============================================================================
+# Catálogo (monstruos, clases, subclases) - para D3
+# =============================================================================
+
+
+def list_classes() -> dict:
+    """Lista clases y subclases desde PARTY_TEMPLATES_BY_CLASS."""
+    classes = []
+    for class_key, class_data in PARTY_TEMPLATES_BY_CLASS.items():
+        base = class_data.get("base")
+        subclasses = class_data.get("subclasses", {})
+        classes.append(
+            {
+                "key": class_key,
+                "name": base["name"] if base else class_key.capitalize(),
+                "base_subclass": base.get("subclass_name") if base else None,
+                "subclasses": [{"key": sk, "name": sv["name"]} for sk, sv in subclasses.items()],
+            }
+        )
+    return {"classes": classes}
+
+
+def list_subclasses(class_key: str) -> dict:
+    """Lista subclases de una clase."""
+    class_key = class_key.lower()
+    if class_key not in PARTY_TEMPLATES_BY_CLASS:
+        return {"error": f"Clase desconocida: {class_key}", "subclasses": []}
+    class_data = PARTY_TEMPLATES_BY_CLASS[class_key]
+    base = class_data.get("base")
+    subclasses = class_data.get("subclasses", {})
+    result = []
+    if base:
+        result.append(
+            {"key": base.get("subclass_name", "base"), "name": base["name"], "is_base": True}
+        )
+    for sk, sv in subclasses.items():
+        result.append({"key": sk, "name": sv["name"], "is_base": False})
+    return {"class": class_key, "subclasses": result}
+
+
+# =============================================================================
+# Exports
+# =============================================================================
+
+__all__ = [
+    # PJ construction
+    "PJTemplate",
+    "build_pj",
+    "select_templates",
+    "build_party_from_templates",
+    "build_party_from_recipe",
+    # Serialization
+    "serialize_combatants_for_worker",
+    "deserialize_combatants_from_worker",
+    # Simulation parity
+    "run_simulation_parity",
+    # Utility global
+    "set_utility_probability",
+    "get_utility_probability",
+    # Catalog
+    "list_classes",
+    "list_subclasses",
+    # Re-exports API pública
+    "Abilities",
+    "Attack",
+    "AttackRange",
+    "Combatant",
+    "CombatantType",
+    "Monster",
+    "PlayerCharacter",
+    "apply_class",
+    "load_monster",
+    "run_combat",
+    "simulate",
+    # Internals (solo para uso en engine_adapter)
+    "API_BASE_URL",
+    "CACHE_DIR",
+    "MonsterNotFoundError",
+    "NetworkError",
+    "load_class_spell_list",
+]
