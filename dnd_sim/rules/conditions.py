@@ -7,22 +7,25 @@ de tiradas viven en :mod:`dnd_sim.rules.roll_modifiers`.
 Ninguna mecánica de este módulo consume RNG por sí sola: solo las
 salvaciones de repetición del final de turno (y solo si existen).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from ..model.actions import ActionType, CombatAction, actor_is_alive
 from ..core.targeting import valid_targets
-
-
+from ..model.actions import ActionType, CombatAction, actor_is_alive
 
 
 class Condition(Enum):
     """Condiciones modeladas (catálogo cerrado)."""
 
     BLINDED = "blinded"
+    # Bendición: +1d4 a pruebas de característica y salvaciones (Bless).
+    BLESSED = "blessed"
+    # Resistencia a un tipo de daño.
+    RESISTANT = "resistant"
     # Hechizado: mientras lo esté, sus objetivos se invierten (ataca a los
     # de su propio bando).
     CHARMED = "charmed"
@@ -64,6 +67,14 @@ class Condition(Enum):
     HUNTERS_MARK = "hunters_mark"
     # Favor divino (PHB 2024): el **portador** inflige +1d4 Radiante.
     DIVINE_FAVOR = "divine_favor"
+    # Bendición (Bane): -1d4 a ataques y salvaciones.
+    BANED = "baned"
+    # Silencio: no puede lanzar hechizos con componente verbal.
+    SILENCED = "silenced"
+    # Agotamiento (no se modela completamente, solo como marcador).
+    EXHAUSTION = "exhaustion"
+    # Marcado radiante (Luz de hadas, etc.).
+    RADIANT_MARKED = "radiant_marked"
 
 
 # Condiciones que NO se modelan, con el motivo (no son miembros del Enum).
@@ -84,6 +95,8 @@ IMPLIED_CONDITIONS: dict[Condition, tuple[Condition, ...]] = {
 # Etiquetas en español para el log.
 CONDITION_LABELS: dict[Condition, str] = {
     Condition.BLINDED: "cegado",
+    Condition.BLESSED: "bendecido",
+    Condition.RESISTANT: "resistente",
     Condition.CHARMED: "hechizado",
     Condition.CONCENTRATION: "concentrado",
     Condition.ENLARGED: "agrandado",
@@ -104,6 +117,11 @@ CONDITION_LABELS: dict[Condition, str] = {
     Condition.UNCONSCIOUS: "inconsciente",
     Condition.HUNTERS_MARK: "marcado por la caza",
     Condition.DIVINE_FAVOR: "bendecido",
+    Condition.BANED: "baneado",
+    Condition.RESISTANT: "resistente",
+    Condition.SILENCED: "silenciado",
+    Condition.EXHAUSTION: "agotamiento",
+    Condition.RADIANT_MARKED: "marcado radiante",
 }
 
 
@@ -129,7 +147,7 @@ class RepeatSave:
 
     ability: str
     dc: int
-    escalate_to: Any = None      # Condition a la que escala al fallar
+    escalate_to: Any = None  # Condition a la que escala al fallar
     escalate_rounds: int | None = None
 
 
@@ -248,8 +266,7 @@ class ConditionEffect:
     spell_name: str | None = None
 
     def __post_init__(self) -> None:
-        if (self.save_ability is None and self.escape is None
-                and self.duration_rounds is None):
+        if self.save_ability is None and self.escape is None and self.duration_rounds is None:
             raise ValueError(
                 f"La condición {self.condition.value!r} necesita una salvación, "
                 f"una prueba de escape o una duración limitada: si no, el "
@@ -257,7 +274,9 @@ class ConditionEffect:
             )
 
 
-from ..core.log import log_line as _log_line
+import contextlib  # noqa: E402
+
+from ..core.log import log_line as _log_line  # noqa: E402
 
 
 def _label(condition: Condition) -> str:
@@ -276,29 +295,36 @@ def _as_condition(condition: Any) -> Condition:
     raise ValueError(f"Condición desconocida: {condition!r}")
 
 
-def _condicion_bloqueada(target: Any, condition: Condition,
-                         ctx: Any) -> bool:
+def _condicion_bloqueada(target: Any, condition: Condition, ctx: Any) -> bool:
     """¿Bloquea ``target`` la ``condition``? (inmunidad estática o por rasgo)."""
     if condition in (getattr(target, "condition_immunities", None) or set()):
         return True
     # Import diferido: traits/__init__ importa defense, que importa este módulo.
     from .traits.base import hooks
 
-    return any(r.blocks_condition(condition, ctx)
-               for r in hooks(getattr(target, "traits", None), "blocks_condition"))
+    return any(
+        r.blocks_condition(condition, ctx)
+        for r in hooks(getattr(target, "traits", None), "blocks_condition")
+    )
 
 
-def apply_condition(target: Any, condition: Any, ctx: Any, *,
-                    source: Any = None, duration_rounds: int | None = None,
-                    repeat_save: RepeatSave | None = None,
-                    escape: EscapeCheck | None = None,
-                    break_on_attack: bool = True,
-                    magical: bool = False,
-                    ends_on_damage: bool = False,
-                    envenom: bool = False,
-                    spell_level: int | None = None,
-                    spell_index: str | None = None,
-                    spell_name: str | None = None) -> ConditionInstance:
+def apply_condition(
+    target: Any,
+    condition: Any,
+    ctx: Any,
+    *,
+    source: Any = None,
+    duration_rounds: int | None = None,
+    repeat_save: RepeatSave | None = None,
+    escape: EscapeCheck | None = None,
+    break_on_attack: bool = True,
+    magical: bool = False,
+    ends_on_damage: bool = False,
+    envenom: bool = False,
+    spell_level: int | None = None,
+    spell_index: str | None = None,
+    spell_name: str | None = None,
+) -> ConditionInstance:
     """Aplica una condición a un objetivo y la registra en el log.
 
     Si el objetivo ya tiene esa condición, se añade otra instancia (cada
@@ -313,6 +339,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
     # Spell Thief (Arcane Trickster 17): intercepción antes de la salvación.
     if magical and ctx is not None and target is not None and source is not None:
         from .saves import _spell_thief_intercept
+
         # Crear un efecto temporal con la info del hechizo para el hook.
         class _TempEffect:
             def __init__(self, level, index, name):
@@ -320,6 +347,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
                 self.spell_level = level
                 self.spell_index = index
                 self.spell_name = name
+
         temp_effect = _TempEffect(spell_level, spell_index, spell_name)
         if _spell_thief_intercept(source, target, temp_effect, ctx):
             return None
@@ -330,8 +358,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
         raise ValueError(f"{getattr(target, 'name', target)} no tiene registro de condiciones.")
 
     if _condicion_bloqueada(target, condition, ctx):
-        _log_line(ctx, f"{getattr(target, 'name', target)} es inmune a "
-                       f"{_label(condition)}")
+        _log_line(ctx, f"{getattr(target, 'name', target)} es inmune a {_label(condition)}")
         return None
 
     instance = ConditionInstance(
@@ -356,8 +383,7 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
         for extra in list(tracker.instances):
             if extra.condition is Condition.CONCENTRATION:
                 tracker.remove_instance(extra)
-                _log_line(ctx, f"{nombre} deja de estar concentrado "
-                               f"(incapacitado)")
+                _log_line(ctx, f"{nombre} deja de estar concentrado (incapacitado)")
     if duration_rounds is None:
         duracion = ""
     elif duration_rounds == 1:
@@ -369,10 +395,8 @@ def apply_condition(target: Any, condition: Any, ctx: Any, *,
     # Estadísticas: veces que se aplicó cada condición.
     conteo = getattr(ctx, "conditions_applied", None)
     if conteo is not None:
-        try:
+        with contextlib.suppress(Exception):
             conteo[condition.value] = conteo.get(condition.value, 0) + 1
-        except Exception:
-            pass
     return instance
 
 
@@ -394,13 +418,11 @@ def remove_condition(target: Any, condition: Any, ctx: Any = None) -> bool:
             tracker.remove_instance(instance)
             quitadas = True
     if quitadas:
-        _log_line(ctx, f"{getattr(target, 'name', target)} deja de estar "
-                       f"{_label(condition)}")
+        _log_line(ctx, f"{getattr(target, 'name', target)} deja de estar {_label(condition)}")
     return quitadas
 
 
-def remove_conditions_ended_by_damage(target: Any,
-                                      ctx: Any = None) -> bool:
+def remove_conditions_ended_by_damage(target: Any, ctx: Any = None) -> bool:
     """Elimina las instancias marcadas con ``ends_on_damage``.
 
     Knock Out del Pícaro: «Unconscious ... until it takes any damage».
@@ -414,8 +436,11 @@ def remove_conditions_ended_by_damage(target: Any,
         if getattr(instance, "ends_on_damage", False):
             tracker.remove_instance(instance)
             quitadas = True
-            _log_line(ctx, f"{getattr(target, 'name', target)} deja de estar "
-                           f"{_label(instance.condition)} (recibe daño)")
+            _log_line(
+                ctx,
+                f"{getattr(target, 'name', target)} deja de estar "
+                f"{_label(instance.condition)} (recibe daño)",
+            )
     return quitadas
 
 
@@ -481,8 +506,8 @@ def attempt_escapes(actor: Any, ctx: Any) -> None:
     if not getattr(actor, "can_act", True):
         return  # incapacitado: no intenta escapar
 
-    from .checks import ability_check, skill_check
     from ..core.randomness import pick
+    from .checks import ability_check, skill_check
 
     rng = getattr(ctx, "rng", None)
     nombre = getattr(actor, "name", actor)
@@ -496,27 +521,28 @@ def attempt_escapes(actor: Any, ctx: Any) -> None:
         skills = list(getattr(escape, "skills", ()) or ())
         if skills:
             habilidad = skills[0] if len(skills) == 1 else pick(rng, skills)
-            resultado = skill_check(actor, habilidad, escape.dc, rng,
-                                    ctx=ctx)
+            resultado = skill_check(actor, habilidad, escape.dc, rng, ctx=ctx)
         else:
             habilidades = list(escape.abilities) or ["str"]
-            if len(habilidades) == 1:
-                habilidad = habilidades[0]
-            else:
-                habilidad = pick(rng, habilidades)
-            resultado = ability_check(actor, habilidad, escape.dc, rng,
-                                      ctx=ctx)
+            habilidad = habilidades[0] if len(habilidades) == 1 else pick(rng, habilidades)
+            resultado = ability_check(actor, habilidad, escape.dc, rng, ctx=ctx)
         etiqueta = _label(instance.condition)
         # Estadísticas: intentos y éxitos por condición.
         _contar(ctx, "escape_attempts", instance.condition.value)
         if resultado.success:
             _contar(ctx, "escape_successes", instance.condition.value)
             tracker.remove_instance(instance)
-            _log_line(ctx, f"{nombre} se libera de {etiqueta} "
-                           f"(prueba {habilidad.upper()} {resultado.total} vs CD {escape.dc})")
+            _log_line(
+                ctx,
+                f"{nombre} se libera de {etiqueta} "
+                f"(prueba {habilidad.upper()} {resultado.total} vs CD {escape.dc})",
+            )
         else:
-            _log_line(ctx, f"{nombre} no logra liberarse de {etiqueta} "
-                           f"(prueba {habilidad.upper()} {resultado.total} vs CD {escape.dc})")
+            _log_line(
+                ctx,
+                f"{nombre} no logra liberarse de {etiqueta} "
+                f"(prueba {habilidad.upper()} {resultado.total} vs CD {escape.dc})",
+            )
         if escape.consumes_action:
             resources = getattr(ctx, "resources", None)
             if resources is not None:
@@ -528,14 +554,11 @@ def _contar(ctx: Any, atributo: str, nombre: str) -> None:
     conteo = getattr(ctx, atributo, None)
     if conteo is None:
         return
-    try:
+    with contextlib.suppress(Exception):
         conteo[nombre] = conteo.get(nombre, 0) + 1
-    except Exception:
-        pass
 
 
-def _dano_de_envenom(instance: ConditionInstance, target: Any,
-                     ctx: Any) -> None:
+def _dano_de_envenom(instance: ConditionInstance, target: Any, ctx: Any) -> None:
     """Envenom Weapons: 2d6 de veneno al fallar una repetición.
 
     Ignora la resistencia al veneno (no la inmunidad). Sin RNG en el
@@ -547,13 +570,14 @@ def _dano_de_envenom(instance: ConditionInstance, target: Any,
         return
     from ..core.dice import roll_dice
     from .damage import apply_damage_modifiers, inflict_damage
+
     dados = int(roll_dice("2d6", rng))
-    cantidad = apply_damage_modifiers(dados, "poison", target,
-                                      ignore_resistance=True)
-    inflict_damage(target, cantidad, "poison", source=instance.source,
-                   ctx=ctx, rng=rng)
-    _log_line(ctx, f"{getattr(target, 'name', target)} recibe {cantidad} "
-                   f"de veneno extra (Envenom Weapons)")
+    cantidad = apply_damage_modifiers(dados, "poison", target, ignore_resistance=True)
+    inflict_damage(target, cantidad, "poison", source=instance.source, ctx=ctx, rng=rng)
+    _log_line(
+        ctx,
+        f"{getattr(target, 'name', target)} recibe {cantidad} de veneno extra (Envenom Weapons)",
+    )
 
 
 def end_turn(actor: Any, ctx: Any) -> None:
@@ -574,6 +598,7 @@ def end_turn(actor: Any, ctx: Any) -> None:
     traits = getattr(actor, "traits", None)
     if traits:
         from .traits import hooks
+
         for rasgo in hooks(traits, "on_turn_end"):
             rasgo.on_turn_end(actor, ctx)
     if tracker is None or not tracker.instances:
@@ -584,19 +609,30 @@ def end_turn(actor: Any, ctx: Any) -> None:
         # 1. Salvación de repetición.
         if instance.repeat_save is not None:
             from .saves import registrar_resistencia, saving_throw
-            sr = saving_throw(actor, instance.repeat_save.ability,
-                              instance.repeat_save.dc, ctx.rng,
-                              magical=bool(getattr(instance, "magical", False)),
-                              ctx=ctx)
+
+            sr = saving_throw(
+                actor,
+                instance.repeat_save.ability,
+                instance.repeat_save.dc,
+                ctx.rng,
+                magical=bool(getattr(instance, "magical", False)),
+                ctx=ctx,
+            )
             sr = registrar_resistencia(ctx, actor, sr)
             habilidad = instance.repeat_save.ability.upper()
             if sr.success:
                 tracker.remove_instance(instance)
-                _log_line(ctx, f"{nombre} supera la salvación de {habilidad} "
-                               f"({sr.total} vs CD {sr.dc}): termina {_label(instance.condition)}")
+                _log_line(
+                    ctx,
+                    f"{nombre} supera la salvación de {habilidad} "
+                    f"({sr.total} vs CD {sr.dc}): termina {_label(instance.condition)}",
+                )
                 continue
-            _log_line(ctx, f"{nombre} falla la salvación de {habilidad} "
-                           f"({sr.total} vs CD {sr.dc}): mantiene {_label(instance.condition)}")
+            _log_line(
+                ctx,
+                f"{nombre} falla la salvación de {habilidad} "
+                f"({sr.total} vs CD {sr.dc}): mantiene {_label(instance.condition)}",
+            )
             if getattr(instance, "envenom", False):
                 _dano_de_envenom(instance, actor, ctx)
             # Escalado (Sleep 2024): al fallar la repetición, la condición
@@ -605,14 +641,19 @@ def end_turn(actor: Any, ctx: Any) -> None:
             escalada = getattr(instance.repeat_save, "escalate_to", None)
             if escalada is not None and instance.condition is not escalada:
                 tracker.remove_instance(instance)
-                tracker.add(ConditionInstance(
-                    condition=escalada,
-                    source=instance.source,
-                    remaining_rounds=instance.repeat_save.escalate_rounds,
-                    break_on_attack=instance.break_on_attack,
-                ))
-                _log_line(ctx, f"{nombre} queda {_label(escalada)} "
-                               f"(falló la repetición de {_label(instance.condition)})")
+                tracker.add(
+                    ConditionInstance(
+                        condition=escalada,
+                        source=instance.source,
+                        remaining_rounds=instance.repeat_save.escalate_rounds,
+                        break_on_attack=instance.break_on_attack,
+                    )
+                )
+                _log_line(
+                    ctx,
+                    f"{nombre} queda {_label(escalada)} "
+                    f"(falló la repetición de {_label(instance.condition)})",
+                )
                 continue
 
         # 2. Duración.
@@ -626,6 +667,7 @@ def end_turn(actor: Any, ctx: Any) -> None:
 def _default_targeting():
     """Área por defecto (import perezoso para no crear ciclos)."""
     from .area import AreaTargeting
+
     return AreaTargeting()
 
 
@@ -654,8 +696,8 @@ class ConditionAction(CombatAction):
 
     def _seleccionar_objetivos(self, context) -> list:
         """Hostiles vivos: uno al azar, o todos si la acción es de área."""
-        from .area import select_area_targets
         from ..core.randomness import pick
+        from .area import select_area_targets
 
         actor = context.actor
         pool = list(valid_targets(actor, ctx=context))
@@ -683,19 +725,26 @@ class ConditionAction(CombatAction):
         if not objetivos:
             return
 
-        _log_line(context, f"{getattr(actor, 'name', actor)} usa {self.name} "
-                           f"sobre {len(objetivos)} objetivo(s):")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', actor)} usa {self.name} sobre {len(objetivos)} objetivo(s):",
+        )
 
         for objetivo in objetivos:
             if effect.save_ability is None:
                 # Sin salvación: la condición se aplica directamente.
                 repeat = None
                 if effect.repeat_save:
-                    repeat = RepeatSave(ability="dex", dc=effect.dc,
-                                        escalate_to=getattr(effect, "escalate_to", None),
-                                        escalate_rounds=getattr(effect, "escalate_rounds", None))
+                    repeat = RepeatSave(
+                        ability="dex",
+                        dc=effect.dc,
+                        escalate_to=getattr(effect, "escalate_to", None),
+                        escalate_rounds=getattr(effect, "escalate_rounds", None),
+                    )
                 apply_condition(
-                    objetivo, effect.condition, context,
+                    objetivo,
+                    effect.condition,
+                    context,
                     source=actor,
                     duration_rounds=effect.duration_rounds,
                     repeat_save=repeat,
@@ -706,22 +755,35 @@ class ConditionAction(CombatAction):
                     spell_name=getattr(effect, "spell_name", None),
                 )
                 continue
-            sr = saving_throw(objetivo, effect.save_ability, effect.dc, context.rng,
-                              magical=bool(getattr(effect, "magical", False)),
-                              ctx=context)
+            sr = saving_throw(
+                objetivo,
+                effect.save_ability,
+                effect.dc,
+                context.rng,
+                magical=bool(getattr(effect, "magical", False)),
+                ctx=context,
+            )
             sr = registrar_resistencia(context, objetivo, sr)
             if sr.success:
-                _log_line(context, f"  {getattr(objetivo, 'name', objetivo)}: "
-                                   f"salvación {effect.save_ability.upper()} {sr.total} "
-                                   f"vs CD {effect.dc}, éxito: sin efecto")
+                _log_line(
+                    context,
+                    f"  {getattr(objetivo, 'name', objetivo)}: "
+                    f"salvación {effect.save_ability.upper()} {sr.total} "
+                    f"vs CD {effect.dc}, éxito: sin efecto",
+                )
                 continue
             repeat = None
             if effect.repeat_save:
-                repeat = RepeatSave(ability=effect.save_ability, dc=effect.dc,
-                                    escalate_to=getattr(effect, "escalate_to", None),
-                                    escalate_rounds=getattr(effect, "escalate_rounds", None))
+                repeat = RepeatSave(
+                    ability=effect.save_ability,
+                    dc=effect.dc,
+                    escalate_to=getattr(effect, "escalate_to", None),
+                    escalate_rounds=getattr(effect, "escalate_rounds", None),
+                )
             apply_condition(
-                objetivo, effect.condition, context,
+                objetivo,
+                effect.condition,
+                context,
                 source=actor,
                 duration_rounds=effect.duration_rounds,
                 repeat_save=repeat,
@@ -734,9 +796,20 @@ class ConditionAction(CombatAction):
 
 
 __all__ = [
-    "Condition", "EXCLUDED_CONDITIONS", "IMPLIED_CONDITIONS", "CONDITION_LABELS",
+    "Condition",
+    "EXCLUDED_CONDITIONS",
+    "IMPLIED_CONDITIONS",
+    "CONDITION_LABELS",
     "CONDITION_ATTACK_DAMAGE",
-    "RepeatSave", "EscapeCheck", "ConditionInstance", "ConditionTracker",
-    "ConditionEffect", "apply_condition", "attempt_escapes", "end_turn",
-    "ConditionAction", "remove_condition", "remove_invisibility_on_action",
+    "RepeatSave",
+    "EscapeCheck",
+    "ConditionInstance",
+    "ConditionTracker",
+    "ConditionEffect",
+    "apply_condition",
+    "attempt_escapes",
+    "end_turn",
+    "ConditionAction",
+    "remove_condition",
+    "remove_invisibility_on_action",
 ]

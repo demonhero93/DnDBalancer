@@ -31,6 +31,7 @@ Decisiones de simulación:
   (ronda + 600 - 1 = 1 hora = 600 rondas). Hooks: on_turn_start (aura miedo),
   modify_attack_reach (alcance +10 pies), grant_save_modifiers (enemigos desventaja).
 """
+
 from __future__ import annotations
 
 import random
@@ -38,17 +39,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....spells import aplicar_lanzamiento
-from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
+from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -115,7 +113,6 @@ class VengeanceFeatures(Trait):
                     if hostil is not None and not hostil(c):
                         continue
                     # Save SAB
-                    from ....checks import skill_check
                     save_bonus = getattr(c.abilities, "mod", lambda x: 0)("wis")
                     save_prof = getattr(c, "save_proficiencies", set())
                     if "wis" in save_prof:
@@ -123,12 +120,16 @@ class VengeanceFeatures(Trait):
                     rng = getattr(ctx, "rng", None) if ctx else None
                     if rng is None:
                         import random as _r
+
                         rng = _r.Random()
                     roll = rng.randint(1, 20) + save_bonus
                     if roll < dc:
                         apply_condition(c, Condition.FRIGHTENED, ctx)
-                        _log_line(ctx, f"{owner.name} Avenging Angel: {c.name} "
-                                       f"frightened (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx,
+                            f"{owner.name} Avenging Angel: {c.name} "
+                            f"frightened (save {roll} vs DC {dc})",
+                        )
 
         # Abjure Enemy: objetivo repite save SAB al final de SU turno
         if self.abjure_enemy_target is not None:
@@ -149,14 +150,20 @@ class VengeanceFeatures(Trait):
                     rng = getattr(ctx, "rng", None) if ctx else None
                     if rng is None:
                         import random as _r
+
                         rng = _r.Random()
                     roll = rng.randint(1, 20) + save_bonus
                     if roll >= dc:
                         remove_condition(target, Condition.FRIGHTENED, ctx)
                         self.abjure_enemy_target = None
-                        _log_line(ctx, f"{target.name} sale de Abjure Enemy (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx, f"{target.name} sale de Abjure Enemy (save {roll} vs DC {dc})"
+                        )
                     else:
-                        _log_line(ctx, f"{target.name} sigue frightened por Abjure Enemy (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx,
+                            f"{target.name} sigue frightened por Abjure Enemy (save {roll} vs DC {dc})",  # noqa: E501
+                        )
 
     def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
         """Final de cualquier turno: decrementar Vow of Enmity."""
@@ -172,9 +179,7 @@ class VengeanceFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_vow_of_enmity(self, ctx: Any, rng: Any, target: Any) -> bool:
         """Activa Vow of Enmity: acción bonus, objetivo 10 pies, ventaja ataques 1 min."""
@@ -192,8 +197,11 @@ class VengeanceFeatures(Trait):
         self.vow_of_enmity_target = target
         ctx_round = getattr(ctx, "round", 1)
         self.vow_of_enmity_ends = ctx_round + 10 - 1
-        _log_line(ctx, f"{owner.name} Vow of Enmity sobre {target.name} "
-                       f"(hasta ronda {self.vow_of_enmity_ends})")
+        _log_line(
+            ctx,
+            f"{owner.name} Vow of Enmity sobre {target.name} "
+            f"(hasta ronda {self.vow_of_enmity_ends})",
+        )
         return True
 
     def vow_of_enmity_advantage(self, attacker: Any, target: Any) -> bool:
@@ -210,9 +218,7 @@ class VengeanceFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_abjure_enemy(self, ctx: Any, rng: Any, target: Any) -> bool:
         """Activa Abjure Enemy: acción, objetivo 60 pies, save SAB frightened 1 min."""
@@ -237,7 +243,9 @@ class VengeanceFeatures(Trait):
         rasgo_base.channel_divinity_used += 1
 
         if roll >= dc:
-            _log_line(ctx, f"{owner.name} Abjure Enemy: {target.name} save exitoso ({roll} vs DC {dc})")
+            _log_line(
+                ctx, f"{owner.name} Abjure Enemy: {target.name} save exitoso ({roll} vs DC {dc})"
+            )
             return True
 
         # Falló: frightened 1 minuto (10 rondas)
@@ -245,8 +253,11 @@ class VengeanceFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.abjure_enemy_target = target
         self.abjure_enemy_ends = ctx_round + 10 - 1
-        _log_line(ctx, f"{owner.name} Abjure Enemy: {target.name} frightened "
-                       f"(save {roll} vs DC {dc}, hasta ronda {self.abjure_enemy_ends})")
+        _log_line(
+            ctx,
+            f"{owner.name} Abjure Enemy: {target.name} frightened "
+            f"(save {roll} vs DC {dc}, hasta ronda {self.abjure_enemy_ends})",
+        )
         return True
 
     # --- Relentless Avenger (7) ---
@@ -258,9 +269,7 @@ class VengeanceFeatures(Trait):
             return False
         # Verificar que el ataque fue cuerpo a cuerpo (heurística: range == "melee")
         atk = getattr(ctx, "last_attack", None)
-        if atk is not None and getattr(atk, "range", "") != "melee":
-            return False
-        return True
+        return not (atk is not None and getattr(atk, "range", "") != "melee")
 
     def apply_relentless_avenger(self, attacker: Any, ctx: Any, rng: Any) -> bool:
         """Reacción: mueve (sin oportunidad) y ataca al agresor si alcanza."""
@@ -269,7 +278,8 @@ class VengeanceFeatures(Trait):
         owner = self.owner
         # Sin posiciones: si es melee, contraataca automático
         # Usar ataque base del Paladín
-        from ....model.actions import AttackAction
+        from dnd_sim.model.actions import AttackAction
+
         # Buscar primer ataque del Paladín
         atk_action = None
         for action in getattr(owner, "actions", []) or []:
@@ -281,10 +291,12 @@ class VengeanceFeatures(Trait):
         # Ejecutar contraataque
         _log_line(ctx, f"{owner.name} Relentless Avenger contraataca a {attacker.name}")
         # Simular ataque (reutilizar lógica de ataque)
-        from ....engine.combat.attack import resolve_attack
+        from dnd_sim.engine.combat.attack import resolve_attack
+
         # Crear contexto mínimo para el contraataque
         class MiniCtx:
             pass
+
         mini_ctx = MiniCtx()
         mini_ctx.actor = owner
         mini_ctx.target = attacker
@@ -312,7 +324,8 @@ class VengeanceFeatures(Trait):
         if not self.can_soul_of_vengeance(attacker, ctx):
             return False
         owner = self.owner
-        from ....model.actions import AttackAction
+        from dnd_sim.model.actions import AttackAction
+
         atk_action = None
         for action in getattr(owner, "actions", []) or []:
             if isinstance(action, AttackAction):
@@ -321,9 +334,11 @@ class VengeanceFeatures(Trait):
         if atk_action is None:
             return False
         _log_line(ctx, f"{owner.name} Soul of Vengeance contraataca a {attacker.name}")
-        from ....engine.combat.attack import resolve_attack
+        from dnd_sim.engine.combat.attack import resolve_attack
+
         class MiniCtx:
             pass
+
         mini_ctx = MiniCtx()
         mini_ctx.actor = owner
         mini_ctx.target = attacker
@@ -340,9 +355,7 @@ class VengeanceFeatures(Trait):
             return False
         if self.avenging_angel_used:
             return False
-        if self.avenging_angel_active:
-            return False
-        return True
+        return not self.avenging_angel_active
 
     def activate_avenging_angel(self, ctx: Any, rng: Any) -> bool:
         """Activa Avenging Angel: acción, 1 hora, 1/descanso largo."""
@@ -353,8 +366,9 @@ class VengeanceFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.avenging_angel_ends = ctx_round + 600 - 1  # 1 hora = 600 rondas
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Avenging Angel "
-                       f"(hasta ronda {self.avenging_angel_ends})")
+        _log_line(
+            ctx, f"{owner.name} activa Avenging Angel (hasta ronda {self.avenging_angel_ends})"
+        )
         return True
 
     def avenging_angel_flying(self) -> bool:
@@ -365,9 +379,16 @@ class VengeanceFeatures(Trait):
         """Bonus de alcance +10 pies a ataques cuerpo a cuerpo (Avenging Angel)."""
         return 10 if self.avenging_angel_active else 0
 
-    def grant_save_modifiers(self, mods: Any, attacker: Any, target: Any,
-                             rango: Any, ctx: Any = None,
-                             rng: Any = None, atk: Any = None) -> None:
+    def grant_save_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Enemigos en aura 30 pies tienen desventaja en saves (Avenging Angel)."""
         if not self.avenging_angel_active:
             return
@@ -383,8 +404,9 @@ class VengeanceFeatures(Trait):
         mods.disadvantage = True
 
 
-def apply_vengeance(pj: Any, level: int | None = None,
-                    lista: Any = None, rng: Any = None) -> VengeanceFeatures:
+def apply_vengeance(
+    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
+) -> VengeanceFeatures:
     """Aplica el Juramento de Venganza al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -415,12 +437,16 @@ def apply_vengeance(pj: Any, level: int | None = None,
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "modify_attack_modifiers": "accumulate",   # Vow of Enmity ventaja
-        "on_turn_start": "chain",                  # Avenging Angel + Abjure Enemy save
-        "on_any_turn_end": "chain",                # Vow of Enmity duración
-        "grant_save_modifiers": "accumulate",      # Avenging Angel
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "modify_attack_modifiers": "accumulate",  # Vow of Enmity ventaja
+            "on_turn_start": "chain",  # Avenging Angel + Abjure Enemy save
+            "on_any_turn_end": "chain",  # Vow of Enmity duración
+            "grant_save_modifiers": "accumulate",  # Avenging Angel
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

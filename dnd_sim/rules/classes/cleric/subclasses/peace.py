@@ -66,27 +66,26 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from typing import Any
 from types import SimpleNamespace
+from typing import Any
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
     MAX_LEVEL,
     MIN_LEVEL,
     PEACE_DOMAIN_SPELLS,
-    spell_save_dc,
     _proficiency_bonus,
+    spell_save_dc,
 )
-from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
-from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition, remove_condition
-from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
+from .....core.randomness import pick, sample
+from ....conditions import Condition, remove_condition
 from ....saves import saving_throw
+from ....spells import hechizo_soportado
+from ....spells.caster import PCSpellcasting
+from ....traits.base import Trait
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -184,7 +183,9 @@ class PeaceFeatures(Trait):
         if self._warding_bond_target is not None and self._warding_bond_rounds_left > 0:
             self._warding_bond_rounds_left -= 1
             if self._warding_bond_rounds_left <= 0:
-                _log_line(ctx, f"{owner.name} Warding Bond en {self._warding_bond_target.name} termina")
+                _log_line(
+                    ctx, f"{owner.name} Warding Bond en {self._warding_bond_target.name} termina"
+                )
                 if hasattr(self._warding_bond_target, "has_warding_bond"):
                     self._warding_bond_target.has_warding_bond = False
                 self._warding_bond_target = None
@@ -294,18 +295,22 @@ class PeaceFeatures(Trait):
             # Flag para "una vez por turno"
             if not hasattr(aliado, "state"):
                 from types import SimpleNamespace
+
                 aliado.state = SimpleNamespace()
             aliado.state.emboldening_bond_used_this_turn = False
 
         self._emboldening_bond_rounds_left = 100  # 10 minutos
-        _log_line(ctx, f"{owner.name} usa Emboldening Bond: {len(aliados)} aliados vinculados por 10 min")
+        _log_line(
+            ctx, f"{owner.name} usa Emboldening Bond: {len(aliados)} aliados vinculados por 10 min"
+        )
 
     def _get_vinculados(self, target: Any) -> set[int] | None:
         """Obtiene el set de IDs de aliados vinculados al target."""
         return self._emboldening_bonds.get(self._ally_key(target))
 
-    def grant_attack_modifiers_emboldening(self, mods: Any, attacker: Any, target: Any,
-                                            ctx: Any = None, rng: Any = None) -> None:
+    def grant_attack_modifiers_emboldening(
+        self, mods: Any, attacker: Any, target: Any, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Hook: Emboldening Bond añade 1d4 a tiradas de ataque de aliados vinculados."""
         if not self._emboldening_bonds:
             return
@@ -325,9 +330,15 @@ class PeaceFeatures(Trait):
         # 1d4 se suma en el motor via bonus dice (el motor suma bonus dice si hay fuentes)
         _log_line(ctx, f"Emboldening Bond: {attacker.name} añade 1d4 a ataque")
 
-    def grant_save_modifiers_emboldening(self, mods: Any, target: Any, ability: str,
-                                          kind: str | None = None, ctx: Any = None,
-                                          rng: Any = None) -> None:
+    def grant_save_modifiers_emboldening(
+        self,
+        mods: Any,
+        target: Any,
+        ability: str,
+        kind: str | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> None:
         """Hook: Emboldening Bond añade 1d4 a salvaciones de aliados vinculados."""
         if not self._emboldening_bonds:
             return
@@ -397,11 +408,14 @@ class PeaceFeatures(Trait):
             c.hp = min(c.max_hp, antes + curar)
             if antes <= 0:
                 remove_condition(c, Condition.UNCONSCIOUS, ctx)
-            _log_line(ctx, f"{owner.name} Balm of Peace en {c.name}: +{curar} PG (HP {c.hp}/{c.max_hp})")
+            _log_line(
+                ctx, f"{owner.name} Balm of Peace en {c.name}: +{curar} PG (HP {c.hp}/{c.max_hp})"
+            )
 
     # --- Protective Bond (nivel 6) ---
-    def can_protective_bond(self, target: Any, attacker: Any, daño: int,
-                            ctx: Any = None, rng: Any = None) -> bool:
+    def can_protective_bond(
+        self, target: Any, attacker: Any, daño: int, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """¿Puede usar Protective Bond para redirigir este daño?
         - Nivel 6+
         - Objetivo está vinculado por Emboldening Bond
@@ -446,8 +460,9 @@ class PeaceFeatures(Trait):
             return True
         return False
 
-    def apply_protective_bond(self, target: Any, attacker: Any, daño: int,
-                              ctx: Any = None, rng: Any = None) -> int:
+    def apply_protective_bond(
+        self, target: Any, attacker: Any, daño: int, ctx: Any = None, rng: Any = None
+    ) -> int:
         """Redirige el daño a un protector vinculado.
         Devuelve 0 (daño original anulado) y aplica daño al protector.
         El motor usa el valor devuelto como daño final para el objetivo original.
@@ -466,9 +481,13 @@ class PeaceFeatures(Trait):
                         protectores.append(c)
                         break
 
-        protectores = [p for p in protectores
-                       if p is not target and getattr(p, "alive", True)
-                       and not getattr(p.state, "reaction_used", False)]
+        protectores = [
+            p
+            for p in protectores
+            if p is not target
+            and getattr(p, "alive", True)
+            and not getattr(p.state, "reaction_used", False)
+        ]
         if not protectores:
             return daño
 
@@ -481,8 +500,8 @@ class PeaceFeatures(Trait):
         resistencia = self.level >= 17
 
         # Aplicar daño al protector
-        from ....damage import apply_damage_modifiers, inflict_damage
         from .....core.enums import DamageType, parse_damage_type
+        from ....damage import apply_damage_modifiers, inflict_damage
 
         # Determinar tipo de daño (del contexto o asumir no mágico)
         dt = getattr(ctx, "damage_type", None)
@@ -491,13 +510,29 @@ class PeaceFeatures(Trait):
         elif isinstance(dt, str):
             dt = parse_damage_type(dt)
 
-        daño_final = apply_damage_modifiers(daño, dt, protector, magical=getattr(ctx, "magical", False))
+        daño_final = apply_damage_modifiers(
+            daño, dt, protector, magical=getattr(ctx, "magical", False)
+        )
         if resistencia:
             daño_final //= 2
-            _log_line(ctx, f"  Expansive Bond: {protector.name} tiene Resistencia, daño reducido a {daño_final}")
+            _log_line(
+                ctx,
+                f"  Expansive Bond: {protector.name} tiene Resistencia, daño reducido a {daño_final}",  # noqa: E501
+            )
 
-        inflict_damage(protector, daño_final, dt, source=attacker, ctx=ctx, rng=rng, magical=getattr(ctx, "magical", False))
-        _log_line(ctx, f"{owner.name} Protective Bond: {protector.name} recibe {daño_final} daño en lugar de {target.name}")
+        inflict_damage(
+            protector,
+            daño_final,
+            dt,
+            source=attacker,
+            ctx=ctx,
+            rng=rng,
+            magical=getattr(ctx, "magical", False),
+        )
+        _log_line(
+            ctx,
+            f"{owner.name} Protective Bond: {protector.name} recibe {daño_final} daño en lugar de {target.name}",  # noqa: E501
+        )
 
         return 0  # daño original anulado
 
@@ -512,9 +547,16 @@ class PeaceFeatures(Trait):
         # Ventaja en salvaciones se maneja en grant_save_modifiers_sanctuary
         _log_line(ctx, f"{owner.name} lanza Sanctuary en {target.name} (10 rondas)")
 
-    def defensa_ante_ataque_sanctuary(self, target: Any, attacker: Any, rango: Any,
-                                       total: int | None = None, ca: int | None = None,
-                                       ctx: Any = None, rng: Any = None) -> Any:
+    def defensa_ante_ataque_sanctuary(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> Any:
         """Hook: Sanctuary intercepta ataques contra el objetivo protegido."""
         if self._sanctuary_target is not target:
             return None
@@ -531,14 +573,17 @@ class PeaceFeatures(Trait):
         dc = spell_save_dc(self.level, owner.abilities.mod("wis"))
         sr = saving_throw(attacker, "wis", dc, rng, ctx=ctx, magical=True)
         if sr.success:
-            _log_line(ctx, f"Sanctuary: {attacker.name} salva SAB {sr.total} vs CD {dc}, ataca normal")
+            _log_line(
+                ctx, f"Sanctuary: {attacker.name} salva SAB {sr.total} vs CD {dc}, ataca normal"
+            )
             return None
         # Fallo: ataque falla automáticamente
         _log_line(ctx, f"Sanctuary: {attacker.name} falla SAB {sr.total} vs CD {dc}, ataque falla")
         return SimpleNamespace(ac_extra=999, resistencia=False, ataque_falla=True)
 
-    def grant_save_modifiers_sanctuary(self, mods: Any, target: Any, ability: str,
-                                        kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_sanctuary(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: Sanctuary da ventaja en salvaciones al objetivo."""
         if self._sanctuary_target is target:
             mods.advantage_sources.append("Sanctuary")
@@ -557,23 +602,30 @@ class PeaceFeatures(Trait):
         if self._warding_bond_target is target:
             mods.ac_bonus += 1
 
-    def grant_save_modifiers_warding_bond(self, mods: Any, target: Any, ability: str,
-                                           kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_warding_bond(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: Warding Bond da +1 a salvaciones."""
         if self._warding_bond_target is target:
             mods.save_bonus += 1
 
-    def modify_incoming_damage_warding_bond(self, damage: int, damage_type: Any,
-                                             target: Any, attacker: Any,
-                                             ctx: Any = None) -> int:
+    def modify_incoming_damage_warding_bond(
+        self, damage: int, damage_type: Any, target: Any, attacker: Any, ctx: Any = None
+    ) -> int:
         """Hook: Warding Bond da Resistencia al daño (mitad)."""
         if self._warding_bond_target is target:
             return damage // 2
         return damage
 
-    def after_damage_taken_warding_bond(self, target: Any, attacker: Any,
-                                         damage: int, damage_type: Any,
-                                         ctx: Any = None, rng: Any = None) -> None:
+    def after_damage_taken_warding_bond(
+        self,
+        target: Any,
+        attacker: Any,
+        damage: int,
+        damage_type: Any,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> None:
         """Hook: Warding Bond refleja el daño al Clérigo (después de Resistencia)."""
         if self._warding_bond_target is not target:
             return
@@ -583,13 +635,30 @@ class PeaceFeatures(Trait):
         if damage <= 0:
             return
         # El Clérigo recibe el mismo daño (tipo original, sin Resistencia)
-        from ....damage import apply_damage_modifiers, inflict_damage
         from .....core.enums import DamageType, parse_damage_type
+        from ....damage import apply_damage_modifiers, inflict_damage
 
-        dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
-        daño_reflejado = apply_damage_modifiers(damage, dt, owner, magical=getattr(ctx, "magical", False))
-        inflict_damage(owner, daño_reflejado, dt, source=attacker, ctx=ctx, rng=rng, magical=getattr(ctx, "magical", False))
-        _log_line(ctx, f"Warding Bond: {owner.name} recibe {daño_reflejado} daño reflejado de {target.name}")
+        dt = (
+            damage_type
+            if isinstance(damage_type, DamageType)
+            else parse_damage_type(str(damage_type))
+        )
+        daño_reflejado = apply_damage_modifiers(
+            damage, dt, owner, magical=getattr(ctx, "magical", False)
+        )
+        inflict_damage(
+            owner,
+            daño_reflejado,
+            dt,
+            source=attacker,
+            ctx=ctx,
+            rng=rng,
+            magical=getattr(ctx, "magical", False),
+        )
+        _log_line(
+            ctx,
+            f"Warding Bond: {owner.name} recibe {daño_reflejado} daño reflejado de {target.name}",
+        )
 
     # --- Beacon of Hope (hechizo) ---
     def apply_beacon_of_hope(self, ctx: Any, rng: Any) -> None:
@@ -612,8 +681,9 @@ class PeaceFeatures(Trait):
             return False
         return getattr(criatura, "alive", True)
 
-    def grant_save_modifiers_beacon(self, mods: Any, target: Any, ability: str,
-                                     kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_beacon(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: Beacon of Hope da ventaja en salvaciones de SAB y tiradas de muerte."""
         if not self._beacon_of_hope_active:
             return
@@ -643,40 +713,56 @@ class PeaceFeatures(Trait):
         """Aliado a ≤30 ft del Clérigo (cobertura 1.0)."""
         return self._es_aliado_en_rango_beacon(criatura, ctx)  # mismo rango
 
-    def grant_save_modifiers_aura(self, mods: Any, target: Any, ability: str,
-                                   kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_aura(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: Aura of Purity da ventaja en salvaciones vs condiciones."""
         if not self._aura_of_purity_active:
             return
         if not self._es_aliado_en_rango_aura(target, ctx):
             return
-        # Ventaja en salvaciones contra: Envenenado, Paralizado, Aturdido, Inconsciente, Encantado, Asustado
+        # Ventaja en salvaciones contra: Envenenado, Paralizado, Aturdido, Inconsciente, Encantado, Asustado  # noqa: E501
         # kind puede indicar la condición que obliga la salvación
-        condiciones_con_ventaja = {"poisoned", "paralyzed", "stunned", "unconscious", "charmed", "frightened"}
+        condiciones_con_ventaja = {
+            "poisoned",
+            "paralyzed",
+            "stunned",
+            "unconscious",
+            "charmed",
+            "frightened",
+        }
         if kind and kind.lower() in condiciones_con_ventaja:
             mods.advantage_sources.append("Aura of Purity")
 
-    def modify_incoming_damage_aura(self, damage: int, damage_type: Any,
-                                     target: Any, attacker: Any,
-                                     ctx: Any = None) -> int:
+    def modify_incoming_damage_aura(
+        self, damage: int, damage_type: Any, target: Any, attacker: Any, ctx: Any = None
+    ) -> int:
         """Hook: Aura of Purity da Resistencia a daño de veneno."""
         if not self._aura_of_purity_active:
             return damage
         if not self._es_aliado_en_rango_aura(target, ctx):
             return damage
         from .....core.enums import DamageType, parse_damage_type
-        dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
+
+        dt = (
+            damage_type
+            if isinstance(damage_type, DamageType)
+            else parse_damage_type(str(damage_type))
+        )
         if dt == DamageType.POISON:
             return damage // 2
         return damage
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                                damage_type: Any, source: Any,
-                                ctx: Any = None) -> int | None:
-        """Hook combinado para modify_incoming_damage: Protective Bond, Warding Bond, Aura of Purity.
-        
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
+        """Hook combinado para modify_incoming_damage:
+        Protective Bond, Warding Bond, Aura of Purity.
+
         Returns modified damage amount or None to leave unchanged.
-        Priority: Protective Bond (redirects, returns 0) > Warding Bond (resistance) > Aura of Purity (poison resistance).
+
+        Priority: Protective Bond (redirects, returns 0) >
+        Warding Bond (resistance) > Aura of Purity (poison resistance).
         """
         # Protective Bond is handled in apply_protective_bond, not here
         # Warding Bond: resistance for bonded target
@@ -685,14 +771,20 @@ class PeaceFeatures(Trait):
         # Aura of Purity: poison resistance for allies in range
         if self._aura_of_purity_active and self._es_aliado_en_rango_aura(target, ctx):
             from .....core.enums import DamageType, parse_damage_type
-            dt = damage_type if isinstance(damage_type, DamageType) else parse_damage_type(str(damage_type))
+
+            dt = (
+                damage_type
+                if isinstance(damage_type, DamageType)
+                else parse_damage_type(str(damage_type))
+            )
             if dt == DamageType.POISON:
                 return amount // 2
         return None
 
 
-def apply_peace(pj: Any, level: int | None = None, rng: Any = None,
-              lista: Any = None) -> PeaceFeatures:
+def apply_peace(
+    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
+) -> PeaceFeatures:
     """Aplica el Dominio de la Paz al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -722,37 +814,38 @@ def apply_peace(pj: Any, level: int | None = None, rng: Any = None,
     trait = PeaceFeatures(name="Peace Domain", level=lvl)
     trait.owner = pj
     # Registrar datos sin efecto
-    trait.implement_of_peace_data = (lvl >= 3)
-    trait.balm_of_peace_data = (lvl >= 3)
-    trait.protective_bond_data = (lvl >= 6)
-    trait.potent_spellcasting_data = (lvl >= 8)
-    trait.expansive_bond_data = (lvl >= 17)
+    trait.implement_of_peace_data = lvl >= 3
+    trait.balm_of_peace_data = lvl >= 3
+    trait.protective_bond_data = lvl >= 6
+    trait.potent_spellcasting_data = lvl >= 8
+    trait.expansive_bond_data = lvl >= 17
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "grant_attack_modifiers": "accumulate",      # Emboldening Bond
-        "grant_save_modifiers": "accumulate",        # Emboldening Bond, Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity
-        "defensa_ante_ataque": "short_circuit",      # Sanctuary
-        "grant_ac_modifiers": "accumulate",          # Warding Bond +1 CA
-        "modify_incoming_damage": "modify",          # Protective Bond, Warding Bond Resistencia, Aura of Purity
-        "after_damage_taken": "chain",               # Warding Bond reflexión
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "grant_attack_modifiers": "accumulate",  # Emboldening Bond
+            "grant_save_modifiers": "accumulate",  # Emboldening Bond, Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity  # noqa: E501
+            "defensa_ante_ataque": "short_circuit",  # Sanctuary
+            "grant_ac_modifiers": "accumulate",  # Warding Bond +1 CA
+            "modify_incoming_damage": "modify",  # Protective Bond, Warding Bond Resistencia, Aura of Purity  # noqa: E501
+            "after_damage_taken": "chain",  # Warding Bond reflexión
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de Peace Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     """
-    from .....core.classes import PEACE_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
-    from ....spells.caster import PJSpellAction
     from ....spells.actions import HeroismAction
+    from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
@@ -765,69 +858,65 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
         idx = getattr(spell, "index", None)
         if idx in domain_indices and (hechizo_soportado(spell) or idx in _PEACE_DOMAIN_SUPPORTED):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # Para Heroism: usar acción custom (ya existe en Order Domain)
                 if idx == "heroism":
                     heroism_action = HeroismAction(spell=spell)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(heroism_action)
                 # Para Sanctuary: crear acción custom (solo spell)
                 elif idx == "sanctuary":
                     from ....spells.actions import SanctuaryAction
+
                     sanctuary_action = SanctuaryAction(spell=spell)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(sanctuary_action)
                 # Para Warding Bond: crear acción custom (spell + caster)
                 elif idx == "warding-bond":
                     from ....spells.actions import WardingBondAction
+
                     warding_bond_action = WardingBondAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(warding_bond_action)
                 # Para Beacon of Hope: crear acción custom (solo spell)
                 elif idx == "beacon-of-hope":
                     from ....spells.actions import BeaconOfHopeAction
+
                     beacon_action = BeaconOfHopeAction(spell=spell)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(beacon_action)
                 # Para Aura of Purity: crear acción custom (solo spell)
                 elif idx == "aura-of-purity":
                     from ....spells.actions import AuraOfPurityAction
+
                     aura_action = AuraOfPurityAction(spell=spell)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(aura_action)
                 # Para Aid: usar PJSpellAction genérica (AidAction no tiene campo spell)
                 elif idx == "aid":
                     pj_action = PJSpellAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(pj_action)
                 # Para Greater Restoration: crear acción custom
                 elif idx == "greater-restoration":
                     from ....spells.actions import GreaterRestorationAction
+
                     gr_action = GreaterRestorationAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(gr_action)
                 else:
                     # PJSpellAction genérica
                     pj_action = PJSpellAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(pj_action)
 

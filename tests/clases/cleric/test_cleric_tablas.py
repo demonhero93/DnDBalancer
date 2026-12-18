@@ -3,10 +3,10 @@
 Comprueba los 20 niveles contra la tabla oficial: CD, trucos, preparados,
 espacios, Divine Spark, Divine Strike, Blessed Strikes, etc.
 """
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes import (
     CLERIC_ASI_LEVELS,
     CLERIC_EPIC_BOON_LEVEL,
@@ -24,29 +24,140 @@ from dnd_sim.core.classes import (
     spell_save_dc,
 )
 
-
 # Tabla oficial PHB 2024 (nivel -> valores esperados)
 TABLA_OFICIAL = {
-    1:  {"cd": 0, "tr": 3, "pr": 4, "esp": (2,), "spark": "1d8", "strike": "0d8", "divine_order": True, "blessed": None},
-    2:  {"cd": 2, "tr": 3, "pr": 5, "esp": (3,), "spark": "1d8", "strike": "0d8"},
-    3:  {"cd": 2, "tr": 3, "pr": 6, "esp": (4, 2), "spark": "1d8", "strike": "0d8", "subclass": True},
-    4:  {"cd": 2, "tr": 4, "pr": 7, "esp": (4, 3), "spark": "1d8", "strike": "0d8", "asi": True},
-    5:  {"cd": 2, "tr": 4, "pr": 9, "esp": (4, 3, 2), "spark": "1d8", "strike": "0d8", "sear": True},
-    6:  {"cd": 3, "tr": 4, "pr": 10, "esp": (4, 3, 3), "spark": "1d8", "strike": "0d8", "subclass_feat": True},
-    7:  {"cd": 3, "tr": 4, "pr": 11, "esp": (4, 3, 3, 1), "spark": "2d8", "strike": "1d8", "blessed": True},
-    8:  {"cd": 3, "tr": 4, "pr": 12, "esp": (4, 3, 3, 2), "spark": "2d8", "strike": "1d8", "asi": True},
-    9:  {"cd": 3, "tr": 4, "pr": 14, "esp": (4, 3, 3, 3, 1), "spark": "2d8", "strike": "1d8"},
-    10: {"cd": 3, "tr": 5, "pr": 15, "esp": (4, 3, 3, 3, 2), "spark": "2d8", "strike": "1d8", "intervention": True},
+    1: {
+        "cd": 0,
+        "tr": 3,
+        "pr": 4,
+        "esp": (2,),
+        "spark": "1d8",
+        "strike": "0d8",
+        "divine_order": True,
+        "blessed": None,
+    },
+    2: {"cd": 2, "tr": 3, "pr": 5, "esp": (3,), "spark": "1d8", "strike": "0d8"},
+    3: {
+        "cd": 2,
+        "tr": 3,
+        "pr": 6,
+        "esp": (4, 2),
+        "spark": "1d8",
+        "strike": "0d8",
+        "subclass": True,
+    },
+    4: {"cd": 2, "tr": 4, "pr": 7, "esp": (4, 3), "spark": "1d8", "strike": "0d8", "asi": True},
+    5: {"cd": 2, "tr": 4, "pr": 9, "esp": (4, 3, 2), "spark": "1d8", "strike": "0d8", "sear": True},
+    6: {
+        "cd": 3,
+        "tr": 4,
+        "pr": 10,
+        "esp": (4, 3, 3),
+        "spark": "1d8",
+        "strike": "0d8",
+        "subclass_feat": True,
+    },
+    7: {
+        "cd": 3,
+        "tr": 4,
+        "pr": 11,
+        "esp": (4, 3, 3, 1),
+        "spark": "2d8",
+        "strike": "1d8",
+        "blessed": True,
+    },
+    8: {
+        "cd": 3,
+        "tr": 4,
+        "pr": 12,
+        "esp": (4, 3, 3, 2),
+        "spark": "2d8",
+        "strike": "1d8",
+        "asi": True,
+    },
+    9: {"cd": 3, "tr": 4, "pr": 14, "esp": (4, 3, 3, 3, 1), "spark": "2d8", "strike": "1d8"},
+    10: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 15,
+        "esp": (4, 3, 3, 3, 2),
+        "spark": "2d8",
+        "strike": "1d8",
+        "intervention": True,
+    },
     11: {"cd": 3, "tr": 5, "pr": 16, "esp": (4, 3, 3, 3, 2, 1), "spark": "2d8", "strike": "1d8"},
-    12: {"cd": 3, "tr": 5, "pr": 16, "esp": (4, 3, 3, 3, 2, 1), "spark": "2d8", "strike": "1d8", "asi": True},
+    12: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 16,
+        "esp": (4, 3, 3, 3, 2, 1),
+        "spark": "2d8",
+        "strike": "1d8",
+        "asi": True,
+    },
     13: {"cd": 3, "tr": 5, "pr": 17, "esp": (4, 3, 3, 3, 2, 1, 1), "spark": "3d8", "strike": "1d8"},
-    14: {"cd": 3, "tr": 5, "pr": 17, "esp": (4, 3, 3, 3, 2, 1, 1), "spark": "3d8", "strike": "2d8", "improved_blessed": True, "subclass_feat": True},
-    15: {"cd": 3, "tr": 5, "pr": 18, "esp": (4, 3, 3, 3, 2, 1, 1, 1), "spark": "3d8", "strike": "2d8"},
-    16: {"cd": 3, "tr": 5, "pr": 18, "esp": (4, 3, 3, 3, 2, 1, 1, 1), "spark": "3d8", "strike": "2d8", "asi": True},
-    17: {"cd": 3, "tr": 5, "pr": 19, "esp": (4, 3, 3, 3, 2, 1, 1, 1, 1), "spark": "3d8", "strike": "2d8", "subclass_feat": True},
-    18: {"cd": 4, "tr": 5, "pr": 20, "esp": (4, 3, 3, 3, 3, 1, 1, 1, 1), "spark": "4d8", "strike": "2d8"},
-    19: {"cd": 4, "tr": 5, "pr": 21, "esp": (4, 3, 3, 3, 3, 2, 1, 1, 1), "spark": "4d8", "strike": "2d8", "boon": True},
-    20: {"cd": 4, "tr": 5, "pr": 22, "esp": (4, 3, 3, 3, 3, 2, 2, 1, 1), "spark": "4d8", "strike": "2d8", "greater_intervention": True},
+    14: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 17,
+        "esp": (4, 3, 3, 3, 2, 1, 1),
+        "spark": "3d8",
+        "strike": "2d8",
+        "improved_blessed": True,
+        "subclass_feat": True,
+    },
+    15: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 18,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1),
+        "spark": "3d8",
+        "strike": "2d8",
+    },
+    16: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 18,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1),
+        "spark": "3d8",
+        "strike": "2d8",
+        "asi": True,
+    },
+    17: {
+        "cd": 3,
+        "tr": 5,
+        "pr": 19,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1, 1),
+        "spark": "3d8",
+        "strike": "2d8",
+        "subclass_feat": True,
+    },
+    18: {
+        "cd": 4,
+        "tr": 5,
+        "pr": 20,
+        "esp": (4, 3, 3, 3, 3, 1, 1, 1, 1),
+        "spark": "4d8",
+        "strike": "2d8",
+    },
+    19: {
+        "cd": 4,
+        "tr": 5,
+        "pr": 21,
+        "esp": (4, 3, 3, 3, 3, 2, 1, 1, 1),
+        "spark": "4d8",
+        "strike": "2d8",
+        "boon": True,
+    },
+    20: {
+        "cd": 4,
+        "tr": 5,
+        "pr": 22,
+        "esp": (4, 3, 3, 3, 3, 2, 2, 1, 1),
+        "spark": "4d8",
+        "strike": "2d8",
+        "greater_intervention": True,
+    },
 }
 
 
@@ -66,6 +177,7 @@ def test_tabla_oficial_nivel(nivel):
 
     # Espacios (usando spell_slots_for con progresion="full")
     from dnd_sim.core.spellcasting import spell_slots_for
+
     assert spell_slots_for("full", nivel) == esperado["esp"], f"Nivel {nivel}: espacios"
 
     # Divine Spark

@@ -1,10 +1,11 @@
 """Tests del alta, las tablas y los datos del Arcane Trickster."""
+
 from __future__ import annotations
 
 import random
+from typing import Any
 
 import pytest
-
 from dnd_sim import ArcaneTricksterFeatures as Facade
 from dnd_sim.core.classes import (
     at_third_caster_cantrips,
@@ -19,15 +20,17 @@ from dnd_sim.rules.classes.rogue.subclasses.arcane_trickster import (
     apply_arcane_trickster,
 )
 from dnd_sim.rules.spells import PJSpellAction, Spell
-
 from helpers import pj_picaro
 
 
 def _hechizo(index: str, nivel: int = 1, *, soportado: bool = True) -> Spell:
     return Spell(
-        name=index, index=index, level=nivel,
+        name=index,
+        index=index,
+        level=nivel,
         kind="save" if soportado else "",
-        dc_ability="dex", damage="1d6",
+        dc_ability="dex",
+        damage="1d6",
         action_type=ActionType.ACTION,
     )
 
@@ -41,8 +44,7 @@ def _lista() -> list[Spell]:
 
 
 def _rasgo(pj) -> ArcaneTricksterFeatures:
-    return next(
-        t for t in pj.traits if isinstance(t, ArcaneTricksterFeatures))
+    return next(t for t in pj.traits if isinstance(t, ArcaneTricksterFeatures))
 
 
 def _pj(nivel: int = 3):
@@ -65,9 +67,24 @@ def test_tabla_de_trucos_conocidos():
 
 def test_tabla_de_preparados_niveles_3_a_20():
     esperado = {
-        3: 3, 4: 4, 5: 4, 6: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 8,
-        12: 8, 13: 9, 14: 10, 15: 10, 16: 11, 17: 11, 18: 11,
-        19: 12, 20: 13,
+        3: 3,
+        4: 4,
+        5: 4,
+        6: 4,
+        7: 5,
+        8: 6,
+        9: 6,
+        10: 7,
+        11: 8,
+        12: 8,
+        13: 9,
+        14: 10,
+        15: 10,
+        16: 11,
+        17: 11,
+        18: 11,
+        19: 12,
+        20: 13,
     }
     for nivel, valor in esperado.items():
         assert at_third_caster_prepared(nivel) == valor, nivel
@@ -103,8 +120,7 @@ def test_apply_class_y_apply_arcane_trickster_construyen_lo_mismo():
         assert len(pj.spellcasting_pc.trucos) == 3
         assert len(pj.spellcasting_pc.preparados) == 4
         assert pj.spellcasting_pc.sc.ability_mod == pj.abilities.mod("int")
-        assert pj.spellcasting_pc.sc.save_dc == (
-            8 + pj.proficiency + pj.abilities.mod("int"))
+        assert pj.spellcasting_pc.sc.save_dc == (8 + pj.proficiency + pj.abilities.mod("int"))
     assert _rasgo(directo).level == _rasgo(registro).level == 5
 
 
@@ -130,9 +146,9 @@ def test_mage_hand_es_truco_conocido_y_no_una_accion_de_combate():
     indices = {getattr(h, "index", "") for h in pj.spellcasting_pc.trucos}
     assert "mage-hand" in indices
     acciones = [
-        a for a in pj.actions
-        if isinstance(a, PJSpellAction)
-        and getattr(a.spell, "index", "") == "mage-hand"
+        a
+        for a in pj.actions
+        if isinstance(a, PJSpellAction) and getattr(a.spell, "index", "") == "mage-hand"
     ]
     assert acciones == []
 
@@ -150,39 +166,39 @@ def test_validaciones_de_trucos_y_hechizos():
     pj = _pj(3)
     with pytest.raises(ValueError, match="Mage Hand es obligatorio"):
         apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            cantrips=[_hechizo(f"truco-{i}", 0) for i in range(3)])
+            pj, level=3, lista=_lista(), cantrips=[_hechizo(f"truco-{i}", 0) for i in range(3)]
+        )
 
     pj = _pj(3)
     with pytest.raises(ValueError, match="el conteo de la tabla"):
         apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            cantrips=[_hechizo("mage-hand", 0, soportado=False),
-                      _hechizo("truco-1", 0)])
+            pj,
+            level=3,
+            lista=_lista(),
+            cantrips=[_hechizo("mage-hand", 0, soportado=False), _hechizo("truco-1", 0)],
+        )
 
     pj = _pj(3)
     with pytest.raises(ValueError, match="el conteo de la tabla"):
-        apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            spells=[_hechizo("hechizo-1-0", 1)])
+        apply_arcane_trickster(pj, level=3, lista=_lista(), spells=[_hechizo("hechizo-1-0", 1)])
 
     pj = _pj(3)
     with pytest.raises(ValueError, match="inalcanzable"):
         apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            spells=[_hechizo(f"hechizo-2-{i}", 2) for i in range(3)])
+            pj, level=3, lista=_lista(), spells=[_hechizo(f"hechizo-2-{i}", 2) for i in range(3)]
+        )
 
     pj = _pj(3)
     with pytest.raises(ValueError, match="es un truco"):
         apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            spells=[_hechizo(f"truco-{i}", 0) for i in range(1, 4)])
+            pj, level=3, lista=_lista(), spells=[_hechizo(f"truco-{i}", 0) for i in range(1, 4)]
+        )
 
     pj = _pj(3)
     with pytest.raises(ValueError, match="no está en el pool legal"):
         apply_arcane_trickster(
-            pj, level=3, lista=_lista(),
-            spells=[_hechizo(f"otro-{i}", 1) for i in range(3)])
+            pj, level=3, lista=_lista(), spells=[_hechizo(f"otro-{i}", 1) for i in range(3)]
+        )
 
 
 def test_datos_sin_efecto_del_esqueleto():
@@ -205,34 +221,36 @@ def test_no_cambia_las_acciones_del_picaro_base_salvo_magia():
     sub = _pj(3)
     apply_arcane_trickster(sub, level=3, lista=_lista())
     despues = [type(a).__name__ for a in sub.actions]
-    assert despues[:len(antes)] == antes
-    assert all(isinstance(a, PJSpellAction) for a in sub.actions[len(antes):])
+    assert despues[: len(antes)] == antes
+    assert all(isinstance(a, PJSpellAction) for a in sub.actions[len(antes) :])
 
 
 # --- O27b: Magical Ambush (nivel 9) ---------------------------------------
 
+
 def _ctx_con_lanzador(lanzador, objetivo, ronda=1):
     """Contexto mínimo para probar modificar_salvacion."""
+
     class _Ctx:
         actor = lanzador
         round = ronda
         combatants = [lanzador, objetivo]
+
     return _Ctx()
 
 
 def test_magical_ambush_desventaja_si_invisible_nivel_9():
     from dnd_sim.rules.conditions import Condition
+
     pj = _pj(9)
     apply_arcane_trickster(pj, level=9, lista=_lista())
     rasgo = _rasgo(pj)
     assert rasgo.magical_ambush is True
 
     objetivo = _pj(5)
-    objetivo.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    objetivo.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
     # El lanzador (pj) debe estar invisible
-    pj.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    pj.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
 
     ctx = _ctx_con_lanzador(pj, objetivo)
     v, d, b = rasgo.modificar_salvacion("dex", objetivo, ctx)
@@ -243,14 +261,14 @@ def test_magical_ambush_desventaja_si_invisible_nivel_9():
 
 def test_magical_ambush_sin_invisible_no_hay_efecto():
     from dnd_sim.rules.conditions import Condition
+
     pj = _pj(9)
     apply_arcane_trickster(pj, level=9, lista=_lista())
     rasgo = _rasgo(pj)
 
     objetivo = _pj(5)
     # Solo el objetivo está invisible, no el lanzador
-    objetivo.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    objetivo.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
 
     ctx = _ctx_con_lanzador(pj, objetivo)
     v, d, b = rasgo.modificar_salvacion("dex", objetivo, ctx)
@@ -261,14 +279,14 @@ def test_magical_ambush_sin_invisible_no_hay_efecto():
 
 def test_magical_ambush_nivel_8_no_tiene_efecto():
     from dnd_sim.rules.conditions import Condition
+
     pj = _pj(8)
     apply_arcane_trickster(pj, level=8, lista=_lista())
     rasgo = _rasgo(pj)
     assert rasgo.magical_ambush is False
 
     objetivo = _pj(5)
-    pj.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    pj.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
 
     ctx = _ctx_con_lanzador(pj, objetivo)
     v, d, b = rasgo.modificar_salvacion("dex", objetivo, ctx)
@@ -279,14 +297,14 @@ def test_magical_ambush_nivel_8_no_tiene_efecto():
 
 def test_magical_ambush_otro_lanzador_no_afecta():
     from dnd_sim.rules.conditions import Condition
+
     pj = _pj(9)
     apply_arcane_trickster(pj, level=9, lista=_lista())
     rasgo = _rasgo(pj)
 
     otro_lanzador = _pj(9)
     objetivo = _pj(5)
-    pj.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    pj.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
 
     ctx = _ctx_con_lanzador(otro_lanzador, objetivo)
     v, d, b = rasgo.modificar_salvacion("dex", objetivo, ctx)
@@ -296,23 +314,22 @@ def test_magical_ambush_otro_lanzador_no_afecta():
 
 
 def test_magical_ambush_se_cancela_con_ventaja():
+    from dnd_sim.core.dice import RollMode
     from dnd_sim.rules.conditions import Condition
     from dnd_sim.rules.roll_modifiers import SaveModifiers, fusionar_modo
-    from dnd_sim.core.dice import RollMode
 
     pj = _pj(9)
     apply_arcane_trickster(pj, level=9, lista=_lista())
     rasgo = _rasgo(pj)
 
     objetivo = _pj(5)
-    pj.conditions.add(
-        type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
+    pj.conditions.add(type("Inst", (), {"condition": Condition.INVISIBLE, "source": None})())
 
     ctx = _ctx_con_lanzador(pj, objetivo)
     v, d, b = rasgo.modificar_salvacion("dex", objetivo, ctx)
     assert d is True
 
-    mods = SaveModifiers(advantage_sources=["otra_fuente"])
+    SaveModifiers(advantage_sources=["otra_fuente"])
     modo_final = fusionar_modo(RollMode.NORMAL, v, d)
     assert modo_final == RollMode.DISADVANTAGE
 
@@ -322,19 +339,20 @@ def test_magical_ambush_se_cancela_con_ventaja():
 
 # --- O27c: Versatile Trickster (nivel 13) ----------------------------------
 
+
 def _ctx_con_combatientes(atacante, objetivo, *otros):
     """Contexto mínimo para probar Cunning Strike."""
+
     class _Ctx:
         actor = atacante
         round = 1
         combatants = [atacante, objetivo, *otros]
         rng = random.Random(42)
+
     return _Ctx()
 
 
 def test_versatile_trickster_segundo_objetivo_trip_nivel_13():
-    from dnd_sim.rules.conditions import Condition
-    import random
     pj = _pj(13)
     apply_arcane_trickster(pj, level=13, lista=_lista())
     rasgo = _rasgo(pj)
@@ -352,7 +370,6 @@ def test_versatile_trickster_segundo_objetivo_trip_nivel_13():
 
 
 def test_versatile_trickster_nivel_12_no_tiene_efecto():
-    import random
     pj = _pj(12)
     apply_arcane_trickster(pj, level=12, lista=_lista())
     rasgo = _rasgo(pj)
@@ -368,7 +385,6 @@ def test_versatile_trickster_nivel_12_no_tiene_efecto():
 
 
 def test_versatile_trickster_solo_large_o_menor():
-    import random
     pj = _pj(13)
     apply_arcane_trickster(pj, level=13, lista=_lista())
     rasgo = _rasgo(pj)
@@ -384,7 +400,6 @@ def test_versatile_trickster_solo_large_o_menor():
 
 
 def test_versatile_trickster_sin_candidatos_no_hace_nada():
-    import random
     pj = _pj(13)
     apply_arcane_trickster(pj, level=13, lista=_lista())
     rasgo = _rasgo(pj)
@@ -399,7 +414,8 @@ def test_versatile_trickster_sin_candidatos_no_hace_nada():
 
 def test_versatile_trickster_no_cuenta_para_limite_efectos():
     """El segundo Trip no consume dados extra ni cuenta para Improved Cunning Strike."""
-    from dnd_sim.core.classes import cunning_strike_max_effects, ROGUE_CUNNING_STRIKES
+    from dnd_sim.core.classes import ROGUE_CUNNING_STRIKES, cunning_strike_max_effects
+
     # Nivel 13: max 2 efectos, Trip cuesta 1d6
     assert cunning_strike_max_effects(13) == 2
     assert ROGUE_CUNNING_STRIKES["trip"] == 1
@@ -409,28 +425,37 @@ def test_versatile_trickster_no_cuenta_para_limite_efectos():
 
 # --- O27d: Spell Thief (nivel 17) ------------------------------------------
 
+
 def _ctx_spell_thief(at, lanzador, *otros):
     """Contexto para probar Spell Thief."""
+
     class _Ctx:
         actor = lanzador
         round = 1
         combatants = [at, lanzador, *otros]
         rng = random.Random(42)
+
     return _Ctx()
 
 
 def _efecto_hechizo(nivel: int, index: str, nombre: str) -> Any:
     """Crea un efecto SaveDamage con info de hechizo."""
     from dnd_sim.rules.saves import SaveDamage
+
     return SaveDamage(
-        ability="dex", dc=15, damage="3d6", damage_type="fire",
-        on_success="half", magical=True,
-        spell_level=nivel, spell_index=index, spell_name=nombre,
+        ability="dex",
+        dc=15,
+        damage="3d6",
+        damage_type="fire",
+        on_success="half",
+        magical=True,
+        spell_level=nivel,
+        spell_index=index,
+        spell_name=nombre,
     )
 
 
 def test_spell_thief_anula_efecto_si_lanzador_falla_salvacion():
-    from dnd_sim.rules.conditions import Condition
     pj = _pj(17)
     apply_arcane_trickster(pj, level=17, lista=_lista())
     rasgo = _rasgo(pj)
@@ -438,12 +463,12 @@ def test_spell_thief_anula_efecto_si_lanzador_falla_salvacion():
 
     lanzador = _pj(9)
     lanzador.name = "Lanzador"
-    objetivo = pj  # El AT es el objetivo
     efecto = _efecto_hechizo(3, "fireball", "Fireball")
     ctx = _ctx_spell_thief(pj, lanzador)
 
     # Mock: forzar que pick devuelva "si"
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -467,15 +492,24 @@ def test_spell_thief_no_anula_si_lanzador_supera_salvacion():
     # Mock: forzar que pick devuelva "si" pero la salvación del lanzador sea exitosa
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
     import dnd_sim.rules.saves as saves_mod
+
     original_pick = at_mod.pick
     original_saving_throw = saves_mod.saving_throw
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
     # Hacer que saving_throw siempre sea éxito
     from dnd_sim.core.dice import RollMode
     from dnd_sim.rules.saves import SaveResult
+
     saves_mod.saving_throw = lambda *a, **k: SaveResult(
-        ability="int", dc=15, rolls=[20], bonus=5, total=25,
-        success=True, mode=RollMode.NORMAL, auto_fail=False)
+        ability="int",
+        dc=15,
+        rolls=[20],
+        bonus=5,
+        total=25,
+        success=True,
+        mode=RollMode.NORMAL,
+        auto_fail=False,
+    )
 
     try:
         interceptado = rasgo.spell_thief_intercept(lanzador, efecto, ctx)
@@ -495,6 +529,7 @@ def test_spell_thief_un_solo_uso_por_combate():
     ctx = _ctx_spell_thief(pj, lanzador)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -517,6 +552,7 @@ def test_spell_thief_reaccion_se_consume():
     ctx = _ctx_spell_thief(pj, lanzador)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -542,6 +578,7 @@ def test_spell_thief_otros_objetivos_area_no_afectados():
     ctx = _ctx_spell_thief(pj, lanzador, otro_objetivo)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -566,6 +603,7 @@ def test_spell_thief_truco_o_nivel_alto_solo_anula_no_roba():
     ctx = _ctx_spell_thief(pj, lanzador)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -574,7 +612,10 @@ def test_spell_thief_truco_o_nivel_alto_solo_anula_no_roba():
         interceptado = rasgo.spell_thief_intercept(lanzador, efecto_truco, ctx)
         assert interceptado is True
         # Verificar que no se marcó como robado (no hay hechizos_robados)
-        assert not hasattr(pj.spellcasting_pc, "hechizos_robados") or not pj.spellcasting_pc.hechizos_robados
+        assert (
+            not hasattr(pj.spellcasting_pc, "hechizos_robados")
+            or not pj.spellcasting_pc.hechizos_robados
+        )
     finally:
         at_mod.pick = original_pick
 
@@ -590,6 +631,7 @@ def test_spell_thief_hechizo_robado_aparece_en_lanzables():
     ctx = _ctx_spell_thief(pj, lanzador)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 
@@ -614,6 +656,7 @@ def test_spell_thief_lanzador_no_puede_repetir_hechizo():
     ctx = _ctx_spell_thief(pj, lanzador)
 
     import dnd_sim.rules.classes.rogue.subclasses.arcane_trickster as at_mod
+
     original_pick = at_mod.pick
     at_mod.pick = lambda rng, opciones: "si" if "si" in opciones else opciones[0]
 

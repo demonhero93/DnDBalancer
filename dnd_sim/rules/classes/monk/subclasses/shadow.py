@@ -73,18 +73,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
-from .....core.classes.monk import monk_save_dc
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, apply_condition
-from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from .....core.targeting import valid_targets
-from ..features import MonkFeatures, _rasgo
-from ....damage import apply_damage_modifiers, inflict_damage
-from ...common import _orden_tamano, asignar_maestrias
+from ..features import _rasgo
 
 #: Niveles de activación de los rasgos.
 SHADOW_ARTS_LEVEL = 3
@@ -154,18 +148,27 @@ class ShadowFeatures(Trait):
             self.cloak_of_shadows_rounds_left -= 1
             if self.cloak_of_shadows_rounds_left <= 0:
                 self.cloak_of_shadows_active = False
-                _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)}: Cloak of Shadows termina")
+                _log_line(
+                    ctx, f"{getattr(self.owner, 'name', self.owner)}: Cloak of Shadows termina"
+                )
 
     # --- Shadow Step / Improved Shadow Step: flag de ventaja en siguiente ataque melee ---
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                 rango: Any, ctx: Any = None,
-                                 rng: Any = None, atk: Any = None) -> None:
-        """Shadow Step / Improved Shadow Step: concede Ventaja en el siguiente ataque cuerpo a cuerpo."""
-        if (attacker is not self.owner or not self.shadow_step_pending
-                or atk is None):
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
+        """Shadow Step / Improved Shadow Step: concede Ventaja en el siguiente ataque cuerpo a cuerpo."""  # noqa: E501
+        if attacker is not self.owner or not self.shadow_step_pending or atk is None:
             return
         # Solo ataques cuerpo a cuerpo
         from .....core.enums import AttackRange
+
         if rango is not AttackRange.MELEE:
             return
         # Consumir la ventaja
@@ -220,12 +223,13 @@ class ShadowFeatures(Trait):
                 return
 
             rasgo.shadow_step_pending = True
-            _log_line(ctx, f"{actor.name} usa Shadow Step: ventaja en el "
-                            f"siguiente ataque cuerpo a cuerpo")
+            _log_line(
+                ctx, f"{actor.name} usa Shadow Step: ventaja en el siguiente ataque cuerpo a cuerpo"
+            )
 
     # --- Improved Shadow Step (nivel 11): acción adicional 1 PF, golpe inmediato con ventaja ---
     class ImprovedShadowStepAction(CombatAction):
-        """Improved Shadow Step: acción adicional 1 PF, teletransporte + golpe melee inmediato con ventaja."""
+        """Improved Shadow Step: acción adicional 1 PF, teletransporte + golpe melee inmediato con ventaja."""  # noqa: E501
 
         def __init__(self) -> None:
             self.name = "Paso Sombrío Mejorado (Improved Shadow Step)"
@@ -250,7 +254,8 @@ class ShadowFeatures(Trait):
             if monk is None or monk.focus_points_current < IMPROVED_SHADOW_STEP_COST:
                 return False
             # Al menos un enemigo válido
-            from ....core.targeting import valid_targets
+            from dnd_sim.core.targeting import valid_targets
+
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return False
@@ -277,6 +282,7 @@ class ShadowFeatures(Trait):
                 return
 
             from dnd_sim.core.targeting import valid_targets
+
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return
@@ -284,16 +290,25 @@ class ShadowFeatures(Trait):
             objetivo = pick(rng, enemigos)
             monk.focus_points_current -= IMPROVED_SHADOW_STEP_COST
 
-            _log_line(ctx, f"{actor.name} usa Improved Shadow Step (1 PF): "
-                            f"golpe inmediato contra {objetivo.name} con ventaja "
-                            f"(PF restantes: {monk.focus_points_current})")
+            _log_line(
+                ctx,
+                f"{actor.name} usa Improved Shadow Step (1 PF): "
+                f"golpe inmediato contra {objetivo.name} con ventaja "
+                f"(PF restantes: {monk.focus_points_current})",
+            )
 
             # Golpe sin armas inmediato con ventaja (usar shadow_step_pending)
             rasgo.shadow_step_pending = True
             from dnd_sim.engine.combat import attack_roll
             from dnd_sim.model.attack import Attack
-            golpe = Attack("Golpe sin armas", "1d1", ability="dex",
-                           damage_type="bludgeoning", properties={"finesse"})
+
+            golpe = Attack(
+                "Golpe sin armas",
+                "1d1",
+                ability="dex",
+                damage_type="bludgeoning",
+                properties={"finesse"},
+            )
             attack_roll(actor, objetivo, golpe, rng, context.log, ctx=context)
 
     # --- Cloak of Shadows (nivel 17): Magic action 3 PF, Invisible persistente, Shadow Flurry ---
@@ -352,15 +367,21 @@ class ShadowFeatures(Trait):
 
             # Invisible persistente (break_on_attack=False)
             apply_condition(
-                actor, Condition.INVISIBLE, ctx, source=actor,
+                actor,
+                Condition.INVISIBLE,
+                ctx,
+                source=actor,
                 duration_rounds=CLOAK_OF_SHADOWS_DURATION,
-                break_on_attack=False
+                break_on_attack=False,
             )
 
-            _log_line(ctx, f"{actor.name} usa Cloak of Shadows (3 PF): "
-                            f"Invisible persistente + Shadow Flurry "
-                            f"({CLOAK_OF_SHADOWS_DURATION} rondas, "
-                            f"PF restantes: {monk.focus_points_current})")
+            _log_line(
+                ctx,
+                f"{actor.name} usa Cloak of Shadows (3 PF): "
+                f"Invisible persistente + Shadow Flurry "
+                f"({CLOAK_OF_SHADOWS_DURATION} rondas, "
+                f"PF restantes: {monk.focus_points_current})",
+            )
 
     # --- Punto de extensión: coste de Flurry of Blows (Shadow Flurry) ---
     def get_flurry_cost_modifier(self, actor: Any, ctx: Any = None) -> int:
@@ -381,8 +402,7 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_shadow(pj: Any, level: int | None = None,
-                 rng: Any = None) -> ShadowFeatures:
+def apply_shadow(pj: Any, level: int | None = None, rng: Any = None) -> ShadowFeatures:
     """Aplica Warrior of Shadow a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -396,10 +416,7 @@ def apply_shadow(pj: Any, level: int | None = None,
     lvl = monk.level if level is None else int(level)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < SHADOW_ARTS_LEVEL:
-        raise ValueError(
-            f"Warrior of Shadow requiere nivel >= {SHADOW_ARTS_LEVEL}: "
-            f"llegó {lvl}."
-        )
+        raise ValueError(f"Warrior of Shadow requiere nivel >= {SHADOW_ARTS_LEVEL}: llegó {lvl}.")
     rasgo = ShadowFeatures(name="Shadow", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)

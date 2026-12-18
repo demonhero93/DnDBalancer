@@ -5,9 +5,11 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
+
 from __future__ import annotations
 
-from ..shared import clamp, proficiency_bonus, extra_attacks_barbarian_monk, clamp as _clamp
+from ..shared import clamp, extra_attacks_barbarian_monk, proficiency_bonus
+from ..shared import clamp as _clamp
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -31,6 +33,7 @@ MONK_SKILLS: tuple[str, ...] = (
     "religion",
     "stealth",
 )
+
 
 #: Dado de Artes Marciales por nivel.
 def martial_arts_die(level: int) -> str:
@@ -80,8 +83,14 @@ def extra_attacks_for(level: int) -> int:
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.
 MONK_FEATURES: dict[int, tuple[str, ...]] = {
     1: ("Martial Arts", "Unarmored Defense"),
-    2: ("Monk's Focus", "Flurry of Blows", "Patient Defense",
-        "Step of the Wind", "Unarmored Movement", "Uncanny Metabolism"),
+    2: (
+        "Monk's Focus",
+        "Flurry of Blows",
+        "Patient Defense",
+        "Step of the Wind",
+        "Unarmored Movement",
+        "Uncanny Metabolism",
+    ),
     3: ("Deflect Attacks", "Monk Subclass"),
     4: ("Ability Score Improvement", "Slow Fall"),
     5: ("Extra Attack", "Stunning Strike"),
@@ -127,11 +136,12 @@ def deflect_redirect_damage(level: int) -> str:
     """Daño de redirección de Deflect Attacks: 2 tiradas del dado de
     Artes Marciales + mod DES. Devuelve notación de dados base (p. ej.
     "2d6"); el mod DES se suma en la aplicación."""
-    die = martial_arts_die(level).split('d')[-1]
+    die = martial_arts_die(level).split("d")[-1]
     return f"2d{die}"
 
 
 # --- Breath of the Dragon (Ascendant Dragon) ---
+
 
 def breath_uses_per_combat(level: int) -> int:
     """Usos de Breath of the Dragon por combate: igual al bono de competencia."""
@@ -146,7 +156,7 @@ def breath_damage_dice(level: int) -> int:
 def breath_damage_die(level: int) -> str:
     """Dado de daño del aliento: 2dX o 3dX según nivel (X = dado de AM)."""
     dice_count = breath_damage_dice(level)
-    die = martial_arts_die(level).split('d')[-1]
+    die = martial_arts_die(level).split("d")[-1]
     return f"{dice_count}d{die}"
 
 
@@ -172,7 +182,7 @@ def breath_augmented_line_size() -> tuple[int, int]:
 
 def breath_augmented_damage_die(level: int) -> str:
     """Dado de daño del aliento ampliado (Augment Breath, nivel 17): 4dX."""
-    die = martial_arts_die(level).split('d')[-1]
+    die = martial_arts_die(level).split("d")[-1]
     return f"4d{die}"
 
 

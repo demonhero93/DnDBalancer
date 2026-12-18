@@ -13,6 +13,7 @@ Formatos reales del campo Multiataque (SRD 2014):
 Las entradas pueden ser ataques sueltos del monstruo o acciones propias
 (p. ej. el Aliento de fuego de la quimera, que sustituye a un ataque).
 """
+
 from __future__ import annotations
 
 import warnings
@@ -48,8 +49,9 @@ def extract_multiattack_alternatives(raw_action: dict) -> list[list[dict]]:
                         continue
                     items = opcion.get("items")
                     if isinstance(items, list) and items:
-                        alternatives.append([_opcion_a_entrada(e) for e in items
-                                            if isinstance(e, dict)])
+                        alternatives.append(
+                            [_opcion_a_entrada(e) for e in items if isinstance(e, dict)]
+                        )
                     elif opcion.get("action_name") or opcion.get("name"):
                         alternatives.append([_opcion_a_entrada(opcion)])
                 if alternatives:
@@ -71,15 +73,20 @@ def extract_multiattack_alternatives(raw_action: dict) -> list[list[dict]]:
 
     # Formato habitual: una alternativa con la lista de actions.
     acts = raw_action.get("actions")
-    if isinstance(acts, (list, tuple)) and acts and all(isinstance(e, dict) for e in acts):
-        if any("action_name" in e or "name" in e for e in acts):
-            return [[_opcion_a_entrada(e) for e in acts]]
+    if (
+        isinstance(acts, (list, tuple))
+        and acts
+        and all(isinstance(e, dict) for e in acts)
+        and any("action_name" in e or "name" in e for e in acts)
+    ):
+        return [[_opcion_a_entrada(e) for e in acts]]
 
     return []
 
 
-def resolve_multiattack(alternatives_raw: list[list[dict]], attacks: list,
-                         actions: list, monster_name: str) -> list[list[AttackEntry]]:
+def resolve_multiattack(
+    alternatives_raw: list[list[dict]], attacks: list, actions: list, monster_name: str
+) -> list[list[AttackEntry]]:
     """Resuelve las alternativas contra los ataques y acciones del monstruo.
 
     Devuelve una lista de alternativas (cada una, una lista de ``AttackEntry``).
@@ -87,8 +94,7 @@ def resolve_multiattack(alternatives_raw: list[list[dict]], attacks: list,
     ignoran (p. ej. la Presencia aterradora del dragón).
     """
     by_name = {_norm_name(a.name): a.name for a in attacks}
-    by_action = {_norm_name(getattr(a, "name", "")): getattr(a, "name", "")
-                 for a in actions}
+    by_action = {_norm_name(getattr(a, "name", "")): getattr(a, "name", "") for a in actions}
     alternatives = []
     for alt in alternatives_raw:
         entries: list[AttackEntry] = []

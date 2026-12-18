@@ -53,23 +53,21 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
+    ARCANA_ABJURATION_TYPES,
+    ARCANA_DOMAIN_SPELLS,
     CLERIC_SUBCLASS_LEVEL,
     MAX_LEVEL,
     MIN_LEVEL,
-    ARCANA_DOMAIN_SPELLS,
-    ARCANA_ABJURATION_TYPES,
     arcana_banishment_cr_threshold,
     spell_save_dc,
 )
-from .....core.randomness import pick
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo
+from .....core.randomness import pick
+from ....conditions import Condition, apply_condition
+from ....spells import hechizo_soportado
 from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
+from ..features import ClericFeatures, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -117,7 +115,6 @@ class ArcanaFeatures(Trait):
         if not ctx or not hasattr(ctx, "round"):
             return
         ronda_actual = ctx.round
-        owner = self.owner
         reaparecer = []
         # Iterar sobre copia para poder modificar la lista original
         for objetivo, datos in list(self._abjuration_targets):
@@ -132,7 +129,9 @@ class ArcanaFeatures(Trait):
         objetivo.banished = False
         # can_act es propiedad computada: al quitar banished, vuelve a True
         # HP se mantiene (no cambió mientras desterrado)
-        _log_line(ctx, f"{objetivo.name} reaparece del destierro (HP {objetivo.hp}/{objetivo.max_hp})")
+        _log_line(
+            ctx, f"{objetivo.name} reaparece del destierro (HP {objetivo.hp}/{objetivo.max_hp})"
+        )
 
     def _esta_afectado_por_abjuration(self, objetivo: Any) -> bool:
         """Verifica si un objetivo ya está afectado por Arcane Abjuration."""
@@ -206,13 +205,17 @@ class ArcanaFeatures(Trait):
         dc = spell_save_dc(self.level, wis_mod)
 
         # Salvación de Sabiduría
-        from ....saves import saving_throw, registrar_resistencia
+        from ....saves import registrar_resistencia, saving_throw
+
         sr = saving_throw(objetivo, "wis", dc, rng, ctx=ctx, magical=True)
         sr = registrar_resistencia(ctx, objetivo, sr)
 
         if sr.success:
-            _log_line(ctx, f"{owner.name} Arcane Abjuration en {objetivo.name}: "
-                           f"salva SAB {sr.total} vs CD {dc}")
+            _log_line(
+                ctx,
+                f"{owner.name} Arcane Abjuration en {objetivo.name}: "
+                f"salva SAB {sr.total} vs CD {dc}",
+            )
             return
 
         # Fallo: comprobar destierro (nivel 5+)
@@ -224,13 +227,30 @@ class ArcanaFeatures(Trait):
             self._aplicar_destierro(objetivo, ctx, cr_objetivo)
         else:
             # "TURNED": Asustado + Incapacitado 10 rondas (termina al daño)
-            apply_condition(objetivo, Condition.FRIGHTENED, ctx, source=owner,
-                            duration_rounds=10, ends_on_damage=True)
-            apply_condition(objetivo, Condition.INCAPACITATED, ctx, source=owner,
-                            duration_rounds=10, ends_on_damage=True)
-            self._abjuration_targets.append((objetivo, {"tipo": "turned", "hasta_ronda": ctx.round + 9}))
-            _log_line(ctx, f"{owner.name} Arcane Abjuration en {objetivo.name}: "
-                           f"falla SAB {sr.total} vs CD {dc} -> Asustado+Incapacitado (turned)")
+            apply_condition(
+                objetivo,
+                Condition.FRIGHTENED,
+                ctx,
+                source=owner,
+                duration_rounds=10,
+                ends_on_damage=True,
+            )
+            apply_condition(
+                objetivo,
+                Condition.INCAPACITATED,
+                ctx,
+                source=owner,
+                duration_rounds=10,
+                ends_on_damage=True,
+            )
+            self._abjuration_targets.append(
+                (objetivo, {"tipo": "turned", "hasta_ronda": ctx.round + 9})
+            )
+            _log_line(
+                ctx,
+                f"{owner.name} Arcane Abjuration en {objetivo.name}: "
+                f"falla SAB {sr.total} vs CD {dc} -> Asustado+Incapacitado (turned)",
+            )
 
     def _aplicar_destierro(self, objetivo: Any, ctx: Any, cr: float) -> None:
         """Aplica destierro: criatura desaparece 10 rondas."""
@@ -244,9 +264,14 @@ class ArcanaFeatures(Trait):
                     tracker.remove_instance(inst)
                     _log_line(ctx, f"  {objetivo.name} pierde la concentración (desterrado)")
         # Registrar para reaparecer en ronda actual + 10
-        self._abjuration_targets.append((objetivo, {"tipo": "banished", "hasta_ronda": ctx.round + 9}))
-        _log_line(ctx, f"{owner.name} Arcane Abjuration en {objetivo.name}: "
-                       f"falla SAB (CR {cr} ≤ umbral) -> DESTERRADO 10 rondas")
+        self._abjuration_targets.append(
+            (objetivo, {"tipo": "banished", "hasta_ronda": ctx.round + 9})
+        )
+        _log_line(
+            ctx,
+            f"{owner.name} Arcane Abjuration en {objetivo.name}: "
+            f"falla SAB (CR {cr} ≤ umbral) -> DESTERRADO 10 rondas",
+        )
 
 
 def _cr_to_float(cr: str) -> float:
@@ -266,10 +291,14 @@ def _cr_to_float(cr: str) -> float:
         return 0.0
 
 
-def apply_arcana(pj: Any, level: int | None = None, rng: Any = None,
-                 lista: Any = None,
-                 arcane_initiate_cantrips: list[str] | None = None,
-                 arcane_mastery_spells: list[str] | None = None) -> ArcanaFeatures:
+def apply_arcana(
+    pj: Any,
+    level: int | None = None,
+    rng: Any = None,
+    lista: Any = None,
+    arcane_initiate_cantrips: list[str] | None = None,
+    arcane_mastery_spells: list[str] | None = None,
+) -> ArcanaFeatures:
     """Aplica el Dominio Arcano al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -293,17 +322,21 @@ def apply_arcana(pj: Any, level: int | None = None, rng: Any = None,
         raise ValueError("Primero aplica la clase Clérigo con apply_cleric(pj).")
 
     # Validar y procesar Arcane Initiate (nivel 3+)
-    initiate_cantrips = tuple()
+    initiate_cantrips = ()
     if lvl >= 3:
         if arcane_initiate_cantrips is None:
-            raise ValueError("Arcana Domain nivel 3+ requiere arcane_initiate_cantrips (2 índices de trucos de Wizard)")
+            raise ValueError(
+                "Arcana Domain nivel 3+ requiere arcane_initiate_cantrips (2 índices de trucos de Wizard)"  # noqa: E501
+            )
         initiate_cantrips = _validar_arcane_initiate(pj, arcane_initiate_cantrips, lista)
 
     # Validar y procesar Arcane Mastery (nivel 17+)
-    mastery_spells = tuple()
+    mastery_spells = ()
     if lvl >= 17:
         if arcane_mastery_spells is None:
-            raise ValueError("Arcana Domain nivel 17+ requiere arcane_mastery_spells (4 índices de hechizos de Wizard niveles 6,7,8,9)")
+            raise ValueError(
+                "Arcana Domain nivel 17+ requiere arcane_mastery_spells (4 índices de hechizos de Wizard niveles 6,7,8,9)"  # noqa: E501
+            )
         mastery_spells = _validar_arcane_mastery(pj, arcane_mastery_spells, lista)
 
     # Añadir hechizos de dominio al caster (niveles 3, 5, 7, 9)
@@ -317,9 +350,9 @@ def apply_arcana(pj: Any, level: int | None = None, rng: Any = None,
     trait.arcane_initiate_cantrips = initiate_cantrips
     trait.arcane_mastery_spells = mastery_spells
     # Datos sin efecto (flags)
-    trait.spell_breaker_data = (lvl >= 6)
-    trait.dispel_magic_data = (lvl >= 5)
-    trait.potent_spellcasting_data = (lvl >= 8)
+    trait.spell_breaker_data = lvl >= 6
+    trait.dispel_magic_data = lvl >= 5
+    trait.potent_spellcasting_data = lvl >= 8
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
@@ -328,12 +361,15 @@ def apply_arcana(pj: Any, level: int | None = None, rng: Any = None,
 def _validar_arcane_initiate(pj: Any, indices: list[str], lista_clase: Any) -> tuple[str, str]:
     """Valida dos trucos de Wizard: exactamente dos, distintos, nivel 0, en lista Wizard."""
     if not isinstance(indices, (list, tuple)) or len(indices) != 2:
-        raise ValueError(f"Arcane Initiate requiere exactamente 2 trucos: {len(indices) if isinstance(indices, (list, tuple)) else 'no lista'} dados")
+        raise ValueError(
+            f"Arcane Initiate requiere exactamente 2 trucos: {len(indices) if isinstance(indices, (list, tuple)) else 'no lista'} dados"  # noqa: E501
+        )
     if indices[0] == indices[1]:
         raise ValueError("Arcane Initiate: los dos trucos deben ser distintos")
 
     # Cargar lista de Wizard para validar (caché en data/)
     from .....data.class_spells import load_class_spell_list
+
     # Usar lista pasada si está disponible, si no cargar (tests usan fixture)
     wizard_spells = None
     if hasattr(pj, "_wizard_spell_list_cache"):
@@ -346,7 +382,9 @@ def _validar_arcane_initiate(pj: Any, indices: list[str], lista_clase: Any) -> t
             # En tests sin red, usar lista_clase si es de wizard o fallback
             wizard_spells = []
 
-    wizard_cantrip_indices = {s.index for s in wizard_spells if int(getattr(s, "level", 0) or 0) == 0}
+    wizard_cantrip_indices = {
+        s.index for s in wizard_spells if int(getattr(s, "level", 0) or 0) == 0
+    }
 
     for idx in indices:
         if idx not in wizard_cantrip_indices:
@@ -355,16 +393,18 @@ def _validar_arcane_initiate(pj: Any, indices: list[str], lista_clase: Any) -> t
     # Añadir los trucos al caster del PJ como trucos de Clérigo
     caster = getattr(pj, "spellcasting_pc", None)
     if caster is not None:
-        # Verificar si el Clérigo tiene Potent Spellcasting (blessed_strikes = "potent_spellcasting")
+        # Verificar si el Clérigo tiene Potent Spellcasting (blessed_strikes = "potent_spellcasting")  # noqa: E501
         rasgo_base = None
         for trait in getattr(pj, "traits", None) or ():
             if hasattr(trait, "blessed_strikes"):
                 rasgo_base = trait
                 break
-        tiene_potent = (rasgo_base is not None 
-                        and rasgo_base.blessed_strikes == "potent_spellcasting"
-                        and getattr(pj, "level", 0) >= 8)
-        
+        tiene_potent = (
+            rasgo_base is not None
+            and rasgo_base.blessed_strikes == "potent_spellcasting"
+            and getattr(pj, "level", 0) >= 8
+        )
+
         for idx in indices:
             spell = next((s for s in wizard_spells if s.index == idx), None)
             if spell and spell not in caster.trucos:
@@ -374,6 +414,7 @@ def _validar_arcane_initiate(pj: Any, indices: list[str], lista_clase: Any) -> t
                     spell.damage_bonus_from_ability = True
                 # Crear PJSpellAction para el truco
                 from ....spells.caster import PJSpellAction
+
                 pj_action = PJSpellAction(spell=spell, caster=caster)
                 if not any(getattr(a, "spell", None) is spell for a in pj.actions):
                     pj.actions.append(pj_action)
@@ -381,13 +422,18 @@ def _validar_arcane_initiate(pj: Any, indices: list[str], lista_clase: Any) -> t
     return (indices[0], indices[1])
 
 
-def _validar_arcane_mastery(pj: Any, indices: list[str], lista_clase: Any) -> tuple[str, str, str, str]:
-    """Valida cuatro hechizos de Wizard: exactamente 4, niveles 6,7,8,9 distintos, en lista Wizard."""
+def _validar_arcane_mastery(
+    pj: Any, indices: list[str], lista_clase: Any
+) -> tuple[str, str, str, str]:
+    """Valida cuatro hechizos de Wizard: exactamente 4, niveles 6,7,8,9 distintos, en lista Wizard."""  # noqa: E501
     if not isinstance(indices, (list, tuple)) or len(indices) != 4:
-        raise ValueError(f"Arcane Mastery requiere exactamente 4 hechizos: {len(indices) if isinstance(indices, (list, tuple)) else 'no lista'} dados")
+        raise ValueError(
+            f"Arcane Mastery requiere exactamente 4 hechizos: {len(indices) if isinstance(indices, (list, tuple)) else 'no lista'} dados"  # noqa: E501
+        )
 
     # Cargar lista de Wizard
     from .....data.class_spells import load_class_spell_list
+
     wizard_spells = None
     if hasattr(pj, "_wizard_spell_list_cache"):
         wizard_spells = pj._wizard_spell_list_cache
@@ -409,11 +455,13 @@ def _validar_arcane_mastery(pj: Any, indices: list[str], lista_clase: Any) -> tu
         if nivel not in (6, 7, 8, 9):
             raise ValueError(f"Arcane Mastery: '{idx}' es nivel {nivel}, debe ser 6, 7, 8 o 9")
         if nivel in niveles_vistos:
-            raise ValueError(f"Arcane Mastery: nivel {nivel} repetido (se necesita uno de cada 6,7,8,9)")
+            raise ValueError(
+                f"Arcane Mastery: nivel {nivel} repetido (se necesita uno de cada 6,7,8,9)"
+            )
         niveles_vistos.add(nivel)
 
     if niveles_vistos != {6, 7, 8, 9}:
-        raise ValueError(f"Arcane Mastery: faltan niveles { {6,7,8,9} - niveles_vistos }")
+        raise ValueError(f"Arcane Mastery: faltan niveles { {6, 7, 8, 9} - niveles_vistos }")
 
     return (indices[0], indices[1], indices[2], indices[3])
 
@@ -428,22 +476,24 @@ _ARCANA_DOMAIN_SUPPORTED: set[str] = {
 }
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any,
-                             initiate_cantrips: tuple[str, str],
-                             mastery_spells: tuple[str, str, str, str]) -> None:
+def _añadir_hechizos_dominio(
+    pj: Any,
+    caster: PCSpellcasting,
+    nivel: int,
+    lista_clase: Any,
+    initiate_cantrips: tuple[str, str],
+    mastery_spells: tuple[str, str, str, str],
+) -> None:
     """Añade hechizos de Arcana Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9, 17 (Arcane Mastery).
-    
+
     Para Arcana Domain, los hechizos de dominio son de la lista de Wizard,
     no de Clérigo. Se buscan en lista_clase (cleric) y en la lista de Wizard.
     """
-    from .....core.classes import ARCANA_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
-    from ....spells.caster import PJSpellAction
     from .....data.class_spells import load_class_spell_list
+    from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
@@ -474,7 +524,9 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
             continue
         for spell in spell_list:
             idx = getattr(spell, "index", None)
-            if idx in domain_indices and (hechizo_soportado(spell) or idx in _ARCANA_DOMAIN_SUPPORTED):
+            if idx in domain_indices and (
+                hechizo_soportado(spell) or idx in _ARCANA_DOMAIN_SUPPORTED
+            ):
                 # Verificar que no esté ya preparado
                 ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
                 if not ya_preparado:

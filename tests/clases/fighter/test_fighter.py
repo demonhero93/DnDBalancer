@@ -1,11 +1,11 @@
-﻿"""Clase Fighter (Guerrero): registro, apply y validaciones de base."""
+"""Clase Fighter (Guerrero): registro, apply y validaciones de base."""
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
 import pytest
-
 from dnd_sim import Attack, PlayerCharacter, apply_class
 from dnd_sim.rules.classes import CLASSES, apply_fighter
 from dnd_sim.rules.classes.fighter import FighterFeatures
@@ -13,30 +13,30 @@ from dnd_sim.rules.classes.fighter import FighterFeatures
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
-from helpers import abilities_3 as _abilities, pj_6 as _pj
-
-
-
-
-from helpers import _firmas as _firmas
-from helpers import (RngExplota as _RngExplota, aliado_ns as _aliado, ctx_fighter as _ctx,
-                     ctx_recursos as _ctx_recursos)
+from helpers import RngExplota as _RngExplota  # noqa: E402
+from helpers import _firmas as _firmas  # noqa: E402
+from helpers import abilities_3 as _abilities  # noqa: E402
+from helpers import aliado_ns as _aliado  # noqa: E402
+from helpers import ctx_fighter as _ctx  # noqa: E402
+from helpers import ctx_recursos as _ctx_recursos  # noqa: E402
+from helpers import pj_6 as _pj  # noqa: E402
 
 
 def test_clase_fighter_esta_registrada_con_arcane_archer():
     assert "fighter" in CLASSES
-    assert set(CLASSES["fighter"].subclasses) == {"arcane_archer",
-                                                  "battle_master",
-                                                  "cavalier",
-                                                  "champion",
-                                                  "eldritch_knight",
-                                                  "psi_warrior",
-                                                  "rune_knight",
-                                                  "samurai"}
+    assert set(CLASSES["fighter"].subclasses) == {
+        "arcane_archer",
+        "battle_master",
+        "cavalier",
+        "champion",
+        "eldritch_knight",
+        "psi_warrior",
+        "rune_knight",
+        "samurai",
+    }
 
 
-def test_apply_class_fighter_sin_subclase_equivalente_a_apply_fighter(
-        monkeypatch):
+def test_apply_class_fighter_sin_subclase_equivalente_a_apply_fighter(monkeypatch):
     import random
 
     import dnd_sim.rules.classes.fighter.features as fighter_mod
@@ -98,9 +98,7 @@ def test_fighter_features_cubre_los_niveles_1_a_20():
 def test_features_de_clase_coinciden_con_la_fixture():
     from dnd_sim.core.classes import FIGHTER_FEATURES
 
-    datos = json.loads(
-        (FIXTURES / "fighter_levels.json").read_text(encoding="utf-8-sig")
-    )
+    datos = json.loads((FIXTURES / "fighter_levels.json").read_text(encoding="utf-8-sig"))
     for entrada in datos:
         nivel = int(entrada["level"])
         esperadas = tuple(f["name"] for f in entrada["features"])
@@ -110,8 +108,7 @@ def test_features_de_clase_coinciden_con_la_fixture():
 def _second_wind(pj):
     from dnd_sim.rules.classes.fighter import SecondWindAction
 
-    return next(a for a in pj.actions
-                if isinstance(a, SecondWindAction))
+    return next(a for a in pj.actions if isinstance(a, SecondWindAction))
 
 
 def _trait(pj):
@@ -150,7 +147,7 @@ def test_second_wind_no_pasa_de_los_pv_maximos():
 def test_second_wind_usos_por_nivel_son_2_3_y_4():
     from dnd_sim.core.classes import second_wind_uses
 
-    assert [second_wind_uses(l) for l in (1, 3, 4, 9, 10, 20)] == [2, 2, 3, 3, 4, 4]
+    assert [second_wind_uses(lvl) for lvl in (1, 3, 4, 9, 10, 20)] == [2, 2, 3, 3, 4, 4]
     for lvl, usos in ((1, 2), (5, 3), (12, 4)):
         pj = _fighter(level=lvl)
         pj.hp = 10
@@ -173,17 +170,17 @@ def test_second_wind_no_es_elegible_sin_usos():
 
 # --- Oleada de Acción ---------------------------------------------------------
 
+
 def _action_surge(pj):
     from dnd_sim.rules.classes.fighter import ActionSurgeAction
 
-    return next(a for a in pj.actions
-                if isinstance(a, ActionSurgeAction))
+    return next(a for a in pj.actions if isinstance(a, ActionSurgeAction))
 
 
 def test_action_surge_usos_por_nivel_son_1_y_2():
     from dnd_sim.core.classes import action_surge_uses
 
-    assert [action_surge_uses(l) for l in (1, 2, 16, 17, 20)] == [1, 1, 1, 2, 2]
+    assert [action_surge_uses(lvl) for lvl in (1, 2, 16, 17, 20)] == [1, 1, 1, 2, 2]
     for lvl, usos in ((2, 1), (16, 1), (17, 2)):
         pj = _fighter(level=lvl)
         assert _trait(pj).action_surge_usage.uses_max == usos
@@ -248,15 +245,14 @@ def test_el_encuentro_ejecuta_la_pasada_de_accion_extra_de_la_oleada():
     from dnd_sim.engine.combat import run_combat
 
     pj = _fighter(level=2)  # a PG completos: Tomar Aliento no se ofrece
-    enemigo = Monster(name="Muñeco", max_hp=200, ac=10,
-                      abilities=_abilities(), attacks=[])
-    res = run_combat([pj, enemigo], random.Random(1), verbose=True,
-                     max_rounds=1)
+    enemigo = Monster(name="Muñeco", max_hp=200, ac=10, abilities=_abilities(), attacks=[])
+    res = run_combat([pj, enemigo], random.Random(1), verbose=True, max_rounds=1)
     assert res.action_uses.get("Oleada de Acción") == 1
     assert res.action_uses.get("Hacha de batalla", 0) >= 2
 
 
 # --- Extra Attack -------------------------------------------------------------
+
 
 def test_extra_attack_sustituye_ataques_por_multiataque():
     from dnd_sim import AttackAction, MultiattackAction
@@ -277,6 +273,7 @@ def test_extra_attack_sin_ataques_no_explota():
     pj = _pj(level=5, attacks=[])
     apply_fighter(pj)  # no lanza
     from dnd_sim import MultiattackAction
+
     assert not any(isinstance(a, MultiattackAction) for a in pj.actions)
 
 
@@ -285,6 +282,7 @@ def test_extra_attack_usa_el_atributo_extra_attacks_si_hay_armas():
     pj.weapons = [Attack("Espada larga", "1d8", ability="str")]
     apply_fighter(pj)
     from dnd_sim import MultiattackAction
+
     assert pj.extra_attacks == 2
     assert not any(isinstance(a, MultiattackAction) for a in pj.actions)
 
@@ -300,27 +298,44 @@ def test_extra_attack_bajo_el_nivel_5_no_hace_nada():
 
 # --- Indomitable ---------------------------------------------------------------
 
+
 def _save_fallada(dc: int = 15):
     from dnd_sim.core.dice import RollMode
     from dnd_sim.rules.saves import SaveResult
 
-    return SaveResult(ability="str", dc=dc, rolls=[3], bonus=3,
-                      total=6, success=False, mode=RollMode.NORMAL)
+    return SaveResult(
+        ability="str", dc=dc, rolls=[3], bonus=3, total=6, success=False, mode=RollMode.NORMAL
+    )
 
 
 def _saving_nueva(total: int, success: bool, dc: int):
     from dnd_sim.core.dice import RollMode
     from dnd_sim.rules.saves import SaveResult
 
-    return SaveResult(ability="str", dc=dc, rolls=[total - 2], bonus=2,
-                      total=total, success=success, mode=RollMode.NORMAL)
+    return SaveResult(
+        ability="str",
+        dc=dc,
+        rolls=[total - 2],
+        bonus=2,
+        total=total,
+        success=success,
+        mode=RollMode.NORMAL,
+    )
 
 
 def test_indomitable_usos_por_nivel_son_1_2_y_3():
     from dnd_sim.core.classes import indomitable_uses
 
-    assert [indomitable_uses(l) for l in (1, 8, 9, 12, 13, 16, 17, 20)] == \
-        [0, 0, 1, 1, 2, 2, 3, 3]
+    assert [indomitable_uses(lvl) for lvl in (1, 8, 9, 12, 13, 16, 17, 20)] == [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+    ]
     for lvl, usos in ((9, 1), (13, 2), (17, 3)):
         pj = _fighter(level=lvl)
         assert _trait(pj).indomitable_usage.uses_max == usos
@@ -331,18 +346,16 @@ def test_indomitable_no_existe_por_debajo_del_nivel_9():
     assert _trait(pj).indomitable_usage is None
 
 
-def test_indomitable_repite_la_salvacion_con_bonificador_igual_al_nivel(
-        monkeypatch):
+def test_indomitable_repite_la_salvacion_con_bonificador_igual_al_nivel(monkeypatch):
     from dnd_sim.rules.classes.fighter import features as fighter_mod
 
     pj = _fighter(level=9)
     trait = _trait(pj)
     monkeypatch.setattr(fighter_mod, "pick", lambda rng, opciones: "si")
     monkeypatch.setattr(
-        fighter_mod, "saving_throw",
-        lambda target, ability, dc, rng: _saving_nueva(9, True, dc))
-    salida = trait.after_failed_save(pj, "str", _save_fallada(dc=15),
-                                     _ctx(pj))
+        fighter_mod, "saving_throw", lambda target, ability, dc, rng: _saving_nueva(9, True, dc)
+    )
+    salida = trait.after_failed_save(pj, "str", _save_fallada(dc=15), _ctx(pj))
     assert salida is not None
     assert salida.bonus == 2 + 9  # bono del personaje + nivel de Guerrero
     assert salida.total == 9 + 9
@@ -351,18 +364,16 @@ def test_indomitable_repite_la_salvacion_con_bonificador_igual_al_nivel(
     assert uso.uses_left == uso.uses_max - 1
 
 
-def test_indomitable_usa_la_nueva_tirada_incluso_si_vuelve_a_fallar(
-        monkeypatch):
+def test_indomitable_usa_la_nueva_tirada_incluso_si_vuelve_a_fallar(monkeypatch):
     from dnd_sim.rules.classes.fighter import features as fighter_mod
 
     pj = _fighter(level=9)
     trait = _trait(pj)
     monkeypatch.setattr(fighter_mod, "pick", lambda rng, opciones: "si")
     monkeypatch.setattr(
-        fighter_mod, "saving_throw",
-        lambda target, ability, dc, rng: _saving_nueva(5, False, dc))
-    salida = trait.after_failed_save(pj, "str", _save_fallada(dc=20),
-                                     _ctx(pj))
+        fighter_mod, "saving_throw", lambda target, ability, dc, rng: _saving_nueva(5, False, dc)
+    )
+    salida = trait.after_failed_save(pj, "str", _save_fallada(dc=20), _ctx(pj))
     assert salida is not None
     assert salida.total == 5 + 9  # la nueva tirada manda, no la original
     assert salida.success is False
@@ -385,8 +396,7 @@ def test_indomitable_sin_usos_no_repites_y_no_consume_rng(monkeypatch):
         return "si"
 
     monkeypatch.setattr(fighter_mod, "pick", _cuenta)
-    salida = trait.after_failed_save(pj, "str", _save_fallada(),
-                                     _ctx(pj, rng=_random.Random(1)))
+    salida = trait.after_failed_save(pj, "str", _save_fallada(), _ctx(pj, rng=_random.Random(1)))
     assert salida is None
     assert llamadas == []
 
@@ -396,10 +406,8 @@ def test_indomitable_no_actua_bajo_el_nivel_9(monkeypatch):
 
     pj = _fighter(level=8)  # se crea ANTES de parchear pick (el estilo la usa)
     llamadas = []
-    monkeypatch.setattr(
-        fighter_mod, "pick", lambda rng, opciones: llamadas.append(1) or "si")
-    assert _trait(pj).after_failed_save(pj, "str", _save_fallada(),
-                                        _ctx(pj)) is None
+    monkeypatch.setattr(fighter_mod, "pick", lambda rng, opciones: llamadas.append(1) or "si")
+    assert _trait(pj).after_failed_save(pj, "str", _save_fallada(), _ctx(pj)) is None
     assert llamadas == []
 
 
@@ -412,6 +420,7 @@ def test_indomitable_reset_de_usos_en_combate_nuevo():
 
 
 # --- Ataques Estudiados ---------------------------------------------------------
+
 
 def _mods():
     from types import SimpleNamespace
@@ -503,6 +512,7 @@ def test_ataques_estudiados_no_actua_si_el_atacante_no_es_el_dueno():
 
 # --- Estilos de Combate --------------------------------------------------------
 
+
 def test_estilo_de_combate_se_elige_con_pick_al_crear_el_pj():
     import random
 
@@ -549,15 +559,11 @@ def test_estilo_dueling_suma_dos_daño_en_cuerpo_a_cuerpo():
     trait = _trait(pj)
     enemigo = _objetivo("A")
     one_handed = Attack("Espada corta", "1d6", ability="str")
-    two_handed = Attack("Hacha a dos manos", "1d12", ability="str",
-                        properties={"two-handed"})
-    dano = trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
-                                     atk=one_handed)
+    two_handed = Attack("Hacha a dos manos", "1d12", ability="str", properties={"two-handed"})
+    dano = trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE, atk=one_handed)
     assert dano == 2
-    assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED,
-                                     atk=one_handed) == 0
-    assert trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE,
-                                     atk=two_handed) == 0
+    assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED, atk=one_handed) == 0
+    assert trait.extra_attack_damage(pj, enemigo, AttackRange.MELEE, atk=two_handed) == 0
 
 
 def test_estilo_thrown_weapon_fighting_suma_dos_daño_con_arma_arrojadiza():
@@ -567,13 +573,14 @@ def test_estilo_thrown_weapon_fighting_suma_dos_daño_con_arma_arrojadiza():
     apply_fighter(pj, fighting_style="Thrown Weapon Fighting")
     trait = _trait(pj)
     enemigo = _objetivo("A")
-    dardo = Attack("Dardo", "1d4", ability="str",
-                   properties={"thrown", "range"})
-    assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED,
-                                     atk=dardo) == 2
-    assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED,
-                                     atk=Attack("Arco", "1d8",
-                                                ability="dex")) == 0
+    dardo = Attack("Dardo", "1d4", ability="str", properties={"thrown", "range"})
+    assert trait.extra_attack_damage(pj, enemigo, AttackRange.RANGED, atk=dardo) == 2
+    assert (
+        trait.extra_attack_damage(
+            pj, enemigo, AttackRange.RANGED, atk=Attack("Arco", "1d8", ability="dex")
+        )
+        == 0
+    )
 
 
 def test_extra_attack_damage_no_actúa_si_el_atacante_no_es_el_dueno():
@@ -605,9 +612,9 @@ def test_archery_no_aplica_a_otro_estilo():
 
     pj = _pj()
     apply_fighter(pj, fighting_style="Defense")
-    mods = attack_modifiers(pj, _objetivo("A"),
-                            Attack("Arco largo", "1d8", ability="dex"),
-                            AttackRange.RANGED)
+    mods = attack_modifiers(
+        pj, _objetivo("A"), Attack("Arco largo", "1d8", ability="dex"), AttackRange.RANGED
+    )
     assert mods.bonus == 0
 
 
@@ -621,23 +628,20 @@ def test_archery_permite_acertar_donde_sin_el_bonus_se_fallaria(monkeypatch):
 
     pj = _pj()
     apply_fighter(pj, fighting_style="Archery")
-    atk = Attack("Arco largo", "1d8", ability="dex",
-                 range_type=AttackRange.RANGED)
+    atk = Attack("Arco largo", "1d8", ability="dex", range_type=AttackRange.RANGED)
     monkeypatch.setattr(
-        atk_mod, "roll_d20",
-        lambda rng, mode: D20Result(value=10, rolls=[10],
-                                    mode=RollMode.NORMAL))
+        atk_mod, "roll_d20", lambda rng, mode: D20Result(value=10, rolls=[10], mode=RollMode.NORMAL)
+    )
     bonus = pj.to_hit(atk)
-    enemigo = Monster(name="Muñeco", max_hp=30, ac=bonus + 11,
-                      abilities=_abilities(), attacks=[])
+    enemigo = Monster(name="Muñeco", max_hp=30, ac=bonus + 11, abilities=_abilities(), attacks=[])
     atk_mod.attack_roll(pj, enemigo, atk, random.Random(1))
     assert enemigo.hp < enemigo.max_hp  # el +2 decidió el impacto
 
 
 # --- Great Weapon Fighting -----------------------------------------------------
 
-class _RngBajo:
 
+class _RngBajo:
     def randint(self, a: int, b: int) -> int:
         return a
 
@@ -659,19 +663,20 @@ def test_gwf_devuelve_tres_en_golpes_con_arma_a_dos_manos():
     pj = _pj()
     apply_fighter(pj, fighting_style="Great Weapon Fighting")
     trait = _trait(pj)
-    dos_manos = Attack("Hacha a dos manos", "1d12", ability="str",
-                       properties={"two-handed", "heavy"})
-    assert trait.damage_dice_upgrades(pj, dos_manos,
-                                      AttackRange.MELEE) == 3
-    assert trait.damage_dice_upgrades(pj, dos_manos,
-                                      AttackRange.RANGED) == 0
-    assert trait.damage_dice_upgrades(
-        pj, Attack("Espada corta", "1d6", ability="str"),
-        AttackRange.MELEE) == 0
+    dos_manos = Attack(
+        "Hacha a dos manos", "1d12", ability="str", properties={"two-handed", "heavy"}
+    )
+    assert trait.damage_dice_upgrades(pj, dos_manos, AttackRange.MELEE) == 3
+    assert trait.damage_dice_upgrades(pj, dos_manos, AttackRange.RANGED) == 0
+    assert (
+        trait.damage_dice_upgrades(
+            pj, Attack("Espada corta", "1d6", ability="str"), AttackRange.MELEE
+        )
+        == 0
+    )
     otro = _pj()
     apply_fighter(otro, fighting_style="Defense")
-    assert _trait(otro).damage_dice_upgrades(otro, dos_manos,
-                                             AttackRange.MELEE) == 0
+    assert _trait(otro).damage_dice_upgrades(otro, dos_manos, AttackRange.MELEE) == 0
 
 
 def test_el_motor_pasa_el_piso_de_gwf_a_roll_dice(monkeypatch):
@@ -683,12 +688,10 @@ def test_el_motor_pasa_el_piso_de_gwf_a_roll_dice(monkeypatch):
 
     pj = _pj()
     apply_fighter(pj, fighting_style="Great Weapon Fighting")
-    atk = Attack("Hacha a dos manos", "1d12", ability="str",
-                 properties={"two-handed", "heavy"})
+    atk = Attack("Hacha a dos manos", "1d12", ability="str", properties={"two-handed", "heavy"})
     monkeypatch.setattr(
-        atk_mod, "roll_d20",
-        lambda rng, mode: D20Result(value=15, rolls=[15],
-                                    mode=RollMode.NORMAL))
+        atk_mod, "roll_d20", lambda rng, mode: D20Result(value=15, rolls=[15], mode=RollMode.NORMAL)
+    )
     piso = []
     original = atk_mod.roll_dice
 
@@ -697,13 +700,13 @@ def test_el_motor_pasa_el_piso_de_gwf_a_roll_dice(monkeypatch):
         return original(expr, rng, crit=crit, floor=floor)
 
     monkeypatch.setattr(atk_mod, "roll_dice", _espia)
-    enemigo = Monster(name="Muñeco", max_hp=60, ac=20,
-                      abilities=_abilities(), attacks=[])
+    enemigo = Monster(name="Muñeco", max_hp=60, ac=20, abilities=_abilities(), attacks=[])
     atk_mod.attack_roll(pj, enemigo, atk, random.Random(1))
     assert piso == [3]  # 1d12 de un solo golpe, con el piso de GWF
 
 
 # --- Maestría con Armas ---------------------------------------------------------
+
 
 def test_maestria_con_armas_cuenta_segun_el_nivel():
     from dnd_sim.core.classes import weapon_mastery_count
@@ -730,8 +733,10 @@ def test_maestria_con_armas_elige_armas_distintas_hasta_el_maximo():
 
 def test_maestria_con_armas_con_menos_armas_que_el_maximo_elige_todas():
     pj = _pj()
-    pj.weapons = [Attack("Daga", "1d4", ability="str"),
-                  Attack("Espada larga", "1d8", ability="str")]
+    pj.weapons = [
+        Attack("Daga", "1d4", ability="str"),
+        Attack("Espada larga", "1d8", ability="str"),
+    ]
     apply_fighter(pj, level=1)  # 3 elegibles, solo 2 armas
     assert sorted(_trait(pj).maestrias) == ["Daga", "Espada larga"]
 
@@ -743,8 +748,9 @@ def test_maestria_con_armas_sin_armas_da_lista_vacia():
 
 
 def test_plantilla_de_guerrero_de_main_usa_la_clase_fighter():
-    import main
     from party_templates import PARTY_TEMPLATES
+
+    import main
 
     # Buscar el índice del Guerrero en PARTY_TEMPLATES
     idx = next(i for i, t in enumerate(PARTY_TEMPLATES) if t.get("class_name") == "fighter")
@@ -755,8 +761,8 @@ def test_plantilla_de_guerrero_de_main_usa_la_clase_fighter():
 
 # --- Tactical Mind (2) ----------------------------------------------------------
 
-class _RngSi:
 
+class _RngSi:
     def randint(self, a: int, b: int) -> int:
         return b
 
@@ -772,8 +778,15 @@ def _check_fallada(dc: int = 15, total: int = 6, ability: str = "str"):
     from dnd_sim.rules.checks import CheckResult
 
     return CheckResult(
-        ability=ability, dc=dc, rolls=[total - 3], bonus=3, total=total,
-        success=total >= dc, mode=RollMode.NORMAL, skill=None)
+        ability=ability,
+        dc=dc,
+        rolls=[total - 3],
+        bonus=3,
+        total=total,
+        success=total >= dc,
+        mode=RollMode.NORMAL,
+        skill=None,
+    )
 
 
 def test_tactical_mind_suma_d10_y_gasta_un_uso_si_la_tirada_final_pasa():
@@ -816,8 +829,7 @@ def test_tactical_mind_sin_usos_no_actua_y_no_consume_rng(monkeypatch):
     import dnd_sim.rules.classes.fighter.features as mod
 
     original = mod.pick
-    monkeypatch.setattr(mod, "pick",
-                        lambda *a, **k: (llamadas.append(1), original(*a, **k))[1])
+    monkeypatch.setattr(mod, "pick", lambda *a, **k: (llamadas.append(1), original(*a, **k))[1])
     salida = rasgo.after_failed_check(pj, "str", _check_fallada(), ctx)
 
     assert salida is None
@@ -861,7 +873,6 @@ def test_el_gancho_after_failed_check_desde_ability_check_con_ctx():
     assert rasgo.second_wind_usage.available
 
     class _RngSecuencia:
-
         def __init__(self):
             self._valores = [1, 10]
             self._i = 0
@@ -891,15 +902,20 @@ def test_el_gancho_after_failed_check_desde_ability_check_con_ctx():
 # --- Maestría asignada a los ataques (A3) --------------------------------
 
 _ARMAS_MAESTRIA = [
-    "Espada larga", "Daga", "Arco corto", "Hacha de batalla",
-    "Lanza", "Maza", "Martillo de guerra", "Estoque",
+    "Espada larga",
+    "Daga",
+    "Arco corto",
+    "Hacha de batalla",
+    "Lanza",
+    "Maza",
+    "Martillo de guerra",
+    "Estoque",
 ]
 
 
 def _pj_con_armas(n: int = 8, **kwargs) -> PlayerCharacter:
     pj = _pj(**kwargs)
-    pj.weapons = [Attack(nombre, "1d8", ability="str")
-                  for nombre in _ARMAS_MAESTRIA[:n]]
+    pj.weapons = [Attack(nombre, "1d8", ability="str") for nombre in _ARMAS_MAESTRIA[:n]]
     return pj
 
 
@@ -941,6 +957,7 @@ def test_maestria_de_armas_sin_entrada_en_la_tabla_no_explota():
 
 
 # --- Tactical Master (9) -------------------------------------------------------
+
 
 def test_tactical_master_no_sustituye_bajo_el_nivel_9():
     pj = _fighter(level=8)
@@ -1009,6 +1026,7 @@ def test_la_sustitucion_de_tactical_master_solo_dura_ese_ataque():
 
 # --- Protection / Interception (reacción) (A5) ---------------------------------
 
+
 def _enemigo(nombre: str = "Enemigo"):
     from types import SimpleNamespace
 
@@ -1026,8 +1044,7 @@ def test_protection_impone_desventaja_al_atacante_contra_un_aliado():
     pj = _con_estilo("Protection", tiene_escudo=True)
     mods = _mods()
 
-    _trait(pj).grant_attack_modifiers(
-        mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngSi())
+    _trait(pj).grant_attack_modifiers(mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngSi())
 
     assert "Protección" in mods.disadvantage_sources
     assert pj.state.reaction_used
@@ -1038,7 +1055,8 @@ def test_protection_sin_escudo_no_actúa_y_no_consume_rng():
     mods = _mods()
 
     _trait(pj).grant_attack_modifiers(
-        mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngExplota())
+        mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngExplota()
+    )
 
     assert mods.disadvantage_sources == []
     assert not pj.state.reaction_used
@@ -1049,8 +1067,7 @@ def test_protection_no_actúa_con_la_reacción_gastada():
     pj.state.reaction_used = True
     mods = _mods()
 
-    _trait(pj).grant_attack_modifiers(
-        mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngSi())
+    _trait(pj).grant_attack_modifiers(mods, _enemigo(), _aliado(pj), None, ctx=None, rng=_RngSi())
 
     assert mods.disadvantage_sources == []
 
@@ -1061,10 +1078,9 @@ def test_protection_no_actúa_contra_un_no_aliado_ni_con_el_mismo_pj():
     rasgo = _trait(pj)
 
     rasgo.grant_attack_modifiers(
-        mods, _enemigo(), _enemigo("Bando distinto"), None,
-        ctx=None, rng=_RngExplota())
-    rasgo.grant_attack_modifiers(
-        mods, _enemigo(), pj, None, ctx=None, rng=_RngExplota())
+        mods, _enemigo(), _enemigo("Bando distinto"), None, ctx=None, rng=_RngExplota()
+    )
+    rasgo.grant_attack_modifiers(mods, _enemigo(), pj, None, ctx=None, rng=_RngExplota())
 
     assert mods.disadvantage_sources == []
     assert not pj.state.reaction_used
@@ -1074,8 +1090,7 @@ def test_protection_sin_rng_no_actúa():
     pj = _con_estilo("Protection", tiene_escudo=True)
     mods = _mods()
 
-    _trait(pj).grant_attack_modifiers(
-        mods, _enemigo(), _aliado(pj), None, ctx=None, rng=None)
+    _trait(pj).grant_attack_modifiers(mods, _enemigo(), _aliado(pj), None, ctx=None, rng=None)
 
     assert mods.disadvantage_sources == []
     assert not pj.state.reaction_used
@@ -1085,7 +1100,7 @@ def test_las_dos_reacciones_de_protection_no_se_acumulan_en_una_ronda():
     pj = _con_estilo("Protection", tiene_escudo=True)
     mods = _mods()
     rasgo = _trait(pj)
-    kwargs = dict(ctx=None, rng=_RngSi())
+    kwargs = {"ctx": None, "rng": _RngSi()}
 
     rasgo.grant_attack_modifiers(mods, _enemigo(), _aliado(pj), None, **kwargs)
     rasgo.grant_attack_modifiers(mods, _enemigo(), _aliado(pj), "B", **kwargs)
@@ -1098,8 +1113,7 @@ def test_interception_reduce_el_daño_al_aliado_con_1d10_mas_pb():
     pj = _con_estilo("Interception")  # sin escudo: bastan sus ataques
     ctx = _ctx(pj, _RngSi())  # pick → «si», d10 → 10; PB nivel 5 = 3 → 13
 
-    restante = _trait(pj).reduce_damage_to_allies(
-        _aliado(pj), 20, ctx=ctx)
+    restante = _trait(pj).reduce_damage_to_allies(_aliado(pj), 20, ctx=ctx)
 
     assert restante == 7  # 20 − (10 + 3)
     assert pj.state.reaction_used
@@ -1109,8 +1123,7 @@ def test_interception_con_un_aliado_no_baja_de_cero_el_daño():
     pj = _con_estilo("Interception")
     ctx = _ctx(pj, _RngSi())
 
-    restante = _trait(pj).reduce_damage_to_allies(
-        _aliado(pj), 5, ctx=ctx)
+    restante = _trait(pj).reduce_damage_to_allies(_aliado(pj), 5, ctx=ctx)
 
     assert restante == 0  # mínimo 0, aunque la reducción sea mayor
     assert pj.state.reaction_used
@@ -1121,8 +1134,7 @@ def test_interception_sin_arma_ni_escudo_no_actúa_y_no_consume_rng():
     apply_fighter(pj, fighting_style="Interception")
     ctx = _ctx(pj, _RngExplota())
 
-    restante = _trait(pj).reduce_damage_to_allies(
-        _aliado(pj), 20, ctx=ctx)
+    restante = _trait(pj).reduce_damage_to_allies(_aliado(pj), 20, ctx=ctx)
 
     assert restante is None
     assert not pj.state.reaction_used
@@ -1141,8 +1153,7 @@ def test_interception_no_actúa_contra_un_no_aliado_ni_con_el_mismo_pj():
     rasgo = _trait(pj)
     ctx = _ctx(pj, _RngExplota())
 
-    assert rasgo.reduce_damage_to_allies(
-        _enemigo("Bando distinto"), 20, ctx=ctx) is None
+    assert rasgo.reduce_damage_to_allies(_enemigo("Bando distinto"), 20, ctx=ctx) is None
     assert rasgo.reduce_damage_to_allies(pj, 20, ctx=ctx) is None
     assert not pj.state.reaction_used
 
@@ -1153,8 +1164,7 @@ def test_interception_sin_rng_no_actúa():
     pj = _con_estilo("Interception")
     ctx = SimpleNamespace(actor=pj, rng=None)
 
-    assert _trait(pj).reduce_damage_to_allies(
-        _aliado(pj), 20, ctx=ctx) is None
+    assert _trait(pj).reduce_damage_to_allies(_aliado(pj), 20, ctx=ctx) is None
     assert not pj.state.reaction_used
 
 

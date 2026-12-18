@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...model.actions import ActionType, CombatContext, TurnResources
 from ...core.randomness import pick
+from ...model.actions import ActionType, CombatContext, TurnResources
 
 
 def _contexto_de_reaccion(victim: Any, ctx: Any) -> CombatContext:
@@ -60,15 +60,14 @@ def trigger_reaction(victim: Any, ctx: Any) -> bool:
     if not combatants:
         # Contexto parcial (p. ej. riders de un ataque): no se modela.
         return False
-    teams = {getattr(c, "team", None) for c in combatants
-             if getattr(c, "alive", False)}
+    teams = {getattr(c, "team", None) for c in combatants if getattr(c, "alive", False)}
     if len(teams) <= 1:
         return False  # el combate ya está decidido: no hay reacciones.
     frescos = TurnResources()  # la reacción del victim está disponible
     candidatas = [
-        a for a in getattr(victim, "actions", []) or []
-        if getattr(a, "action_type", None) is ActionType.REACTION
-        and a.can_use(frescos)
+        a
+        for a in getattr(victim, "actions", []) or []
+        if getattr(a, "action_type", None) is ActionType.REACTION and a.can_use(frescos)
     ]
     if not candidatas:
         return False
@@ -78,8 +77,10 @@ def trigger_reaction(victim: Any, ctx: Any) -> bool:
     elegida = pick(sub.rng, candidatas)
     log = sub.log
     if log is not None:
-        log.append(f"  {getattr(victim, 'name', victim)} reacciona con "
-                   f"{getattr(elegida, 'name', 'una acción de reacción')}")
+        log.append(
+            f"  {getattr(victim, 'name', victim)} reacciona con "
+            f"{getattr(elegida, 'name', 'una acción de reacción')}"
+        )
     try:
         elegida.execute(sub)
     except Exception:

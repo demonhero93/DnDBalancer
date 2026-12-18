@@ -125,13 +125,13 @@ apply_dance(pj, level=14)
 
 # Ver rasgos
 dance = next(t for t in pj.traits if isinstance(t, DanceFeatures))
-print(dance.dazzling_footwork)      # True
-print(dance.inspiring_movement)     # True
-print(dance.tandem_footwork)        # True
-print(dance.leading_evasion)        # True
+print(dance.dazzling_footwork)  # True
+print(dance.inspiring_movement)  # True
+print(dance.tandem_footwork)  # True
+print(dance.leading_evasion)  # True
 
 # Unarmored AC
-ac = dance.get_unarmored_ac(pj)     # 10 + DEX + CHA
+ac = dance.get_unarmored_ac(pj)  # 10 + DEX + CHA
 ```
 
 ---

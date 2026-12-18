@@ -1,10 +1,10 @@
 """Tests de Circle of the Wildfire (TCE, adaptado PHB 2024 levels 3, 6, 10, 14)."""
+
 from __future__ import annotations
 
 import random
 
 import pytest
-
 from dnd_sim import Abilities, Attack, PlayerCharacter
 from dnd_sim.model.actions import ActionType, CombatContext
 from dnd_sim.model.combatant import Combatant
@@ -83,8 +83,8 @@ def _aliado_herido(hp: int = 5) -> Combatant:
 # APPLY / REGISTRO / CIRCLE SPELLS
 # =============================================================================
 
-class TestApplyWildfire:
 
+class TestApplyWildfire:
     def test_requiere_nivel_3(self):
         pj = _make_base(2)
         with pytest.raises(ValueError, match="apply_wildfire requiere nivel >= 3"):
@@ -92,8 +92,14 @@ class TestApplyWildfire:
 
     def test_requiere_druid_base(self):
         from dnd_sim import PlayerCharacter as PC
-        pj = PC(name="NoDruid", max_hp=10, ac=10, level=5,
-                abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10))
+
+        pj = PC(
+            name="NoDruid",
+            max_hp=10,
+            ac=10,
+            level=5,
+            abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
+        )
         with pytest.raises(ValueError, match="requiere DruidFeatures base"):
             apply_wildfire(pj, lista=[])
 
@@ -106,14 +112,33 @@ class TestApplyWildfire:
     def test_circle_spells_preparados_multi_lista(self):
         """Circle Spells entran en preparados (patrón land/light)."""
         from dnd_sim.rules.spells import Spell
+
         pj = _make_base(5)
         mock = [
-            Spell(name="Burning Hands", index="burning-hands", level=1,
-                  school="evocation", kind="save", action_type=ActionType.ACTION),
-            Spell(name="Cure Wounds", index="cure-wounds", level=1,
-                  school="evocation", kind="heal", action_type=ActionType.ACTION),
-            Spell(name="Fire Bolt", index="fire-bolt", level=0,
-                  school="evocation", kind="attack", action_type=ActionType.ACTION),
+            Spell(
+                name="Burning Hands",
+                index="burning-hands",
+                level=1,
+                school="evocation",
+                kind="save",
+                action_type=ActionType.ACTION,
+            ),
+            Spell(
+                name="Cure Wounds",
+                index="cure-wounds",
+                level=1,
+                school="evocation",
+                kind="heal",
+                action_type=ActionType.ACTION,
+            ),
+            Spell(
+                name="Fire Bolt",
+                index="fire-bolt",
+                level=0,
+                school="evocation",
+                kind="attack",
+                action_type=ActionType.ACTION,
+            ),
         ]
         apply_wildfire(pj, level=5, lista=mock)
 
@@ -135,8 +160,8 @@ class TestApplyWildfire:
 # SUMMON WILDFIRE SPIRIT
 # =============================================================================
 
-class TestSummonSpirit:
 
+class TestSummonSpirit:
     def test_summon_gasta_wild_shape(self):
         pj = _make_druid(3)
         wf = _wf(pj)
@@ -176,8 +201,7 @@ class TestSummonSpirit:
 
     def test_action_summon_usable(self):
         pj = _make_druid(3)
-        accion = next(a for a in pj.actions
-                      if isinstance(a, SummonWildfireSpiritAction))
+        accion = next(a for a in pj.actions if isinstance(a, SummonWildfireSpiritAction))
         ctx = _ctx(pj)
         assert accion.is_usable(pj, ctx)
         _base(pj).wild_shape_uses_current = 0
@@ -212,8 +236,8 @@ class TestSummonSpirit:
 # MUERTE DEL DRUIDA / DEL ESPÍRITU
 # =============================================================================
 
-class TestMuerteYEspiritu:
 
+class TestMuerteYEspiritu:
     def test_muerte_druida_elimina_espiritu(self):
         pj = _make_druid(3)
         wf = _wf(pj)
@@ -236,8 +260,8 @@ class TestMuerteYEspiritu:
 # CAUTERIZING FLAMES (nivel 10)
 # =============================================================================
 
-class TestCauterizingFlames:
 
+class TestCauterizingFlames:
     def test_usos_igual_pb(self):
         pj = _make_druid(10)
         wf = _wf(pj)
@@ -301,8 +325,8 @@ class TestCauterizingFlames:
 # BLAZING REVIVAL (nivel 14)
 # =============================================================================
 
-class TestBlazingRevival:
 
+class TestBlazingRevival:
     def test_revive_mitad_pv(self):
         pj = _make_druid(14)
         wf = _wf(pj)
@@ -343,29 +367,52 @@ class TestBlazingRevival:
 # ENHANCED BOND (nivel 6)
 # =============================================================================
 
-class TestEnhancedBond:
 
+class TestEnhancedBond:
     def test_flag_por_nivel(self):
         assert _wf(_make_druid(6)).enhanced_bond is True
         assert _wf(_make_druid(5)).enhanced_bond is False
 
     def _fuego(self):
         from dnd_sim.rules.spells import Spell
-        return Spell(name="Scorching Ray", index="scorching-ray", level=2,
-                     school="evocation", kind="attack", damage="3d6",
-                     damage_type="fire", action_type=ActionType.ACTION)
+
+        return Spell(
+            name="Scorching Ray",
+            index="scorching-ray",
+            level=2,
+            school="evocation",
+            kind="attack",
+            damage="3d6",
+            damage_type="fire",
+            action_type=ActionType.ACTION,
+        )
 
     def _cura(self):
         from dnd_sim.rules.spells import Spell
-        return Spell(name="Cure Wounds", index="cure-wounds", level=1,
-                     school="evocation", kind="heal", heal="1d8",
-                     action_type=ActionType.ACTION)
+
+        return Spell(
+            name="Cure Wounds",
+            index="cure-wounds",
+            level=1,
+            school="evocation",
+            kind="heal",
+            heal="1d8",
+            action_type=ActionType.ACTION,
+        )
 
     def _frio(self):
         from dnd_sim.rules.spells import Spell
-        return Spell(name="Ice Knife", index="ice-knife", level=1,
-                     school="evocation", kind="attack", damage="1d10",
-                     damage_type="cold", action_type=ActionType.ACTION)
+
+        return Spell(
+            name="Ice Knife",
+            index="ice-knife",
+            level=1,
+            school="evocation",
+            kind="attack",
+            damage="1d10",
+            damage_type="cold",
+            action_type=ActionType.ACTION,
+        )
 
     def test_bonus_daño_fuego_con_espiritu(self):
         pj = _make_druid(6)
@@ -399,8 +446,8 @@ class TestEnhancedBond:
 # LONG REST
 # =============================================================================
 
-class TestLongRestWildfire:
 
+class TestLongRestWildfire:
     def test_recarga_todo(self):
         pj = _make_druid(14)
         wf = _wf(pj)
@@ -430,31 +477,72 @@ def test_circle_spells_camino_multi_lista_real(monkeypatch):
         # Devuelve solo hechizos de la tabla de Circle of the Wildfire (nivel 5)
         if clase == "druid":
             return [
-                Spell(name="Burning Hands", index="burning-hands", level=1,
-                      school="evocation", kind="save", action_type=ActionType.ACTION),
-                Spell(name="Cure Wounds", index="cure-wounds", level=1,
-                      school="evocation", kind="heal", action_type=ActionType.ACTION),
-                Spell(name="Flaming Sphere", index="flaming-sphere", level=2,
-                      school="conjuration", kind="attack", action_type=ActionType.ACTION),
-                Spell(name="Scorching Ray", index="scorching-ray", level=2,
-                      school="evocation", kind="attack", action_type=ActionType.ACTION),
-                Spell(name="Plant Growth", index="plant-growth", level=3,
-                      school="transmutation", kind="attack", action_type=ActionType.ACTION),
-                Spell(name="Revivify", index="revivify", level=3,
-                      school="evocation", kind="heal", action_type=ActionType.ACTION),
+                Spell(
+                    name="Burning Hands",
+                    index="burning-hands",
+                    level=1,
+                    school="evocation",
+                    kind="save",
+                    action_type=ActionType.ACTION,
+                ),
+                Spell(
+                    name="Cure Wounds",
+                    index="cure-wounds",
+                    level=1,
+                    school="evocation",
+                    kind="heal",
+                    action_type=ActionType.ACTION,
+                ),
+                Spell(
+                    name="Flaming Sphere",
+                    index="flaming-sphere",
+                    level=2,
+                    school="conjuration",
+                    kind="attack",
+                    action_type=ActionType.ACTION,
+                ),
+                Spell(
+                    name="Scorching Ray",
+                    index="scorching-ray",
+                    level=2,
+                    school="evocation",
+                    kind="attack",
+                    action_type=ActionType.ACTION,
+                ),
+                Spell(
+                    name="Plant Growth",
+                    index="plant-growth",
+                    level=3,
+                    school="transmutation",
+                    kind="attack",
+                    action_type=ActionType.ACTION,
+                ),
+                Spell(
+                    name="Revivify",
+                    index="revivify",
+                    level=3,
+                    school="evocation",
+                    kind="heal",
+                    action_type=ActionType.ACTION,
+                ),
             ]
         # Otras clases devuelven vacío (no están en la tabla de wildfire)
         return []
 
-    monkeypatch.setattr(
-        "dnd_sim.data.class_spells.load_class_spell_list", fake_load)
+    monkeypatch.setattr("dnd_sim.data.class_spells.load_class_spell_list", fake_load)
 
     pj = _make_base(5)
     apply_wildfire(pj, level=5)  # sin lista= -> camino multi-lista real
 
     prepared = {s.index for s in pj.spellcasting_pc.preparados}
-    for idx in ["burning-hands", "cure-wounds", "flaming-sphere",
-                "scorching-ray", "plant-growth", "revivify"]:
+    for idx in [
+        "burning-hands",
+        "cure-wounds",
+        "flaming-sphere",
+        "scorching-ray",
+        "plant-growth",
+        "revivify",
+    ]:
         assert idx in prepared, f"{idx} no está en preparados (camino multi-lista)"
 
 

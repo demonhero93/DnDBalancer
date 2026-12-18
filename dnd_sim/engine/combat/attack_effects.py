@@ -1,12 +1,23 @@
 """Riders de condición y disparadores de rasgos tras el impacto."""
+
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 
-def _efectos_de_impacto(attacker: Any, target: Any, atk: Any, rango: Any,
-                        dmg: int, modifiers: Any, ctx: Any, rng: Any,
-                        log: list[str] | None, log_enabled: bool) -> None:
+def _efectos_de_impacto(
+    attacker: Any,
+    target: Any,
+    atk: Any,
+    rango: Any,
+    dmg: int,
+    modifiers: Any,
+    ctx: Any,
+    rng: Any,
+    log: list[str] | None,
+    log_enabled: bool,
+) -> None:
     """Riders de salvación/condición y disparadores tras el impacto."""
     _riders_to_run = list(getattr(atk, "save_riders", None) or [])
     if _riders_to_run:
@@ -26,12 +37,10 @@ def _efectos_de_impacto(attacker: Any, target: Any, atk: Any, rango: Any,
     _apply_condition_riders(attacker, target, atk, rng, log, ctx)
     # Reacción del objetivo golpeado (p. ej. Heated Body del azer): se
     # ejecuta en cada impacto, aunque el daño haya sido 0 por inmunidad.
-    _trigger_after_being_hit(target, attacker, rango,
-                             log, ctx, rng)
+    _trigger_after_being_hit(target, attacker, rango, log, ctx, rng)
     # Efectos del propio atacante tras impactar (p. ej. Protectores
     # Ancestrales: marcar a la primera criatura golpeada en el turno).
-    _trigger_after_dealing_hit(attacker, target, rango,
-                               log, ctx, rng, atk=atk, damage=dmg)
+    _trigger_after_dealing_hit(attacker, target, rango, log, ctx, rng, atk=atk, damage=dmg)
     # Efectos posteriores al impacto (p. ej. el enganche del cloaker):
     # reciben los modificadores para poder ver si el ataque iba con
     # ventaja (enganche a la cabeza).
@@ -62,7 +71,9 @@ def _apply_condition_riders(attacker, target, atk, rng, log, ctx) -> None:
         if rider.save_ability is None:
             # Sin salvación: la condición se aplica al impactar.
             apply_condition(
-                target, rider.condition, _ctx,
+                target,
+                rider.condition,
+                _ctx,
                 source=attacker,
                 duration_rounds=rider.duration_rounds,
                 repeat_save=repeat,
@@ -70,14 +81,21 @@ def _apply_condition_riders(attacker, target, atk, rng, log, ctx) -> None:
                 magical=bool(getattr(rider, "magical", False)),
             )
             continue
-        sr = saving_throw(target, rider.save_ability, rider.dc, rng,
-                          magical=bool(getattr(rider, "magical", False)),
-                          ctx=_ctx)
+        sr = saving_throw(
+            target,
+            rider.save_ability,
+            rider.dc,
+            rng,
+            magical=bool(getattr(rider, "magical", False)),
+            ctx=_ctx,
+        )
         sr = registrar_resistencia(_ctx, target, sr)
         if sr.success:
             continue
         apply_condition(
-            target, rider.condition, _ctx,
+            target,
+            rider.condition,
+            _ctx,
             source=attacker,
             duration_rounds=rider.duration_rounds,
             repeat_save=repeat,
@@ -86,8 +104,9 @@ def _apply_condition_riders(attacker, target, atk, rng, log, ctx) -> None:
         )
 
 
-def _trigger_after_being_hit(target: Any, attacker: Any, rango: Any,
-                             log: Any, ctx: Any, rng: Any = None) -> None:
+def _trigger_after_being_hit(
+    target: Any, attacker: Any, rango: Any, log: Any, ctx: Any, rng: Any = None
+) -> None:
     """Dispara los rasgos de ``target`` que reaccionan a ser golpeado.
 
     Hoy solo ``Heated Body`` (azer): daño de fuego a quien impacta cuerpo a
@@ -100,6 +119,7 @@ def _trigger_after_being_hit(target: Any, attacker: Any, rango: Any,
     if not traits:
         return
     from ...rules.traits import hooks
+
     hookable = hooks(traits, "after_being_hit")
     if not hookable:
         return
@@ -115,10 +135,16 @@ def _trigger_after_being_hit(target: Any, attacker: Any, rango: Any,
         trait.after_being_hit(target, attacker, rango, ctx=_ctx)
 
 
-def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
-                               log: Any, ctx: Any, rng: Any = None,
-                               atk: Any = None,
-                               damage: int | None = None) -> None:
+def _trigger_after_dealing_hit(
+    attacker: Any,
+    target: Any,
+    rango: Any,
+    log: Any,
+    ctx: Any,
+    rng: Any = None,
+    atk: Any = None,
+    damage: int | None = None,
+) -> None:
     """Dispara los rasgos de ``attacker`` que reaccionan a impactar.
 
     Espejo de :func:`_trigger_after_being_hit` por el lado del atacante
@@ -132,6 +158,7 @@ def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
     if not traits:
         return
     from ...rules.traits import hooks
+
     hookable = hooks(traits, "after_dealing_hit")
     if not hookable:
         return
@@ -144,14 +171,14 @@ def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
     elif getattr(_ctx, "rng", None) is None:
         _ctx.rng = rng
     for trait in hookable:
-        trait.after_dealing_hit(target, attacker, rango, ctx=_ctx, atk=atk,
-                                damage=damage)
+        trait.after_dealing_hit(target, attacker, rango, ctx=_ctx, atk=atk, damage=damage)
 
     # Nuevo hook: on_ally_weapon_hit — se llama en TODOS los combatientes
     # para reacciones como Infused Strikes (Drakewarden) cuando un aliado
     # impacta con ataque con arma.
     if ctx is not None and hasattr(ctx, "combatants"):
         from ...rules.traits import hooks
+
         for combatant in ctx.combatants:
             if not combatant.alive:
                 continue
@@ -170,8 +197,9 @@ def _trigger_after_dealing_hit(attacker: Any, target: Any, rango: Any,
     _check_order_wrath_consumption(attacker, target, log, rng, ctx)
 
 
-def _check_order_wrath_consumption(attacker: Any, target: Any, log: Any,
-                                   rng: Any, ctx: Any) -> None:
+def _check_order_wrath_consumption(
+    attacker: Any, target: Any, log: Any, rng: Any, ctx: Any
+) -> None:
     """Verifica si hay una maldición Order's Wrath activa en el objetivo
     y si el atacante es un aliado del Clérigo que la impuso."""
     if rng is None:
@@ -181,6 +209,7 @@ def _check_order_wrath_consumption(attacker: Any, target: Any, log: Any,
     if not combatants:
         return
     from dnd_sim.rules.classes.cleric.subclasses.order import OrderFeatures
+
     for cleric in combatants:
         if cleric is attacker:
             continue  # El propio Clérigo no consume su propia maldición
@@ -202,19 +231,24 @@ def _check_order_wrath_consumption(attacker: Any, target: Any, log: Any,
         # Consumir maldición
         extra_damage = order_trait.order_wrath_consumir(attacker, target, ctx, rng)
         if extra_damage > 0:
-            from ...damage import apply_damage_modifiers, inflict_damage
-            from dnd_sim.core.enums import DamageType, parse_damage_type
+            from dnd_sim.core.enums import parse_damage_type
+            from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
+
             dt = parse_damage_type("psychic")
             final_damage = apply_damage_modifiers(extra_damage, dt, target, magical=True)
-            inflict_damage(target, final_damage, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
+            inflict_damage(
+                target, final_damage, dt, source=attacker, ctx=ctx, rng=rng, magical=True
+            )
             if log is not None:
-                log.append(f"  Order's Wrath consumida por {attacker.name} contra {target.name}: "
-                           f"{final_damage} psíquico extra")
+                log.append(
+                    f"  Order's Wrath consumida por {attacker.name} contra {target.name}: "
+                    f"{final_damage} psíquico extra"
+                )
 
 
-def _trigger_after_attack_roll(attacker: Any, target: Any, atk: Any,
-                               hit: bool, log: Any, ctx: Any,
-                               rng: Any = None) -> None:
+def _trigger_after_attack_roll(
+    attacker: Any, target: Any, atk: Any, hit: bool, log: Any, ctx: Any, rng: Any = None
+) -> None:
     """Dispara los rasgos de ``attacker`` tras su tirada de ataque.
 
     Se llama al final de :func:`attack_roll`, tanto si impactó como si
@@ -225,6 +259,7 @@ def _trigger_after_attack_roll(attacker: Any, target: Any, atk: Any,
     if not traits:
         return
     from ...rules.traits import hooks
+
     hookable = hooks(traits, "after_attack_roll")
     if not hookable:
         return
@@ -249,7 +284,6 @@ def _reaccion_si_procede(target: Any, ctx: Any) -> None:
     if target is None or ctx is None:
         return
     from ...rules.spells import trigger_reaction
-    try:
+
+    with contextlib.suppress(Exception):
         trigger_reaction(target, ctx)
-    except Exception:
-        pass

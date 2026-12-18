@@ -1,12 +1,11 @@
 """Master of Tactics (3): Help como acción adicional del Mastermind."""
+
 from __future__ import annotations
 
+import dnd_sim.rules.classes.rogue.subclasses.mastermind as mm_mod
 from dnd_sim import Monster, apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses import apply_mastermind
 from dnd_sim.rules.roll_modifiers import attack_modifiers
-
-import dnd_sim.rules.classes.rogue.subclasses.mastermind as mm_mod
-
 from helpers import RngExplota, aliado, contexto, pj_picaro
 
 
@@ -15,16 +14,14 @@ def _preparar(level=3, *, con_aliado=True, enemigos=1):
     apply_rogue(maestro, level=level)
     trait = apply_mastermind(maestro, level=level)
     companero = aliado("Compañero") if con_aliado else None
-    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12)
-               for i in range(enemigos)]
+    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12) for i in range(enemigos)]
     combatientes = [maestro] + ([companero] if companero else []) + rivales
     ctx = contexto(actor=maestro, combatants=combatientes, seed=7)
     return maestro, trait, companero, rivales, ctx
 
 
 def _accion(trait):
-    return next(a for a in trait.owner.actions
-                if type(a).__name__ == "MasterOfTacticsAction")
+    return next(a for a in trait.owner.actions if type(a).__name__ == "MasterOfTacticsAction")
 
 
 def test_help_no_se_ofrece_sin_aliado_capaz():
@@ -77,8 +74,7 @@ def test_help_se_cancela_con_desventaja_por_las_reglas_normales():
     maestro, trait, companero, rivales, ctx = _preparar()
     rivales[0].state.dodging = True
     _accion(trait).execute(ctx)
-    mods = attack_modifiers(companero, rivales[0], companero.attacks[0],
-                            ctx=ctx)
+    mods = attack_modifiers(companero, rivales[0], companero.attacks[0], ctx=ctx)
     assert "Master of Tactics" in mods.advantage_sources
     assert mods.disadvantage_sources
 
@@ -87,8 +83,7 @@ def test_help_caduca_al_inicio_del_siguiente_turno_del_maestro():
     maestro, trait, companero, rivales, ctx = _preparar()
     _accion(trait).execute(ctx)
     trait.on_turn_start(maestro, ctx)
-    mods = attack_modifiers(companero, rivales[0], companero.attacks[0],
-                            ctx=ctx)
+    mods = attack_modifiers(companero, rivales[0], companero.attacks[0], ctx=ctx)
     assert "Master of Tactics" not in mods.advantage_sources
 
 
@@ -96,16 +91,14 @@ def test_help_no_sobrevive_al_limite_de_ronda():
     maestro, trait, companero, rivales, ctx = _preparar()
     _accion(trait).execute(ctx)
     ctx.round = 5
-    mods = attack_modifiers(companero, rivales[0], companero.attacks[0],
-                            ctx=ctx)
+    mods = attack_modifiers(companero, rivales[0], companero.attacks[0], ctx=ctx)
     assert "Master of Tactics" not in mods.advantage_sources
 
 
 def test_help_nueva_sustituye_a_la_anterior(monkeypatch):
     maestro, trait, companero, rivales, ctx = _preparar(enemigos=2)
     elecciones = iter([companero, rivales[0], companero, rivales[1]])
-    monkeypatch.setattr(mm_mod, "pick",
-                        lambda rng, opciones: next(elecciones))
+    monkeypatch.setattr(mm_mod, "pick", lambda rng, opciones: next(elecciones))
     accion = _accion(trait)
     accion.execute(ctx)
     primero = trait.ayuda_objetivo

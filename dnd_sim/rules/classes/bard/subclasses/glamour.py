@@ -12,32 +12,27 @@ Rasgos:
 - Nivel 14: Unbreakable Majesty (Bonus Action 1/SR/LR.
   Majestic presence 1min. First hit/attacker/turn → Cha save vs spell DC or miss)
 """
+
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick, sample
-from .....core.dice import roll_dice
-from .....model.actions import ActionType
-from .....rules.traits.base import Trait
-from .....rules.conditions import Condition
 from .....core.classes.bard import (
-    spell_save_dc,
-    mantle_of_inspiration_targets,
     MANTLE_OF_INSPIRATION_TEMP_HP_MULTIPLIER,
-    MANTLE_OF_INSPIRATION_RANGE,
     MANTLE_OF_MAJESTY_DURATION_ROUNDS,
     MANTLE_OF_MAJESTY_REPLENISH_SLOT_LEVEL,
     UNBREAKABLE_MAJESTY_DURATION_ROUNDS,
-    BEGUILING_MAGIC_SPELLS,
-    MANTLE_OF_MAJESTY_SPELLS,
+    spell_save_dc,
 )
+from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick, sample
+from .....rules.conditions import Condition
+from .....rules.traits.base import Trait
 from ...common import _de, _es_aliado_vivo
 from ..features import BardFeatures
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_void
+from ..utils import chain_hook, chain_hook_void, get_bardic_inspiration_die
 
 
 @dataclass
@@ -89,7 +84,10 @@ class GlamourFeatures(Trait):
         self.beguiling_magic_used = False
         self.mantle_of_majesty_used = False
         self.unbreakable_majesty_used = False
-        _log_line(ctx, f"{actor.name} recupera Beguiling Magic, Mantle of Majesty, Unbreakable Majesty (descanso largo)")
+        _log_line(
+            ctx,
+            f"{actor.name} recupera Beguiling Magic, Mantle of Majesty, Unbreakable Majesty (descanso largo)",  # noqa: E501
+        )
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Inicio de turno: decrementa duraciones y limpia contadores."""
@@ -114,12 +112,11 @@ class GlamourFeatures(Trait):
 
     def can_beguiling_magic(self, rasgo_bard: BardFeatures) -> bool:
         """¿Puede activar Beguiling Magic? (1/LR, gasta inspiración para recargar)."""
-        return (self.beguiling_magic
-                and not self.beguiling_magic_used
-                and rasgo_bard is not None)
+        return self.beguiling_magic and not self.beguiling_magic_used and rasgo_bard is not None
 
-    def trigger_beguiling_magic(self, actor: Any, spell_school: str, spell_slot_used: bool,
-                                 ctx: Any, rng: Any) -> bool:
+    def trigger_beguiling_magic(
+        self, actor: Any, spell_school: str, spell_slot_used: bool, ctx: Any, rng: Any
+    ) -> bool:
         """Trigger post-casting Enchantment/Illusion spell with slot.
 
         Args:
@@ -152,18 +149,21 @@ class GlamourFeatures(Trait):
         if combatants is None:
             return False
 
-        targets = [c for c in combatants
-                   if _es_aliado_vivo(actor, c) is False  # enemigos
-                   and c is not actor
-                   and not c.has_condition(Condition.INCAPACITATED)
-                   and not c.has_condition(Condition.UNCONSCIOUS)]
+        targets = [
+            c
+            for c in combatants
+            if _es_aliado_vivo(actor, c) is False  # enemigos
+            and c is not actor
+            and not c.has_condition(Condition.INCAPACITATED)
+            and not c.has_condition(Condition.UNCONSCIOUS)
+        ]
         if not targets:
             return False
 
         target = pick(rng, targets)
 
         # Wis save vs spell DC
-        rasgo_bard = _de(actor, BardFeatures)
+        _de(actor, BardFeatures)
         dc = spell_save_dc(actor.level, actor.abilities.mod("cha") if actor.abilities else 0)
 
         # Roll save
@@ -172,7 +172,11 @@ class GlamourFeatures(Trait):
         success = save_roll >= dc
 
         # Bard chooses Charmed or Frightened
-        condition = Condition.CHARMED if pick(rng, ("charmed", "frightened")) == "charmed" else Condition.FRIGHTENED
+        condition = (
+            Condition.CHARMED
+            if pick(rng, ("charmed", "frightened")) == "charmed"
+            else Condition.FRIGHTENED
+        )
 
         if not success:
             target.add_condition(condition)
@@ -186,10 +190,16 @@ class GlamourFeatures(Trait):
                 "dc": dc,
                 "rounds": 10,
             }
-            _log_line(ctx, f"{actor.name} Beguiling Magic: {target.name} falla Wis save ({save_roll} vs DC {dc}) → "
-                           f"{condition.name} 1min (repite save cada turno)")
+            _log_line(
+                ctx,
+                f"{actor.name} Beguiling Magic: {target.name} falla Wis save ({save_roll} vs DC {dc}) → "  # noqa: E501
+                f"{condition.name} 1min (repite save cada turno)",
+            )
         else:
-            _log_line(ctx, f"{actor.name} Beguiling Magic: {target.name} supera Wis save ({save_roll} vs DC {dc})")
+            _log_line(
+                ctx,
+                f"{actor.name} Beguiling Magic: {target.name} supera Wis save ({save_roll} vs DC {dc})",  # noqa: E501
+            )
 
         return True
 
@@ -210,9 +220,11 @@ class GlamourFeatures(Trait):
 
     def can_mantle_of_inspiration(self, rasgo_bard: BardFeatures) -> bool:
         """¿Puede usar Mantle of Inspiration? (nivel 3+, 1 inspiración)."""
-        return (self.mantle_of_inspiration
-                and rasgo_bard is not None
-                and rasgo_bard.bardic_inspiration_current > 0)
+        return (
+            self.mantle_of_inspiration
+            and rasgo_bard is not None
+            and rasgo_bard.bardic_inspiration_current > 0
+        )
 
     def execute_mantle_of_inspiration(self, actor: Any, ctx: Any, rng: Any) -> bool:
         """Ejecuta Mantle of Inspiration: Bonus Action, gasta 1 inspiración.
@@ -248,33 +260,35 @@ class GlamourFeatures(Trait):
         if combatants is None:
             return False
 
-        allies = [c for c in combatants
-                  if _es_aliado_vivo(actor, c)
-                  and c is not actor]
+        allies = [c for c in combatants if _es_aliado_vivo(actor, c) and c is not actor]
         if not allies:
             _log_line(ctx, f"{actor.name} Mantle of Inspiration: no hay aliados en rango")
             return False
 
         # Seleccionar hasta max_targets aliados (aleatorios)
-        if len(allies) <= max_targets:
-            selected = allies
-        else:
-            selected = sample(rng, allies, max_targets)
+        selected = allies if len(allies) <= max_targets else sample(rng, allies, max_targets)
 
         for ally in selected:
             # Aplicar temp HP
             if ally.current_hp > 0:  # Solo vivos
                 ally.temp_hp = max(getattr(ally, "temp_hp", 0), temp_hp)
-                _log_line(ctx, f"  {ally.name} gana {temp_hp} PG temporales (Mantle of Inspiration)")
+                _log_line(
+                    ctx, f"  {ally.name} gana {temp_hp} PG temporales (Mantle of Inspiration)"
+                )
 
                 # Reaction: move up to speed without OA
                 # En modelo sin posiciones: log only
                 speed = getattr(ally, "speed", 30)
-                _log_line(ctx, f"  {ally.name} puede usar su reacción para moverse hasta {speed}ft sin OA")
+                _log_line(
+                    ctx, f"  {ally.name} puede usar su reacción para moverse hasta {speed}ft sin OA"
+                )
 
-        _log_line(ctx, f"{actor.name} usa Mantle of Inspiration: {len(selected)} aliados, "
-                       f"{temp_hp} PG temp cada uno (dado {inspiration_roll}×2), "
-                       f"reacción para moverse sin OA")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Mantle of Inspiration: {len(selected)} aliados, "
+            f"{temp_hp} PG temp cada uno (dado {inspiration_roll}×2), "
+            f"reacción para moverse sin OA",
+        )
         return True
 
     # --- Mantle of Majesty (nivel 6) ---
@@ -288,13 +302,18 @@ class GlamourFeatures(Trait):
         if not self.mantle_of_majesty_used:
             return True  # Primera vez gratis (1/LR)
         # Ya usado: necesita gastar slot nivel 3+
-        return (rasgo_bard is not None
-                and rasgo_bard.spell_slots is not None
-                and any(slot_level >= MANTLE_OF_MAJESTY_REPLENISH_SLOT_LEVEL
-                        and slots > 0
-                        for slot_level, slots in rasgo_bard.spell_slots.items()))
+        return (
+            rasgo_bard is not None
+            and rasgo_bard.spell_slots is not None
+            and any(
+                slot_level >= MANTLE_OF_MAJESTY_REPLENISH_SLOT_LEVEL and slots > 0
+                for slot_level, slots in rasgo_bard.spell_slots.items()
+            )
+        )
 
-    def execute_mantle_of_majesty(self, actor: Any, ctx: Any, rng: Any, spend_slot: bool = False) -> bool:
+    def execute_mantle_of_majesty(
+        self, actor: Any, ctx: Any, rng: Any, spend_slot: bool = False
+    ) -> bool:
         """Activa Mantle of Majesty.
 
         Args:
@@ -319,7 +338,10 @@ class GlamourFeatures(Trait):
             for slot_level in range(MANTLE_OF_MAJESTY_REPLENISH_SLOT_LEVEL, 10):
                 if rasgo_bard.spell_slots.get(slot_level, 0) > 0:
                     rasgo_bard.spell_slots[slot_level] -= 1
-                    _log_line(ctx, f"{actor.name} gasta slot nivel {slot_level} para recargar Mantle of Majesty")
+                    _log_line(
+                        ctx,
+                        f"{actor.name} gasta slot nivel {slot_level} para recargar Mantle of Majesty",  # noqa: E501
+                    )
                     break
             else:
                 return False
@@ -330,9 +352,12 @@ class GlamourFeatures(Trait):
         self.mantle_of_majesty_active = True
         self.mantle_of_majesty_rounds = MANTLE_OF_MAJESTY_DURATION_ROUNDS
 
-        _log_line(ctx, f"{actor.name} activa Mantle of Majesty: apariencia ultraterrena 1min (conc), "
-                       f"Command como acción bonus sin slot. "
-                       f"Criaturas encantadas por ti fallan save automáticamente vs Command.")
+        _log_line(
+            ctx,
+            f"{actor.name} activa Mantle of Majesty: apariencia ultraterrena 1min (conc), "
+            f"Command como acción bonus sin slot. "
+            f"Criaturas encantadas por ti fallan save automáticamente vs Command.",
+        )
         return True
 
     def end_mantle_of_majesty(self, actor: Any, ctx: Any = None) -> None:
@@ -350,9 +375,11 @@ class GlamourFeatures(Trait):
 
     def can_unbreakable_majesty(self) -> bool:
         """¿Puede activar Unbreakable Majesty? (1/SR/LR, no activo)."""
-        return (self.unbreakable_majesty
-                and not self.unbreakable_majesty_active
-                and not self.unbreakable_majesty_used)
+        return (
+            self.unbreakable_majesty
+            and not self.unbreakable_majesty_active
+            and not self.unbreakable_majesty_used
+        )
 
     def execute_unbreakable_majesty(self, actor: Any, ctx: Any, rng: Any) -> bool:
         """Activa Unbreakable Majesty: Bonus Action, 1/SR/LR."""
@@ -369,8 +396,11 @@ class GlamourFeatures(Trait):
         self.unbreakable_majesty_active = True
         self.unbreakable_majesty_rounds = UNBREAKABLE_MAJESTY_DURATION_ROUNDS
 
-        _log_line(ctx, f"{actor.name} activa Unbreakable Majesty: presencia majestuosa 1min. "
-                       f"Primer golpe/atacante/turno → save CHA vs CD conjuro o falla.")
+        _log_line(
+            ctx,
+            f"{actor.name} activa Unbreakable Majesty: presencia majestuosa 1min. "
+            f"Primer golpe/atacante/turno → save CHA vs CD conjuro o falla.",
+        )
         return True
 
     def on_damage_taken(self, actor: Any, attacker: Any, ctx: Any, rng: Any) -> bool:
@@ -400,12 +430,18 @@ class GlamourFeatures(Trait):
             success = save_roll >= dc
 
             if not success:
-                _log_line(ctx, f"{attacker.name} golpea a {actor.name} (Unbreakable Majesty): "
-                               f"save CHA {save_roll} vs DC {dc} → FALLA, ataque falla")
+                _log_line(
+                    ctx,
+                    f"{attacker.name} golpea a {actor.name} (Unbreakable Majesty): "
+                    f"save CHA {save_roll} vs DC {dc} → FALLA, ataque falla",
+                )
                 return True  # Attack misses
             else:
-                _log_line(ctx, f"{attacker.name} golpea a {actor.name} (Unbreakable Majesty): "
-                               f"save CHA {save_roll} vs DC {dc} → éxito, ataque normal")
+                _log_line(
+                    ctx,
+                    f"{attacker.name} golpea a {actor.name} (Unbreakable Majesty): "
+                    f"save CHA {save_roll} vs DC {dc} → éxito, ataque normal",
+                )
         else:
             self._hits_this_turn[attacker_id] = hits + 1
 
@@ -422,7 +458,6 @@ def _rasgo(actor: Any) -> GlamourFeatures | None:
 def apply_glamour(pj, level=None, rng=None) -> GlamourFeatures:
     """Aplica College of Glamour al PJ (requiere nivel >= 3)."""
     from ..features import BardFeatures
-    from ..actions import BardicInspirationAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -439,16 +474,21 @@ def apply_glamour(pj, level=None, rng=None) -> GlamourFeatures:
     trait.unbreakable_majesty = lvl >= 14
 
     # --- Beguiling Magic: hook en spell cast ---
-    chain_hook(rasgo_bard, "on_spell_cast", lambda actor, spell, spell_school, spell_slot_used, ctx, rng: trait.trigger_beguiling_magic(actor, spell_school, spell_slot_used, ctx, rng))
+    chain_hook(
+        rasgo_bard,
+        "on_spell_cast",
+        lambda actor, spell, spell_school, spell_slot_used, ctx, rng: trait.trigger_beguiling_magic(
+            actor, spell_school, spell_slot_used, ctx, rng
+        ),
+    )
 
     # Mantle of Inspiration: hook en bonus action (nueva acción se añade abajo)
     # Mantle of Majesty: hook en bonus action + Command casting
     # Unbreakable Majesty: hook en bonus action + on_damage_taken
 
     # Añadir acciones
-    from .actions import (MantleOfInspirationAction,
-                          MantleOfMajestyAction,
-                          UnbreakableMajestyAction)
+    from .actions import MantleOfInspirationAction, MantleOfMajestyAction, UnbreakableMajestyAction
+
     if lvl >= 3:
         pj.actions = list(pj.actions) + [MantleOfInspirationAction()]
     if lvl >= 6:
@@ -460,11 +500,21 @@ def apply_glamour(pj, level=None, rng=None) -> GlamourFeatures:
     chain_hook(rasgo_bard, "on_damage_taken", trait.on_damage_taken)
 
     # Hook para Mantle of Majesty: Concentration check
-    chain_hook_void(rasgo_bard, "on_concentration_lost", lambda actor, ctx: trait.end_mantle_of_majesty(actor, ctx))
+    chain_hook_void(
+        rasgo_bard,
+        "on_concentration_lost",
+        lambda actor, ctx: trait.end_mantle_of_majesty(actor, ctx),
+    )
 
     # Hook para Command auto-fail save en Mantle of Majesty
     # Se necesita modificar el spell casting de Command
-    chain_hook(rasgo_bard, "on_spell_resolve", lambda actor, spell, target, ctx, rng: _glamour_command_autofail(trait, actor, spell, target, ctx, rng))
+    chain_hook(
+        rasgo_bard,
+        "on_spell_resolve",
+        lambda actor, spell, target, ctx, rng: _glamour_command_autofail(
+            trait, actor, spell, target, ctx, rng
+        ),
+    )
 
     # Spell preparation: always prepared spells
     # Charm Person, Mirror Image (level 3), Command (level 6)
@@ -474,17 +524,21 @@ def apply_glamour(pj, level=None, rng=None) -> GlamourFeatures:
     return trait
 
 
-def _glamour_command_autofail(trait: GlamourFeatures, actor: Any, spell: Any, target: Any,
-                               ctx: Any, rng: Any) -> bool:
-    """Hook: si casteo Command bajo Mantle of Majesty y objetivo está encantado por el bardo → auto-fail save."""
+def _glamour_command_autofail(
+    trait: GlamourFeatures, actor: Any, spell: Any, target: Any, ctx: Any, rng: Any
+) -> bool:
+    """Hook: si casteo Command bajo Mantle of Majesty y objetivo está encantado por el bardo → auto-fail save."""  # noqa: E501
     if not trait.mantle_of_majesty_active:
         return False
     if spell is None or getattr(spell, "name", "").lower() != "command":
         return False
     # Check if target is Charmed by this bard
     if target.has_condition(Condition.CHARMED):
-        # Check source of charm (simplificado: asumimos que si está charmed y el bardo tiene Mantle of Majesty activo, es por él)
-        _log_line(ctx, f"{actor.name} Mantle of Majesty: {target.name} está encantado → save automático fallido vs Command")
+        # Check source of charm (simplificado: asumimos que si está charmed y el bardo tiene Mantle of Majesty activo, es por él)  # noqa: E501
+        _log_line(
+            ctx,
+            f"{actor.name} Mantle of Majesty: {target.name} está encantado → save automático fallido vs Command",  # noqa: E501
+        )
         # Marcar para que el spell casting sepa que falló
         if not hasattr(target, "_glamour_autofail_command"):
             target._glamour_autofail_command = set()

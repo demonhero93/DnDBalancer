@@ -3,32 +3,36 @@ críticos, daño, impactos reaccionarios y represalias."""
 
 from __future__ import annotations
 
+import contextlib
 import random
 from types import SimpleNamespace
 from typing import Any
 
+from ...core.dice import RollMode, roll_d20, roll_dice  # noqa: F401
 from ...model.attack import Attack
 from ...model.combatant import Combatant
 from ...rules.conditions import remove_invisibility_on_action
+
 # Nombres parcheados por los tests en ESTE módulo; los hermanos los leen
 # por import diferido para que el parche llegue a su llamada.
 from ...rules.damage import apply_damage_modifiers, inflict_damage  # noqa: F401
-from ...core.dice import RollMode, roll_d20, roll_dice  # noqa: F401
 from ...rules.roll_modifiers import (
-    RANGED_COVER_AC_BONUS, attack_modifiers, effective_ac,
-    evaluar_d20, resolve_attack_range, romper_panache
+    RANGED_COVER_AC_BONUS,
+    attack_modifiers,
+    effective_ac,
+    evaluar_d20,
+    resolve_attack_range,
+    romper_panache,
 )
-from .attack_bonuses import (_actualizar_distancia, _bonus_defensivo,
-                             _renunciar_ventaja)
-from .attack_damage import (daño_base_arma, _resolver_dano_y_efectos,  # noqa: F401
-                            _tag_modificadores)
-from .attack_defense import (_bando_del, _repetir_d20_del_bando,
-                             _redirigir_del_bando)
+from .attack_bonuses import _actualizar_distancia, _bonus_defensivo, _renunciar_ventaja
+from .attack_damage import _resolver_dano_y_efectos, _tag_modificadores, daño_base_arma  # noqa: F401
+from .attack_defense import _bando_del, _redirigir_del_bando, _repetir_d20_del_bando
 from .attack_effects import _trigger_after_attack_roll
 
 
-def resolve_roll_mode(attacker: Combatant, target: Combatant,
-                      attack: Any = None, rng: Any = None) -> RollMode:
+def resolve_roll_mode(
+    attacker: Combatant, target: Combatant, attack: Any = None, rng: Any = None
+) -> RollMode:
     """Resuelve el modo de tirada por reglas (5e).
 
     Fuente única: :func:`dnd_sim.rules.roll_modifiers.attack_modifiers` (indicadores
@@ -53,7 +57,7 @@ def resolve_roll_mode(attacker: Combatant, target: Combatant,
 
 
 def _mode_tag(mode: RollMode, result, reason: str = "") -> str:
-    """ Sufijo de log con el modo de tirada y su motivo."""
+    """Sufijo de log con el modo de tirada y su motivo."""
     if mode == RollMode.ADVANTAGE:
         tag = f" (ventaja: {result.rolls[0]}, {result.rolls[1]} -> {result.value}"
         return f"{tag}; {reason})" if reason else f"{tag})"
@@ -65,9 +69,9 @@ def _mode_tag(mode: RollMode, result, reason: str = "") -> str:
     return ""
 
 
-def _defensa_del_bando(target: Any, attacker: Any, rango: Any, *,
-                       total: int, ca: int, ctx: Any,
-                       rng: Any) -> Any:
+def _defensa_del_bando(
+    target: Any, attacker: Any, rango: Any, *, total: int, ca: int, ctx: Any, rng: Any
+) -> Any:
     """CA extra y resistencia que el bando del defensor aporta a este golpe.
 
     Extiende el punto de consulta de CA (``_bonus_defensivo``) a los
@@ -81,6 +85,7 @@ def _defensa_del_bando(target: Any, attacker: Any, rango: Any, *,
     if target is None:
         return None
     from ...rules.traits import hooks
+
     ac_extra = 0
     resistencia = False
     for criatura in _bando_del(target, ctx):
@@ -89,22 +94,20 @@ def _defensa_del_bando(target: Any, attacker: Any, rango: Any, *,
             continue
         for rasgo in hooks(traits, "defensa_ante_ataque"):
             resultado = rasgo.defensa_ante_ataque(
-                target, attacker, rango, total=total, ca=ca,
-                ctx=ctx, rng=rng)
+                target, attacker, rango, total=total, ca=ca, ctx=ctx, rng=rng
+            )
             if resultado is None:
                 continue
             ac_extra += int(getattr(resultado, "ac_extra", 0) or 0)
-            resistencia = resistencia or bool(
-                getattr(resultado, "resistencia", False))
+            resistencia = resistencia or bool(getattr(resultado, "resistencia", False))
     if ac_extra <= 0 and not resistencia:
         return None
-    return SimpleNamespace(ac_extra=max(0, ac_extra),
-                           resistencia=resistencia)
+    return SimpleNamespace(ac_extra=max(0, ac_extra), resistencia=resistencia)
 
 
-def _oportunidad_contra_bando(target: Any, attacker: Any, *,
-                              ctx: Any = None, rng: Any = None,
-                              log: Any = None) -> None:
+def _oportunidad_contra_bando(
+    target: Any, attacker: Any, *, ctx: Any = None, rng: Any = None, log: Any = None
+) -> None:
     """Hold the Line (Cavalier): reacción del bando tras un ataque con tirada.
 
     Duck-typing SIN entrada en ``HOOK_NAMES`` (patrón
@@ -135,14 +138,13 @@ def _pre_resolve_attack_range(attacker: Any, atk: Any, ctx: Any, rng: Any) -> No
     """
     if attacker is None or atk is None or ctx is None or rng is None:
         return
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "pre_resolve_attack_range", None)
         if callable(metodo):
             metodo(attacker, atk, ctx=ctx, rng=rng)
 
 
-def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any,
-                      ctx: Any, rng: Any) -> Any:
+def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any, ctx: Any, rng: Any) -> Any:
     """Primer resultado no-None de ``sustituir_ataque`` de los rasgos.
 
     Duck-typing (patrón ``resolver_maestria``, sin hook HOOK_NAMES): cada
@@ -153,7 +155,7 @@ def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any,
     define o todos devuelven ``None``, devuelve ``None`` **sin consumir
     RNG**: el flujo posterior es idéntico al de siempre.
     """
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "sustituir_ataque", None)
         if metodo is None:
             continue
@@ -163,8 +165,9 @@ def _sustituir_ataque(attacker: Any, target: Any, atk: Any, rango: Any,
     return None
 
 
-def _redirigir_antes_de_tirada(target: Any, attacker: Any, atk: Any,
-                                ctx: Any, rng: Any, log: Any) -> Any:
+def _redirigir_antes_de_tirada(
+    target: Any, attacker: Any, atk: Any, ctx: Any, rng: Any, log: Any
+) -> Any:
     """Primer objetivo no-None de ``redirigir_ataque_antes_de_tirada``.
 
     Duck-typing (patrón ``_sustituir_ataque``, sin hook HOOK_NAMES): cada
@@ -173,7 +176,7 @@ def _redirigir_antes_de_tirada(target: Any, attacker: Any, atk: Any,
     el nuevo objetivo o ``None``; sin rasgos que lo definan no hay RNG ni
     cambio de flujo.
     """
-    for rasgo in (getattr(target, "traits", None) or []):
+    for rasgo in getattr(target, "traits", None) or []:
         metodo = getattr(rasgo, "redirigir_ataque_antes_de_tirada", None)
         if metodo is None:
             continue
@@ -183,9 +186,20 @@ def _redirigir_antes_de_tirada(target: Any, attacker: Any, atk: Any,
     return None
 
 
-def _decidir_maniobra(attacker: Any, target: Any, atk: Any, rango: Any, *,
-                      roll: int, total: int, ca: int, hit: bool,
-                      ctx: Any, rng: Any, log: Any) -> tuple[bool, int]:
+def _decidir_maniobra(
+    attacker: Any,
+    target: Any,
+    atk: Any,
+    rango: Any,
+    *,
+    roll: int,
+    total: int,
+    ca: int,
+    hit: bool,
+    ctx: Any,
+    rng: Any,
+    log: Any,
+) -> tuple[bool, int]:
     """Punto ÚNICO de decisión de maniobras por ataque (Battle Master).
 
     Duck-typing (patrón ``_sustituir_ataque``, sin hook HOOK_NAMES): el
@@ -200,21 +214,41 @@ def _decidir_maniobra(attacker: Any, target: Any, atk: Any, rango: Any, *,
     no lo vuelve a consultar (simplificación documentada). Sin rasgos
     que lo definan devuelve los valores recibidos **sin consumir RNG**.
     """
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "decidir_maniobra", None)
         if metodo is None:
             continue
-        hit, total = metodo(attacker, target, atk, rango, roll=roll,
-                            total=total, ca=ca, hit=hit, ctx=ctx, rng=rng,
-                            log=log)
+        hit, total = metodo(
+            attacker,
+            target,
+            atk,
+            rango,
+            roll=roll,
+            total=total,
+            ca=ca,
+            hit=hit,
+            ctx=ctx,
+            rng=rng,
+            log=log,
+        )
         break
     return hit, total
 
 
-def _decidir_homing_strike(attacker: Any, target: Any, atk: Any,
-                           rango: Any, *, roll: int, total: int, ca: int,
-                           hit: bool, ctx: Any, rng: Any,
-                           log: Any) -> tuple[bool, int]:
+def _decidir_homing_strike(
+    attacker: Any,
+    target: Any,
+    atk: Any,
+    rango: Any,
+    *,
+    roll: int,
+    total: int,
+    ca: int,
+    hit: bool,
+    ctx: Any,
+    rng: Any,
+    log: Any,
+) -> tuple[bool, int]:
     """Homing Strikes (Soulknife 9): dado psiónico a una hoja fallida.
 
     Duck-typing (sin hook HOOK_NAMES): el primer rasgo del atacante que
@@ -222,21 +256,42 @@ def _decidir_homing_strike(attacker: Any, target: Any, atk: Any,
     el fallo en impacto. Sin rasgo que lo defina devuelve los valores sin
     consumir RNG.
     """
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "decidir_homing_strike", None)
         if metodo is None:
             continue
-        hit, total = metodo(attacker, target, atk, rango, roll=roll,
-                            total=total, ca=ca, hit=hit, ctx=ctx, rng=rng,
-                            log=log)
+        hit, total = metodo(
+            attacker,
+            target,
+            atk,
+            rango,
+            roll=roll,
+            total=total,
+            ca=ca,
+            hit=hit,
+            ctx=ctx,
+            rng=rng,
+            log=log,
+        )
         break
     return hit, total
 
 
-def _decidir_master_duelist(attacker: Any, target: Any, atk: Any,
-                            rango: Any, *, roll: int, total: int, ca: int,
-                            hit: bool, mode: Any, ctx: Any, rng: Any,
-                            log: Any):
+def _decidir_master_duelist(
+    attacker: Any,
+    target: Any,
+    atk: Any,
+    rango: Any,
+    *,
+    roll: int,
+    total: int,
+    ca: int,
+    hit: bool,
+    mode: Any,
+    ctx: Any,
+    rng: Any,
+    log: Any,
+):
     """Master Duelist (Swashbuckler 17): repite un fallo con Ventaja.
 
     Duck-typing: el primer rasgo del atacante que define
@@ -244,21 +299,43 @@ def _decidir_master_duelist(attacker: Any, target: Any, atk: Any,
     ``(hit, total, roll, crit, fallo_natural)`` o ``None``. Se consulta
     antes de Stroke of Luck y sin rasgo no consume RNG.
     """
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "decidir_master_duelist", None)
         if metodo is None:
             continue
-        resultado = metodo(attacker, target, atk, rango, roll=roll,
-                           total=total, ca=ca, hit=hit, mode=mode,
-                           ctx=ctx, rng=rng, log=log)
+        resultado = metodo(
+            attacker,
+            target,
+            atk,
+            rango,
+            roll=roll,
+            total=total,
+            ca=ca,
+            hit=hit,
+            mode=mode,
+            ctx=ctx,
+            rng=rng,
+            log=log,
+        )
         if resultado is not None:
             return resultado
     return None
 
 
-def _golpe_de_suerte(attacker: Any, target: Any, atk: Any, rango: Any, *,
-                     roll: int, total: int, ca: int, hit: bool,
-                     ctx: Any, rng: Any, log: Any):
+def _golpe_de_suerte(
+    attacker: Any,
+    target: Any,
+    atk: Any,
+    rango: Any,
+    *,
+    roll: int,
+    total: int,
+    ca: int,
+    hit: bool,
+    ctx: Any,
+    rng: Any,
+    log: Any,
+):
     """Stroke of Luck (Pícaro, 20): convierte un fallo en un 20 natural.
 
     Duck-typing: el primer rasgo que define
@@ -267,20 +344,31 @@ def _golpe_de_suerte(attacker: Any, target: Any, atk: Any, rango: Any, *,
     Se consulta tras ``_decidir_maniobra`` y antes del crítico
     automático. Sin rasgo que lo defina, ni consulta ni RNG.
     """
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "golpe_de_suerte", None)
         if metodo is None:
             continue
-        resultado = metodo(attacker, target, atk, rango, roll=roll,
-                           total=total, ca=ca, hit=hit, ctx=ctx, rng=rng,
-                           log=log)
+        resultado = metodo(
+            attacker,
+            target,
+            atk,
+            rango,
+            roll=roll,
+            total=total,
+            ca=ca,
+            hit=hit,
+            ctx=ctx,
+            rng=rng,
+            log=log,
+        )
         if resultado is not None:
             return resultado
     return None
 
 
-def _reducir_dano_recibido(target: Any, attacker: Any, rango: Any, dmg: int,
-                           *, ctx: Any, rng: Any, log: Any) -> int:
+def _reducir_dano_recibido(
+    target: Any, attacker: Any, rango: Any, dmg: int, *, ctx: Any, rng: Any, log: Any
+) -> int:
     """Primer resultado de ``reducir_dano_recibido`` de los rasgos del OBJETIVO.
 
     Duck-typing (patrón ``_sustituir_ataque``, sin hook HOOK_NAMES): cada
@@ -290,7 +378,7 @@ def _reducir_dano_recibido(target: Any, attacker: Any, rango: Any, dmg: int,
     llama justo ANTES de ``inflict_damage``, cuando el golpe ya impactó.
     Sin rasgos que lo definan devuelve ``dmg`` **sin consumir RNG**.
     """
-    for rasgo in (getattr(target, "traits", None) or []):
+    for rasgo in getattr(target, "traits", None) or []:
         metodo = getattr(rasgo, "reducir_dano_recibido", None)
         if metodo is None:
             continue
@@ -298,8 +386,9 @@ def _reducir_dano_recibido(target: Any, attacker: Any, rango: Any, dmg: int,
     return dmg
 
 
-def _reaccionar_al_fallo(target: Any, attacker: Any, rango: Any, *,
-                         ctx: Any, rng: Any, log: Any) -> None:
+def _reaccionar_al_fallo(
+    target: Any, attacker: Any, rango: Any, *, ctx: Any, rng: Any, log: Any
+) -> None:
     """Primer ``reaccionar_al_fallo`` de los rasgos del OBJETIVO (Riposte).
 
     Duck-typing (patrón ``_reducir_dano_recibido``, sin hook HOOK_NAMES):
@@ -309,7 +398,7 @@ def _reaccionar_al_fallo(target: Any, attacker: Any, rango: Any, *,
     le llama tras la rama de fallo de :func:`attack_roll`. Sin rasgos
     que lo definan **no se consume RNG**.
     """
-    for rasgo in (getattr(target, "traits", None) or []):
+    for rasgo in getattr(target, "traits", None) or []:
         metodo = getattr(rasgo, "reaccionar_al_fallo", None)
         if metodo is None:
             continue
@@ -318,9 +407,14 @@ def _reaccionar_al_fallo(target: Any, attacker: Any, rango: Any, *,
 
 
 def _preparar_tirada(
-        attacker: Combatant, target: Combatant, atk: Attack,
-        rng: random.Random, log: list[str] | None, ctx: Any,
-        allow_friendly: bool) -> Any:
+    attacker: Combatant,
+    target: Combatant,
+    atk: Attack,
+    rng: random.Random,
+    log: list[str] | None,
+    ctx: Any,
+    allow_friendly: bool,
+) -> Any:
     """Guardas, rango, distancia, sustitución y modificadores del ataque.
 
     Devuelve ``(rango, target, modifiers, mode, renuncia, sustituido)``.
@@ -337,10 +431,8 @@ def _preparar_tirada(
     # la tirada falle: basta con haber atacado). Lo limpie ``begin_turn``.
     state = getattr(attacker, "state", None)
     if state is not None:
-        try:
+        with contextlib.suppress(Exception):
             state.attacked_this_turn = True
-        except Exception:
-            pass
     # (1) Hook: permite a los rasgos modificar el ataque antes de resolver rango.
     _pre_resolve_attack_range(attacker, atk, ctx, rng)
     # (1) Rango resuelto.
@@ -367,8 +459,7 @@ def _preparar_tirada(
     # (Parry: «must see the attacker»), y a partir de aquí deja de estar
     # invisible (# TODO: también al lanzar un hechizo o al usar Enlarge;
     # hoy solo la rompe un ataque).
-    modifiers = attack_modifiers(attacker, target, atk, rango, ctx=ctx,
-                                 rng=rng)
+    modifiers = attack_modifiers(attacker, target, atk, rango, ctx=ctx, rng=rng)
     mode = modifiers.mode
     # (4b) Rapid Strike (Samurai, A4): con ventaja neta el rasgo puede
     # renunciar a la ventaja antes del d20 a cambio de un ataque
@@ -382,10 +473,22 @@ def _preparar_tirada(
 
 
 def _resolver_defensas(
-        target: Combatant, attacker: Combatant, atk: Attack, rango: Any,
-        mode: Any, ctx: Any, rng: random.Random, log: list[str] | None,
-        roll: int, total: int, crit: bool, fallo_natural: bool,
-        ca_efectiva: int, bonus_total: int, auto_crit: bool) -> Any:
+    target: Combatant,
+    attacker: Combatant,
+    atk: Attack,
+    rango: Any,
+    mode: Any,
+    ctx: Any,
+    rng: random.Random,
+    log: list[str] | None,
+    roll: int,
+    total: int,
+    crit: bool,
+    fallo_natural: bool,
+    ca_efectiva: int,
+    bonus_total: int,
+    auto_crit: bool,
+) -> Any:
     """Pasos 5-6b: CA, reacciones del bando defensor y maniobras.
 
     Devuelve ``(target, roll, total, crit, fallo_natural, ca_efectiva,
@@ -395,18 +498,15 @@ def _resolver_defensas(
     if getattr(getattr(target, "state", None), "at_range", False):
         recibidos = getattr(ctx, "attacks_at_range", None) if ctx is not None else None
         if recibidos is not None:
-            try:
+            with contextlib.suppress(Exception):
                 recibidos.append(1)
-            except Exception:
-                pass
     # (6) Bonificador de CA del defensor (Parry): solo se le pregunta si el
     # ataque iba a entrar y no es crítico (un 20 natural acierta siempre,
     # así que el rasgo no tendría nada que hacer). Como la tirada y la CA
     # se le pasan, el rasgo solo gasta su reacción si con eso el golpe
     # falla.
     if not fallo_natural and not crit and total >= ca_efectiva:
-        extra_ca = _bonus_defensivo(target, attacker, rango, total,
-                                    ca_efectiva, ctx, rng)
+        extra_ca = _bonus_defensivo(target, attacker, rango, total, ca_efectiva, ctx, rng)
         if extra_ca:
             ca_efectiva += extra_ca
     # Warding Maneuver (Cavalier): el bando del defensor (él mismo o
@@ -416,9 +516,9 @@ def _resolver_defensas(
     # 1 natural no consulta.
     resistencia_defensor = False
     if crit or (not fallo_natural and total >= ca_efectiva):
-        defensa = _defensa_del_bando(target, attacker, rango,
-                                     total=total, ca=ca_efectiva,
-                                     ctx=ctx, rng=rng)
+        defensa = _defensa_del_bando(
+            target, attacker, rango, total=total, ca=ca_efectiva, ctx=ctx, rng=rng
+        )
         if defensa is not None:
             resistencia_defensor = bool(defensa.resistencia)
             if not crit and defensa.ac_extra:
@@ -431,8 +531,8 @@ def _resolver_defensas(
     # daño ni efectos de impacto (la línea siguiente recalcula ``hit``).
     if crit or (not fallo_natural and total >= ca_efectiva):
         repetido = _repetir_d20_del_bando(
-            target, attacker, rango, bonus=bonus_total,
-            ctx=ctx, rng=rng, atk=atk, log=log)
+            target, attacker, rango, bonus=bonus_total, ctx=ctx, rng=rng, atk=atk, log=log
+        )
         if repetido is not None:
             roll, total, crit, fallo_natural = repetido
     # Cloud Rune (Rune Knight): si el golpe sigue entrando, el bando
@@ -442,7 +542,8 @@ def _resolver_defensas(
     # y el daño de abajo se aplica a ``target``, que pasa a ser él).
     if crit or (not fallo_natural and total >= ca_efectiva):
         redirigido = _redirigir_del_bando(
-            target, attacker, rango, ctx=ctx, rng=rng, atk=atk, log=log)
+            target, attacker, rango, ctx=ctx, rng=rng, atk=atk, log=log
+        )
         if redirigido is not None:
             target = redirigido
             ca_efectiva = effective_ac(target)
@@ -451,27 +552,67 @@ def _resolver_defensas(
     # conocer la tirada y ANTES de aplicar efectos. Puede corregir el
     # total y el impacto (Precision); sin rasgo que lo defina el flujo
     # es idéntico y no consume RNG.
-    hit, total = _decidir_maniobra(attacker, target, atk, rango,
-                                   roll=roll, total=total, ca=ca_efectiva,
-                                   hit=hit, ctx=ctx, rng=rng, log=log)
+    hit, total = _decidir_maniobra(
+        attacker,
+        target,
+        atk,
+        rango,
+        roll=roll,
+        total=total,
+        ca=ca_efectiva,
+        hit=hit,
+        ctx=ctx,
+        rng=rng,
+        log=log,
+    )
     # Homing Strikes (Soulknife): corrige un fallo con la hoja psíquica.
     # Sin rasgo que lo defina, mismo flujo y cero RNG.
-    hit, total = _decidir_homing_strike(attacker, target, atk, rango,
-                                        roll=roll, total=total,
-                                        ca=ca_efectiva, hit=hit, ctx=ctx,
-                                        rng=rng, log=log)
+    hit, total = _decidir_homing_strike(
+        attacker,
+        target,
+        atk,
+        rango,
+        roll=roll,
+        total=total,
+        ca=ca_efectiva,
+        hit=hit,
+        ctx=ctx,
+        rng=rng,
+        log=log,
+    )
     # Master Duelist (Swashbuckler): un fallo se repite con Ventaja antes
     # de Stroke of Luck. Sin rasgo, mismo flujo y cero RNG.
     duelo = _decidir_master_duelist(
-        attacker, target, atk, rango, roll=roll, total=total,
-        ca=ca_efectiva, hit=hit, mode=mode, ctx=ctx, rng=rng, log=log)
+        attacker,
+        target,
+        atk,
+        rango,
+        roll=roll,
+        total=total,
+        ca=ca_efectiva,
+        hit=hit,
+        mode=mode,
+        ctx=ctx,
+        rng=rng,
+        log=log,
+    )
     if duelo is not None:
         hit, total, roll, crit, fallo_natural = duelo
     # Golpe de Suerte (Pícaro, 20): un fallo puede convertirse en 20
     # natural (crítico si impacta). Sin rasgo, ni consulta ni RNG.
-    suerte = _golpe_de_suerte(attacker, target, atk, rango, roll=roll,
-                              total=total, ca=ca_efectiva, hit=hit,
-                              ctx=ctx, rng=rng, log=log)
+    suerte = _golpe_de_suerte(
+        attacker,
+        target,
+        atk,
+        rango,
+        roll=roll,
+        total=total,
+        ca=ca_efectiva,
+        hit=hit,
+        ctx=ctx,
+        rng=rng,
+        log=log,
+    )
     if suerte is not None:
         hit, total, crit = suerte
     # Crítico automático (objetivo paralizado o inconsciente a cuerpo a
@@ -479,20 +620,26 @@ def _resolver_defensas(
     # crítico; un 1 natural sigue fallando.
     if hit and auto_crit:
         crit = True
-    return (target, roll, total, crit, fallo_natural, ca_efectiva,
-            resistencia_defensor, hit)
+    return (target, roll, total, crit, fallo_natural, ca_efectiva, resistencia_defensor, hit)
 
 
 def _efectos_tras_tirada(
-        attacker: Combatant, target: Combatant, atk: Attack, hit: bool,
-        dmg: int | None, rango: Any, renuncia: bool, ctx: Any,
-        rng: random.Random, log: list[str] | None) -> None:
+    attacker: Combatant,
+    target: Combatant,
+    atk: Attack,
+    hit: bool,
+    dmg: int | None,
+    rango: Any,
+    renuncia: bool,
+    ctx: Any,
+    rng: random.Random,
+    log: list[str] | None,
+) -> None:
     """Maestrías, disparadores posteriores y contraataques del ataque."""
     # Reacción del defensor al FALLO de la tirada (p. ej. Riposte del
     # Battle Master): duck-typing sobre el OBJETIVO, igual que Parry.
     if not hit:
-        _reaccionar_al_fallo(target, attacker, rango, ctx=ctx, rng=rng,
-                             log=log)
+        _reaccionar_al_fallo(target, attacker, rango, ctx=ctx, rng=rng, log=log)
     # Tras resolver la tirada (acierte o falle): p. ej. el ataque extra de
     # las Garras del Path of the Beast, que se dispara «cuando atacas con
     # ellas», no solo cuando impactan.
@@ -500,12 +647,11 @@ def _efectos_tras_tirada(
     # ella no invocan nada → cero coste y cero RNG).
     if str(getattr(atk, "mastery", "") or "").strip():
         from ...rules.mastery import al_acertar, al_fallar
+
         if hit:
-            al_acertar(attacker, target, atk, damage=dmg, rango=rango,
-                       ctx=ctx, rng=rng, log=log)
+            al_acertar(attacker, target, atk, damage=dmg, rango=rango, ctx=ctx, rng=rng, log=log)
         else:
-            al_fallar(attacker, target, atk, rango=rango, ctx=ctx,
-                      rng=rng, log=log)
+            al_fallar(attacker, target, atk, rango=rango, ctx=ctx, rng=rng, log=log)
     _trigger_after_attack_roll(attacker, target, atk, hit, log, ctx, rng)
     # Panache (Swashbuckler): un ataque de un compañero, acierte o falle,
     # termina la marca DESPUÉS de resolverlo.
@@ -524,10 +670,16 @@ def _efectos_tras_tirada(
         attack_roll(attacker, target, atk, rng, log, ctx=ctx)
 
 
-def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
-                rng: random.Random, log: list[str] | None = None,
-                verbose: bool = False, ctx: Any = None,
-                allow_friendly: bool = False) -> Any:
+def attack_roll(
+    attacker: Combatant,
+    target: Combatant,
+    atk: Attack,
+    rng: random.Random,
+    log: list[str] | None = None,
+    verbose: bool = False,
+    ctx: Any = None,
+    allow_friendly: bool = False,
+) -> Any:
     """Resuelve un ataque.
 
     Secuencia (documentada):
@@ -557,7 +709,8 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     hay) en el paso 2b; en ese caso no tira d20 y devuelve ese objeto.
     """
     rango, target, modifiers, mode, renuncia, sustituido = _preparar_tirada(
-        attacker, target, atk, rng, log, ctx, allow_friendly)
+        attacker, target, atk, rng, log, ctx, allow_friendly
+    )
     if sustituido is not None:
         return sustituido
     # (4) Tirada.
@@ -571,11 +724,25 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     crit, fallo_natural = evaluar_d20(roll, attacker, atk)
     # (5) CA efectiva (cobertura a distancia).
     ca_efectiva = effective_ac(target)
-    (target, roll, total, crit, fallo_natural, ca_efectiva,
-     resistencia_defensor, hit) = _resolver_defensas(
-        target, attacker, atk, rango, mode, ctx, rng, log, roll, total,
-        crit, fallo_natural, ca_efectiva, bonus + modifiers.bonus,
-        modifiers.auto_crit_on_hit)
+    (target, roll, total, crit, fallo_natural, ca_efectiva, resistencia_defensor, hit) = (
+        _resolver_defensas(
+            target,
+            attacker,
+            atk,
+            rango,
+            mode,
+            ctx,
+            rng,
+            log,
+            roll,
+            total,
+            crit,
+            fallo_natural,
+            ca_efectiva,
+            bonus + modifiers.bonus,
+            modifiers.auto_crit_on_hit,
+        )
+    )
     # (7) Termina la invisibilidad del atacante («until it attacks»), ya
     # resuelto el golpe: mientras existía no se le podía ver (Parry).
     if remove_invisibility_on_action(attacker) and log is not None:
@@ -584,17 +751,34 @@ def attack_roll(attacker: Combatant, target: Combatant, atk: Attack,
     dmg = None
     if hit:
         dmg = _resolver_dano_y_efectos(
-            attacker, target, atk, rango, crit, roll, result, bonus, total,
-            mode, modifiers, ca_efectiva, resistencia_defensor, ctx, rng,
-            log, log_enabled)
+            attacker,
+            target,
+            atk,
+            rango,
+            crit,
+            roll,
+            result,
+            bonus,
+            total,
+            mode,
+            modifiers,
+            ca_efectiva,
+            resistencia_defensor,
+            ctx,
+            rng,
+            log,
+            log_enabled,
+        )
 
     elif log_enabled:
         mode_tag = _mode_tag(mode, result, modifiers.reason())
-        ca_tag = (f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
-                  if getattr(getattr(target, "state", None), "at_range", False) else "")
-        log.append(f"  {attacker.name} -> {target.name} con {atk.name}: "
-                   f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}, falla")
-    _efectos_tras_tirada(attacker, target, atk, hit, dmg, rango, renuncia,
-                         ctx, rng, log)
-
-
+        ca_tag = (
+            f" (+{RANGED_COVER_AC_BONUS} cobertura a distancia)"
+            if getattr(getattr(target, "state", None), "at_range", False)
+            else ""
+        )
+        log.append(
+            f"  {attacker.name} -> {target.name} con {atk.name}: "
+            f"{roll}{mode_tag}+{bonus}={total} vs CA {ca_efectiva}{ca_tag}, falla"
+        )
+    _efectos_tras_tirada(attacker, target, atk, hit, dmg, rango, renuncia, ctx, rng, log)

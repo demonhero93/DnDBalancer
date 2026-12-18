@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..shared import clamp, proficiency_bonus, fighter_extra_attacks
+from ..shared import clamp, proficiency_bonus
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -251,8 +251,7 @@ def fighting_spirit_temp_hp(level: int) -> int:
 
 
 #: Pool de runas de Rune Knight (TCE). El orden fija la muestra.
-RUNES: tuple[str, ...] = ("cloud", "fire", "frost", "hill", "stone",
-                           "storm")
+RUNES: tuple[str, ...] = ("cloud", "fire", "frost", "hill", "stone", "storm")
 
 
 #: Nivel en el que el Fighter gana cada feature (PHB 2024).

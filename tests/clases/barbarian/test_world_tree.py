@@ -1,4 +1,4 @@
-﻿"""Features de la subclase Path of the World Tree del bárbaro (PHB 2024).
+"""Features de la subclase Path of the World Tree del bárbaro (PHB 2024).
 
 Cubre la tabla de rasgos, Vitality Surge (PV temporales), Life-Giving
 Force (curación con pick y sin candidatos sin RNG), Battering Roots
@@ -6,30 +6,33 @@ Force (curación con pick y sin candidatos sin RNG), Battering Roots
 inferiores, los campos nuevos de Attack (no regresión) y la
 reproducibilidad con semilla fija.
 """
+
 from __future__ import annotations
 
+from functools import partial
 
 from dnd_sim import (
-    Attack, apply_barbarian, apply_class, rage_damage,
+    Attack,
+    apply_barbarian,
+    apply_class,
+    rage_damage,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.core.randomness import pick as pick_real
 from dnd_sim.rules.classes.barbarian import BARBARIAN_CLASS
 from dnd_sim.rules.classes.barbarian.subclasses import world_tree as wt
 from dnd_sim.rules.classes.barbarian.subclasses.world_tree import (
-    WORLD_TREE_FEATURES, WorldTreeFeatures, apply_world_tree,
+    WORLD_TREE_FEATURES,
+    WorldTreeFeatures,
+    apply_world_tree,
 )
 from dnd_sim.rules.conditions import Condition
-
-
-from functools import partial
-
-from helpers import barbaro_1 as _barbaro, ctx_1 as _ctx
-
-
-from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion
 from helpers import aliado as _aliado_factory
-
+from helpers import barbaro_1 as _barbaro
+from helpers import ctx_1 as _ctx
+from helpers import furia_de, stub_salvacion
+from helpers import mon_1 as _mon
+from helpers import pj_1 as _pj
 
 _aliado = partial(_aliado_factory, perfil="sin_armas")
 
@@ -37,10 +40,6 @@ _aliado = partial(_aliado_factory, perfil="sin_armas")
 def _wild(pj, level):
     apply_barbarian(pj, level=level)
     return apply_world_tree(pj, level=level)
-
-
-
-
 
 
 _furia = furia_de(_wild)
@@ -52,6 +51,7 @@ def _elige_candidato():
             if opcion is not None:
                 return opcion
         return pick_real(rng, opciones)
+
     return espia
 
 
@@ -60,6 +60,7 @@ def _decision(valor):
         if opciones == ("no", "si"):
             return valor
         return pick_real(rng, opciones)
+
     return espia
 
 
@@ -67,6 +68,7 @@ _salvacion = stub_salvacion
 
 
 # --- Tabla y aplicación ------------------------------------------------------
+
 
 def test_world_tree_features_por_nivel():
     assert WORLD_TREE_FEATURES == {
@@ -79,6 +81,7 @@ def test_world_tree_features_por_nivel():
 
 def test_apply_requiere_clase_barbara():
     import pytest
+
     with pytest.raises(ValueError, match="apply_barbarian"):
         apply_world_tree(_pj())
 
@@ -104,6 +107,7 @@ def test_apply_class_registra_world_tree():
 
 
 # --- Vitality Surge -------------------------------------------------------------
+
 
 def test_vitality_surge_da_pv_temporales_iguales_al_nivel():
     pj = _pj(level=5)
@@ -136,6 +140,7 @@ def test_vitality_surge_no_se_activa_por_debajo_del_nivel_3():
 
 
 # --- Life-Giving Force ------------------------------------------------------------
+
 
 def test_life_giving_cura_con_rage_damage_d6_y_loguea(monkeypatch):
     llamadas = []
@@ -208,9 +213,12 @@ def test_life_giving_sin_candidatos_no_consume_rng(monkeypatch):
 
     monkeypatch.setattr(wt, "pick", espia)
     monkeypatch.setattr(
-        wt, "roll_dice",
+        wt,
+        "roll_dice",
         lambda expr, rng, crit=False: (_ for _ in ()).throw(
-            AssertionError("no debería tirar dados sin candidatos")))
+            AssertionError("no debería tirar dados sin candidatos")
+        ),
+    )
     pj = _pj(level=5)
     sano = _aliado(level=5, hp=500)
     arbol, _barb, ctx = _furia(pj, 5, seed=2)
@@ -219,9 +227,9 @@ def test_life_giving_sin_candidatos_no_consume_rng(monkeypatch):
 
 
 def test_life_giving_solo_con_furia_activa(monkeypatch):
-    monkeypatch.setattr(wt, "pick",
-                        lambda rng, opts: (_ for _ in ()).throw(
-                            AssertionError("sin Furia no hay pick")))
+    monkeypatch.setattr(
+        wt, "pick", lambda rng, opts: (_ for _ in ()).throw(AssertionError("sin Furia no hay pick"))
+    )
     pj = _pj(level=5)
     aliado = _aliado(level=5, hp=100)
     arbol = _wild(pj, 5)  # sin activar Furia
@@ -231,9 +239,9 @@ def test_life_giving_solo_con_furia_activa(monkeypatch):
 
 
 def test_life_giving_solo_en_turno_propio(monkeypatch):
-    monkeypatch.setattr(wt, "pick",
-                        lambda rng, opts: (_ for _ in ()).throw(
-                            AssertionError("turno ajeno no cura")))
+    monkeypatch.setattr(
+        wt, "pick", lambda rng, opts: (_ for _ in ()).throw(AssertionError("turno ajeno no cura"))
+    )
     pj = _pj(level=5)
     aliado = _aliado(level=5, hp=100)
     arbol, _barb, _ctx_ = _furia(pj, 5, seed=2)
@@ -255,6 +263,7 @@ def test_life_giving_respeta_la_decision_de_no_curar(monkeypatch):
 
 # --- Battering Roots: Topple -------------------------------------------------------
 
+
 def test_topple_derriba_si_falla_la_salvacion_de_con(monkeypatch):
     llamadas = []
     monkeypatch.setattr(wt, "pick", _decision("si"))
@@ -264,8 +273,9 @@ def test_topple_derriba_si_falla_la_salvacion_de_con(monkeypatch):
     atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"})
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    bonus = arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                                      ctx=ctx, rng=ctx.rng, atk=atk)
+    bonus = arbol.extra_attack_damage(
+        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk
+    )
     assert bonus == 0
     dc_esperada = 8 + pj.proficiency + pj.abilities.mod("str")
     assert llamadas == [("con", dc_esperada)]
@@ -280,8 +290,7 @@ def test_topple_no_derriba_si_supera_la_salvacion(monkeypatch):
     atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"})
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     assert Condition.PRONE not in objetivo.conditions.active()
 
 
@@ -294,12 +303,22 @@ def test_topple_solo_con_armas_pesadas_o_versatiles(monkeypatch):
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
     arbol.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng,
-        atk=Attack("Daga", "1d4", ability="str"))
+        pj,
+        objetivo,
+        AttackRange.MELEE,
+        ctx=ctx,
+        rng=ctx.rng,
+        atk=Attack("Daga", "1d4", ability="str"),
+    )
     assert llamadas == []
     arbol.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng,
-        atk=Attack("Lanza", "1d6", ability="str", properties={"versatile"}))
+        pj,
+        objetivo,
+        AttackRange.MELEE,
+        ctx=ctx,
+        rng=ctx.rng,
+        atk=Attack("Lanza", "1d6", ability="str", properties={"versatile"}),
+    )
     assert len(llamadas) == 1
     assert Condition.PRONE in objetivo.conditions.active()
 
@@ -310,12 +329,12 @@ def test_topple_solo_en_cuerpo_a_cuerpo(monkeypatch):
     monkeypatch.setattr(wt, "saving_throw", _salvacion(False, llamadas))
     pj = _pj(level=10)
     objetivo = _mon()
-    atk = Attack("Jabalina", "1d6", ability="str", properties={"heavy"},
-                 range_type=AttackRange.RANGED)
+    atk = Attack(
+        "Jabalina", "1d6", ability="str", properties={"heavy"}, range_type=AttackRange.RANGED
+    )
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.RANGED,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.RANGED, ctx=ctx, rng=ctx.rng, atk=atk)
     assert llamadas == []
 
 
@@ -329,13 +348,11 @@ def test_topple_solo_en_turno_propio(monkeypatch):
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
     ctx.is_reaction = True
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     ctx.is_reaction = False
     enemigo = _mon("Troll")
     ctx.actor = enemigo
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     assert llamadas == []
 
 
@@ -345,12 +362,10 @@ def test_topple_no_se_activa_si_el_arma_ya_tiene_topple(monkeypatch):
     monkeypatch.setattr(wt, "saving_throw", _salvacion(False, llamadas))
     pj = _pj(level=10)
     objetivo = _mon()
-    atk = Attack("Maza pesada", "1d6", ability="str",
-                 properties={"heavy"}, mastery="topple")
+    atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"}, mastery="topple")
     arbol, _barb, ctx = _furia(pj, 10, seed=3)
     ctx.combatants = [pj, objetivo]
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     assert llamadas == []  # no se duplica la maestría
 
 
@@ -363,8 +378,7 @@ def test_topple_no_exige_furia_activa(monkeypatch):
     atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"})
     arbol = _wild(pj, 10)  # SIN Furia
     ctx = _ctx(pj, [pj, objetivo], seed=3)
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     assert len(llamadas) == 1
     assert Condition.PRONE in objetivo.conditions.active()
 
@@ -378,12 +392,12 @@ def test_topple_no_se_activa_por_debajo_del_nivel_10(monkeypatch):
     atk = Attack("Maza pesada", "1d6", ability="str", properties={"heavy"})
     arbol, _barb, ctx = _furia(pj, 6, seed=3)
     ctx.combatants = [pj, objetivo]
-    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
-                              ctx=ctx, rng=ctx.rng, atk=atk)
+    arbol.extra_attack_damage(pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=ctx.rng, atk=atk)
     assert llamadas == []
 
 
 # --- Branches y Travel: datos sin efecto -----------------------------------------
+
 
 def test_branches_y_travel_no_consumen_rng_ni_cambian_estado(monkeypatch):
     def espia(rng, opciones):
@@ -391,9 +405,12 @@ def test_branches_y_travel_no_consumen_rng_ni_cambian_estado(monkeypatch):
 
     monkeypatch.setattr(wt, "pick", espia)
     monkeypatch.setattr(
-        wt, "roll_dice",
+        wt,
+        "roll_dice",
         lambda expr, rng, crit=False: (_ for _ in ()).throw(
-            AssertionError("las features de datos no tiran dados")))
+            AssertionError("las features de datos no tiran dados")
+        ),
+    )
     pj = _pj(level=14)
     arbol, _barb, ctx = _furia(pj, 14, seed=4)  # on_rage_start: solo PV
     assert pj.temp_hp == 14  # Vitality Surge (automático) sí ocurre
@@ -405,6 +422,7 @@ def test_branches_y_travel_no_consumen_rng_ni_cambian_estado(monkeypatch):
 
 # --- No regresión de los campos de Attack -----------------------------------------
 
+
 def test_los_nuevos_campos_de_attack_no_cambian_las_fichas_existentes():
     atk = Attack("Hacha de batalla", "1d12", ability="str")
     assert atk.properties == set()
@@ -415,6 +433,7 @@ def test_los_nuevos_campos_de_attack_no_cambian_las_fichas_existentes():
 
 
 # --- Determinismo -----------------------------------------------------------------
+
 
 def test_la_misma_semilla_curra_lo_mismo(monkeypatch):
     pj1, aliado1 = _pj(level=5), _aliado(level=5, hp=100)
@@ -428,4 +447,4 @@ def test_la_misma_semilla_curra_lo_mismo(monkeypatch):
     arbol2.on_turn_start(pj2, ctx2)
 
     assert aliado1.hp == aliado2.hp  # mismo objetivo y misma curación
-    assert [line for line in ctx1.log] == [line for line in ctx2.log]
+    assert list(ctx1.log) == list(ctx2.log)

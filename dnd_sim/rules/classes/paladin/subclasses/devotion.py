@@ -30,6 +30,7 @@ Decisiones de simulación:
   (ronda + 10 - 1). Daño al inicio del turno del Paladín a enemigos.
   Una vez por descanso largo (reset limpia, no recarga en combate).
 """
+
 from __future__ import annotations
 
 import random
@@ -37,17 +38,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....spells import aplicar_lanzamiento
-from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
-from ....conditions import Condition, apply_condition, remove_condition
+from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
+from ..features import _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -112,8 +110,9 @@ class DevotionFeatures(Trait):
             # Daño radiante
             antes = c.hp
             c.hp = max(0, antes - dmg)
-            _log_line(ctx, f"{owner.name} Holy Nimbus en {c.name}: "
-                           f"{dmg} radiante (HP {c.hp}/{c.max_hp})")
+            _log_line(
+                ctx, f"{owner.name} Holy Nimbus en {c.name}: {dmg} radiante (HP {c.hp}/{c.max_hp})"
+            )
             if c.hp <= 0 and antes > 0:
                 apply_condition(c, Condition.UNCONSCIOUS, ctx)
 
@@ -140,9 +139,7 @@ class DevotionFeatures(Trait):
             return False
         # Verificar usos de Canalizar Divinidad en el rasgo base
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_sacred_weapon(self, ctx: Any, rng: Any = None) -> bool:
         """Activa Sacred Weapon: acción bonus, 10 rondas."""
@@ -156,8 +153,7 @@ class DevotionFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.sacred_weapon_ends = ctx_round + 10 - 1  # 10 rondas
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Sacred Weapon "
-                       f"(hasta ronda {self.sacred_weapon_ends})")
+        _log_line(ctx, f"{owner.name} activa Sacred Weapon (hasta ronda {self.sacred_weapon_ends})")
         return True
 
     def sacred_weapon_attack_bonus(self) -> int:
@@ -193,7 +189,6 @@ class DevotionFeatures(Trait):
 
         for target in objetivos:
             # Save SAB
-            from ....checks import skill_check
             save_bonus = getattr(target.abilities, "mod", lambda x: 0)("wis")
             # Proficiencia en save si la tiene
             save_prof = getattr(target, "save_proficiencies", set())
@@ -206,8 +201,10 @@ class DevotionFeatures(Trait):
             apply_condition(target, Condition.FRIGHTENED, ctx)
             # Forzar que huya del Paladín (dato: frightened da desventaja
             # y no puede acercarse voluntariamente al origen)
-            _log_line(ctx, f"{owner.name} Turn the Unholy: {target.name} "
-                           f"frightened (save {roll} vs DC {dc})")
+            _log_line(
+                ctx,
+                f"{owner.name} Turn the Unholy: {target.name} frightened (save {roll} vs DC {dc})",
+            )
 
     # --- Aura of Devotion (7) ---
     def aura_of_devotion_immunity(self, target: Any) -> bool:
@@ -221,9 +218,7 @@ class DevotionFeatures(Trait):
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is not None and hostil(target):
             return False
-        if getattr(target, "dead", False):
-            return False
-        return True
+        return not getattr(target, "dead", False)
 
     # --- Purity of Spirit (15) ---
     def purity_of_spirit_resistances(self) -> tuple[str, ...]:
@@ -232,9 +227,9 @@ class DevotionFeatures(Trait):
             return ()
         return ("necrotic", "radiant", "poison")
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Resistencia a necrotic/radiant/poison (Purity of Spirit)."""
         if target is not self.owner:
             return None
@@ -245,9 +240,16 @@ class DevotionFeatures(Trait):
             return amount // 2
         return None
 
-    def modify_save_modifiers(self, mods: Any, attacker: Any, target: Any,
-                              rango: Any, ctx: Any = None,
-                              rng: Any = None, atk: Any = None) -> None:
+    def modify_save_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Ventaja en salvaciones vs hechizos (Purity of Spirit)."""
         if target is not self.owner:
             return
@@ -269,9 +271,7 @@ class DevotionFeatures(Trait):
             return False
         if self.holy_nimbus_used:
             return False
-        if self.holy_nimbus_active:
-            return False
-        return True
+        return not self.holy_nimbus_active
 
     def activate_holy_nimbus(self, ctx: Any, rng: Any = None) -> bool:
         """Activa Holy Nimbus: acción, 10 rondas, 1/descanso largo."""
@@ -282,8 +282,7 @@ class DevotionFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.holy_nimbus_ends = ctx_round + 10 - 1
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Holy Nimbus "
-                       f"(hasta ronda {self.holy_nimbus_ends})")
+        _log_line(ctx, f"{owner.name} activa Holy Nimbus (hasta ronda {self.holy_nimbus_ends})")
         return True
 
 
@@ -307,8 +306,9 @@ def _objetivos_turn_unholy(owner: Any, ctx: Any) -> list[Any]:
     return res
 
 
-def apply_devotion(pj: Any, level: int | None = None,
-                   lista: Any = None, rng: Any = None) -> DevotionFeatures:
+def apply_devotion(
+    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
+) -> DevotionFeatures:
     """Aplica el Juramento de Devoción al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -333,6 +333,7 @@ def apply_devotion(pj: Any, level: int | None = None,
     caster = getattr(pj, "spellcasting_pc", None)
     if caster is not None and lista is not None:
         from ..features import _añadir_hechizos_dominio_genérico
+
         _añadir_hechizos_dominio_genérico(pj, caster, lvl, lista, DEVOTION_OATH_SPELLS)
 
     # Crear rasgo de juramento
@@ -340,13 +341,17 @@ def apply_devotion(pj: Any, level: int | None = None,
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "modify_attack_modifiers": "accumulate",   # Sacred Weapon
-        "modify_incoming_damage": "modify",        # Purity of Spirit (resistencia)
-        "modify_save_modifiers": "accumulate",     # Purity of Spirit
-        "on_turn_start": "chain",                  # Holy Nimbus
-        "on_any_turn_end": "chain",                # Sacred Weapon duración
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "modify_attack_modifiers": "accumulate",  # Sacred Weapon
+            "modify_incoming_damage": "modify",  # Purity of Spirit (resistencia)
+            "modify_save_modifiers": "accumulate",  # Purity of Spirit
+            "on_turn_start": "chain",  # Holy Nimbus
+            "on_any_turn_end": "chain",  # Sacred Weapon duración
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

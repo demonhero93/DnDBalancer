@@ -1,28 +1,29 @@
 """Monster Slayer (PHB 2024) – Ranger Subclass: cazador de monstruos sobrenaturales.
 
-Nivel 3: Monster Slayer Magic (conjuros extra siempre preparados)
-Nivel 3: Hunter's Sense (bonus action: conocer inmunidades/resistencias/vulnerabilidades, PB/descanso)
+Nivel 3: Monster Slayer Magic (conjuros extra siempre preparados)  # noqa: E501
+Nivel 3: Hunter's Sense (bonus action: conocer inmunidades/resistencias/vulnerabilidades,
+PB/descanso)
 Nivel 3: Slayer's Prey (bonus action: marcar criatura, +1d6 daño 1/turno, PB/descanso)
+# noqa: E501
 Nivel 7: Supernatural Defense (reacción: añadir 1d6 a salvación/prueba fallida, PB/descanso)
-Nivel 11: Magic-User's Nemesis (reacción: forzar salvación Sab a lanzador que te objetivo, fallo = conjuro falla)
-Nivel 15: Slayer's Counter (reacción: al hacer salvación por presa, atacar a la presa; éxito = salvación automática)
+Nivel 11: Magic-User's Nemesis (reacción: forzar salvación Sab a lanzador que te objetivo,
+fallo = conjuro falla)
+Nivel 15: Slayer's Counter (reacción: al hacer salvación por presa, atacar a la presa; éxito =
+salvación automática)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
-from .....core.randomness import pick
-from .....model.combatant import Combatant
-from .....model.attack import Attack
-from .....core.enums import DamageType
-from ....conditions import Condition
-from ..features import RangerFeatures
-from ....traits.base import Trait
 from .....core.classes.ranger import proficiency_bonus
-from .....model.actions import CombatAction, ActionType
-
+from .....core.dice import roll_dice
+from .....core.enums import DamageType
+from .....model.actions import ActionType, CombatAction
+from .....model.attack import Attack
+from .....model.combatant import Combatant
+from ....traits.base import Trait
 
 #: Conjuros extra del Monster Slayer por nivel (siempre preparados, no cuentan contra límite)
 MONSTER_SLAYER_SPELLS: dict[int, tuple[str, ...]] = {
@@ -98,30 +99,34 @@ class MonsterSlayerFeatures(Trait):
 
     def use_hunters_sense(self, target: Combatant, ctx: Any = None) -> dict[str, Any] | None:
         """Usa Hunter's Sense: revela inmunidades, resistencias y vulnerabilidades del objetivo.
-        
+
         Devuelve un dict con la información o None si no se puede usar.
         """
         if not self.can_use_hunters_sense():
             return None
-        
+
         self._hunters_sense_uses += 1
-        
+
         # Obtener información del objetivo
         immunities = getattr(target, "damage_immunities", []) or []
         resistances = getattr(target, "damage_resistances", []) or []
         vulnerabilities = getattr(target, "damage_vulnerabilities", []) or []
-        
+
         info = {
             "immunities": immunities,
             "resistances": resistances,
             "vulnerabilities": vulnerabilities,
         }
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Hunter's Sense en {target.name}: "
-                           f"Inm={immunities}, Res={resistances}, Vuln={vulnerabilities}")
-        
+
+            _log_line(
+                ctx,
+                f"  → {self.owner.name} usa Hunter's Sense en {target.name}: "
+                f"Inm={immunities}, Res={resistances}, Vuln={vulnerabilities}",
+            )
+
         return info
 
     # ---------------------------------------------------------------------
@@ -134,24 +139,30 @@ class MonsterSlayerFeatures(Trait):
         if self._slayers_prey_max == 0:
             pb = getattr(self.owner, "proficiency", 0) or 0
             self._slayers_prey_max = max(1, pb)
-        return self._slayers_prey_uses < self._slayers_prey_max and self._slayers_prey_target is None
+        return (
+            self._slayers_prey_uses < self._slayers_prey_max and self._slayers_prey_target is None
+        )
 
     def mark_slayers_prey(self, target: Combatant, ctx: Any = None) -> bool:
         """Marca al objetivo como Slayer's Prey. Una vez por turno, +1d6 daño.
-        
+
         Devuelve True si se marcó correctamente.
         """
         if not self.can_mark_slayers_prey():
             return False
-        
+
         self._slayers_prey_target = target
         self._slayers_prey_uses += 1
         self._slayers_prey_damage_done = False
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"{self.owner.name} marca a {target.name} como Slayer's Prey (+1d6 daño 1/turno)")
-        
+
+            _log_line(
+                ctx,
+                f"{self.owner.name} marca a {target.name} como Slayer's Prey (+1d6 daño 1/turno)",
+            )
+
         return True
 
     def apply_slayers_prey_damage(self, attack: Attack, target: Combatant, ctx: Any) -> None:
@@ -162,15 +173,16 @@ class MonsterSlayerFeatures(Trait):
             return
         if self._slayers_prey_damage_done:
             return
-        
+
         extra = roll_dice("1d6", ctx.rng if ctx else None)
         attack.extra_damage = getattr(attack, "extra_damage", []) + [
             (extra, DamageType.FORCE, False)
         ]
         self._slayers_prey_damage_done = True
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → Slayer's Prey: +{extra} fuerza")
 
     def on_target_death(self, target: Combatant) -> None:
@@ -195,21 +207,23 @@ class MonsterSlayerFeatures(Trait):
             self._supernatural_defense_max = max(1, pb)
         return self._supernatural_defense_uses < self._supernatural_defense_max
 
-    def use_supernatural_defense(self, ctx: Any = None) -> int:
-        """Usa Supernatural Defense: añade 1d6 a una tirada de salvación o prueba de característica fallida.
-        
+    def use_supernatural_defense(self, ctx: Any = None) -> int:  # noqa: E501
+        """Usa Supernatural Defense: añade 1d6 a una tirada de salvación o prueba de
+        característica fallida.
+
         Devuelve el valor del d6 tirado (0 si no se pudo usar).
         """
         if not self.can_use_supernatural_defense():
             return 0
-        
+
         self._supernatural_defense_uses += 1
         bonus = roll_dice("1d6", ctx.rng if ctx else None)
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.owner.name} usa Supernatural Defense (+{bonus} a la tirada)")
-        
+
         return bonus
 
     # ---------------------------------------------------------------------
@@ -227,26 +241,27 @@ class MonsterSlayerFeatures(Trait):
             return 0
         pb = proficiency_bonus(self.level)
         wis_mod = getattr(self.owner, "abilities", None)
-        if wis_mod:
-            wis_mod = (wis_mod.wis - 10) // 2
-        else:
-            wis_mod = 0
+        wis_mod = (wis_mod.wis - 10) // 2 if wis_mod else 0
         return 8 + pb + wis_mod
 
     def use_magic_users_nemesis(self, ctx: Any = None) -> bool:
         """Usa Magic-User's Nemesis: fuerza salvación de Sabiduría al lanzador.
-        
+
         Devuelve True si se usó la reacción.
         """
         if not self.can_use_magic_users_nemesis():
             return False
-        
+
         self._magic_users_nemesis_used = True
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Magic-User's Nemesis (CD {self.magic_users_nemesis_dc()})")
-        
+
+            _log_line(
+                ctx,
+                f"  → {self.owner.name} usa Magic-User's Nemesis (CD {self.magic_users_nemesis_dc()})",  # noqa: E501
+            )
+
         return True
 
     # ---------------------------------------------------------------------
@@ -263,20 +278,21 @@ class MonsterSlayerFeatures(Trait):
 
     def use_slayers_counter(self, attacker: Combatant, ctx: Any = None) -> bool:
         """Usa Slayer's Counter: cuando la presa te fuerza una salvación, atacas a la presa.
-        
+
         Si el ataque impacta, la salvación tiene éxito automáticamente.
         Devuelve True si se usó la reacción.
         """
         if not self.can_use_slayers_counter():
             return False
-        
+
         self._slayers_counter_used = True
         prey = self._slayers_prey_target
-        
+
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.owner.name} usa Slayer's Counter contra {prey.name}!")
-        
+
         # El motor de combate manejará el ataque y el resultado de la salvación
         return True
 
@@ -318,7 +334,7 @@ class HuntersSenseAction(CombatAction):
         trait = _get_monster_slayer_trait(actor)
         if trait is None:
             return
-        
+
         # En la simulación, elegimos un objetivo aleatorio entre los enemigos
         target = getattr(context, "target", None)
         if target is None:
@@ -327,7 +343,7 @@ class HuntersSenseAction(CombatAction):
                 if c.alive and c.combatant_type != actor.combatant_type:
                     target = c
                     break
-        
+
         if target:
             trait.use_hunters_sense(target, context)
 
@@ -361,14 +377,14 @@ class SlayersPreyAction(CombatAction):
         trait = _get_monster_slayer_trait(actor)
         if trait is None:
             return
-        
+
         target = getattr(context, "target", None)
         if target is None:
             for c in getattr(context, "all_combatants", lambda: [])():
                 if c.alive and c.combatant_type != actor.combatant_type:
                     target = c
                     break
-        
+
         if target:
             trait.mark_slayers_prey(target, context)
 
@@ -434,7 +450,7 @@ class SlayersCounterAction(CombatAction):
         trait = _get_monster_slayer_trait(actor)
         if trait is None:
             return
-        
+
         attacker = getattr(context, "attacker", None)
         if attacker:
             trait.use_slayers_counter(attacker, context)
@@ -455,7 +471,10 @@ def apply_monster_slayer(pj: Any, level: int | None = None) -> MonsterSlayerFeat
 
     # Registrar acciones de combate
     if lvl >= 3:
-        pj.actions = list(getattr(pj, "actions", []) or []) + [HuntersSenseAction(), SlayersPreyAction()]
+        pj.actions = list(getattr(pj, "actions", []) or []) + [
+            HuntersSenseAction(),
+            SlayersPreyAction(),
+        ]
     if lvl >= 11:
         pj.actions = list(pj.actions) + [MagicUsersNemesisAction()]
     if lvl >= 15:
@@ -465,5 +484,6 @@ def apply_monster_slayer(pj: Any, level: int | None = None) -> MonsterSlayerFeat
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass
+from . import register_ranger_subclass  # noqa: E402
+
 register_ranger_subclass("monster_slayer", apply_monster_slayer)

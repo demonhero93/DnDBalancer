@@ -161,8 +161,10 @@ verificación de capas no lee este fichero, solo lo citan docstrings):
 ## Cómo comprobar que todo sigue en orden
 
 ```bash
-python tools/verificar.py
-python tools/verificar.py --rapido  # omite la suite completa
+python tools/verificar.py              # 8 checks por defecto (~58s)
+python tools/verificar.py --rapido     # omite la suite pytest
+python tools/verificar.py --listar     # lista los 14 checks disponibles
+python tools/verificar.py --solo dorado,capas,mapa  # solo checks nombrados
 ```
 
 `MAPA.md` (raíz) es el índice de una línea por módulo de `dnd_sim`:

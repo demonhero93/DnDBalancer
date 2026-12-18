@@ -88,8 +88,15 @@ Al terminar descanso corto: recupera hasta nivel//2 (10 en nv 20) puntos de hech
 from dnd_sim import apply_class
 
 pj = make_pj(level=5)
-apply_class(pj, "sorcerer", "draconic", level=5, dragon_type="red",
-            skills=["arcana", "persuasion"], metamagic=["quickened", "subtle"])
+apply_class(
+    pj,
+    "sorcerer",
+    "draconic",
+    level=5,
+    dragon_type="red",
+    skills=["arcana", "persuasion"],
+    metamagic=["quickened", "subtle"],
+)
 ```
 
 ## Tests

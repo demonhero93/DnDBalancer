@@ -11,21 +11,23 @@ Límites del motor: no hay sistema de auras ni de invocaciones. Los efectos de
 aura se aplican al invocar (aproximación) y los summons se quedan en
 flag + log; `boost_summoned` expone Mighty Summoner para un pipeline futuro.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from dnd_sim.core.classes import (
+    SHEPHERD_FAITHFUL_SUMMONS_COUNT,
+    SHEPHERD_FAITHFUL_SUMMONS_DURATION_ROUNDS,
+    SHEPHERD_FAITHFUL_SUMMONS_MAX_CR,
+    SHEPHERD_FAITHFUL_SUMMONS_SLOT_LEVEL,
     SHEPHERD_MIGHTY_SUMMONER_HP_PER_HD,
     SHEPHERD_TOTEM_BEAR_TEMP_HP_BASE,
     guardian_spirit_heal,
-    SHEPHERD_FAITHFUL_SUMMONS_SLOT_LEVEL,
-    SHEPHERD_FAITHFUL_SUMMONS_MAX_CR,
-    SHEPHERD_FAITHFUL_SUMMONS_COUNT,
-    SHEPHERD_FAITHFUL_SUMMONS_DURATION_ROUNDS,
 )
 from dnd_sim.core.log import log_line as _log_line
 from dnd_sim.rules.classes.common import _encadenar_hook
+
 from ..features import DruidFeatures as _DruidFeatures
 
 
@@ -93,8 +95,9 @@ class ShepherdFeatures(_DruidFeatures):
     # ------------------------------------------------------------------
     # Faithful Summons (nivel 14)
     # ------------------------------------------------------------------
-    def on_reduced_to_zero_hp(self, owner, amount, damage_type=None,
-                              source=None, crit=False, ctx=None, rng=None):
+    def on_reduced_to_zero_hp(
+        self, owner, amount, damage_type=None, source=None, crit=False, ctx=None, rng=None
+    ):
         """Dispara Faithful Summons al caer a 0 PV. Devuelve None: el PJ muere
         igual; la feature solo invoca (gasta su uso). No encadenar al base
         (mismo motivo que on_turn_end)."""
@@ -122,7 +125,10 @@ class ShepherdFeatures(_DruidFeatures):
             owner.temp_hp = max(int(getattr(owner, "temp_hp", 0) or 0), temp)
             _log_line(ctx, f"{owner.name} Bear Spirit: {temp} temp HP, ventaja FUE en el aura")
         elif self.spirit_totem_type == "hawk":
-            _log_line(ctx, f"{self.owner.name} Hawk Spirit: ventaja Perception y reacción de ventaja en el aura")
+            _log_line(
+                ctx,
+                f"{self.owner.name} Hawk Spirit: ventaja Perception y reacción de ventaja en el aura",  # noqa: E501
+            )
         elif self.spirit_totem_type == "unicorn":
             _log_line(
                 ctx,
@@ -157,8 +163,7 @@ class ShepherdFeatures(_DruidFeatures):
             summoned.hp = int(getattr(summoned, "hp", 0)) + bonus
             _log_line(
                 ctx,
-                f"{getattr(summoned, 'name', summoned)} Mighty Summoner: "
-                f"+{bonus} PG ({hd} HD)",
+                f"{getattr(summoned, 'name', summoned)} Mighty Summoner: +{bonus} PG ({hd} HD)",
             )
         for attr in ("attacks", "weapons", "dynamic_weapons"):
             for atk in getattr(summoned, attr, None) or []:
@@ -184,6 +189,7 @@ def apply_shepherd(pj, level: int | None = None, rng=None) -> ShepherdFeatures:
         domain.spirit_totem_max_uses = 1
         domain.spirit_totem_uses = 1
         from .actions import SpiritTotemAction
+
         pj.actions.append(SpiritTotemAction())
 
     # Mighty Summoner (nivel 6): +2 PG/HD, armas naturales mágicas

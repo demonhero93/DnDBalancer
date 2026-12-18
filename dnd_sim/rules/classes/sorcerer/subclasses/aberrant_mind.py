@@ -7,18 +7,18 @@ Rasgos:
 - Nivel 14: Revelation in Flesh: Gasta 1-5 pts → ver invisibles, vuelo, natación, etc
 - Nivel 18: Warping Implosion: Teleport 30ft + 3d6 force, gasta 3 pts
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
+from .....core.classes.sorcerer import ABERRANT_MIND_PSIONIC_SPELLS
 from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
-from .....core.classes.sorcerer import ABERRANT_MIND_PSIONIC_SPELLS
 
 
 @dataclass
@@ -61,15 +61,12 @@ class AberrantMindFeatures(Trait):
     # --- Telepathic Speech ---
     def can_communicate_telepathically(self, target: Any) -> bool:
         """True si puede comunicarse telepáticamente con target."""
-        if not self.telepathic_speech:
-            return False
-        # Rango: 30ft × nivel
-        return True  # Simplificado: sin posiciones
+        return self.telepathic_speech
 
     # --- Psionic Sorcery ---
     def psionic_spell_cost(self, spell_level: int) -> int:
         """Coste en sorcery points para lanzar hechizo psiónico sin slot.
-        
+
         PHB 2024: 1 pt (1er), 2 pts (2do), 3 pts (3er), 4 pts (4to), 5 pts (5to), etc.
         """
         if not self.psionic_sorcery:
@@ -78,10 +75,7 @@ class AberrantMindFeatures(Trait):
 
     def can_cast_psionic_without_slot(self, spell_name: str) -> bool:
         """True si el hechizo está en la lista psiónica."""
-        for spells in ABERRANT_MIND_PSIONIC_SPELLS.values():
-            if spell_name in spells:
-                return True
-        return False
+        return any(spell_name in spells for spells in ABERRANT_MIND_PSIONIC_SPELLS.values())
 
     # --- Psychic Defenses (nivel 6) ---
     def has_psychic_resistance(self) -> bool:
@@ -93,14 +87,14 @@ class AberrantMindFeatures(Trait):
     # --- Revelation in Flesh (nivel 14) ---
     def activate_revelation(self, actor: Any, ctx: Any, rng: Any, option: str) -> bool:
         """Gasta 1-5 pts → efecto por 10 min (100 rondas).
-        
+
         Opciones: "see_invisible", "fly", "swim", "breath_water", "darkvision"
         Coste: 1 pt por opción (máx 5).
         """
         rasgo = _de(actor, SorcererFeatures)
         if rasgo is None or not self.revelation_in_flesh:
             return False
-        
+
         options = {
             "see_invisible": 1,
             "fly": 2,
@@ -111,7 +105,7 @@ class AberrantMindFeatures(Trait):
         cost = options.get(option, 1)
         if rasgo.sorcery_points_current < cost:
             return False
-        
+
         if rasgo.spend_sorcery_points(cost):
             round_num = getattr(ctx, "round", 0)
             self.revelation_active[option] = round_num + 100  # 10 min
@@ -132,7 +126,9 @@ class AberrantMindFeatures(Trait):
             return False
         if rasgo.spend_sorcery_points(3):
             damage = roll_dice("3d6", rng)
-            _log_line(ctx, f"{actor.name} usa Warping Implosion: teleport 30ft + {damage} force 10ft")
+            _log_line(
+                ctx, f"{actor.name} usa Warping Implosion: teleport 30ft + {damage} force 10ft"
+            )
             return True
         return False
 
@@ -146,7 +142,7 @@ def _rasgo(actor: Any) -> AberrantMindFeatures | None:
 
 def apply_aberrant_mind(pj, level=None, rng=None, origin_spells=()) -> AberrantMindFeatures:
     """Aplica Aberrant Mind al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures, _añadir_hechizos_origen
+    from ..features import SorcererFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -174,6 +170,7 @@ def apply_aberrant_mind(pj, level=None, rng=None, origin_spells=()) -> AberrantM
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
+
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, trait.bonus_spells)
 

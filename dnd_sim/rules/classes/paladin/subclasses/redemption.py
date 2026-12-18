@@ -25,6 +25,7 @@ Decisiones de simulación:
 - Emissary of Redemption: resistencia a TODO daño, reflejo melee (save SAB,
   daño radiante = daño infligido).
 """
+
 from __future__ import annotations
 
 import random
@@ -32,17 +33,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....spells import aplicar_lanzamiento
-from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
-from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
+from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -115,8 +113,11 @@ class RedemptionFeatures(Trait):
                         antes = c.hp
                         c.hp = min(c.max_hp, antes + heal)
                         self.protective_spirit_used.append(c)
-                        _log_line(ctx, f"{owner.name} Protective Spirit: {c.name} "
-                                       f"+{heal} PG (HP {c.hp}/{c.max_hp})")
+                        _log_line(
+                            ctx,
+                            f"{owner.name} Protective Spirit: {c.name} "
+                            f"+{heal} PG (HP {c.hp}/{c.max_hp})",
+                        )
 
         # Emissary of Peace: duración 1 min (10 rondas)
         if self.emissary_of_peace_active and actor is owner:
@@ -132,11 +133,6 @@ class RedemptionFeatures(Trait):
                 self.emissary_of_redemption_active = False
                 _log_line(ctx, f"{owner.name} Emissary of Redemption termina")
 
-    def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
-        """Final de cualquier turno: reset protective_spirit_used."""
-        if actor is self.owner:
-            self.protective_spirit_used.clear()
-
     # --- Emissary of Peace (Channel Divinity) ---
     def can_emissary_of_peace(self, ctx: Any, rng: Any) -> bool:
         """¿Puede usar Emissary of Peace? (nivel 3, tiene CD, no activo)."""
@@ -145,9 +141,7 @@ class RedemptionFeatures(Trait):
         if self.emissary_of_peace_active:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_emissary_of_peace(self, ctx: Any, rng: Any) -> bool:
         """Activa Emissary of Peace: acción bonus, 1 min."""
@@ -163,8 +157,10 @@ class RedemptionFeatures(Trait):
         self.emissary_of_peace_active = True
         ctx_round = getattr(ctx, "round", 1)
         self.emissary_of_peace_ends = ctx_round + 10 - 1
-        _log_line(ctx, f"{owner.name} activa Emissary of Peace "
-                       f"(hasta ronda {self.emissary_of_peace_ends})")
+        _log_line(
+            ctx,
+            f"{owner.name} activa Emissary of Peace (hasta ronda {self.emissary_of_peace_ends})",
+        )
         return True
 
     def emissary_of_peace_protects(self, attacker: Any) -> bool:
@@ -177,9 +173,7 @@ class RedemptionFeatures(Trait):
         if owner is None:
             return False
         hostil = getattr(owner, "is_hostile_to", None)
-        if hostil is None or not hostil(attacker):
-            return False
-        return True
+        return not (hostil is None or not hostil(attacker))
 
     # --- Rebuke the Violent (Channel Divinity) ---
     def can_rebuke_the_violent(self, ctx: Any, rng: Any) -> bool:
@@ -187,9 +181,7 @@ class RedemptionFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def apply_rebuke_the_violent(self, attacker: Any, damage: int, ctx: Any, rng: Any) -> int:
         """Reacción: atacante save SAB o daño radiante = daño recibido (cap 5*nivel)."""
@@ -213,13 +205,19 @@ class RedemptionFeatures(Trait):
         reflected = min(damage, 5 * self.level)
 
         if roll >= dc:
-            _log_line(ctx, f"{owner.name} Rebuke the Violent: {attacker.name} save exitoso "
-                           f"({roll} vs DC {dc})")
+            _log_line(
+                ctx,
+                f"{owner.name} Rebuke the Violent: {attacker.name} save exitoso "
+                f"({roll} vs DC {dc})",
+            )
             return 0
 
         # Falló: daño radiante reflejado
-        _log_line(ctx, f"{owner.name} Rebuke the Violent: {attacker.name} "
-                       f"{reflected} radiante reflejado (save {roll} vs DC {dc})")
+        _log_line(
+            ctx,
+            f"{owner.name} Rebuke the Violent: {attacker.name} "
+            f"{reflected} radiante reflejado (save {roll} vs DC {dc})",
+        )
         return reflected
 
     # --- Aura of the Guardian (7) ---
@@ -237,11 +235,11 @@ class RedemptionFeatures(Trait):
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is not None and hostil(target):
             return False
-        if getattr(target, "dead", False):
-            return False
-        return True
+        return not getattr(target, "dead", False)
 
-    def apply_aura_of_the_guardian(self, target: Any, damage: int, damage_type: Any, ctx: Any) -> int:
+    def apply_aura_of_the_guardian(
+        self, target: Any, damage: int, damage_type: Any, ctx: Any
+    ) -> int:
         """Intercepta daño: el Paladín lo toma en su lugar. Retorna daño tomado."""
         owner = self.owner
         if owner is None:
@@ -259,9 +257,7 @@ class RedemptionFeatures(Trait):
             return False
         if self.emissary_of_redemption_used:
             return False
-        if self.emissary_of_redemption_active:
-            return False
-        return True
+        return not self.emissary_of_redemption_active
 
     def activate_emissary_of_redemption(self, ctx: Any, rng: Any) -> bool:
         """Activa Emissary of Redemption: acción, 1 min, 1/descanso largo."""
@@ -272,8 +268,11 @@ class RedemptionFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.emissary_of_redemption_ends = ctx_round + 10 - 1
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Emissary of Redemption "
-                       f"(hasta ronda {self.emissary_of_redemption_ends})")
+        _log_line(
+            ctx,
+            f"{owner.name} activa Emissary of Redemption "
+            f"(hasta ronda {self.emissary_of_redemption_ends})",
+        )
         return True
 
     def emissary_of_redemption_resistances(self) -> tuple[str, ...]:
@@ -305,22 +304,32 @@ class RedemptionFeatures(Trait):
         if roll >= dc:
             return 0
 
-        _log_line(ctx, f"{owner.name} Emissary of Redemption: {attacker.name} "
-                       f"{damage} radiante reflejado (save {roll} vs DC {dc})")
+        _log_line(
+            ctx,
+            f"{owner.name} Emissary of Redemption: {attacker.name} "
+            f"{damage} radiante reflejado (save {roll} vs DC {dc})",
+        )
         return damage
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Emissary of Peace: enemigos tienen desventaja o no pueden atacar al Paladín."""
         if self.emissary_of_peace_active and self.emissary_of_peace_protects(attacker):
             # Enemigos no pueden atacar al Paladín (auto-fallo)
             # Representado como desventaja extrema o AC bonus
             mods.attack_bonus = getattr(mods, "attack_bonus", 0) - 20
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Aura of the Guardian: intercepta daño a aliado.
         Emissary of Redemption: resistencia a TODO daño."""
         owner = self.owner
@@ -328,11 +337,14 @@ class RedemptionFeatures(Trait):
             return None
 
         # Aura of the Guardian: interceptar daño a aliado
-        if target is not owner and self.level >= 7:
-            if self.can_aura_of_the_guardian(target, amount, ctx):
-                taken = self.apply_aura_of_the_guardian(target, amount, damage_type, ctx)
-                # El daño original al objetivo se anula
-                return 0
+        if (
+            target is not owner
+            and self.level >= 7
+            and self.can_aura_of_the_guardian(target, amount, ctx)
+        ):
+            self.apply_aura_of_the_guardian(target, amount, damage_type, ctx)
+            # El daño original al objetivo se anula
+            return 0
 
         # Emissary of Redemption: resistencia a TODO daño
         if self.emissary_of_redemption_active and target is owner:
@@ -341,8 +353,9 @@ class RedemptionFeatures(Trait):
         return None
 
 
-def apply_redemption(pj: Any, level: int | None = None,
-                     lista: Any = None, rng: Any = None) -> RedemptionFeatures:
+def apply_redemption(
+    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
+) -> RedemptionFeatures:
     """Aplica el Juramento de la Redención al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -373,11 +386,15 @@ def apply_redemption(pj: Any, level: int | None = None,
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "modify_attack_modifiers": "accumulate",
-        "modify_incoming_damage": "modify",
-        "on_turn_start": "chain",
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "modify_attack_modifiers": "accumulate",
+            "modify_incoming_damage": "modify",
+            "on_turn_start": "chain",
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

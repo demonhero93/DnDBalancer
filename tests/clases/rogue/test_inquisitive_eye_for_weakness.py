@@ -1,12 +1,12 @@
 """Eye for Weakness (Inquisitive 17): +3d6 aparte del pool de Sneak."""
+
 from __future__ import annotations
 
 from unittest.mock import patch
 
+import dnd_sim.rules.classes.rogue.features as rogue_features
 from dnd_sim import Monster, apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses import apply_inquisitive
-import dnd_sim.rules.classes.rogue.features as rogue_features
-
 from helpers import RngMax, contexto, pj_picaro
 
 
@@ -24,11 +24,10 @@ def _preparar(level=17, *, marcar=True):
 
 
 def _dano(pj, rogue, objetivo, ctx, *, crit=False, eleccion=()):
-    with patch.object(rogue_features, "pick",
-                      lambda rng, opciones: eleccion):
+    with patch.object(rogue_features, "pick", lambda rng, opciones: eleccion):
         return rogue.extra_attack_damage(
-            pj, objetivo, pj.attacks[0], crit=crit, ctx=ctx, rng=RngMax(),
-            atk=pj.attacks[0])
+            pj, objetivo, pj.attacks[0], crit=crit, ctx=ctx, rng=RngMax(), atk=pj.attacks[0]
+        )
 
 
 def test_eye_for_weakness_suma_3d6_al_sneak_marcado():
@@ -68,8 +67,7 @@ def test_eye_for_weakness_se_duplica_en_critico():
 def test_eye_for_weakness_sobrevive_a_cunning_strike_que_agota_el_pool():
     pj, rogue, trait, objetivo, _, ctx = _preparar()
     # Knock Out (6) + Obscure (3) gastan los 9d6: queda solo el 3d6 aparte.
-    assert _dano(pj, rogue, objetivo, ctx,
-                 eleccion=("obscure", "knock_out")) == 18
+    assert _dano(pj, rogue, objetivo, ctx, eleccion=("obscure", "knock_out")) == 18
     assert rogue._cunning_pendiente == ("obscure", "knock_out")
 
 
@@ -83,11 +81,16 @@ def test_eye_for_weakness_no_es_sacrificable_ni_cuenta_para_el_limite():
 
     with patch.object(rogue_features, "pick", _pick):
         rogue.extra_attack_damage(
-            pj, objetivo, pj.attacks[0], crit=False, ctx=ctx, rng=RngMax(),
-            atk=pj.attacks[0])
+            pj, objetivo, pj.attacks[0], crit=False, ctx=ctx, rng=RngMax(), atk=pj.attacks[0]
+        )
     assert all(len(opcion) <= 2 for opcion in vistos[0])
     assert ("obscure", "knock_out") in vistos[0]
     # El 3d6 extra no aparece como coste: el maximo sigue siendo 9d6.
-    assert all(sum({"poison": 1, "trip": 1, "withdraw": 1, "daze": 2,
-                    "obscure": 3, "knock_out": 6}[e] for e in opcion) <= 9
-               for opcion in vistos[0])
+    assert all(
+        sum(
+            {"poison": 1, "trip": 1, "withdraw": 1, "daze": 2, "obscure": 3, "knock_out": 6}[e]
+            for e in opcion
+        )
+        <= 9
+        for opcion in vistos[0]
+    )

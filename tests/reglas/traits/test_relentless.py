@@ -1,4 +1,4 @@
-﻿"""Relentless del jabalí: un daño pequeño no lo deja caer.
+"""Relentless del jabalí: un daño pequeño no lo deja caer.
 
 La ficha dice dos cosas: si el daño que lo dejaría
 a 0 no pasa de 7, queda a 1 PV; y lo trae con ``usage`` «recharge after
@@ -7,14 +7,15 @@ fixture 2024 ya no declara Relentless: se inyecta en el helper). A
 diferencia de Regeneration no decide en su propio turno: el daño se
 resuelve al instante (hook ``on_reduced_to_zero_hp``).
 """
+
 import json
 import random
 from pathlib import Path
 
 from dnd_sim import Abilities, Monster
-from dnd_sim.engine.combat import run_combat
 from dnd_sim.data.loader import load_monster
 from dnd_sim.data.trait_parser import parse_traits
+from dnd_sim.engine.combat import run_combat
 from dnd_sim.rules.damage import inflict_damage
 from dnd_sim.rules.traits import Relentless
 from dnd_sim.rules.usage import UsageKind
@@ -24,6 +25,7 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
+
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
 
@@ -31,27 +33,30 @@ def _datos(index: str) -> dict:
 def _jabali(monkeypatch) -> Monster:
     data = _datos("boar")
     data["special_abilities"] = list(data.get("special_abilities") or []) + [
-        {"name": "Relentless",
-         "desc": ("If the boar takes 7 damage or less that would reduce it "
-                  "to 0 hit points, it is reduced to 1 hit point instead."),
-         "damage": [],
-         "usage": {"type": "recharge after rest",
-                   "rest_types": ["short", "long"]}},
+        {
+            "name": "Relentless",
+            "desc": (
+                "If the boar takes 7 damage or less that would reduce it "
+                "to 0 hit points, it is reduced to 1 hit point instead."
+            ),
+            "damage": [],
+            "usage": {"type": "recharge after rest", "rest_types": ["short", "long"]},
+        },
     ]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("boar")
 
 
-from helpers import ctx_2 as _ctx
+from functools import partial  # noqa: E402
 
-
-from functools import partial
-from helpers import pj
+from helpers import ctx_2 as _ctx  # noqa: E402
+from helpers import pj  # noqa: E402
 
 _pj = partial(pj, "relentless")
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
+
 
 def test_el_jabali_carga_su_relentless_con_umbral_y_uso(monkeypatch):
     jabali = _jabali(monkeypatch)
@@ -65,32 +70,46 @@ def test_el_jabali_carga_su_relentless_con_umbral_y_uso(monkeypatch):
 
 
 def test_el_umbral_se_saca_de_cada_descripcion():
-    rasgo = parse_traits({"special_abilities": [{
-        "name": "Relentless",
-        "desc": ("If the boar takes 10 damage or less that would reduce it "
-                 "to 0 hit points, it is reduced to 1 hit point instead."),
-    }]})[0]
+    rasgo = parse_traits(
+        {
+            "special_abilities": [
+                {
+                    "name": "Relentless",
+                    "desc": (
+                        "If the boar takes 10 damage or less that would reduce it "
+                        "to 0 hit points, it is reduced to 1 hit point instead."
+                    ),
+                }
+            ]
+        }
+    )[0]
     assert isinstance(rasgo, Relentless)
     assert rasgo.threshold == 10
 
 
 def test_una_descripcion_no_interpretable_no_hace_nada():
-    rasgo = parse_traits({"special_abilities": [
-        {"name": "Relentless", "desc": "Se resiste con orgullo."},
-    ]})[0]
+    rasgo = parse_traits(
+        {
+            "special_abilities": [
+                {"name": "Relentless", "desc": "Se resiste con orgullo."},
+            ]
+        }
+    )[0]
     assert rasgo.threshold == 0
-    jabali = Monster(name="Jabalí", max_hp=11, ac=11, attacks=[],
-                     abilities=Abilities(str=13), traits=[rasgo])
+    jabali = Monster(
+        name="Jabalí", max_hp=11, ac=11, attacks=[], abilities=Abilities(str=13), traits=[rasgo]
+    )
     jabali.hp = 7
     ctx = _ctx(jabali, [jabali])
     ctx.log.clear()
     inflict_damage(jabali, 7, "piercing", ctx=ctx)
     assert jabali.hp == 0, "sin umbral legible el rasgo no hace nada"
     assert not jabali.alive
-    assert not any("se mantiene en pie" in l for l in ctx.log)
+    assert not any("se mantiene en pie" in linea for linea in ctx.log)
 
 
 # --- Reglas ----------------------------------------------------------------- #
+
 
 def test_un_danyo_dentro_del_umbral_lo_deja_a_un_pv(monkeypatch):
     jabali = _jabali(monkeypatch)
@@ -100,8 +119,7 @@ def test_un_danyo_dentro_del_umbral_lo_deja_a_un_pv(monkeypatch):
     inflict_damage(jabali, 7, "piercing", ctx=ctx)
     assert jabali.hp == 1, "7 daño no lo deja caer"
     assert jabali.alive
-    assert any("se mantiene en pie" in l and "Relentless" in l
-               for l in ctx.log)
+    assert any("se mantiene en pie" in linea and "Relentless" in linea for linea in ctx.log)
     assert not jabali.traits[0].usage.available, "gasta su único uso"
 
 
@@ -114,7 +132,7 @@ def test_un_danyo_que_supera_el_umbral_lo_mata(monkeypatch):
     assert jabali.hp == 0
     assert jabali.dead
     assert not jabali.alive
-    assert not any("se mantiene en pie" in l for l in ctx.log)
+    assert not any("se mantiene en pie" in linea for linea in ctx.log)
 
 
 def test_solo_puede_salvarse_una_vez_por_combate(monkeypatch):
@@ -148,11 +166,12 @@ def test_relentless_no_necesita_contexto_ni_rng(monkeypatch):
 
 # --- Integración con el motor ----------------------------------------------- #
 
+
 def test_un_combate_completo_usa_relentless(monkeypatch):
     jabali = _jabali(monkeypatch)
     pj = _pj()
-    res = run_combat([pj, jabali], random.Random(3), verbose=True,
-                     max_rounds=30)
+    res = run_combat([pj, jabali], random.Random(3), verbose=True, max_rounds=30)
     assert not jabali.alive, "el jabalí debe acabar muriendo"
-    assert any("se mantiene en pie" in l for l in res.log), \
+    assert any("se mantiene en pie" in linea for linea in res.log), (
         "su primer golpe letal debe quedar en 1 PV"
+    )

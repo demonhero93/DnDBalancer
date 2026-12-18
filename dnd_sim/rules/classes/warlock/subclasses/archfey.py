@@ -10,6 +10,7 @@ Rasgos por nivel:
 - Nivel 14: Dark Delirium. Acción, criaturas a 60 ft: salvación de Sab,
   falla = Encantado/Asustado + alucinaciones 1 min.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -17,11 +18,9 @@ from typing import Any
 
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from .....core.classes import warlock_slot_level
-from ....traits.base import Trait
 from ....conditions import Condition, apply_condition
-from ...common import _de, _es_aliado_vivo
-from ..features import WarlockFeatures, _rasgo, ELDRITCH_INVOCATIONS
+from ....traits.base import Trait
+from ..features import _rasgo
 
 #: Niveles de activación de los rasgos.
 FEY_PRESENCE_LEVEL = 1
@@ -84,6 +83,7 @@ class ArchfeyFeatures(Trait):
             self.misty_escape_end_round = 0
             # Quitar invisibilidad
             from ....conditions import Condition, remove_condition
+
             remove_condition(self.owner, Condition.INVISIBLE, ctx)
             _log_line(ctx, f"{self.owner.name} termina Misty Escape")
 
@@ -92,7 +92,13 @@ class ArchfeyFeatures(Trait):
         """CD para Fey Presence."""
         rasgo = _rasgo(self.owner)
         if rasgo:
-            return 8 + rasgo.cha_mod + __import__("dnd_sim.core.shared", fromlist=["proficiency_bonus"]).proficiency_bonus(rasgo.level)
+            return (
+                8
+                + rasgo.cha_mod
+                + __import__(
+                    "dnd_sim.core.shared", fromlist=["proficiency_bonus"]
+                ).proficiency_bonus(rasgo.level)
+            )
         return 0
 
     def fey_presence_available(self) -> bool:
@@ -109,12 +115,13 @@ class ArchfeyFeatures(Trait):
 
     def apply_fey_presence(self, target: Any, ctx: Any, rng: Any, dc: int) -> None:
         """Aplica el efecto de Fey Presence a un objetivo."""
-        from ....core.randomness import pick
-        from ....core.enums import DamageType
+        from dnd_sim.core.randomness import pick
+
         if target is self.owner:
             return
         # Salvación de Sabiduría
-        from ...saves import saving_throw
+        from dnd_sim.rules.saves import saving_throw
+
         sr = saving_throw(target, "wis", dc, rng, ctx=ctx, magical=True)
         if not sr.success:
             # Encantado o Asustado (elegir al azar)
@@ -135,6 +142,7 @@ class ArchfeyFeatures(Trait):
         round_num = getattr(ctx, "round", 0)
         self.misty_escape_end_round = round_num + 1
         from ....conditions import Condition, apply_condition
+
         apply_condition(actor, Condition.INVISIBLE, ctx, source=actor, duration_rounds=1)
         _log_line(ctx, f"{actor.name} activa Misty Escape: Invisible hasta fin de próximo turno")
         return True
@@ -144,6 +152,7 @@ class ArchfeyFeatures(Trait):
         """Inmunidad a Encantado (Charm)."""
         if self.level >= BEGUILING_DEFENSES_LEVEL:
             from ....conditions import Condition
+
             if condition is Condition.CHARMED:
                 return True
         return False
@@ -158,8 +167,10 @@ class ArchfeyFeatures(Trait):
         # En este hook, el ataque ya impactó. Para reflejo, necesitaríamos after_attack_roll.
         pass
 
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None) -> None:
-        """Beguiling Defenses: si un ataque contra ti falla, el atacante hace salvación Sab = Encantado."""
+    def after_attack_roll(
+        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
+    ) -> None:
+        """Beguiling Defenses: si un ataque contra ti falla, el atacante hace salvación Sab = Encantado."""  # noqa: E501
         if self.level < BEGUILING_DEFENSES_LEVEL:
             return
         if target is not self.owner:
@@ -170,12 +181,17 @@ class ArchfeyFeatures(Trait):
         if rng is None:
             return
         dc = self.fey_presence_dc()  # misma CD
-        from ...saves import saving_throw
+        from dnd_sim.rules.saves import saving_throw
+
         from ....conditions import Condition, apply_condition
+
         sr = saving_throw(attacker, "wis", dc, rng, ctx=ctx, magical=True)
         if not sr.success:
             apply_condition(attacker, Condition.CHARMED, ctx, source=self.owner, duration_rounds=10)
-            _log_line(ctx, f"Beguiling Defenses: {attacker.name} encantado tras fallar ataque contra {self.owner.name}")
+            _log_line(
+                ctx,
+                f"Beguiling Defenses: {attacker.name} encantado tras fallar ataque contra {self.owner.name}",  # noqa: E501
+            )
 
     # --- Dark Delirium (nivel 14) ---
     def dark_delirium_available(self) -> bool:
@@ -192,8 +208,10 @@ class ArchfeyFeatures(Trait):
 
     def apply_dark_delirium(self, target: Any, ctx: Any, rng: Any, dc: int) -> None:
         """Aplica el efecto de Dark Delirium."""
-        from ...saves import saving_throw
+        from dnd_sim.rules.saves import saving_throw
+
         from ....conditions import Condition, apply_condition
+
         if target is self.owner:
             return
         sr = saving_throw(target, "wis", dc, rng, ctx=ctx, magical=True)
@@ -202,13 +220,14 @@ class ArchfeyFeatures(Trait):
             condition = pick(rng, [Condition.CHARMED, Condition.FRIGHTENED])
             apply_condition(target, condition, ctx, source=self.owner, duration_rounds=10)
             # Alucinaciones: Incapacitado (no puede actuar)
-            apply_condition(target, Condition.INCAPACITATED, ctx, source=self.owner, duration_rounds=10)
+            apply_condition(
+                target, Condition.INCAPACITATED, ctx, source=self.owner, duration_rounds=10
+            )
             _log_line(ctx, f"{target.name} falla Dark Delirium: {condition.value} + Incapacitado")
 
 
 def apply_archfey(pj, level=None, rng=None) -> ArchfeyFeatures:
     """Aplica Archfey al PJ (requiere nivel >= 1)."""
-    from ..features import WarlockFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1

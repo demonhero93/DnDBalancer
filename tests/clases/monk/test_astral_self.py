@@ -3,28 +3,25 @@
 Cubre: registro, nivel 3 (Arms), nivel 6 (Visage), nivel 11 (Body),
 nivel 17 (Awakened).
 """
+
 from __future__ import annotations
 
-from dnd_sim import apply_class, apply_monk, AstralSelfFeatures
-from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim import AstralSelfFeatures, MonkFeatures, apply_class, apply_monk
+from dnd_sim.model.attack import Attack
 from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim.rules.classes.monk import MONK_CLASS
 from dnd_sim.rules.classes.monk.subclasses.astral_self import (
-    ARMS_LEVEL,
-    VISAGE_LEVEL,
-    BODY_LEVEL,
-    AWAKENED_LEVEL,
-    ASTRAL_DURATION_ROUNDS,
     ARMS_COST,
-    VISAGE_COST,
+    ASTRAL_DURATION_ROUNDS,
     AWAKENED_COST,
-    ASTRAL_DEFLECT_TYPES,
-    AstralSelfFeatures as AsFeatures,
+    VISAGE_COST,
     apply_astral_self,
 )
-from tests.helpers import pj_monje, ctx_turno, contexto
-from dnd_sim import MonkFeatures
-from dnd_sim.model.attack import Attack
+from dnd_sim.rules.classes.monk.subclasses.astral_self import (
+    AstralSelfFeatures as AsFeatures,
+)
 from dnd_sim.rules.roll_modifiers import CheckModifiers
+from tests.helpers import contexto, pj_monje
 
 
 def test_apply_astral_self_registro() -> None:
@@ -48,6 +45,7 @@ def test_apply_astral_self_equivale_a_apply_class() -> None:
 def test_apply_astral_self_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
+
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Astral Self requiere nivel >= 3"):
@@ -64,9 +62,7 @@ def test_apply_astral_self_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Astral", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Astral", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake_astral"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_astral", level=3)
@@ -74,7 +70,7 @@ def test_apply_astral_self_clase_incorrecta() -> None:
         assert "fake_astral" in str(e)
         assert "rogue" in str(e)
     else:
-        assert False, "Debió lanzar ValueError"
+        raise AssertionError("Debió lanzar ValueError")
     finally:
         del MONK_CLASS.subclasses["fake_astral"]
 
@@ -122,7 +118,6 @@ def test_awakened_propiedades_nivel_17() -> None:
 
 def test_activar_brazos_cuesta_pf_y_explota() -> None:
     """Arms: cuesta 1 PF, hace explosión de 2dAM fuerza a enemigos."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
@@ -151,7 +146,6 @@ def test_activar_brazos_cuesta_pf_y_explota() -> None:
 
 def test_brazos_no_se_ofrecen_si_ya_activos() -> None:
     """Arms no se activa si ya están activos."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
@@ -176,9 +170,9 @@ def test_sabiduria_en_salvaciones_fuerza_con_brazos() -> None:
     """Arms: usa Sab en salvaciones de Fuerza si es mayor."""
     pj = pj_monje(level=5)
     # Forzar Sab > Fue
-    pj.abilities = type('Abilities', (), {
-        'mod': lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0
-    })()
+    pj.abilities = type(
+        "Abilities", (), {"mod": lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0}
+    )()
     apply_monk(pj, level=5)
     apply_astral_self(pj, level=5)
     rasgo = next(t for t in pj.traits if isinstance(t, AsFeatures))
@@ -206,23 +200,23 @@ def test_sabiduria_no_en_salvaciones_sin_brazos() -> None:
 
 def test_golpes_con_brazos_usan_sab_y_fuerza() -> None:
     """Golpes sin armas con brazos: usan mayor de Fue/Des/Sab, daño Force."""
-    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
 
     pj = pj_monje(level=5)
     # Sab > Des > Fue
-    pj.abilities = type('Abilities', (), {
-        'mod': lambda self, a: 4 if a == "wis" else 3 if a == "dex" else 2
-    })()
+    pj.abilities = type(
+        "Abilities", (), {"mod": lambda self, a: 4 if a == "wis" else 3 if a == "dex" else 2}
+    )()
     apply_monk(pj, level=5)
     apply_astral_self(pj, level=5)
     rasgo = next(t for t in pj.traits if isinstance(t, AsFeatures))
-    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo.arms_active = True
 
     # Golpe sin armas
-    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
-                   damage_type="bludgeoning", properties={"finesse"})
+    golpe = Attack(
+        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
+    )
 
     mods = CheckModifiers()
     rasgo.modify_attack_modifiers(mods, pj, pj, None, ctx=None, rng=None, atk=golpe)
@@ -241,7 +235,6 @@ def test_golpes_con_brazos_usan_sab_y_fuerza() -> None:
 
 def test_golpes_con_arma_no_usan_brazos() -> None:
     """Golpes con armas no usan los brazos astrales."""
-    from dnd_sim.model.attack import Attack
 
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
@@ -250,8 +243,9 @@ def test_golpes_con_arma_no_usan_brazos() -> None:
     rasgo.arms_active = True
 
     # Arma de monje (no golpe sin armas)
-    arma = Attack("Bastón", "1d6", ability="str", damage_type="bludgeoning",
-                  properties={"versatile"})
+    arma = Attack(
+        "Bastón", "1d6", ability="str", damage_type="bludgeoning", properties={"versatile"}
+    )
 
     mods = CheckModifiers()
     rasgo.modify_attack_modifiers(mods, pj, pj, None, ctx=None, rng=None, atk=arma)
@@ -289,12 +283,11 @@ def test_body_derivado_solo_con_brazos_y_rostro() -> None:
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
+
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Astral", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Astral", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake_astral"] = fake_sub
 
     assert "fake_astral" in MONK_CLASS.subclasses
@@ -316,9 +309,9 @@ def test_registro_subclase_falsa_limpio() -> None:
 # Visage of the Astral Self (nivel 6/11)
 # =============================================================================
 
+
 def test_visage_activacion_nivel_11() -> None:
     """Visage se puede activar a partir del nivel 11 (cuesta 1 PF)."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -340,7 +333,6 @@ def test_visage_activacion_nivel_11() -> None:
 
 def test_visage_brazos_y_rostro_activacion_separada() -> None:
     """Nivel 11+: brazos y rostro se activan por separado (no hay método combinado)."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -373,10 +365,9 @@ def test_visage_brazos_y_rostro_activacion_separada() -> None:
 # Body of the Astral Self (nivel 11) - Deflect Energy / Empowered Arms
 # =============================================================================
 
+
 def test_body_deflect_energy_reduce_damage() -> None:
     """Body: Deflect Energy reduce daño elemental 1d10 + mod Sab (mín 1)."""
-    import random
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -387,9 +378,9 @@ def test_body_deflect_energy_reduce_damage() -> None:
     # body_active es property derivado: True si arms_active y visage_active
 
     # Configurar: Sab = 4, Fue = 2
-    pj.abilities = type('Abilities', (), {
-        'mod': lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0
-    })()
+    pj.abilities = type(
+        "Abilities", (), {"mod": lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0}
+    )()
 
     # Test reduce daño de fuego (tipo válido para Deflect Energy)
     # modify_incoming_damage(target, amount, damage_type, source, ctx)
@@ -408,8 +399,6 @@ def test_body_deflect_energy_reduce_damage() -> None:
 
 def test_body_deflect_energy_solo_tipos_validos() -> None:
     """Deflect Energy solo funciona para tipos: ácido, frío, fuego, fuerza, rayo, trueno."""
-    from dnd_sim import MonkFeatures
-    import random
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -418,9 +407,9 @@ def test_body_deflect_energy_solo_tipos_validos() -> None:
     rasgo.arms_active = True
     rasgo.visage_active = True
 
-    pj.abilities = type('Abilities', (), {
-        'mod': lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0
-    })()
+    pj.abilities = type(
+        "Abilities", (), {"mod": lambda self, a: 4 if a == "wis" else 2 if a == "str" else 0}
+    )()
 
     # Fuego (válido) -> reduce
     ctx = contexto(pj, [pj], seed=1)
@@ -443,30 +432,35 @@ def test_body_deflect_energy_solo_tipos_validos() -> None:
 
 def test_body_empowered_arms_una_vez_por_turno() -> None:
     """Body: Empowered Arms = 1dAM fuerza extra 1/turno (con brazos)."""
-    from dnd_sim import MonkFeatures
-    from dnd_sim.model.attack import Attack
     import random
+
+    from dnd_sim.model.attack import Attack
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
     apply_astral_self(pj, level=11)
     rasgo = next(t for t in pj.traits if isinstance(t, AsFeatures))
-    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo.arms_active = True
     rasgo.visage_active = True
 
     # Golpe sin armas (el que usan los brazos)
-    golpe_sin_armas = Attack("Golpe sin armas", "1d1", ability="dex",
-                            damage_type="bludgeoning", properties={"finesse"})
+    golpe_sin_armas = Attack(
+        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
+    )
 
     # Primera vez: debe dar daño extra
     # extra_attack_damage(attacker, target, rango, crit, ctx, rng, atk) -> int
-    extra1 = rasgo.extra_attack_damage(pj, pj, None, crit=False, ctx=None, rng=random.Random(42), atk=golpe_sin_armas)
+    extra1 = rasgo.extra_attack_damage(
+        pj, pj, None, crit=False, ctx=None, rng=random.Random(42), atk=golpe_sin_armas
+    )
     assert extra1 > 0
 
     # Segunda vez en mismo turno: NO debe dar (used_this_turn = True)
     rasgo.empowered_arms_used_this_turn = True
-    extra2 = rasgo.extra_attack_damage(pj, pj, None, crit=False, ctx=None, rng=random.Random(42), atk=golpe_sin_armas)
+    extra2 = rasgo.extra_attack_damage(
+        pj, pj, None, crit=False, ctx=None, rng=random.Random(42), atk=golpe_sin_armas
+    )
     assert extra2 == 0
 
     # En nuevo turno: on_turn_start resetea
@@ -478,9 +472,9 @@ def test_body_empowered_arms_una_vez_por_turno() -> None:
 # Awakened Astral Self (nivel 17)
 # =============================================================================
 
+
 def test_awakened_activacion_cuesta_5_pf() -> None:
     """Awakened: 5 PF, invoca brazos/rostro/cuerpo, 100 rondas."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -507,7 +501,6 @@ def test_awakened_activacion_cuesta_5_pf() -> None:
 
 def test_awakened_armor_of_spirit_mas_2_ca() -> None:
     """Awakened: Armor of the Spirit = +2 CA."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -529,8 +522,6 @@ def test_awakened_armor_of_spirit_mas_2_ca() -> None:
 
 def test_awakened_astral_barrage_3_golpes() -> None:
     """Awakened: Astral Barrage permite 3 golpes con brazos (pick uniforme)."""
-    from dnd_sim import MonkFeatures
-    import random
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -543,10 +534,12 @@ def test_awakened_astral_barrage_3_golpes() -> None:
     # decide_astral_barrage(attacker, ctx, rng) -> bool (True = barrage)
     # pick elige el último índice para "barrage" (len=2 -> índice 1)
     class MockRngBarrage:
-        def randrange(self, n): return n - 1  # elige el último = "barrage"
+        def randrange(self, n):
+            return n - 1  # elige el último = "barrage"
 
     class MockRngNormal:
-        def randrange(self, n): return 0  # elige el primero = "normal"
+        def randrange(self, n):
+            return 0  # elige el primero = "normal"
 
     # Test barrage
     assert rasgo.decide_astral_barrage(pj, ctx=None, rng=MockRngBarrage()) is True
@@ -558,15 +551,15 @@ def test_awakened_astral_barrage_3_golpes() -> None:
 # Duración y cleanup
 # =============================================================================
 
+
 def test_brazos_duran_100_rondas() -> None:
     """Arms duran 100 rondas (10 min), se limpian en on_turn_start."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
     apply_astral_self(pj, level=5)
     rasgo = next(t for t in pj.traits if isinstance(t, AsFeatures))
-    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     rasgo.arms_active = True
     rasgo.arms_rounds_left = 100
@@ -582,8 +575,6 @@ def test_brazos_duran_100_rondas() -> None:
 
 def test_brazos_terminan_si_incapacitado() -> None:
     """Arms terminan si el Monje queda Incapacitado (on_incapacitated)."""
-    from dnd_sim import MonkFeatures
-    from dnd_sim import Condition
 
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
@@ -606,7 +597,6 @@ def test_brazos_terminan_si_incapacitado() -> None:
 
 def test_visage_duracion_100_rondas() -> None:
     """Visage dura 100 rondas."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -626,7 +616,6 @@ def test_visage_duracion_100_rondas() -> None:
 
 def test_awakened_duracion_100_rondas() -> None:
     """Awakened dura 100 rondas, termina todo (brazos, rostro, cuerpo)."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -650,7 +639,6 @@ def test_awakened_duracion_100_rondas() -> None:
 
 def test_reset_limpia_todo_estado() -> None:
     """reset() limpia brazos, rostro, despertar, empowered_arms."""
-    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -678,8 +666,6 @@ def test_reset_limpia_todo_estado() -> None:
 
 def test_awakened_no_explota_brazos_al_invocar() -> None:
     """Awakened NO dispara explosión de 2dAM al invocar brazos (solo Arms de 1 PF)."""
-    from dnd_sim import MonkFeatures
-    import random
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)

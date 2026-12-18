@@ -5,16 +5,16 @@ Valida:
 - Warden's Gaze (ventaja Percepción/Investigación, detecta invisibles 30 ft)
 - Spectral Armor (CA 13+DES, resistencia necrótica, opcional fuerza)
 - Echoes of the Void (nivel 7: +1d6 necrótico, teletransporte 15 ft 1/turno)
-- Hollow Stride (nivel 11: fase, no OA, 2d6 fuerza a atravesados 1/turno)
-- Void Warden (nivel 15: aura 10 ft, enemigos desventaja salvaciones, aliados ventaja vs miedo/encanto)
+- Hollow Stride (nivel 11: fase, no OA, 2d6 fuerza a atravesados 1/turno)  # noqa: E501
+- Void Warden (nivel 15: aura 10 ft, enemigos desventaja salvaciones, aliados ventaja vs
+miedo/encanto)
 - Reset de estado por combate
 """
-import pytest
 
-from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
+from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
+from dnd_sim.core.enums import DamageType
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
-from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
@@ -25,15 +25,25 @@ def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
         ac=14,
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
-        attacks=[Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing")],
+        attacks=[
+            Attack(
+                name="Longbow",
+                damage="1d8",
+                ability="dex",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.RANGED,
+                damage_type="piercing",
+            )
+        ],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
     import random
-    ctx = type('MockCtx', (), {})()
+
+    ctx = type("MockCtx", (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     return ctx

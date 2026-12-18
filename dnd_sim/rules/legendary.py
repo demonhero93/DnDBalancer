@@ -27,6 +27,7 @@ Qué **no** se modela (fuera de alcance, con ``# TODO``):
 - Puntos legendarios por ronda distintos de 3 (la API no los da); el CLI
   ``--legendary-points`` fija el valor final por encuentro.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -140,7 +141,7 @@ class LegendaryState:
 # --- Fase legendaria -------------------------------------------------------- #
 
 
-from ..core.log import log_line as _log_line
+from ..core.log import log_line as _log_line  # noqa: E402
 
 
 def _contexto_de(owner: Any, ctx: Any) -> Any:
@@ -151,6 +152,7 @@ def _contexto_de(owner: Any, ctx: Any) -> Any:
     la acción, ni la acción adicional, ni la reacción del dueño.
     """
     from ..model.actions import CombatContext
+
     try:
         return CombatContext(
             rng=ctx.rng,
@@ -202,13 +204,15 @@ def _presupuesto(legendary: LegendaryState) -> int:
     return max(0, min(pool, maximo - gastados))
 
 
-def _acciones_asequibles(legendary: LegendaryState, owner: Any, ctx: Any,
-                          presupuesto: int | None = None) -> list[LegendaryAction]:
+def _acciones_asequibles(
+    legendary: LegendaryState, owner: Any, ctx: Any, presupuesto: int | None = None
+) -> list[LegendaryAction]:
     """Acciones legendarias que el dueño puede permitirse ahora mismo."""
     if presupuesto is None:
         presupuesto = _presupuesto(legendary)
     return [
-        la for la in (getattr(legendary, "actions", None) or [])
+        la
+        for la in (getattr(legendary, "actions", None) or [])
         if int(getattr(la, "cost", 1) or 0) <= presupuesto
         and _accion_utilizable(getattr(la, "action", None), owner, ctx)
     ]
@@ -263,8 +267,7 @@ def legendary_phase(finished_actor: Any, ctx: Any) -> None:
         presupuesto = _presupuesto(legendary)
 
         owner_ctx = _contexto_de(owner, ctx)
-        affordable = _acciones_asequibles(legendary, owner, owner_ctx,
-                                          presupuesto=presupuesto)
+        affordable = _acciones_asequibles(legendary, owner, owner_ctx, presupuesto=presupuesto)
         if not affordable:
             continue
 
@@ -344,10 +347,7 @@ def lair_phase(ctx: Any) -> None:
         legendary.lair_round = ronda
 
         opciones = list(legendary.lair_actions)
-        elegibles = [
-            a for a in opciones
-            if a.name != getattr(legendary, "last_lair_used", None)
-        ]
+        elegibles = [a for a in opciones if a.name != getattr(legendary, "last_lair_used", None)]
         if not elegibles:
             # Sin opciones (una sola acción ya usada en la ronda anterior):
             # este dueño no actúa, no se consume RNG y la ronda cuenta
@@ -415,9 +415,8 @@ def legendary_resistance(target: Any, result: Any, rng: Any) -> Any:
         return result
 
     probabilidad = float(getattr(legendary, "resistance_probability", 1.0) or 0.0)
-    if probabilidad < 1.0:
-        if rng is None or rng.random() >= probabilidad:
-            return result
+    if probabilidad < 1.0 and (rng is None or rng.random() >= probabilidad):
+        return result
 
     legendary.resistance_left = int(legendary.resistance_left) - 1
     try:

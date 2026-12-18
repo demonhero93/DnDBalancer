@@ -1,10 +1,12 @@
 """Tests para Aberrant Mind (Mente Aberrante) - PHB 2024 / TCE."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import AberrantMindFeatures, apply_aberrant_mind, ABERRANT_MIND_PSIONIC_SPELLS
+from dnd_sim.rules.classes.sorcerer.subclasses import (
+    apply_aberrant_mind,
+)
 from tests.helpers import pj as make_pj
 
 
@@ -41,7 +43,7 @@ class TestAberrantMind:
         """Coste en pts = nivel del hechizo."""
         pj = _pj_sorcerer_nivel_5()
         trait = apply_aberrant_mind(pj, level=5)
-        
+
         assert trait.psionic_spell_cost(1) == 1
         assert trait.psionic_spell_cost(3) == 3
         assert trait.psionic_spell_cost(5) == 5
@@ -50,7 +52,7 @@ class TestAberrantMind:
         """can_cast_psionic_without_slot verifica lista psiónica."""
         pj = _pj_sorcerer_nivel_5()
         trait = apply_aberrant_mind(pj, level=5)
-        
+
         assert trait.can_cast_psionic_without_slot("detect-thoughts") is True
         assert trait.can_cast_psionic_without_slot("calm-emotions") is True
         assert trait.can_cast_psionic_without_slot("fireball") is False
@@ -74,11 +76,12 @@ class TestAberrantMind:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_aberrant_mind(pj, level=14)
         trait.owner = pj
-        
+
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 5
-        
+
         import random
+
         rng = random.Random(42)
         ok = trait.activate_revelation(pj, None, rng, "see_invisible")
         assert ok

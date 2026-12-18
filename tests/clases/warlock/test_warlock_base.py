@@ -1,27 +1,18 @@
 """Tests para la clase base Brujo (Warlock) - PHB 2024."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
 from dnd_sim.core.classes import (
+    WARLOCK_SPELLS,
     warlock_cantrips_known,
     warlock_prepared_spells,
     warlock_slot_level,
-    WARLOCK_SPELL_SLOTS,
-    WARLOCK_FEATURES,
-    WARLOCK_SKILLS,
-    WARLOCK_SAVES,
-    WARLOCK_SUBCLASS_LEVEL,
-    WARLOCK_SUBCLASS_FEATURE_LEVELS,
-    WARLOCK_SPELLS,
 )
 from dnd_sim.rules.classes.warlock import (
     WarlockFeatures,
     apply_warlock,
-)
-from dnd_sim.rules.classes.warlock.subclasses import (
-    apply_archfey, apply_fiend, apply_great_old_one, apply_hexblade,
 )
 from tests.helpers import pj as make_pj
 
@@ -107,9 +98,15 @@ class TestWarlockBase:
 class TestWarlockSubclasses:
     """Tests de integración para las 4 subclases de Brujo."""
 
-    @pytest.mark.parametrize("subclass", [
-        "archfey", "fiend", "great_old_one", "hexblade",
-    ])
+    @pytest.mark.parametrize(
+        "subclass",
+        [
+            "archfey",
+            "fiend",
+            "great_old_one",
+            "hexblade",
+        ],
+    )
     def test_apply_subclase_en_nivel_1(self, subclass):
         """Cada subclase se aplica en nivel >= 1."""
         pj = make_pj(level=1)
@@ -117,9 +114,15 @@ class TestWarlockSubclasses:
         assert trait is not None
         assert trait.level == 1
 
-    @pytest.mark.parametrize("subclass", [
-        "archfey", "fiend", "great_old_one", "hexblade",
-    ])
+    @pytest.mark.parametrize(
+        "subclass",
+        [
+            "archfey",
+            "fiend",
+            "great_old_one",
+            "hexblade",
+        ],
+    )
     def test_subclase_registra_trait(self, subclass):
         """Cada subclase registra su trait en pj.traits."""
         pj = make_pj(level=5)
@@ -131,26 +134,31 @@ class TestWarlockSubclasses:
     def test_archfey_misty_escape(self):
         """Misty Escape disponible en nivel 6."""
         pj = make_pj(level=6)
-        trait = apply_class(pj, "warlock", "archfey", level=6)
+        apply_class(pj, "warlock", "archfey", level=6)
         from dnd_sim.rules.classes.warlock.subclasses.archfey import ArchfeyFeatures
+
         archfey = next(t for t in pj.traits if isinstance(t, ArchfeyFeatures))
         assert archfey.misty_escape_available()
 
     def test_fiend_dark_ones_blessing(self):
         """Dark One's Blessing otorga PG temporales al matar."""
         from tests.helpers import abilities
+
         pj = make_pj(level=1, abilities=abilities("fisico", cha=16))
-        trait = apply_class(pj, "warlock", "fiend", level=1)
+        apply_class(pj, "warlock", "fiend", level=1)
         from dnd_sim.rules.classes.warlock.subclasses.fiend import FiendFeatures
+
         fiend = next(t for t in pj.traits if isinstance(t, FiendFeatures))
         assert fiend.dark_ones_blessing_temp_hp() == 4  # +3 CHA + 1 nivel
 
     def test_hexblade_curse_disponible(self):
         """Hexblade's Curse disponible en nivel 1."""
         from tests.helpers import abilities
+
         pj = make_pj(level=1, abilities=abilities("fisico", cha=16))
-        trait = apply_class(pj, "warlock", "hexblade", level=1)
+        apply_class(pj, "warlock", "hexblade", level=1)
         from dnd_sim.rules.classes.warlock.subclasses.hexblade import HexbladeFeatures
+
         hexblade = next(t for t in pj.traits if isinstance(t, HexbladeFeatures))
         assert hexblade.hexblades_curse_available()
         assert hexblade.hexblades_curse_damage_bonus() == 3

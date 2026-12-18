@@ -14,26 +14,30 @@ utilidad...) se omiten de la lista: no son candidatos a pool de PJ.
 Los tests nunca acceden a la red: usan fixtures JSON y un ``get_spell``
 sustituto.
 """
+
 from __future__ import annotations
 
 import json
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from ..rules.spells import ClassSpellList, Spellcasting
-from .api_client import (API_BASE_URL, DEFAULT_TIMEOUT,
-                         MonsterNotFoundError, NetworkError)
+from .api_client import API_BASE_URL, DEFAULT_TIMEOUT, MonsterNotFoundError, NetworkError
 from .spell_parser import parse_spell
 
 #: Caché de las listas de hechizos de clase (relativa al cwd).
 CLASS_SPELL_CACHE_DIR = Path("cache") / "classes"
 
 
-def _fetch_class_spells(index: str, *, cache_dir: Path | str | None = None,
-                        force_refresh: bool = False,
-                        timeout: int = DEFAULT_TIMEOUT) -> dict:
+def _fetch_class_spells(
+    index: str,
+    *,
+    cache_dir: Path | str | None = None,
+    force_refresh: bool = False,
+    timeout: int = DEFAULT_TIMEOUT,
+) -> dict:
     """JSON de la lista de hechizos de una clase (caché en disco o red)."""
     base = Path(cache_dir) if cache_dir is not None else CLASS_SPELL_CACHE_DIR
     path = base / f"{index}.json"
@@ -45,19 +49,14 @@ def _fetch_class_spells(index: str, *, cache_dir: Path | str | None = None,
             pass  # caché corrupta: reintentar descarga
 
     url = f"{API_BASE_URL}/classes/{index}/spells"
-    hint = (f"Puedes descargarlo manualmente con: curl -sS {url} "
-            f"-o cache/classes/{index}.json")
+    hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/classes/{index}.json"
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            raise MonsterNotFoundError(
-                f"La clase {index!r} no existe en la API ({url})."
-            ) from exc
-        raise NetworkError(
-            f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}"
-        ) from exc
+            raise MonsterNotFoundError(f"La clase {index!r} no existe en la API ({url}).") from exc
+        raise NetworkError(f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}") from exc
     except urllib.error.URLError as exc:
         raise NetworkError(
             f"Sin red o error de conexión al pedir {url}: {exc.reason}. {hint}"
@@ -97,10 +96,10 @@ def load_class_spell_list(
 
     Un hechizo inexistente o no modelado por el parser se omite.
     """
-    raw_list = _fetch_class_spells(index, cache_dir=cache_dir,
-                                   force_refresh=force_refresh)
+    raw_list = _fetch_class_spells(index, cache_dir=cache_dir, force_refresh=force_refresh)
     if get_spell is None:
         from .api_client import get_spell as _get
+
         get_spell = _get
     sc = spellcasting
     if sc is None:
@@ -117,10 +116,10 @@ def load_class_spell_list(
             continue
         try:
             raw = get_spell(indice)
-        except Exception:      # 404, red, JSON raro: se omite el hechizo
+        except Exception:  # 404, red, JSON raro: se omite el hechizo
             continue
         spell = parse_spell(raw, "", sc)
-        if spell is None:      # ritual, utilidad...: fuera del pool
+        if spell is None:  # ritual, utilidad...: fuera del pool
             continue
         # El nivel de la lista de clase es el de la ficha (la API lo
         # trae en cada entrada); si viene, manda sobre el del JSON.

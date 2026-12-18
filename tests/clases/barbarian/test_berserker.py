@@ -1,16 +1,16 @@
-﻿"""Features de la subclase Path of the Berserker del bárbaro (PHB 2024).
+"""Features de la subclase Path of the Berserker del bárbaro (PHB 2024).
 
 Cubre la tabla de features, Frenzy (daño extra), Mindless Rage
 (inmunidad + purga), Retaliation (reacción) e Intimidating Presence
 (uso gratis diario + pago con Furia).
 """
+
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import (
     Attack,
     BerserkerFeatures,
@@ -27,13 +27,9 @@ from dnd_sim.rules.classes.barbarian.subclasses.berserker import (
     _golpe_sin_armas,
 )
 from dnd_sim.rules.conditions import Condition, apply_condition
-
-
-from helpers import pj_5 as _pj, monstruo_1 as _monstruo, barbaro_1 as _barbaro
-
-
-
-
+from helpers import barbaro_1 as _barbaro
+from helpers import monstruo_1 as _monstruo
+from helpers import pj_5 as _pj
 
 
 def _berserker(pj, level):
@@ -41,9 +37,7 @@ def _berserker(pj, level):
     return apply_berserker(pj, level=level)
 
 
-
-
-from helpers import ctx_berserker as _ctx
+from helpers import ctx_berserker as _ctx  # noqa: E402
 
 
 def _furia_lista(pj, level=5):
@@ -55,6 +49,7 @@ def _furia_lista(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
+
 
 def test_berserker_features_por_nivel():
     assert BERSERKER_FEATURES == {
@@ -77,8 +72,7 @@ def test_apply_anade_trait_y_accion():
     assert isinstance(sub, BerserkerFeatures)
     assert sub.level == 5
     assert sub in pj.traits and trait in pj.traits
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     assert accion.action_type is ActionType.BONUS_ACTION
     assert accion.name == "Presencia intimidante"
     assert accion.usage is None  # el límite diario vive en el trait
@@ -103,12 +97,14 @@ def test_reset_recupera_uso_diario_y_frenzy():
 
 # --- Frenzy (3) --------------------------------------------------------------
 
+
 def test_frenzy_paga_bonus_de_furia():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                    rng=random.Random(0), atk=pj.attacks[0])
+    bonus = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+    )
     assert isinstance(bonus, int)
     assert 2 <= bonus <= 12
 
@@ -117,10 +113,12 @@ def test_frenzy_solo_primera_acertada_del_turno():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    primera = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                      rng=random.Random(0), atk=pj.attacks[0])
-    segunda = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                      rng=random.Random(1), atk=pj.attacks[0])
+    primera = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+    )
+    segunda = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(1), atk=pj.attacks[0]
+    )
     assert primera > 0
     assert segunda == 0
 
@@ -129,8 +127,9 @@ def test_frenzy_sin_furia_no_paga():
     pj = _pj()
     monstruo = _monstruo()
     sub = _berserker(pj, level=5)
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                    rng=random.Random(0), atk=pj.attacks[0])
+    bonus = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+    )
     assert bonus == 0
 
 
@@ -139,8 +138,9 @@ def test_frenzy_sin_ataque_temerario_no_paga():
     monstruo = _monstruo()
     sub = _berserker(pj, level=5)
     _barbaro(pj).activate(1)  # Furia sí, Ataque Temerario no
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                    rng=random.Random(0), atk=pj.attacks[0])
+    bonus = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+    )
     assert bonus == 0
 
 
@@ -149,45 +149,76 @@ def test_frenzy_se_paga_en_la_primera_acertada_que_cualifica():
     monstruo = _monstruo()
     sub = _berserker(pj, level=5)
     barb = _barbaro(pj)
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                   rng=random.Random(0),
-                                   atk=pj.attacks[0]) == 0
+    assert (
+        sub.extra_attack_damage(
+            pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+        )
+        == 0
+    )
     barb.activate(1)
     barb.reckless_active = True
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                   rng=random.Random(1),
-                                   atk=pj.attacks[0]) > 0
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                   rng=random.Random(2),
-                                   atk=pj.attacks[0]) == 0
+    assert (
+        sub.extra_attack_damage(
+            pj, monstruo, AttackRange.MELEE, rng=random.Random(1), atk=pj.attacks[0]
+        )
+        > 0
+    )
+    assert (
+        sub.extra_attack_damage(
+            pj, monstruo, AttackRange.MELEE, rng=random.Random(2), atk=pj.attacks[0]
+        )
+        == 0
+    )
     sub.on_turn_start(pj)
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                   rng=random.Random(3),
-                                   atk=pj.attacks[0]) > 0
+    assert (
+        sub.extra_attack_damage(
+            pj, monstruo, AttackRange.MELEE, rng=random.Random(3), atk=pj.attacks[0]
+        )
+        > 0
+    )
 
 
 def test_frenzy_no_paga_fuera_de_su_turno_ni_en_reacciones():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    assert sub.extra_attack_damage(
-        pj, monstruo, AttackRange.MELEE, ctx=SimpleNamespace(actor=monstruo),
-        rng=random.Random(0), atk=pj.attacks[0]) == 0
-    assert sub.extra_attack_damage(
-        pj, monstruo, AttackRange.MELEE,
-        ctx=SimpleNamespace(actor=pj, is_reaction=True),
-        rng=random.Random(1), atk=pj.attacks[0]) == 0
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                   rng=random.Random(2),
-                                   atk=pj.attacks[0]) > 0
+    assert (
+        sub.extra_attack_damage(
+            pj,
+            monstruo,
+            AttackRange.MELEE,
+            ctx=SimpleNamespace(actor=monstruo),
+            rng=random.Random(0),
+            atk=pj.attacks[0],
+        )
+        == 0
+    )
+    assert (
+        sub.extra_attack_damage(
+            pj,
+            monstruo,
+            AttackRange.MELEE,
+            ctx=SimpleNamespace(actor=pj, is_reaction=True),
+            rng=random.Random(1),
+            atk=pj.attacks[0],
+        )
+        == 0
+    )
+    assert (
+        sub.extra_attack_damage(
+            pj, monstruo, AttackRange.MELEE, rng=random.Random(2), atk=pj.attacks[0]
+        )
+        > 0
+    )
 
 
 def test_frenzy_critico_duplica_dados():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE, crit=True,
-                                    rng=random.Random(0), atk=pj.attacks[0])
+    bonus = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, crit=True, rng=random.Random(0), atk=pj.attacks[0]
+    )
     assert 4 <= bonus <= 24  # 4d6
 
 
@@ -195,8 +226,9 @@ def test_frenzy_sin_rng_se_abstiene():
     pj = _pj()
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
-    assert sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE, rng=None,
-                                   atk=pj.attacks[0]) == 0
+    assert (
+        sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE, rng=None, atk=pj.attacks[0]) == 0
+    )
 
 
 def test_frenzy_solo_ataques_de_fuerza():
@@ -204,8 +236,7 @@ def test_frenzy_solo_ataques_de_fuerza():
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=5)
     daga = Attack("Daga", "1d4", ability="dex")
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                    rng=random.Random(0), atk=daga)
+    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=daga)
     assert bonus == 0
 
 
@@ -213,12 +244,14 @@ def test_frenzy_no_paga_en_nivel_minimo_de_subclase():
     pj = _pj(level=1)
     monstruo = _monstruo()
     sub, _ = _furia_lista(pj, level=3)
-    bonus = sub.extra_attack_damage(pj, monstruo, AttackRange.MELEE,
-                                    rng=random.Random(0), atk=pj.attacks[0])
+    bonus = sub.extra_attack_damage(
+        pj, monstruo, AttackRange.MELEE, rng=random.Random(0), atk=pj.attacks[0]
+    )
     assert 2 <= bonus <= 12
 
 
 # --- Mindless Rage (6) -------------------------------------------------------
+
 
 def test_mindless_bloquea_charmed_y_frightened_con_furia():
     pj = _pj()
@@ -267,6 +300,7 @@ def test_furia_via_accion_purga_hechizado():
 
 
 # --- Retaliation (10) --------------------------------------------------------
+
 
 def test_retaliation_contraataca_tras_golpe_melee():
     pj = _pj()
@@ -344,24 +378,24 @@ def test_retaliation_sin_rng_no_gasta():
 
 # --- Intimidating Presence (14) ----------------------------------------------
 
+
 def _presencia_ctx(pj, monstruo, seed=0, **kwargs):
-    return SimpleNamespace(actor=pj, combatants=[pj, monstruo], round=1,
-                           rng=random.Random(seed), log=[], **kwargs)
+    return SimpleNamespace(
+        actor=pj, combatants=[pj, monstruo], round=1, rng=random.Random(seed), log=[], **kwargs
+    )
 
 
 def test_presencia_requiere_nivel_14():
     pj13 = _pj(level=13)
     apply_barbarian(pj13, level=13)
     acc13 = apply_berserker(pj13, level=13)
-    acc13 = next(a for a in pj13.actions
-                 if isinstance(a, IntimidatingPresenceAction))
+    acc13 = next(a for a in pj13.actions if isinstance(a, IntimidatingPresenceAction))
     assert not acc13.can_use(_presencia_ctx(pj13, _monstruo()))
 
     pj14 = _pj(level=14)
     apply_barbarian(pj14, level=14)
     apply_berserker(pj14, level=14)
-    acc14 = next(a for a in pj14.actions
-                 if isinstance(a, IntimidatingPresenceAction))
+    acc14 = next(a for a in pj14.actions if isinstance(a, IntimidatingPresenceAction))
     assert acc14.can_use(_presencia_ctx(pj14, _monstruo()))
 
 
@@ -376,24 +410,20 @@ def test_presencia_uso_gratis_no_toca_furia(monkeypatch):
     capturado = {}
 
     def _salvacion_fallida(target, ability, dc, rng, mode=None, **kwargs):
-        capturado.update(ability=ability, dc=dc,
-                         magical=kwargs.get("magical"))
+        capturado.update(ability=ability, dc=dc, magical=kwargs.get("magical"))
         return SimpleNamespace(success=False)
 
     monkeypatch.setattr(
-        "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw",
-        _salvacion_fallida)
+        "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw", _salvacion_fallida
+    )
     monkeypatch.setattr(
-        "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick",
-        lambda rng, opciones: "gratis")
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+        "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick", lambda rng, opciones: "gratis"
+    )
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     accion.execute(ctx)
 
-    dc_esperado = (8 + pj.abilities.mod("str")
-                   + int(getattr(pj, "proficiency", 0) or 0))
-    assert capturado == {"ability": "wis", "dc": dc_esperado,
-                         "magical": False}
+    dc_esperado = 8 + pj.abilities.mod("str") + int(getattr(pj, "proficiency", 0) or 0)
+    assert capturado == {"ability": "wis", "dc": dc_esperado, "magical": False}
     assert not sub.presence_usage.available  # uso diario gastado
     assert furia.usage.uses_left == usos_furia_antes  # Furia intacta
     assert monstruo.conditions.has(Condition.FRIGHTENED)
@@ -414,10 +444,9 @@ def test_presencia_uso_adicional_gasta_un_uso_de_furia(monkeypatch):
         return SimpleNamespace(success=True)
 
     monkeypatch.setattr(
-        "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw",
-        _salvacion)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+        "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw", _salvacion
+    )
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     accion.execute(ctx)
     assert furia.usage.uses_left == usos_antes - 1
     assert sub.presence_usage.available
@@ -432,8 +461,7 @@ def test_presencia_sin_usos_no_esta_disponible():
     furia = next(a for a in pj.actions if isinstance(a, RageAction))
     while furia.usage.available:
         furia.usage.spend()
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     ctx = _presencia_ctx(pj, monstruo)
     assert not accion.can_use(ctx)
     accion.execute(ctx)
@@ -445,10 +473,8 @@ def test_presencia_sin_rng_no_paga():
     monstruo = _monstruo()
     apply_barbarian(pj, level=14)
     sub = apply_berserker(pj, level=14)
-    ctx = SimpleNamespace(actor=pj, combatants=[pj, monstruo], round=1,
-                          log=[])  # sin rng
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+    ctx = SimpleNamespace(actor=pj, combatants=[pj, monstruo], round=1, log=[])  # sin rng
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     accion.execute(ctx)
     assert sub.presence_usage.available  # no se pagó nada
 
@@ -465,15 +491,14 @@ def test_presencia_variantes_compiten_con_pick(monkeypatch):
         capturado["opciones"] = list(opciones)
         return "furia"  # fuerza la variante que gasta Furia
 
-    monkeypatch.setattr(
-        "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick", _pick)
+    monkeypatch.setattr("dnd_sim.rules.classes.barbarian.subclasses.berserker.pick", _pick)
     monkeypatch.setattr(
         "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw",
-        lambda *a, **k: SimpleNamespace(success=True))
+        lambda *a, **k: SimpleNamespace(success=True),
+    )
     furia = next(a for a in pj.actions if isinstance(a, RageAction))
     usos_furia = furia.usage.uses_left
-    accion = next(a for a in pj.actions
-                  if isinstance(a, IntimidatingPresenceAction))
+    accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
     accion.execute(ctx)
     assert capturado["opciones"] == ["gratis", "furia"]  # ambas compiten
     assert furia.usage.uses_left == usos_furia - 1
@@ -482,8 +507,8 @@ def test_presencia_variantes_compiten_con_pick(monkeypatch):
 
 def test_presencia_afecta_a_un_numero_aleatorio_de_enemigos(monkeypatch):
     monkeypatch.setattr(
-        "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick",
-        lambda rng, opciones: "gratis")
+        "dnd_sim.rules.classes.barbarian.subclasses.berserker.pick", lambda rng, opciones: "gratis"
+    )
     vistos = set()
     for seed in range(30):
         pj = _pj(level=14)
@@ -491,25 +516,26 @@ def test_presencia_afecta_a_un_numero_aleatorio_de_enemigos(monkeypatch):
         m2 = _monstruo(name="Orco 2")
         apply_barbarian(pj, level=14)
         apply_berserker(pj, level=14)
-        ctx = SimpleNamespace(actor=pj, combatants=[pj, m1, m2], round=1,
-                              rng=random.Random(seed), log=[])
-        accion = next(a for a in pj.actions
-                      if isinstance(a, IntimidatingPresenceAction))
+        ctx = SimpleNamespace(
+            actor=pj, combatants=[pj, m1, m2], round=1, rng=random.Random(seed), log=[]
+        )
+        accion = next(a for a in pj.actions if isinstance(a, IntimidatingPresenceAction))
         cuentas = []
 
         def _salvacion(target, ability, dc, rng, mode=None, **kwargs):
-            cuentas.append(target)
+            cuentas.append(target)  # noqa: B023
             return SimpleNamespace(success=True)
 
         monkeypatch.setattr(
-            "dnd_sim.rules.classes.barbarian.subclasses.berserker"
-            ".saving_throw", _salvacion)
+            "dnd_sim.rules.classes.barbarian.subclasses.berserker.saving_throw", _salvacion
+        )
         accion.execute(ctx)
         vistos.add(len(cuentas))
     assert vistos == {1, 2}, vistos
 
 
 # --- Nuevos requisitos de Retaliation ---------------------------------------
+
 
 def test_retaliation_no_contraataca_si_ha_caido():
     pj = _pj()
@@ -560,20 +586,21 @@ def test_retaliation_elige_entre_las_armas_dinamicas(monkeypatch):
 
 # --- Nuevos requisitos de Mindless Rage -------------------------------------
 
+
 def test_mindless_purga_todas_las_instancias_de_aterrorizado():
     pj = _pj()
     sub = _berserker(pj, level=6)
     ctx = _ctx([pj])
-    apply_condition(pj, Condition.FRIGHTENED, ctx, source="fuente1",
-                    duration_rounds=10)
-    apply_condition(pj, Condition.FRIGHTENED, ctx, source="fuente2",
-                    duration_rounds=3)
+    apply_condition(pj, Condition.FRIGHTENED, ctx, source="fuente1", duration_rounds=10)
+    apply_condition(pj, Condition.FRIGHTENED, ctx, source="fuente2", duration_rounds=3)
     apply_condition(pj, Condition.CHARMED, ctx, source="fuente3")
-    aterrorizados = [i for i in pj.conditions.instances
-                     if i.condition is Condition.FRIGHTENED]
+    aterrorizados = [i for i in pj.conditions.instances if i.condition is Condition.FRIGHTENED]
     assert len(aterrorizados) == 2
     sub.on_rage_start(pj, ctx)
     assert not pj.conditions.has(Condition.FRIGHTENED)
     assert not pj.conditions.has(Condition.CHARMED)
-    assert not [i for i in pj.conditions.instances
-                if i.condition in (Condition.FRIGHTENED, Condition.CHARMED)]
+    assert not [
+        i
+        for i in pj.conditions.instances
+        if i.condition in (Condition.FRIGHTENED, Condition.CHARMED)
+    ]

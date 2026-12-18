@@ -7,24 +7,28 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ...model.actions import ActionType, CombatAction
-from .actions import (HealAction, SpellAction, SpellAttackAction,
-                      SpellFixedDamageAction, SpellStateAction)
+from .actions import (
+    HealAction,
+    SpellAction,
+    SpellAttackAction,
+    SpellFixedDamageAction,
+    SpellStateAction,
+)
 from .effects import HealEffect
-
 
 # Tabla de slots real de un **lanzador completo** (bardo, clérigo, druída,
 # hechicero o mago: tabla PHB p. 113; el brujo de pacto tiene tabla propia).
 # Índice = nivel de lanzador; valores = slots por nivel de hechizo 1..9.
 FULL_CASTER_SLOTS: dict[int, tuple[int, ...]] = {
-     1: (2, 0, 0, 0, 0, 0, 0, 0, 0),
-     2: (3, 0, 0, 0, 0, 0, 0, 0, 0),
-     3: (4, 2, 0, 0, 0, 0, 0, 0, 0),
-     4: (4, 3, 0, 0, 0, 0, 0, 0, 0),
-     5: (4, 3, 2, 0, 0, 0, 0, 0, 0),
-     6: (4, 3, 3, 0, 0, 0, 0, 0, 0),
-     7: (4, 3, 3, 1, 0, 0, 0, 0, 0),
-     8: (4, 3, 3, 2, 0, 0, 0, 0, 0),
-     9: (4, 3, 3, 3, 1, 0, 0, 0, 0),
+    1: (2, 0, 0, 0, 0, 0, 0, 0, 0),
+    2: (3, 0, 0, 0, 0, 0, 0, 0, 0),
+    3: (4, 2, 0, 0, 0, 0, 0, 0, 0),
+    4: (4, 3, 0, 0, 0, 0, 0, 0, 0),
+    5: (4, 3, 2, 0, 0, 0, 0, 0, 0),
+    6: (4, 3, 3, 0, 0, 0, 0, 0, 0),
+    7: (4, 3, 3, 1, 0, 0, 0, 0, 0),
+    8: (4, 3, 3, 2, 0, 0, 0, 0, 0),
+    9: (4, 3, 3, 3, 1, 0, 0, 0, 0),
     10: (4, 3, 3, 3, 2, 0, 0, 0, 0),
     11: (4, 3, 3, 3, 2, 1, 0, 0, 0),
     12: (4, 3, 3, 3, 2, 1, 0, 0, 0),
@@ -114,19 +118,19 @@ class Spell:
     slot_level: int = 0
     # --- Efecto ---
     kind: str = ""
-    attack_type: str = ""        # "ranged" | "melee"
-    damage: str = ""             # dados de daño (resueltos en slot_level)
+    attack_type: str = ""  # "ranged" | "melee"
+    damage: str = ""  # dados de daño (resueltos en slot_level)
     damage_type: str = "bludgeoning"
-    elements: int = 1            # nº de elementos (rayos, dardos...)
-    dc_ability: str = ""         # característica de la salvación
-    dc_success: str = "none"     # "none" | "half"
-    heal: str = ""               # dados de curación (resueltos en slot_level)
-    condition: Any = None        # ConditionEffect
-    state: Any = None            # StateEffect (hechizos de estado)
-    state_target: str = ""       # "self" | "ally"
+    elements: int = 1  # nº de elementos (rayos, dardos...)
+    dc_ability: str = ""  # característica de la salvación
+    dc_success: str = "none"  # "none" | "half"
+    heal: str = ""  # dados de curación (resueltos en slot_level)
+    condition: Any = None  # ConditionEffect
+    state: Any = None  # StateEffect (hechizos de estado)
+    state_target: str = ""  # "self" | "ally"
     damage_options: list = field(default_factory=list)  # opciones de daño
     area: bool = False
-    ignored: str = ""            # motivo por el que no se modela
+    ignored: str = ""  # motivo por el que no se modela
     # Tablas de escalado crudas de la API (para upcasting): nivel -> dados.
     # ``damage_table`` usa ``damage_at_character_level`` (cantrips) o
     # ``damage_at_slot_level`` (hechizos con slot); ``heal_table`` usa
@@ -173,6 +177,7 @@ def dado_por_nivel(niveles: dict, nivel: int, modificador: int = 0) -> str:
 def duracion_en_rondas(duracion: str) -> int | None:
     """Duración de un hechizo en rondas (None = hasta el fin del combate)."""
     import re
+
     texto = str(duracion or "").lower()
     if "dispelled" in texto:
         return None
@@ -194,8 +199,9 @@ def duracion_en_rondas(duracion: str) -> int | None:
 ClassSpellList = list[Spell]
 
 
-def _accion_ataque(spell: Spell, sc: Spellcasting, nombre: str,
-                   dano: Any, tipo: Any) -> CombatAction:
+def _accion_ataque(
+    spell: Spell, sc: Spellcasting, nombre: str, dano: Any, tipo: Any
+) -> CombatAction:
     """Efecto de un hechizo de ataque (uno o varios ataques)."""
     from ...model.actions import AttackAction
     from ...model.attack import Attack
@@ -209,8 +215,7 @@ def _accion_ataque(spell: Spell, sc: Spellcasting, nombre: str,
         proficient=True,
         attack_bonus=int(sc.attack_bonus),
         # True Strike: el daño usa la característica del lanzador.
-        damage_bonus=(int(sc.heal_modifier)
-                      if spell.damage_bonus_from_ability else 0),
+        damage_bonus=(int(sc.heal_modifier) if spell.damage_bonus_from_ability else 0),
         damage_type=spell.damage_type,
         range_type=rango,
         # Un hechizo ES mágico: sus objetivos aplican las reglas
@@ -235,8 +240,9 @@ def _accion_ataque(spell: Spell, sc: Spellcasting, nombre: str,
     )
 
 
-def _accion_salvacion(spell: Spell, sc: Spellcasting, nombre: str,
-                      dano: Any, tipo: Any) -> CombatAction:
+def _accion_salvacion(
+    spell: Spell, sc: Spellcasting, nombre: str, dano: Any, tipo: Any
+) -> CombatAction:
     """Efecto de un hechizo de daño con salvación (individual o de área)."""
     from ...model.actions import SaveAction
     from ..area import AreaSaveAction, AreaTargeting
@@ -255,7 +261,9 @@ def _accion_salvacion(spell: Spell, sc: Spellcasting, nombre: str,
     )
     if spell.area:
         return AreaSaveAction(
-            name=nombre, effect=eff, targeting=AreaTargeting(),
+            name=nombre,
+            effect=eff,
+            targeting=AreaTargeting(),
             action_type=tipo,
         )
     return SaveAction(name=nombre, effect=eff, action_type=tipo)
@@ -269,37 +277,42 @@ def _accion_condicion(spell: Spell, nombre: str, tipo: Any) -> CombatAction:
     if spell.area:
         # De área (Sleep, Luz de hadas...): todos los objetivos.
         return ConditionAction(
-            name=nombre, effect=spell.condition,
-            targeting=AreaTargeting(), es_area=True,
+            name=nombre,
+            effect=spell.condition,
+            targeting=AreaTargeting(),
+            es_area=True,
             action_type=tipo,
         )
     return ConditionAction(
-        name=nombre, effect=spell.condition,
+        name=nombre,
+        effect=spell.condition,
         targeting=AreaTargeting(min_targets=1, max_targets=1),
         action_type=tipo,
     )
 
 
-def _accion_sin_tirada(spell: Spell, nombre: str, dano: Any,
-                       cura: Any, tipo: Any) -> CombatAction | None:
+def _accion_sin_tirada(
+    spell: Spell, nombre: str, dano: Any, cura: Any, tipo: Any
+) -> CombatAction | None:
     """Efecto de curación, estado o daño fijo (sin ataque ni salvación)."""
     if spell.kind == "heal":
-        return HealAction(effect=HealEffect(cura), action_type=tipo,
-                          name=nombre)
+        return HealAction(effect=HealEffect(cura), action_type=tipo, name=nombre)
     if spell.kind == "state":
-        return SpellStateAction(effect=spell.state, action_type=tipo,
-                                name=nombre)
+        return SpellStateAction(effect=spell.state, action_type=tipo, name=nombre)
     if spell.kind == "fixed":
         return SpellFixedDamageAction(
-            damage=dano, damage_type=spell.damage_type,
+            damage=dano,
+            damage_type=spell.damage_type,
             elements=max(1, int(spell.elements or 1)),
-            action_type=tipo, name=nombre,
+            action_type=tipo,
+            name=nombre,
         )
     return None
 
 
-def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
-                 slot_level: int | None = None) -> CombatAction | None:
+def spell_action(
+    spell: Spell, spellcasting: Spellcasting | None = None, slot_level: int | None = None
+) -> CombatAction | None:
     """Construye la acción de combate de un hechizo.
 
     Reutiliza las acciones que ya existen: ``AttackAction`` (ataque de
@@ -333,8 +346,7 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
         if spell.damage_table:
             dano = dado_por_nivel(spell.damage_table, slot) or dano
         if spell.heal_table:
-            cura = (dado_por_nivel(spell.heal_table, slot, sc.heal_modifier)
-                    or cura)
+            cura = dado_por_nivel(spell.heal_table, slot, sc.heal_modifier) or cura
     # Para Magic Missile: actualizar elements (dardos) según upcast (+1 por nivel > 1)
     elements = max(1, int(spell.elements or 1))
     if spell.name.lower() == "magic missile" and slot > 1:
@@ -348,6 +360,7 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
     # Factory custom para Death Ward (kind="utility" no tiene acción genérica)
     if spell.index == "death-ward":
         from ..spells.actions import DeathWardAction
+
         return DeathWardAction(
             action_type=spell.action_type,
             name=spell.name,
@@ -356,6 +369,7 @@ def spell_action(spell: Spell, spellcasting: Spellcasting | None = None,
     # Factory custom para Ray of Enfeeblement (kind="save" usa genérico sin half weapon damage)
     if spell.index == "ray-of-enfeeblement":
         from ..spells.actions import RayOfEnfeeblementAction
+
         return RayOfEnfeeblementAction(
             spell=spell,
             action_type=spell.action_type,

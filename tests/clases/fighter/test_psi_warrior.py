@@ -1,4 +1,4 @@
-﻿"""Tests de tablas y registro de Psi Warrior (Guerrero Psiónico, PHB 2024).
+"""Tests de tablas y registro de Psi Warrior (Guerrero Psiónico, PHB 2024).
 
 Las tablas viven en A1; el registro y ``apply_psi_warrior`` en A2;
 Psionic Strike en A3; Telekinetic Thrust en A4; Protective Field en A5;
@@ -13,7 +13,6 @@ import random
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     bulwark_targets,
@@ -38,7 +37,6 @@ from dnd_sim.rules.conditions import (
 )
 from dnd_sim.rules.roll_modifiers import effective_ac
 from dnd_sim.rules.saves import saving_throw
-
 
 # --- A1: tablas --------------------------------------------------------------
 
@@ -80,9 +78,8 @@ def test_bulwark_targets_es_el_mod_de_int_con_minimo_uno():
 # --- A2: esqueleto, registro y datos sin efecto ------------------------------
 
 
-from helpers import abilities_4 as _abilities, pj_3 as _pj
-
-
+from helpers import abilities_4 as _abilities  # noqa: E402
+from helpers import pj_3 as _pj  # noqa: E402
 
 
 def _trait(pj) -> PsiWarriorFeatures:
@@ -92,15 +89,14 @@ def _trait(pj) -> PsiWarriorFeatures:
     raise AssertionError("falta PsiWarriorFeatures")
 
 
-def _psi(level: int = 5, fighting_style: str | None = None,
-         **kwargs) -> tuple:
+def _psi(level: int = 5, fighting_style: str | None = None, **kwargs) -> tuple:
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style=fighting_style)
     trait = apply_psi_warrior(pj, level=level, **kwargs)
     return pj, trait
 
 
-from helpers import _firmas as _firmas
+from helpers import _firmas as _firmas  # noqa: E402
 
 
 def test_registro_psi_warrior_bajo_fighter():
@@ -186,29 +182,27 @@ def _bajo_golpe(**kwargs) -> tuple:
     kwargs.setdefault("fighting_style", "Archery")
     pj, trait = _psi(**kwargs)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj, enemigo], log=[])
+    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1), combatants=[pj, enemigo], log=[])
     return pj, trait, enemigo, ctx
 
 
-def _parchea_golpe(monkeypatch, *, valor_d20: int = 20, dado_arma: int = 5,
-                   dado_psi: int = 4) -> list:
+def _parchea_golpe(
+    monkeypatch, *, valor_d20: int = 20, dado_arma: int = 5, dado_psi: int = 4
+) -> list:
     import dnd_sim.engine.combat.attack as atk_mod
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     tiradas: list[str] = []
     monkeypatch.setattr(
-        atk_mod, "roll_d20",
+        atk_mod,
+        "roll_d20",
         lambda rng, mode=None: D20Result(
-            value=valor_d20, rolls=[valor_d20],
-            mode=mode or RollMode.NORMAL))
-    monkeypatch.setattr(atk_mod, "roll_dice",
-                        lambda expr, rng, crit=False: dado_arma)
-    monkeypatch.setattr(psi_mod, "pick",
-                        lambda rng, seq: (tiradas.append(tuple(seq)),
-                                          seq[-1])[1])
-    monkeypatch.setattr(psi_mod, "roll_dice",
-                        lambda expr, rng, crit=False: dado_psi)
+            value=valor_d20, rolls=[valor_d20], mode=mode or RollMode.NORMAL
+        ),
+    )
+    monkeypatch.setattr(atk_mod, "roll_dice", lambda expr, rng, crit=False: dado_arma)
+    monkeypatch.setattr(psi_mod, "pick", lambda rng, seq: (tiradas.append(tuple(seq)), seq[-1])[1])
+    monkeypatch.setattr(psi_mod, "roll_dice", lambda expr, rng, crit=False: dado_psi)
     return tiradas
 
 
@@ -216,12 +210,10 @@ def _ataca(pj, enemigo, ctx, *, spell: bool = False):
     import dnd_sim.engine.combat.attack as atk_mod
 
     atk = Attack("Golpe", "1d6", ability="str", spell_attack=spell)
-    atk_mod.attack_roll(pj, enemigo, atk, random.Random(1), log=ctx.log,
-                        ctx=ctx)
+    atk_mod.attack_roll(pj, enemigo, atk, random.Random(1), log=ctx.log, ctx=ctx)
 
 
-def test_el_psionic_strike_suma_el_dado_mas_el_mod_de_int_como_fuerza(
-        monkeypatch):
+def test_el_psionic_strike_suma_el_dado_mas_el_mod_de_int_como_fuerza(monkeypatch):
     _parchea_golpe(monkeypatch, dado_arma=5, dado_psi=4)
     pj, trait, enemigo, ctx = _bajo_golpe()
     _ataca(pj, enemigo, ctx)
@@ -249,14 +241,12 @@ def test_el_psionic_strike_no_se_activa_en_ataques_de_hechizo(monkeypatch):
     assert enemigo.hp == 60 - (5 + 3)  # solo el daño del arma
 
 
-def test_el_psionic_strike_no_se_activa_si_el_golpe_no_causo_dano(
-        monkeypatch):
+def test_el_psionic_strike_no_se_activa_si_el_golpe_no_causo_dano(monkeypatch):
     tiradas = _parchea_golpe(monkeypatch)
     pj, trait, enemigo, ctx = _bajo_golpe()
     import dnd_sim.engine.combat.attack as atk_mod
 
-    monkeypatch.setattr(atk_mod, "apply_damage_modifiers",
-                        lambda *args, **kwargs: 0)
+    monkeypatch.setattr(atk_mod, "apply_damage_modifiers", lambda *args, **kwargs: 0)
     _ataca(pj, enemigo, ctx)
     assert tiradas == []
     assert trait.dados_restantes == psionic_dice_count(5)
@@ -287,8 +277,7 @@ def test_el_flag_de_psionic_strike_se_reinicia_cada_turno(monkeypatch):
     assert sum("Psionic Strike" in line for line in ctx.log) == 2
 
 
-def test_la_resistencia_a_fuerza_del_objetivo_mitiga_el_psionic_strike(
-        monkeypatch):
+def test_la_resistencia_a_fuerza_del_objetivo_mitiga_el_psionic_strike(monkeypatch):
     _parchea_golpe(monkeypatch, dado_arma=5, dado_psi=4)
     pj, trait, enemigo, ctx = _bajo_golpe()
     enemigo.resistances = {"force"}
@@ -296,15 +285,14 @@ def test_la_resistencia_a_fuerza_del_objetivo_mitiga_el_psionic_strike(
     assert enemigo.hp == 60 - (5 + 3) - 3
 
 
-def test_el_dado_del_psionic_strike_sigue_la_regla_de_criticos_del_motor(
-        monkeypatch):
+def test_el_dado_del_psionic_strike_sigue_la_regla_de_criticos_del_motor(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     criticos: list[bool] = []
     _parchea_golpe(monkeypatch, valor_d20=20)
     monkeypatch.setattr(
-        psi_mod, "roll_dice",
-        lambda expr, rng, crit=False: (criticos.append(crit), 4)[1])
+        psi_mod, "roll_dice", lambda expr, rng, crit=False: (criticos.append(crit), 4)[1]
+    )
     pj, trait, enemigo, ctx = _bajo_golpe()
     _ataca(pj, enemigo, ctx)
     assert criticos == [True]
@@ -322,11 +310,9 @@ def test_sin_subclase_el_walker_del_motor_no_consulta_ni_tira_rng(monkeypatch):
     pj = _pj()
     apply_fighter(pj, level=5, fighting_style="Archery")
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj, enemigo], log=[])
+    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1), combatants=[pj, enemigo], log=[])
     atk = Attack("Golpe", "1d6", ability="str")
-    atk_mod.attack_roll(pj, enemigo, atk, random.Random(1), log=ctx.log,
-                        ctx=ctx)
+    atk_mod.attack_roll(pj, enemigo, atk, random.Random(1), log=ctx.log, ctx=ctx)
     assert enemigo.hp == 60 - (5 + 3)
     assert not any("Psionic Strike" in line for line in ctx.log)
 
@@ -334,16 +320,15 @@ def test_sin_subclase_el_walker_del_motor_no_consulta_ni_tira_rng(monkeypatch):
 # --- A4: Telekinetic Thrust ---------------------------------------------------
 
 
-from functools import partial
+from functools import partial  # noqa: E402
 
-import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as _psi_mod
-from helpers import parchear_salvacion
+import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as _psi_mod  # noqa: E402
+from helpers import parchear_salvacion  # noqa: E402
 
 _salvacion = partial(parchear_salvacion, modulo=_psi_mod)
 
 
-def test_el_telekinetic_thrust_pide_salvacion_de_fue_con_cd_8_mas_pb_mas_int(
-        monkeypatch):
+def test_el_telekinetic_thrust_pide_salvacion_de_fue_con_cd_8_mas_pb_mas_int(monkeypatch):
     llamadas: list = []
     _parchea_golpe(monkeypatch)
     _salvacion(monkeypatch, llamadas=llamadas, pasa=False)
@@ -364,8 +349,7 @@ def test_el_telekinetic_thrust_no_derriba_si_la_salvacion_pasa(monkeypatch):
     assert not enemigo.conditions.has(Condition.PRONE)
 
 
-def test_el_telekinetic_thrust_no_actua_por_debajo_del_nivel_siete(
-        monkeypatch):
+def test_el_telekinetic_thrust_no_actua_por_debajo_del_nivel_siete(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     def _revienta(*args, **kwargs):
@@ -379,8 +363,7 @@ def test_el_telekinetic_thrust_no_actua_por_debajo_del_nivel_siete(
     assert not enemigo.conditions.has(Condition.PRONE)
 
 
-def test_el_telekinetic_thrust_no_se_aplica_si_no_se_gasta_el_dado(
-        monkeypatch):
+def test_el_telekinetic_thrust_no_se_aplica_si_no_se_gasta_el_dado(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     def _revienta(*args, **kwargs):
@@ -398,24 +381,19 @@ def test_el_telekinetic_thrust_no_se_aplica_si_no_se_gasta_el_dado(
 # --- A5: Protective Field -----------------------------------------------------
 
 
-def _parchea_campo(monkeypatch, *, dado: int = 4,
-                   decide: str = "si") -> list:
+def _parchea_campo(monkeypatch, *, dado: int = 4, decide: str = "si") -> list:
     import dnd_sim.rules.classes.fighter.subclasses.psi_warrior as psi_mod
 
     llamadas: list[str] = []
-    monkeypatch.setattr(
-        psi_mod, "pick",
-        lambda rng, seq: (llamadas.append(tuple(seq)), decide)[1])
-    monkeypatch.setattr(psi_mod, "roll_dice",
-                        lambda expr, rng, crit=False: dado)
+    monkeypatch.setattr(psi_mod, "pick", lambda rng, seq: (llamadas.append(tuple(seq)), decide)[1])
+    monkeypatch.setattr(psi_mod, "roll_dice", lambda expr, rng, crit=False: dado)
     return llamadas
 
 
 def _recibe(pj, objetivo, ctx, cantidad: int) -> int:
     from dnd_sim.rules.damage import inflict_damage
 
-    return inflict_damage(objetivo, cantidad, "slashing", source=pj,
-                          ctx=ctx, rng=ctx.rng)
+    return inflict_damage(objetivo, cantidad, "slashing", source=pj, ctx=ctx, rng=ctx.rng)
 
 
 def _amiga(ctx):
@@ -446,8 +424,7 @@ def test_el_protective_field_comparte_la_reaccion_del_turno(monkeypatch):
     assert amiga.hp == 70 - 4 - 10
 
 
-def test_sin_dados_restantes_el_protective_field_no_consulta_pick(
-        monkeypatch):
+def test_sin_dados_restantes_el_protective_field_no_consulta_pick(monkeypatch):
     def _revienta(rng, seq):
         raise AssertionError("sin dados no se consulta el pick")
 
@@ -489,8 +466,7 @@ def test_el_protective_field_no_se_activa_si_el_pick_dice_no(monkeypatch):
     assert pj.state.reaction_used is False
 
 
-def test_el_protective_field_no_actua_por_debajo_del_nivel_tres(
-        monkeypatch):
+def test_el_protective_field_no_actua_por_debajo_del_nivel_tres(monkeypatch):
     def _revienta(rng, seq):
         raise AssertionError("nivel < 3 no consulta el pick")
 
@@ -504,8 +480,7 @@ def test_el_protective_field_no_actua_por_debajo_del_nivel_tres(
     assert enemigo.hp == 60 - 10
 
 
-def test_sin_subclase_el_protective_field_no_consulta_ni_tira_rng(
-        monkeypatch):
+def test_sin_subclase_el_protective_field_no_consulta_ni_tira_rng(monkeypatch):
     def _revienta(rng, seq):
         raise AssertionError("sin la subclase no hay decisiones")
 
@@ -515,8 +490,7 @@ def test_sin_subclase_el_protective_field_no_consulta_ni_tira_rng(
     pj = _pj()
     apply_fighter(pj, level=5, fighting_style="Archery")
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj, enemigo], log=[])
+    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1), combatants=[pj, enemigo], log=[])
     monkeypatch.setattr(psi_mod, "pick", _revienta)
     _recibe(pj, enemigo, ctx, 10)
     assert enemigo.hp == 60 - 10
@@ -555,10 +529,10 @@ def test_el_protective_field_no_actua_con_cero_de_dano(monkeypatch):
 
 def test_sin_reaccion_el_protective_field_no_toca_rng():
     class _RngExplosivo:
-
         def __getattr__(self, nombre):
             def _revienta(*args, **kwargs):
                 raise AssertionError("rng tocado sin elegibilidad")
+
             return _revienta
 
     pj, trait, enemigo, ctx = _bajo_golpe(level=6)
@@ -575,8 +549,7 @@ def test_sin_reaccion_el_protective_field_no_toca_rng():
 
 def _guardado(level: int = 15, **kwargs) -> tuple:
     pj, trait = _psi(level=level, **kwargs)
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj], log=[])
+    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1), combatants=[pj], log=[])
     return pj, trait, ctx
 
 
@@ -601,8 +574,7 @@ def test_guarded_mind_no_acumula_la_resistencia_si_ya_la_tenia():
     assert pj.resistances == {DamageType.PSYCHIC}
 
 
-def test_guarded_mind_purga_charmed_y_frightened_gastando_un_dado(
-        monkeypatch):
+def test_guarded_mind_purga_charmed_y_frightened_gastando_un_dado(monkeypatch):
     llamadas = _parchea_campo(monkeypatch, decide="si")
     pj, trait, ctx = _guardado(level=10)
     apply_condition(pj, Condition.CHARMED, ctx)
@@ -685,8 +657,9 @@ def _bulwark(level: int = 15, **kwargs) -> tuple:
     pj, trait = _psi(level=level, **kwargs)
     aliado = _pj()
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj, aliado, enemigo], log=[])
+    ctx = SimpleNamespace(
+        round=1, actor=pj, rng=random.Random(1), combatants=[pj, aliado, enemigo], log=[]
+    )
     return pj, trait, aliado, enemigo, ctx
 
 
@@ -711,8 +684,7 @@ def test_el_bulwark_limita_los_objetivos_a_max_uno_mod_int():
     aliado2 = _pj()
     ctx.combatants.append(aliado2)
     PsiBulwarkAction().execute(ctx)
-    cubiertos = [c for c in (pj, aliado, aliado2, enemigo)
-                 if c.state.cobertura_bulwark is not None]
+    cubiertos = [c for c in (pj, aliado, aliado2, enemigo) if c.state.cobertura_bulwark is not None]
     assert len(cubiertos) == bulwark_targets(2) == 2
     assert enemigo not in cubiertos
     assert effective_ac(enemigo) == 10
@@ -768,8 +740,7 @@ def test_el_bulwark_no_se_acumula_con_at_range():
     assert effective_ac(pj) == 15 + 2
 
 
-def test_el_bulwark_bonifica_las_salvaciones_de_des_pero_no_las_otras(
-        monkeypatch):
+def test_el_bulwark_bonifica_las_salvaciones_de_des_pero_no_las_otras(monkeypatch):
     import dnd_sim.rules.saves as saves_mod
 
     def _d20(rng, mode=None):
@@ -801,8 +772,7 @@ def _master(level: int = 18, **kwargs) -> tuple:
     kwargs.setdefault("fighting_style", "Archery")
     pj, trait = _psi(level=level, **kwargs)
     enemigo = Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
-    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1),
-                           combatants=[pj, enemigo], log=[])
+    ctx = SimpleNamespace(round=1, actor=pj, rng=random.Random(1), combatants=[pj, enemigo], log=[])
     return pj, trait, enemigo, ctx
 
 
@@ -854,8 +824,7 @@ def test_el_ataque_adicional_exige_efecto_activo_y_bonus_libre():
     assert not accion.can_use(res, ctx)
 
 
-def test_el_ataque_adicional_usa_el_helper_de_ataque_del_motor(
-        monkeypatch):
+def test_el_ataque_adicional_usa_el_helper_de_ataque_del_motor(monkeypatch):
     llamadas = []
 
     def _espia(actor, objetivo, arma, rng, **kwargs):
@@ -871,8 +840,7 @@ def test_el_ataque_adicional_usa_el_helper_de_ataque_del_motor(
     assert llamadas[0][2] == "Espada larga"
 
 
-def test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(
-        monkeypatch):
+def test_el_ataque_adicional_no_activa_psionic_strike_mas_de_una_vez(monkeypatch):
     pj, trait, enemigo, ctx = _master()
     tiradas = _parchea_golpe(monkeypatch)
     _salvacion(monkeypatch, llamadas=[], pasa=True)
@@ -908,10 +876,8 @@ def test_el_efecto_termina_con_el_dueno_incapacitado_o_muerto():
 
 def test_telekinetic_master_no_actua_por_debajo_del_nivel_dieciocho():
     pj, trait, _, ctx = _master(level=17)
-    assert not any(isinstance(a, TelekineticMasterAction)
-                   for a in pj.actions)
-    assert not any(isinstance(a, TelekineticMasterAttackAction)
-                   for a in pj.actions)
+    assert not any(isinstance(a, TelekineticMasterAction) for a in pj.actions)
+    assert not any(isinstance(a, TelekineticMasterAttackAction) for a in pj.actions)
     assert not TelekineticMasterAction().can_use(ctx)
     assert not TelekineticMasterAttackAction().can_use(ctx)
 
@@ -919,10 +885,8 @@ def test_telekinetic_master_no_actua_por_debajo_del_nivel_dieciocho():
 def test_sin_subclase_no_hay_acciones_de_telekinetic_master():
     solo = _pj()
     apply_fighter(solo, level=18, fighting_style="Archery")
-    assert not any(isinstance(a, TelekineticMasterAction)
-                   for a in solo.actions)
-    assert not any(isinstance(a, TelekineticMasterAttackAction)
-                   for a in solo.actions)
+    assert not any(isinstance(a, TelekineticMasterAction) for a in solo.actions)
+    assert not any(isinstance(a, TelekineticMasterAttackAction) for a in solo.actions)
 
 
 def test_telekinetic_master_integra_en_run_combat_con_semilla_fija():
@@ -930,8 +894,7 @@ def test_telekinetic_master_integra_en_run_combat_con_semilla_fija():
 
     pj, trait, _, _ = _master()
     muneco = Monster("Muñeco", max_hp=400, ac=16, abilities=_abilities())
-    res = run_combat([pj, muneco], random.Random(7), verbose=True,
-                     max_rounds=50)
+    res = run_combat([pj, muneco], random.Random(7), verbose=True, max_rounds=50)
     assert trait.telekinetic_master_activo
     assert res.action_uses.get("Telekinetic Master", 0) >= 1
     assert res.action_uses.get("Ataque de Telekinetic Master", 0) >= 1
@@ -940,8 +903,7 @@ def test_telekinetic_master_integra_en_run_combat_con_semilla_fija():
 # --- B: limites del modelo (dato sin efecto) ----------------------------------
 
 
-def test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto(
-        monkeypatch):
+def test_el_empuje_de_10_ft_de_telekinetic_thrust_es_dato_sin_efecto(monkeypatch):
     llamadas: list = []
     _parchea_golpe(monkeypatch)
     _salvacion(monkeypatch, llamadas=llamadas, pasa=False)

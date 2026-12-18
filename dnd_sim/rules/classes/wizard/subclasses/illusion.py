@@ -10,18 +10,15 @@ Rasgos por nivel:
 - **Illusory Reality** (14): Al lanzar ilusión nivel 1+, hace 1 objeto/criatura
   de la ilusión real (1 min). No puede causar daño directo.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from .....core.classes import ILLUSION_SCHOOL_SPELLS
-from ....spells import hechizo_soportado
 from ....traits.base import Trait
-from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
+from ..features import WizardFeatures, _añadir_hechizos_escuela
 
 
 @dataclass
@@ -50,13 +47,11 @@ class IllusionFeatures(Trait):
 
     def malleable_illusions(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Malleable Illusions (nivel 6): cambiar ilusión con concentración."""
-        if self.level < 6:
-            return False
-        # En simulación: si el mago tiene concentración en ilusión,
-        # puede usar acción bonus para modificarla
-        return True
+        return self.level >= 6
 
-    def can_illusory_self(self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def can_illusory_self(
+        self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """Illusory Self (nivel 10): reacción al ser atacado."""
         if self.level < 10:
             return False
@@ -66,9 +61,7 @@ class IllusionFeatures(Trait):
             return False
         if attacker is self.owner:
             return False
-        if rng is None:
-            return False
-        return True
+        return rng is not None
 
     def apply_illusory_self(self, attacker: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Aplica Illusory Self: ataque falla automáticamente."""
@@ -76,7 +69,9 @@ class IllusionFeatures(Trait):
             return False
 
         self.illusory_self_used = True
-        _log_line(ctx, f"{self.owner.name} Illusory Self: ataque de {attacker.name} falla automáticamente")
+        _log_line(
+            ctx, f"{self.owner.name} Illusory Self: ataque de {attacker.name} falla automáticamente"
+        )
         return True  # Indica que el ataque falla
 
     def illusory_reality(self, spell: Any, ctx: Any = None, rng: Any = None) -> bool:
@@ -93,7 +88,10 @@ class IllusionFeatures(Trait):
         self.illusory_reality_active = True
         # En simulación: marcar que un efecto de la ilusión es real
         # (ej. pared ilusoria bloquea movimiento, criatura ilusoria puede atacar)
-        _log_line(ctx, f"{self.owner.name} Illusory Reality: un elemento de la ilusión se vuelve real 1 min")
+        _log_line(
+            ctx,
+            f"{self.owner.name} Illusory Reality: un elemento de la ilusión se vuelve real 1 min",
+        )
         return True
 
 

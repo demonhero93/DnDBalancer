@@ -51,14 +51,16 @@ Decisiones de simulación:
 - **Weapon Mastery** no se aplica a las armas naturales (no tienen
   propiedad de maestría): # TODO.
 """
+
 from __future__ import annotations
 
+import contextlib
 import copy
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from .....core.classes import MAX_LEVEL, MIN_LEVEL, extra_attacks_for
+from .....core.classes import MIN_LEVEL, extra_attacks_for
 from .....core.dice import roll_dice
 from .....core.enums import AttackRange, parse_damage_type
 from .....core.log import log_line as _log_line
@@ -66,20 +68,18 @@ from .....core.randomness import pick, sample
 from .....core.targeting import valid_targets
 from .....model.actions import AttackAction, MultiattackAction, WeaponAttackAction
 from .....model.attack import Attack
+from ....classes.subclass_factory import (
+    SubclassTrait,
+    attach_trait,
+    create_subclass_trait,
+    validate_base_trait,
+    validate_subclass_level,
+)
 from ....damage import apply_damage_modifiers, inflict_damage
 from ....saves import saving_throw
 from ....traits.base import Trait
 from ....traits.defense import _ve_al_atacante
 from ..features import BarbarianFeatures, _rasgo
-from ....classes.subclass_factory import (
-    SubclassTrait,
-    validate_base_trait,
-    validate_subclass_level,
-    create_subclass_trait,
-    attach_trait,
-    attach_actions,
-    get_creation_rng,
-)
 
 #: Fracción de PG por debajo de la cual el Mordisco cura (estrictamente).
 BITE_HEAL_BELOW_FRACTION = 0.5
@@ -94,9 +94,9 @@ INFECTIOUS_FURY_DICE = "2d12"
 class FormOfTheBeast(Enum):
     """Las tres formas de la Forma de la Bestia (3)."""
 
-    BITE = "bite"      # Mordisco
-    CLAWS = "claws"    # Garras
-    TAIL = "tail"      # Cola
+    BITE = "bite"  # Mordisco
+    CLAWS = "claws"  # Garras
+    TAIL = "tail"  # Cola
 
 
 @dataclass(frozen=True)
@@ -113,9 +113,13 @@ class NaturalWeapon:
 
         ``magical`` la marca como arma mágica (Alma bestial, nivel 6).
         """
-        return Attack(self.name, self.damage, ability=self.ability,
-                      damage_type=parse_damage_type(self.damage_type),
-                      magical=magical)
+        return Attack(
+            self.name,
+            self.damage,
+            ability=self.ability,
+            damage_type=parse_damage_type(self.damage_type),
+            magical=magical,
+        )
 
 
 #: Armas de cada forma (el trait crea instancias propias por personaje).
@@ -206,8 +210,7 @@ class BeastFeatures(SubclassTrait):
             # Sin mutar ``weapons``: el conjunto elegible pasa por
             # ``dynamic_weapons`` y lo retira ``on_rage_end``/``reset``.
             owner.dynamic_weapons = [arma]
-            _log_line(ctx, f"{owner.name} adquiere la forma "
-                           f"({forma.name.lower()}): {arma.name}")
+            _log_line(ctx, f"{owner.name} adquiere la forma ({forma.name.lower()}): {arma.name}")
         if self.level >= 14:
             self._elegir_aliados_de_caza(ctx, rng)
 
@@ -223,8 +226,10 @@ class BeastFeatures(SubclassTrait):
         # son todos); a 9 m: sin posiciones se asume a todos a la vista.
         # TODO: distancia/visión reales.
         candidatos = [
-            c for c in combatientes
-            if c is not owner and getattr(c, "alive", False)
+            c
+            for c in combatientes
+            if c is not owner
+            and getattr(c, "alive", False)
             and getattr(c, "combatant_type", None) == "PLAYER"
             and not owner.is_hostile_to(c)
         ]
@@ -239,13 +244,15 @@ class BeastFeatures(SubclassTrait):
         self.hunt_allies = list(elegidos)
         # PV temporales con la regla de no apilar: si ya hay más, se
         # quedan los que había; en otro caso los nuevos sustituyen.
-        owner.temp_hp = max(int(getattr(owner, "temp_hp", 0) or 0),
-                            CALL_THE_HUNT_TEMP_HP * k)
+        owner.temp_hp = max(int(getattr(owner, "temp_hp", 0) or 0), CALL_THE_HUNT_TEMP_HP * k)
         self.hunt_temp_granted = True
         for aliado in elegidos:
             self._poner_bonus_de_caza(aliado)
-        _log_line(ctx, f"{owner.name} convoca a {k} aliado(s) "
-                       f"(Call the Hunt): {CALL_THE_HUNT_TEMP_HP * k} PV temporales")
+        _log_line(
+            ctx,
+            f"{owner.name} convoca a {k} aliado(s) "
+            f"(Call the Hunt): {CALL_THE_HUNT_TEMP_HP * k} PV temporales",
+        )
 
     def _poner_bonus_de_caza(self, aliado: Any) -> None:
         """Añade el rasgo temporal del +1d6 sin apilarse consigo mismo."""
@@ -261,9 +268,9 @@ class BeastFeatures(SubclassTrait):
         aquí solo tocamos la lista del aliado, nunca en medio de la suya)."""
         for aliado in self.hunt_allies:
             traits = list(getattr(aliado, "traits", None) or [])
-            restantes = [t for t in traits
-                         if not (isinstance(t, CallTheHuntBonus)
-                                 and t.beast is self)]
+            restantes = [
+                t for t in traits if not (isinstance(t, CallTheHuntBonus) and t.beast is self)
+            ]
             if len(restantes) != len(traits):
                 aliado.traits = restantes
         self.hunt_allies = []
@@ -273,9 +280,15 @@ class BeastFeatures(SubclassTrait):
     # resueltas al construir ``natural_attacks`` en ``apply_beast``)
 
     # --- 10: Fiereza infecciosa + 3: Mordisco -------------------------------
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                          ctx: Any = None, atk: Any = None,
-                          damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         if self.level < 3 or not self._es_natural(atk):
             return
         owner = self.owner or attacker
@@ -286,17 +299,20 @@ class BeastFeatures(SubclassTrait):
         round_ = self._round(ctx)
         # Mordisco (3): una vez por turno, daño > 0 y PG estrictamente
         # por debajo de la mitad al impactar.
-        if self.form is FormOfTheBeast.BITE and damage and damage > 0:
-            if (int(owner.hp) * 2 < int(owner.max_hp)
-                    and round_ != self.bite_heal_round):
-                curar = int(getattr(owner, "proficiency", 0) or 0)
-                if curar > 0:
-                    self.bite_heal_round = round_
-                    antes = int(owner.hp)
-                    # Patrón de HealAction: nunca por encima del máximo.
-                    owner.hp = min(int(owner.max_hp), antes + curar)
-                    _log_line(ctx, f"{owner.name} recupera {owner.hp - antes} "
-                               f"PV (Mordisco)")
+        if (
+            self.form is FormOfTheBeast.BITE
+            and damage
+            and damage > 0
+            and int(owner.hp) * 2 < int(owner.max_hp)
+            and round_ != self.bite_heal_round
+        ):
+            curar = int(getattr(owner, "proficiency", 0) or 0)
+            if curar > 0:
+                self.bite_heal_round = round_
+                antes = int(owner.hp)
+                # Patrón de HealAction: nunca por encima del máximo.
+                owner.hp = min(int(owner.max_hp), antes + curar)
+                _log_line(ctx, f"{owner.name} recupera {owner.hp - antes} PV (Mordisco)")
         # Fiereza infecciosa (10): impacto con arma natural en Furia.
         if self.level >= 10 and self.infectious_uses > 0:
             self._fiereza_infecciosa(target, owner, ctx)
@@ -324,9 +340,12 @@ class BeastFeatures(SubclassTrait):
         psiquico = parse_damage_type("psychic")
         aplicado = apply_damage_modifiers(cantidad, psiquico, target)
         inflict_damage(target, aplicado, psiquico, source=owner, ctx=ctx, rng=rng)
-        _log_line(ctx, f"{getattr(target, 'name', target)} falla la salvación "
-                       f"de SAB (CD {dc}) y recibe {aplicado} de daño psíquico "
-                       f"(Fiereza infecciosa)")
+        _log_line(
+            ctx,
+            f"{getattr(target, 'name', target)} falla la salvación "
+            f"de SAB (CD {dc}) y recibe {aplicado} de daño psíquico "
+            f"(Fiereza infecciosa)",
+        )
 
     def _puede_contraatacar(self, target: Any, ctx: Any) -> bool:
         """¿Está la rama (b) disponible? (reacción + aliados + arma melee)"""
@@ -346,7 +365,8 @@ class BeastFeatures(SubclassTrait):
         if not ataques:
             ataques = list(getattr(criatura, "weapons", None) or [])
         return [
-            a for a in ataques
+            a
+            for a in ataques
             if getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED
         ]
 
@@ -365,22 +385,39 @@ class BeastFeatures(SubclassTrait):
         estado = getattr(target, "state", None)
         if estado is not None:
             estado.reaction_used = True
-        _log_line(ctx, f"{getattr(target, 'name', target)} usa su reacción "
-                       f"para contraatacar (Fiereza infecciosa)")
+        _log_line(
+            ctx,
+            f"{getattr(target, 'name', target)} usa su reacción "
+            f"para contraatacar (Fiereza infecciosa)",
+        )
         # Import perezoso: rules no debe importar engine a nivel de módulo.
         from .....engine.combat import attack_roll
+
         # Copia superficial: marca la llamada como reacción (Ataque
         # Temerario no decide ni recibe ventaja fuera de su turno).
         r_ctx = copy.copy(ctx)
         r_ctx.is_reaction = True
-        attack_roll(target, elegido, arma, rng,
-                    log=getattr(ctx, "log", None), ctx=r_ctx,
-                    allow_friendly=True)
+        attack_roll(
+            target,
+            elegido,
+            arma,
+            rng,
+            log=getattr(ctx, "log", None),
+            ctx=r_ctx,
+            allow_friendly=True,
+        )
 
     # --- 3: Cola ------------------------------------------------------------
-    def defensive_ac_bonus(self, target: Any, attacker: Any, rango: Any,
-                           total: int | None = None, ca: int | None = None,
-                           ctx: Any = None, rng: Any = None) -> int:
+    def defensive_ac_bonus(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int:
         """Cola (3): reacción estilo Parry, +1d8 de CA contra el golpe."""
         if self.level < 3 or self.form is not FormOfTheBeast.TAIL:
             return 0
@@ -409,14 +446,15 @@ class BeastFeatures(SubclassTrait):
             return 0  # no evita el golpe: la reacción no se gasta (estilo Parry)
         if estado is not None:
             estado.reaction_used = True
-        _log_line(ctx, f"{getattr(target, 'name', target)} usa su cola: "
-                       f"+{dado} CA (el ataque no llega)")
+        _log_line(
+            ctx, f"{getattr(target, 'name', target)} usa su cola: +{dado} CA (el ataque no llega)"
+        )
         return int(dado)
 
     # --- 3: Garras ----------------------------------------------------------
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
-                          hit: bool, ctx: Any = None,
-                          rng: Any = None) -> None:
+    def after_attack_roll(
+        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Garras (3): un ataque de garras extra dentro de la acción de Atacar.
 
         Se dispara acierte o falle la tirada («when you attack with them»),
@@ -438,9 +476,11 @@ class BeastFeatures(SubclassTrait):
             return  # ya hubo un ataque de garras extra en este turno
         self.claws_extra_round = round_
         arma = self.natural_attacks.get(FormOfTheBeast.CLAWS) or atk
-        equipos = {getattr(c, "team", None) for c in
-                   (getattr(ctx, "combatants", None) or [])
-                   if getattr(c, "alive", False)}
+        equipos = {
+            getattr(c, "team", None)
+            for c in (getattr(ctx, "combatants", None) or [])
+            if getattr(c, "alive", False)
+        }
         if len(equipos) <= 1:
             return  # combate decidido
         enemigos = list(valid_targets(owner, ctx=ctx, atk=arma))
@@ -449,8 +489,8 @@ class BeastFeatures(SubclassTrait):
         objetivo = pick(rng, enemigos)
         # Import perezoso: rules no debe importar engine a nivel de módulo.
         from .....engine.combat import attack_roll
-        attack_roll(owner, objetivo, arma, rng,
-                    log=getattr(ctx, "log", None), ctx=ctx)
+
+        attack_roll(owner, objetivo, arma, rng, log=getattr(ctx, "log", None), ctx=ctx)
 
     # --- Fin de la Furia ----------------------------------------------------
     def on_rage_end(self, actor: Any, ctx: Any = None) -> None:
@@ -458,20 +498,15 @@ class BeastFeatures(SubclassTrait):
         owner = self.owner or actor
         tenia_forma = self.form is not None
         self.form = None
-        try:
+        with contextlib.suppress(Exception):
             owner.dynamic_weapons = []
-        except Exception:
-            pass
         self._quitar_bonus_de_caza()
         if self.hunt_temp_granted:
-            try:
+            with contextlib.suppress(Exception):
                 owner.temp_hp = 0  # los PV de Call the Hunt duran lo que la Furia
-            except Exception:
-                pass
             self.hunt_temp_granted = False
         if tenia_forma:
-            _log_line(ctx, f"{getattr(owner, 'name', owner)}: "
-                           f"la forma de la Bestia termina")
+            _log_line(ctx, f"{getattr(owner, 'name', owner)}: la forma de la Bestia termina")
 
     # --- Reinicio -----------------------------------------------------------
     def reset(self) -> None:
@@ -484,10 +519,8 @@ class BeastFeatures(SubclassTrait):
         self.hunt_temp_granted = False
         owner = self.owner
         if owner is not None:
-            try:
+            with contextlib.suppress(Exception):
                 owner.dynamic_weapons = []
-            except Exception:
-                pass
 
 
 @dataclass
@@ -497,9 +530,16 @@ class CallTheHuntBonus(Trait):
     beast: Any = None
     last_round: int = -1
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         if self.beast is None or ctx is None or rng is None:
             return 0
         if not self.beast._furiosa():
@@ -521,23 +561,25 @@ def _habilitar_armas_naturales(pj: Any, lvl: int) -> None:
     """
     if getattr(pj, "weapons", None):
         return  # ya elige arma por golpe
-    ataques = [a for a in (getattr(pj, "attacks", None) or [])
-               if not getattr(a, "only_in_multiattack", False)] or list(
-                   getattr(pj, "attacks", None) or [])
+    ataques = [
+        a
+        for a in (getattr(pj, "attacks", None) or [])
+        if not getattr(a, "only_in_multiattack", False)
+    ] or list(getattr(pj, "attacks", None) or [])
     if not ataques:
         return
-    sustituye = any(isinstance(a, (AttackAction, MultiattackAction))
-                    for a in (getattr(pj, "actions", None) or []))
+    sustituye = any(
+        isinstance(a, (AttackAction, MultiattackAction))
+        for a in (getattr(pj, "actions", None) or [])
+    )
     if not sustituye:
         return
     pj.weapons = list(ataques)
-    pj.actions = [a for a in pj.actions
-                  if not isinstance(a, (AttackAction, MultiattackAction))]
+    pj.actions = [a for a in pj.actions if not isinstance(a, (AttackAction, MultiattackAction))]
     if not any(isinstance(a, WeaponAttackAction) for a in pj.actions):
         pj.actions.append(WeaponAttackAction())
     golpes = extra_attacks_for(lvl)
-    pj.extra_attacks = max(int(getattr(pj, "extra_attacks", 0) or 0),
-                           golpes - 1)
+    pj.extra_attacks = max(int(getattr(pj, "extra_attacks", 0) or 0), golpes - 1)
 
 
 def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
@@ -549,7 +591,7 @@ def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
     - Usos por día de Fiereza infecciosa y Call the Hunt = bono de
       competencia; ``reset()`` los restaura.
     """
-    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Camino de la Bestia", pj)
 
     try:
@@ -558,6 +600,7 @@ def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
         pb = 0
     if pb <= 0:
         from .....core.proficiency import proficiency_bonus
+
         pb = proficiency_bonus(lvl)
 
     trait = create_subclass_trait(
@@ -565,15 +608,25 @@ def apply_beast(pj: Any, level: int | None = None) -> BeastFeatures:
         "Camino de la Bestia",
         lvl,
         pj,
-        natural_attacks={forma: arma.to_attack(magical=lvl >= 6)
-                         for forma, arma in NATURAL_WEAPONS.items()},
-        infectious_uses_max=pb, infectious_uses=pb,
-        hunt_uses_max=pb, hunt_uses=pb,
+        natural_attacks={
+            forma: arma.to_attack(magical=lvl >= 6) for forma, arma in NATURAL_WEAPONS.items()
+        },
+        infectious_uses_max=pb,
+        infectious_uses=pb,
+        hunt_uses_max=pb,
+        hunt_uses=pb,
     )
     attach_trait(pj, trait)
     _habilitar_armas_naturales(pj, lvl)
     return trait
 
 
-__all__ = ["BITE_HEAL_BELOW_FRACTION", "BeastFeatures", "CallTheHuntBonus",
-           "FormOfTheBeast", "NATURAL_WEAPONS", "NaturalWeapon", "apply_beast"]
+__all__ = [
+    "BITE_HEAL_BELOW_FRACTION",
+    "BeastFeatures",
+    "CallTheHuntBonus",
+    "FormOfTheBeast",
+    "NATURAL_WEAPONS",
+    "NaturalWeapon",
+    "apply_beast",
+]

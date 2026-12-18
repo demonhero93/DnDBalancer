@@ -8,21 +8,18 @@ Rasgos:
 - Nivel 14: Battle Magic (tras lanzar hechizo acción bonus, puede hacer
   un ataque con arma como parte de la misma acción bonus)
 """
+
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from ....traits.base import Trait
-from ....conditions import Condition
 from ...common import _de
-from .....core.enums import AttackRange
-from ....damage import apply_damage_modifiers, inflict_damage
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_void
 from ..features import BardFeatures
+from ..utils import chain_hook, chain_hook_void, get_bardic_inspiration_die
 
 
 @dataclass
@@ -52,8 +49,7 @@ class ValorFeatures(Trait):
             self._spell_cast_this_bonus = False
 
     # --- Combat Inspiration (nivel 3) ---
-    def combat_inspiration_damage(self, attacker: Any, target: Any, rng: Any,
-                                   ctx: Any) -> int:
+    def combat_inspiration_damage(self, attacker: Any, target: Any, rng: Any, ctx: Any) -> int:
         """Añade dado de inspiración al daño del ataque.
 
         Returns:
@@ -70,14 +66,17 @@ class ValorFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo)
         from .....core.dice import roll_dice
+
         extra = roll_dice(die, rng)
         rasgo.bardic_inspiration_current -= 1
-        _log_line(ctx, f"{self.owner.name} usa Combat Inspiration (daño): +{extra} "
-                       f"(usos restantes: {rasgo.bardic_inspiration_current})")
+        _log_line(
+            ctx,
+            f"{self.owner.name} usa Combat Inspiration (daño): +{extra} "
+            f"(usos restantes: {rasgo.bardic_inspiration_current})",
+        )
         return extra
 
-    def combat_inspiration_ac(self, attacker: Any, target: Any, rng: Any,
-                               ctx: Any) -> bool:
+    def combat_inspiration_ac(self, attacker: Any, target: Any, rng: Any, ctx: Any) -> bool:
         """Usa inspiración para restar a CA tras ser atacado (reacción implícita).
 
         Returns:
@@ -96,10 +95,14 @@ class ValorFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo)
         from .....core.dice import roll_dice
+
         reduccion = roll_dice(die, rng)
         rasgo.bardic_inspiration_current -= 1
-        _log_line(ctx, f"{self.owner.name} usa Combat Inspiration (CA): -{reduccion} "
-                       f"al ataque de {attacker.name} (usos restantes: {rasgo.bardic_inspiration_current})")
+        _log_line(
+            ctx,
+            f"{self.owner.name} usa Combat Inspiration (CA): -{reduccion} "
+            f"al ataque de {attacker.name} (usos restantes: {rasgo.bardic_inspiration_current})",
+        )
         # El motor debe leer ctx.combat_inspiration_ac_reduction
         ctx.combat_inspiration_ac_reduction = reduccion
         return True

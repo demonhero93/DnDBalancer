@@ -1,4 +1,5 @@
 """Definición de un ataque."""
+
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,7 +22,7 @@ class ExtraDamage:
     dados que declara la ficha ya son definitivos) ni salvación.
     """
 
-    damage: str                                  # solo dados: "1d6", "2d6"...
+    damage: str  # solo dados: "1d6", "2d6"...
     damage_type: DamageType = DamageType.FIRE
 
     def __post_init__(self) -> None:
@@ -31,9 +32,9 @@ class ExtraDamage:
 @dataclass
 class Attack:
     name: str
-    damage: str                      # "1d8", "2d6+2"...
-    ability: str = "str"             # característica usada (str/dex...)
-    proficient: bool = True          # suma bonificador de competencia
+    damage: str  # "1d8", "2d6+2"...
+    ability: str = "str"  # característica usada (str/dex...)
+    proficient: bool = True  # suma bonificador de competencia
     attack_bonus: int | None = None  # fija el ataque (útil en fichas de monstruo)
     damage_bonus: int | None = None  # fija el bonus al daño; si None usa el mod
     damage_type: DamageType = DamageType.SLASHING

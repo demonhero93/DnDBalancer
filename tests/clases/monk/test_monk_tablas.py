@@ -1,11 +1,11 @@
 """Tests de las tablas puras del Monje (PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes.monk import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     MONK_ASI_LEVELS,
     MONK_EPIC_BOON_LEVEL,
     MONK_FEATURES,
@@ -61,9 +61,7 @@ class TestMonkDadosArtesMarciales:
             (20, "1d12"),
         ],
     )
-    def test_dado_artes_marciales_por_nivel(
-        self, nivel: int, esperado: str
-    ) -> None:
+    def test_dado_artes_marciales_por_nivel(self, nivel: int, esperado: str) -> None:
         assert martial_arts_die(nivel) == esperado
 
 
@@ -106,9 +104,7 @@ class TestMonkMovimientoSinArmadura:
             (20, 30),
         ],
     )
-    def test_movimiento_sin_armadura_por_nivel(
-        self, nivel: int, esperado: int
-    ) -> None:
+    def test_movimiento_sin_armadura_por_nivel(self, nivel: int, esperado: int) -> None:
         assert unarmored_movement_bonus(nivel) == esperado
 
 

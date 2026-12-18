@@ -2,21 +2,23 @@
 
 Valida:
 - Swarmkeeper Magic (nivel 3): conjuros extra siempre preparados
+# noqa: E501
 - Gathered Swarm (nivel 3): 1/turno al impactar - push 15 ft, move 5 ft sin provocar, o 1d6 fuerza
-- Writhing Tide (nivel 3): bonus action, concentración 1 min - vuelo 10 ft (nivel 11+: 30 ft), flotar, mover a través de espacios
-- Swarmkeeper's Defense (nivel 7): reacción al ser golpeado - atacante salvación Des o 1d6 fuerza + empuje 15 ft;
+- Writhing Tide (nivel 3): bonus action, concentración 1 min - vuelo 10 ft (nivel 11+: 30 ft),
+flotar, mover a través de espacios
+- Swarmkeeper's Defense (nivel 7): reacción al ser golpeado - atacante salvación Des o 1d6
+fuerza + empuje 15 ft;
   O reacción al fallar salvación - repetir con ventaja
-- Writhing Tide mejorado (nivel 11): vuelo 30 ft, flotar, mover a través de espacios
-- Swarmkeeper's Counter (nivel 15): reacción al recibir daño - teletransportarse 30 ft + atacante salvación Des o 2d6 fuerza
+- Writhing Tide mejorado (nivel 11): vuelo 30 ft, flotar, mover a través de espacios  # noqa: E501
+- Swarmkeeper's Counter (nivel 15): reacción al recibir daño - teletransportarse 30 ft +
+atacante salvación Des o 2d6 fuerza
 """
-import pytest
+
 import random
 
-from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
+from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
-from dnd_sim.core.enums import DamageType
-from dnd_sim.rules.conditions import Condition
 
 
 def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
@@ -28,17 +30,31 @@ def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
         attacks=[
-            Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                   attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing"),
-            Attack(name="Longsword", damage="1d8", ability="str", proficient=True,
-                   attack_bonus=2, range_type=AttackRange.MELEE, damage_type="slashing"),
+            Attack(
+                name="Longbow",
+                damage="1d8",
+                ability="dex",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.RANGED,
+                damage_type="piercing",
+            ),
+            Attack(
+                name="Longsword",
+                damage="1d8",
+                ability="str",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.MELEE,
+                damage_type="slashing",
+            ),
         ],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
-    ctx = type('MockCtx', (), {})()
+    ctx = type("MockCtx", (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     ctx.all_combatants = lambda: []
@@ -488,7 +504,7 @@ class TestSwarmkeepersDefense:
             if trait.on_failed_save(ctx, rng):
                 used = True
                 break
-        
+
         assert used is True
 
     def test_swarmkeeper_defense_no_disponible_nivel_5(self):
@@ -578,7 +594,7 @@ class TestSwarmkeepersCounter:
             if trait.on_take_damage(attacker, 10, ctx, rng):
                 used = True
                 break
-        
+
         assert used is True
 
     def test_on_turn_start_reset_swarmkeeper_counter(self):

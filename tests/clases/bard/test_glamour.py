@@ -1,9 +1,9 @@
 """Tests para College of Glamour (PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim import PlayerCharacter, Attack
+from dnd_sim import Attack, PlayerCharacter
 from dnd_sim.model.combatant import CombatantType
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.glamour import apply_glamour
@@ -12,6 +12,7 @@ from tests.helpers import abilities
 
 class _RNG:
     """RNG determinístico para tests."""
+
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -33,9 +34,14 @@ class _RNG:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Glamour."""
     pj = PlayerCharacter(
-        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
+        name="TestBard",
+        max_hp=30,
+        ac=13,
+        level=level,
+        proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
+    )
     apply_bard(pj, level=level)
     apply_glamour(pj, level=level, rng=rng)
     return pj
@@ -67,23 +73,24 @@ def test_beguiling_magic_trigger():
     assert trait.beguiling_magic
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-    rasgo_base = None
+
     for t in pj.traits:
         if isinstance(t, BardFeatures):
-            rasgo_base = t
             break
 
     class Enemy:
         name = "Enemigo"
         alive = True
         team = "B"
-        abilities = type('Abilities', (), {'mod': lambda self, a: 0 if a == "wis" else 0})()
+        abilities = type("Abilities", (), {"mod": lambda self, a: 0 if a == "wis" else 0})()
         hp = 30
         hp_max = 30
         conditions = set()
         temp_hp = 0
+
         def has_condition(self, c):
             return c in self.conditions
+
         def add_condition(self, c):
             self.conditions.add(c)
 
@@ -91,6 +98,7 @@ def test_beguiling_magic_trigger():
 
     class Ctx:
         combatants = [pj, enemy]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -100,6 +108,7 @@ def test_beguiling_magic_trigger():
     assert result is True
     # enemy should be charmed (save 5 + 0 < DC 15)
     from dnd_sim.rules.conditions import Condition
+
     assert Condition.CHARMED in enemy.conditions
 
 
@@ -116,13 +125,15 @@ def test_beguiling_magic_not_enchantment_illusion():
         name = "Enemigo"
         alive = True
         team = "B"
-        abilities = type('Abilities', (), {'mod': lambda self, a: 0})()
+        abilities = type("Abilities", (), {"mod": lambda self, a: 0})()
         hp = 30
         hp_max = 30
         conditions = set()
         temp_hp = 0
+
         def has_condition(self, c):
             return c in self.conditions
+
         def add_condition(self, c):
             self.conditions.add(c)
 
@@ -130,6 +141,7 @@ def test_beguiling_magic_not_enchantment_illusion():
 
     class Ctx:
         combatants = [pj, enemy]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -149,6 +161,7 @@ def test_beguiling_magic_replenish():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -160,13 +173,15 @@ def test_beguiling_magic_replenish():
         name = "Enemigo"
         alive = True
         team = "B"
-        abilities = type('Abilities', (), {'mod': lambda self, a: 0})()
+        abilities = type("Abilities", (), {"mod": lambda self, a: 0})()
         hp = 30
         hp_max = 30
         conditions = set()
         temp_hp = 0
+
         def has_condition(self, c):
             return c in self.conditions
+
         def add_condition(self, c):
             self.conditions.add(c)
 
@@ -174,6 +189,7 @@ def test_beguiling_magic_replenish():
 
     class Ctx:
         combatants = [pj, enemy]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -205,6 +221,7 @@ def test_mantle_of_inspiration_level_3():
     assert has_action
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -222,6 +239,7 @@ def test_mantle_of_inspiration_level_3():
         temp_hp = 0
         speed = 30
         conditions = set()
+
         def has_condition(self, c):
             return c in self.conditions
 
@@ -230,6 +248,7 @@ def test_mantle_of_inspiration_level_3():
     class Ctx:
         combatants = [pj, ally]
         rng = _RNG([1, 4])
+
         def log(self, *args, **kwargs):
             pass
 
@@ -252,33 +271,37 @@ def test_mantle_of_inspiration_targets_cha_mod():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-    rasgo_base = None
+
     for t in pj.traits:
         if isinstance(t, BardFeatures):
-            rasgo_base = t
             break
 
     # Crear múltiples aliados
     allies = []
     for i in range(4):
-        ally = type('Ally', (), {
-            'name': f'Aliado{i}',
-            'alive': True,
-            'team': 'A',
-            'combatant_type': CombatantType.PLAYER,
-            'hp': 20,
-            'hp_max': 30,
-            'current_hp': 20,
-            'temp_hp': 0,
-            'speed': 30,
-            'conditions': set(),
-            'has_condition': lambda self, c: c in self.conditions
-        })()
+        ally = type(
+            "Ally",
+            (),
+            {
+                "name": f"Aliado{i}",
+                "alive": True,
+                "team": "A",
+                "combatant_type": CombatantType.PLAYER,
+                "hp": 20,
+                "hp_max": 30,
+                "current_hp": 20,
+                "temp_hp": 0,
+                "speed": 30,
+                "conditions": set(),
+                "has_condition": lambda self, c: c in self.conditions,
+            },
+        )()
         allies.append(ally)
 
     class Ctx:
         combatants = [pj] + allies
         rng = _RNG([1, 4])
+
         def log(self, *args, **kwargs):
             pass
 
@@ -316,14 +339,14 @@ def test_mantle_of_majesty_activation():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-    rasgo_base = None
+
     for t in pj.traits:
         if isinstance(t, BardFeatures):
-            rasgo_base = t
             break
 
     class Ctx:
         combatants = [pj]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -346,6 +369,7 @@ def test_mantle_of_majesty_replenish_slot():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -356,6 +380,7 @@ def test_mantle_of_majesty_replenish_slot():
 
     class Ctx:
         combatants = [pj]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -398,6 +423,7 @@ def test_unbreakable_majesty_activation():
 
     class Ctx:
         combatants = [pj]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -423,11 +449,12 @@ def test_unbreakable_majesty_on_damage():
         alive = True
         team = "B"
         combatant_type = CombatantType.NPC
-        abilities = type('Abilities', (), {'mod': lambda self, a: 0})()
+        abilities = type("Abilities", (), {"mod": lambda self, a: 0})()
         hp = 30
         hp_max = 30
         current_hp = 30
         conditions = set()
+
         def has_condition(self, c):
             return c in self.conditions
 
@@ -435,6 +462,7 @@ def test_unbreakable_majesty_on_damage():
 
     class Ctx:
         combatants = [pj, attacker]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -465,11 +493,12 @@ def test_unbreakable_majesty_incapacitated_ends():
         alive = True
         team = "B"
         combatant_type = CombatantType.NPC
-        abilities = type('Abilities', (), {'mod': lambda self, a: 0})()
+        abilities = type("Abilities", (), {"mod": lambda self, a: 0})()
         hp = 30
         hp_max = 30
         current_hp = 30
         conditions = set()
+
         def has_condition(self, c):
             return c in self.conditions
 
@@ -477,6 +506,7 @@ def test_unbreakable_majesty_incapacitated_ends():
 
     class Ctx:
         combatants = [pj, attacker]
+
         def log(self, *args, **kwargs):
             pass
 
@@ -485,6 +515,7 @@ def test_unbreakable_majesty_incapacitated_ends():
     assert trait.unbreakable_majesty_active
 
     from dnd_sim.rules.conditions import Condition, apply_condition
+
     apply_condition(pj, Condition.INCAPACITATED, ctx)
 
     missed = trait.on_damage_taken(pj, attacker, ctx, _RNG([10, 0]))
@@ -502,6 +533,7 @@ def test_reset_short_rest_unbreakable():
             break
 
     trait.unbreakable_majesty_used = True
+
     class Ctx:
         def log(self, *args, **kwargs):
             pass

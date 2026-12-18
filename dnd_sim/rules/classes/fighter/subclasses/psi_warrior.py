@@ -39,6 +39,7 @@ Registro: clave ``"psi_warrior"`` en ``fighter/__init__.py``. Ver
 ``TODO.md`` (plan «Psi Warrior») y las entradas de
 ``PASOS-ANTERIORES.txt``.
 """
+
 from __future__ import annotations
 
 import copy
@@ -59,8 +60,7 @@ from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
-from ....conditions import (Condition, EscapeCheck, apply_condition,
-                            remove_condition)
+from ....conditions import Condition, EscapeCheck, apply_condition, remove_condition
 from ....damage import apply_damage_modifiers, inflict_damage
 from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
@@ -92,8 +92,7 @@ class PsiWarriorFeatures(Trait):
     # Estado de Bulwark of Force (A7): activo por todo el combate +
     # referencias de los objetivos protegidos.
     bulwark_activo: bool = False
-    bulwark_objetivos: list = field(
-        default_factory=list, repr=False, compare=False)
+    bulwark_objetivos: list = field(default_factory=list, repr=False, compare=False)
     # Estado de Telekinetic Master (A8).
     telekinetic_master_activo: bool = False
     # Datos sin efecto congelados (decisión del maintainer): sin
@@ -124,9 +123,9 @@ class PsiWarriorFeatures(Trait):
         tracker = getattr(owner, "conditions", None)
         if tracker is None:
             return
-        afectadas = [cond for cond in (Condition.CHARMED,
-                                       Condition.FRIGHTENED)
-                     if tracker.has(cond)]
+        afectadas = [
+            cond for cond in (Condition.CHARMED, Condition.FRIGHTENED) if tracker.has(cond)
+        ]
         if not afectadas:
             return  # sin condición: ni consulta ni RNG
         rng = getattr(ctx, "rng", None) if ctx is not None else None
@@ -138,8 +137,7 @@ class PsiWarriorFeatures(Trait):
         for cond in afectadas:
             remove_condition(owner, cond, ctx)
         nombres = ", ".join(c.value for c in afectadas)
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Guarded Mind: "
-                       f"termina {nombres}")
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Guarded Mind: termina {nombres}")
 
     def reset(self) -> None:
         """Un combate nuevo = un día descansado: dados psiónicos llenos."""
@@ -151,10 +149,18 @@ class PsiWarriorFeatures(Trait):
         self.bulwark_objetivos = []
         self.telekinetic_master_activo = False
 
-    def psionic_strike(self, target: Any, rango: Any, dmg: int, *,
-                       atk: Any = None, crit: bool = False,
-                       ctx: Any = None, rng: Any = None,
-                       log: Any = None) -> None:
+    def psionic_strike(
+        self,
+        target: Any,
+        rango: Any,
+        dmg: int,
+        *,
+        atk: Any = None,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        log: Any = None,
+    ) -> None:
         """Psionic Strike (3): daño de fuerza extra (dado + mod INT).
 
         Lo llama el motor (walker ``_dano_extra_de_rasgo``) tras el
@@ -167,9 +173,14 @@ class PsiWarriorFeatures(Trait):
         resta 1 a la reserva y se marca el turno. A4 (Telekinetic
         Thrust) se engancha tras aplicar el daño.
         """
-        if (self.level < 3 or self.psionic_strike_used_this_turn
-                or self.dados_restantes <= 0 or rng is None
-                or dmg <= 0 or target is None):
+        if (
+            self.level < 3
+            or self.psionic_strike_used_this_turn
+            or self.dados_restantes <= 0
+            or rng is None
+            or dmg <= 0
+            or target is None
+        ):
             return
         if atk is not None and bool(getattr(atk, "spell_attack", False)):
             return  # solo ataques con arma
@@ -178,23 +189,30 @@ class PsiWarriorFeatures(Trait):
         self.dados_restantes -= 1
         self.psionic_strike_used_this_turn = True
         owner = self.owner
-        mod_int = (int(owner.abilities.mod("int"))
-                   if owner is not None else 0)
+        mod_int = int(owner.abilities.mod("int")) if owner is not None else 0
         crudo = int(roll_dice(f"1d{self.dados_lados}", rng, crit=crit))
-        extra = apply_damage_modifiers(crudo + mod_int, DamageType.FORCE,
-                                       target,
-                                       magical=bool(getattr(atk, "magical",
-                                                            False)))
-        inflict_damage(target, extra, DamageType.FORCE, source=owner,
-                       ctx=ctx, crit=crit, rng=rng,
-                       magical=bool(getattr(atk, "magical", False)))
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Psionic Strike: "
-                       f"{crudo}+{mod_int} = {extra} de fuerza")
+        extra = apply_damage_modifiers(
+            crudo + mod_int, DamageType.FORCE, target, magical=bool(getattr(atk, "magical", False))
+        )
+        inflict_damage(
+            target,
+            extra,
+            DamageType.FORCE,
+            source=owner,
+            ctx=ctx,
+            crit=crit,
+            rng=rng,
+            magical=bool(getattr(atk, "magical", False)),
+        )
+        _log_line(
+            ctx,
+            f"{getattr(owner, 'name', owner)} usa Psionic Strike: "
+            f"{crudo}+{mod_int} = {extra} de fuerza",
+        )
         if self.level >= 7:
             self._telekinetic_thrust(target, ctx, rng)
 
-    def _telekinetic_thrust(self, target: Any, ctx: Any,
-                            rng: Any) -> None:
+    def _telekinetic_thrust(self, target: Any, ctx: Any, rng: Any) -> None:
         """Telekinetic Thrust (7): salvación FUE o cae PRONE (Topple).
 
         Se aplica SIEMPRE que Psionic Strike gasta el dado (sin pick
@@ -207,22 +225,35 @@ class PsiWarriorFeatures(Trait):
         if rng is None or target is None or self.owner is None:
             return
         owner = self.owner
-        cd = (8 + int(getattr(owner, "proficiency", 0) or 0)
-              + int(owner.abilities.mod("int")))
+        cd = 8 + int(getattr(owner, "proficiency", 0) or 0) + int(owner.abilities.mod("int"))
         sr = saving_throw(target, "str", cd, rng)
         sr = registrar_resistencia(ctx, target, sr)
         if sr.success:
             return
-        apply_condition(target, Condition.PRONE, ctx, source=owner,
-                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
-                                           consumes_action=False))
-        _log_line(ctx, f"{getattr(target, 'name', target)} cae derribado "
-                       f"(Telekinetic Thrust de "
-                       f"{getattr(owner, 'name', owner)})")
+        apply_condition(
+            target,
+            Condition.PRONE,
+            ctx,
+            source=owner,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
+        )
+        _log_line(
+            ctx,
+            f"{getattr(target, 'name', target)} cae derribado "
+            f"(Telekinetic Thrust de "
+            f"{getattr(owner, 'name', owner)})",
+        )
 
-    def proteccion_psionica(self, objetivo: Any, cantidad: int,
-                            tipo_dano: Any, fuente: Any, *,
-                            ctx: Any = None, rng: Any = None) -> int | None:
+    def proteccion_psionica(
+        self,
+        objetivo: Any,
+        cantidad: int,
+        damage_type: Any,
+        fuente: Any,
+        *,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int | None:
         """Protective Field (3): reacción que reduce el daño con un dado.
 
         Lo llama el motor (walker ``_proteccion_psionica`` de
@@ -235,8 +266,7 @@ class PsiWarriorFeatures(Trait):
         la reducción es ``max(1, dado + mod INT)`` sin bajar de 0, y se
         registra en el log. Devuelve ``None`` = sin cambios.
         """
-        if (self.level < 3 or cantidad <= 0 or rng is None
-                or objetivo is None):
+        if self.level < 3 or cantidad <= 0 or rng is None or objetivo is None:
             return None
         owner = self.owner
         if owner is None:
@@ -244,8 +274,7 @@ class PsiWarriorFeatures(Trait):
         if objetivo is not owner and not _es_aliado(owner, objetivo):
             return None  # «tu o una criatura que ves»: nunca enemigos
         estado = getattr(owner, "state", None)
-        if (estado is None or estado.reaction_used
-                or self.dados_restantes <= 0):
+        if estado is None or estado.reaction_used or self.dados_restantes <= 0:
             return None
         if pick(rng, ("no", "si")) == "no":
             return None
@@ -255,9 +284,12 @@ class PsiWarriorFeatures(Trait):
         crudo = int(roll_dice(f"1d{self.dados_lados}", rng))
         reduccion = max(1, crudo + mod_int)
         nuevo = max(0, int(cantidad) - reduccion)
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Protective "
-                       f"Field: -{min(reduccion, int(cantidad))} de daño "
-                       f"(1d{self.dados_lados}={crudo}+{mod_int})")
+        _log_line(
+            ctx,
+            f"{getattr(owner, 'name', owner)} usa Protective "
+            f"Field: -{min(reduccion, int(cantidad))} de daño "
+            f"(1d{self.dados_lados}={crudo}+{mod_int})",
+        )
         return nuevo
 
 
@@ -333,9 +365,12 @@ class PsiBulwarkAction(CombatAction):
             objetivo.state.cobertura_bulwark = actor
         trait.bulwark_activo = True
         trait.bulwark_objetivos = objetivos
-        _log_line(context, f"{getattr(actor, 'name', actor)} usa Bulwark "
-                           f"of Force: media cobertura a "
-                           f"{len(objetivos)} criatura(s)")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', actor)} usa Bulwark "
+            f"of Force: media cobertura a "
+            f"{len(objetivos)} criatura(s)",
+        )
 
 
 def _armas_de(criatura: Any) -> list:
@@ -389,10 +424,7 @@ class TelekineticMasterAction(CombatAction):
             return False
         if trait.telekinetic_master_activo:
             return False
-        if (not trait.telekinetic_master_uso_gratuito
-                and trait.dados_restantes <= 0):
-            return False
-        return True
+        return not (not trait.telekinetic_master_uso_gratuito and trait.dados_restantes <= 0)
 
     def execute(self, context: Any) -> None:
         actor = getattr(context, "actor", None)
@@ -404,8 +436,7 @@ class TelekineticMasterAction(CombatAction):
         trait = _de(actor, PsiWarriorFeatures)
         if trait is None or trait.telekinetic_master_activo:
             return
-        if (not trait.telekinetic_master_uso_gratuito
-                and trait.dados_restantes <= 0):
+        if not trait.telekinetic_master_uso_gratuito and trait.dados_restantes <= 0:
             return
         # Gasto: primero el uso gratuito (sin dado), después un dado.
         if trait.telekinetic_master_uso_gratuito:
@@ -413,8 +444,7 @@ class TelekineticMasterAction(CombatAction):
         else:
             trait.dados_restantes -= 1
         trait.telekinetic_master_activo = True
-        _log_line(context, f"{getattr(actor, 'name', actor)} activa "
-                           f"Telekinetic Master")
+        _log_line(context, f"{getattr(actor, 'name', actor)} activa Telekinetic Master")
 
 
 class TelekineticMasterAttackAction(CombatAction):
@@ -462,18 +492,21 @@ class TelekineticMasterAttackAction(CombatAction):
             return
         arma = pick(rng, tuple(armas))
         objetivo = pick(rng, tuple(objetivos))
-        _log_line(context, f"{getattr(actor, 'name', actor)} usa el ataque "
-                           f"de Telekinetic Master con "
-                           f"{getattr(arma, 'name', arma)}")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', actor)} usa el ataque "
+            f"de Telekinetic Master con "
+            f"{getattr(arma, 'name', arma)}",
+        )
         r_ctx = copy.copy(context)
         from .....engine.combat import attack_roll  # local: evita ciclo
-        attack_roll(actor, objetivo, arma, rng,
-                    log=getattr(context, "log", None), ctx=r_ctx)
+
+        attack_roll(actor, objetivo, arma, rng, log=getattr(context, "log", None), ctx=r_ctx)
 
 
-def apply_psi_warrior(pj: Any, level: int | None = None,
-                      rng: random.Random | None = None
-                      ) -> PsiWarriorFeatures:
+def apply_psi_warrior(
+    pj: Any, level: int | None = None, rng: random.Random | None = None
+) -> PsiWarriorFeatures:
     """Aplica la subclase Psi Warrior a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -483,15 +516,11 @@ def apply_psi_warrior(pj: Any, level: int | None = None,
     crear el PJ, así que no consume azar aquí.
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase guerrero con apply_fighter(pj)."
-        )
+        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(
-            f"Psi Warrior requiere nivel >= 3: llegó {lvl}."
-        )
+        raise ValueError(f"Psi Warrior requiere nivel >= 3: llegó {lvl}.")
     trait = PsiWarriorFeatures(
         name="Psi Warrior",
         level=lvl,
@@ -517,6 +546,10 @@ def apply_psi_warrior(pj: Any, level: int | None = None,
     return trait
 
 
-__all__ = ["PsiWarriorFeatures", "PsiBulwarkAction",
-           "TelekineticMasterAction", "TelekineticMasterAttackAction",
-           "apply_psi_warrior"]
+__all__ = [
+    "PsiWarriorFeatures",
+    "PsiBulwarkAction",
+    "TelekineticMasterAction",
+    "TelekineticMasterAttackAction",
+    "apply_psi_warrior",
+]

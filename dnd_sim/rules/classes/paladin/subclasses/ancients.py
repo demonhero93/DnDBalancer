@@ -27,6 +27,7 @@ Decisiones de simulación:
   (ronda + 10 - 1). Hooks: on_turn_start (recupera 10 PG), modify_attack_modifiers
   (hechizos como bonus action - dato), grant_save_modifiers (enemigos desventaja).
 """
+
 from __future__ import annotations
 
 import random
@@ -34,17 +35,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....spells import aplicar_lanzamiento
-from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
+from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -115,11 +113,12 @@ class AncientsFeatures(Trait):
                     # Duración agotada
                     remove_condition(target, Condition.RESTRAINED, ctx)
                     self.natures_wrath_target = None
-                    _log_line(ctx, f"{owner.name} Nature's Wrath termina en {target.name} (duración)")
+                    _log_line(
+                        ctx, f"{owner.name} Nature's Wrath termina en {target.name} (duración)"
+                    )
                 else:
                     # Repetir save FUE
                     dc = 8 + owner.proficiency + getattr(owner.abilities, "mod", lambda x: 0)("cha")
-                    from dnd_sim.rules.checks import skill_check
                     save_bonus = getattr(target.abilities, "mod", lambda x: 0)("str")
                     save_prof = getattr(target, "save_proficiencies", set())
                     if "str" in save_prof:
@@ -128,14 +127,20 @@ class AncientsFeatures(Trait):
                     rng = getattr(ctx, "rng", None) if ctx else None
                     if rng is None:
                         import random as _r
+
                         rng = _r.Random()
                     roll = rng.randint(1, 20) + save_bonus
                     if roll >= dc:
                         remove_condition(target, Condition.RESTRAINED, ctx)
                         self.natures_wrath_target = None
-                        _log_line(ctx, f"{target.name} sale de Nature's Wrath (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx, f"{target.name} sale de Nature's Wrath (save {roll} vs DC {dc})"
+                        )
                     else:
-                        _log_line(ctx, f"{target.name} sigue restrained por Nature's Wrath (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx,
+                            f"{target.name} sigue restrained por Nature's Wrath (save {roll} vs DC {dc})",  # noqa: E501
+                        )
 
     def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
         """Final de cualquier turno: no hay efectos por turno en Ancients base."""
@@ -147,9 +152,7 @@ class AncientsFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_natures_wrath(self, ctx: Any, rng: Any = None, target: Any = None) -> bool:
         """Activa Nature's Wrath: acción, objetivo 10 pies, save FUE restrained."""
@@ -165,13 +168,13 @@ class AncientsFeatures(Trait):
 
         # Save FUE
         dc = 8 + owner.proficiency + getattr(owner.abilities, "mod", lambda x: 0)("cha")
-        from dnd_sim.rules.checks import skill_check
         save_bonus = getattr(target.abilities, "mod", lambda x: 0)("str")
         save_prof = getattr(target, "save_proficiencies", set())
         if "str" in save_prof:
             save_bonus += target.proficiency
         if rng is None:
             import random as _r
+
             rng = _r.Random()
         roll = rng.randint(1, 20) + save_bonus
 
@@ -183,13 +186,18 @@ class AncientsFeatures(Trait):
         self.natures_wrath_ends = ctx_round + 10 - 1
 
         if roll >= dc:
-            _log_line(ctx, f"{owner.name} Nature's Wrath: {target.name} save exitoso ({roll} vs DC {dc})")
+            _log_line(
+                ctx, f"{owner.name} Nature's Wrath: {target.name} save exitoso ({roll} vs DC {dc})"
+            )
             return True  # CD gastado pero save exitoso
 
         # Falló: restrained 1 minuto (10 rondas)
         apply_condition(target, Condition.RESTRAINED, ctx)
-        _log_line(ctx, f"{owner.name} Nature's Wrath: {target.name} restrained "
-                       f"(save {roll} vs DC {dc}, hasta ronda {self.natures_wrath_ends})")
+        _log_line(
+            ctx,
+            f"{owner.name} Nature's Wrath: {target.name} restrained "
+            f"(save {roll} vs DC {dc}, hasta ronda {self.natures_wrath_ends})",
+        )
         return True
 
     # --- Turn the Faithless (Channel Divinity) ---
@@ -215,10 +223,10 @@ class AncientsFeatures(Trait):
 
         if rng is None:
             import random as _r
+
             rng = _r.Random()
         for target in objetivos:
             # Save SAB
-            from dnd_sim.rules.checks import skill_check
             save_bonus = getattr(target.abilities, "mod", lambda x: 0)("wis")
             save_prof = getattr(target, "save_proficiencies", set())
             if "wis" in save_prof:
@@ -228,8 +236,11 @@ class AncientsFeatures(Trait):
                 continue  # Save exitoso
             # Falló: frightened 1 minuto (10 rondas)
             apply_condition(target, Condition.FRIGHTENED, ctx)
-            _log_line(ctx, f"{owner.name} Turn the Faithless: {target.name} "
-                           f"frightened (save {roll} vs DC {dc})")
+            _log_line(
+                ctx,
+                f"{owner.name} Turn the Faithless: {target.name} "
+                f"frightened (save {roll} vs DC {dc})",
+            )
 
     # --- Aura of Warding (7) ---
     def aura_of_warding_applies(self, target: Any, damage_source: Any) -> bool:
@@ -256,9 +267,9 @@ class AncientsFeatures(Trait):
             es_hechizo = True
         return es_hechizo
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Resistencia a daño de hechizos (Aura of Warding)."""
         if not self.aura_of_warding_applies(target, source):
             return None
@@ -297,9 +308,7 @@ class AncientsFeatures(Trait):
             return False
         if self.elder_champion_used:
             return False
-        if self.elder_champion_active:
-            return False
-        return True
+        return not self.elder_champion_active
 
     def activate_elder_champion(self, ctx: Any, rng: Any = None) -> bool:
         """Activa Elder Champion: acción, 10 rondas, 1/descanso largo."""
@@ -310,17 +319,25 @@ class AncientsFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.elder_champion_ends = ctx_round + 10 - 1
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Elder Champion "
-                       f"(hasta ronda {self.elder_champion_ends})")
+        _log_line(
+            ctx, f"{owner.name} activa Elder Champion (hasta ronda {self.elder_champion_ends})"
+        )
         return True
 
     def elder_champion_spell_bonus_action(self) -> bool:
         """True si Elder Champion activo: hechizos como acción bonus (dato)."""
         return self.elder_champion_active
 
-    def grant_save_modifiers(self, mods: Any, attacker: Any, target: Any,
-                             rango: Any, ctx: Any = None,
-                             rng: Any = None, atk: Any = None) -> None:
+    def grant_save_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Enemigos tienen desventaja en saves vs hechizos (Elder Champion)."""
         if not self.elder_champion_active:
             return
@@ -362,8 +379,9 @@ def _objetivos_turn_faithless(owner: Any, ctx: Any) -> list[Any]:
     return res
 
 
-def apply_ancients(pj: Any, level: int | None = None,
-                   lista: Any = None, rng: Any = None) -> AncientsFeatures:
+def apply_ancients(
+    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
+) -> AncientsFeatures:
     """Aplica el Juramento de los Ancestrales al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -394,11 +412,15 @@ def apply_ancients(pj: Any, level: int | None = None,
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "modify_incoming_damage": "modify",        # Aura of Warding + Undying Sentinel
-        "on_turn_start": "chain",                  # Elder Champion + Nature's Wrath save
-        "grant_save_modifiers": "accumulate",      # Elder Champion
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "modify_incoming_damage": "modify",  # Aura of Warding + Undying Sentinel
+            "on_turn_start": "chain",  # Elder Champion + Nature's Wrath save
+            "grant_save_modifiers": "accumulate",  # Elder Champion
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

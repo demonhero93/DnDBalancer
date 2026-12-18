@@ -1,20 +1,19 @@
 """Tests de la subclase Oath of the Watchers (PHB 2024 / TCE)."""
+
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import (
     WatchersFeatures,
     apply_paladin,
     apply_watchers,
-    Condition,
 )
 from dnd_sim.rules.classes.paladin.subclasses.watchers import WATCHERS_OATH_SPELLS
-
-from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
+from helpers import monstruo_1 as _monstruo
+from helpers import pj_5 as _pj
 
 
 def _escudo(pj, level=5):
@@ -23,6 +22,7 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
+
 
 def test_watchers_features_por_nivel():
     assert WATCHERS_OATH_SPELLS == {
@@ -50,6 +50,7 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Abjure the Extraplanar (Channel Divinity) -------------------------------
 
+
 def test_abjure_extraplanar_frightens():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -62,16 +63,14 @@ def test_abjure_extraplanar_frightens():
     humano = _monstruo(name="Humano")
     humano.creature_type = "humanoid"
     ctx = SimpleNamespace(
-        combatants=[pj, aberration, fiend, humano],
-        round=1,
-        rng=random.Random(0),
-        log=[]
+        combatants=[pj, aberration, fiend, humano], round=1, rng=random.Random(0), log=[]
     )
     sub.activate_abjure_extraplanar(ctx, ctx.rng)
     # Verificar que aberration y fiend frightened
 
 
 # --- Watcher's Will (Channel Divinity) ---------------------------------------
+
 
 def test_watchers_will_ventaja_int_wis_cha():
     pj = _pj(level=5)
@@ -91,6 +90,7 @@ def test_watchers_will_aplica_a_aliados():
     sub.owner = pj
     sub.watchers_will_active = True
     from dnd_sim import CombatantType
+
     aliado = SimpleNamespace(dead=False, combatant_type=CombatantType.PLAYER)
     # Save WIS
     assert sub.watchers_will_applies(aliado, "wis") is True
@@ -104,6 +104,7 @@ def test_watchers_will_aplica_a_aliados():
 
 # --- Aura of the Sentinel (7) ------------------------------------------------
 
+
 def test_aura_of_sentinel_bonus_iniciativa():
     pj = _pj(level=7, proficiency=3)
     apply_paladin(pj, level=7)
@@ -113,18 +114,14 @@ def test_aura_of_sentinel_bonus_iniciativa():
 
 # --- Vigilant Rebuke (15) ----------------------------------------------------
 
+
 def test_vigilant_rebuke_contraataca():
     pj = _pj(level=15)
     apply_paladin(pj, level=15)
     sub = apply_watchers(pj, level=15)
     sub.owner = pj
     enemigo = _monstruo()
-    ctx = SimpleNamespace(
-        round=1,
-        rng=random.Random(0),
-        log=[],
-        combatants=[pj, enemigo]
-    )
+    ctx = SimpleNamespace(round=1, rng=random.Random(0), log=[], combatants=[pj, enemigo])
     assert sub.can_vigilant_rebuke(enemigo, pj, ctx) is True
     assert sub.apply_vigilant_rebuke(enemigo, ctx, ctx.rng) is True
 
@@ -143,14 +140,17 @@ def test_vigilant_rebuke_una_vez_por_turno():
 
 # --- Mortal Bulwark (20) -----------------------------------------------------
 
+
 def test_mortal_bulwark_resistencia_hechizos():
     pj = _pj(level=20)
     apply_paladin(pj, level=20)
     sub = apply_watchers(pj, level=20)
     sub.owner = pj
     sub.mortal_bulwark_active = True
+
     class FuenteHechizo:
         spell = True
+
     fuente = FuenteHechizo()
     res = sub.modify_incoming_damage(pj, 10, "fire", fuente, ctx=None)
     assert res == 5
@@ -162,7 +162,6 @@ def test_mortal_bulwark_ventaja_saves_vs_hechizos():
     sub = apply_watchers(pj, level=20)
     sub.owner = pj
     sub.mortal_bulwark_active = True
-    from dnd_sim.rules.roll_modifiers import SaveModifiers
     mods = SimpleNamespace(advantage=False)
     atk = SimpleNamespace(spell=True)
     sub.modify_save_modifiers(mods, None, pj, None, ctx=None, rng=None, atk=atk)
@@ -170,6 +169,7 @@ def test_mortal_bulwark_ventaja_saves_vs_hechizos():
 
 
 # --- Reset -------------------------------------------------------------------
+
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -188,5 +188,3 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
-
-from types import SimpleNamespace

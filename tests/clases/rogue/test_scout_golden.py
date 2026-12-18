@@ -1,17 +1,22 @@
 """Escenario dorado: subclase_rogue_scout_17
-
-Nivel 17: Scout con Skirmisher (reaction move half speed, no OA), Survivalist (double proficiency Nature/Survival),
+  # noqa: E501
+Nivel 17: Scout con Skirmisher (reaction move half speed, no OA), Survivalist (double
+proficiency Nature/Survival),
 Superior Mobility (speed +10ft), Ambush Master (initiative +adv, allies adv vs marked),
 Sudden Strike (2nd Sneak Attack/turn, different target).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -29,9 +34,25 @@ def _pj_scout_17():
         proficiency=6,
         abilities=Abilities(str=10, dex=18, con=16, int=12, wis=16, cha=12),
         attacks=[
-            Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}, attack_bonus=9, damage_bonus=4),
-            Attack("Arco corto", "1d6", "dex", "ranged", properties={"ammunition", "two_handed"}, attack_bonus=9, damage_bonus=4),
-        ]
+            Attack(
+                "Daga",
+                "1d4",
+                "dex",
+                "melee",
+                properties={"finesse", "light"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+            Attack(
+                "Arco corto",
+                "1d6",
+                "dex",
+                "ranged",
+                properties={"ammunition", "two_handed"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+        ],
     )
     apply_class(pj, "rogue", "scout", skills=("perception", "stealth"), level=17)
     return pj

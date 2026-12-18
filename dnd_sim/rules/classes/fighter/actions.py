@@ -5,6 +5,7 @@ Separadas de :mod:`features` para que el módulo de la clase baje de
 ``_contexto`` y ``_rasgo`` de ``features``; ``apply_fighter`` (en
 ``features``) las importa de forma diferida para no crear un ciclo.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -50,8 +51,12 @@ class SecondWindAction(CombatAction):
         actor = context.actor
         trait = _rasgo(actor)
         rng = getattr(context, "rng", None)
-        if (trait is None or trait.second_wind_usage is None
-                or not trait.second_wind_usage.available or rng is None):
+        if (
+            trait is None
+            or trait.second_wind_usage is None
+            or not trait.second_wind_usage.available
+            or rng is None
+        ):
             return  # sin usos o sin RNG el rasgo se abstiene
         curado = int(roll_dice("1d10", rng)) + trait.level
         antes = int(actor.hp)
@@ -100,10 +105,13 @@ class ActionSurgeAction(CombatAction):
         if actor is None:
             return False
         trait = _rasgo(actor)
-        if (trait is None or trait.level < 2
-                or trait.surge_used_this_turn
-                or trait.action_surge_usage is None
-                or not trait.action_surge_usage.available):
+        if (
+            trait is None
+            or trait.level < 2
+            or trait.surge_used_this_turn
+            or trait.action_surge_usage is None
+            or not trait.action_surge_usage.available
+        ):
             return False
         resources = self._recursos(args, kwargs, ctx)
         if resources is None:
@@ -115,10 +123,14 @@ class ActionSurgeAction(CombatAction):
         actor = context.actor
         trait = _rasgo(actor)
         resources = getattr(context, "resources", None)
-        if (trait is None or trait.action_surge_usage is None
-                or trait.surge_used_this_turn
-                or not trait.action_surge_usage.available
-                or resources is None or not resources.action_used):
+        if (
+            trait is None
+            or trait.action_surge_usage is None
+            or trait.surge_used_this_turn
+            or not trait.action_surge_usage.available
+            or resources is None
+            or not resources.action_used
+        ):
             return
         trait.action_surge_usage.spend()
         trait.surge_used_this_turn = True

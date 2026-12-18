@@ -1,24 +1,23 @@
 """Subclase Undying (Inmortal) - SCAG p139.
 
 Pacto con una entidad inmortal: liche, vampiro u otra entidad que desafía la muerte.
-Rasgos por nivel:
-- Nivel 1: Expanded Spell List, Among the Dead (spare the dying, ventaja vs enfermedad, undead targeting)
+Rasgos por nivel:  # noqa: E501
+- Nivel 1: Expanded Spell List, Among the Dead (spare the dying, ventaja vs enfermedad, undead
+targeting)
 - Nivel 6: Defy Death
 - Nivel 10: Undying Nature
 - Nivel 14: Indestructible Life
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
 from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
-from ....conditions import Condition, apply_condition, remove_condition
-from ...common import _de, _es_aliado_vivo
-from ..features import WarlockFeatures, _rasgo, _añadir_hechizos_origen
+from ..features import _añadir_hechizos_origen, _rasgo
 
 #: Niveles de activación de los rasgos.
 AMONG_THE_DEAD_LEVEL = 1
@@ -62,7 +61,9 @@ class UndyingFeatures(Trait):
             return
         self.defy_death_used = False
         self.indestructible_life_used = False
-        _log_line(ctx, f"{self.owner.name} recupera Defy Death e Indestructible Life (descanso largo)")
+        _log_line(
+            ctx, f"{self.owner.name} recupera Defy Death e Indestructible Life (descanso largo)"
+        )
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
         """Recarga Indestructible Life en descanso corto."""
@@ -86,7 +87,7 @@ class UndyingFeatures(Trait):
         return self.level >= DEFY_DEATH_LEVEL and not self.defy_death_used
 
     def activate_defy_death(self, actor: Any, ctx: Any, rng: Any) -> int:
-        """Cura 1d8 + mod CON (mín 1) al tener éxito en salvación de muerte o estabilizar con spare the dying."""
+        """Cura 1d8 + mod CON (mín 1) al tener éxito en salvación de muerte o estabilizar con spare the dying."""  # noqa: E501
         if not self.defy_death_available():
             return 0
 
@@ -119,7 +120,9 @@ class UndyingFeatures(Trait):
         self.indestructible_life_used = True
         heal = roll_dice("1d8", rng).value + self.level
         actor.hp = min(actor.max_hp, actor.hp + heal)
-        _log_line(ctx, f"{actor.name} usa Indestructible Life: cura {heal} PG (1d8 + {self.level} nivel)")
+        _log_line(
+            ctx, f"{actor.name} usa Indestructible Life: cura {heal} PG (1d8 + {self.level} nivel)"
+        )
         # Reatachar miembro cercenado: solo sabor en simulación
         return heal
 
@@ -141,7 +144,6 @@ def _build_undying_expanded_spells(level: int) -> list[str]:
 
 def apply_undying(pj, level=None, rng=None) -> UndyingFeatures:
     """Aplica Undying al PJ (requiere nivel >= 1)."""
-    from ..features import WarlockFeatures, _añadir_hechizos_origen
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1
@@ -160,6 +162,7 @@ def apply_undying(pj, level=None, rng=None) -> UndyingFeatures:
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
+
         spell_list = load_class_spell_list("warlock")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, expanded_spells)
 
@@ -176,7 +179,10 @@ def apply_undying(pj, level=None, rng=None) -> UndyingFeatures:
         pj.no_food_water_sleep = True
         pj.immune_to_magical_aging = True
         pj.slower_aging = True
-        _log_line(None, f"{pj.name} gana Undying Nature: aguanta respiración indefinidamente, no necesita comida/agua/sueño, inmune a envejecimiento mágico, envejece 1 año por 10")
+        _log_line(
+            None,
+            f"{pj.name} gana Undying Nature: aguanta respiración indefinidamente, no necesita comida/agua/sueño, inmune a envejecimiento mágico, envejece 1 año por 10",  # noqa: E501
+        )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

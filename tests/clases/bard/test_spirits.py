@@ -1,9 +1,9 @@
 """Tests para College of Spirits (TCE 2020)."""
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim import apply_class, PlayerCharacter, Attack
+from dnd_sim import Attack, PlayerCharacter
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.spirits import apply_spirits
 from tests.helpers import abilities
@@ -11,6 +11,7 @@ from tests.helpers import abilities
 
 class _RNG:
     """RNG determinístico para tests."""
+
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -32,9 +33,14 @@ class _RNG:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Spirits."""
     pj = PlayerCharacter(
-        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
+        name="TestBard",
+        max_hp=30,
+        ac=13,
+        level=level,
+        proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
+    )
     apply_bard(pj, level=level)
     apply_spirits(pj, level=level, rng=rng)
     return pj
@@ -62,6 +68,7 @@ def test_tales_from_beyond_consumes_inspiration():
     """Tales from Beyond gasta 1 uso de inspiración."""
     pj = _make_bard(level=3, rng=_RNG([0]))  # idx 0 = Beast
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -73,6 +80,7 @@ def test_tales_from_beyond_consumes_inspiration():
     # Simular uso (necesita ctx mock)
     class Ctx:
         combatants = []
+
         def log(self, *args, **kwargs):
             pass
 
@@ -86,6 +94,7 @@ def test_tales_from_beyond_twice_at_level_6():
     """Nivel 6+: Tales from Beyond tira 2 veces y elige."""
     pj = _make_bard(level=6, rng=_RNG([0, 1]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -94,6 +103,7 @@ def test_tales_from_beyond_twice_at_level_6():
 
     class Ctx:
         combatants = []
+
         def log(self, *args, **kwargs):
             pass
 
@@ -108,6 +118,7 @@ def test_mystical_connection_level_14():
     """Mystical Connection (14): 1/short rest Tales sin gastar inspiración."""
     pj = _make_bard(level=14, rng=_RNG([0]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     spirits_trait = None
     for t in pj.traits:
@@ -121,6 +132,7 @@ def test_mystical_connection_level_14():
 
     class Ctx:
         combatants = []
+
         def log(self, *args, **kwargs):
             pass
 
@@ -148,6 +160,7 @@ def test_mystical_connection_resets_on_short_rest():
 def test_spiritual_focus_bonus_die_scaling():
     """Spiritual Focus bonus die escala con nivel."""
     from dnd_sim.core.classes.bard import spiritual_focus_bonus_die
+
     assert spiritual_focus_bonus_die(5) == "0d6"
     assert spiritual_focus_bonus_die(6) == "1d6"
     assert spiritual_focus_bonus_die(10) == "1d6"
@@ -160,6 +173,7 @@ def test_spiritual_focus_bonus_die_scaling():
 def test_tales_from_beyond_table_has_12_entries():
     """Tabla Tales from Beyond tiene 12 entradas."""
     from dnd_sim.core.classes.bard import TALES_FROM_BEYOND_TABLE
+
     assert len(TALES_FROM_BEYOND_TABLE) == 12
     for name, tale_type, desc in TALES_FROM_BEYOND_TABLE:
         assert name.startswith("Tale of the")

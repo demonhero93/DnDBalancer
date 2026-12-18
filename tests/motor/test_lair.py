@@ -1,4 +1,4 @@
-﻿"""Acciones de guarida: esquema, temporización y semántica (bloque C).
+"""Acciones de guarida: esquema, temporización y semántica (bloque C).
 
 Se asume **siempre** la guarida: la fase corre en cada combate para el
 dueño legendario con ``data/lairs/<index>.json`` válido (sin fichero: ni
@@ -8,6 +8,7 @@ El fichero de guaridas del test es **sintético** y vive solo en
 ``tests/fixtures/lairs/``: los datos reales de ``data/lairs/`` los aporta
 el maintainer después (el test guardián verifica que el repo está vacío).
 """
+
 from __future__ import annotations
 
 import json
@@ -15,9 +16,8 @@ import random
 import warnings
 from pathlib import Path
 
-import pytest
-
 import dnd_sim.data as data_pkg
+import pytest
 from dnd_sim import load_monster
 from dnd_sim.data import lair_loader
 from dnd_sim.engine.combat import encounter as encounter_mod
@@ -26,8 +26,8 @@ from dnd_sim.model.actions import TurnResources
 from dnd_sim.model.combatant import Monster, PlayerCharacter
 from dnd_sim.rules import saves as saves_mod
 from dnd_sim.rules.legendary import LairAction, LegendaryState, lair_phase
-
-from helpers import ctx_combat_quieto as _ctx, pj_lair as _pj
+from helpers import ctx_combat_quieto as _ctx
+from helpers import pj_lair as _pj
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "lairs"
 
@@ -50,7 +50,6 @@ def _enemigo(name="Blanco", hp=100):
 
 
 class _Stub:
-
     def __init__(self, nombre, efecto=None):
         self.nombre = nombre
         self.efecto = efecto
@@ -65,19 +64,18 @@ def _orden_con(inits):
     def fake(combatants, rng):
         for c in combatants:
             c.initiative = inits[c.name]
-        return sorted(combatants, key=lambda c: c.initiative,
-                      reverse=True)
+        return sorted(combatants, key=lambda c: c.initiative, reverse=True)
 
     return fake
 
 
 # ---------------------------------------------------------------- esquema
 
+
 def test_fixture_sintetica_carga(lairs_dir):
     m = load_monster("adult-red-dragon")
     assert m.legendary is not None
-    assert [a.name for a in m.legendary.lair_actions] == [
-        "Fuego de guarida", "Golpe de guarida"]
+    assert [a.name for a in m.legendary.lair_actions] == ["Fuego de guarida", "Golpe de guarida"]
     fuego = m.legendary.lair_actions[0].action
     golpe = m.legendary.lair_actions[1].action
     assert fuego.effect.magical is True
@@ -98,20 +96,44 @@ def test_monstruo_no_legendario_no_carga_guaridas(lairs_dir):
     assert m.legendary is None
 
 
-@pytest.mark.parametrize("datos,esperado", [
-    ([{"name": "X", "kind": "boom"}], "kind inválido"),
-    ([{"name": "X", "kind": "save_damage",
-       "save": {"ability": "dex", "dc": 10, "damage": "1d6",
-                "damage_type": "fire"},
-       "hp": 1}], "desconocido"),
-    ([{"name": "X", "kind": "save_damage",
-       "save": {"ability": "dex", "dc": 0, "damage": "1d6",
-                "damage_type": "fire"}}], "save.dc"),
-    ([{"name": "", "kind": "save_damage",
-       "save": {"ability": "dex", "dc": 10, "damage": "1d6",
-                "damage_type": "fire"}}], "'name'"),
-    ({"no": "lista"}, "lista"),
-])
+@pytest.mark.parametrize(
+    "datos,esperado",
+    [
+        ([{"name": "X", "kind": "boom"}], "kind inválido"),
+        (
+            [
+                {
+                    "name": "X",
+                    "kind": "save_damage",
+                    "save": {"ability": "dex", "dc": 10, "damage": "1d6", "damage_type": "fire"},
+                    "hp": 1,
+                }
+            ],
+            "desconocido",
+        ),
+        (
+            [
+                {
+                    "name": "X",
+                    "kind": "save_damage",
+                    "save": {"ability": "dex", "dc": 0, "damage": "1d6", "damage_type": "fire"},
+                }
+            ],
+            "save.dc",
+        ),
+        (
+            [
+                {
+                    "name": "",
+                    "kind": "save_damage",
+                    "save": {"ability": "dex", "dc": 10, "damage": "1d6", "damage_type": "fire"},
+                }
+            ],
+            "'name'",
+        ),
+        ({"no": "lista"}, "lista"),
+    ],
+)
 def test_esquema_invalido(tmp_path, monkeypatch, datos, esperado):
     (tmp_path / "ogre.json").write_text(json.dumps(datos), encoding="utf-8")
     monkeypatch.setattr(lair_loader, "LAIR_DIR", tmp_path)
@@ -120,10 +142,14 @@ def test_esquema_invalido(tmp_path, monkeypatch, datos, esperado):
 
 
 def test_targeting_fuera_de_rango(tmp_path, monkeypatch):
-    datos = [{"name": "X", "kind": "area_save_damage",
-              "save": {"ability": "dex", "dc": 10, "damage": "1d6",
-                       "damage_type": "fire"},
-              "targeting": {"min_targets": 0}}]
+    datos = [
+        {
+            "name": "X",
+            "kind": "area_save_damage",
+            "save": {"ability": "dex", "dc": 10, "damage": "1d6", "damage_type": "fire"},
+            "targeting": {"min_targets": 0},
+        }
+    ]
     (tmp_path / "ogre.json").write_text(json.dumps(datos), encoding="utf-8")
     monkeypatch.setattr(lair_loader, "LAIR_DIR", tmp_path)
     with pytest.raises(ValueError, match="min_targets"):
@@ -131,6 +157,7 @@ def test_targeting_fuera_de_rango(tmp_path, monkeypatch):
 
 
 # ----------------------------------------------------------- semántica
+
 
 def test_sin_fichero_no_actua_ni_loguea(lairs_dir):
     m = load_monster("lich")
@@ -143,10 +170,8 @@ def test_sin_fichero_no_actua_ni_loguea(lairs_dir):
 
 def test_una_por_ronda_y_rondas_alternas():
     usos: list[str] = []
-    acciones = [LairAction("Única",
-                           _Stub("Única", lambda ctx: usos.append("Única")))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    acciones = [LairAction("Única", _Stub("Única", lambda ctx: usos.append("Única")))]
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo])
     for _ in range(4):
@@ -157,14 +182,13 @@ def test_una_por_ronda_y_rondas_alternas():
 
 def test_salto_de_ronda_alternada_no_consume_rng():
     acciones = [LairAction("Única", _Stub("Única"))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo], rng=random.Random(5))
-    lair_phase(ctx)                       # ronda 1: usa (1 opción, sin RNG)
+    lair_phase(ctx)  # ronda 1: usa (1 opción, sin RNG)
     estado = ctx.rng.getstate()
     ctx.round += 1
-    lair_phase(ctx)                       # ronda 2: sin elegibles, sin RNG
+    lair_phase(ctx)  # ronda 2: sin elegibles, sin RNG
     assert ctx.rng.getstate() == estado
 
 
@@ -174,10 +198,11 @@ def test_dos_acciones_uniformes():
     def _cuenta(nombre):
         return lambda ctx: conteo.__setitem__(nombre, conteo[nombre] + 1)
 
-    acciones = [LairAction("A", _Stub("A", _cuenta("A"))),
-                LairAction("B", _Stub("B", _cuenta("B")))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    acciones = [
+        LairAction("A", _Stub("A", _cuenta("A"))),
+        LairAction("B", _Stub("B", _cuenta("B"))),
+    ]
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo], rng=random.Random(9))
     for _ in range(10000):
@@ -188,16 +213,17 @@ def test_dos_acciones_uniformes():
 
 def test_no_repite_en_rondas_consecutivas():
     usos: list[str] = []
-    acciones = [LairAction("A", _Stub("A", lambda ctx: usos.append("A"))),
-                LairAction("B", _Stub("B", lambda ctx: usos.append("B")))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    acciones = [
+        LairAction("A", _Stub("A", lambda ctx: usos.append("A"))),
+        LairAction("B", _Stub("B", lambda ctx: usos.append("B"))),
+    ]
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo], rng=random.Random(2))
     for _ in range(20):
         lair_phase(ctx)
         ctx.round += 1
-    assert all(a != b for a, b in zip(usos, usos[1:]))
+    assert all(a != b for a, b in zip(usos, usos[1:], strict=False))
 
 
 def test_no_actua_si_el_combate_cae_en_medio():
@@ -208,11 +234,11 @@ def test_no_actua_si_el_combate_cae_en_medio():
         usos.append("Mata")
         enemigo.hp = 0
 
-    acciones = [LairAction("Mata", _Stub("Mata", _mata)),
-                LairAction("Extra", _Stub("Extra",
-                                          lambda ctx: usos.append("Extra")))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    acciones = [
+        LairAction("Mata", _Stub("Mata", _mata)),
+        LairAction("Extra", _Stub("Extra", lambda ctx: usos.append("Extra"))),
+    ]
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     ctx = _ctx(owner, [owner, enemigo])
     lair_phase(ctx)
     assert usos == ["Mata"]  # la segunda no corre: el combate terminó
@@ -220,17 +246,17 @@ def test_no_actua_si_el_combate_cae_en_medio():
 
 def test_no_actua_si_el_dueno_cae_o_no_puede_actuar():
     from dnd_sim.rules.conditions import Condition, apply_condition
+
     usos: list[str] = []
     acciones = [LairAction("A", _Stub("A", lambda ctx: usos.append("A")))]
-    owner = Monster(name="Dueño", max_hp=50, ac=10,
-                    legendary=LegendaryState(lair_actions=acciones))
+    owner = Monster(name="Dueño", max_hp=50, ac=10, legendary=LegendaryState(lair_actions=acciones))
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo])
     apply_condition(owner, Condition.INCAPACITATED, ctx)
     lair_phase(ctx)
     assert usos == []
     owner.conditions.clear()
-    owner.hp = 0                          # alive es property de hp
+    owner.hp = 0  # alive es property de hp
     lair_phase(ctx)
     assert usos == []
 
@@ -239,9 +265,11 @@ def test_no_gasta_recursos_ni_puntos_legendarios():
     recursos = TurnResources()
     acciones = [LairAction("A", _Stub("A"))]
     owner = Monster(
-        name="Dueño", max_hp=50, ac=10,
-        legendary=LegendaryState(lair_actions=acciones,
-                                 points_max=3, points_left=3))
+        name="Dueño",
+        max_hp=50,
+        ac=10,
+        legendary=LegendaryState(lair_actions=acciones, points_max=3, points_left=3),
+    )
     enemigo = _enemigo()
     ctx = _ctx(owner, [owner, enemigo], resources=recursos)
     lair_phase(ctx)
@@ -251,6 +279,7 @@ def test_no_gasta_recursos_ni_puntos_legendarios():
 
 
 # --------------------------------------------------------- temporización
+
 
 def _spy_turnos(monkeypatch, eventos: list[str]):
     original = encounter_mod.begin_turn
@@ -268,10 +297,9 @@ def test_timing_mezclado_tras_mayores_de_20(lairs_dir, monkeypatch):
     pj2 = _pj("Pj2", hp=200, ac=30)
     eventos: list[str] = []
     monkeypatch.setattr(
-        encounter_mod, "roll_initiative",
-        _orden_con({pj1.name: 25, dragon.name: 20, pj2.name: 15}))
-    monkeypatch.setattr(encounter_mod, "lair_phase",
-                        lambda ctx: eventos.append("LAIR"))
+        encounter_mod, "roll_initiative", _orden_con({pj1.name: 25, dragon.name: 20, pj2.name: 15})
+    )
+    monkeypatch.setattr(encounter_mod, "lair_phase", lambda ctx: eventos.append("LAIR"))
     _spy_turnos(monkeypatch, eventos)
 
     run_combat([pj1, pj2, dragon], random.Random(3))
@@ -285,16 +313,15 @@ def test_timing_empate_en_20_es_perdido(lairs_dir, monkeypatch):
     pj3 = _pj("Pj3", hp=200, ac=30)
     eventos: list[str] = []
     monkeypatch.setattr(
-        encounter_mod, "roll_initiative",
-        _orden_con({pj1.name: 25, dragon.name: 20, pj3.name: 20,
-                    pj2.name: 15}))
-    monkeypatch.setattr(encounter_mod, "lair_phase",
-                        lambda ctx: eventos.append("LAIR"))
+        encounter_mod,
+        "roll_initiative",
+        _orden_con({pj1.name: 25, dragon.name: 20, pj3.name: 20, pj2.name: 15}),
+    )
+    monkeypatch.setattr(encounter_mod, "lair_phase", lambda ctx: eventos.append("LAIR"))
     _spy_turnos(monkeypatch, eventos)
 
     run_combat([pj1, pj2, pj3, dragon], random.Random(3))
-    assert eventos[:5] == [pj1.name, pj3.name, dragon.name, "LAIR",
-                           pj2.name]
+    assert eventos[:5] == [pj1.name, pj3.name, dragon.name, "LAIR", pj2.name]
 
 
 def test_timing_todas_las_iniciativas_menores_de_20(lairs_dir, monkeypatch):
@@ -303,10 +330,9 @@ def test_timing_todas_las_iniciativas_menores_de_20(lairs_dir, monkeypatch):
     pj2 = _pj("Pj2", hp=200, ac=30)
     eventos: list[str] = []
     monkeypatch.setattr(
-        encounter_mod, "roll_initiative",
-        _orden_con({pj1.name: 18, dragon.name: 12, pj2.name: 5}))
-    monkeypatch.setattr(encounter_mod, "lair_phase",
-                        lambda ctx: eventos.append("LAIR"))
+        encounter_mod, "roll_initiative", _orden_con({pj1.name: 18, dragon.name: 12, pj2.name: 5})
+    )
+    monkeypatch.setattr(encounter_mod, "lair_phase", lambda ctx: eventos.append("LAIR"))
     _spy_turnos(monkeypatch, eventos)
 
     run_combat([pj1, pj2, dragon], random.Random(3))
@@ -319,10 +345,9 @@ def test_timing_todas_las_iniciativas_de_20_o_mas(lairs_dir, monkeypatch):
     pj2 = _pj("Pj2", hp=200, ac=30)
     eventos: list[str] = []
     monkeypatch.setattr(
-        encounter_mod, "roll_initiative",
-        _orden_con({pj1.name: 28, dragon.name: 22, pj2.name: 20}))
-    monkeypatch.setattr(encounter_mod, "lair_phase",
-                        lambda ctx: eventos.append("LAIR"))
+        encounter_mod, "roll_initiative", _orden_con({pj1.name: 28, dragon.name: 22, pj2.name: 20})
+    )
+    monkeypatch.setattr(encounter_mod, "lair_phase", lambda ctx: eventos.append("LAIR"))
     _spy_turnos(monkeypatch, eventos)
 
     run_combat([pj1, pj2, dragon], random.Random(3))
@@ -331,24 +356,23 @@ def test_timing_todas_las_iniciativas_de_20_o_mas(lairs_dir, monkeypatch):
 
 # ------------------------------------------------------- magical y RNG
 
+
 def test_guarida_pasa_magical_a_las_salvaciones(lairs_dir, monkeypatch):
     dragon = _dragon()
     llamadas: list[bool] = []
     original = saves_mod.saving_throw
 
-    def spy(target, ability, dc, rng, mode=None, *, kind=None,
-            magical=False, **kw):
+    def spy(target, ability, dc, rng, mode=None, *, kind=None, magical=False, **kw):
         llamadas.append(bool(magical))
-        return original(target, ability, dc, rng, mode, kind=kind,
-                        magical=magical)
+        return original(target, ability, dc, rng, mode, kind=kind, magical=magical)
 
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
     objetivo = _pj("Deva", hp=200, ac=30)
     ctx = _ctx(dragon, [dragon, objetivo])
-    dragon.legendary.lair_actions[0].action.execute(ctx)   # magical: true
+    dragon.legendary.lair_actions[0].action.execute(ctx)  # magical: true
     assert llamadas and llamadas[-1] is True
     llamadas.clear()
-    dragon.legendary.lair_actions[1].action.execute(ctx)   # magical: false
+    dragon.legendary.lair_actions[1].action.execute(ctx)  # magical: false
     assert llamadas and llamadas[-1] is False
 
 
@@ -364,6 +388,7 @@ def test_reproducibilidad_con_guarida(lairs_dir):
 
 # ----------------------------------------------------------- guardián
 
+
 def test_puntos_siempre_incluyen_bonus_de_guarida(lairs_dir):
     m = _dragon()
     assert m.legendary.points_max == 4
@@ -374,9 +399,9 @@ def test_puntos_siempre_incluyen_bonus_de_guarida(lairs_dir):
 
 def test_legendary_points_cli_fija_valor_final(lairs_dir):
     import importlib.util
+
     raiz = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location(
-        "main_cli_mod", raiz / "main.py")
+    spec = importlib.util.spec_from_file_location("main_cli_mod", raiz / "main.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     monstruos = mod._load_party(["adult-red-dragon"], legendary_points=7)
@@ -409,8 +434,7 @@ def test_guardian_sin_interruptor_in_lair():
         texto = path.read_text(encoding="utf-8", errors="ignore")
         for patron in patrones:
             if patron in texto:
-                hallados.append(
-                    f"{path.relative_to(raiz)}: contiene {patron!r}")
+                hallados.append(f"{path.relative_to(raiz)}: contiene {patron!r}")
     assert not hallados, hallados
 
 

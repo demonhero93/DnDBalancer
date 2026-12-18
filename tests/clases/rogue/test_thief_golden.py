@@ -5,14 +5,18 @@ Supreme Sneak (Stealth Attack: maintain invisibility if cover),
 Use Magic Device (ignore class/race/level on scrolls/wands),
 Thief's Reflexes (2 turns round 1).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -32,7 +36,7 @@ def _pj_thief_17():
         attacks=[
             Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}),
             Attack("Daga", "1d4", "dex", "ranged", properties={"finesse", "light", "thrown"}),
-        ]
+        ],
     )
     apply_class(pj, "rogue", "thief", skills=("stealth", "sleight_of_hand"), level=17)
     return pj

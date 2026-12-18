@@ -43,12 +43,13 @@ Decisiones de simulación documentadas:
   +10 ft no se modela (mismo motivo que Giant Stature).
   # TODO: alcance +10 ft no modelado.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MAX_LEVEL, MIN_LEVEL, rage_damage
+from .....core.classes import MIN_LEVEL, rage_damage
 from .....core.dice import roll_dice
 from .....core.enums import AttackRange, parse_damage_type
 from .....core.log import log_line as _log_line
@@ -56,16 +57,16 @@ from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, EscapeCheck, apply_condition
 from ....damage import inflict_damage
-from .._util import _de, _orden_de
-from ..features import BarbarianFeatures, _contexto
 from ...subclass_factory import (
     SubclassTrait,
+    attach_actions,
+    attach_trait,
+    create_subclass_trait,
     validate_base_trait,
     validate_subclass_level,
-    create_subclass_trait,
-    attach_trait,
-    attach_actions,
 )
+from .._util import _de, _orden_de
+from ..features import BarbarianFeatures, _contexto
 
 #: Features de subclase por nivel (nombres en inglés como la API).
 GIANT_FEATURES: dict[int, tuple[str, ...]] = {
@@ -95,9 +96,11 @@ def _objetivos_impel(actor: Any, ctx: Any) -> list:
         tracker = getattr(c, "conditions", None)
         if tracker is None:
             continue
-        if any(getattr(i, "condition", None) is Condition.GRAPPLED
-               and getattr(i, "source", None) is actor
-               for i in getattr(tracker, "instances", []) or []):
+        if any(
+            getattr(i, "condition", None) is Condition.GRAPPLED
+            and getattr(i, "source", None) is actor
+            for i in getattr(tracker, "instances", []) or []
+        ):
             out.append(c)
     return out
 
@@ -123,8 +126,7 @@ class GiantFeatures(SubclassTrait):
         nuevo = "huge" if self.level >= 14 else "large"
         if _orden_de(actor) < _orden_de(nuevo):
             actor.size = nuevo
-            _log_line(ctx, f"{getattr(actor, 'name', actor)} crece a "
-                           f"{nuevo} (Giant Stature)")
+            _log_line(ctx, f"{getattr(actor, 'name', actor)} crece a {nuevo} (Giant Stature)")
         if self.level >= 6:
             self._imbuir(actor, ctx)
 
@@ -135,24 +137,30 @@ class GiantFeatures(SubclassTrait):
         """Elemental Cleaver: elige tipo y arma al entrar en Furia."""
         if self.elemental_arma is not None:
             return  # ya imbuido (reentrada)
-        pool = [a for a in (getattr(actor, "attacks", None) or [])
-                if str(getattr(a, "damage", "") or "").strip()]
+        pool = [
+            a
+            for a in (getattr(actor, "attacks", None) or [])
+            if str(getattr(a, "damage", "") or "").strip()
+        ]
         if not pool:
             return  # sin arma: nada que imbuir (y sin RNG)
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return  # sin RNG el rasgo se abstiene (no inventa dados)
         self.elemental_tipo = pick(rng, _ELEMENTALES)  # 5 opciones: 1 rng
-        arma = pick(rng, pool)                        # 1 opción: sin rng
+        arma = pick(rng, pool)  # 1 opción: sin rng
         self.elemental_arma = arma
         self.arma_previo_tipo = arma.damage_type
         self.arma_previo_rango = arma.range_type
         arma.damage_type = parse_damage_type(self.elemental_tipo)
         if arma.range_type is AttackRange.MELEE:
             arma.range_type = AttackRange.MELEE_OR_RANGED
-        _log_line(ctx, f"{getattr(actor, 'name', actor)} imbuye {arma.name} "
-                       f"con energía {self.elemental_tipo} "
-                       f"(Elemental Cleaver)")
+        _log_line(
+            ctx,
+            f"{getattr(actor, 'name', actor)} imbuye {arma.name} "
+            f"con energía {self.elemental_tipo} "
+            f"(Elemental Cleaver)",
+        )
 
     def _restaurar(self, actor: Any) -> None:
         """Tamaño original y arma previa (al terminar la Furia y en reset)."""
@@ -173,9 +181,16 @@ class GiantFeatures(SubclassTrait):
         self.arma_previo_rango = None
 
     # --- Daño extra: Crushing Throw (3) y Elemental Cleaver (6) ---------------
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """Crushing Throw: ``rage_damage`` en arrojadiza con FUE que acierta.
 
         El hook solo se invoca al impactar, así que «solo si acierta»
@@ -190,11 +205,9 @@ class GiantFeatures(SubclassTrait):
         if barb is None or not barb.rage_active:
             return 0
         bonus = 0
-        if (rango is AttackRange.RANGED
-                and BarbarianFeatures._es_fue(atk)):
+        if rango is AttackRange.RANGED and BarbarianFeatures._es_fue(atk):
             bonus += rage_damage(self.level)
-        if (self.level >= 6 and self.elemental_arma is not None
-                and atk is self.elemental_arma):
+        if self.level >= 6 and self.elemental_arma is not None and atk is self.elemental_arma:
             if rng is None:
                 return bonus  # sin RNG el rasgo se abstiene (no inventa)
             dados = "2d6" if self.level >= 14 else "1d6"
@@ -245,19 +258,19 @@ class MightyImpelAction(CombatAction):
         if not objetivos:
             return
         objetivo = pick(rng, objetivos)  # 1 sola opción: sin RNG
-        _log_line(context, f"{actor.name} lanza a {objetivo.name} "
-                           f"(Lanzamiento potente)")
+        _log_line(context, f"{actor.name} lanza a {objetivo.name} (Lanzamiento potente)")
         # Sin sistema de movimiento: ponerse en pie = escape libre CD 10
         # (mismo patrón que Empujar en rules/utility.py).
         apply_condition(
-            objetivo, Condition.PRONE, context, source=actor,
-            escape=EscapeCheck(abilities=("str", "dex"), dc=10,
-                               consumes_action=False),
+            objetivo,
+            Condition.PRONE,
+            context,
+            source=actor,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
         )
         dmg = int(roll_dice("3d6", rng))
         _log_line(context, f"  {dmg} daño contundente de lanzamiento")
-        inflict_damage(objetivo, dmg, "bludgeoning", source=actor,
-                       ctx=context, rng=rng)
+        inflict_damage(objetivo, dmg, "bludgeoning", source=actor, ctx=context, rng=rng)
         # El agarre del bárbaro termina (las instancias de otros, no).
         quitado = False
         for inst in list(getattr(objetivo.conditions, "instances", []) or []):
@@ -276,7 +289,7 @@ def apply_giant(pj: Any, level: int | None = None) -> GiantFeatures:
     bonus de Lanzamiento potente.
     """
     # Usar factory helper para el boilerplate común
-    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Giant", pj)
 
     trait = create_subclass_trait(GiantFeatures, "Giant", lvl, pj)
@@ -285,5 +298,4 @@ def apply_giant(pj: Any, level: int | None = None) -> GiantFeatures:
     return trait
 
 
-__all__ = ["GIANT_FEATURES", "GiantFeatures", "MightyImpelAction",
-           "apply_giant"]
+__all__ = ["GIANT_FEATURES", "GiantFeatures", "MightyImpelAction", "apply_giant"]

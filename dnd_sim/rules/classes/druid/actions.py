@@ -1,4 +1,5 @@
 """Acciones de la clase Druida (PHB 2024)."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -23,7 +24,12 @@ class WildShapeAction(CombatAction):
 
     def _get_trait(self, actor: Any) -> Trait | None:
         for t in getattr(actor, "traits", None) or ():
-            if isinstance(t, __import__("dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]).DruidFeatures):
+            if isinstance(
+                t,
+                __import__(
+                    "dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]
+                ).DruidFeatures,
+            ):
                 return t
         return None
 
@@ -35,11 +41,11 @@ class WildShapeAction(CombatAction):
 
         # Elegir forma válida según nivel
         from ....core.classes.druid import (
-            wild_shape_max_cr,
-            wild_shape_swim_fly,
+            WILD_SHAPE_FLY_FORMS,
             WILD_SHAPE_FORMS_BY_CR,
             WILD_SHAPE_SWIM_FORMS,
-            WILD_SHAPE_FLY_FORMS,
+            wild_shape_max_cr,
+            wild_shape_swim_fly,
         )
 
         max_cr = wild_shape_max_cr(trait.level)
@@ -79,7 +85,12 @@ class WildCompanionAction(CombatAction):
 
     def _get_trait(self, actor: Any) -> Trait | None:
         for t in getattr(actor, "traits", None) or ():
-            if isinstance(t, __import__("dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]).DruidFeatures):
+            if isinstance(
+                t,
+                __import__(
+                    "dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]
+                ).DruidFeatures,
+            ):
                 return t
         return None
 
@@ -105,7 +116,12 @@ class RevertWildShapeAction(CombatAction):
 
     def _get_trait(self, actor: Any) -> Trait | None:
         for t in getattr(actor, "traits", None) or ():
-            if isinstance(t, __import__("dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]).DruidFeatures):
+            if isinstance(
+                t,
+                __import__(
+                    "dnd_sim.rules.classes.druid.features", fromlist=["DruidFeatures"]
+                ).DruidFeatures,
+            ):
                 return t
         return None
 

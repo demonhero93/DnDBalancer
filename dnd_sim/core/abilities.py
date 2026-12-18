@@ -5,6 +5,7 @@ simulador, así que puede importarla cualquiera sin riesgo de ciclos (por
 eso aquí vive también la normalización de nombres de característica, que
 comparten ``saves``, ``combatant`` y los parsers de ``data``).
 """
+
 from dataclasses import dataclass
 from typing import Any
 

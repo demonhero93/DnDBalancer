@@ -1,51 +1,40 @@
 """Tests para la clase base Sorcerer (Hechicero) - PHB 2024."""
+
 from __future__ import annotations
 
-import pytest
 import random
 
-from dnd_sim import PlayerCharacter, Abilities, apply_class
+import pytest
+from dnd_sim import apply_class
 from dnd_sim.rules.classes.sorcerer import (
-    SorcererFeatures,
-    apply_sorcerer,
-    _añadir_hechizos_origen,
-    sorcerer_cantrips_known,
-    sorcerer_prepared_spells,
-    SORCERY_POINTS_BY_LEVEL,
-    sorcery_points_max,
+    ABERRANT_MIND_PSIONIC_SPELLS,
+    DIVINE_SOUL_AFFINITY_SPELLS,
+    DRACONIC_FIRE_SPELLS,
     METAMAGIC_COSTS,
     METAMAGIC_KNOWN,
-    metamagic_known_count,
-    SPELL_SLOT_COST,
-    max_creatable_slot_level,
-    slot_to_sorcery_points,
-    sorcerous_restoration_points,
     SORCERER_FEATURES,
-    SORCERER_SKILLS,
     SORCERER_SAVES,
-    SORCERER_SUBCLASS_LEVEL,
-    SORCERER_SUBCLASS_FEATURE_LEVELS,
-    DRACONIC_FIRE_SPELLS,
-    ABERRANT_MIND_PSIONIC_SPELLS,
-    CLOCKWORK_SOUL_SPELLS,
-    DIVINE_SOUL_AFFINITY_SPELLS,
-    SHADOW_MAGIC_SPELLS,
-    STORM_SORCERY_SPELLS,
-    WILD_MAGIC_SURGE_TABLE,
-    WILD_MAGIC_SURGE_D100,
+    SORCERER_SKILLS,
     SORCERER_SPELLS,
-)
-from dnd_sim.rules.classes.sorcerer.subclasses import (
-    apply_draconic,
-    apply_wild_magic,
-    apply_aberrant_mind,
-    apply_clockwork_soul,
-    apply_divine_soul,
-    apply_shadow_magic,
-    apply_storm_sorcery,
+    SORCERER_SUBCLASS_FEATURE_LEVELS,
+    SORCERER_SUBCLASS_LEVEL,
+    SORCERY_POINTS_BY_LEVEL,
+    SPELL_SLOT_COST,
+    WILD_MAGIC_SURGE_D100,
+    WILD_MAGIC_SURGE_TABLE,
+    SorcererFeatures,
+    apply_sorcerer,
+    max_creatable_slot_level,
+    metamagic_known_count,
+    slot_to_sorcery_points,
+    sorcerer_cantrips_known,
+    sorcerer_prepared_spells,
+    sorcerous_restoration_points,
+    sorcery_points_max,
 )
 from dnd_sim.rules.classes.sorcerer.actions import FontOfMagicAction, MetamagicAction
-from tests.helpers import pj as make_pj, _firmas
+from tests.helpers import _firmas
+from tests.helpers import pj as make_pj
 
 
 class TestSorcererBase:
@@ -131,10 +120,26 @@ class TestSorcererSorceryPoints:
     def test_sorcery_points_by_level_tabla(self):
         """Puntos máximos por nivel según tabla PHB 2024."""
         expected = {
-            1: 0, 2: 2, 3: 3, 4: 4, 5: 5,
-            6: 6, 7: 7, 8: 8, 9: 9, 10: 10,
-            11: 11, 12: 12, 13: 13, 14: 14, 15: 15,
-            16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+            1: 0,
+            2: 2,
+            3: 3,
+            4: 4,
+            5: 5,
+            6: 6,
+            7: 7,
+            8: 8,
+            9: 9,
+            10: 10,
+            11: 11,
+            12: 12,
+            13: 13,
+            14: 14,
+            15: 15,
+            16: 16,
+            17: 17,
+            18: 18,
+            19: 19,
+            20: 20,
         }
         for lvl, exp in expected.items():
             assert SORCERY_POINTS_BY_LEVEL[lvl] == exp
@@ -177,8 +182,14 @@ class TestSorcererMetamagic:
     def test_metamagic_known_by_level(self):
         """Opciones conocidas por nivel."""
         for lvl, exp in [
-            (1, 0), (2, 2), (3, 2), (9, 2), (10, 3),
-            (16, 3), (17, 4), (20, 4),
+            (1, 0),
+            (2, 2),
+            (3, 2),
+            (9, 2),
+            (10, 3),
+            (16, 3),
+            (17, 4),
+            (20, 4),
         ]:
             assert METAMAGIC_KNOWN[lvl] == exp
             assert metamagic_known_count(lvl) == exp
@@ -229,6 +240,7 @@ class TestSorcererFontOfMagic:
     def test_max_creatable_slot_level(self):
         """Máx nivel de slot creable = proficiency bonus."""
         from dnd_sim.core.shared import proficiency_bonus
+
         for lvl in range(1, 21):
             assert max_creatable_slot_level(lvl) == proficiency_bonus(lvl)
 
@@ -318,7 +330,14 @@ class TestSorcererCoreTables:
 
     def test_sorcerer_skills_saves(self):
         """Skills y saves correctos."""
-        assert set(SORCERER_SKILLS) == {"arcana", "deception", "insight", "intimidation", "persuasion", "religion"}
+        assert set(SORCERER_SKILLS) == {
+            "arcana",
+            "deception",
+            "insight",
+            "intimidation",
+            "persuasion",
+            "religion",
+        }
         assert set(SORCERER_SAVES) == {"dex", "cha"}
 
     def test_sorcerer_subclass_levels(self):

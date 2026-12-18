@@ -37,6 +37,7 @@ Decisiones de simulación documentadas:
   Reacción y soportado, sin gastar espacio ni componentes. Usa
   ``aplicar_lanzamiento`` con bandera "sin espacio".
 """
+
 from __future__ import annotations
 
 import random
@@ -44,32 +45,22 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ....core.classes import (
-    MIN_LEVEL,
-    MAX_LEVEL,
     CLERIC_ASI_LEVELS,
     CLERIC_EPIC_BOON_LEVEL,
     CLERIC_SAVES,
     CLERIC_SKILLS,
-    CLERIC_SUBCLASS_LEVEL,
-    CLERIC_SUBCLASS_FEATURE_LEVELS,
+    MAX_LEVEL,
+    MIN_LEVEL,
     channel_divinity_uses,
-    cleric_cantrips_known,
-    cleric_prepared_spells,
-    divine_spark_dice,
     divine_strike_dice,
-    spell_save_dc,
-    spell_attack_bonus,
 )
 from ....core.dice import roll_dice
 from ....core.log import log_line as _log_line
 from ....core.randomness import pick, sample
-from ....core.spellcasting import SpellcastingDef
 from ....core.skills import normalize_skill
-from ...spells import aplicar_lanzamiento, hechizo_soportado
-from ...spells.caster import PJSpellAction
+from ...spells import aplicar_lanzamiento
 from ...traits.base import Trait
-from ...conditions import Condition, apply_condition
-from ..common import _de, _es_aliado_vivo, _cobertura, asignar_maestrias
+from ..common import _es_aliado_vivo, asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
 
@@ -138,8 +129,9 @@ class ClericFeatures(Trait):
             return
         self.divine_strike_used_this_turn = False
 
-    def grant_damage_resistance(self, mods: Any, target: Any, damage_type: Any,
-                                source: Any = None, ctx: Any = None) -> None:
+    def grant_damage_resistance(
+        self, mods: Any, target: Any, damage_type: Any, source: Any = None, ctx: Any = None
+    ) -> None:
         """Hook: subclases pueden añadir resistencias a daño (p.ej. Avatar of Battle).
         Base no hace nada; se encadena via `_encadenar_hooks` modo 'accumulate'.
         """
@@ -159,9 +151,7 @@ class ClericFeatures(Trait):
     # --- Channel Divinity (nivel 2) ---
     def can_use_channel_divinity(self, ctx: Any = None, rng: Any = None) -> bool:
         """¿Queda algún uso de Canalizar Divinidad?"""
-        return (self.level >= 2
-                and self.channel_divinity_current > 0
-                and rng is not None)
+        return self.level >= 2 and self.channel_divinity_current > 0 and rng is not None
 
     def use_channel_divinity(self, rng: Any) -> None:
         """Gasta un uso de Canalizar Divinidad."""
@@ -182,6 +172,7 @@ class ClericFeatures(Trait):
         """Dados de Divine Spark cacheados por nivel."""
         if self._cached_divine_spark_dice is None:
             from ....core.classes import divine_spark_dice as _divine_spark_dice
+
             self._cached_divine_spark_dice = _divine_spark_dice(self.level)
         return self._cached_divine_spark_dice or "1d8"
 
@@ -194,33 +185,35 @@ class ClericFeatures(Trait):
         """Cantidad de curación/daño: Xd8 + mod SAB (mod se suma una vez)."""
         dice = self.divine_spark_dice
         roll = roll_dice(dice, rng)
-        wis_mod = self._cached_wis_mod if self._cached_wis_mod is not None else (self.owner.abilities.mod("wis") if self.owner else 0)
+        wis_mod = (
+            self._cached_wis_mod
+            if self._cached_wis_mod is not None
+            else (self.owner.abilities.mod("wis") if self.owner else 0)
+        )
         return roll + wis_mod
 
     # --- Turn Undead (acción Mágica) ---
     # Se implementa en actions.py como acción aparte.
 
     # --- Blessed Strikes (nivel 7) ---
-    def can_divine_strike(self, attacker: Any, atk: Any, ctx: Any = None,
-                          rng: Any = None) -> bool:
+    def can_divine_strike(self, attacker: Any, atk: Any, ctx: Any = None, rng: Any = None) -> bool:
         """¿Puede usar Divine Strike en este impacto?
 
         Requisitos: nivel >= 7, opción divine_strike, dueño del rasgo,
         flag de turno libre, arma (no hechizo), objetivo vivo.
         """
-        if (self.level < 7
-                or self.blessed_strikes != "divine_strike"
-                or attacker is not self.owner
-                or self.divine_strike_used_this_turn
-                or rng is None
-                or atk is None
-                or getattr(atk, "spell_attack", False)):
-            return False
         # Solo arma (no truco/hechizo). El motor ya distingue spell_attack.
-        return True
+        return not (
+            self.level < 7
+            or self.blessed_strikes != "divine_strike"
+            or attacker is not self.owner
+            or self.divine_strike_used_this_turn
+            or rng is None
+            or atk is None
+            or getattr(atk, "spell_attack", False)
+        )
 
-    def apply_divine_strike(self, target: Any, ctx: Any = None,
-                            rng: Any = None) -> tuple[int, str]:
+    def apply_divine_strike(self, target: Any, ctx: Any = None, rng: Any = None) -> tuple[int, str]:
         """Aplica Divine Strike: +Xd8 daño (pick de divine_strike_damage_types).
 
         **Comportamiento base (ClericFeatures)**: usa ``divine_strike_damage_types``
@@ -232,7 +225,6 @@ class ClericFeatures(Trait):
         Twilight=radiante). **No** sobrescriben ``after_dealing_hit`` salvo
         lógica adicional (p.ej. War Priest). El hook base llama a este método.
         """
-        from ....core.classes import divine_strike_dice
         dice = divine_strike_dice(self.level)  # "1d8" o "2d8"
         if dice == "0d8":
             return 0, ""
@@ -246,13 +238,22 @@ class ClericFeatures(Trait):
             temp_hp = max(1, 2 * wis_mod)
             actual = int(getattr(self.owner, "temp_hp", 0) or 0)
             self.owner.temp_hp = max(actual, temp_hp)
-            _log_line(ctx, f"  Improved Blessed Strikes: {self.owner.name} gana "
-                           f"{temp_hp} PG temporales (total {self.owner.temp_hp})")
+            _log_line(
+                ctx,
+                f"  Improved Blessed Strikes: {self.owner.name} gana "
+                f"{temp_hp} PG temporales (total {self.owner.temp_hp})",
+            )
         return daño, tipo_interno
 
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                          ctx: Any = None, atk: Any = None,
-                          damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         """Divine Strike: una vez por turno al impactar con arma."""
         if not self.can_divine_strike(attacker, atk, ctx, getattr(ctx, "rng", None)):
             return
@@ -263,21 +264,25 @@ class ClericFeatures(Trait):
             return
         daño_extra, tipo_interno = self.apply_divine_strike(target, ctx, rng)
         if daño_extra > 0:
+            from ....core.enums import parse_damage_type
             from ...damage import apply_damage_modifiers, inflict_damage
-            from ....core.enums import DamageType, parse_damage_type
+
             dt = parse_damage_type(tipo_interno)
             daño_final = apply_damage_modifiers(daño_extra, dt, target, magical=True)
             inflict_damage(target, daño_final, dt, source=attacker, ctx=ctx, rng=rng, magical=True)
             # Mostrar tipo display
-            tipo_display = next((disp for intn, disp in self.divine_strike_damage_types if intn == tipo_interno), tipo_interno)
-            _log_line(ctx, f"{attacker.name} Divine Strike ({tipo_display}): {daño_final} daño extra")
+            tipo_display = next(
+                (disp for intn, disp in self.divine_strike_damage_types if intn == tipo_interno),
+                tipo_interno,
+            )
+            _log_line(
+                ctx, f"{attacker.name} Divine Strike ({tipo_display}): {daño_final} daño extra"
+            )
 
     # --- Divine Intervention (nivel 10) ---
     def can_divine_intervention(self, rng: Any) -> bool:
         """¿Puede usar Divine Intervention? (1/combate, nivel >= 10)."""
-        return (self.level >= 10
-                and not self.divine_intervention_used
-                and rng is not None)
+        return self.level >= 10 and not self.divine_intervention_used and rng is not None
 
     # --- Helpers ---
     def _es_aliado_vivo(self, criatura: Any) -> bool:
@@ -316,10 +321,15 @@ def _elegir_habilidades(pj, skills, rng) -> list[str]:
     return elegidas
 
 
-def apply_cleric(pj, skills=(), level=None, rng=None,
-                 divine_order: str = "protector",
-                 blessed_strikes: str = "divine_strike",
-                 lista=None) -> ClericFeatures:
+def apply_cleric(
+    pj,
+    skills=(),
+    level=None,
+    rng=None,
+    divine_order: str = "protector",
+    blessed_strikes: str = "divine_strike",
+    lista=None,
+) -> ClericFeatures:
     """Aplica la clase Clérigo a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Sabiduría y Carisma, las 2 habilidades
@@ -332,21 +342,16 @@ def apply_cleric(pj, skills=(), level=None, rng=None,
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
     # Import diferido para evitar ciclo: actions.py importa features.py
-    from .actions import ChannelDivinityAction, DivineInterventionAction
-    from ...spells import aplicar_lanzamiento
     from . import CLERIC_SPELLS
+    from .actions import ChannelDivinityAction, DivineInterventionAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = (
-        set(pj.save_proficiencies or set()) | set(CLERIC_SAVES)
-    )
+    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(CLERIC_SAVES)
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = (
-        set(pj.skill_proficiencies or set()) | set(elegidas)
-    )
+    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
 
     trait = ClericFeatures(name="Clérigo", level=lvl)
     trait.owner = pj
@@ -356,12 +361,11 @@ def apply_cleric(pj, skills=(), level=None, rng=None,
     trait.channel_divinity_max = channel_divinity_uses(lvl)
     trait.channel_divinity_current = trait.channel_divinity_max
     # Divine Strike (nivel 7+): flag para daño en arma si blessed_strikes="divine_strike"
-    trait.divine_strike_data = (blessed_strikes == "divine_strike" and lvl >= 7)
+    trait.divine_strike_data = blessed_strikes == "divine_strike" and lvl >= 7
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
     # El Clérigo elige de sus armas sencillas (o marciales si Protector).
-    trait.maestrias = asignar_maestrias(
-        pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Divine Order (nivel 1): competencias según elección.
     if divine_order == "protector":
@@ -457,6 +461,7 @@ def _encadenar_hooks(
                     if res is not None:
                         return res
                 return dh(*args, **kwargs)
+
             return encadenado
 
         def make_accumulate(orig, dh=domain_hook):
@@ -464,6 +469,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 dh(*args, **kwargs)
+
             return encadenado
 
         def make_modify(orig, dh=domain_hook):
@@ -476,6 +482,7 @@ def _encadenar_hooks(
                     if val2 is not None:
                         amount = val2
                 return amount
+
             return encadenado
 
         def make_chain(orig, dh=domain_hook):
@@ -483,6 +490,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 dh(*args, **kwargs)
+
             return encadenado
 
         if mode == "short_circuit":
@@ -527,16 +535,20 @@ def _añadir_hechizos_dominio_genérico(
         idx = getattr(spell, "index", None)
         if idx in domain_indices and hechizo_soportado(spell):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # También crear PJSpellAction para el hechizo y añadir a pj.actions
                 pj_action = PJSpellAction(spell=spell, caster=caster)
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
+                ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
 
 
-__all__ = ["ClericFeatures", "apply_cleric", "_añadir_hechizos_dominio_genérico", "_encadenar_hook", "_encadenar_hooks"]
+__all__ = [
+    "ClericFeatures",
+    "apply_cleric",
+    "_añadir_hechizos_dominio_genérico",
+    "_encadenar_hook",
+    "_encadenar_hooks",
+]

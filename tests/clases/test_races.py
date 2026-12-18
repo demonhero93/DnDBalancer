@@ -1,14 +1,11 @@
-﻿"""Razas: competencias y hechizos parseados y aplicados al personaje."""
-import pytest
+"""Razas: competencias y hechizos parseados y aplicados al personaje."""
 
+import pytest
 from dnd_sim import Race, load_race, parse_race
 
-
 # --- Utilidades ------------------------------------------------------------- #
-
-from helpers import abilities_2 as _abilities, pj_4 as _pj
-
-
+from helpers import abilities_2 as _abilities
+from helpers import pj_4 as _pj
 
 
 def _keen_senses() -> dict:
@@ -23,12 +20,12 @@ def _keen_senses() -> dict:
             "from": {
                 "option_set_type": "options_array",
                 "options": [
-                    {"option_type": "reference",
-                     "item": {"index": "insight", "name": "Insight"}},
-                    {"option_type": "reference",
-                     "item": {"index": "perception", "name": "Perception"}},
-                    {"option_type": "reference",
-                     "item": {"index": "survival", "name": "Survival"}},
+                    {"option_type": "reference", "item": {"index": "insight", "name": "Insight"}},
+                    {
+                        "option_type": "reference",
+                        "item": {"index": "perception", "name": "Perception"},
+                    },
+                    {"option_type": "reference", "item": {"index": "survival", "name": "Survival"}},
                 ],
             },
         },
@@ -67,9 +64,11 @@ def _fiendish_legacy() -> dict:
 
 # --- Parseo de la raza ------------------------------------------------------ #
 
+
 def test_parse_competencias_fijas_de_la_raza():
     data = {
-        "index": "test", "name": "Test",
+        "index": "test",
+        "name": "Test",
         "starting_proficiencies": ["Perception", "stealth"],
         "proficiencies": [{"index": "skill-athletics"}],
     }
@@ -88,10 +87,15 @@ def test_parse_habilidades_a_elegir_de_los_rasgos():
 def test_parse_hechizos_de_la_descripcion_del_rasgo():
     race = parse_race({"index": "tiefling"}, [_fiendish_legacy()])
     assert race.spells == (
-        "Poison Spray", "Chill Touch", "Fire Bolt",
-        "Ray of Sickness", "Hold Person",
-        "False Life", "Ray of Enfeeblement",
-        "Hellish Rebuke", "Darkness",
+        "Poison Spray",
+        "Chill Touch",
+        "Fire Bolt",
+        "Ray of Sickness",
+        "Hold Person",
+        "False Life",
+        "Ray of Enfeeblement",
+        "Hellish Rebuke",
+        "Darkness",
     )
 
 
@@ -118,19 +122,23 @@ def test_parse_elfo_linaje_hechizos_sin_duplicados():
             "Level 5. Pass without Trace"
         ),
     }
-    race = parse_race({"index": "elf", "name": "Elf"},
-                      [_keen_senses(), lineage])
+    race = parse_race({"index": "elf", "name": "Elf"}, [_keen_senses(), lineage])
     assert race.spells == (
-        "Dancing Lights", "Prestidigitation", "Druidcraft",
-        "Faerie Fire", "Darkness", "Detect Magic", "Misty Step",
-        "Longstrider", "Pass without Trace",
+        "Dancing Lights",
+        "Prestidigitation",
+        "Druidcraft",
+        "Faerie Fire",
+        "Darkness",
+        "Detect Magic",
+        "Misty Step",
+        "Longstrider",
+        "Pass without Trace",
     )
     assert race.skill_choices == ("insight", "perception", "survival")
 
 
 def test_parse_descripcion_sin_hechizos_da_vacio():
-    trait = {"index": "trance", "name": "Trance",
-             "description": "You don't need to sleep."}
+    trait = {"index": "trance", "name": "Trance", "description": "You don't need to sleep."}
     race = parse_race({}, [trait])
     assert race.spells == ()
     assert race.skill_proficiencies == ()
@@ -138,19 +146,22 @@ def test_parse_descripcion_sin_hechizos_da_vacio():
 
 # --- Descarga perezosa ------------------------------------------------------ #
 
+
 def test_load_race_descarga_la_raza_y_sus_rasgos(monkeypatch):
     llamadas_rasgos = []
 
     def _raza(index, **kwargs):
-        return {"index": index, "name": "Elf",
-                "traits": [{"index": "keen-senses"}, {"index": "trance"}]}
+        return {
+            "index": index,
+            "name": "Elf",
+            "traits": [{"index": "keen-senses"}, {"index": "trance"}],
+        }
 
     def _rasgo(index, **kwargs):
         llamadas_rasgos.append(index)
         if index == "keen-senses":
             return _keen_senses()
-        return {"index": index, "name": "Trance",
-                "description": "You don't need to sleep."}
+        return {"index": index, "name": "Trance", "description": "You don't need to sleep."}
 
     monkeypatch.setattr("dnd_sim.data.race_parser.get_race", _raza)
     monkeypatch.setattr("dnd_sim.data.race_parser.get_trait", _rasgo)
@@ -172,10 +183,10 @@ def test_load_race_propaga_el_error_de_la_api(monkeypatch):
 
 # --- Aplicación al personaje ------------------------------------------------ #
 
+
 def test_apply_race_añade_competencias_fijas():
     pj = _pj(level=5, abilities=_abilities())
-    race = Race(index="orc", name="Orc",
-                skill_proficiencies=("intimidation",))
+    race = Race(index="orc", name="Orc", skill_proficiencies=("intimidation",))
     pj.apply_race(race)
     assert pj.skill_proficiencies == {"intimidation"}
     assert pj.race is race
@@ -186,49 +197,47 @@ def test_apply_race_añade_competencias_fijas():
 
 def test_apply_race_toma_la_primera_opcion_por_defecto():
     pj = _pj()
-    race = Race(index="elf", name="Elf",
-                skill_choices=("insight", "perception", "survival"))
+    race = Race(index="elf", name="Elf", skill_choices=("insight", "perception", "survival"))
     pj.apply_race(race)
     assert pj.skill_proficiencies == {"insight"}
 
 
 def test_apply_race_con_habilidad_pedida():
     pj = _pj()
-    race = Race(index="elf", name="Elf",
-                skill_choices=("insight", "perception", "survival"))
+    race = Race(index="elf", name="Elf", skill_choices=("insight", "perception", "survival"))
     pj.apply_race(race, skill="Perception")
     assert pj.skill_proficiencies == {"perception"}
 
 
 def test_apply_race_habilidad_fuera_de_las_opciones_es_error():
     pj = _pj()
-    race = Race(index="elf", name="Elf",
-                skill_choices=("insight", "perception", "survival"))
+    race = Race(index="elf", name="Elf", skill_choices=("insight", "perception", "survival"))
     with pytest.raises(ValueError):
         pj.apply_race(race, skill="athletics")
 
 
 def test_apply_race_sin_opciones_y_con_habilidad_fija_no_falla():
     pj = _pj()
-    race = Race(index="orc", name="Orc",
-                skill_proficiencies=("intimidation",))
+    race = Race(index="orc", name="Orc", skill_proficiencies=("intimidation",))
     pj.apply_race(race, skill="intimidation")
     assert pj.skill_proficiencies == {"intimidation"}
 
 
 def test_apply_race_no_duplica_competencias_existentes():
     pj = _pj(skill_proficiencies={"perception"})
-    race = Race(index="elf", name="Elf",
-                skill_proficiencies=("perception",),
-                skill_choices=("perception", "survival"))
+    race = Race(
+        index="elf",
+        name="Elf",
+        skill_proficiencies=("perception",),
+        skill_choices=("perception", "survival"),
+    )
     pj.apply_race(race)
     assert pj.skill_proficiencies == {"perception"}
 
 
 def test_apply_race_registra_los_hechizos_aprendidos():
     pj = _pj()
-    race = Race(index="tiefling", name="Tiefling",
-                spells=("Fire Bolt", "Hellish Rebuke"))
+    race = Race(index="tiefling", name="Tiefling", spells=("Fire Bolt", "Hellish Rebuke"))
     pj.apply_race(race)
     assert pj.race is not None
     assert pj.race.spells == ("Fire Bolt", "Hellish Rebuke")

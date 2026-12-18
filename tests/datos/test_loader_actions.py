@@ -1,18 +1,17 @@
-﻿"""Carga de acciones con uso limitado y clasificación de áreas (loader)."""
+"""Carga de acciones con uso limitado y clasificación de áreas (loader)."""
+
 import json
 from pathlib import Path
 
 import pytest
-
-from dnd_sim.model.actions import AttackAction
-from dnd_sim.rules.area import AreaSaveAction
-from dnd_sim.rules.area import AreaTargeting
-from dnd_sim.rules.conditions import Condition, ConditionAction
-from dnd_sim.model.combatant import PlayerCharacter
 from dnd_sim.data.area_classifier import is_area_action
 from dnd_sim.data.loader import load_monster
 from dnd_sim.data.usage_parser import UnknownUsageError, parse_usage
 from dnd_sim.engine.stats import simulate
+from dnd_sim.model.actions import AttackAction
+from dnd_sim.model.combatant import PlayerCharacter
+from dnd_sim.rules.area import AreaSaveAction, AreaTargeting
+from dnd_sim.rules.conditions import Condition, ConditionAction
 from dnd_sim.rules.usage import UsageKind
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
@@ -45,8 +44,10 @@ def _area_action(monster):
 
 # --- Mapeo del Aliento de fuego de los fixtures ---------------------------- #
 
-@pytest.mark.parametrize("index,nombre", [("adult-red-dragon", "Fire Breath"),
-                                           ("chimera", "Fire Breath")])
+
+@pytest.mark.parametrize(
+    "index,nombre", [("adult-red-dragon", "Fire Breath"), ("chimera", "Fire Breath")]
+)
 def test_aliento_mapeado_a_area_con_recarga(monkeypatch, index, nombre):
     data = _data(index)
     bruto = _raw_action(data, nombre)
@@ -94,6 +95,7 @@ def test_accion_con_dc_sin_dano_carga_como_condition_action(monkeypatch):
 
 # --- Parser de usos -------------------------------------------------------- #
 
+
 def test_usage_parser_cada_tipo():
     assert parse_usage(None, "Monstruo", "Acción") is None
     assert parse_usage({"type": "at will"}, "Monstruo", "Acción") is None
@@ -103,35 +105,38 @@ def test_usage_parser_cada_tipo():
     assert per_day.uses_max == 3
     assert per_day.uses_left == 3
 
-    recharge = parse_usage({"type": "recharge on roll", "dice": "1d6", "min_value": 5},
-                            "Monstruo", "Acción")
+    recharge = parse_usage(
+        {"type": "recharge on roll", "dice": "1d6", "min_value": 5}, "Monstruo", "Acción"
+    )
     assert recharge.kind is UsageKind.RECHARGE_ROLL
     assert recharge.recharge_dice == "1d6"
     assert recharge.recharge_min == 5
     assert recharge.charged is True
 
     # "recharge after rest" se trata como un uso por combate (# TODO).
-    after_rest = parse_usage({"type": "recharge after rest", "rest_types": ["short", "long"]},
-                             "Monstruo", "Acción")
+    after_rest = parse_usage(
+        {"type": "recharge after rest", "rest_types": ["short", "long"]}, "Monstruo", "Acción"
+    )
     assert after_rest.kind is UsageKind.PER_DAY
     assert after_rest.uses_max == 1
 
 
 def test_usage_parser_tipo_desconocido_avisa():
-    with pytest.warns(UserWarning, match="desconocido"):
-        with pytest.raises(UnknownUsageError):
-            parse_usage({"type": "inventado", "times": 1}, "Monstruo", "Acción")
+    with pytest.warns(UserWarning, match="desconocido"), pytest.raises(UnknownUsageError):
+        parse_usage({"type": "inventado", "times": 1}, "Monstruo", "Acción")
 
 
 def test_accion_con_usage_desconocido_se_omite(monkeypatch):
     data = _data("ogre")
-    data["actions"].append({
-        "name": "Acción rara",
-        "desc": "x",
-        "attack_bonus": 6,
-        "usage": {"type": "inventado", "times": 1},
-        "damage": [{"damage_type": {"index": "fire"}, "damage_dice": "1d6"}],
-    })
+    data["actions"].append(
+        {
+            "name": "Acción rara",
+            "desc": "x",
+            "attack_bonus": 6,
+            "usage": {"type": "inventado", "times": 1},
+            "damage": [{"damage_type": {"index": "fire"}, "damage_dice": "1d6"}],
+        }
+    )
     with pytest.warns(UserWarning, match="desconocido"):
         monster = _load(monkeypatch, "ogre", data)
     nombres = [getattr(a, "name", "") for a in monster.attacks]
@@ -139,6 +144,7 @@ def test_accion_con_usage_desconocido_se_omite(monkeypatch):
 
 
 # --- Clasificador de áreas ------------------------------------------------- #
+
 
 def test_clasificador_el_aliento_del_fixture_es_area():
     data = _data("adult-red-dragon")
@@ -171,20 +177,25 @@ def test_clasificador_accion_de_objetivo_unico():
 
 # --- Ataques con uso limitado --------------------------------------------- #
 
+
 def test_damage_con_formato_de_opciones_se_parsea(monkeypatch):
     data = _data("ogre")
-    data["actions"][0]["damage"] = [{
-        "choose": 1,
-        "type": "damage",
-        "from": {
-            "option_set_type": "options_array",
-            "options": [{
-                "option_type": "damage",
-                "damage_type": {"index": "piercing"},
-                "damage_dice": "1d8+2",
-            }],
-        },
-    }]
+    data["actions"][0]["damage"] = [
+        {
+            "choose": 1,
+            "type": "damage",
+            "from": {
+                "option_set_type": "options_array",
+                "options": [
+                    {
+                        "option_type": "damage",
+                        "damage_type": {"index": "piercing"},
+                        "damage_dice": "1d8+2",
+                    }
+                ],
+            },
+        }
+    ]
     monster = _load(monkeypatch, "ogre", data)
     atk = monster.attacks[0]
     assert atk.damage == "1d8+2"
@@ -194,7 +205,9 @@ def test_damage_con_formato_de_opciones_se_parsea(monkeypatch):
 def test_ataque_con_usage_conserva_el_actionusage(monkeypatch):
     data = _data("ogre")
     _raw_action(data, "Greatclub")["usage"] = {
-        "type": "recharge on roll", "dice": "1d6", "min_value": 5,
+        "type": "recharge on roll",
+        "dice": "1d6",
+        "min_value": 5,
     }
     monster = _load(monkeypatch, "ogre", data)
 
@@ -204,17 +217,22 @@ def test_ataque_con_usage_conserva_el_actionusage(monkeypatch):
     assert ataque.usage.recharge_dice == "1d6"
     assert ataque.usage.recharge_min == 5
 
-    accion = next(a for a in monster.actions if isinstance(a, AttackAction)
-                  and a.name == "Greatclub")
+    accion = next(
+        a for a in monster.actions if isinstance(a, AttackAction) and a.name == "Greatclub"
+    )
     assert accion.usage is ataque.usage, "el AttackAction hereda el uso del ataque"
 
 
 # --- Integración ----------------------------------------------------------- #
 
+
 def test_simulate_con_dragon_reporta_usos_y_areas(monkeypatch):
     monster = _load(monkeypatch, "adult-red-dragon")
     heroe = PlayerCharacter(
-        name="Guerrero", max_hp=28, ac=18, proficiency=2,
+        name="Guerrero",
+        max_hp=28,
+        ac=18,
+        proficiency=2,
         attacks=[],
     )
     stats = simulate([heroe, monster], n=50, seed=1)

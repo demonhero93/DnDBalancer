@@ -1,9 +1,10 @@
-﻿"""Resistencia mágica: ventaja en salvaciones contra hechizos (bloque B).
+"""Resistencia mágica: ventaja en salvaciones contra hechizos (bloque B).
 
 Sin red: monstruos de los fixtures de la caché y hechizos de
 ``tests/fixtures/spells/``. Los únicos objetos definidos a mano son los
 combatientes de prueba.
 """
+
 from __future__ import annotations
 
 import json
@@ -12,21 +13,26 @@ from functools import partial
 from pathlib import Path
 
 import pytest
-
-from dnd_sim import (Abilities, Attack, BarbarianFeatures, FormOfTheBeast,
-                     Monster, apply_barbarian, apply_beast,
-                     load_monster)
+from dnd_sim import (
+    Abilities,
+    Attack,
+    BarbarianFeatures,
+    FormOfTheBeast,
+    Monster,
+    apply_barbarian,
+    apply_beast,
+    load_monster,
+)
 from dnd_sim.core.dice import RollMode
 from dnd_sim.data.spell_parser import parse_spell
 from dnd_sim.rules import saves as saves_mod
-from dnd_sim.rules.conditions import (Condition, ConditionEffect,
-                                      ConditionInstance, end_turn)
+from dnd_sim.rules.conditions import Condition, ConditionEffect, ConditionInstance, end_turn
 from dnd_sim.rules.legendary import LegendaryState
 from dnd_sim.rules.roll_modifiers import save_modifiers
 from dnd_sim.rules.saves import SaveDamage, apply_save_damage, saving_throw
 from dnd_sim.rules.spells.casting import Spellcasting, spell_action
-
-from helpers import ctx_quieto as _ctx, pj
+from helpers import ctx_quieto as _ctx
+from helpers import pj
 
 _pj = partial(pj, "pj50")
 
@@ -36,14 +42,16 @@ FIXTURES = Path(__file__).parents[2] / "fixtures" / "spells"
 
 
 def _objetivo(**kwargs):
-    return Monster(name="M", max_hp=50, ac=12, proficiency=2,
-                   abilities=Abilities(dex=10, wis=10), **kwargs)
+    return Monster(
+        name="M", max_hp=50, ac=12, proficiency=2, abilities=Abilities(dex=10, wis=10), **kwargs
+    )
 
 
 def _tasa(target, magical, n=N):
     rng = random.Random(1)
-    exitos = sum(1 for _ in range(n)
-                 if saving_throw(target, "dex", CD, rng, magical=magical).success)
+    exitos = sum(
+        1 for _ in range(n) if saving_throw(target, "dex", CD, rng, magical=magical).success
+    )
     return exitos / n
 
 
@@ -56,6 +64,7 @@ def _spellcasting(level: int = 1) -> Spellcasting:
 
 
 # --- B1: mecánica ------------------------------------------------------------ #
+
 
 def test_el_rasgo_anade_la_fuente_resistencia_magica():
     m = _objetivo(magic_resistance=True)
@@ -113,8 +122,7 @@ def test_aturdido_falla_fue_des_sin_tirar_dados_y_con_ventaja_en_sab():
 
 def test_la_resistencia_legendaria_convierte_el_fallo_tras_la_ventaja():
     m = _objetivo(magic_resistance=True)
-    m.legendary = LegendaryState(resistance_max=3, resistance_left=3,
-                                 resistance_probability=1.0)
+    m.legendary = LegendaryState(resistance_max=3, resistance_left=3, resistance_probability=1.0)
     sr = saving_throw(m, "dex", 30, random.Random(3), magical=True)
     assert sr.success and sr.legendary_resistance_used
 
@@ -130,16 +138,14 @@ def test_sin_magic_resistance_el_flag_no_cambia_el_rng():
 
 # --- B2: cada camino pasa magical=True --------------------------------------- #
 
+
 def test_save_damage_magical_da_ventaja_y_el_no_magical_no():
     objetivo = _objetivo(magic_resistance=True)
-    efecto = SaveDamage(ability="dex", dc=CD, damage="2d6", damage_type="fire",
-                        magical=True)
+    efecto = SaveDamage(ability="dex", dc=CD, damage="2d6", damage_type="fire", magical=True)
     out = apply_save_damage(None, objetivo, efecto, 7, _ctx(objetivo, [objetivo]))
     assert out.save.mode is RollMode.ADVANTAGE
-    efecto_frio = SaveDamage(ability="dex", dc=CD, damage="2d6",
-                             damage_type="cold", magical=False)
-    out2 = apply_save_damage(None, objetivo, efecto_frio, 7,
-                             _ctx(objetivo, [objetivo]))
+    efecto_frio = SaveDamage(ability="dex", dc=CD, damage="2d6", damage_type="cold", magical=False)
+    out2 = apply_save_damage(None, objetivo, efecto_frio, 7, _ctx(objetivo, [objetivo]))
     assert out2.save.mode is RollMode.NORMAL
 
 
@@ -153,11 +159,12 @@ def test_condition_action_de_hechizo_pasa_magical(monkeypatch):
 
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
     from dnd_sim.rules.conditions import ConditionAction
-    actor = Monster(name="Lanzador", max_hp=50, ac=10, proficiency=2,
-                    abilities=Abilities(int=16))
+
+    actor = Monster(name="Lanzador", max_hp=50, ac=10, proficiency=2, abilities=Abilities(int=16))
     objetivo = _pj()
-    efecto = ConditionEffect(condition=Condition.RESTRAINED, save_ability="dex",
-                             dc=30, duration_rounds=1, magical=True)
+    efecto = ConditionEffect(
+        condition=Condition.RESTRAINED, save_ability="dex", dc=30, duration_rounds=1, magical=True
+    )
     accion = ConditionAction(effect=efecto, name="Cadena de hadas")
     accion.execute(_ctx(actor, [actor, objetivo]))
     assert registros == [True]
@@ -176,10 +183,12 @@ def test_end_turn_usa_el_magical_de_la_instancia(monkeypatch):
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
     objetivo = _objetivo(magic_resistance=True)
     from dnd_sim.rules.conditions import RepeatSave
-    objetivo.conditions.add(ConditionInstance(
-        condition=Condition.POISONED,
-        repeat_save=RepeatSave(ability="con", dc=CD),
-        magical=True))
+
+    objetivo.conditions.add(
+        ConditionInstance(
+            condition=Condition.POISONED, repeat_save=RepeatSave(ability="con", dc=CD), magical=True
+        )
+    )
     end_turn(objetivo, _ctx(objetivo, [objetivo]))
     assert registros == [True]
 
@@ -194,17 +203,30 @@ def test_los_riders_de_ataque_pasan_magical(monkeypatch):
 
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
     from dnd_sim.engine.combat import attack_roll
-    rider = ConditionEffect(condition=Condition.POISONED, save_ability="con",
-                            dc=30, duration_rounds=1, magical=True)
+
+    rider = ConditionEffect(
+        condition=Condition.POISONED, save_ability="con", dc=30, duration_rounds=1, magical=True
+    )
     atacante = Monster(
-        name="Atacante", max_hp=50, ac=10, proficiency=2,
+        name="Atacante",
+        max_hp=50,
+        ac=10,
+        proficiency=2,
         abilities=Abilities(str=16),
-        attacks=[Attack(
-            "Rayo", "1d8", ability="str", damage_type="force",
-            attack_bonus=30, magical=True, condition_riders=[rider])])
+        attacks=[
+            Attack(
+                "Rayo",
+                "1d8",
+                ability="str",
+                damage_type="force",
+                attack_bonus=30,
+                magical=True,
+                condition_riders=[rider],
+            )
+        ],
+    )
     objetivo = _pj()
-    attack_roll(atacante, objetivo, atacante.attacks[0], random.Random(7),
-                None, verbose=False)
+    attack_roll(atacante, objetivo, atacante.attacks[0], random.Random(7), None, verbose=False)
     assert registros == [True]
 
 
@@ -217,8 +239,7 @@ def test_un_truco_de_hechizo_pasa_magical_a_su_salvacion(monkeypatch):
         return real(target, ability, dc, rng, mode, kind=kind, magical=magical)
 
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
-    spell = parse_spell(_spell_data("vicious-mockery"), "Test",
-                        _spellcasting(level=1))
+    spell = parse_spell(_spell_data("vicious-mockery"), "Test", _spellcasting(level=1))
     accion = spell_action(spell, _spellcasting(level=1))
     lanzador = _pj(name="Lanzador", abilities=Abilities(cha=16))
     objetivo = _objetivo(magic_resistance=True)
@@ -236,6 +257,7 @@ def test_fiereza_infecciosa_de_la_beast_no_activa_la_ventaja(monkeypatch):
 
     monkeypatch.setattr(saves_mod, "saving_throw", spy)
     import dnd_sim.rules.classes.barbarian.subclasses.beast as beast_mod
+
     monkeypatch.setattr(beast_mod, "saving_throw", spy)
     pj = _pj()
     apply_barbarian(pj, level=10)
@@ -245,9 +267,10 @@ def test_fiereza_infecciosa_de_la_beast_no_activa_la_ventaja(monkeypatch):
     objetivo = _objetivo(magic_resistance=True)
     ctx = _ctx(pj, [pj, objetivo])
     trait.on_rage_start(pj, ctx)
-    trait.infectious_uses = 10 ** 9
+    trait.infectious_uses = 10**9
     arma = trait.natural_attacks[FormOfTheBeast.CLAWS]
     from dnd_sim.core.enums import AttackRange
+
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
     assert registros == [False]  # es un efecto NO mágico: sin ventaja
 
@@ -260,6 +283,7 @@ def test_el_aliento_del_dragon_no_es_magico():
 
 # --- B3: loader -------------------------------------------------------------- #
 
+
 def test_el_loader_fija_magic_resistance():
     assert load_monster("deva").magic_resistance is True
     assert load_monster("unicorn").magic_resistance is True
@@ -269,11 +293,10 @@ def test_el_loader_fija_magic_resistance():
 
 def test_limited_magic_immunity_solo_avisa(monkeypatch):
     data = json.loads(
-        (Path(__file__).parents[3] / "cache" / "monsters" / "ogre.json")
-        .read_text(encoding="utf-8"))
+        (Path(__file__).parents[3] / "cache" / "monsters" / "ogre.json").read_text(encoding="utf-8")
+    )
     data["special_abilities"] = [{"name": "Limited Magic Immunity"}]
-    monkeypatch.setattr("dnd_sim.data.loader.get_monster",
-                        lambda *args, **kwargs: data)
+    monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda *args, **kwargs: data)
     with pytest.warns(UserWarning, match="Limited Magic Immunity"):
         m = load_monster("ogre")
     assert m.magic_resistance is False  # el rasgo no se modela

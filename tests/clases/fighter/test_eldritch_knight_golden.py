@@ -4,22 +4,25 @@ Nivel 18: Eldritch Knight con Spellcasting, Weapon Bond, War Magic (ataque + BA 
 Eldritch Strike (desventaja en save tras hit), Arcane Charge (teleport + acción extra).
 Cantrips: fire-bolt, ray-of-frost. Spells: magic-missile, fireball, lightning-bolt.
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    Spellcasting,
+    apply_fighter,
     load_monster,
 )
 from dnd_sim.data.spell_parser import parse_spell
-from dnd_sim.rules.spells import hechizo_soportado
 from dnd_sim.engine.combat.encounter import run_combat
 from dnd_sim.rules.classes.fighter.subclasses.eldritch_knight import apply_eldritch_knight
-from dnd_sim import Spellcasting
-from dnd_sim import apply_fighter
+from dnd_sim.rules.spells import hechizo_soportado
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 SPELLS = FIXTURES / "spells"
@@ -29,8 +32,9 @@ def _lista():
     """Carga la lista de hechizos desde fixtures locales (mismo método que tests regulares)."""
     out = []
     for ruta in sorted(SPELLS.glob("*.json")):
-        spell = parse_spell(json.loads(ruta.read_text(encoding="utf-8")),
-                            "EK", Spellcasting(level=5))
+        spell = parse_spell(
+            json.loads(ruta.read_text(encoding="utf-8")), "EK", Spellcasting(level=5)
+        )
         if spell is not None and hechizo_soportado(spell):
             out.append(spell)
     return out
@@ -42,7 +46,6 @@ def _spell(index: str):
 
 def _pj_eldritch_knight_18():
     """Crea Eldritch Knight nivel 18 con todo configurado (usa fixtures locales)."""
-    from dnd_sim import Abilities, Attack, apply_fighter
     pj = PlayerCharacter(
         name="EldritchKnight",
         max_hp=150,
@@ -54,13 +57,16 @@ def _pj_eldritch_knight_18():
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
-        ]
+        ],
     )
     apply_fighter(pj, level=18, rng=random.Random(0))
     apply_eldritch_knight(
-        pj, level=18, lista=_lista(),
+        pj,
+        level=18,
+        lista=_lista(),
         spells=[_spell(i) for i in ("magic-missile", "fireball", "lightning-bolt")],
-        cantrips=[_spell(i) for i in ("fire-bolt", "ray-of-frost")])
+        cantrips=[_spell(i) for i in ("fire-bolt", "ray-of-frost")],
+    )
     return pj
 
 

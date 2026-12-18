@@ -1,22 +1,22 @@
 """Tests de tablas puras para Circle of the Shepherd (XGE, adaptado PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes import (
-    SHEPHERD_SPIRIT_TYPES,
-    SHEPHERD_TOTEM_RADIUS,
-    SHEPHERD_TOTEM_DURATION_ROUNDS,
-    SHEPHERD_TOTEM_RANGE,
-    SHEPHERD_MIGHTY_SUMMONER_HP_PER_HD,
-    guardian_spirit_heal,
-    SHEPHERD_FAITHFUL_SUMMONS_SLOT_LEVEL,
-    SHEPHERD_FAITHFUL_SUMMONS_MAX_CR,
-    SHEPHERD_FAITHFUL_SUMMONS_COUNT,
-    SHEPHERD_FAITHFUL_SUMMONS_DURATION_ROUNDS,
-    SHEPHERD_FAITHFUL_SUMMONS_RANGE,
     DRUID_SUBCLASS_FEATURE_LEVELS,
     DRUID_SUBCLASS_LEVEL,
+    SHEPHERD_FAITHFUL_SUMMONS_COUNT,
+    SHEPHERD_FAITHFUL_SUMMONS_DURATION_ROUNDS,
+    SHEPHERD_FAITHFUL_SUMMONS_MAX_CR,
+    SHEPHERD_FAITHFUL_SUMMONS_RANGE,
+    SHEPHERD_FAITHFUL_SUMMONS_SLOT_LEVEL,
+    SHEPHERD_MIGHTY_SUMMONER_HP_PER_HD,
+    SHEPHERD_SPIRIT_TYPES,
+    SHEPHERD_TOTEM_DURATION_ROUNDS,
+    SHEPHERD_TOTEM_RADIUS,
+    SHEPHERD_TOTEM_RANGE,
+    guardian_spirit_heal,
 )
 
 
@@ -34,12 +34,31 @@ class TestShepherdTablas:
     def test_mighty_summoner_hp_per_hd(self):
         assert SHEPHERD_MIGHTY_SUMMONER_HP_PER_HD == 2
 
-    @pytest.mark.parametrize("level,expected", [
-        (1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 3),
-        (7, 3), (8, 4), (9, 4), (10, 5), (11, 5), (12, 6),
-        (13, 6), (14, 7), (15, 7), (16, 8), (17, 8), (18, 9),
-        (19, 9), (20, 10),
-    ])
+    @pytest.mark.parametrize(
+        "level,expected",
+        [
+            (1, 1),
+            (2, 1),
+            (3, 1),
+            (4, 2),
+            (5, 2),
+            (6, 3),
+            (7, 3),
+            (8, 4),
+            (9, 4),
+            (10, 5),
+            (11, 5),
+            (12, 6),
+            (13, 6),
+            (14, 7),
+            (15, 7),
+            (16, 8),
+            (17, 8),
+            (18, 9),
+            (19, 9),
+            (20, 10),
+        ],
+    )
     def test_guardian_spirit_heal(self, level, expected):
         """Guardian Spirit cura level // 2 (mín 1)."""
         assert guardian_spirit_heal(level) == expected

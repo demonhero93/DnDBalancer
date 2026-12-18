@@ -1,4 +1,4 @@
-﻿"""Muerte al instante: PV sin bajar de 0, estado de muerto y fin del combate.
+"""Muerte al instante: PV sin bajar de 0, estado de muerto y fin del combate.
 
 Lo que cubre este archivo:
 
@@ -10,6 +10,7 @@ Lo que cubre este archivo:
 4. En cuanto cae el último de un bando (PJ o NPC) el combate termina ahí
    mismo: no se ejecutan más habilidades ni siguen los turnos.
 """
+
 import random
 
 from dnd_sim import Abilities, Monster
@@ -17,22 +18,26 @@ from dnd_sim.core.targeting import combat_finished, living_teams
 from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.actions import ActionType, CombatAction, TurnResources
 from dnd_sim.rules.damage import inflict_damage
-
 from helpers import pj_death as _pj
-
 
 # --- Utilidades ------------------------------------------------------------- #
 
+
 def _npc(hp: int = 5, ac: int = 10, actions=()) -> Monster:
-    return Monster(name="Goblin", max_hp=hp, ac=ac, attacks=[],
-                   abilities=Abilities(str=10), actions=list(actions))
+    return Monster(
+        name="Goblin",
+        max_hp=hp,
+        ac=ac,
+        attacks=[],
+        abilities=Abilities(str=10),
+        actions=list(actions),
+    )
 
 
-from helpers import ctx_2 as _ctx
+from helpers import ctx_2 as _ctx  # noqa: E402
 
 
 class _BonusQueAnota(CombatAction):
-
     def __init__(self, lanzamientos: list) -> None:
         self.name = "Bonus de prueba"
         self.action_type = ActionType.BONUS_ACTION
@@ -44,7 +49,6 @@ class _BonusQueAnota(CombatAction):
 
 
 class _RepresaliaMortal(CombatAction):
-
     def __init__(self) -> None:
         self.name = "Represalia mortal"
         self.action_type = ActionType.REACTION
@@ -55,11 +59,11 @@ class _RepresaliaMortal(CombatAction):
             if combatiente is context.actor:
                 continue
             if context.actor.is_hostile_to(combatiente):
-                inflict_damage(combatiente, 999, "necrotic",
-                               source=context.actor, ctx=context)
+                inflict_damage(combatiente, 999, "necrotic", source=context.actor, ctx=context)
 
 
 # --- 1. Los PV no bajan de cero --------------------------------------------- #
+
 
 def test_el_daño_no_deja_los_pv_por_debajo_de_cero():
     objetivo = _npc(hp=20)
@@ -76,8 +80,7 @@ def test_el_ataque_que_remata_deja_el_objetivo_a_cero():
     objetivo = _npc(hp=5)
     log: list[str] = []
 
-    attack_roll(atacante, objetivo, atacante.attacks[0], random.Random(1),
-                log, verbose=True)
+    attack_roll(atacante, objetivo, atacante.attacks[0], random.Random(1), log, verbose=True)
 
     assert objetivo.hp == 0
     assert not objetivo.alive
@@ -85,6 +88,7 @@ def test_el_ataque_que_remata_deja_el_objetivo_a_cero():
 
 
 # --- 2. Estado de muerto al instante ---------------------------------------- #
+
 
 def test_el_daño_que_supera_la_vida_lo_marca_muerto_al_instante():
     objetivo = _npc(hp=5)
@@ -102,15 +106,19 @@ def test_una_criatura_que_se_salva_no_queda_marcada_como_muerta(monkeypatch):
 
     from dnd_sim.data.loader import load_monster
 
-    datos = json.loads((Path(__file__).parents[1] / "fixtures" / "boar.json")
-                       .read_text(encoding="utf-8"))
+    datos = json.loads(
+        (Path(__file__).parents[1] / "fixtures" / "boar.json").read_text(encoding="utf-8")
+    )
     datos["special_abilities"] = list(datos.get("special_abilities") or []) + [
-        {"name": "Relentless",
-         "desc": ("If the boar takes 7 damage or less that would reduce it "
-                  "to 0 hit points, it is reduced to 1 hit point instead."),
-         "damage": [],
-         "usage": {"type": "recharge after rest",
-                   "rest_types": ["short", "long"]}},
+        {
+            "name": "Relentless",
+            "desc": (
+                "If the boar takes 7 damage or less that would reduce it "
+                "to 0 hit points, it is reduced to 1 hit point instead."
+            ),
+            "damage": [],
+            "usage": {"type": "recharge after rest", "rest_types": ["short", "long"]},
+        },
     ]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: datos)
     jabali = load_monster("boar")
@@ -147,6 +155,7 @@ def test_el_combate_terminado_se_detecta_al_momento():
 
 # --- 3. Las habilidades no se lanzan con el actor caído --------------------- #
 
+
 def test_una_habilidad_no_se_lanza_si_el_actor_ha_muerto():
     enemigo = _npc(hp=20)
     pj = _pj(hp=10)
@@ -154,8 +163,7 @@ def test_una_habilidad_no_se_lanza_si_el_actor_ha_muerto():
     pj.mark_dead()
     ctx = _ctx(pj, [pj, enemigo])
 
-    ataque = next(a for a in pj.actions
-                  if getattr(a, "action_type", None) is ActionType.ACTION)
+    ataque = next(a for a in pj.actions if getattr(a, "action_type", None) is ActionType.ACTION)
     ataque.execute(ctx)
 
     assert enemigo.hp == enemigo.max_hp, "un muerto no lanza su habilidad"
@@ -168,9 +176,9 @@ def test_una_habilidad_bonus_no_se_lanza_si_el_actor_ha_muerto():
     pj = _pj(hp=10)
     pj.mark_dead()
     ctx = _ctx(pj, [pj, enemigo])
-    bonus = SpellFixedDamageAction(name="Proyectil mágico",
-                                   action_type=ActionType.BONUS_ACTION,
-                                   damage="1d4")
+    bonus = SpellFixedDamageAction(
+        name="Proyectil mágico", action_type=ActionType.BONUS_ACTION, damage="1d4"
+    )
 
     assert not bonus.can_use(TurnResources(), ctx)
     bonus.execute(ctx)
@@ -178,6 +186,7 @@ def test_una_habilidad_bonus_no_se_lanza_si_el_actor_ha_muerto():
 
 
 # --- 4. El combate termina al caer el último de un bando -------------------- #
+
 
 def test_el_combate_termina_en_el_mismo_golpe_cuando_cae_el_ultimo_enemigo():
     pj = _pj()
@@ -206,7 +215,7 @@ def test_no_se_lanzan_mas_habilidades_cuando_el_bando_enemigo_ha_caido():
 
 def test_si_el_actor_muere_en_su_turno_no_sigue_actuando():
     lanzamientos: list = []
-    pj = _pj(hp=20, golpe=30)          # golpe casi siempre certero (CA 10)
+    pj = _pj(hp=20, golpe=30)  # golpe casi siempre certero (CA 10)
     pj.actions.append(_BonusQueAnota(lanzamientos))
     npc = _npc(hp=40, actions=[_RepresaliaMortal()])
 

@@ -13,7 +13,10 @@ Los textos de elección («Choose any two skills...», ``language_options``,
 ``choices``) se ignoran: la elección ya la hizo el jugador al crear el
 personaje, y aquí solo interesa lo que el transfondo da fijo.
 """
+
 from __future__ import annotations
+
+import contextlib
 
 from ..core.backgrounds import Background, normalize_tool
 from ..core.skills import normalize_skill
@@ -29,14 +32,12 @@ def _add(raw, skills: set[str], tools: set[str], languages: set[str]) -> None:
     if low.startswith("choose"):
         return  # texto de elección, no una competencia fija.
     if low.startswith("skill-"):
-        try:
-            skills.add(normalize_skill(low[len("skill-"):]))
-        except ValueError:
-            pass
+        with contextlib.suppress(ValueError):
+            skills.add(normalize_skill(low[len("skill-") :]))
     elif low.startswith(("tool-", "instrument-", "gaming-set-")):
         tools.add(normalize_tool(low.split("-", 1)[1]))
     elif low.startswith("language-"):
-        languages.add(low[len("language-"):])
+        languages.add(low[len("language-") :])
     else:
         # Nombre libre (forma 2014): primero se intenta como habilidad.
         try:

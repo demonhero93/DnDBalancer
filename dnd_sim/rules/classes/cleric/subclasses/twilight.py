@@ -32,27 +32,21 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from typing import Any
-from types import SimpleNamespace
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
     MAX_LEVEL,
     MIN_LEVEL,
     TWILIGHT_DOMAIN_SPELLS,
-    spell_save_dc,
-    _proficiency_bonus,
-    divine_strike_dice,
 )
-from .....core.randomness import pick, sample
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
+from .....core.randomness import pick
+from ....conditions import Condition
+from ....spells import hechizo_soportado
 from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
-from ....saves import saving_throw
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -183,7 +177,10 @@ class TwilightFeatures(Trait):
             # PG temporales no se acumulan: tomar el máximo
             antes = getattr(c, "temp_hp", 0)
             c.temp_hp = max(antes, temp_hp_base)
-            _log_line(ctx, f"Twilight Sanctuary: {c.name} gana {temp_hp_base} PG temporales (total {c.temp_hp})")
+            _log_line(
+                ctx,
+                f"Twilight Sanctuary: {c.name} gana {temp_hp_base} PG temporales (total {c.temp_hp})",  # noqa: E501
+            )
 
     # --- Channel Divinity: Twilight Sanctuary (nivel 2) ---
     def can_twilight_sanctuary(self, ctx: Any, rng: Any) -> bool:
@@ -201,14 +198,13 @@ class TwilightFeatures(Trait):
         owner = self.owner
         if owner is None or not getattr(owner, "alive", True):
             return False
-        if not getattr(owner, "can_act", True):
-            return False
-        return True
+        return getattr(owner, "can_act", True)
 
     def apply_twilight_sanctuary(self, ctx: Any, rng: Any) -> None:
         """Activa Twilight Sanctuary: 10 rondas, PG temporales al final de cada turno."""
         owner = self.owner
         from ..features import ClericFeatures
+
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -219,7 +215,7 @@ class TwilightFeatures(Trait):
 
         self.twilight_sanctuary_active = True
         self.twilight_sanctuary_rounds_left = 10  # 1 minuto = 10 rondas
-        self.improved_twilight_sanctuary = (self.level >= 17)
+        self.improved_twilight_sanctuary = self.level >= 17
         _log_line(ctx, f"{owner.name} activa Twilight Sanctuary (10 rondas)")
 
         # Aplicar PG temporales inmediatos (final del turno actual del Clérigo)
@@ -256,8 +252,11 @@ class TwilightFeatures(Trait):
         self.steps_of_night_target = target
 
         # La velocidad de vuelo se aplica via hook grant_speed_modifiers
-        _log_line(ctx, f"{owner.name} usa Steps of Night en {target.name}: "
-                       f"velocidad de vuelo = velocidad de tierra (10 rondas)")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Steps of Night en {target.name}: "
+            f"velocidad de vuelo = velocidad de tierra (10 rondas)",
+        )
 
     def grant_speed_modifiers_steps(self, mods: Any, creature: Any, ctx: Any = None) -> None:
         """Hook: Steps of Night añade velocidad de vuelo al objetivo."""
@@ -275,8 +274,9 @@ class TwilightFeatures(Trait):
         _log_line(ctx, f"Steps of Night: {creature.name} gana velocidad de vuelo {base_speed} ft")
 
     # --- Twilight Shroud (nivel 8) ---
-    def grant_save_modifiers_shroud(self, mods: Any, target: Any, ability: str,
-                                     kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_shroud(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: Twilight Shroud da ventaja en salvaciones a aliados en Twilight Sanctuary."""
         if not self.twilight_shroud_data:
             return
@@ -296,8 +296,16 @@ class TwilightFeatures(Trait):
         mods.advantage_sources.append("Twilight Shroud")
 
     # --- Divine Strike (nivel 8) ---
-    def after_dealing_hit(self, actor: Any, target: Any, damage: int, damage_type: Any,
-                           attack_type: str | None = None, ctx: Any = None, rng: Any = None) -> None:
+    def after_dealing_hit(
+        self,
+        actor: Any,
+        target: Any,
+        damage: int,
+        damage_type: Any,
+        attack_type: str | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> None:
         """Hook: Divine Strike añade 1d8 radiante a ataques con arma (una vez por turno)."""
         if not self.divine_strike_data:
             return
@@ -314,8 +322,9 @@ class TwilightFeatures(Trait):
 
         self._divine_strike_used_this_turn = True
         extra = roll_dice("1d8", rng)
+        from .....core.enums import parse_damage_type
         from ....damage import apply_damage_modifiers, inflict_damage
-        from .....core.enums import DamageType, parse_damage_type
+
         dt = parse_damage_type("radiant")
         extra_aplicado = apply_damage_modifiers(extra, dt, target, magical=True)
         inflict_damage(target, extra_aplicado, dt, source=actor, ctx=ctx, rng=rng, magical=True)
@@ -335,8 +344,9 @@ _TWILIGHT_DOMAIN_SUPPORTED: set[str] = {
 }
 
 
-def apply_twilight(pj: Any, level: int | None = None, rng: Any = None,
-                   lista: Any = None) -> TwilightFeatures:
+def apply_twilight(
+    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
+) -> TwilightFeatures:
     """Aplica el Dominio del Crepúsculo al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -368,34 +378,35 @@ def apply_twilight(pj: Any, level: int | None = None, rng: Any = None,
     trait.reset()
     # Registrar datos sin efecto / flags por nivel
     trait.eyes_of_night_data = True  # siempre (nivel 1)
-    trait.improved_twilight_sanctuary = (lvl >= 17)
-    trait.twilight_shroud_data = (lvl >= 8)
-    trait.divine_strike_data = (lvl >= 8)
+    trait.improved_twilight_sanctuary = lvl >= 17
+    trait.twilight_shroud_data = lvl >= 8
+    trait.divine_strike_data = lvl >= 8
 
     # Twilight Domain: Divine Strike solo radiante
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "on_any_turn_end": "chain",           # Twilight Sanctuary, Steps of Night
-        "on_turn_start": "chain",             # Divine Strike reset
-        "grant_speed_modifiers": "accumulate", # Steps of Night
-        "grant_save_modifiers": "accumulate",  # Twilight Shroud
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "on_any_turn_end": "chain",  # Twilight Sanctuary, Steps of Night
+            "on_turn_start": "chain",  # Divine Strike reset
+            "grant_speed_modifiers": "accumulate",  # Steps of Night
+            "grant_save_modifiers": "accumulate",  # Twilight Shroud
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de Twilight Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     """
-    from .....core.classes import TWILIGHT_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
     from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
@@ -407,16 +418,16 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
     # Buscar en lista_clase los hechizos con esos índices
     for spell in lista_clase:
         idx = getattr(spell, "index", None)
-        if idx in domain_indices and (hechizo_soportado(spell) or idx in _TWILIGHT_DOMAIN_SUPPORTED):
+        if idx in domain_indices and (
+            hechizo_soportado(spell) or idx in _TWILIGHT_DOMAIN_SUPPORTED
+        ):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # Crear PJSpellAction genérica
                 pj_action = PJSpellAction(spell=spell, caster=caster)
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
+                ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
 

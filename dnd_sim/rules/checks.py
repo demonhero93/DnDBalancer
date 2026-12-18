@@ -8,6 +8,7 @@ Estas pruebas permiten escapar de estados (por ejemplo, liberarse de la
 telaraña de la araña gigante). Se tiran al **inicio del turno** del
 afectado: no son una elección, son automáticas.
 """
+
 from __future__ import annotations
 
 import random
@@ -16,8 +17,7 @@ from typing import Any
 
 from ..core.dice import RollMode, roll_d20
 from ..core.skills import normalize_skill, skill_ability
-from .roll_modifiers import check_modifiers, fusionar_modo, modificar_prueba
-
+from .roll_modifiers import CheckModifiers, check_modifiers, fusionar_modo, modificar_prueba
 from .saves import normalize_ability
 
 
@@ -89,6 +89,7 @@ def _guia(target: Any, rng: Any) -> int:
     """
     try:
         from .conditions import Condition
+
         tracker = getattr(target, "conditions", None)
         if tracker is None or not tracker.has(Condition.GUIDED):
             return 0
@@ -102,9 +103,9 @@ def _guia(target: Any, rng: Any) -> int:
         return 0
 
 
-def _resolve_mods(target: Any, ability: str,
-                  skill: str | None, mode: Any,
-                  ctx: Any = None, rng: Any = None) -> tuple[CheckModifiers, RollMode]:
+def _resolve_mods(
+    target: Any, ability: str, skill: str | None, mode: Any, ctx: Any = None, rng: Any = None
+) -> tuple[CheckModifiers, RollMode]:
     """Modificadores de la tirada y modo resuelto.
 
     Los modificadores se calculan siempre (suelo del total y
@@ -119,9 +120,15 @@ def _resolve_mods(target: Any, ability: str,
     return mods, resolved
 
 
-def _finish_check(ability: str, skill: str | None, dc: int, rng: Any,
-                  mode: RollMode, bonus: int,
-                  minimum_total: int | None = None) -> CheckResult:
+def _finish_check(
+    ability: str,
+    skill: str | None,
+    dc: int,
+    rng: Any,
+    mode: RollMode,
+    bonus: int,
+    minimum_total: int | None = None,
+) -> CheckResult:
     """Tira el d20 con ``bonus`` y arma el :class:`CheckResult`.
 
     ``minimum_total`` (Indomitable Might) sube el total si sale más bajo.
@@ -142,8 +149,7 @@ def _finish_check(ability: str, skill: str | None, dc: int, rng: Any,
     )
 
 
-def _avisar_fallo_prueba(target: Any, result: CheckResult,
-                         ctx: Any) -> CheckResult:
+def _avisar_fallo_prueba(target: Any, result: CheckResult, ctx: Any) -> CheckResult:
     """Despacha el hook ``after_failed_check`` si la prueba falló.
 
     Patrón espejo de :func:`dnd_sim.rules.saves._avisar_fallo_salvacion`:
@@ -158,6 +164,7 @@ def _avisar_fallo_prueba(target: Any, result: CheckResult,
     if not traits:
         return result
     from .traits.base import hooks
+
     for rasgo in hooks(traits, "after_failed_check"):
         nuevo = rasgo.after_failed_check(target, result.ability, result, ctx)
         if nuevo is not None:
@@ -167,8 +174,9 @@ def _avisar_fallo_prueba(target: Any, result: CheckResult,
     return result
 
 
-def ability_check(target: Any, ability: str, dc: int, rng: random.Random,
-                  mode: Any = None, ctx: Any = None) -> CheckResult:
+def ability_check(
+    target: Any, ability: str, dc: int, rng: random.Random, mode: Any = None, ctx: Any = None
+) -> CheckResult:
     """Tira una prueba de característica.
 
     Usa ventaja/desventaja según :func:`check_modifiers` (y no el 20 natural
@@ -187,13 +195,13 @@ def ability_check(target: Any, ability: str, dc: int, rng: random.Random,
     bonus += int(bonus_q)
     # El hechizo de guía añade +1d4 a una prueba (y se consume).
     bonus += _guia(target, rng)
-    res = _finish_check(ab, None, dc, rng, resolved, bonus,
-                        getattr(mods, "minimum_total", None))
+    res = _finish_check(ab, None, dc, rng, resolved, bonus, getattr(mods, "minimum_total", None))
     return _avisar_fallo_prueba(target, res, ctx)
 
 
-def skill_check(target: Any, skill: str, dc: int, rng: random.Random,
-                mode: Any = None, ctx: Any = None) -> CheckResult:
+def skill_check(
+    target: Any, skill: str, dc: int, rng: random.Random, mode: Any = None, ctx: Any = None
+) -> CheckResult:
     """Tira una prueba de habilidad (Atletismo, Sigilo, Arcana...).
 
     Usa la característica asociada a la habilidad y el bono completo
@@ -201,8 +209,7 @@ def skill_check(target: Any, skill: str, dc: int, rng: random.Random,
     falla y llega ``ctx``, despacha el hook ``after_failed_check``.
     """
     name = normalize_skill(skill)
-    mods, resolved = _resolve_mods(target, skill_ability(name), name, mode,
-                                   ctx=ctx, rng=rng)
+    mods, resolved = _resolve_mods(target, skill_ability(name), name, mode, ctx=ctx, rng=rng)
     # Primal Knowledge: la habilidad puede tirarse con otra característica
     # (p. ej. Sigilo como FUE con Furia) y con esa se suma el bono.
     eff_ability = getattr(mods, "ability_override", None) or skill_ability(name)
@@ -210,17 +217,16 @@ def skill_check(target: Any, skill: str, dc: int, rng: random.Random,
     # sin ``HOOK_NAMES``); sin ``ctx``, sin consulta ni RNG.
     bonus_q = 0
     if ctx is not None:
-        ventaja, desventaja, bonus_q = modificar_prueba(eff_ability, target,
-                                                        ctx)
+        ventaja, desventaja, bonus_q = modificar_prueba(eff_ability, target, ctx)
         resolved = fusionar_modo(resolved, ventaja, desventaja)
     bonus = skill_bonus(target, name, ability=eff_ability)
     bonus += int(bonus_q)
     # El hechizo de guía añade +1d4 a una prueba (y se consume).
     bonus += _guia(target, rng)
-    res = _finish_check(eff_ability, name, dc, rng, resolved, bonus,
-                        getattr(mods, "minimum_total", None))
+    res = _finish_check(
+        eff_ability, name, dc, rng, resolved, bonus, getattr(mods, "minimum_total", None)
+    )
     return _avisar_fallo_prueba(target, res, ctx)
 
 
-__all__ = ["CheckResult", "ability_check", "ability_check_bonus",
-           "skill_bonus", "skill_check"]
+__all__ = ["CheckResult", "ability_check", "ability_check_bonus", "skill_bonus", "skill_check"]

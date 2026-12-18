@@ -1,19 +1,18 @@
-﻿"""Transfondos: competencias parseadas y aplicadas al personaje."""
-import pytest
+"""Transfondos: competencias parseadas y aplicadas al personaje."""
 
+import pytest
 from dnd_sim import (
-    Background, load_background, parse_background,
+    Background,
+    load_background,
+    parse_background,
 )
 
-
 # --- Utilidades ------------------------------------------------------------- #
-
-from helpers import abilities_2 as _abilities, pj_4 as _pj
-
-
-
+from helpers import abilities_2 as _abilities
+from helpers import pj_4 as _pj
 
 # --- Parseo de la ficha ----------------------------------------------------- #
+
 
 def test_parse_forma_2024_skills_e_idiomas():
     data = {
@@ -51,8 +50,11 @@ def test_parse_forma_2014_nombres_libres():
         "index": "criminal",
         "name": "Criminal",
         "starting_proficiencies": [
-            "Stealth", "Deception", "Thieves' Tools",
-            "Choose any two skills", "Common",
+            "Stealth",
+            "Deception",
+            "Thieves' Tools",
+            "Choose any two skills",
+            "Common",
         ],
     }
     bg = parse_background(data)
@@ -81,13 +83,13 @@ def test_parse_sin_proficiencies_devuelve_vacío():
 
 # --- Descarga perezosa ------------------------------------------------------ #
 
+
 def test_load_background_descarga_solo_el_pedido(monkeypatch):
     llamadas = []
 
     def _fake(index, **kwargs):
         llamadas.append(index)
-        return {"index": index, "name": "Acolyte",
-                "proficiencies": [{"index": "skill-insight"}]}
+        return {"index": index, "name": "Acolyte", "proficiencies": [{"index": "skill-insight"}]}
 
     monkeypatch.setattr("dnd_sim.data.background_parser.get_background", _fake)
     bg = load_background("acolyte")
@@ -106,13 +108,17 @@ def test_load_background_propaga_el_error_de_la_api(monkeypatch):
 
 # --- Aplicación al personaje ------------------------------------------------ #
 
+
 def test_apply_background_añade_las_competencias():
     pj = _pj(level=5, abilities=_abilities(str=16))
     assert pj.skill_bonus("athletics") == 3  # solo el mod
 
-    bg = Background(index="outlander", name="Outlander",
-                    skill_proficiencies={"Atletismo"},
-                    tool_proficiencies={"Thieves' Tools"})
+    bg = Background(
+        index="outlander",
+        name="Outlander",
+        skill_proficiencies={"Atletismo"},
+        tool_proficiencies={"Thieves' Tools"},
+    )
     pj.apply_background(bg)
 
     assert pj.skill_proficiencies == {"athletics"}
@@ -137,7 +143,8 @@ def test_apply_background_sin_competencias_es_inofensivo():
 
 def test_el_transfondo_no_toca_las_salvaciones():
     pj = _pj(level=5, abilities=_abilities(str=16))
-    pj.apply_background(Background(skill_proficiencies={"athletics"},
-                                   tool_proficiencies={"thieves-tools"}))
+    pj.apply_background(
+        Background(skill_proficiencies={"athletics"}, tool_proficiencies={"thieves-tools"})
+    )
     assert pj.save_proficiencies == set()
     assert pj.saving_throw_bonus("str") == 3  # solo el mod

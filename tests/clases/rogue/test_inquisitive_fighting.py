@@ -1,8 +1,10 @@
 """Insightful Fighting (Inquisitive 3): marca y Sneak Attack sin Ventaja."""
+
 from __future__ import annotations
 
 from types import SimpleNamespace
 
+import dnd_sim.rules.classes.rogue.subclasses.inquisitive as inq_mod
 from dnd_sim import (
     Condition,
     Monster,
@@ -13,9 +15,6 @@ from dnd_sim.rules.classes.rogue.subclasses import (
     InsightfulFightingAction,
     apply_inquisitive,
 )
-import dnd_sim.rules.classes.rogue.subclasses.inquisitive as inq_mod
-import dnd_sim.rules.classes.rogue.features as rogue_features
-
 from helpers import RngExplota, RngMax, contexto, pj_picaro
 
 
@@ -23,22 +22,21 @@ def _preparar(level=3, *, enemigos=1):
     pj = pj_picaro(level=level)
     apply_rogue(pj, level=level, skills=("insight",))
     trait = apply_inquisitive(pj, level=level)
-    objetivos = [Monster(name=f"Enemigo{i}", max_hp=500, ac=10)
-                 for i in range(enemigos)]
+    objetivos = [Monster(name=f"Enemigo{i}", max_hp=500, ac=10) for i in range(enemigos)]
     ctx = contexto(pj, [pj, *objetivos], seed=0)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, InsightfulFightingAction))
+    accion = next(a for a in pj.actions if isinstance(a, InsightfulFightingAction))
     return pj, trait, objetivos, ctx, accion
 
 
 def _dano(pj, objetivo, ctx, rng=None):
     rogue = next(t for t in pj.traits if hasattr(t, "extra_attack_damage"))
     return rogue.extra_attack_damage(
-        pj, objetivo, pj.attacks[0], crit=False, ctx=ctx,
-        rng=rng or ctx.rng, atk=pj.attacks[0])
+        pj, objetivo, pj.attacks[0], crit=False, ctx=ctx, rng=rng or ctx.rng, atk=pj.attacks[0]
+    )
 
 
 # --- Acción adicional ------------------------------------------------------
+
 
 def test_la_accion_solo_es_elegible_con_un_enemigo_valido(monkeypatch):
     pj, _, _, ctx, accion = _preparar()
@@ -49,8 +47,7 @@ def test_la_accion_solo_es_elegible_con_un_enemigo_valido(monkeypatch):
     apply_rogue(solo, level=3)
     apply_inquisitive(solo, level=3)
     ctx_solo = contexto(solo, [solo], seed=0, rng=RngExplota())
-    accion_solo = next(a for a in solo.actions
-                       if isinstance(a, InsightfulFightingAction))
+    accion_solo = next(a for a in solo.actions if isinstance(a, InsightfulFightingAction))
     assert accion_solo.can_use(ctx_solo) is False
 
 
@@ -106,8 +103,8 @@ def test_un_fallo_contra_otro_no_quita_la_marca(monkeypatch):
     trait.marcar(primero, ctx)
 
     monkeypatch.setattr(
-        inq_mod, "skill_check",
-        lambda *a, **k: SimpleNamespace(total=1, success=False))
+        inq_mod, "skill_check", lambda *a, **k: SimpleNamespace(total=1, success=False)
+    )
     assert trait.resolver_insightful_fighting(segundo, ctx, ctx.rng) is False
     assert trait.marca is primero
 
@@ -125,6 +122,7 @@ def test_un_exito_contra_otro_sustituye_la_marca(monkeypatch):
 
 
 # --- Marca y Sneak Attack --------------------------------------------------
+
 
 def test_la_marca_habilita_sneak_attack_sin_ventaja():
     pj, trait, (objetivo,), ctx, _ = _preparar()
@@ -183,6 +181,9 @@ def test_sin_marca_el_sneak_del_picaro_base_no_consume_rng():
     rogue = apply_rogue(pj, level=3)
     objetivo = Monster(name="Enemigo", max_hp=500, ac=10)
     ctx = contexto(pj, [pj, objetivo], seed=0, rng=RngExplota())
-    assert rogue.extra_attack_damage(
-        pj, objetivo, pj.attacks[0], crit=False, ctx=ctx,
-        rng=ctx.rng, atk=pj.attacks[0]) == 0
+    assert (
+        rogue.extra_attack_damage(
+            pj, objetivo, pj.attacks[0], crit=False, ctx=ctx, rng=ctx.rng, atk=pj.attacks[0]
+        )
+        == 0
+    )

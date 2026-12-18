@@ -1,4 +1,5 @@
 """Huella dorada de las salidas de los parsers para datos JSON locales."""
+
 from __future__ import annotations
 
 import argparse
@@ -13,7 +14,6 @@ from enum import Enum
 from pathlib import Path
 from unittest.mock import patch
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "cache"
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -26,14 +26,20 @@ def _leer(path: Path) -> object:
 
 
 def _es_monstruo(data: object) -> bool:
-    return (isinstance(data, dict)
-            and ("hit_points" in data or "actions" in data)
-            and ("name" in data or "index" in data))
+    return (
+        isinstance(data, dict)
+        and ("hit_points" in data or "actions" in data)
+        and ("name" in data or "index" in data)
+    )
 
 
 def _es_hechizo(data: object) -> bool:
-    return (isinstance(data, dict) and "casting_time" in data
-            and "level" in data and "description" in data)
+    return (
+        isinstance(data, dict)
+        and "casting_time" in data
+        and "level" in data
+        and "description" in data
+    )
 
 
 def _entradas() -> list[tuple[str, str, Path]]:
@@ -76,23 +82,27 @@ def _canonico(value: object, visitados: set[int] | None = None) -> object:
         if identidad in visitados:
             return {"$ref": type(value).__name__}
         visitados.add(identidad)
-        return {field.name: _canonico(getattr(value, field.name), visitados)
-                for field in fields(value)}
+        return {
+            field.name: _canonico(getattr(value, field.name), visitados) for field in fields(value)
+        }
     if isinstance(value, dict):
         identidad = id(value)
         if identidad in visitados:
             return {"$ref": "dict"}
         visitados.add(identidad)
-        return {str(key): _canonico(value[key], visitados)
-                for key in sorted(value, key=str)}
+        return {str(key): _canonico(value[key], visitados) for key in sorted(value, key=str)}
     if isinstance(value, (set, frozenset)):
         identidad = id(value)
         if identidad in visitados:
             return {"$ref": type(value).__name__}
         visitados.add(identidad)
         items = [_canonico(item, set()) for item in value]
-        return sorted(items, key=lambda item: json.dumps(
-            item, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        return sorted(
+            items,
+            key=lambda item: json.dumps(
+                item, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ),
+        )
     if isinstance(value, (list, tuple)):
         identidad = id(value)
         if identidad in visitados:
@@ -112,14 +122,14 @@ def _canonico(value: object, visitados: set[int] | None = None) -> object:
         if identidad in visitados:
             return {"$ref": type(value).__name__}
         visitados.add(identidad)
-        return {key: _canonico(item, visitados)
-                for key, item in sorted(vars(value).items())}
+        return {key: _canonico(item, visitados) for key, item in sorted(vars(value).items())}
     raise TypeError(f"Tipo sin serializador canonico: {type(value).__name__}")
 
 
 def _json_canonico(value: object) -> str:
-    return json.dumps(_canonico(value), ensure_ascii=False, sort_keys=True,
-                      separators=(",", ":"), allow_nan=False)
+    return json.dumps(
+        _canonico(value), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
 
 
 def _get_spell_local(index: str) -> dict:
@@ -162,9 +172,11 @@ def generar() -> dict:
     }
     # Ni load_monster ni los hechizos referenciados por monstruos pueden salir
     # a la red: get_monster lee el cache y get_spell se limita a archivos locales.
-    with patch("urllib.request.urlopen", side_effect=AssertionError("red desactivada")), \
-            patch("dnd_sim.data.api_client.get_spell", side_effect=_get_spell_local), \
-            warnings.catch_warnings():
+    with (
+        patch("urllib.request.urlopen", side_effect=AssertionError("red desactivada")),
+        patch("dnd_sim.data.api_client.get_spell", side_effect=_get_spell_local),
+        warnings.catch_warnings(),
+    ):
         warnings.simplefilter("ignore")
         for key, kind, path in _entradas():
             fuente = "fixtures" if key.startswith("tests/fixtures/") else "cache"
@@ -173,7 +185,8 @@ def generar() -> dict:
             try:
                 if kind == "monstruo":
                     resultado = _resultado_monstruo(
-                        path, "fixture" if fuente == "fixtures" else "cache")
+                        path, "fixture" if fuente == "fixtures" else "cache"
+                    )
                 else:
                     resultado = _resultado_hechizo(path)
                 serializado = _json_canonico(resultado)
@@ -185,9 +198,9 @@ def generar() -> dict:
             except Exception as error:
                 error_parser = type(error).__name__
                 resumen["errores_parser"] += 1
-                serializado = _json_canonico({
-                    "error": {"tipo": type(error).__name__, "mensaje": str(error)}
-                })
+                serializado = _json_canonico(
+                    {"error": {"tipo": type(error).__name__, "mensaje": str(error)}}
+                )
             entradas[key] = {
                 "kind": kind,
                 "sha256": hashlib.sha256(serializado.encode("utf-8")).hexdigest(),
@@ -243,10 +256,10 @@ def comparar() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     modo = parser.add_mutually_exclusive_group(required=True)
-    modo.add_argument("--guardar", action="store_true",
-                      help="genera hashes de las salidas de parsers")
-    modo.add_argument("--comparar", action="store_true",
-                      help="compara con tools/dorado_datos.json")
+    modo.add_argument(
+        "--guardar", action="store_true", help="genera hashes de las salidas de parsers"
+    )
+    modo.add_argument("--comparar", action="store_true", help="compara con tools/dorado_datos.json")
     args = parser.parse_args()
     os.chdir(ROOT)
     try:

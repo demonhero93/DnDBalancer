@@ -60,9 +60,12 @@ def _proficiency_bonus(level: int) -> int:
 ```python
 # Identical logic in 5 files
 def extra_attacks_for(level: int) -> int:
-    if level >= 20: return 3  # Fighter 20
-    if level >= 11: return 2  # Fighter 11 / Ranger 11
-    if level >= 5: return 2   # Fighter 5 / Barbarian 5 / Monk 5 / Paladin 5 / Ranger 5
+    if level >= 20:
+        return 3  # Fighter 20
+    if level >= 11:
+        return 2  # Fighter 11 / Ranger 11
+    if level >= 5:
+        return 2  # Fighter 5 / Barbarian 5 / Monk 5 / Paladin 5 / Ranger 5
     return 1
 ```
 **Note:** Monk gets extra attack at 5 but different progression. Needs verification.
@@ -71,8 +74,10 @@ def extra_attacks_for(level: int) -> int:
 **Location:** `cleric.py`, `paladin.py` - **identical implementation**
 ```python
 def channel_divinity_uses(level: int) -> int:
-    if level >= 18: return 3
-    if level >= 6: return 2
+    if level >= 18:
+        return 3
+    if level >= 6:
+        return 2
     return 1
 ```
 

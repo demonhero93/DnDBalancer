@@ -15,16 +15,19 @@ Orden del RNG (documentado y estable):
 # TODO: geometría real (alcance, cono, línea): aquí solo se sortea quién
 cae dentro del área.
 """
+
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..model.actions import ActionType, CombatAction, CombatContext, actor_is_alive
 from ..core.dice import roll_dice
+from ..core.log import log_line as _log_line
 from ..core.randomness import pick, sample
-from .saves import SaveDamage, _mode_tag, _outcome_tag, apply_save_damage
 from ..core.targeting import valid_targets
+from ..model.actions import ActionType, CombatAction, CombatContext, actor_is_alive
+from .saves import SaveDamage, _mode_tag, _outcome_tag, apply_save_damage
 
 
 @dataclass
@@ -56,9 +59,6 @@ def select_area_targets(actor, ctx, targeting: AreaTargeting) -> list:
     hi = max(hi, lo)
     k = lo if lo == hi else pick(ctx.rng, range(lo, hi + 1))
     return sample(ctx.rng, pool, k)
-
-
-from ..core.log import log_line as _log_line
 
 
 @dataclass
@@ -115,13 +115,14 @@ class AreaSaveAction(CombatAction):
         # Registro de la acción de área (para estadísticas).
         hits = getattr(context, "area_targets_hit", None)
         if hits is not None:
-            try:
+            with contextlib.suppress(Exception):
                 hits.append(len(targets))
-            except Exception:
-                pass
 
-        _log_line(context, f"{getattr(actor, 'name', actor)} usa {self.name} "
-                          f"sobre {len(targets)} de {len(pool)} objetivos:")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', actor)} usa {self.name} "
+            f"sobre {len(targets)} de {len(pool)} objetivos:",
+        )
 
         if not targets:
             return
@@ -130,21 +131,25 @@ class AreaSaveAction(CombatAction):
         raw_damage = roll_dice(str(effect.damage), context.rng)
 
         for target in targets:
+
             def _log_target(outcome, _target=target) -> None:
                 sr = outcome.save
                 roll_value = sr.total - sr.bonus
                 tag = _outcome_tag(sr, effect.on_success)
-                _log_line(context,
-                          f"  {getattr(_target, 'name', _target)}: "
-                          f"salvación {sr.ability.upper()} {roll_value}{_mode_tag(sr)}"
-                          f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
-                          f"{'éxito' if sr.success else 'fallo'}, "
-                          f"daño base {outcome.rolled_damage} -> "
-                          f"{outcome.damage_after_save} ({tag}), "
-                          f"daño final {outcome.final_damage}")
+                _log_line(
+                    context,
+                    f"  {getattr(_target, 'name', _target)}: "
+                    f"salvación {sr.ability.upper()} {roll_value}{_mode_tag(sr)}"
+                    f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
+                    f"{'éxito' if sr.success else 'fallo'}, "
+                    f"daño base {outcome.rolled_damage} -> "
+                    f"{outcome.damage_after_save} ({tag}), "
+                    f"daño final {outcome.final_damage}",
+                )
 
-            outcome = apply_save_damage(actor, target, effect, raw_damage, context,
-                                        on_resolved=_log_target)
+            outcome = apply_save_damage(
+                actor, target, effect, raw_damage, context, on_resolved=_log_target
+            )
             # Condición opcional: se aplica si el objetivo ha fallado la
             # misma salvación que el daño (p. ej. daño + derribo).
             if self.condition is not None and not outcome.save.success:
@@ -159,12 +164,17 @@ class AreaSaveAction(CombatAction):
         """
         efecto = self.condition
         from .conditions import RepeatSave, apply_condition
+
         repeat = None
         if getattr(efecto, "repeat_save", False):
-            repeat = RepeatSave(ability=getattr(efecto, "save_ability", None) or "dex",
-                                dc=int(getattr(efecto, "dc", 0) or 0))
+            repeat = RepeatSave(
+                ability=getattr(efecto, "save_ability", None) or "dex",
+                dc=int(getattr(efecto, "dc", 0) or 0),
+            )
         apply_condition(
-            target, efecto.condition, context,
+            target,
+            efecto.condition,
+            context,
             source=actor,
             duration_rounds=getattr(efecto, "duration_rounds", None),
             repeat_save=repeat,

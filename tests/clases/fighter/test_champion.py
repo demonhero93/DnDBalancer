@@ -1,4 +1,4 @@
-﻿"""Tests de tablas y registro de Champion (Campeón, PHB 2024).
+"""Tests de tablas y registro de Champion (Campeón, PHB 2024).
 
 Las tablas viven en A1; el registro y ``apply_champion`` en A2; el
 rango crítico ampliado en A3; Remarkable Athlete en A4; Additional
@@ -13,7 +13,6 @@ import random
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import (
     FIGHTER_STYLES,
@@ -52,9 +51,8 @@ def test_la_cura_de_heroic_rally_es_5_mas_el_mod_de_con_sin_bajar_de_cero():
 
 # --- A2: esqueleto, registro y datos sin efecto ------------------------------
 
-from helpers import abilities_3 as _abilities, pj_2 as _pj
-
-
+from helpers import abilities_3 as _abilities  # noqa: E402
+from helpers import pj_2 as _pj  # noqa: E402
 
 
 def _trait(pj) -> ChampionFeatures:
@@ -64,15 +62,14 @@ def _trait(pj) -> ChampionFeatures:
     raise AssertionError("falta ChampionFeatures")
 
 
-def _champion(level: int = 5, fighting_style: str | None = None,
-              **kwargs) -> tuple:
+def _champion(level: int = 5, fighting_style: str | None = None, **kwargs) -> tuple:
     pj = _pj(level=level)
     apply_fighter(pj, level=level, fighting_style=fighting_style)
     trait = apply_champion(pj, level=level, **kwargs)
     return pj, trait
 
 
-from helpers import _firmas as _firmas
+from helpers import _firmas as _firmas  # noqa: E402
 
 
 def test_registro_champion_bajo_fighter():
@@ -112,12 +109,10 @@ def test_apply_champion_por_debajo_del_nivel_3_da_value_error():
 
 @pytest.mark.parametrize(
     ("campo", "nivel", "atributo_ausente"),
-    [("heroic_warrior", 10, "inspiration"),
-     ("defy_death", 18, "death_saves")],
+    [("heroic_warrior", 10, "inspiration"), ("defy_death", 18, "death_saves")],
     ids=["heroic-warrior-sin-inspiracion", "defy-death-sin-salvaciones"],
 )
-def test_rasgos_sin_modelo_son_dato_sin_efecto(
-        campo, nivel, atributo_ausente):
+def test_rasgos_sin_modelo_son_dato_sin_efecto(campo, nivel, atributo_ausente):
     pj, trait = _champion(level=nivel)
     assert getattr(trait, campo) is True
     assert not hasattr(pj, atributo_ausente)
@@ -133,13 +128,14 @@ def test_sin_subclase_no_hay_rasgo_ni_datos_de_champion():
 
 # --- A3: rango crítico ampliado ------------------------------------------------
 
+
 def _parchea_d20(monkeypatch, valor: int) -> None:
     from dnd_sim.core.dice import D20Result
     from dnd_sim.engine.combat import attack as atk_mod
 
     monkeypatch.setattr(
-        atk_mod, "roll_d20",
-        lambda rng, mode: D20Result(value=valor, rolls=[valor], mode=mode))
+        atk_mod, "roll_d20", lambda rng, mode: D20Result(value=valor, rolls=[valor], mode=mode)
+    )
 
 
 def test_el_critico_con_19_impacta_aunque_no_alcance_la_ca(monkeypatch):
@@ -177,15 +173,17 @@ def test_el_rango_ampliado_a_18_solo_funciona_desde_el_nivel_15(monkeypatch):
     pj15, _ = _champion(level=15)
     alto = Monster("Alto", max_hp=60, ac=40, abilities=_abilities())
     log15: list[str] = []
-    atk_mod.attack_roll(pj15, alto, Attack("Espada", "1d8", ability="str"),
-                        random.Random(1), log=log15)
+    atk_mod.attack_roll(
+        pj15, alto, Attack("Espada", "1d8", ability="str"), random.Random(1), log=log15
+    )
     assert any("CRÍTICO" in line for line in log15)
 
     pj3, _ = _champion(level=3)
     bajo = Monster("Bajo", max_hp=60, ac=40, abilities=_abilities())
     log3: list[str] = []
-    atk_mod.attack_roll(pj3, bajo, Attack("Espada", "1d8", ability="str"),
-                        random.Random(1), log=log3)
+    atk_mod.attack_roll(
+        pj3, bajo, Attack("Espada", "1d8", ability="str"), random.Random(1), log=log3
+    )
     assert any("falla" in line for line in log3)
 
 
@@ -217,8 +215,9 @@ def test_los_dados_del_critico_se_doblan_con_el_rango_ampliado(monkeypatch):
     monkeypatch.setattr(atk_mod, "roll_dice", espia)
     pj, _ = _champion(level=3, fighting_style="Archery")
     enemigo = Monster("Blanco", max_hp=60, ac=40, abilities=_abilities())
-    atk_mod.attack_roll(pj, enemigo, Attack("Espada", "1d8", ability="str"),
-                        random.Random(1), log=[])
+    atk_mod.attack_roll(
+        pj, enemigo, Attack("Espada", "1d8", ability="str"), random.Random(1), log=[]
+    )
     assert criticos, "el daño no pasó por roll_dice"
     assert all(criticos)
 
@@ -226,8 +225,7 @@ def test_los_dados_del_critico_se_doblan_con_el_rango_ampliado(monkeypatch):
 def test_ataque_de_hechizo_no_usa_el_umbral_de_champion(monkeypatch):
     _parchea_d20(monkeypatch, 19)
     pj, _ = _champion(level=15)
-    destello = Attack("Destello", "1d8", ability="int",
-                      spell_attack=True)
+    destello = Attack("Destello", "1d8", ability="int", spell_attack=True)
     enemigo = Monster("Toloso", max_hp=60, ac=40, abilities=_abilities())
     from dnd_sim.engine.combat import attack as atk_mod
 
@@ -237,29 +235,32 @@ def test_ataque_de_hechizo_no_usa_el_umbral_de_champion(monkeypatch):
     assert not any("CRÍTICO" in line for line in log)
 
 
-def test_warding_no_convierte_en_fallo_un_critico_por_rango_ampliado(
-        monkeypatch):
+def test_warding_no_convierte_en_fallo_un_critico_por_rango_ampliado(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.cavalier as cav_mod
     from dnd_sim.engine.combat import attack as atk_mod
 
     monkeypatch.setattr(cav_mod, "pick", lambda rng, seq: seq[-1])
-    monkeypatch.setattr(cav_mod, "roll_dice",
-                        lambda expr, rng, crit=False: 8)
-    monkeypatch.setattr(atk_mod, "roll_dice",
-                        lambda expr, rng, crit=False: 3)
+    monkeypatch.setattr(cav_mod, "roll_dice", lambda expr, rng, crit=False: 8)
+    monkeypatch.setattr(atk_mod, "roll_dice", lambda expr, rng, crit=False: 3)
     _parchea_d20(monkeypatch, 19)
     atacante, _ = _champion(fighting_style="Archery")
     defensor = _pj(name="Doris", max_hp=70)
     apply_fighter(defensor, level=7)
     apply_cavalier(defensor, level=7)
     defensor.ac = 40
-    ctx = SimpleNamespace(round=1, actor=atacante, rng=random.Random(1),
-                           combatants=[atacante, defensor], log=None)
+    ctx = SimpleNamespace(
+        round=1, actor=atacante, rng=random.Random(1), combatants=[atacante, defensor], log=None
+    )
     log: list[str] = []
-    atk_mod.attack_roll(atacante, defensor,
-                        Attack("Golpe", "1d6", ability="str"),
-                        random.Random(1), log=log, ctx=ctx,
-                        allow_friendly=True)
+    atk_mod.attack_roll(
+        atacante,
+        defensor,
+        Attack("Golpe", "1d6", ability="str"),
+        random.Random(1),
+        log=log,
+        ctx=ctx,
+        allow_friendly=True,
+    )
     assert any("CRÍTICO" in line for line in log)
     assert defensor.hp < defensor.max_hp
 
@@ -282,8 +283,7 @@ def test_el_umbral_del_rasgo_es_19_o_18_y_20_para_hechizos():
     pj3, _ = _champion(level=3)
     pj15, _ = _champion(level=15)
     atk = Attack("Espada larga", "1d8", ability="str")
-    destello = Attack("Destello", "1d8", ability="int",
-                      spell_attack=True)
+    destello = Attack("Destello", "1d8", ability="int", spell_attack=True)
     assert umbral_critico(pj3, atk) == 19
     assert umbral_critico(pj15, atk) == 18
     assert umbral_critico(pj15, destello) == 20
@@ -291,8 +291,8 @@ def test_el_umbral_del_rasgo_es_19_o_18_y_20_para_hechizos():
 
 # --- A4: Remarkable Athlete ---------------------------------------------------
 
-def test_la_iniciativa_tira_dos_d20_y_toma_el_mayor_solo_para_el_champion(
-        monkeypatch):
+
+def test_la_iniciativa_tira_dos_d20_y_toma_el_mayor_solo_para_el_champion(monkeypatch):
     from dnd_sim.core.dice import RollMode
     from dnd_sim.engine.combat import encounter as enc_mod
 
@@ -314,12 +314,12 @@ def test_sin_champion_la_iniciativa_consume_un_d20_por_combatiente(monkeypatch):
     from dnd_sim.engine.combat import encounter as enc_mod
 
     tiradas: list = []
-    monkeypatch.setattr(enc_mod, "d20",
-                        lambda rng: (tiradas.append(1), 10)[1])
+    monkeypatch.setattr(enc_mod, "d20", lambda rng: (tiradas.append(1), 10)[1])
     monkeypatch.setattr(
-        enc_mod, "roll_d20",
-        lambda *a, **k: (_ for _ in ()).throw(
-            AssertionError("sin la subclase no se pide ventaja")))
+        enc_mod,
+        "roll_d20",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("sin la subclase no se pide ventaja")),
+    )
     a, b = _pj(name="A"), _pj(name="B")
     enc_mod.roll_initiative([a, b], random.Random(0))
     assert len(tiradas) == 2  # un d20 por combatiente: RNG exacto
@@ -336,20 +336,19 @@ def test_ventaja_y_desventaja_de_iniciativa_se_anulan(monkeypatch):
             return True
 
     tiradas: list = []
-    monkeypatch.setattr(enc_mod, "d20",
-                        lambda rng: (tiradas.append(1), 10)[1])
+    monkeypatch.setattr(enc_mod, "d20", lambda rng: (tiradas.append(1), 10)[1])
     monkeypatch.setattr(
-        enc_mod, "roll_d20",
-        lambda *a, **k: (_ for _ in ()).throw(
-            AssertionError("con ambas fuentes se tira normal")))
+        enc_mod,
+        "roll_d20",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("con ambas fuentes se tira normal")),
+    )
     pj, _ = _champion()
     pj.traits.append(_Ambas())
     enc_mod.roll_initiative([pj], random.Random(0))
     assert len(tiradas) == 1
 
 
-def test_la_desventaja_de_iniciativa_tira_dos_d20_y_toma_el_menor(
-        monkeypatch):
+def test_la_desventaja_de_iniciativa_tira_dos_d20_y_toma_el_menor(monkeypatch):
     from dnd_sim.core.dice import RollMode
     from dnd_sim.engine.combat import encounter as enc_mod
 
@@ -400,8 +399,7 @@ def test_la_ventaja_de_atletismo_se_anula_con_desventaja():
     from dnd_sim.rules.conditions import Condition, apply_condition
 
     pj, _ = _champion()
-    ctx = SimpleNamespace(round=1, combatants=[pj], rng=random.Random(1),
-                           log=None)
+    ctx = SimpleNamespace(round=1, combatants=[pj], rng=random.Random(1), log=None)
     apply_condition(pj, Condition.POISONED, ctx)  # desventaja en pruebas
     res = skill_check(pj, "athletics", 15, random.Random(0))
     assert res.mode == RollMode.NORMAL
@@ -435,6 +433,7 @@ def test_moverse_tras_un_critico_es_dato_sin_efecto():
 
 # --- A5: Additional Fighting Style --------------------------------------------
 
+
 def _fighter(pj) -> FighterFeatures:
     for trait in pj.traits:
         if isinstance(trait, FighterFeatures):
@@ -453,15 +452,13 @@ def test_el_segundo_estilo_difiere_del_primero_y_esta_en_el_pool():
 
 
 def test_kwarg_explicito_de_estilo_adicional_valido():
-    pj, _ = _champion(level=7, fighting_style="Archery",
-                      additional_fighting_style="Defense")
+    pj, _ = _champion(level=7, fighting_style="Archery", additional_fighting_style="Defense")
     assert _fighter(pj).estilos_extra == ["Defense"]
 
 
 def test_kwarg_que_repite_el_primero_da_value_error():
     with pytest.raises(ValueError, match="repite"):
-        _champion(level=7, fighting_style="Archery",
-                  additional_fighting_style="Archery")
+        _champion(level=7, fighting_style="Archery", additional_fighting_style="Archery")
 
 
 def test_kwarg_estilo_inventado_da_value_error():
@@ -470,14 +467,13 @@ def test_kwarg_estilo_inventado_da_value_error():
 
 
 def test_los_dos_estilos_funcionan_a_la_ves():
-    pj, _ = _champion(level=7, fighting_style="Dueling",
-                      additional_fighting_style="Defense")
+    pj, _ = _champion(level=7, fighting_style="Dueling", additional_fighting_style="Defense")
     f = _fighter(pj)
     assert pj.ac == 16
     objetivo = Monster("Bobo", max_hp=60, ac=10, abilities=_abilities())
     daño = f.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE,
-        atk=Attack("Espada", "1d8", ability="str"))
+        pj, objetivo, AttackRange.MELEE, atk=Attack("Espada", "1d8", ability="str")
+    )
     assert daño == 2
 
 
@@ -489,18 +485,15 @@ def test_defense_como_primero_no_duplica_la_ca():
 
 
 def test_por_debajo_del_nivel_7_no_concede_estilo_adicional():
-    pj, _ = _champion(level=6, fighting_style="Archery",
-                      additional_fighting_style="Defense")
+    pj, _ = _champion(level=6, fighting_style="Archery", additional_fighting_style="Defense")
     f = _fighter(pj)
     assert f.estilos_extra == []
     assert pj.ac == 15
 
 
 def test_misma_semilla_elige_el_mismo_segundo_estilo():
-    a, _ = _champion(level=7, fighting_style="Archery",
-                     rng=random.Random(0))
-    b, _ = _champion(level=7, fighting_style="Archery",
-                     rng=random.Random(0))
+    a, _ = _champion(level=7, fighting_style="Archery", rng=random.Random(0))
+    b, _ = _champion(level=7, fighting_style="Archery", rng=random.Random(0))
     assert _fighter(a).estilos_extra == _fighter(b).estilos_extra
 
 
@@ -514,8 +507,8 @@ def test_sin_subclase_no_hay_estilos_extra():
 
 # --- A6: Heroic Rally --------------------------------------------------------
 
-def _rally(level: int = 18, con: int = 16, max_hp: int = 70,
-           hp: int = 30) -> tuple:
+
+def _rally(level: int = 18, con: int = 16, max_hp: int = 70, hp: int = 30) -> tuple:
     pj = _pj(level=level, max_hp=max_hp, abilities=_abilities(con=con))
     pj.hp = hp
     apply_fighter(pj, level=level)

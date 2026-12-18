@@ -1,27 +1,31 @@
 """Tests de la clase Paladín (PHB 2024, sin subclases)."""
+
 from __future__ import annotations
 
 import json
-import random
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import (
-    Attack, PaladinFeatures, apply_paladin, DivineSmiteAction,
-    ChannelDivinityAction, LayOnHandsAction,
+    ChannelDivinityAction,
+    DivineSmiteAction,
+    LayOnHandsAction,
+    PaladinFeatures,
+    apply_paladin,
 )
 from dnd_sim.core.classes import (
-    PALADIN_FEATURES, paladin_extra_attacks_for,
-    paladin_prepared_spells, channel_divinity_uses,
+    PALADIN_FEATURES,
+    channel_divinity_uses,
+    paladin_extra_attacks_for,
+    paladin_prepared_spells,
 )
-from dnd_sim.rules.classes.paladin import features as pal_mod
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
-from helpers import abilities_2 as _abilities, ctx_min as _ctx, pj
+from helpers import abilities_2 as _abilities  # noqa: E402
+from helpers import pj  # noqa: E402
 
 _pj = partial(pj, "gallardo", level=None)
 
@@ -35,13 +39,16 @@ def _trait(pj, level: int) -> PaladinFeatures:
 
 # --- Tablas de clase ---------------------------------------------------------
 
+
 def test_paladin_asi_levels():
     from dnd_sim.core.classes.paladin import PALADIN_ASI_LEVELS
+
     assert PALADIN_ASI_LEVELS == (4, 8, 12, 16)
 
 
 def test_paladin_subclass_levels():
-    from dnd_sim.core.classes.paladin import PALADIN_SUBCLASS_LEVEL, PALADIN_SUBCLASS_FEATURE_LEVELS
+    from dnd_sim.core.classes.paladin import PALADIN_SUBCLASS_FEATURE_LEVELS, PALADIN_SUBCLASS_LEVEL
+
     assert PALADIN_SUBCLASS_LEVEL == 3
     assert PALADIN_SUBCLASS_FEATURE_LEVELS == (3, 6, 10, 14)
 
@@ -65,9 +72,7 @@ def test_paladin_prepared_spells_tabla():
 
 
 def test_features_de_clase_coinciden_con_la_api():
-    datos = json.loads(
-        (FIXTURES / "paladin_levels.json").read_text(encoding="utf-8-sig")
-    )
+    datos = json.loads((FIXTURES / "paladin_levels.json").read_text(encoding="utf-8-sig"))
     for entrada in datos:
         nivel = int(entrada["level"])
         esperadas = tuple(f["name"] for f in entrada["features"])
@@ -75,6 +80,7 @@ def test_features_de_clase_coinciden_con_la_api():
 
 
 # --- apply_paladin -----------------------------------------------------------
+
 
 def test_apply_salvaciones_y_habilidades():
     pj = _pj(level=5)
@@ -109,6 +115,7 @@ def test_apply_anade_trait_y_acciones():
 
 def test_apply_extra_attack_sustituye_ataques():
     from dnd_sim import AttackAction, MultiattackAction
+
     pj = _pj(level=5)
     assert any(isinstance(a, AttackAction) for a in pj.actions)
     apply_paladin(pj)
@@ -162,6 +169,7 @@ def test_apply_improved_divine_smite_nivel_11():
 
 # --- Lay on Hands ------------------------------------------------------------
 
+
 def test_lay_on_hands_cura_y_gasta_pool():
     pj = _pj(level=5)
     trait = apply_paladin(pj)
@@ -182,6 +190,7 @@ def test_lay_on_hands_reset():
 
 # --- Divine Smite ------------------------------------------------------------
 
+
 def test_divine_smite_gasta_slot_y_aplica_dano():
     pj = _pj(level=5)
     apply_paladin(pj)
@@ -195,6 +204,7 @@ def test_divine_smite_gasta_slot_y_aplica_dano():
 
 # --- Channel Divinity --------------------------------------------------------
 
+
 def test_channel_divinity_gasta_uso():
     pj = _pj(level=3)
     apply_paladin(pj)
@@ -205,6 +215,7 @@ def test_channel_divinity_gasta_uso():
 
 
 # --- Divine Sense ------------------------------------------------------------
+
 
 def test_divine_sense_uso_limitado():
     pj = _pj(level=1)
@@ -219,6 +230,7 @@ def test_divine_sense_uso_limitado():
 
 
 # --- Reset -------------------------------------------------------------------
+
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -236,8 +248,10 @@ def test_reset_limpia_estado():
 
 # --- Spellcasting: slots y preparados ----------------------------------------
 
+
 def test_spell_slots_tabla_phb():
     from dnd_sim.core.classes.paladin import PALADIN_SPELL_SLOTS
+
     assert PALADIN_SPELL_SLOTS[1] == (0, 0, 0, 0, 0)
     assert PALADIN_SPELL_SLOTS[2] == (2, 0, 0, 0, 0)
     assert PALADIN_SPELL_SLOTS[5] == (4, 2, 0, 0, 0)
@@ -247,31 +261,23 @@ def test_spell_slots_tabla_phb():
 
 # --- Fighting Styles disponibles ---------------------------------------------
 
+
 def test_fighting_styles_validos():
     from dnd_sim.core.classes.paladin import PALADIN_STYLES
+
     assert set(PALADIN_STYLES) == {
-        "Blessed Warrior", "Defense", "Dueling", "Great Weapon Fighting",
-        "Interception", "Protection", "Two-Weapon Fighting"
+        "Blessed Warrior",
+        "Defense",
+        "Dueling",
+        "Great Weapon Fighting",
+        "Interception",
+        "Protection",
+        "Two-Weapon Fighting",
     }
 
 
 # --- Helpers -----------------------------------------------------------------
 
-from functools import partial
-from types import SimpleNamespace
+from functools import partial  # noqa: E402
+
 _pj = partial(pj, "gallardo", level=None)
-
-
-def _ctx(actor, combatants=None, round_=1):
-    return SimpleNamespace(
-        actor=actor,
-        combatants=combatants or [actor],
-        round=round_,
-        rng=random.Random(0),
-        log=[],
-    )
-
-
-from typing import Any
-from types import SimpleNamespace
-from functools import partial

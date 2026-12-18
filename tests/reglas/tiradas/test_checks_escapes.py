@@ -1,28 +1,39 @@
-﻿"""Pruebas de característica, escape de estados y distancia/cobertura."""
+"""Pruebas de característica, escape de estados y distancia/cobertura."""
+
 import json
 import random
 from collections import Counter
 from pathlib import Path
 
 import pytest
-
 from dnd_sim import (
-    Abilities, Attack, Condition, ConditionEffect, EscapeCheck, Monster,
-    RollMode, apply_condition, ability_check, attack_modifiers,
-    effective_ac, load_monster, resolve_attack_range,
+    Abilities,
+    Attack,
+    Condition,
+    ConditionEffect,
+    EscapeCheck,
+    Monster,
+    RollMode,
+    ability_check,
+    apply_condition,
+    attack_modifiers,
+    effective_ac,
+    load_monster,
+    resolve_attack_range,
 )
-from dnd_sim.model.actions import ActionType
-from dnd_sim.engine.combat import attack_roll, run_combat
-from dnd_sim.rules.conditions import ConditionAction, attempt_escapes
 from dnd_sim.data.escape_parser import parse_escape
-from dnd_sim.rules.roll_modifiers import AttackRange, check_modifiers
+from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.engine.stats import simulate
+from dnd_sim.model.actions import ActionType
+from dnd_sim.rules.conditions import ConditionAction, attempt_escapes
+from dnd_sim.rules.roll_modifiers import AttackRange, check_modifiers
 from dnd_sim.rules.usage import begin_turn
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
+
 
 def _data(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -34,7 +45,8 @@ def _load(monkeypatch, index: str, data=None):
     return load_monster(index)
 
 
-from helpers import ctx_5 as _ctx, pj_guerrero500 as _pj
+from helpers import ctx_5 as _ctx  # noqa: E402
+from helpers import pj_guerrero500 as _pj  # noqa: E402
 
 
 def _duelo(ac: int = 11):
@@ -44,8 +56,7 @@ def _duelo(ac: int = 11):
 
 
 def _ataque(rango: AttackRange = AttackRange.MELEE, damage: str = "1d6") -> Attack:
-    return Attack("Golpe", damage, ability="str", attack_bonus=0, damage_bonus=0,
-                  range_type=rango)
+    return Attack("Golpe", damage, ability="str", attack_bonus=0, damage_bonus=0, range_type=rango)
 
 
 def _tasa_de_impacto(attacker, target, atk, n: int = 20000, seed: int = 99) -> float:
@@ -63,11 +74,11 @@ def _tasa_de_impacto(attacker, target, atk, n: int = 20000, seed: int = 99) -> f
 
 # --- Pruebas de característica ---------------------------------------------- #
 
+
 def test_prueba_de_caracteristica_con_bonus_0_da_50_por_ciento():
     objetivo = _pj()
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 11, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 11, rng).success)
     assert abs(exitos / 20000 - 0.5) <= 0.015, exitos / 20000
 
 
@@ -76,8 +87,7 @@ def test_prueba_con_envenenado_o_aterrorizado_da_desventaja(condition):
     objetivo = _pj()
     apply_condition(objetivo, condition, _ctx())
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 11, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 11, rng).success)
     assert abs(exitos / 20000 - 0.25) <= 0.015, exitos / 20000
 
 
@@ -85,8 +95,7 @@ def test_prueba_con_ventaja_da_75_por_ciento():
     objetivo = _pj()
     objetivo.checks_with_advantage = {"str"}
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 11, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 11, rng).success)
     assert abs(exitos / 20000 - 0.75) <= 0.015, exitos / 20000
 
 
@@ -95,8 +104,7 @@ def test_ventaja_y_desventaja_se_anulan():
     objetivo.checks_with_advantage = {"str"}
     objetivo.checks_with_disadvantage = {"str"}
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 11, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 11, rng).success)
     assert abs(exitos / 20000 - 0.5) <= 0.015, exitos / 20000
 
 
@@ -106,8 +114,7 @@ def test_dos_ventajas_y_una_desventaja_se_anulan():
     apply_condition(objetivo, Condition.POISONED, _ctx())
     objetivo.checks_with_advantage = {"str", "dex"}
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 11, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 11, rng).success)
     assert abs(exitos / 20000 - 0.5) <= 0.015, exitos / 20000
 
 
@@ -122,6 +129,7 @@ def test_sin_autoexito_ni_autofallo_en_pruebas():
         return -30
 
     import dnd_sim.rules.checks as checks_mod
+
     monkey = checks_mod.ability_check_bonus
     checks_mod.ability_check_bonus = _bonus
     try:
@@ -154,9 +162,12 @@ def test_los_flags_de_prueba_son_por_caracteristica():
 
 # --- Escape de estados ------------------------------------------------------ #
 
+
 def test_el_escape_de_la_telaraña_se_parsea_del_texto():
-    desc = ("The target is restrained by webbing. As an action, the restrained "
-            "target can make a DC 12 Strength check, bursting the webbing.")
+    desc = (
+        "The target is restrained by webbing. As an action, the restrained "
+        "target can make a DC 12 Strength check, bursting the webbing."
+    )
     escape = parse_escape(desc, "Giant Spider", "Web")
     assert escape.abilities == ("str",)
     assert escape.dc == 12
@@ -179,7 +190,7 @@ def test_la_telaraña_no_aplica_la_condicion_si_la_salvacion_supera(monkeypatch)
     araña = _load(monkeypatch, "giant-spider")
     web = next(a for a in araña.actions if getattr(a, "name", "") == "Web")
     objetivo = _pj("Objetivo", hp=500)
-    objetivo.save_overrides["dex"] = 30   # supera la CD 13 siempre
+    objetivo.save_overrides["dex"] = 30  # supera la CD 13 siempre
     ctx = _ctx(actor=araña, combatants=[araña, objetivo], rng=random.Random(4))
     web.execute(ctx)
     assert not objetivo.conditions.has(Condition.RESTRAINED)
@@ -239,8 +250,16 @@ def _check_fijo(exito: bool):
     from dnd_sim.rules.checks import CheckResult
 
     def _fake(target, ability, dc, rng, mode=None, ctx=None):
-        return CheckResult(ability=ability, dc=dc, rolls=[10], bonus=0,
-                           total=10, success=exito, mode=RollMode.NORMAL)
+        return CheckResult(
+            ability=ability,
+            dc=dc,
+            rolls=[10],
+            bonus=0,
+            total=10,
+            success=exito,
+            mode=RollMode.NORMAL,
+        )
+
     return _fake
 
 
@@ -345,10 +364,9 @@ def test_el_escape_con_ventaja_condicionada_por_envenenamiento():
     apply_condition(objetivo, Condition.POISONED, _ctx())
     escape = EscapeCheck(abilities=("str",), dc=12, consumes_action=False)
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
-    objetivo.checks_with_advantage = {"str"}   # ventaja + desventaja -> normal
+    objetivo.checks_with_advantage = {"str"}  # ventaja + desventaja -> normal
     rng = random.Random(3)
-    exitos = sum(1 for _ in range(20000)
-                 if ability_check(objetivo, "str", 12, rng).success)
+    exitos = sum(1 for _ in range(20000) if ability_check(objetivo, "str", 12, rng).success)
     assert abs(exitos / 20000 - 0.45) <= 0.02, exitos / 20000
 
 
@@ -370,8 +388,11 @@ def test_una_condicion_sin_salvacion_ni_escape_lanza_value_error():
 
 
 def test_el_fixture_de_la_constriccion_tiene_escape_y_avisa_de_grappled(monkeypatch):
-    data = _data("giant-constrictor-snake") if (
-        FIXTURES / "giant-constrictor-snake.json").exists() else None
+    data = (
+        _data("giant-constrictor-snake")
+        if (FIXTURES / "giant-constrictor-snake.json").exists()
+        else None
+    )
     if data is None:
         pytest.skip("sin fixture de giant-constrictor-snake")
     bruto = next(a for a in data["actions"] if a["name"] == "Constrict")
@@ -397,11 +418,12 @@ def test_el_orden_de_begin_turn_recarga_escape_y_salto():
     apply_condition(objetivo, Condition.RESTRAINED, _ctx(), escape=escape)
     ctx = _ctx(actor=objetivo, combatants=[objetivo], rng=random.Random(2))
     begin_turn(objetivo, ctx)
-    indice_escape = next(i for i, l in enumerate(ctx.log) if "prueba" in l)
+    indice_escape = next(i for i, linea in enumerate(ctx.log) if "prueba" in linea)
     assert indice_escape >= 0
 
 
 # --- Distancia y cobertura -------------------------------------------------- #
+
 
 def test_el_estado_de_distancia_inicial_y_el_reset():
     objetivo = _pj()
@@ -450,7 +472,7 @@ def test_melee_or_ranged_consume_rng_siempre_y_el_estado_lo_sigue():
     for _ in range(20000):
         rango = resolve_attack_range(atk, rng)
         modos[rango] += 1
-        atacante.state.at_range = (rango is AttackRange.RANGED)
+        atacante.state.at_range = rango is AttackRange.RANGED
     assert abs(modos[AttackRange.MELEE] / 20000 - 0.5) <= 0.03, modos
     assert abs(modos[AttackRange.RANGED] / 20000 - 0.5) <= 0.03, modos
 
@@ -505,20 +527,34 @@ def test_la_cobertura_no_cambia_las_salvaciones():
 
 # --- Integración ------------------------------------------------------------ #
 
+
 def test_en_un_combate_la_condicion_con_escape_se_libera_en_el_turno_del_pj():
     enemigo = Monster(
-        name="Tramposo", max_hp=100, ac=10,
+        name="Tramposo",
+        max_hp=100,
+        ac=10,
         abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
-        attacks=[Attack(
-            name="Lazo", damage="1d4", ability="str", proficient=True,
-            attack_bonus=20, damage_bonus=0,
-            condition_riders=[ConditionEffect(
-                condition=Condition.RESTRAINED,
-                save_ability="dex", dc=30, duration_rounds=None,
-                escape=EscapeCheck(abilities=("str",), skills=("athletics",),
-                                   dc=12, consumes_action=False),
-            )],
-        )],
+        attacks=[
+            Attack(
+                name="Lazo",
+                damage="1d4",
+                ability="str",
+                proficient=True,
+                attack_bonus=20,
+                damage_bonus=0,
+                condition_riders=[
+                    ConditionEffect(
+                        condition=Condition.RESTRAINED,
+                        save_ability="dex",
+                        dc=30,
+                        duration_rounds=None,
+                        escape=EscapeCheck(
+                            abilities=("str",), skills=("athletics",), dc=12, consumes_action=False
+                        ),
+                    )
+                ],
+            )
+        ],
     )
     objetivo = _pj("Objetivo", hp=500, ac=5)
     objetivo.abilities = Abilities(str=30, dex=30, con=30, int=30, wis=30, cha=30)

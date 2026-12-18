@@ -35,6 +35,7 @@ Diferencias con la SRD 2014 que condicionan el parser:
 # TODO: el parser es frágil por naturaleza (texto libre): si un hechizo
 se clasifica mal, hay que ajustar el regex correspondiente aquí.
 """
+
 from __future__ import annotations
 
 import re
@@ -46,13 +47,18 @@ from ..model.attack import ExtraDamage
 from ..rules.conditions import Condition, ConditionEffect
 from ..rules.damage import DamageType, parse_damage_type
 from ..rules.saves import normalize_ability
-from ..rules.spells import (Spell, Spellcasting, StateEffect, dado_por_nivel,
-                            duracion_en_rondas, spell_action)
+from ..rules.spells import (
+    Spell,
+    Spellcasting,
+    StateEffect,
+    dado_por_nivel,
+    duracion_en_rondas,
+    spell_action,
+)
 from ..rules.usage import ActionUsage, UsageKind
 from .area_classifier import is_area_action
 from .condition_parser import CONDITION_KEYWORDS
 from .escape_parser import parse_escape
-
 
 # ---------------------------------------------------------------------------
 # Vocabulario del PHB 2024 (expresiones literales de los textos de la API)
@@ -61,71 +67,83 @@ from .escape_parser import parse_escape
 # «1 minute», «1 hour», «1 day» en el tiempo de lanzamiento: no se modela.
 LONG_CASTING_RE = re.compile(r"\b(\d+)\s*(minute|hour|day)s?\b", re.IGNORECASE)
 # «Action», «Bonus Action», «Reaction, which you take...».
-CASTING_TIME_RE = re.compile(
-    r"^\s*(?:\d+\s*)?(bonus action|reaction|action)\b", re.IGNORECASE)
-_ACTION_TYPES = {"bonus action": ActionType.BONUS_ACTION,
-                 "reaction": ActionType.REACTION,
-                 "action": ActionType.ACTION}
+CASTING_TIME_RE = re.compile(r"^\s*(?:\d+\s*)?(bonus action|reaction|action)\b", re.IGNORECASE)
+_ACTION_TYPES = {
+    "bonus action": ActionType.BONUS_ACTION,
+    "reaction": ActionType.REACTION,
+    "action": ActionType.ACTION,
+}
 # «Make a ranged spell attack» / «Make a melee spell attack».
-SPELL_ATTACK_RE = re.compile(r"\b(ranged|melee)\s+spell attack\b",
-                             re.IGNORECASE)
+SPELL_ATTACK_RE = re.compile(r"\b(ranged|melee)\s+spell attack\b", re.IGNORECASE)
 # «a Constitution saving throw» (primera mención del texto).
 SAVE_RE = re.compile(
     r"\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)"
-    r"\s+saving throw", re.IGNORECASE)
+    r"\s+saving throw",
+    re.IGNORECASE,
+)
 # «half as much damage» / «takes half as much damage only».
 HALF_RE = re.compile(r"half as much damage", re.IGNORECASE)
 # «The damage increases by 1d6 for each spell slot level above 1.»
 UPCAST_DAMAGE_RE = re.compile(
-    r"damage increases by (\d+d\d+) for each spell slot level above (\d+)",
-    re.IGNORECASE)
+    r"damage increases by (\d+d\d+) for each spell slot level above (\d+)", re.IGNORECASE
+)
 # «The healing increases by 2d8 for each spell slot level above 1.»
 UPCAST_HEAL_RE = re.compile(
-    r"healing increases by (\d+d\d+) for each spell slot level above (\d+)",
-    re.IGNORECASE)
+    r"healing increases by (\d+d\d+) for each spell slot level above (\d+)", re.IGNORECASE
+)
 # Cantrips: «levels 5 (2d6), 11 (3d6), and 17 (4d6)».
 CANTRIP_UPGRADE_RE = re.compile(
-    r"levels 5 \((\w+)\), 11 \((\w+)\), and 17 \((\w+)\)", re.IGNORECASE)
+    r"levels 5 \((\w+)\), 11 \((\w+)\), and 17 \((\w+)\)", re.IGNORECASE
+)
 # «You create three glowing darts» / «You hurl three fiery rays».
 ELEMENT_RE = re.compile(
-    r"\b(two|three|four|five|six)\s+(?:\w+\s+)?(?:beams|rays|darts|bolts)\b",
-    re.IGNORECASE)
+    r"\b(two|three|four|five|six)\s+(?:\w+\s+)?(?:beams|rays|darts|bolts)\b", re.IGNORECASE
+)
 # «The spell creates two beams at level 5, three beams at level 11, ...»
 ELEMENT_BY_LEVEL_RE = re.compile(
     r"\b(two|three|four|five)\s+(?:\w+\s+)?(?:beams|rays|darts|bolts)"
-    r"\s+at level (\d+)", re.IGNORECASE)
+    r"\s+at level (\d+)",
+    re.IGNORECASE,
+)
 # «Make a separate attack roll for each beam» / «attack for each ray».
 SEPARATE_ELEMENTS_RE = re.compile(
     r"separate attack roll for each|attack for each|"
-    r"roll (?:a|an|the) .{0,40} for each", re.IGNORECASE)
+    r"roll (?:a|an|the) .{0,40} for each",
+    re.IGNORECASE,
+)
 # «have the Charmed condition» / «has the Prone and Incapacitated
 # conditions» / «or fall Prone» / «be knocked prone».
 CONDITION_2024_RE = re.compile(
     r"\b(?:have|has)\s+(?:the\s+)?([a-z]+(?:\s+and\s+[a-z]+)*)\s+conditions?\b"
     r"|\bor fall\s+(\w+)\b"
-    r"|\bbe knocked\s+(\w+)\b", re.IGNORECASE)
+    r"|\bbe knocked\s+(\w+)\b",
+    re.IGNORECASE,
+)
 # Frase con salvación: «saving throw», «On a failed save», «repeats the
 # save», «fails the second save»...
 _SALVACION_EN_FRASE_RE = re.compile(
     r"saving throw|failed save|fails?\b[^.]{0,40}\bsave\b|"
-    r"repeats? the save|that save", re.IGNORECASE)
+    r"repeats? the save|that save",
+    re.IGNORECASE,
+)
 # «the target repeats the save» / «it makes another Wisdom saving throw».
 REPEAT_SAVE_RE = re.compile(
-    r"(?:repeat(?:s)?|makes? another)\s+(?:\w+\s+)?(?:saving throw|save)",
-    re.IGNORECASE)
+    r"(?:repeat(?:s)?|makes? another)\s+(?:\w+\s+)?(?:saving throw|save)", re.IGNORECASE
+)
 # «If the target fails the second save, the target has the Unconscious
 # condition for the duration» (Sleep 2024): escalado de la repetición.
-ESCALATE_RE = re.compile(
-    r"fails the (?:second|repeat)[^.]*?has the (\w+) condition",
-    re.IGNORECASE)
+ESCALATE_RE = re.compile(r"fails the (?:second|repeat)[^.]*?has the (\w+) condition", re.IGNORECASE)
 # «... until the end of your next turn»: la condición dura 1 ronda.
 UNTIL_NEXT_TURN_RE = re.compile(
-    r"until the end of (?:your|its|his|her|their) next turn", re.IGNORECASE)
+    r"until the end of (?:your|its|his|her|their) next turn", re.IGNORECASE
+)
 # «regains a number of Hit Points equal to 2d8 plus your spellcasting
 # ability modifier».
 HEAL_RE = re.compile(
     r"regains (?:a number of )?Hit Points equal to (\d+d\d+)"
-    r"(\s*plus your spellcasting ability modifier)?", re.IGNORECASE)
+    r"(\s*plus your spellcasting ability modifier)?",
+    re.IGNORECASE,
+)
 # «The spell's base damage is 12d6» (Delayed Blast Fireball).
 BASE_DAMAGE_RE = re.compile(r"base damage is (\d+d\d+)", re.IGNORECASE)
 # «A creature takes Fire damage equal to the total accumulated damage»:
@@ -134,17 +152,20 @@ DAMAGE_TYPE_TEXT_RE = re.compile(r"takes (\w+) damage", re.IGNORECASE)
 # «taking 7d8 + 30 Necrotic damage on a failed save» (Finger of Death):
 # daño con salvación sin campo estructurado en la API.
 SAVE_DAMAGE_TEXT_RE = re.compile(
-    r"taking (\d+d\d+)(?:\s*\+\s*(\d+))?\s+(\w+) damage", re.IGNORECASE)
+    r"taking (\d+d\d+)(?:\s*\+\s*(\d+))?\s+(\w+) damage", re.IGNORECASE
+)
 # «A dart deals 1d4 + 1 Force damage to its target» (Magic Missile).
-PER_ELEMENT_DAMAGE_RE = re.compile(
-    r"(\d+)d(\d+)\s*\+\s*(\d+)\s+(\w+)\s+damage", re.IGNORECASE)
+PER_ELEMENT_DAMAGE_RE = re.compile(r"(\d+)d(\d+)\s*\+\s*(\d+)\s+(\w+)\s+damage", re.IGNORECASE)
 # «The spell creates one more dart for each spell slot level above 1.»
 ONE_MORE_ELEMENT_RE = re.compile(
-    r"creates one more \w+ for each spell slot level above (\d+)",
-    re.IGNORECASE)
+    r"creates one more \w+ for each spell slot level above (\d+)", re.IGNORECASE
+)
 # «damage to its target» / «takes 2d8 Fire damage».
-DIRECT_DAMAGE_RE = re.compile(r"damage to (?:its|the) target|"
-                              r"takes? [\w\d+ ]*damage", re.IGNORECASE)
+DIRECT_DAMAGE_RE = re.compile(
+    r"damage to (?:its|the) target|"
+    r"takes? [\w\d+ ]*damage",
+    re.IGNORECASE,
+)
 # «You gain 2d4 + 4 Temporary Hit Points»: no se modelan.
 TEMP_HP_RE = re.compile(r"temporary hit points", re.IGNORECASE)
 
@@ -170,27 +191,50 @@ SPELL_STATES: dict[str, tuple[str, str, bool]] = {
 }
 
 # Marcas de texto para lo que NO se modela (sin daño ni condición).
-CREATE_MARKERS = ("you create", "you conjure", "appear in your hand",
-                  "appear in your hands")
-MOVEMENT_MARKERS = ("speed", "teleport", "dash", "levitate", "push", "pull",
-                    "shove", "knock", "swim", "jump", "walk", "fly",
-                    "flying", "movement", "descent")
+CREATE_MARKERS = ("you create", "you conjure", "appear in your hand", "appear in your hands")
+MOVEMENT_MARKERS = (
+    "speed",
+    "teleport",
+    "dash",
+    "levitate",
+    "push",
+    "pull",
+    "shove",
+    "knock",
+    "swim",
+    "jump",
+    "walk",
+    "fly",
+    "flying",
+    "movement",
+    "descent",
+)
 
 # Gravedad de las condiciones 2024: cuando el texto enumera varias («the
 # Prone and Incapacitated conditions»), se aplica la más grave.
 GRAVEDAD: tuple[str, ...] = (
-    "stunned", "paralyzed", "unconscious", "petrified", "incapacitated",
-    "restrained", "blinded", "prone", "poisoned", "frightened", "charmed")
+    "stunned",
+    "paralyzed",
+    "unconscious",
+    "petrified",
+    "incapacitated",
+    "restrained",
+    "blinded",
+    "prone",
+    "poisoned",
+    "frightened",
+    "charmed",
+)
 
 
 def _avisar(monster_name: str, nombre: str, motivo: str) -> None:
-    warnings.warn(f"[hechizo] {nombre} ({monster_name or 'SRD'}): {motivo}",
-                  stacklevel=2)
+    warnings.warn(f"[hechizo] {nombre} ({monster_name or 'SRD'}): {motivo}", stacklevel=2)
 
 
 # ---------------------------------------------------------------------------
 # Auxiliares de texto
 # ---------------------------------------------------------------------------
+
 
 def _frases(texto: str) -> list[str]:
     """Divide el texto en frases (exige misma frase para salvación+condición)."""
@@ -203,8 +247,7 @@ def _condiciones_de_frase(frase: str) -> list[str]:
     if not match:
         return []
     bruto = match.group(1) or match.group(2) or match.group(3) or ""
-    candidatos = [p.strip().lower()
-                  for p in re.split(r"\s+and\s+", bruto) if p.strip()]
+    candidatos = [p.strip().lower() for p in re.split(r"\s+and\s+", bruto) if p.strip()]
     return [c for c in candidatos if c in CONDITION_KEYWORDS]
 
 
@@ -222,16 +265,14 @@ def _condicion_con_salvacion(texto: str) -> Condition | None:
         candidatos = _condiciones_de_frase(frase)
         if not candidatos:
             continue
-        candidatos.sort(key=lambda c: (GRAVEDAD.index(c) if c in GRAVEDAD
-                                       else len(GRAVEDAD)))
+        candidatos.sort(key=lambda c: GRAVEDAD.index(c) if c in GRAVEDAD else len(GRAVEDAD))
         return Condition(CONDITION_KEYWORDS[candidatos[0]])
     return None
 
 
 def _slot_table(entry: dict) -> dict[str, str]:
     """Tabla {nivel: dados} del objeto ``damage`` (2024: solo slots)."""
-    tabla = (entry.get("damage_at_slot_level")
-             or entry.get("damage_at_character_level") or {})
+    tabla = entry.get("damage_at_slot_level") or entry.get("damage_at_character_level") or {}
     if not isinstance(tabla, dict):
         return {}
     out: dict[str, str] = {}
@@ -252,8 +293,7 @@ def _tipo_de_dano(entries: list) -> str:
     return ""
 
 
-def _tabla_cantrip(base: str, texto: str,
-                   con_base: bool = True) -> dict[str, str]:
+def _tabla_cantrip(base: str, texto: str, con_base: bool = True) -> dict[str, str]:
     """Tabla de escalado de cantrip por **nivel de personaje**."""
     tabla = {"1": base} if con_base else {}
     match = CANTRIP_UPGRADE_RE.search(texto)
@@ -307,8 +347,9 @@ def _sumar_dados(base: str, incremento: str) -> str | None:
     return f"{int(n1) + int(n2)}d{c1}{flat}"
 
 
-def _extender_tabla(tabla: dict[str, str], incremento: str, desde: int,
-                    monster_name: str, nombre: str) -> dict[str, str]:
+def _extender_tabla(
+    tabla: dict[str, str], incremento: str, desde: int, monster_name: str, nombre: str
+) -> dict[str, str]:
     """Extiende la tabla de daño/curación con el upcast del texto."""
     out = {str(k): str(v) for k, v in tabla.items()}
     if str(desde) not in out:
@@ -319,9 +360,11 @@ def _extender_tabla(tabla: dict[str, str], incremento: str, desde: int,
             break
         nuevo = _sumar_dados(previo, incremento)
         if nuevo is None:
-            _avisar(monster_name, nombre,
-                    f"upcast con dados distintos ({previo} + {incremento}): "
-                    "tabla sin extender")
+            _avisar(
+                monster_name,
+                nombre,
+                f"upcast con dados distintos ({previo} + {incremento}): tabla sin extender",
+            )
             break
         out[str(nivel)] = nuevo
     return out
@@ -351,6 +394,7 @@ def _elementos_por_nivel(texto: str, nivel: int) -> int:
 # ---------------------------------------------------------------------------
 # Parser de un hechizo
 # ---------------------------------------------------------------------------
+
 
 def _crear_spell(raw: dict) -> tuple[Spell, str, str, int]:
     nombre = str(raw.get("name") or "")
@@ -390,8 +434,7 @@ def _parse_estado_spell(spell: Spell, estado: tuple | None) -> bool:
     return True
 
 
-def _parse_true_strike(spell: Spell, texto_completo: str,
-                       nivel_lanzador: int) -> bool:
+def _parse_true_strike(spell: Spell, texto_completo: str, nivel_lanzador: int) -> bool:
     if spell.name.lower() != "true strike":
         return False
     spell.kind = "attack"
@@ -399,16 +442,15 @@ def _parse_true_strike(spell: Spell, texto_completo: str,
     spell.damage = "1d8"
     spell.damage_type = "radiant"
     spell.damage_bonus_from_ability = True
-    extra = _dados_hasta(
-        _tabla_cantrip("1d6", texto_completo, con_base=False),
-        nivel_lanzador)
+    extra = _dados_hasta(_tabla_cantrip("1d6", texto_completo, con_base=False), nivel_lanzador)
     if extra:
         spell.extra_damage = [ExtraDamage(extra, DamageType.RADIANT)]
     return True
 
 
-def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                               nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_life_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Life Domain que no encajan en el parseo general."""
     nombre = spell.name.lower()
 
@@ -421,8 +463,8 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
         if match:
             # Higher level: +5 por nivel sobre 2
             spell.heal_table = _extender_tabla(
-                spell.heal_table, match.group(1), int(match.group(2)),
-                "", spell.name)
+                spell.heal_table, match.group(1), int(match.group(2)), "", spell.name
+            )
         spell.heal = dado_por_nivel(spell.heal_table, spell.slot_level)
         spell.elements = 3  # hasta 3 objetivos
         spell.area = False
@@ -447,11 +489,11 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
             match2 = UPCAST_HEAL_RE.search(texto_completo)
             if match2:
                 spell.heal_table = _extender_tabla(
-                    spell.heal_table, match2.group(1), int(match2.group(2)),
-                    "", spell.name)
+                    spell.heal_table, match2.group(1), int(match2.group(2)), "", spell.name
+                )
             spell.heal = dado_por_nivel(
-                spell.heal_table, spell.slot_level,
-                int(getattr(sc, "heal_modifier", 0) or 0))
+                spell.heal_table, spell.slot_level, int(getattr(sc, "heal_modifier", 0) or 0)
+            )
         spell.area = True
         spell.elements = 6  # hasta 6 objetivos
         return True
@@ -484,8 +526,9 @@ def _parse_life_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_arcana_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                 nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_arcana_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Arcana Domain (Magic Missile, Magic Weapon)."""
     nombre = spell.name.lower()
 
@@ -535,10 +578,11 @@ def _parse_arcana_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_forge_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_forge_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Forge Domain.
-    
+
     Hechizos a implementar: Searing Smite, Heat Metal, Elemental Weapon,
     Protection from Energy. Magic Weapon y Wall of Fire ya existen.
     """
@@ -627,12 +671,14 @@ def _parse_forge_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_order_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
-    """Parseo especial para hechizos del Order Domain (Hold Person, Heroism, Slow, Compulsion, Dominate Person, Mass Healing Word)."""
-    from ..core.enums import DamageType, parse_damage_type
+def _parse_order_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
+    """Parseo especial para hechizos del Order Domain:
+    Hold Person, Heroism, Slow, Compulsion, Dominate Person, Mass Healing Word."""
     from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas, REPEAT_SAVE_RE, UNTIL_NEXT_TURN_RE
+    from .spell_parser import REPEAT_SAVE_RE, duracion_en_rondas
+
     nombre = spell.name.lower()
 
     # Hold Person (nivel 2): concentración, paraliza humanoides, salvación SAB repetida
@@ -779,12 +825,10 @@ def _parse_order_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_trickery_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                   nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_trickery_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Trickery Domain (Mirror Image, Blink)."""
-    from ..core.enums import DamageType, parse_damage_type
-    from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas
     nombre = spell.name.lower()
 
     # Mirror Image (nivel 2): concentración, crea duplicados, 75% miss chance en ataques
@@ -812,17 +856,15 @@ def _parse_trickery_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_war_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                              nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_war_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del War Domain.
-    
+
     Hechizos: Shield of Faith, Spiritual Weapon, Crusader's Mantle,
     Spirit Guardians, Freedom of Movement, Stoneskin.
     Divine Favor ya está en SPELL_STATES, Magic Weapon en Arcana Domain.
     """
-    from ..core.enums import DamageType, parse_damage_type
-    from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas
     nombre = spell.name.lower()
 
     # Shield of Faith (nivel 1): bonus action, self, 10 min, concentración, +2 CA
@@ -846,8 +888,8 @@ def _parse_war_domain_spells(spell: Spell, raw: dict, texto_completo: str,
         if match:
             # Higher level: +1d8 por nivel sobre 2
             spell.damage_table = _extender_tabla(
-                spell.damage_table, match.group(1), int(match.group(2)),
-                "", spell.name)
+                spell.damage_table, match.group(1), int(match.group(2)), "", spell.name
+            )
         spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
         spell.action_type = ActionType.BONUS_ACTION
         spell.duration = "1 minute"
@@ -877,15 +919,16 @@ def _parse_war_domain_spells(spell: Spell, raw: dict, texto_completo: str,
         match = UPCAST_DAMAGE_RE.search(texto_completo)
         if match:
             spell.damage_table = _extender_tabla(
-                spell.damage_table, match.group(1), int(match.group(2)),
-                "", spell.name)
+                spell.damage_table, match.group(1), int(match.group(2)), "", spell.name
+            )
         spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
         spell.damage_type = "radiant"
         spell.area = True
         # Radio 15ft (cobertura 1.0 en simulación sin posiciones)
         return True
 
-    # Freedom of Movement (nivel 4): action, self/aliado, 1 hora, inmunidad difficult terrain/restrained
+    # Freedom of Movement (nivel 4): action, self/aliado, 1 hora,
+    # inmunidad difficult terrain/restrained
     if nombre == "freedom of movement":
         spell.kind = "state"
         spell.concentration = False
@@ -910,15 +953,13 @@ def _parse_war_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_grave_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_grave_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Grave Domain.
-    
+
     Hechizos: Ray of Enfeeblement, Vampiric Touch, Blight, Death Ward, Antilife Shell.
     """
-    from ..core.enums import DamageType, parse_damage_type
-    from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas
     nombre = spell.name.lower()
 
     # Ray of Enfeeblement (nivel 2): concentración, 1 min, daño necrótico + penalidad FUE
@@ -1011,16 +1052,14 @@ def _parse_grave_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_peace_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_peace_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Peace Domain.
-    
+
     Hechizos: Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity.
     Heroism y Aid ya están en otros dominios (Order/Life).
     """
-    from ..core.enums import DamageType, parse_damage_type
-    from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas
     nombre = spell.name.lower()
 
     # Sanctuary (nivel 1): bonus action, 1 min, salvación SAB para atacar al protegido
@@ -1066,16 +1105,14 @@ def _parse_peace_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_twilight_domain_spells(spell: Spell, raw: dict, texto_completo: str,
-                                   nivel_lanzador: int, sc: Spellcasting | None) -> bool:
+def _parse_twilight_domain_spells(
+    spell: Spell, raw: dict, texto_completo: str, nivel_lanzador: int, sc: Spellcasting | None
+) -> bool:
     """Parseo especial para hechizos del Twilight Domain.
-    
+
     Hechizos: Moonbeam, See Invisibility, Aura of Vitality, Aura of Life.
     Faerie Fire ya está en SPELL_STATES.
     """
-    from ..core.enums import DamageType, parse_damage_type
-    from ..rules.conditions import Condition, ConditionEffect
-    from .spell_parser import duracion_en_rondas
     nombre = spell.name.lower()
 
     # Moonbeam (nivel 2): concentración, 1 min, daño radiante en área
@@ -1134,8 +1171,14 @@ def _parse_twilight_domain_spells(spell: Spell, raw: dict, texto_completo: str,
     return False
 
 
-def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
-                monster_name: str, nombre: str, nivel_lanzador: int) -> None:
+def _parse_dano(
+    spell: Spell,
+    raw: dict,
+    texto_completo: str,
+    monster_name: str,
+    nombre: str,
+    nivel_lanzador: int,
+) -> None:
     damage = raw.get("damage")
     entries = [damage] if isinstance(damage, dict) else list(damage or [])
     entries = [entry for entry in entries if isinstance(entry, dict)]
@@ -1148,17 +1191,15 @@ def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
             base = tabla_slots.get("0") or tabla_slots.get("1") or ""
             if base:
                 spell.damage_table = _tabla_cantrip(base, texto_completo)
-                spell.damage = dado_por_nivel(
-                    spell.damage_table, nivel_lanzador)
+                spell.damage = dado_por_nivel(spell.damage_table, nivel_lanzador)
         else:
             spell.damage_table = dict(tabla_slots)
             match = UPCAST_DAMAGE_RE.search(texto_completo)
             if match:
                 spell.damage_table = _extender_tabla(
-                    spell.damage_table, match.group(1), int(match.group(2)),
-                    monster_name, nombre)
-            spell.damage = dado_por_nivel(
-                spell.damage_table, spell.slot_level)
+                    spell.damage_table, match.group(1), int(match.group(2)), monster_name, nombre
+                )
+            spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
         return
 
     match = BASE_DAMAGE_RE.search(texto_completo)
@@ -1171,17 +1212,21 @@ def _parse_dano(spell: Spell, raw: dict, texto_completo: str,
     match2 = UPCAST_DAMAGE_RE.search(texto_completo)
     if match2:
         spell.damage_table = _extender_tabla(
-            spell.damage_table, match2.group(1), int(match2.group(2)),
-            monster_name, nombre)
+            spell.damage_table, match2.group(1), int(match2.group(2)), monster_name, nombre
+        )
     spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
 
 
-def _parse_curacion(spell: Spell, texto_completo: str, save_ability: str,
-                    spellcasting: Spellcasting | None,
-                    monster_name: str, nombre: str) -> bool:
+def _parse_curacion(
+    spell: Spell,
+    texto_completo: str,
+    save_ability: str,
+    spellcasting: Spellcasting | None,
+    monster_name: str,
+    nombre: str,
+) -> bool:
     match = HEAL_RE.search(texto_completo)
-    if (not match or save_ability
-            or SPELL_ATTACK_RE.search(texto_completo)):
+    if not match or save_ability or SPELL_ATTACK_RE.search(texto_completo):
         return False
     dados = match.group(1)
     base = f"{dados}+MOD" if match.group(2) else dados
@@ -1190,16 +1235,15 @@ def _parse_curacion(spell: Spell, texto_completo: str, save_ability: str,
     match2 = UPCAST_HEAL_RE.search(texto_completo)
     if match2:
         spell.heal_table = _extender_tabla(
-            spell.heal_table, match2.group(1), int(match2.group(2)),
-            monster_name, nombre)
+            spell.heal_table, match2.group(1), int(match2.group(2)), monster_name, nombre
+        )
     spell.heal = dado_por_nivel(
-        spell.heal_table, spell.slot_level,
-        int(getattr(spellcasting, "heal_modifier", 0) or 0))
+        spell.heal_table, spell.slot_level, int(getattr(spellcasting, "heal_modifier", 0) or 0)
+    )
     return True
 
 
-def _parse_ataque_spell(spell: Spell, texto_completo: str,
-                        nivel_lanzador: int) -> bool:
+def _parse_ataque_spell(spell: Spell, texto_completo: str, nivel_lanzador: int) -> bool:
     match = SPELL_ATTACK_RE.search(texto_completo)
     if not match:
         return False
@@ -1207,29 +1251,26 @@ def _parse_ataque_spell(spell: Spell, texto_completo: str,
     spell.attack_type = match.group(1).lower()
     if SEPARATE_ELEMENTS_RE.search(texto_completo):
         if ELEMENT_BY_LEVEL_RE.search(texto_completo):
-            spell.elements = _elementos_por_nivel(
-                texto_completo, nivel_lanzador)
+            spell.elements = _elementos_por_nivel(texto_completo, nivel_lanzador)
         else:
             spell.elements = _elementos_totales(texto_completo)
     return True
 
 
-def _parse_salvacion_dano(spell: Spell, texto_completo: str,
-                          save_ability: str, half: bool,
-                          monster_name: str, nombre: str) -> bool:
+def _parse_salvacion_dano(
+    spell: Spell, texto_completo: str, save_ability: str, half: bool, monster_name: str, nombre: str
+) -> bool:
     if save_ability and not spell.damage:
         match = SAVE_DAMAGE_TEXT_RE.search(texto_completo)
         if match:
-            base = (f"{match.group(1)}+{match.group(2)}" if match.group(2)
-                    else match.group(1))
+            base = f"{match.group(1)}+{match.group(2)}" if match.group(2) else match.group(1)
             spell.damage_table = {str(spell.slot_level): base}
             match2 = UPCAST_DAMAGE_RE.search(texto_completo)
             if match2:
                 spell.damage_table = _extender_tabla(
-                    spell.damage_table, match2.group(1), int(match2.group(2)),
-                    monster_name, nombre)
-            spell.damage = dado_por_nivel(
-                spell.damage_table, spell.slot_level)
+                    spell.damage_table, match2.group(1), int(match2.group(2)), monster_name, nombre
+                )
+            spell.damage = dado_por_nivel(spell.damage_table, spell.slot_level)
             spell.damage_type = parse_damage_type(match.group(3)).value
     if not save_ability or not spell.damage:
         return False
@@ -1240,9 +1281,13 @@ def _parse_salvacion_dano(spell: Spell, texto_completo: str,
     return True
 
 
-def _parse_condicion_spell(spell: Spell, texto_completo: str,
-                           save_ability: str, estado: tuple,
-                           spellcasting: Spellcasting | None) -> bool:
+def _parse_condicion_spell(
+    spell: Spell,
+    texto_completo: str,
+    save_ability: str,
+    estado: tuple,
+    spellcasting: Spellcasting | None,
+) -> bool:
     if not save_ability:
         return False
     condicion = None
@@ -1252,8 +1297,9 @@ def _parse_condicion_spell(spell: Spell, texto_completo: str,
         condicion = _condicion_con_salvacion(texto_completo)
     if condicion is None:
         return False
-    duracion = (1 if UNTIL_NEXT_TURN_RE.search(texto_completo)
-                else duracion_en_rondas(spell.duration))
+    duracion = (
+        1 if UNTIL_NEXT_TURN_RE.search(texto_completo) else duracion_en_rondas(spell.duration)
+    )
     repite = bool(REPEAT_SAVE_RE.search(texto_completo))
     escala_a = None
     escala_rondas = None
@@ -1284,13 +1330,18 @@ def _parse_condicion_spell(spell: Spell, texto_completo: str,
     return True
 
 
-def _parse_dano_fijo(spell: Spell, texto_completo: str,
-                     save_ability: str, monster_name: str,
-                     nombre: str) -> bool:
+def _parse_dano_fijo(
+    spell: Spell, texto_completo: str, save_ability: str, monster_name: str, nombre: str
+) -> bool:
     match = PER_ELEMENT_DAMAGE_RE.search(texto_completo)
     match2 = ONE_MORE_ELEMENT_RE.search(texto_completo)
-    if (spell.kind or save_ability or not match or not match2
-            or not DIRECT_DAMAGE_RE.search(texto_completo)):
+    if (
+        spell.kind
+        or save_ability
+        or not match
+        or not match2
+        or not DIRECT_DAMAGE_RE.search(texto_completo)
+    ):
         return False
     caras = int(match.group(2))
     plano = int(match.group(3))
@@ -1305,14 +1356,15 @@ def _parse_dano_fijo(spell: Spell, texto_completo: str,
     spell.damage_table = tabla
     spell.damage = dado_por_nivel(tabla, spell.slot_level)
     spell.area = False
-    _avisar(monster_name, nombre,
-            "daño fijo modelado como el total de los elementos "
-            "(se aplica a un solo objetivo)")
+    _avisar(
+        monster_name,
+        nombre,
+        "daño fijo modelado como el total de los elementos (se aplica a un solo objetivo)",
+    )
     return True
 
 
-def _parse_ignorado(spell: Spell, texto_completo: str,
-                     monster_name: str, nombre: str) -> None:
+def _parse_ignorado(spell: Spell, texto_completo: str, monster_name: str, nombre: str) -> None:
     texto_bajo = texto_completo.lower()
     if "illusion" in spell.school.lower():
         motivo = "ilusión sin estado en el rival"
@@ -1325,8 +1377,10 @@ def _parse_ignorado(spell: Spell, texto_completo: str,
     spell.ignored = motivo
     _avisar(monster_name, nombre, motivo)
 
-def parse_spell(raw: dict, monster_name: str = "",
-                spellcasting: Spellcasting | None = None) -> Spell | None:
+
+def parse_spell(
+    raw: dict, monster_name: str = "", spellcasting: Spellcasting | None = None
+) -> Spell | None:
     """Interpreta la ficha de un hechizo del PHB 2024.
 
     Devuelve un :class:`Spell` con el efecto ya interpretado, o ``None`` si
@@ -1396,8 +1450,7 @@ def parse_spell(raw: dict, monster_name: str = "",
         return None
 
     # --- Daño estructurado (objeto `damage` con damage_at_slot_level) ---
-    _parse_dano(spell, raw, texto_completo, monster_name, nombre,
-                 nivel_lanzador)
+    _parse_dano(spell, raw, texto_completo, monster_name, nombre, nivel_lanzador)
 
     match = SAVE_RE.search(texto_completo)
     save_ability = normalize_ability(match.group(1)) if match else ""
@@ -1405,21 +1458,18 @@ def parse_spell(raw: dict, monster_name: str = "",
 
     # (7) Curación por texto («regains ... Hit Points equal to 2d8 plus
     #     your spellcasting ability modifier»). No hay salvación ni ataque.
-    if _parse_curacion(spell, texto_completo, save_ability, sc,
-                       monster_name, nombre):
+    if _parse_curacion(spell, texto_completo, save_ability, sc, monster_name, nombre):
         return spell
     if _parse_ataque_spell(spell, texto_completo, nivel_lanzador):
         return spell
 
-    if _parse_salvacion_dano(spell, texto_completo, save_ability, half,
-                             monster_name, nombre):
+    if _parse_salvacion_dano(spell, texto_completo, save_ability, half, monster_name, nombre):
         return spell
 
     if _parse_condicion_spell(spell, texto_completo, save_ability, estado, sc):
         return spell
 
-    if _parse_dano_fijo(spell, texto_completo, save_ability,
-                        monster_name, nombre):
+    if _parse_dano_fijo(spell, texto_completo, save_ability, monster_name, nombre):
         return spell
 
     _parse_ignorado(spell, texto_completo, monster_name, nombre)
@@ -1429,6 +1479,7 @@ def parse_spell(raw: dict, monster_name: str = "",
 # ---------------------------------------------------------------------------
 # Lanzador y carga de acciones
 # ---------------------------------------------------------------------------
+
 
 def parse_spellcasting(monster_json: dict) -> Spellcasting | None:
     """Datos del lanzador del monstruo (bloque «Spellcasting» del PHB 2024).
@@ -1453,10 +1504,7 @@ def parse_spellcasting(monster_json: dict) -> Spellcasting | None:
             continue
         data = ability.get("spellcasting") or {}
         abilidad = data.get("ability") or {}
-        if isinstance(abilidad, dict):
-            index = abilidad.get("index")
-        else:
-            index = abilidad
+        index = abilidad.get("index") if isinstance(abilidad, dict) else abilidad
         dc = int(data.get("dc") or 10)
         attack_bonus = dc - 8
         ability_mod = None
@@ -1481,8 +1529,7 @@ def parse_spellcasting(monster_json: dict) -> Spellcasting | None:
     return None
 
 
-def _uso_de_entrada(entrada: dict, monster_name: str,
-                    spell: Spell) -> ActionUsage | None:
+def _uso_de_entrada(entrada: dict, monster_name: str, spell: Spell) -> ActionUsage | None:
     """Uso por hechizo del PHB 2024 (sin pools compartidos por nivel).
 
     - Cantrips (nivel 0): ``None`` = usos infinitos.
@@ -1502,14 +1549,16 @@ def _uso_de_entrada(entrada: dict, monster_name: str,
             veces = 0
         if veces > 0:
             return ActionUsage(UsageKind.PER_DAY, veces)
-        _avisar(monster_name, spell.name,
-                "uso «per day» sin veces: se ignora")
+        _avisar(monster_name, spell.name, "uso «per day» sin veces: se ignora")
     return None
 
 
-def build_spell_actions(monster_json: dict, monster_name: str = "",
-                        get_spell: Any = None,
-                        max_spell_level: int | None = None) -> list:
+def build_spell_actions(
+    monster_json: dict,
+    monster_name: str = "",
+    get_spell: Any = None,
+    max_spell_level: int | None = None,
+) -> list:
     """Carga los hechizos del bloque «Spellcasting» del PHB 2024.
 
     Cada entrada de ``spells`` trae su ``level`` (el **slot** con el que la
@@ -1525,6 +1574,7 @@ def build_spell_actions(monster_json: dict, monster_name: str = "",
         return []
     if get_spell is None:
         from .api_client import get_spell as _get
+
         get_spell = _get
     acciones: list = []
     for entrada in spellcasting.spells:
@@ -1532,14 +1582,18 @@ def build_spell_actions(monster_json: dict, monster_name: str = "",
         if max_spell_level is not None and nivel > max_spell_level:
             continue
         url = str(entrada.get("url") or "")
-        indice = (url.rstrip("/").split("/")[-1] if url
-                  else str(entrada.get("name") or "").lower().replace(" ", "-"))
+        indice = (
+            url.rstrip("/").split("/")[-1]
+            if url
+            else str(entrada.get("name") or "").lower().replace(" ", "-")
+        )
         try:
             raw = get_spell(indice)
             spell = parse_spell(raw, monster_name, spellcasting)
         except Exception as exc:  # red, 404, JSON raro...
-            _avisar(monster_name, str(entrada.get("name") or indice),
-                    f"no se ha podido cargar ({exc})")
+            _avisar(
+                monster_name, str(entrada.get("name") or indice), f"no se ha podido cargar ({exc})"
+            )
             continue
         if spell is None:
             continue
@@ -1554,6 +1608,10 @@ def build_spell_actions(monster_json: dict, monster_name: str = "",
 
 
 __all__ = [
-    "parse_spell", "parse_spellcasting", "build_spell_actions",
-    "SPELL_STATES", "LONG_CASTING_RE", "ELEMENT_RE",
+    "parse_spell",
+    "parse_spellcasting",
+    "build_spell_actions",
+    "SPELL_STATES",
+    "LONG_CASTING_RE",
+    "ELEMENT_RE",
 ]

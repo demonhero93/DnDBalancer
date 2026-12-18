@@ -2,18 +2,21 @@
 
 Valida:
 - Conjuros extra (Horizon Walker Magic)
-- Detect Portal (nivel 3: acción, detecta portales a 1 milla)
-- Planar Warrior (nivel 3: bonus action, 1/turno: arma hace daño fuerza + 1d8 fuerza, rango 30 ft si cuerpo a cuerpo)
-- Ethereal Step (nivel 7: bonus action, etherealness sin slot 1/descanso largo, termina al final del turno)
-- Distant Strike (nivel 11: acción de ataque: teletransporta hasta 10 pies antes de cada ataque, si ataca 2+ criaturas distintas, 1 ataque extra vs tercera)
-- Spectral Defense (nivel 15: reacción al ser impactado: resistencia a todo daño hasta inicio de siguiente turno)
+- Detect Portal (nivel 3: acción, detecta portales a 1 milla)  # noqa: E501
+- Planar Warrior (nivel 3: bonus action, 1/turno: arma hace daño fuerza + 1d8 fuerza, rango 30
+ft si cuerpo a cuerpo)
+- Ethereal Step (nivel 7: bonus action, etherealness sin slot 1/descanso largo, termina al
+final del turno)
+- Distant Strike (nivel 11: acción de ataque: teletransporta hasta 10 pies antes de cada
+ataque, si ataca 2+ criaturas distintas, 1 ataque extra vs tercera)
+- Spectral Defense (nivel 15: reacción al ser impactado: resistencia a todo daño hasta inicio
+de siguiente turno)
 """
-import pytest
 
-from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
+from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
+from dnd_sim.core.enums import DamageType
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
-from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
@@ -24,15 +27,25 @@ def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
         ac=14,
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
-        attacks=[Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing")],
+        attacks=[
+            Attack(
+                name="Longbow",
+                damage="1d8",
+                ability="dex",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.RANGED,
+                damage_type="piercing",
+            )
+        ],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
     import random
-    ctx = type('MockCtx', (), {})()
+
+    ctx = type("MockCtx", (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     return ctx
@@ -206,12 +219,23 @@ class TestPlanarWarrior:
         trait._planar_warrior_active = True
 
         target = PlayerCharacter(
-            name="Target", max_hp=20, ac=12, level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[]
+            name="Target",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
         )
 
-        attack = Attack(name="Longsword", damage="1d8", ability="str", proficient=True,
-                        attack_bonus=5, range_type=AttackRange.MELEE, damage_type="slashing")
+        attack = Attack(
+            name="Longsword",
+            damage="1d8",
+            ability="str",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.MELEE,
+            damage_type="slashing",
+        )
 
         ctx = _make_mock_ctx()
 
@@ -234,13 +258,27 @@ class TestPlanarWarrior:
         trait._planar_warrior_active = True
 
         # Arma cuerpo a cuerpo
-        melee_attack = Attack(name="Longsword", damage="1d8", ability="str", proficient=True,
-                              attack_bonus=5, range_type=AttackRange.MELEE, damage_type="slashing")
+        melee_attack = Attack(
+            name="Longsword",
+            damage="1d8",
+            ability="str",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.MELEE,
+            damage_type="slashing",
+        )
         assert trait.planar_warrior_range_bonus(melee_attack) == 30
 
         # Arma a distancia
-        ranged_attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                               attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        ranged_attack = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
         assert trait.planar_warrior_range_bonus(ranged_attack) == 0
 
 
@@ -331,8 +369,22 @@ class TestDistantStrike:
         factory = get_ranger_subclass("horizon_walker")
         trait = factory(pj, 11)
 
-        target1 = PlayerCharacter(name="T1", max_hp=20, ac=12, level=1, abilities=Abilities(10,10,10,10,10,10), attacks=[])
-        target2 = PlayerCharacter(name="T2", max_hp=20, ac=12, level=1, abilities=Abilities(10,10,10,10,10,10), attacks=[])
+        target1 = PlayerCharacter(
+            name="T1",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
+        )
+        target2 = PlayerCharacter(
+            name="T2",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
+        )
 
         ctx = _make_mock_ctx()
 
@@ -351,8 +403,22 @@ class TestDistantStrike:
         factory = get_ranger_subclass("horizon_walker")
         trait = factory(pj, 11)
 
-        target1 = PlayerCharacter(name="T1", max_hp=20, ac=12, level=1, abilities=Abilities(10,10,10,10,10,10), attacks=[])
-        target2 = PlayerCharacter(name="T2", max_hp=20, ac=12, level=1, abilities=Abilities(10,10,10,10,10,10), attacks=[])
+        target1 = PlayerCharacter(
+            name="T1",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
+        )
+        target2 = PlayerCharacter(
+            name="T2",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
+        )
 
         ctx = _make_mock_ctx()
 
@@ -378,7 +444,14 @@ class TestDistantStrike:
         factory = get_ranger_subclass("horizon_walker")
         trait = factory(pj, 11)
 
-        target1 = PlayerCharacter(name="T1", max_hp=20, ac=12, level=1, abilities=Abilities(10,10,10,10,10,10), attacks=[])
+        target1 = PlayerCharacter(
+            name="T1",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
+        )
 
         ctx = _make_mock_ctx()
         trait.on_distant_strike_attack(target1, ctx)
@@ -465,12 +538,17 @@ class TestSpectralDefense:
         trait = factory(pj, 15)
 
         attacker = PlayerCharacter(
-            name="Attacker", max_hp=20, ac=14, level=5,
-            abilities=Abilities(14, 14, 14, 10, 10, 10), attacks=[]
+            name="Attacker",
+            max_hp=20,
+            ac=14,
+            level=5,
+            abilities=Abilities(14, 14, 14, 10, 10, 10),
+            attacks=[],
         )
 
         ctx = _make_mock_ctx()
         import random
+
         ctx.rng = random.Random(1)  # Semilla que da True en pick
 
         result = trait.on_attacked(attacker, ctx, ctx.rng)

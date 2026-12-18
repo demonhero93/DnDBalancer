@@ -1,18 +1,18 @@
-﻿"""Áreas de efecto: selección de objetivos y daño compartido."""
+"""Áreas de efecto: selección de objetivos y daño compartido."""
+
 import random
 from collections import Counter
 from pathlib import Path
 
-
 from dnd_sim.core.abilities import Abilities
-from dnd_sim.model.actions import ActionType
-from dnd_sim.rules.area import AreaSaveAction, AreaTargeting, select_area_targets
-from dnd_sim.model.combatant import Monster
-from dnd_sim.core.randomness import sample
-from dnd_sim.rules.saves import SaveDamage, SaveResult
 from dnd_sim.core.dice import RollMode
-
-from helpers import ctx_combat as _ctx, pj_area as _pj
+from dnd_sim.core.randomness import sample
+from dnd_sim.model.actions import ActionType
+from dnd_sim.model.combatant import Monster
+from dnd_sim.rules.area import AreaSaveAction, AreaTargeting, select_area_targets
+from dnd_sim.rules.saves import SaveDamage, SaveResult
+from helpers import ctx_combat as _ctx
+from helpers import pj_area as _pj
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
@@ -26,13 +26,15 @@ def _npc(name: str = "Cebo", hp: int = 100) -> Monster:
 
 def _area_action(effect, targeting=None, name="Aliento de fuego") -> AreaSaveAction:
     return AreaSaveAction(
-        name=name, effect=effect,
+        name=name,
+        effect=effect,
         targeting=targeting or AreaTargeting(),
         action_type=ActionType.ACTION,
     )
 
 
 # --- randomness.sample ----------------------------------------------------- #
+
 
 def test_sample_devuelve_todos_sin_consumir_rng():
     rng = random.Random(1)
@@ -57,6 +59,7 @@ def test_sample_k_menor_devuelve_distintos_y_uniformes():
 
 
 # --- Selección de objetivos ------------------------------------------------ #
+
 
 def test_k_uniforme_entre_1_y_el_numero_de_objetivos():
     rng = random.Random(11)
@@ -143,19 +146,24 @@ def test_nunca_se_eligen_aliados_lanzador_ni_muertos():
 
 # --- Daño compartido ------------------------------------------------------- #
 
+
 def _save_forzado(monkeypatch, exitos):
     from dnd_sim.rules import saves as saves_mod
 
     llamadas = {"n": 0}
 
-    def fake_saving_throw(target, ability, dc, rng, mode=None, *,
-                          kind=None, magical=False, **kw):
+    def fake_saving_throw(target, ability, dc, rng, mode=None, *, kind=None, magical=False, **kw):
         index = llamadas["n"]
         llamadas["n"] += 1
         exito = exitos[index] if index < len(exitos) else exitos[-1]
         return SaveResult(
-            ability=ability, dc=dc, rolls=[10], bonus=0, total=10,
-            success=exito, mode=RollMode.NORMAL,
+            ability=ability,
+            dc=dc,
+            rolls=[10],
+            bonus=0,
+            total=10,
+            success=exito,
+            mode=RollMode.NORMAL,
         )
 
     monkeypatch.setattr(saves_mod, "saving_throw", fake_saving_throw)
@@ -168,9 +176,10 @@ def test_el_dano_se_tira_una_sola_vez_y_se_comparte(monkeypatch):
     pjs = [_pj("PJ0"), _pj("PJ1")]
     actor = _npc()
     ctx = _ctx(actor, [actor] + pjs, random.Random(2))
-    accion = _area_action(SaveDamage(ability="dex", dc=10, damage="10",
-                                     damage_type="fire", on_success="half"),
-                          targeting=AreaTargeting(min_targets=2, max_targets=2))
+    accion = _area_action(
+        SaveDamage(ability="dex", dc=10, damage="10", damage_type="fire", on_success="half"),
+        targeting=AreaTargeting(min_targets=2, max_targets=2),
+    )
     actor.actions = [accion]
 
     tiradas = {"n": 0}
@@ -195,9 +204,10 @@ def test_la_resistencia_se_aplica_solo_a_quien_la_tiene(monkeypatch):
     pjs = [_pj("PJ0"), _pj("PJ1", resistances={"fire"})]
     actor = _npc()
     ctx = _ctx(actor, [actor] + pjs, random.Random(2))
-    accion = _area_action(SaveDamage(ability="dex", dc=10, damage="10",
-                                     damage_type="fire", on_success="none"),
-                          targeting=AreaTargeting(min_targets=2, max_targets=2))
+    accion = _area_action(
+        SaveDamage(ability="dex", dc=10, damage="10", damage_type="fire", on_success="none"),
+        targeting=AreaTargeting(min_targets=2, max_targets=2),
+    )
     actor.actions = [accion]
 
     monkeypatch.setattr(area_mod, "roll_dice", lambda expr, rng, crit=False: 20)
@@ -216,9 +226,10 @@ def test_damage_taken_se_dispara_una_vez_por_objetivo(monkeypatch):
     pjs = [_pj("PJ0"), _pj("PJ1")]
     actor = _npc()
     ctx = _ctx(actor, [actor] + pjs, random.Random(2))
-    accion = _area_action(SaveDamage(ability="dex", dc=10, damage="10",
-                                     damage_type="fire", on_success="none"),
-                          targeting=AreaTargeting(min_targets=2, max_targets=2))
+    accion = _area_action(
+        SaveDamage(ability="dex", dc=10, damage="10", damage_type="fire", on_success="none"),
+        targeting=AreaTargeting(min_targets=2, max_targets=2),
+    )
     actor.actions = [accion]
 
     monkeypatch.setattr(area_mod, "roll_dice", lambda expr, rng, crit=False: 10)
@@ -241,8 +252,9 @@ def test_el_orden_del_rng_es_estable_con_semilla():
         objetivos = [_pj(f"PJ{i}") for i in range(3)]
         act = _npc()
         ctx = _ctx(act, [act] + objetivos, random.Random(99))
-        accion = _area_action(SaveDamage(ability="dex", dc=10, damage="2d6",
-                                         damage_type="fire", on_success="half"))
+        accion = _area_action(
+            SaveDamage(ability="dex", dc=10, damage="2d6", damage_type="fire", on_success="half")
+        )
         act.actions = [accion]
         accion.execute(ctx)
         return [o.hp for o in objetivos], list(ctx.log)

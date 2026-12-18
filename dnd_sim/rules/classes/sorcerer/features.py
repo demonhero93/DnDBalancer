@@ -24,43 +24,34 @@ Decisiones de simulación documentadas:
 - **Sorcerous Restoration** (nivel 20): al terminar descanso corto, recupera
   hasta mitad nivel (redondeo abajo) puntos de hechicería, 1/descanso largo.
 """
+
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from ....core.classes.base_caster import FullCaster
 from ....core.classes.sorcerer import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    METAMAGIC_COSTS,
+    METAMAGIC_KNOWN,
+    MIN_LEVEL,
     SORCERER_ASI_LEVELS,
     SORCERER_EPIC_BOON_LEVEL,
     SORCERER_SAVES,
     SORCERER_SKILLS,
-    SORCERER_SUBCLASS_LEVEL,
-    SORCERER_SUBCLASS_FEATURE_LEVELS,
-    sorcerer_cantrips_known,
-    sorcerer_prepared_spells,
     SORCERY_POINTS_BY_LEVEL,
-    METAMAGIC_COSTS,
-    METAMAGIC_KNOWN,
     SPELL_SLOT_COST,
     max_creatable_slot_level,
     slot_to_sorcery_points,
     sorcerous_restoration_points,
-    spell_save_dc,
-    spell_attack_bonus,
-    _proficiency_bonus,
 )
-from ....core.dice import roll_dice
 from ....core.log import log_line as _log_line
-from ....core.randomness import pick, sample
+from ....core.randomness import sample
 from ....core.skills import normalize_skill
-from ....core.spellcasting import SpellcastingDef
-from ....core.classes.base_caster import FullCaster
 from ...spells import aplicar_lanzamiento
-from ...traits.base import Trait
-from ..common import _de, _es_aliado_vivo, asignar_maestrias
+from ..common import asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
 
@@ -115,7 +106,9 @@ class SorcererFeatures(FullCaster):
             return
         self.sorcery_points_current = self.sorcery_points_max
         self.sorcerous_restoration_used = False
-        _log_line(ctx, f"{self.owner.name} recupera todos los Puntos de Hechicería (descanso largo)")
+        _log_line(
+            ctx, f"{self.owner.name} recupera todos los Puntos de Hechicería (descanso largo)"
+        )
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
         """Sorcerous Restoration (nivel 20): recupera hasta nivel//2 puntos."""
@@ -124,11 +117,13 @@ class SorcererFeatures(FullCaster):
         if self.sorcerous_restoration and not self.sorcerous_restoration_used:
             recovered = sorcerous_restoration_points(self.level)
             self.sorcery_points_current = min(
-                self.sorcery_points_max,
-                self.sorcery_points_current + recovered
+                self.sorcery_points_max, self.sorcery_points_current + recovered
             )
             self.sorcerous_restoration_used = True
-            _log_line(ctx, f"{self.owner.name} recupera {recovered} Puntos de Hechicería (Sorcerous Restoration)")
+            _log_line(
+                ctx,
+                f"{self.owner.name} recupera {recovered} Puntos de Hechicería (Sorcerous Restoration)",  # noqa: E501
+            )
 
     def can_apply_metamagic(self, metamagic: str) -> bool:
         """True si conoce la metamagia."""
@@ -143,7 +138,7 @@ class SorcererFeatures(FullCaster):
 
     def create_spell_slot(self, slot_level: int) -> bool:
         """Font of Magic: crea slot gastando puntos (Action).
-        
+
         Coste según SPELL_SLOT_COST. Máx nivel = proficiency bonus.
         """
         if slot_level > max_creatable_slot_level(self.level):
@@ -153,13 +148,12 @@ class SorcererFeatures(FullCaster):
 
     def convert_slot_to_points(self, slot_level: int) -> int:
         """Font of Magic: convierte slot gastado en puntos (Bonus Action).
-        
+
         Gana 1 punto por nivel de slot.
         """
         gained = slot_to_sorcery_points(slot_level)
         self.sorcery_points_current = min(
-            self.sorcery_points_max,
-            self.sorcery_points_current + gained
+            self.sorcery_points_max, self.sorcery_points_current + gained
         )
         return gained
 
@@ -204,13 +198,14 @@ def _elegir_metamagic(pj, level: int, metamagic, rng) -> list[str]:
         elegidas = []
         for m in metamagic:
             if m not in METAMAGIC_COSTS:
-                raise ValueError(f"Metamagia desconocida: {m!r}. Válidas: {sorted(METAMAGIC_COSTS)}")
+                raise ValueError(
+                    f"Metamagia desconocida: {m!r}. Válidas: {sorted(METAMAGIC_COSTS)}"
+                )
             if m not in elegidas:
                 elegidas.append(m)
         if len(elegidas) > cupo:
             raise ValueError(
-                f"Metamagic permite {cupo} opciones en nivel {level}: "
-                f"{len(elegidas)} indicadas."
+                f"Metamagic permite {cupo} opciones en nivel {level}: {len(elegidas)} indicadas."
             )
         return elegidas
     if cupo > 0:
@@ -218,8 +213,9 @@ def _elegir_metamagic(pj, level: int, metamagic, rng) -> list[str]:
     return []
 
 
-def apply_sorcerer(pj, skills=(), level=None, rng=None, metamagic=(),
-                   origin_spells=(), lista=None) -> SorcererFeatures:
+def apply_sorcerer(
+    pj, skills=(), level=None, rng=None, metamagic=(), origin_spells=(), lista=None
+) -> SorcererFeatures:
     """Aplica la clase Hechicero a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Destreza y Carisma, 2 habilidades
@@ -230,28 +226,23 @@ def apply_sorcerer(pj, skills=(), level=None, rng=None, metamagic=(),
     - ``origin_spells``: lista de índices de hechizos de origen (subclase).
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
-    from .actions import MetamagicAction, FontOfMagicAction
     from . import SORCERER_SPELLS
+    from .actions import FontOfMagicAction, MetamagicAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = (
-        set(pj.save_proficiencies or set()) | set(SORCERER_SAVES)
-    )
+    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(SORCERER_SAVES)
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = (
-        set(pj.skill_proficiencies or set()) | set(elegidas)
-    )
+    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
 
     trait = SorcererFeatures(name="Hechicero", level=lvl)
     trait.owner = pj
     trait.skills_chosen = elegidas
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
-    trait.maestrias = asignar_maestrias(
-        pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Font of Magic
     trait.sorcery_points_max = SORCERY_POINTS_BY_LEVEL.get(lvl, 0)
@@ -259,19 +250,23 @@ def apply_sorcerer(pj, skills=(), level=None, rng=None, metamagic=(),
 
     # Metamagic
     trait.metamagic_known = _elegir_metamagic(
-        pj, lvl, metamagic, rng if rng is not None else _RNG_CREACION)
+        pj, lvl, metamagic, rng if rng is not None else _RNG_CREACION
+    )
 
     # Sorcerous Restoration
     trait.sorcerous_restoration = lvl >= 20
 
     # Spellcasting (nivel 1): lanzador completo con CHA, lista sorcerer.
     from dnd_sim.data.class_spells import load_class_spell_list
+
     spell_list = lista if lista is not None else load_class_spell_list("sorcerer")
     aplicar_lanzamiento(pj, lvl, SORCERER_SPELLS, spell_list, rng=rng)
 
     # Acciones bonus por nivel
     acciones = []
-    if lvl >= 2:  # Font of Magic + Metamagic (en pj.actions; execute tolera candidate=None para el motor)
+    if (
+        lvl >= 2
+    ):  # Font of Magic + Metamagic (en pj.actions; execute tolera candidate=None para el motor)
         acciones.append(FontOfMagicAction())
         acciones.append(MetamagicAction())
 
@@ -286,9 +281,10 @@ def _añadir_hechizos_origen(
     nivel: int,
     lista_clase: Any,
     origin_spells: list[str],
-) -> None:
-    """Añade hechizos de origen hechicero a preparados (siempre preparados, no cuentan contra límite).
-    
+) -> None:  # noqa: E501
+    """Añade hechizos de origen hechicero a preparados (siempre preparados, no cuentan contra
+    límite).
+
     Similar a _añadir_hechizos_escuela para Wizard.
     """
     from ...spells import hechizo_soportado
@@ -299,14 +295,14 @@ def _añadir_hechizos_origen(
 
     # Construir mapa índice -> spell para O(1) lookup
     spell_map = {
-        getattr(s, "index", None): s
-        for s in lista_clase
-        if getattr(s, "index", None) is not None
+        getattr(s, "index", None): s for s in lista_clase if getattr(s, "index", None) is not None
     }
 
     # Índices ya preparados para O(1) check
     prepared_indices = {getattr(s, "index", None) for s in caster.preparados}
-    action_spell_indices = {getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)}
+    action_spell_indices = {
+        getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)
+    }
 
     for idx in origin_spells:
         if idx in prepared_indices:

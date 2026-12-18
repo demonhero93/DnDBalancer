@@ -1,21 +1,13 @@
 """Tests del Grave Domain (Dominio de la Tumba, XGE 2014 / TCE 2021)."""
 
 import pytest
-
+from dnd_sim.core.abilities import Abilities
 from dnd_sim.core.classes import (
-    CLERIC_SUBCLASS_LEVEL,
-    MAX_LEVEL,
-    MIN_LEVEL,
     GRAVE_DOMAIN_SPELLS,
 )
+from dnd_sim.model.combatant import PlayerCharacter
 from dnd_sim.rules.classes.cleric import apply_cleric
 from dnd_sim.rules.classes.cleric.subclasses.grave import GraveFeatures, apply_grave
-from dnd_sim.rules.classes.base import apply_class
-from dnd_sim.rules.classes.cleric.features import ClericFeatures
-from dnd_sim.model.combatant import PlayerCharacter
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.core.spellcasting import SpellcastingDef
-from tests.helpers import pj_clerigo
 
 
 def _pj_base(nivel: int = 3) -> PlayerCharacter:
@@ -117,6 +109,7 @@ class TestGraveDomainEsqueleto:
     def test_cleric_class_registro_grave_domain(self):
         """CLERIC_CLASS tiene grave en subclasses."""
         from dnd_sim.rules.classes.cleric import CLERIC_CLASS
+
         assert "grave" in CLERIC_CLASS.subclasses
         sub = CLERIC_CLASS.subclasses["grave"]
         assert sub.name == "Grave Domain"
@@ -142,18 +135,23 @@ class TestGraveDomainCircleOfMortality:
 
     def test_circle_of_mortality_max_roll_objetivo_a_0_pg(self):
         """Con Circle of Mortality, curación a objetivo a 0 PG usa max roll."""
-        from dnd_sim.rules.spells.effects import HealEffect
         import random
+
+        from dnd_sim.rules.spells.effects import HealEffect
 
         # Crear caster con GraveFeatures
         pj = _pj_base(nivel=3)
         apply_cleric(pj, level=3, lista=[])
-        trait = apply_grave(pj, level=3, lista=[])
+        apply_grave(pj, level=3, lista=[])
 
         # Objetivo a 0 PG
         objetivo = PlayerCharacter(
-            name="Objetivo", max_hp=30, ac=15, proficiency=2,
-            abilities=Abilities(), attacks=[],
+            name="Objetivo",
+            max_hp=30,
+            ac=15,
+            proficiency=2,
+            abilities=Abilities(),
+            attacks=[],
         )
         objetivo.hp = 0
 
@@ -167,17 +165,22 @@ class TestGraveDomainCircleOfMortality:
 
     def test_circle_of_mortality_normal_roll_objetivo_sano(self):
         """Con Circle of Mortality, curación a objetivo sano usa tirada normal."""
-        from dnd_sim.rules.spells.effects import HealEffect
         import random
+
+        from dnd_sim.rules.spells.effects import HealEffect
 
         pj = _pj_base(nivel=3)
         apply_cleric(pj, level=3, lista=[])
-        trait = apply_grave(pj, level=3, lista=[])
+        apply_grave(pj, level=3, lista=[])
 
         # Objetivo con PG > 0
         objetivo = PlayerCharacter(
-            name="Objetivo", max_hp=30, ac=15, proficiency=2,
-            abilities=Abilities(), attacks=[],
+            name="Objetivo",
+            max_hp=30,
+            ac=15,
+            proficiency=2,
+            abilities=Abilities(),
+            attacks=[],
         )
         objetivo.hp = 15
 
@@ -187,7 +190,9 @@ class TestGraveDomainCircleOfMortality:
         # Debe tirar normalmente (no max roll)
         cantidad = effect.amount(rng, caster=pj, target=objetivo)
         # Con seed 42, 2d8 + 3 = ? (no verificamos valor exacto, solo que no es max)
-        assert cantidad != 19 or rng.randint(1, 8) + rng.randint(1, 8) + 3 == 19  # permitir coincidencia
+        assert (
+            cantidad != 19 or rng.randint(1, 8) + rng.randint(1, 8) + 3 == 19
+        )  # permitir coincidencia
 
 
 class TestGraveDomainEyesOfTheGrave:
@@ -215,6 +220,7 @@ class TestGraveDomainEyesOfTheGrave:
             combatants = []
 
         import random
+
         rng = random.Random(42)
         assert trait.can_use_eyes_of_the_grave(Ctx(), rng) is False
 
@@ -224,12 +230,15 @@ class TestGraveDomainEyesOfTheGrave:
         apply_cleric(pj, level=3, lista=[])
         trait = apply_grave(pj, level=3, lista=[])
         from dnd_sim.rules.conditions import Condition, apply_condition
+
         class Ctx:
             combatants = []
+
         ctx = Ctx()
         apply_condition(pj, Condition.INCAPACITATED, ctx)
 
         import random
+
         rng = random.Random(42)
         assert trait.can_use_eyes_of_the_grave(ctx, rng) is False
 
@@ -239,11 +248,10 @@ class TestGraveDomainPathToTheGrave:
 
     def test_path_to_the_grave_requiere_canalizar_divinidad(self):
         """Path to the Grave gasta un uso de Canalizar Divinidad."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        from dnd_sim.model.attack import Attack
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=3)
         apply_cleric(pj, level=3, lista=[])
@@ -251,8 +259,12 @@ class TestGraveDomainPathToTheGrave:
 
         # Enemigo
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -280,12 +292,13 @@ class TestGraveDomainPathToTheGrave:
 
     def test_path_to_the_grave_vulnerabilidad_dobla_daño(self):
         """Al impactar al objetivo maldito, la vulnerabilidad duplica el daño."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
-        from dnd_sim.model.attack import Attack
-        from dnd_sim.engine.combat import run_combat
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.engine.combat import run_combat
+        from dnd_sim.model.attack import Attack
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=3)
         apply_cleric(pj, level=3, lista=[])
@@ -293,18 +306,24 @@ class TestGraveDomainPathToTheGrave:
 
         # Aliado que ataca
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(str=16), attacks=[
-                Attack("Espada", "1d8", "str", "melee", attack_bonus=5, damage_bonus=3)
-            ], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(str=16),
+            attacks=[Attack("Espada", "1d8", "str", "melee", attack_bonus=5, damage_bonus=3)],
+            combatant_type="PLAYER",
         )
         aliado.hp = 30
         aliado.hostile = False
 
         # Enemigo
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=12,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=12,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -312,10 +331,8 @@ class TestGraveDomainPathToTheGrave:
         ctx = contexto(pj, [aliado, enemigo], seed=42)
         rng = ctx.rng
 
-        rasgo_base = None
         for t in pj.traits:
             if t.__class__.__name__ == "ClericFeatures":
-                rasgo_base = t
                 break
 
         # Usar Path to the Grave (acción del Clérigo)
@@ -323,8 +340,7 @@ class TestGraveDomainPathToTheGrave:
 
         # Ahora el aliado ataca al enemigo
         # Forzar ataque que impacta (seed 42)
-        from dnd_sim.engine.combat.attack import attack_roll
-        atk = aliado.attacks[0]
+        aliado.attacks[0]
         # Simular ataque manualmente para verificar vulnerabilidad
         # El attack_roll internamente llama a after_attack_roll y after_dealing_hit
 
@@ -335,7 +351,7 @@ class TestGraveDomainPathToTheGrave:
         # No podemos predecir el RNG exacto, pero verificamos que se loguea
         # Ejecutar una ronda de combate simple
         rng_combat = random.Random(123)
-        resultado = run_combat([pj, aliado, enemigo], rng_combat, max_rounds=2)
+        run_combat([pj, aliado, enemigo], rng_combat, max_rounds=2)
         # El test principal es que no falle; la verificación de daño doble
         # se hace en test de integración más abajo
 
@@ -362,12 +378,12 @@ class TestGraveDomainSentinelAtDeathsDoor:
 
     def test_sentinel_convierte_critico_en_normal(self):
         """Sentinel convierte un crítico en golpe normal y anula efectos de crítico."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+        import random
+
         from dnd_sim.core.abilities import Abilities
         from dnd_sim.model.attack import Attack
-        from dnd_sim.rules.conditions import Condition
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=6)
         apply_cleric(pj, level=6, lista=[])
@@ -375,29 +391,34 @@ class TestGraveDomainSentinelAtDeathsDoor:
 
         # Enemigo con ataque que hace crítico natural 20
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(str=10), attacks=[
-                Attack("Golpe", "1d6", "str", "melee", attack_bonus=5)
-            ], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(str=10),
+            attacks=[Attack("Golpe", "1d6", "str", "melee", attack_bonus=5)],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
 
         ctx = contexto(pj, [enemigo], seed=42)
+
         # RNG que siempre elige "si" en pick (index 1)
         class RngSi(random.Random):
             def randrange(self, n):
                 return 1 if n > 1 else 0
+
         rng = RngSi()
 
         # Simular que el enemigo ataca y saca crítico
         # El hook defensa_ante_ataque se llama con total y ca
         # total >= ca + 10 se considera crítico en nuestra heurística
         ca = pj.ac
-        total = ca + 10  # crítico
+        ca + 10  # crítico
 
         class Ctx:
             pass
+
         ctx = Ctx()
         ctx.round = 1
         ctx.rng = rng
@@ -406,7 +427,6 @@ class TestGraveDomainSentinelAtDeathsDoor:
         pj.state.reaction_used = False
 
         # Llamar al hook directamente
-        from types import SimpleNamespace
         resultado = trait.use_sentinel_at_deaths_door(ctx, rng)
 
         assert resultado.cancel_crit is True
@@ -415,18 +435,22 @@ class TestGraveDomainSentinelAtDeathsDoor:
 
     def test_sentinel_sin_reaccion_no_se_ofrece(self):
         """Si ya usó reacción, Sentinel no se ofrece."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=6)
         apply_cleric(pj, level=6, lista=[])
         trait = apply_grave(pj, level=6, lista=[])
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -436,12 +460,13 @@ class TestGraveDomainSentinelAtDeathsDoor:
 
         pj.state.reaction_used = True
         ca = pj.ac
-        total = ca + 10
+        ca + 10
 
         # El hook defensa_ante_ataque está en el rasgo base; aquí probamos can_use
         # can_use_sentinel_at_deaths_door comprueba reaction_used
         class Ctx:
             pass
+
         ctx = Ctx()
         ctx.round = 1
         ctx.rng = rng
@@ -464,10 +489,11 @@ class TestGraveDomainKeeperOfSouls:
 
     def test_keeper_of_souls_cura_al_morir_enemigo(self):
         """Al morir un enemigo a 60 pies, cura al Clérigo o aliado = Hit Dice del enemigo."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=17)
         apply_cleric(pj, level=17, lista=[])
@@ -475,8 +501,12 @@ class TestGraveDomainKeeperOfSouls:
 
         # Enemigo con hit_dice = 5
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -484,8 +514,12 @@ class TestGraveDomainKeeperOfSouls:
 
         # Aliado herido
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 10
         aliado.hostile = False
@@ -493,6 +527,7 @@ class TestGraveDomainKeeperOfSouls:
         class RngSi(random.Random):
             def randrange(self, n):
                 return 1 if n > 1 else 0  # elige el aliado (index 1)
+
         rng = RngSi()
 
         ctx = contexto(pj, [enemigo, aliado], seed=42)
@@ -509,34 +544,47 @@ class TestGraveDomainKeeperOfSouls:
 
     def test_keeper_of_souls_solo_una_vez_por_turno(self):
         """Keeper of Souls solo se usa una vez por turno."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=17)
         apply_cleric(pj, level=17, lista=[])
         trait = apply_grave(pj, level=17, lista=[])
 
         enemigo1 = Combatant(
-            name="Enemigo1", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo1",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo1.hp = 30
         enemigo1.hostile = True
         enemigo1.hit_dice = 5
 
         enemigo2 = Combatant(
-            name="Enemigo2", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo2",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo2.hp = 30
         enemigo2.hostile = True
         enemigo2.hit_dice = 5
 
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 10
         aliado.hostile = False
@@ -544,6 +592,7 @@ class TestGraveDomainKeeperOfSouls:
         class RngSi(random.Random):
             def randrange(self, n):
                 return 1 if n > 1 else 0
+
         rng = RngSi()
 
         ctx = contexto(pj, [enemigo1, enemigo2, aliado], seed=42)
@@ -562,27 +611,35 @@ class TestGraveDomainKeeperOfSouls:
 
     def test_keeper_of_souls_no_si_incapacitado(self):
         """Keeper of Souls no funciona si el Clérigo está incapacitado."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
         from dnd_sim.rules.conditions import Condition, apply_condition
-        import random
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=17)
         apply_cleric(pj, level=17, lista=[])
         trait = apply_grave(pj, level=17, lista=[])
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
         enemigo.hit_dice = 5
 
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 10
         aliado.hostile = False
@@ -606,6 +663,7 @@ class TestGraveDomainSpareTheDying:
     def _lista_con_spare(self):
         """Crea una lista mock con spare-the-dying."""
         from types import SimpleNamespace
+
         spare = SimpleNamespace(
             index="spare-the-dying",
             name="Spare the Dying",
@@ -623,7 +681,7 @@ class TestGraveDomainSpareTheDying:
         apply_cleric(pj, level=3, lista=lista)
         caster = pj.spellcasting_pc
         trucos_antes = len(getattr(caster, "trucos", []) or [])
-        trait = apply_grave(pj, level=3, lista=lista)
+        apply_grave(pj, level=3, lista=lista)
         trucos_despues = len(getattr(caster, "trucos", []) or [])
         assert trucos_despues == trucos_antes + 1
         # Verificar que es spare-the-dying
@@ -631,28 +689,34 @@ class TestGraveDomainSpareTheDying:
         assert "spare-the-dying" in indices
 
     def test_spare_the_dying_accion_bonus_estabiliza(self):
-        """Spare the Dying: acción bonus, estabiliza (hp=1, quita UNCONSCIOUS, resetea death saves)."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
-        from dnd_sim.rules.conditions import Condition
+        """Spare the Dying: acción bonus, estabiliza (hp=1, quita UNCONSCIOUS, resetea death saves)."""  # noqa: E501
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from dnd_sim.rules.conditions import Condition
 
         pj = _pj_base(nivel=3)
         lista = self._lista_con_spare()
         apply_cleric(pj, level=3, lista=lista)
-        trait = apply_grave(pj, level=3, lista=lista)
+        apply_grave(pj, level=3, lista=lista)
 
         # Aliado a 0 PG inconsciente
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 0
         aliado.hostile = False
         from dnd_sim.rules.conditions import apply_condition
+
         class Ctx:
             combatants = []
+
         ctx = Ctx()
         ctx.combatants = [pj, aliado]
         ctx.actor = pj
@@ -682,10 +746,10 @@ class TestGraveDomainSpareTheDying:
 
     def test_spare_the_dying_no_se_ofrece_sin_elegibles(self):
         """Spare the Dying no se ofrece si no hay aliados a 0 PG."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=3)
         lista = self._lista_con_spare()
@@ -694,8 +758,12 @@ class TestGraveDomainSpareTheDying:
 
         # Aliado sano
         aliado = Combatant(
-            name="Aliado", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 30
         aliado.hostile = False
@@ -724,33 +792,40 @@ class TestGraveDomainRayOfEnfeeblement:
 
     def test_ray_of_enfeeblement_pick_un_enemigo(self):
         """Ray of Enfeeblement elige 1 enemigo al azar (cobertura 1.0)."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_ray(pj)
         apply_cleric(pj, level=5, lista=lista)
-        trait = apply_grave(pj, level=5, lista=lista)
+        apply_grave(pj, level=5, lista=lista)
 
         # Dos enemigos
         enemigo1 = Combatant(
-            name="Enemigo1", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo1",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo1.hp = 30
         enemigo1.hostile = True
 
         enemigo2 = Combatant(
-            name="Enemigo2", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo2",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo2.hp = 30
         enemigo2.hostile = True
 
         ctx = contexto(pj, [enemigo1, enemigo2], seed=42)
-        rng = ctx.rng
 
         # Buscar la acción (se crea como SpellStateAction por kind="save")
         ray_action = None
@@ -772,10 +847,10 @@ class TestGraveDomainRayOfEnfeeblement:
 
     def test_ray_of_enfeeblement_dano_y_save(self):
         """Daño 2d8 necrótico, save CON, éxito = mitad."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_ray(pj)
@@ -783,8 +858,12 @@ class TestGraveDomainRayOfEnfeeblement:
         apply_grave(pj, level=5, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(con=10), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(con=10),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -808,10 +887,10 @@ class TestGraveDomainRayOfEnfeeblement:
 
     def test_ray_of_enfeeblement_save_exito_mitad_dano(self):
         """Save CON éxito = mitad de daño."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_ray(pj)
@@ -819,8 +898,12 @@ class TestGraveDomainRayOfEnfeeblement:
         apply_grave(pj, level=5, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(con=10), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(con=10),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -844,11 +927,12 @@ class TestGraveDomainRayOfEnfeeblement:
 
     def test_ray_of_enfeeblement_concentracion_10_rondas(self):
         """Concentración 10 rondas."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
-        from dnd_sim.rules.conditions import Condition, apply_condition
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from dnd_sim.rules.conditions import Condition
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_ray(pj)
@@ -856,8 +940,12 @@ class TestGraveDomainRayOfEnfeeblement:
         apply_grave(pj, level=5, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -876,14 +964,15 @@ class TestGraveDomainRayOfEnfeeblement:
         ray_action.execute(ctx)
 
         # Verificar que el caster tiene concentración
-        from dnd_sim.rules.conditions import Condition
         assert pj.conditions.has(Condition.CONCENTRATION)
 
 
 def _lista_con_ray(pj):
     """Lista mock con ray-of-enfeeblement."""
     from types import SimpleNamespace
+
     from dnd_sim.model.actions import ActionType
+
     ray = SimpleNamespace(
         index="ray-of-enfeeblement",
         name="Ray of Enfeeblement",
@@ -922,7 +1011,9 @@ def _lista_con_ray(pj):
 def _lista_con_vampiric(pj):
     """Lista mock con vampiric-touch."""
     from types import SimpleNamespace
+
     from dnd_sim.model.actions import ActionType
+
     vamp = SimpleNamespace(
         index="vampiric-touch",
         name="Vampiric Touch",
@@ -954,7 +1045,9 @@ def _lista_con_vampiric(pj):
 def _lista_con_blight(pj):
     """Lista mock con blight."""
     from types import SimpleNamespace
+
     from dnd_sim.model.actions import ActionType
+
     blight = SimpleNamespace(
         index="blight",
         name="Blight",
@@ -982,7 +1075,9 @@ def _lista_con_blight(pj):
 def _lista_con_death_ward(pj):
     """Lista mock con death-ward."""
     from types import SimpleNamespace
+
     from dnd_sim.model.actions import ActionType
+
     dw = SimpleNamespace(
         index="death-ward",
         name="Death Ward",
@@ -1012,10 +1107,11 @@ class TestGraveDomainVampiricTouch:
 
     def test_vampiric_touch_dano_y_cura_mitad(self):
         """Vampiric Touch: ataque hechizo melee, 3d6 necrótico, cura mitad del daño."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_vampiric(pj)
@@ -1024,8 +1120,12 @@ class TestGraveDomainVampiricTouch:
 
         # Enemigo con más HP para sobrevivir al daño máximo (18)
         enemigo = Combatant(
-            name="Enemigo", max_hp=50, ac=12,  # AC más bajo para asegurar impacto
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=50,
+            ac=12,  # AC más bajo para asegurar impacto
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 50
         enemigo.hostile = True
@@ -1041,10 +1141,12 @@ class TestGraveDomainVampiricTouch:
                 if a == 1 and b == 6:
                     return 6
                 return super().randint(a, b)
+
             def randrange(self, n):
                 if n == 6:
                     return 5  # 0-5 -> 6
                 return super().randrange(n)
+
         rng = RngMax()
         ctx.rng = rng
 
@@ -1068,10 +1170,11 @@ class TestGraveDomainVampiricTouch:
 
     def test_vampiric_touch_no_cura_si_falla(self):
         """Si el ataque falla, no hay cura."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=5)
         lista = _lista_con_vampiric(pj)
@@ -1079,8 +1182,12 @@ class TestGraveDomainVampiricTouch:
         apply_grave(pj, level=5, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=30, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=30,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 30
         enemigo.hostile = True
@@ -1094,6 +1201,7 @@ class TestGraveDomainVampiricTouch:
                 if a == 1 and b == 20:
                     return 1
                 return super().randint(a, b)
+
         rng = RngFalla()
         ctx.rng = rng
 
@@ -1116,10 +1224,10 @@ class TestGraveDomainBlight:
 
     def test_blight_pick_un_enemigo(self):
         """Blight elige 1 enemigo al azar (cobertura 1.0)."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=7)
         lista = _lista_con_blight(pj)
@@ -1128,21 +1236,28 @@ class TestGraveDomainBlight:
 
         # Dos enemigos
         enemigo1 = Combatant(
-            name="Enemigo1", max_hp=50, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo1",
+            max_hp=50,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo1.hp = 50
         enemigo1.hostile = True
 
         enemigo2 = Combatant(
-            name="Enemigo2", max_hp=50, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="NPC",
+            name="Enemigo2",
+            max_hp=50,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo2.hp = 50
         enemigo2.hostile = True
 
         ctx = contexto(pj, [enemigo1, enemigo2], seed=42)
-        rng = ctx.rng
 
         # Buscar la acción (se crea como SpellStateAction por kind="save")
         blight_action = None
@@ -1164,10 +1279,10 @@ class TestGraveDomainBlight:
 
     def test_blight_dano_y_save(self):
         """Blight: 8d8 necrótico, save CON, éxito = mitad."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=7)
         lista = _lista_con_blight(pj)
@@ -1175,8 +1290,12 @@ class TestGraveDomainBlight:
         apply_grave(pj, level=7, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=80, ac=15,
-            abilities=Abilities(con=10), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=80,
+            ac=15,
+            abilities=Abilities(con=10),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 80
         enemigo.hostile = True
@@ -1200,10 +1319,10 @@ class TestGraveDomainBlight:
 
     def test_blight_save_exito_mitad_dano(self):
         """Save CON éxito = mitad de daño."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
+
         from dnd_sim.core.abilities import Abilities
-        import random
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=7)
         lista = _lista_con_blight(pj)
@@ -1211,8 +1330,12 @@ class TestGraveDomainBlight:
         apply_grave(pj, level=7, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=80, ac=15,
-            abilities=Abilities(con=10), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=80,
+            ac=15,
+            abilities=Abilities(con=10),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 80
         enemigo.hostile = True
@@ -1236,10 +1359,11 @@ class TestGraveDomainBlight:
 
     def test_blight_upcast_nivel_5(self):
         """Upcast nivel 5 = 9d8."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=9)
         lista = _lista_con_blight(pj)
@@ -1247,8 +1371,12 @@ class TestGraveDomainBlight:
         apply_grave(pj, level=9, lista=lista)
 
         enemigo = Combatant(
-            name="Enemigo", max_hp=100, ac=15,
-            abilities=Abilities(con=10), attacks=[], combatant_type="NPC",
+            name="Enemigo",
+            max_hp=100,
+            ac=15,
+            abilities=Abilities(con=10),
+            attacks=[],
+            combatant_type="NPC",
         )
         enemigo.hp = 100
         enemigo.hostile = True
@@ -1299,10 +1427,11 @@ class TestGraveDomainDeathWard:
 
     def test_death_ward_action_integracion(self):
         """Death Ward: acción integrada protege contra muerte → 1 PG."""
-        from tests.helpers import contexto
-        from dnd_sim.model.combatant import Combatant
-        from dnd_sim.core.abilities import Abilities
         import random
+
+        from dnd_sim.core.abilities import Abilities
+        from dnd_sim.model.combatant import Combatant
+        from tests.helpers import contexto
 
         pj = _pj_base(nivel=7)
         lista = _lista_con_death_ward(pj)
@@ -1311,8 +1440,12 @@ class TestGraveDomainDeathWard:
 
         # Aliado sin Death Ward
         aliado = Combatant(
-            name="Aliado", max_hp=50, ac=15,
-            abilities=Abilities(), attacks=[], combatant_type="PLAYER",
+            name="Aliado",
+            max_hp=50,
+            ac=15,
+            abilities=Abilities(),
+            attacks=[],
+            combatant_type="PLAYER",
         )
         aliado.hp = 50
         aliado.hostile = False
@@ -1332,12 +1465,13 @@ class TestGraveDomainDeathWard:
         dw_action.execute(ctx)
 
         # Verificar que el aliado tiene has_death_ward
-        assert aliado.has_death_ward is True, "Aliado debería tener has_death_ward=True tras ejecutar Death Ward"
+        assert aliado.has_death_ward is True, (
+            "Aliado debería tener has_death_ward=True tras ejecutar Death Ward"
+        )
 
         # Simular daño que bajaría a 0 PG
         aliado.hp = 5
         # Forzar hook on_reduced_to_zero_hp directamente (el motor lo llama al aplicar daño)
-        from dnd_sim.rules.spells.actions import DeathWardAction
         # Buscar el trait en el aliado
         ward_trait = None
         for t in getattr(aliado, "traits", []) or []:
@@ -1351,9 +1485,12 @@ class TestGraveDomainDeathWard:
             log = []
             round = 3
             rng = random.Random(42)
+
         ctx2 = MockCtx()
 
-        nuevo_hp = ward_trait.on_reduced_to_zero_hp(aliado, 10, "slashing", None, False, ctx2, ctx2.rng)
+        nuevo_hp = ward_trait.on_reduced_to_zero_hp(
+            aliado, 10, "slashing", None, False, ctx2, ctx2.rng
+        )
         assert nuevo_hp == 1, f"Death Ward debería retornar 1 HP, retornó {nuevo_hp}"
         assert aliado.hp == 1, f"Aliado debería quedar con 1 HP, tiene {aliado.hp}"
         assert aliado.has_death_ward is False, "has_death_ward debería ser False tras consumirse"
@@ -1365,6 +1502,7 @@ class TestGraveDomainRegistroFachada:
     def test_fachada_exporta_grave(self):
         """dnd_sim exporta GraveFeatures y apply_grave."""
         from dnd_sim import GraveFeatures, apply_grave
+
         assert GraveFeatures is not None
         assert apply_grave is not None
 
@@ -1373,11 +1511,13 @@ class TestGraveDomainRegistroFachada:
 # Divine Strike (nivel 8): radiante/necrótico (base)
 # ---------------------------------------------------------------------------
 
+
 def test_divine_strike_damage_types_grave_domain():
     """Grave Domain: Divine Strike usa radiante/necrótico (base, no override)."""
     pj = _pj_base(nivel=8)
     from dnd_sim.rules.classes.cleric import apply_cleric
     from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
+
     apply_cleric(pj, level=8, lista=[])
     apply_grave(pj, level=8, lista=[])
     rasgo_base = next(t for t in pj.traits if t.name == "Clérigo")

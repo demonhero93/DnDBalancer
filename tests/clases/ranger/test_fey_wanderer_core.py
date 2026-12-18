@@ -8,13 +8,11 @@ Valida:
 - Fey Reinforcements (nivel 11: invocar espíritu feérico)
 - Misty Wanderer (nivel 15: misty step bonus action, usos = mod SAB)
 """
-import pytest
 
-from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
+from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
 from dnd_sim.rules.conditions import Condition
-from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, wis: int = 16, cha: int = 10) -> PlayerCharacter:
@@ -25,15 +23,25 @@ def _make_ranger(level: int, wis: int = 16, cha: int = 10) -> PlayerCharacter:
         ac=14,
         level=level,
         abilities=Abilities(str=12, dex=14, con=13, int=10, wis=wis, cha=cha),
-        attacks=[Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing")],
+        attacks=[
+            Attack(
+                name="Longbow",
+                damage="1d8",
+                ability="dex",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.RANGED,
+                damage_type="piercing",
+            )
+        ],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
     import random
-    ctx = type('MockCtx', (), {})()
+
+    ctx = type("MockCtx", (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     return ctx
@@ -249,13 +257,18 @@ class TestBeguilingTwist:
         trait = factory(pj, 7)
 
         target = PlayerCharacter(
-            name="Target", max_hp=20, ac=12, level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[]
+            name="Target",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
         )
 
         class MockCtx:
             def __init__(self):
                 self.log = []
+
         ctx = MockCtx()
 
         # Primera vez: puede
@@ -312,6 +325,7 @@ class TestFeyReinforcements:
         class MockCtx:
             def __init__(self):
                 self.log = []
+
         ctx = MockCtx()
 
         result = trait.summon_fey_spirit(ctx, free=True)
@@ -351,6 +365,7 @@ class TestFeyReinforcements:
         class MockCtx:
             def __init__(self):
                 self.log = []
+
         ctx = MockCtx()
 
         # Primera invocación gratis: éxito
@@ -385,6 +400,7 @@ class TestFeyReinforcements:
         class MockCtx:
             def __init__(self):
                 self.log = []
+
         ctx = MockCtx()
 
         trait.summon_fey_spirit(ctx, free=True)
@@ -447,6 +463,7 @@ class TestMistyWanderer:
         class MockCtx:
             def __init__(self):
                 self.log = []
+
         ctx = MockCtx()
 
         # Primer uso

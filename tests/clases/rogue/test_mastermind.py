@@ -1,8 +1,8 @@
 """Alta y datos sin efecto de la subclase Mastermind (XGE)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_rogue
 from dnd_sim.core.backgrounds import normalize_tool
 from dnd_sim.rules.classes import apply_class
@@ -13,7 +13,6 @@ from dnd_sim.rules.classes.rogue.subclasses import (
     apply_inquisitive,
     apply_mastermind,
 )
-
 from helpers import RngExplota, pj_picaro
 
 
@@ -118,8 +117,7 @@ def test_mastermind_no_cambia_las_acciones_del_inquisitive():
     inquisitive = pj_picaro(level=5)
     apply_rogue(inquisitive, level=5)
     apply_inquisitive(inquisitive, level=5)
-    antes = [n for n in _nombres_acciones(inquisitive)
-             if n != "InsightfulFightingAction"]
+    antes = [n for n in _nombres_acciones(inquisitive) if n != "InsightfulFightingAction"]
 
     pj = pj_picaro(level=5)
     apply_rogue(pj, level=5)

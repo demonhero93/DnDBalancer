@@ -7,6 +7,7 @@ parseo del JSON viven en :mod:`dnd_sim.data.background_parser`.
 Regla 5e: el transfondo aporta competencias de **habilidad** y de
 **herramientas/idiomas**; las salvaciones salen solo de la clase.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

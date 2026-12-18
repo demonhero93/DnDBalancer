@@ -8,7 +8,7 @@ Documento operativo para agentes. Si choca con AGENTS.md o ARCHITECTURE.md, mand
 - Arquitectura: `.venv/Scripts/python.exe -m pytest tests/arquitectura/test_arquitectura.py`
 - Capas: `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe tools/capas.py` (solo debe salir la excepción model.combatant -> rules.conditions)
 - Suite completa: `.venv/Scripts/python.exe -m pytest`
-- Verificación completa: `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe tools/verificar.py`
+- Verificación completa: `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe tools/verificar.py` (~58s)
 - Regeneración de índices: tools/mapa.py, tools/puntos.py, tools/estado.py (mismo prefijo) y `graphify update .`
 - main.py puede tener cambios del mantenedor sin commitear: no lo toques ni lo incluyas. Commitea siempre con rutas explícitas, nunca `git add -A`.
 

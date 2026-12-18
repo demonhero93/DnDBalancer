@@ -17,20 +17,16 @@ Rasgos por nivel (TCE):
 Diferencias TCE vs PHB 2024:
 - PHB 2024 no tiene Order of Scribes (está en TCE/SCAG/FRHoF).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, List, Set
+from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
 from .....core.dice import roll_dice
-from .....core.classes import ABJURATION_SCHOOL_SPELLS  # reuso tabla genérica
-from ....spells import hechizo_soportado
-from ....spells.caster import SpellSlots, PJSpellAction
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
-from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
+from ..features import WizardFeatures, _encadenar_hook
 
 
 @dataclass
@@ -60,7 +56,7 @@ class ScribesFeatures(Trait):
 
     # One with the Word (nivel 14)
     one_with_word_used: bool = False  # 1/LR
-    lost_spells: Set[str] = field(default_factory=set)  # índices de spells perdidos temporalmente
+    lost_spells: set[str] = field(default_factory=set)  # índices de spells perdidos temporalmente
     lost_spells_rests_remaining: int = 0  # 1d6 long rests
 
     def reset(self) -> None:
@@ -93,7 +89,9 @@ class ScribesFeatures(Trait):
     def awaken_spellbook(self, actor: Any, ctx: Any = None) -> None:
         """Activa Awakened Spellbook (se llama en apply_scribes)."""
         self.spellbook_awakened = True
-        _log_line(ctx, f"{actor.name} Awakened Spellbook activado: foco, cambio tipo daño, ritual rápido")
+        _log_line(
+            ctx, f"{actor.name} Awakened Spellbook activado: foco, cambio tipo daño, ritual rápido"
+        )
 
     def can_swap_damage_type(self, spell: Any, slot_level: int, ctx: Any = None) -> bool:
         """True si puede cambiar tipo de daño del spell (mismo nivel en spellbook)."""
@@ -109,12 +107,15 @@ class ScribesFeatures(Trait):
         if not spell_damage_type:
             return False
         for s in caster.preparados + caster.trucos:
-            if getattr(s, "level", 0) == slot_level and getattr(s, "damage_type", None) and \
-               s.damage_type != spell_damage_type:
+            if (
+                getattr(s, "level", 0) == slot_level
+                and getattr(s, "damage_type", None)
+                and s.damage_type != spell_damage_type
+            ):
                 return True
         return False
 
-    def get_alternate_damage_types(self, spell: Any, slot_level: int) -> List[str]:
+    def get_alternate_damage_types(self, spell: Any, slot_level: int) -> list[str]:
         """Retorna lista de damage types disponibles para swap (mismo nivel en spellbook)."""
         if not self.can_swap_damage_type(spell, slot_level):
             return []
@@ -124,8 +125,11 @@ class ScribesFeatures(Trait):
         spell_damage_type = getattr(spell, "damage_type", None)
         alt_types = []
         for s in caster.preparados + caster.trucos:
-            if getattr(s, "level", 0) == slot_level and getattr(s, "damage_type", None) and \
-               s.damage_type != spell_damage_type:
+            if (
+                getattr(s, "level", 0) == slot_level
+                and getattr(s, "damage_type", None)
+                and s.damage_type != spell_damage_type
+            ):
                 alt_types.append(s.damage_type)
         return list(set(alt_types))
 
@@ -148,14 +152,11 @@ class ScribesFeatures(Trait):
             return False
         if self.manifest_mind_active:
             return False
-        if actor is not self.owner:
-            return False
-        if rng is None:
-            return False
-        # 1/LR gratis, o gastar slot cualquier nivel
-        return True
+        return actor is self.owner and rng is not None
 
-    def manifest_mind(self, actor: Any, ctx: Any = None, rng: Any = None, expend_slot: bool = False) -> bool:
+    def manifest_mind(
+        self, actor: Any, ctx: Any = None, rng: Any = None, expend_slot: bool = False
+    ) -> bool:
         """Manifiesta mente espectral."""
         if not self.can_manifest_mind(actor, ctx, rng):
             return False
@@ -172,7 +173,10 @@ class ScribesFeatures(Trait):
         self.manifest_mind_cast_uses_current = self.manifest_mind_cast_uses_max
         # Posición: asumimos "en espacio no ocupado 60 ft" - sin modelo de posiciones
         self.manifest_mind_position = "manifested"
-        _log_line(ctx, f"{actor.name} Manifest Mind: mente espectral activa (casts {self.manifest_mind_cast_uses_max}/día)")
+        _log_line(
+            ctx,
+            f"{actor.name} Manifest Mind: mente espectral activa (casts {self.manifest_mind_cast_uses_max}/día)",  # noqa: E501
+        )
         return True
 
     def dismiss_manifest_mind(self, actor: Any, ctx: Any = None) -> None:
@@ -191,16 +195,17 @@ class ScribesFeatures(Trait):
             return False
         if self.manifest_mind_cast_uses_current <= 0:
             return False
-        if rng is None:
-            return False
-        return True
+        return rng is not None
 
     def use_mind_cast(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Usa un cast desde la mente."""
         if not self.can_cast_from_mind(actor, ctx, rng):
             return False
         self.manifest_mind_cast_uses_current -= 1
-        _log_line(ctx, f"{actor.name} Manifest Mind: castea desde mente (quedan {self.manifest_mind_cast_uses_current})")
+        _log_line(
+            ctx,
+            f"{actor.name} Manifest Mind: castea desde mente (quedan {self.manifest_mind_cast_uses_current})",  # noqa: E501
+        )
         return True
 
     def move_manifest_mind(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
@@ -218,14 +223,11 @@ class ScribesFeatures(Trait):
             return False
         if self.one_with_word_used:
             return False
-        if target is not self.owner:
-            return False
-        if not self.manifest_mind_active:
-            return False
-        # rng es opcional para validación básica
-        return True
+        return target is self.owner and self.manifest_mind_active
 
-    def apply_one_with_word(self, target: Any, damage: int, ctx: Any = None, rng: Any = None) -> int:
+    def apply_one_with_word(
+        self, target: Any, damage: int, ctx: Any = None, rng: Any = None
+    ) -> int:
         """Previene TODO daño, disuelve mente, pierde spells nivel combinado ≥ 3d6."""
         if not self.can_one_with_word(target, ctx, rng):
             return damage
@@ -235,8 +237,11 @@ class ScribesFeatures(Trait):
 
         # Roll 3d6
         roll = roll_dice("3d6", rng)
-        _log_line(ctx, f"{target.name} One with the Word: previene {damage} daño, roll 3d6={roll}, "
-                       f"pierde spells nivel combinado ≥ {roll}")
+        _log_line(
+            ctx,
+            f"{target.name} One with the Word: previene {damage} daño, roll 3d6={roll}, "
+            f"pierde spells nivel combinado ≥ {roll}",
+        )
 
         # Perder spells del spellbook (preparados + trucos) nivel combinado ≥ roll
         caster = getattr(target, "spellcasting_pc", None)
@@ -263,10 +268,16 @@ class ScribesFeatures(Trait):
 
             if total_level < roll:
                 # No hay spells suficientes → drop to 0 HP
-                _log_line(ctx, f"{target.name} One with the Word: insuficientes spells ({total_level}<{roll}), ¡0 HP!")
+                _log_line(
+                    ctx,
+                    f"{target.name} One with the Word: insuficientes spells ({total_level}<{roll}), ¡0 HP!",  # noqa: E501
+                )
                 target.hp = 0
             else:
-                _log_line(ctx, f"{target.name} One with the Word: pierde {len(lost)} spells (nivel total {total_level})")
+                _log_line(
+                    ctx,
+                    f"{target.name} One with the Word: pierde {len(lost)} spells (nivel total {total_level})",  # noqa: E501
+                )
                 # Spells perdidos no disponibles por 1d6 long rests
                 self.lost_spells_rests_remaining = roll_dice("1d6", rng)
 
@@ -276,8 +287,9 @@ class ScribesFeatures(Trait):
         """Verifica si un spell está perdido temporalmente."""
         return spell_index in self.lost_spells
 
-    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any,
-                               source: Any, ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Hook: One with the Word previene daño."""
         if self.level >= 14 and self.manifest_mind_active and target is self.owner:
             reduced = self.apply_one_with_word(target, amount, ctx, getattr(ctx, "rng", None))
@@ -289,15 +301,16 @@ class ScribesFeatures(Trait):
 
     def grant_save_advantage(self, target: Any, save_type: str, ctx: Any = None) -> bool:
         """One with the Word: advantage en Int (Arcana) checks con libro."""
-        if self.level >= 14 and self.spellbook_awakened and target is self.owner:
-            if save_type == "int":  # Arcana checks usan Int
-                return True
-        return False
+        return (
+            self.level >= 14
+            and self.spellbook_awakened
+            and target is self.owner
+            and save_type == "int"
+        )
 
 
 def apply_scribes(pj, level=None, lista=None) -> ScribesFeatures:
     """Aplica la subclase Order of Scribes al PJ."""
-    from ....spells import aplicar_lanzamiento
     from . import ScribesFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
@@ -328,6 +341,7 @@ def apply_scribes(pj, level=None, lista=None) -> ScribesFeatures:
     # Manifest Mind (nivel 6)
     if lvl >= 6:
         from .....core.shared import proficiency_bonus
+
         domain.manifest_mind_uses_max = 1  # 1/LR gratis
         domain.manifest_mind_uses_current = 1
         domain.manifest_mind_cast_uses_max = proficiency_bonus(lvl)

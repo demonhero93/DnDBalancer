@@ -33,17 +33,14 @@ from .....core.classes import (
     MAX_LEVEL,
     MIN_LEVEL,
     TRICKERY_DOMAIN_SPELLS,
-    spell_save_dc,
 )
-from .....core.randomness import pick
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
+from .....core.randomness import pick
+from ....conditions import Condition, apply_condition
+from ....spells import hechizo_soportado
 from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -135,10 +132,12 @@ class TrickeryFeatures(Trait):
                 _log_line(ctx, f"{owner.name} Blink termina (concentración)")
             else:
                 # 50% chance de volverse etéreo al final del turno
-                if not self.blink_ethereal:
-                    if pick(ctx.rng if ctx else _RNG_CREACION, ("stay", "ethereal")) == "ethereal":
-                        self.blink_ethereal = True
-                        _log_line(ctx, f"{owner.name} Blink: se vuelve etéreo (inmune)")
+                if (
+                    not self.blink_ethereal
+                    and pick(ctx.rng if ctx else _RNG_CREACION, ("stay", "ethereal")) == "ethereal"
+                ):
+                    self.blink_ethereal = True
+                    _log_line(ctx, f"{owner.name} Blink: se vuelve etéreo (inmune)")
 
     def _terminar_cloak(self, ctx: Any = None) -> None:
         """Termina Cloak of Shadows y quita condición Invisible."""
@@ -151,8 +150,10 @@ class TrickeryFeatures(Trait):
         if owner and owner.conditions.has(Condition.INVISIBLE):
             # Buscar la instancia de Cloak of Shadows y removerla
             for inst in list(owner.conditions.instances):
-                if (inst.condition is Condition.INVISIBLE
-                        and getattr(inst, "source", None) == "Cloak of Shadows"):
+                if (
+                    inst.condition is Condition.INVISIBLE
+                    and getattr(inst, "source", None) == "Cloak of Shadows"
+                ):
                     owner.conditions.remove_instance(inst)
                     break
         _log_line(ctx, f"{owner.name} Cloak of Shadows termina")
@@ -188,6 +189,7 @@ class TrickeryFeatures(Trait):
         """Activa Invoke Duplicity: 10 rondas, Ventaja en ataques de hechizo."""
         owner = self.owner
         from ..features import ClericFeatures
+
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -201,7 +203,10 @@ class TrickeryFeatures(Trait):
         self.invoke_duplicity_rounds_left = 10  # 1 minuto = 10 rondas
         # Improved Duplicity (nivel 17): 4 duplicados
         self.invoke_duplicity_count = 4 if self.level >= 17 else 1
-        _log_line(ctx, f"{owner.name} Invoke Duplicity: {self.invoke_duplicity_count} duplicado(s), 10 rondas, Ventaja en ataques de hechizo")
+        _log_line(
+            ctx,
+            f"{owner.name} Invoke Duplicity: {self.invoke_duplicity_count} duplicado(s), 10 rondas, Ventaja en ataques de hechizo",  # noqa: E501
+        )
 
     # --- Cloak of Shadows (Channel Divinity, nivel 6) ---
     def can_cloak_of_shadows(self, ctx: Any, rng: Any) -> bool:
@@ -234,6 +239,7 @@ class TrickeryFeatures(Trait):
         """Activa Cloak of Shadows: Invisible 2 rondas (turno actual + próximo) con breaks."""
         owner = self.owner
         from ..features import ClericFeatures
+
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -248,15 +254,24 @@ class TrickeryFeatures(Trait):
 
         # Aplicar condición Invisible con break_on_attack y ends_on_damage
         # break_on_cast se maneja en after_spell_cast hook
-        apply_condition(owner, Condition.INVISIBLE, ctx, source="Cloak of Shadows",
-                        duration_rounds=2, break_on_attack=True,
-                        ends_on_damage=True, magical=True)
+        apply_condition(
+            owner,
+            Condition.INVISIBLE,
+            ctx,
+            source="Cloak of Shadows",
+            duration_rounds=2,
+            break_on_attack=True,
+            ends_on_damage=True,
+            magical=True,
+        )
 
-        _log_line(ctx, f"{owner.name} Cloak of Shadows: Invisible 2 rondas (breaks en ataque/castear/daño)")
+        _log_line(
+            ctx,
+            f"{owner.name} Cloak of Shadows: Invisible 2 rondas (breaks en ataque/castear/daño)",
+        )
 
     # --- after_spell_cast: break Cloak of Shadows on casting ---
-    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
-                         ctx: Any = None) -> None:
+    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
         """Hook: rompe Cloak of Shadows al lanzar un hechizo."""
         if actor is not self.owner:
             return
@@ -264,11 +279,19 @@ class TrickeryFeatures(Trait):
             self._terminar_cloak(ctx)
 
     # --- Hooks para Mirror Image y Blink (defensa_ante_ataque) ---
-    def defensa_ante_ataque(self, target: Any, attacker: Any, rango: Any,
-                            total: int | None = None, ca: int | None = None,
-                            ctx: Any = None, rng: Any = None) -> Any:
+    def defensa_ante_ataque(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> Any:
         """Hook: Mirror Image (75% miss) y Blink (50% miss + etéreo)."""
         from types import SimpleNamespace
+
         owner = self.owner
         if owner is None or target is not owner:
             return None
@@ -280,10 +303,9 @@ class TrickeryFeatures(Trait):
             pass
 
         # Mirror Image: 75% miss (3 duplicados)
-        if self.mirror_image_active:
-            if pick(rng, ("hit", "miss", "miss", "miss")) == "miss":
-                _log_line(ctx, f"{owner.name} Mirror Image: ataque absorbido por duplicado")
-                return SimpleNamespace(ac_extra=0, resistencia=True)
+        if self.mirror_image_active and pick(rng, ("hit", "miss", "miss", "miss")) == "miss":
+            _log_line(ctx, f"{owner.name} Mirror Image: ataque absorbido por duplicado")
+            return SimpleNamespace(ac_extra=0, resistencia=True)
 
         # Blink: 50% miss si no etéreo; si etéreo, inmune total
         if self.blink_active:
@@ -297,8 +319,16 @@ class TrickeryFeatures(Trait):
         return None
 
     # --- Hook para Invoke Duplicity: Ventaja en ataques de hechizo ---
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any, rango: Any,
-                               ctx: Any = None, rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Hook: Invoke Duplicity concede Ventaja en ataques de hechizo del Clérigo."""
         if not self.invoke_duplicity_active:
             return
@@ -320,8 +350,9 @@ class TrickeryFeatures(Trait):
         # No hay penalizador por cobertura que remover; documentamos la decisión
 
 
-def apply_trickery(pj: Any, level: int | None = None, rng: Any = None,
-                   lista: Any = None) -> TrickeryFeatures:
+def apply_trickery(
+    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
+) -> TrickeryFeatures:
     """Aplica el Dominio del Engaño al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -350,33 +381,34 @@ def apply_trickery(pj: Any, level: int | None = None, rng: Any = None,
     # Crear rasgo de dominio
     trait = TrickeryFeatures(name="Trickery Domain", level=lvl)
     trait.owner = pj
-    trait.blessing_of_the_trickster_data = (lvl >= 1)
+    trait.blessing_of_the_trickster_data = lvl >= 1
     trait.reset()
 
     # Trickery Domain: Divine Strike psíquico/radiante
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"), ("psychic", "psíquico"))
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "defensa_ante_ataque": "short_circuit",   # Mirror Image, Blink
-        "grant_attack_modifiers": "accumulate",   # Invoke Duplicity Ventaja
-        "after_spell_cast": "chain",              # Cloak of Shadows break on cast
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "defensa_ante_ataque": "short_circuit",  # Mirror Image, Blink
+            "grant_attack_modifiers": "accumulate",  # Invoke Duplicity Ventaja
+            "after_spell_cast": "chain",  # Cloak of Shadows break on cast
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de Trickery Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     Solo mirror-image y blink tienen efecto de combate (hechizo_soportado = True).
     """
-    from .....core.classes import TRICKERY_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
     from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
@@ -390,14 +422,12 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
         idx = getattr(spell, "index", None)
         if idx in domain_indices and hechizo_soportado(spell):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # También crear PJSpellAction para el hechizo y añadir a pj.actions
                 pj_action = PJSpellAction(spell=spell, caster=caster)
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
+                ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
 

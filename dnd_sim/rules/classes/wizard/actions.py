@@ -1,13 +1,12 @@
 """Acciones del Mago (PHB 2024): Arcane Recovery."""
+
 from __future__ import annotations
 
 from typing import Any
 
 from ....core.log import log_line as _log_line
-from ....core.randomness import pick
-from ....model.actions import CombatAction, ActionType
+from ....model.actions import ActionType, CombatAction
 from ...spells.caster import SpellSlots
-from ..common import _de
 
 
 class ArcaneRecoveryAction(CombatAction):
@@ -27,6 +26,7 @@ class ArcaneRecoveryAction(CombatAction):
     def is_available(self, actor: Any, ctx: Any = None) -> bool:
         """Disponible si no se ha usado y hay slots gastados recuperables."""
         from ..wizard.features import _rasgo
+
         trait = _rasgo(actor)
         if trait is None:
             return False
@@ -38,7 +38,6 @@ class ArcaneRecoveryAction(CombatAction):
             return False
         slots: SpellSlots = caster.slots
         max_slot_level = min(6, (trait.level + 1) // 2)  # arcane_recovery_max_slot_level
-        total_level = 0
         for i, current in enumerate(slots.actuales):
             slot_level = i + 1
             if slot_level > max_slot_level:
@@ -51,6 +50,7 @@ class ArcaneRecoveryAction(CombatAction):
     def generate_candidates(self, actor: Any, ctx: Any = None) -> list[dict]:
         """Genera candidatos de qué slots recuperar (greedy: nivel más alto primero)."""
         from ..wizard.features import _rasgo
+
         trait = _rasgo(actor)
         if trait is None or trait.arcane_recovery_used:
             return []
@@ -72,11 +72,13 @@ class ArcaneRecoveryAction(CombatAction):
             max_slots = slots.maximos[i] if i < len(slots.maximos) else 0
             current = slots.actuales[i]
             if current < max_slots:
-                candidates.append({
-                    "slot_level": slot_level,
-                    "slot_index": i,
-                    "missing": max_slots - current,
-                })
+                candidates.append(
+                    {
+                        "slot_level": slot_level,
+                        "slot_index": i,
+                        "missing": max_slots - current,
+                    }
+                )
 
         if not candidates:
             return []
@@ -88,7 +90,9 @@ class ArcaneRecoveryAction(CombatAction):
             lvl = cand["slot_level"]
             can_take = min(cand["missing"], (max_total_level - total_level) // lvl)
             if can_take > 0:
-                selected.append({"slot_level": lvl, "slot_index": cand["slot_index"], "count": can_take})
+                selected.append(
+                    {"slot_level": lvl, "slot_index": cand["slot_index"], "count": can_take}
+                )
                 total_level += lvl * can_take
             if total_level >= max_total_level:
                 break
@@ -96,17 +100,20 @@ class ArcaneRecoveryAction(CombatAction):
         if not selected:
             return []
 
-        return [{
-            "name": "Arcane Recovery",
-            "slots_to_recover": selected,
-            "total_level": total_level,
-        }]
+        return [
+            {
+                "name": "Arcane Recovery",
+                "slots_to_recover": selected,
+                "total_level": total_level,
+            }
+        ]
 
     def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
         """Ejecuta la recuperación de slots."""
         if candidate is None:
             return False
         from ..wizard.features import _rasgo
+
         trait = _rasgo(actor)
         if trait is None:
             return False
@@ -122,7 +129,7 @@ class ArcaneRecoveryAction(CombatAction):
         for sel in selected:
             idx = sel["slot_index"]
             count = sel["count"]
-            slot_level = sel["slot_level"]
+            sel["slot_level"]
             max_slots = slots.maximos[idx] if idx < len(slots.maximos) else 0
             actual_recover = min(count, max_slots - slots.actuales[idx])
             if actual_recover > 0:
@@ -131,8 +138,11 @@ class ArcaneRecoveryAction(CombatAction):
 
         if total_recovered > 0:
             trait.arcane_recovery_used = True
-            _log_line(ctx, f"{actor.name} usa Arcane Recovery: recupera {total_recovered} slots "
-                           f"(nivel total {candidate.get('total_level', 0)})")
+            _log_line(
+                ctx,
+                f"{actor.name} usa Arcane Recovery: recupera {total_recovered} slots "
+                f"(nivel total {candidate.get('total_level', 0)})",
+            )
             return True
         return False
 

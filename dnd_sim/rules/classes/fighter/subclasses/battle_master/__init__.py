@@ -59,18 +59,20 @@ La decisión por ataque vive en :meth:`BattleMasterFeatures.decidir_maniobra`
 (punto único del motor tras conocer la tirada; ver el docstring) y la
 ejecución en :meth:`BattleMasterFeatures.extra_attack_damage`.
 """
+
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from ......core.classes import (
     BATTLE_MASTER_MANEUVERS,
     FIGHTER_SKILLS,
     MAX_LEVEL,
     MIN_LEVEL,
+    maneuvers_known_count,
     superiority_dice_count,
     superiority_die_sides,
-    maneuvers_known_count,
 )
 from ......core.randomness import pick, sample
 from ..._util import _de
@@ -82,9 +84,10 @@ from .features import BattleMasterFeatures
 #: ``rng``: crea el personaje siempre igual (reproducible).
 _RNG_CREACION = random.Random(0)
 
-def apply_battle_master(pj: Any, level: int | None = None,
-                        maneuvers: tuple[str, ...] | None = None,
-                        rng: Any = None) -> BattleMasterFeatures:
+
+def apply_battle_master(
+    pj: Any, level: int | None = None, maneuvers: tuple[str, ...] | None = None, rng: Any = None
+) -> BattleMasterFeatures:
     """Aplica la subclase Battle Master a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -94,15 +97,11 @@ def apply_battle_master(pj: Any, level: int | None = None,
     superioridad y Know Your Enemy (dato, nivel 7+).
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase guerrero con apply_fighter(pj)."
-        )
+        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(
-            f"Battle Master requiere nivel >= 3: llegó {lvl}."
-        )
+        raise ValueError(f"Battle Master requiere nivel >= 3: llegó {lvl}.")
     generador = rng if rng is not None else _RNG_CREACION
 
     # Student of War (3): una habilidad de la clase que el PJ no tenga.
@@ -128,8 +127,7 @@ def apply_battle_master(pj: Any, level: int | None = None,
             )
         if len(elegidas) != n:
             raise ValueError(
-                f"se esperaban {n} maniobras para el nivel {lvl} y "
-                f"llegaron {len(elegidas)}."
+                f"se esperaban {n} maniobras para el nivel {lvl} y llegaron {len(elegidas)}."
             )
 
     trait = BattleMasterFeatures(
@@ -150,5 +148,9 @@ def apply_battle_master(pj: Any, level: int | None = None,
     return trait
 
 
-__all__ = ["BattleMasterFeatures", "BattleMasterRallyAction",
-           "FeintingAttackAction", "apply_battle_master"]
+__all__ = [
+    "BattleMasterFeatures",
+    "BattleMasterRallyAction",
+    "FeintingAttackAction",
+    "apply_battle_master",
+]

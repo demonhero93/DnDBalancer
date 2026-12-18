@@ -13,24 +13,19 @@ Rasgos por nivel (XGE):
 
 Version XGE (PHB 2024 no tiene War Magic).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Set
+from typing import Any
 
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from .....core.dice import roll_dice
-from .....core.classes import ABJURATION_SCHOOL_SPELLS  # reuso tabla generica
-from ....spells import hechizo_soportado
-from ....spells.caster import SpellSlots
+from ....conditions import Condition, ConditionInstance, ConditionTracker
 from ....traits.base import Trait
-from ....conditions import Condition, ConditionInstance, ConditionTracker, apply_condition
-from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
-
+from ..features import WizardFeatures, _encadenar_hook
 
 # --- Condition para penalty de Arcane Deflection ---
+
 
 class ArcaneDeflectionPenaltyCondition(ConditionInstance):
     """Penalty: no puede castear spells (solo cantrips) hasta fin de next turn."""
@@ -103,12 +98,11 @@ class WarMagicFeatures(Trait):
             return False
         if self.arcane_deflection_used_this_turn:
             return False
-        if actor is not self.owner:
-            return False
-        # rng es opcional para validación básica
-        return True
+        return actor is self.owner
 
-    def use_arcane_deflection(self, actor: Any, deflection_type: str, ctx: Any = None, rng: Any = None) -> bool:
+    def use_arcane_deflection(
+        self, actor: Any, deflection_type: str, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """
         Usa Arcane Deflection.
         deflection_type: "ac" (+2 AC vs ataque) o "save" (+4 a save).
@@ -123,8 +117,11 @@ class WarMagicFeatures(Trait):
         penalty = ArcaneDeflectionPenaltyCondition(source=actor)
         actor.conditions.add(penalty)
 
-        _log_line(ctx, f"{actor.name} Arcane Deflection: +{'2 AC' if deflection_type == 'ac' else '4 save'}, "
-                       f"penalty: solo cantrips hasta fin next turn")
+        _log_line(
+            ctx,
+            f"{actor.name} Arcane Deflection: +{'2 AC' if deflection_type == 'ac' else '4 save'}, "
+            f"penalty: solo cantrips hasta fin next turn",
+        )
 
         # Deflecting Shroud (nivel 14): damage a hasta 3 criaturas 60 ft
         if self.level >= 14:
@@ -138,7 +135,9 @@ class WarMagicFeatures(Trait):
             return
 
         damage = max(1, self.level // 2)
-        _log_line(ctx, f"{actor.name} Deflecting Shroud: {damage} force damage a hasta 3 criaturas 60 ft")
+        _log_line(
+            ctx, f"{actor.name} Deflecting Shroud: {damage} force damage a hasta 3 criaturas 60 ft"
+        )
         # Sin posiciones -> asumir 3 enemigos validos
         if hasattr(ctx, "deflecting_shroud_targets"):
             ctx.deflecting_shroud_targets = min(3, len(ctx.deflecting_shroud_targets or []))
@@ -155,8 +154,11 @@ class WarMagicFeatures(Trait):
         """Gana 1 power surge (hasta max)."""
         if self.power_surges_current < self.power_surges_max:
             self.power_surges_current += 1
-            _log_line(ctx, f"{actor.name} Power Surge: +1 ({reason}) "
-                           f"({self.power_surges_current}/{self.power_surges_max})")
+            _log_line(
+                ctx,
+                f"{actor.name} Power Surge: +1 ({reason}) "
+                f"({self.power_surges_current}/{self.power_surges_max})",
+            )
 
     def can_spend_power_surge(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
         """True si puede gastar power surge (1/turno, al danar con spell wizard)."""
@@ -166,10 +168,7 @@ class WarMagicFeatures(Trait):
             return False
         if self.power_surges_current <= 0:
             return False
-        if actor is not self.owner:
-            return False
-        # rng es opcional para validación básica
-        return True
+        return actor is self.owner
 
     def spend_power_surge(self, actor: Any, ctx: Any = None, rng: Any = None) -> int:
         """Gasta 1 power surge -> retorna extra force damage = half wizard level."""
@@ -179,8 +178,11 @@ class WarMagicFeatures(Trait):
         self.power_surges_current -= 1
         self.power_surge_used_this_turn = True
         extra_damage = max(1, self.level // 2)
-        _log_line(ctx, f"{actor.name} Power Surge: gasta 1, +{extra_damage} force damage "
-                       f"({self.power_surges_current}/{self.power_surges_max} restantes)")
+        _log_line(
+            ctx,
+            f"{actor.name} Power Surge: gasta 1, +{extra_damage} force damage "
+            f"({self.power_surges_current}/{self.power_surges_max} restantes)",
+        )
         return extra_damage
 
     def on_counterspell_success(self, actor: Any, ctx: Any = None) -> None:
@@ -247,7 +249,6 @@ class WarMagicFeatures(Trait):
 
 def apply_war(pj, level=None, lista=None) -> WarMagicFeatures:
     """Aplica la subclase War Magic al PJ."""
-    from ....spells import aplicar_lanzamiento
     from . import WarMagicFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)

@@ -4,7 +4,9 @@ Subclases PHB 2024: Oath of Devotion, Oath of the Ancients, Oath of Vengeance,
 Oath of the Crown, Oath of Glory, Oath of the Watchers.
 Subclases XGTE: Oath of Conquest, Oath of Redemption.
 """
-from typing import Any, Callable
+
+from collections.abc import Callable
+from typing import Any
 
 from .ancients import AncientsFeatures, apply_ancients
 from .conquest import ConquestFeatures, apply_conquest

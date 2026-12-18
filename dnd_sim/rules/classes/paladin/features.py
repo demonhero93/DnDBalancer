@@ -5,25 +5,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ....core.classes.third_caster import (
-    ThirdCasterFeatures,
-    ConcentrationTrait,
-    make_partial_caster_def,
-)
 from ....core.classes.paladin import (
     PALADIN_SAVES,
     PALADIN_SKILLS,
-    PALADIN_STYLES,
-    PALADIN_FEATURES,
     channel_divinity_uses,
-    paladin_prepared_spells,
     paladin_extra_attacks_for,
 )
-from dnd_sim.rules.spells import ClassSpellList
-from dnd_sim.rules.spells.caster import aplicar_lanzamiento
-from ....core.randomness import pick
+from ....core.classes.third_caster import (
+    ConcentrationTrait,
+    ThirdCasterFeatures,
+)
 from ...traits.base import Trait
-from ...conditions import Condition
 
 
 @dataclass
@@ -155,7 +147,6 @@ def apply_paladin(
         lista: Lista de hechizos de la clase (opcional, la carga apply_class).
         rng: Generador aleatorio (opcional, semilla 0 por defecto).
     """
-    from ....core.classes.paladin import PALADIN_SAVES, PALADIN_SKILLS
     from ....core.randomness import random
 
     lvl = level if level is not None else getattr(pj, "level", 1)
@@ -169,6 +160,7 @@ def apply_paladin(
 
     # Habilidades: elegir 2
     from ....core.skills import normalize_skill
+
     for habilidad in skills:
         nombre = normalize_skill(habilidad)
         if nombre not in PALADIN_SKILLS:
@@ -187,15 +179,17 @@ def apply_paladin(
 
     # Spellcasting (nivel 2+)
     if lvl >= 2:
-        from . import PALADIN_SPELLS
         from ...spells import aplicar_lanzamiento
+        from . import PALADIN_SPELLS
+
         # La lista de clase se carga en data/ y se pasa vía apply_class(..., lista=...).
         # Si no se pasa lista, solo se crean los espacios de conjuros.
         aplicar_lanzamiento(pj, lvl, PALADIN_SPELLS, lista, rng=rng)
 
     # Acciones de clase
+    from ....model.actions import AttackEntry, MultiattackAction
     from .actions import ChannelDivinityAction, DivineSmiteAction, LayOnHandsAction
-    from ....model.actions import MultiattackAction, AttackEntry
+
     acciones = []
     if lvl >= 1:
         acciones.append(LayOnHandsAction())
@@ -206,8 +200,10 @@ def apply_paladin(
     if lvl >= 5:
         # Extra Attack: sustituye ataques por MultiattackAction
         from ....model.actions import AttackAction
-        ataques = [a for a in pj.attacks
-                   if not getattr(a, "only_in_multiattack", False)] or list(pj.attacks)
+
+        ataques = [a for a in pj.attacks if not getattr(a, "only_in_multiattack", False)] or list(
+            pj.attacks
+        )
         if ataques:
             entradas = [
                 AttackEntry(ataques[i % len(ataques)].name, count=1)
@@ -228,6 +224,7 @@ def apply_paladin(
     # Subclase
     if subclass:
         from .subclasses import get_paladin_subclass
+
         sub_cls = get_paladin_subclass(subclass)
         if sub_cls:
             sub_cls(pj, lvl)
@@ -287,6 +284,7 @@ def _encadenar_hooks(
                     if res is not None:
                         return res
                 return sh(*args, **kwargs)
+
             return encadenado
 
         def make_accumulate(orig, sh=sub_hook):
@@ -294,6 +292,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 sh(*args, **kwargs)
+
             return encadenado
 
         def make_modify(orig, sh=sub_hook):
@@ -306,6 +305,7 @@ def _encadenar_hooks(
                     if val2 is not None:
                         amount = val2
                 return amount
+
             return encadenado
 
         def make_chain(orig, sh=sub_hook):
@@ -313,6 +313,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 sh(*args, **kwargs)
+
             return encadenado
 
         if mode == "short_circuit":
@@ -344,7 +345,6 @@ def _añadir_hechizos_dominio_genérico(
         domain_spells_table: Tabla de hechizos de juramento (ej. DEVOTION_OATH_SPELLS)
     """
     from dnd_sim.rules.spells import hechizo_soportado
-    from dnd_sim.rules.spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
@@ -357,8 +357,7 @@ def _añadir_hechizos_dominio_genérico(
         idx = getattr(spell, "index", None)
         if idx in domain_indices and hechizo_soportado(spell):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
 

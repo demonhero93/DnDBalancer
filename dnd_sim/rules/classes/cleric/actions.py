@@ -1,25 +1,26 @@
 """Acciones de la clase Clérigo (Channel Divinity, Divine Intervention, etc.)."""
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
-from ....model.actions import ActionType, CombatAction
-from ....core.randomness import pick
-from ....core.targeting import valid_targets
-from ...conditions import Condition, apply_condition
+from ....core.classes.cleric import divine_spark_dice
 from ....core.dice import roll_dice
-from ..common import _cobertura, _es_aliado_vivo
+from ....core.randomness import pick
+from ....model.actions import ActionType, CombatAction
+from ...conditions import Condition, apply_condition
 from ...spells import hechizo_soportado
+from ..common import _es_aliado_vivo
 from .features import ClericFeatures
+from .subclasses.arcana import ArcanaFeatures
 from .subclasses.life import LifeFeatures
 from .subclasses.light import LightFeatures
-from .subclasses.arcana import ArcanaFeatures
 from .subclasses.order import OrderFeatures
 from .subclasses.trickery import TrickeryFeatures
 from .subclasses.twilight import TwilightFeatures
 from .subclasses.war import WarFeatures
-
 
 # Registry para opciones de Canalizar Divinidad por subclase
 # Cada entrada: clave -> (check_fn, execute_fn)
@@ -259,8 +260,9 @@ def _ejecutar_efecto(owner: Any, efecto: str, ctx: Any, rng: Any) -> None:
         execute_fn(owner, ctx, rng, rasgo)
 
 
-def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
-                       spark_dice: str, dc: int) -> None:
+def _divine_spark_heal(
+    owner: Any, ctx: Any, rng: Any, wis_mod: int, spark_dice: str, dc: int
+) -> None:
     """Curar a un aliado herido: Xd8 + mod SAB.
 
     Si el caster tiene Supreme Healing (Life Domain 17), usa el valor
@@ -287,7 +289,8 @@ def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
     if supreme_healing:
         # Calcular máximo: cada d8 = 8
         import re
-        match = re.match(r'(\d+)d(\d+)', spark_dice)
+
+        match = re.match(r"(\d+)d(\d+)", spark_dice)
         if match:
             num = int(match.group(1))
             roll = num * 8
@@ -298,16 +301,20 @@ def _divine_spark_heal(owner: Any, ctx: Any, rng: Any, wis_mod: int,
     cantidad = roll + wis_mod
     antes = objetivo.hp
     objetivo.hp = min(objetivo.max_hp, antes + cantidad)
-    _log_line(ctx, f"{owner.name} usa Divine Spark (curar) en {objetivo.name}: "
-                   f"{spark_dice}+{wis_mod}={cantidad} (HP {objetivo.hp}/{objetivo.max_hp})")
+    _log_line(
+        ctx,
+        f"{owner.name} usa Divine Spark (curar) en {objetivo.name}: "
+        f"{spark_dice}+{wis_mod}={cantidad} (HP {objetivo.hp}/{objetivo.max_hp})",
+    )
 
 
-def _divine_spark_damage(owner: Any, ctx: Any, rng: Any, wis_mod: int,
-                         spark_dice: str, dc: int) -> None:
+def _divine_spark_damage(
+    owner: Any, ctx: Any, rng: Any, wis_mod: int, spark_dice: str, dc: int
+) -> None:
     """Daño a enemigo: Xd8 + mod SAB, salvación CON para mitad."""
-    from ...saves import saving_throw, registrar_resistencia
+    from ....core.enums import parse_damage_type
     from ...damage import apply_damage_modifiers, inflict_damage
-    from ....core.enums import DamageType, parse_damage_type
+    from ...saves import registrar_resistencia, saving_throw
 
     enemigos = []
     for c in getattr(ctx, "combatants", []) or []:
@@ -326,26 +333,31 @@ def _divine_spark_damage(owner: Any, ctx: Any, rng: Any, wis_mod: int,
     sr = registrar_resistencia(ctx, objetivo, sr)
     if sr.success:
         daño = total // 2
-        _log_line(ctx, f"{owner.name} usa Divine Spark ({txt}) en {objetivo.name}: "
-                       f"salva CON {sr.total} vs CD {dc}, mitad = {daño}")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Divine Spark ({txt}) en {objetivo.name}: "
+            f"salva CON {sr.total} vs CD {dc}, mitad = {daño}",
+        )
     else:
         daño = total
-        _log_line(ctx, f"{owner.name} usa Divine Spark ({txt}) en {objetivo.name}: "
-                       f"falla CON {sr.total} vs CD {dc}, {daño} daño")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Divine Spark ({txt}) en {objetivo.name}: "
+            f"falla CON {sr.total} vs CD {dc}, {daño} daño",
+        )
     dt = parse_damage_type(tipo)
     daño_final = apply_damage_modifiers(daño, dt, objetivo, magical=True)
     inflict_damage(objetivo, daño_final, dt, source=owner, ctx=ctx, rng=rng, magical=True)
 
 
-def _turn_undead(owner: Any, ctx: Any, rng: Any, wis_mod: int,
-                 dc: int, level: int) -> None:
+def _turn_undead(owner: Any, ctx: Any, rng: Any, wis_mod: int, dc: int, level: int) -> None:
     """Turn Undead: no-muertos a ≤30 pies, salvación SAB.
     Fallo: Asustado + Incapacitado 10 rondas (termina si recibe daño).
     Sear Undead (nivel 5+): daño radiante = mod SAB d8 (mín 1d8) a los que fallen.
     """
-    from ...saves import saving_throw, registrar_resistencia
+    from ....core.enums import parse_damage_type
     from ...damage import apply_damage_modifiers, inflict_damage
-    from ....core.enums import DamageType, parse_damage_type
+    from ...saves import registrar_resistencia, saving_throw
 
     no_muertos = []
     for c in getattr(ctx, "combatants", []) or []:
@@ -368,16 +380,33 @@ def _turn_undead(owner: Any, ctx: Any, rng: Any, wis_mod: int,
         sr = saving_throw(objetivo, "wis", dc, rng, ctx=ctx, magical=True, kind="turn")
         sr = registrar_resistencia(ctx, objetivo, sr)
         if sr.success:
-            _log_line(ctx, f"{owner.name} usa Turn Undead en {objetivo.name}: "
-                           f"salva SAB {sr.total} vs CD {dc}")
+            _log_line(
+                ctx,
+                f"{owner.name} usa Turn Undead en {objetivo.name}: salva SAB {sr.total} vs CD {dc}",
+            )
             continue
         # Fallo: Asustado + Incapacitado
-        apply_condition(objetivo, Condition.FRIGHTENED, ctx, source=owner,
-                        duration_rounds=10, ends_on_damage=True)
-        apply_condition(objetivo, Condition.INCAPACITATED, ctx, source=owner,
-                        duration_rounds=10, ends_on_damage=True)
-        _log_line(ctx, f"{owner.name} usa Turn Undead en {objetivo.name}: "
-                       f"falla SAB {sr.total} vs CD {dc} -> Asustado+Incapacitado")
+        apply_condition(
+            objetivo,
+            Condition.FRIGHTENED,
+            ctx,
+            source=owner,
+            duration_rounds=10,
+            ends_on_damage=True,
+        )
+        apply_condition(
+            objetivo,
+            Condition.INCAPACITATED,
+            ctx,
+            source=owner,
+            duration_rounds=10,
+            ends_on_damage=True,
+        )
+        _log_line(
+            ctx,
+            f"{owner.name} usa Turn Undead en {objetivo.name}: "
+            f"falla SAB {sr.total} vs CD {dc} -> Asustado+Incapacitado",
+        )
         # Sear Undead
         if sear_damage > 0:
             dt = parse_damage_type("radiant")
@@ -405,6 +434,7 @@ def _log_line(ctx: Any, line: str) -> None:
 
 
 # --- Divine Intervention (nivel 10) ---
+
 
 @dataclass
 class DivineInterventionAction(CombatAction):
@@ -472,11 +502,14 @@ def _hechizos_elegibles(owner: Any, ctx: Any) -> list[Any]:
 def _lanzar_sin_espacio(owner: Any, spell: Any, ctx: Any, rng: Any) -> None:
     """Ejecuta un hechizo sin gastar espacio (para Intervención Divina)."""
     from ...spells.caster import spell_action
+
     interno = spell_action(spell, owner.spellcasting_pc.sc, slot_level=spell.level)
     if interno is None:
         return
     interno.execute(ctx)
-    _log_line(ctx, f"{owner.name} usa Intervención Divina: {spell.name} (nivel {spell.level}) sin espacio")
+    _log_line(
+        ctx, f"{owner.name} usa Intervención Divina: {spell.name} (nivel {spell.level}) sin espacio"
+    )
 
 
 def _radiance_of_the_dawn(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
@@ -528,7 +561,7 @@ def _order_demand(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 
 
 def _invoke_duplicity(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
-    """Invoke Duplicity (Trickery Domain): duplicado ilusorio 10 rondas, Ventaja en ataques de hechizo."""
+    """Invoke Duplicity (Trickery Domain): duplicado ilusorio 10 rondas, Ventaja en ataques de hechizo."""  # noqa: E501
     trickery_trait = None
     for trait in getattr(owner, "traits", None) or ():
         if isinstance(trait, TrickeryFeatures):
@@ -597,34 +630,54 @@ def _war_gods_blessing(owner: Any, ctx: Any, rng: Any, rasgo: Any) -> None:
 # Registro de opciones de Canalizar Divinidad por subclase
 # ============================================================
 
+
 def _registrar_opciones_base() -> None:
     """Registra opciones base de Canalizar Divinidad (siempre disponibles)."""
     # Divine Spark (curar)
     registrar_opcion_canalizar_divinidad(
         "spark_heal",
         lambda owner, ctx, rng: _hay_aliado_herido(owner, ctx),
-        lambda owner, ctx, rng, rasgo: _divine_spark_heal(owner, ctx, rng, owner.abilities.mod("wis"),
-            divine_spark_dice(_rasgo_cleric(owner).level), 8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4)),
+        lambda owner, ctx, rng, rasgo: _divine_spark_heal(
+            owner,
+            ctx,
+            rng,
+            owner.abilities.mod("wis"),
+            divine_spark_dice(_rasgo_cleric(owner).level),
+            8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4),
+        ),
     )
     # Divine Spark (dañar)
     registrar_opcion_canalizar_divinidad(
         "spark_damage",
         lambda owner, ctx, rng: _hay_enemigo(owner, ctx),
-        lambda owner, ctx, rng, rasgo: _divine_spark_damage(owner, ctx, rng, owner.abilities.mod("wis"),
-            divine_spark_dice(_rasgo_cleric(owner).level), 8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4)),
+        lambda owner, ctx, rng, rasgo: _divine_spark_damage(
+            owner,
+            ctx,
+            rng,
+            owner.abilities.mod("wis"),
+            divine_spark_dice(_rasgo_cleric(owner).level),
+            8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4),
+        ),
     )
     # Turn Undead
     registrar_opcion_canalizar_divinidad(
         "turn_undead",
         lambda owner, ctx, rng: _hay_no_muerto(owner, ctx),
-        lambda owner, ctx, rng, rasgo: _turn_undead(owner, ctx, rng, owner.abilities.mod("wis"),
-            8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4), _rasgo_cleric(owner).level),
+        lambda owner, ctx, rng, rasgo: _turn_undead(
+            owner,
+            ctx,
+            rng,
+            owner.abilities.mod("wis"),
+            8 + owner.abilities.mod("wis") + (2 + (_rasgo_cleric(owner).level - 1) // 4),
+            _rasgo_cleric(owner).level,
+        ),
     )
 
 
 def _registrar_opciones_life_domain() -> None:
     """Registra opciones de Life Domain (Preserve Life)."""
     from .subclasses.life import LifeFeatures
+
     registrar_opcion_canalizar_divinidad(
         "preserve_life",
         lambda owner, ctx, rng: any(
@@ -632,9 +685,12 @@ def _registrar_opciones_life_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_preserve_life(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, LifeFeatures)),
-            None
+            (
+                t.apply_preserve_life(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, LifeFeatures)
+            ),
+            None,
         ),
     )
 
@@ -642,6 +698,7 @@ def _registrar_opciones_life_domain() -> None:
 def _registrar_opciones_light_domain() -> None:
     """Registra opciones de Light Domain (Radiance of the Dawn, Corona of Light)."""
     from .subclasses.light import LightFeatures
+
     registrar_opcion_canalizar_divinidad(
         "radiance_of_the_dawn",
         lambda owner, ctx, rng: any(
@@ -649,9 +706,12 @@ def _registrar_opciones_light_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_radiance_of_the_dawn(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, LightFeatures)),
-            None
+            (
+                t.apply_radiance_of_the_dawn(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, LightFeatures)
+            ),
+            None,
         ),
     )
     registrar_opcion_canalizar_divinidad(
@@ -661,9 +721,12 @@ def _registrar_opciones_light_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_corona_of_light(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, LightFeatures)),
-            None
+            (
+                t.apply_corona_of_light(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, LightFeatures)
+            ),
+            None,
         ),
     )
 
@@ -671,6 +734,7 @@ def _registrar_opciones_light_domain() -> None:
 def _registrar_opciones_arcana_domain() -> None:
     """Registra opciones de Arcana Domain (Arcane Abjuration)."""
     from .subclasses.arcana import ArcanaFeatures
+
     registrar_opcion_canalizar_divinidad(
         "arcane_abjuration",
         lambda owner, ctx, rng: any(
@@ -678,9 +742,12 @@ def _registrar_opciones_arcana_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_arcane_abjuration(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, ArcanaFeatures)),
-            None
+            (
+                t.apply_arcane_abjuration(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, ArcanaFeatures)
+            ),
+            None,
         ),
     )
 
@@ -688,6 +755,7 @@ def _registrar_opciones_arcana_domain() -> None:
 def _registrar_opciones_order_domain() -> None:
     """Registra opciones de Order Domain (Order's Demand)."""
     from .subclasses.order import OrderFeatures
+
     registrar_opcion_canalizar_divinidad(
         "order_demand",
         lambda owner, ctx, rng: any(
@@ -695,9 +763,12 @@ def _registrar_opciones_order_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_order_demand(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, OrderFeatures)),
-            None
+            (
+                t.apply_order_demand(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, OrderFeatures)
+            ),
+            None,
         ),
     )
 
@@ -705,6 +776,7 @@ def _registrar_opciones_order_domain() -> None:
 def _registrar_opciones_twilight_domain() -> None:
     """Registra opciones de Twilight Domain (Twilight Sanctuary)."""
     from .subclasses.twilight import TwilightFeatures
+
     registrar_opcion_canalizar_divinidad(
         "twilight_sanctuary",
         lambda owner, ctx, rng: any(
@@ -712,9 +784,12 @@ def _registrar_opciones_twilight_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_twilight_sanctuary(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, TwilightFeatures)),
-            None
+            (
+                t.apply_twilight_sanctuary(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, TwilightFeatures)
+            ),
+            None,
         ),
     )
 
@@ -722,6 +797,7 @@ def _registrar_opciones_twilight_domain() -> None:
 def _registrar_opciones_trickery_domain() -> None:
     """Registra opciones de Trickery Domain (Invoke Duplicity, Cloak of Shadows)."""
     from .subclasses.trickery import TrickeryFeatures
+
     registrar_opcion_canalizar_divinidad(
         "invoke_duplicity",
         lambda owner, ctx, rng: any(
@@ -729,9 +805,12 @@ def _registrar_opciones_trickery_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_invoke_duplicity(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, TrickeryFeatures)),
-            None
+            (
+                t.apply_invoke_duplicity(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, TrickeryFeatures)
+            ),
+            None,
         ),
     )
     registrar_opcion_canalizar_divinidad(
@@ -741,9 +820,12 @@ def _registrar_opciones_trickery_domain() -> None:
             for t in getattr(owner, "traits", None) or ()
         ),
         lambda owner, ctx, rng, rasgo: next(
-            (t.apply_cloak_of_shadows(ctx, rng) for t in getattr(owner, "traits", None) or ()
-             if isinstance(t, TrickeryFeatures)),
-            None
+            (
+                t.apply_cloak_of_shadows(ctx, rng)
+                for t in getattr(owner, "traits", None) or ()
+                if isinstance(t, TrickeryFeatures)
+            ),
+            None,
         ),
     )
 
@@ -751,6 +833,7 @@ def _registrar_opciones_trickery_domain() -> None:
 def _registrar_opciones_war_domain() -> None:
     """Registra opciones de War Domain (Guided Strike, War God's Blessing)."""
     from .subclasses.war import WarFeatures
+
     registrar_opcion_canalizar_divinidad(
         "guided_strike",
         lambda owner, ctx, rng: any(
@@ -771,7 +854,7 @@ def _registrar_opciones_war_domain() -> None:
 
 def registrar_todas_opciones_canalizar_divinidad() -> None:
     """Registra todas las opciones de Canalizar Divinidad.
-    
+
     Debe llamarse una vez al importar el módulo para poblar el registry.
     """
     _registrar_opciones_base()

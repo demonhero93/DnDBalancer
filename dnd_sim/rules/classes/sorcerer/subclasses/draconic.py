@@ -7,18 +7,18 @@ Rasgos:
 - Nivel 14: Dragon Wings: Vuelo 30ft (no armadura media/pesada), gasta 1 pt
 - Nivel 18: Draconic Presence: Aura 60ft, frightened/charmed, gasta 5 pts
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
+from .....core.classes.sorcerer import DRACONIC_FIRE_SPELLS
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
+from .....core.shared import _proficiency_bonus
 from ....traits.base import Trait
-from ....conditions import Condition, apply_condition
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
-from .....core.classes.sorcerer import DRACONIC_FIRE_SPELLS
 
 # Tipos de dragón y sus daños/idiomas (PHB 2024)
 DRAGON_ANCESTORS: dict[str, dict] = {
@@ -132,7 +132,10 @@ class DraconicFeatures(Trait):
             return False
         if rasgo.spend_sorcery_points(1):
             self.elemental_affinity_active = True
-            _log_line(ctx, f"{actor.name} activa Elemental Affinity: resistencia a {self.get_damage_type()} 1h")
+            _log_line(
+                ctx,
+                f"{actor.name} activa Elemental Affinity: resistencia a {self.get_damage_type()} 1h",  # noqa: E501
+            )
             return True
         return False
 
@@ -163,7 +166,9 @@ class DraconicFeatures(Trait):
         return False
 
     # --- Draconic Presence (nivel 18) ---
-    def activate_draconic_presence(self, actor: Any, ctx: Any, rng: Any, effect: str = "frightened") -> bool:
+    def activate_draconic_presence(
+        self, actor: Any, ctx: Any, rng: Any, effect: str = "frightened"
+    ) -> bool:
         """Gasta 5 pts hechicería → aura 60ft, frightened/charmed 1 min."""
         rasgo = _de(actor, SorcererFeatures)
         if rasgo is None or rasgo.sorcery_points_current < 5:
@@ -193,10 +198,11 @@ def _rasgo(actor: Any) -> DraconicFeatures | None:
     return None
 
 
-def apply_draconic(pj, level=None, rng=None, dragon_type="red",
-                   origin_spells=()) -> DraconicFeatures:
+def apply_draconic(
+    pj, level=None, rng=None, dragon_type="red", origin_spells=()
+) -> DraconicFeatures:
     """Aplica Draconic Bloodline al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures, _añadir_hechizos_origen
+    from ..features import SorcererFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -207,7 +213,9 @@ def apply_draconic(pj, level=None, rng=None, dragon_type="red",
 
     # Validar dragon_type
     if dragon_type not in DRAGON_ANCESTORS:
-        raise ValueError(f"Tipo de dragón inválido: {dragon_type}. Válidos: {sorted(DRAGON_ANCESTORS)}")
+        raise ValueError(
+            f"Tipo de dragón inválido: {dragon_type}. Válidos: {sorted(DRAGON_ANCESTORS)}"
+        )
 
     trait = DraconicFeatures(name="Linaje Draconiano", level=lvl)
     trait.owner = pj
@@ -238,6 +246,7 @@ def apply_draconic(pj, level=None, rng=None, dragon_type="red",
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
+
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, trait.bonus_spells)
 

@@ -22,6 +22,7 @@ Rasgos por nivel (Rogue 3 / 9 / 13 / 17):
 Ningún rasgo introduce decisiones nuevas: todo es automático y sin
 ``pick``. El único RNG extra es la ventaja de Iniciativa del Assassin.
 """
+
 from __future__ import annotations
 
 import random
@@ -36,10 +37,10 @@ from .....core.classes.rogue import (
     assassinate_extra_damage,
 )
 from .....core.log import log_line as _log_line
-from ...common import _de
 from ....saves import registrar_resistencia, saving_throw
-from ..features import RogueFeatures
 from ....traits.base import Trait
+from ...common import _de
+from ..features import RogueFeatures
 
 _RNG_CREACION = random.Random(0)
 
@@ -94,9 +95,16 @@ class AssassinFeatures(Trait):
         """
         return self.level >= ROGUE_SUBCLASS_LEVEL
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Assassinate (3): ventaja en ronda 1 contra quien no ha actuado.
 
         La criatura «aún no ha tenido su turno» si no está en
@@ -112,9 +120,18 @@ class AssassinFeatures(Trait):
             return
         mods.advantage_sources.append("Assassinate")
 
-    def dano_de_asesino(self, target: Any, atk: Any, rango: Any, dmg: int, *,
-                        crit: bool = False, ctx: Any = None,
-                        rng: Any = None, log: Any = None):
+    def dano_de_asesino(
+        self,
+        target: Any,
+        atk: Any,
+        rango: Any,
+        dmg: int,
+        *,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        log: Any = None,
+    ):
         """Assassinate (3) y Death Strike (17) tras el daño base.
 
         Se consulta tras el daño base del arma (que ya incluye los dados
@@ -137,20 +154,23 @@ class AssassinFeatures(Trait):
         duplicar = False
         if self.level >= DEATH_STRIKE_LEVEL and rng is not None:
             owner = self.owner
-            dc = (8 + int(owner.abilities.mod("dex"))
-                  + int(getattr(owner, "proficiency", 2) or 0))
+            dc = 8 + int(owner.abilities.mod("dex")) + int(getattr(owner, "proficiency", 2) or 0)
             sr = saving_throw(target, "con", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)
             if not sr.success:
                 duplicar = True
-                _log_line(ctx, f"{getattr(target, 'name', target)} falla la "
-                               f"salvación de CON de Death Strike (CD {dc}): "
-                               f"el daño del ataque se duplica")
+                _log_line(
+                    ctx,
+                    f"{getattr(target, 'name', target)} falla la "
+                    f"salvación de CON de Death Strike (CD {dc}): "
+                    f"el daño del ataque se duplica",
+                )
         return (extra, duplicar)
 
 
-def apply_assassin(pj: Any, level: int | None = None,
-                   rng: random.Random | None = None) -> AssassinFeatures:
+def apply_assassin(
+    pj: Any, level: int | None = None, rng: random.Random | None = None
+) -> AssassinFeatures:
     """Aplica la subclase Assassin a un PJ Pícaro.
 
     Exige que ``pj`` ya tenga :class:`RogueFeatures`
@@ -163,21 +183,16 @@ def apply_assassin(pj: Any, level: int | None = None,
     _ = rng
     rogue = _de(pj, RogueFeatures)
     if rogue is None:
-        raise ValueError(
-            "Primero aplica la clase pícaro con apply_rogue(pj)."
-        )
+        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(
-            f"Assassin requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}."
-        )
+        raise ValueError(f"Assassin requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
     rogue.poisoner_kit = True
     rogue.envenom_weapons = lvl >= ENVENOM_LEVEL
-    pj.tool_proficiencies = (
-        set(getattr(pj, "tool_proficiencies", None) or set())
-        | {normalize_tool(nombre) for nombre in ASSASSIN_TOOLS}
-    )
+    pj.tool_proficiencies = set(getattr(pj, "tool_proficiencies", None) or set()) | {
+        normalize_tool(nombre) for nombre in ASSASSIN_TOOLS
+    }
     trait = AssassinFeatures(name="Assassin", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]

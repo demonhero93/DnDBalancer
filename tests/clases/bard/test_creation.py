@@ -1,9 +1,9 @@
 """Tests para College of Creation (TCE 2021)."""
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim import PlayerCharacter, Attack
+from dnd_sim import Attack, PlayerCharacter
 from dnd_sim.model.combatant import CombatantType
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.creation import apply_creation
@@ -12,6 +12,7 @@ from tests.helpers import abilities
 
 class _RNG:
     """RNG determinístico para tests."""
+
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -35,6 +36,7 @@ class _RNG:
 
 class _Ctx:
     """Contexto de combate mock para tests."""
+
     def __init__(self, rng=None, combatants=None, round_num=1):
         self.rng = rng
         self.combatants = combatants or []
@@ -47,9 +49,14 @@ class _Ctx:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Creation."""
     pj = PlayerCharacter(
-        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
+        name="TestBard",
+        max_hp=30,
+        ac=13,
+        level=level,
+        proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
+    )
     apply_bard(pj, level=level, rng=rng)
     apply_creation(pj, level=level, rng=rng)
     return pj
@@ -64,16 +71,16 @@ class _Target:
         self.mote_of_potential = None
         self.bardic_inspiration_die = None
         self.bardic_inspiration_expires = 0
-        self.conditions = type('Conditions', (), {
-            'has': lambda self, c: False,
-            'add': lambda self, c: None
-        })()
+        self.conditions = type(
+            "Conditions", (), {"has": lambda self, c: False, "add": lambda self, c: None}
+        )()
 
 
 def test_mote_of_potential_added_to_bardic_inspiration():
     """Mote of Potential: al usar inspiración, marca Mote en objetivo."""
     pj = _make_bard(level=3, rng=_RNG([1, 4]))  # pick "si", die=4
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -152,6 +159,7 @@ def test_animating_performance_level_6():
     assert has_action
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -184,10 +192,9 @@ def test_animated_object_stats():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-    rasgo_base = None
+
     for t in pj.traits:
         if isinstance(t, BardFeatures):
-            rasgo_base = t
             break
 
     ctx = _Ctx(rng=_RNG([1, 4, 4, 4]), combatants=[pj])
@@ -223,6 +230,7 @@ def test_creative_crescendo_level_14():
 def test_creative_crescendo_max_items():
     """Creative Crescendo: items máximos escala con nivel."""
     from dnd_sim.core.classes.bard import creative_crescendo_max_items
+
     assert creative_crescendo_max_items(13) == 0
     assert creative_crescendo_max_items(14) == 1
     assert creative_crescendo_max_items(15) == 2
@@ -237,6 +245,7 @@ def test_animating_performance_no_inspiration():
     """Animating Performance no funciona sin inspiración."""
     pj = _make_bard(level=6, rng=_RNG([1, 4]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
+
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -270,10 +279,9 @@ def test_reset_despawns_animated_object():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-    rasgo_base = None
+
     for t in pj.traits:
         if isinstance(t, BardFeatures):
-            rasgo_base = t
             break
 
     ctx = _Ctx(rng=_RNG([1, 4, 4, 4]), combatants=[pj])

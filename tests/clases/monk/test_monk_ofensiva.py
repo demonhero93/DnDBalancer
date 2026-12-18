@@ -1,15 +1,10 @@
 """Tests de los rasgos ofensivos del Monje (niveles 2-6)."""
 from __future__ import annotations
 
-import pytest
-
-from dnd_sim import apply_monk, MonkFeatures
-from dnd_sim.core.dice import roll_dice
-from dnd_sim.model.actions import CombatContext, TurnResources
-from dnd_sim.model.combatant import PlayerCharacter
-from dnd_sim.model.attack import Attack
+from dnd_sim import MonkFeatures, apply_monk
 from dnd_sim.core.enums import AttackRange
-from tests.helpers import pj_monje, ctx_turno, _RngSi, _RngNo, monstruo_1
+from dnd_sim.model.attack import Attack
+from tests.helpers import _RngNo, _RngSi, ctx_turno, monstruo_1, pj_monje
 
 
 class TestMonkPuntosEnfoque:
@@ -133,7 +128,7 @@ class TestMonkStunningStrike:
 
         # Stub saving_throw para que el objetivo falle
         from tests.helpers import stub_salvacion
-        monkeypatch.setattr("dnd_sim.rules.saves.saving_throw",
+        monkeypatch.setattr("dnd_sim.rules.classes.monk.features.saving_throw",
                            stub_salvacion(False))
 
         # Simular after_dealing_hit
@@ -230,79 +225,13 @@ class TestMonkHeightenedFocus:
         trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
         assert trait.heightened_focus is True
         from dnd_sim.rules.classes.monk.actions import FlurryOfBlowsAction
-        accion = FlurryOfBlowsAction()
+        FlurryOfBlowsAction()
         ctx = ctx_turno(pj, [pj])
         ctx.rng = _RngSi()
         trait.focus_points_current = 10
         # Ejecutar y verificar que se usan 3 golpes (difícil de testear sin mock)
         # Verificamos que heightened_focus es True
         assert trait.heightened_focus
-
-
-class TestMonkDisciplinedSurvivor:
-    """Disciplined Survivor (nivel 14): competencia en todas las salvaciones + reroll."""
-
-    def test_competencia_en_todas_salvaciones_nivel_14(self) -> None:
-        pj = pj_monje(level=14)
-        apply_monk(pj, level=14)
-        assert "str" in pj.save_proficiencies
-        assert "dex" in pj.save_proficiencies
-        assert "con" in pj.save_proficiencies
-        assert "int" in pj.save_proficiencies
-        assert "wis" in pj.save_proficiencies
-        assert "cha" in pj.save_proficiencies
-
-    def test_no_competencia_extra_nivel_13(self) -> None:
-        pj = pj_monje(level=13)
-        apply_monk(pj, level=13)
-        # Solo STR y DEX (base)
-        assert pj.save_proficiencies == {"str", "dex"}
-
-    def test_reroll_salvacion_fallida_gasta_1_pf(self) -> None:
-        pj = pj_monje(level=14)
-        apply_monk(pj, level=14)
-        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
-        trait.focus_points_current = 5
-
-        from tests.helpers import stub_salvacion
-        ctx = ctx_turno(pj, [pj])
-        ctx.rng = None
-
-        # Resultado de salvación fallida
-        from dnd_sim.rules.saves import SaveResult, RollMode
-        resultado_fallido = SaveResult(
-            ability="dex", dc=15, rolls=[5], bonus=2, total=7,
-            success=False, mode=RollMode.NORMAL
-        )
-
-        nuevo = trait.after_failed_save(pj, "dex", resultado_fallido, ctx=ctx)
-        # Con rng=None no debería hacer nada (no pick)
-        assert nuevo is None
-
-        # Test con rng que dice sí
-        ctx.rng = _RngSi()
-        nuevo = trait.after_failed_save(pj, "dex", resultado_fallido, ctx=ctx)
-        assert nuevo is not None
-        assert trait.focus_points_current == 4
-
-
-class TestMonkSelfRestoration:
-    """Self-Restoration (nivel 10): fin de turno termina Charmed/Frightened/Poisoned."""
-
-    def test_termina_condicion_al_final_del_turno(self) -> None:
-        pj = pj_monje(level=10)
-        apply_monk(pj, level=10)
-        trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
-
-        from dnd_sim.rules.conditions import Condition, apply_condition
-        ctx = ctx_turno(pj, [pj])
-        ctx.rng = _RngSi()
-
-        apply_condition(pj, Condition.CHARMED, ctx, source=pj)
-        assert pj.conditions.has(Condition.CHARMED)
-
-        trait.on_turn_end(pj, ctx)
-        assert not pj.conditions.has(Condition.CHARMED)
 
 
 class TestMonkSuperiorDefense:
@@ -399,9 +328,10 @@ class TestMonkDeflectAttacks:
         ctx.rng = _RngSi()
 
         # Daño contundente -> puede deflect
-        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
-                                                ctx=ctx, rng=ctx.rng,
-                                                log=type('obj', (object,), {'damage_type': 'bludgeoning'})())
+        log_obj = type("obj", (object,), {"damage_type": "bludgeoning"})()
+        reducido = trait.reducir_dano_recibido(
+            objetivo, AttackRange.MELEE, 20, ctx=ctx, rng=ctx.rng, log=log_obj
+        )
         assert reducido < 20
 
     def test_no_deflect_otros_tipos_antes_nivel_13(self) -> None:
@@ -415,9 +345,10 @@ class TestMonkDeflectAttacks:
         ctx.rng = _RngSi()
 
         # Daño de fuego (no B/P/S) -> no deflect antes de nivel 13
-        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
-                                                ctx=ctx, rng=ctx.rng,
-                                                log=type('obj', (object,), {'damage_type': 'fire'})())
+        log_obj = type("obj", (object,), {"damage_type": "fire"})()
+        reducido = trait.reducir_dano_recibido(
+            objetivo, AttackRange.MELEE, 20, ctx=ctx, rng=ctx.rng, log=log_obj
+        )
         assert reducido == 20  # sin reducir
 
     def test_deflect_energy_nivel_13_cualquier_tipo(self, monkeypatch) -> None:
@@ -432,9 +363,10 @@ class TestMonkDeflectAttacks:
         ctx.rng = _RngSi()
 
         # Daño de fuego -> sí deflect en nivel 13+
-        reducido = trait.reducir_dano_recibido(objetivo, AttackRange.MELEE, 20,
-                                                ctx=ctx, rng=ctx.rng,
-                                                log=type('obj', (object,), {'damage_type': 'fire'})())
+        log_obj = type("obj", (object,), {"damage_type": "fire"})()
+        reducido = trait.reducir_dano_recibido(
+            objetivo, AttackRange.MELEE, 20, ctx=ctx, rng=ctx.rng, log=log_obj
+        )
         assert reducido < 20
 
 
@@ -463,12 +395,11 @@ class TestMonkDisciplinedSurvivor:
         trait = next(t for t in pj.traits if isinstance(t, MonkFeatures))
         trait.focus_points_current = 5
 
-        from tests.helpers import stub_salvacion
         ctx = ctx_turno(pj, [pj])
         ctx.rng = None
 
         # Resultado de salvación fallida
-        from dnd_sim.rules.saves import SaveResult, RollMode
+        from dnd_sim.rules.saves import RollMode, SaveResult
         resultado_fallido = SaveResult(
             ability="dex", dc=15, rolls=[5], bonus=2, total=7,
             success=False, mode=RollMode.NORMAL

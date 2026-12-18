@@ -1,20 +1,21 @@
 """Personajes (PJ) y monstruos (NPC)."""
+
+import contextlib
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from ..core.abilities import Abilities, normalize_ability
-from ..core.proficiency import proficiency_bonus
 from ..core.backgrounds import Background, normalize_tool
+from ..core.combat_state import CombatState
+from ..core.enums import DamageType, parse_damage_type
+from ..core.proficiency import proficiency_bonus
 from ..core.races import Race
 from ..core.skills import normalize_skill, skill_ability
-from .attack import Attack
-from ..core.enums import DamageType, parse_damage_type
-from ..core.targeting import valid_targets  # noqa: F401  (reexport)
-
-from ..core.combat_state import CombatState
 from ..core.spellcasting import SpellSlots
+from ..core.targeting import valid_targets  # noqa: F401  (reexport)
 from ..rules.conditions import Condition, ConditionTracker
+from .attack import Attack
 
 if TYPE_CHECKING:  # pragma: no cover - solo para tipado
     from ..rules.legendary import LegendaryState
@@ -167,18 +168,20 @@ class Combatant:
         self.hp = self.max_hp
         self.min_hp_reached = self.hp
         self.size = str(self.size or "medium").strip().lower() or "medium"
-        self.size_base = (str(self.size_base or self.size).strip().lower()
-                          or "medium")
+        self.size_base = str(self.size_base or self.size).strip().lower() or "medium"
         self.resistances = {parse_damage_type(x) for x in (self.resistances or set())}
         self.vulnerabilities = {parse_damage_type(x) for x in (self.vulnerabilities or set())}
         self.immunities = {parse_damage_type(x) for x in (self.immunities or set())}
         self.nonmagical_resistances = {
-            parse_damage_type(x) for x in (self.nonmagical_resistances or set())}
+            parse_damage_type(x) for x in (self.nonmagical_resistances or set())
+        }
         self.nonmagical_immunities = {
-            parse_damage_type(x) for x in (self.nonmagical_immunities or set())}
+            parse_damage_type(x) for x in (self.nonmagical_immunities or set())
+        }
         self.condition_immunities = {
             c if isinstance(c, Condition) else Condition(str(c).strip().lower())
-            for c in (self.condition_immunities or set())}
+            for c in (self.condition_immunities or set())
+        }
 
         # Normalización de campos de salvación.
         raw_overrides = dict(self.save_overrides or {})
@@ -189,9 +192,7 @@ class Combatant:
             except Exception:
                 norm_overrides[str(key).strip().lower()] = val
         self.save_overrides = norm_overrides
-        self.save_proficiencies = {
-            normalize_ability(x) for x in (self.save_proficiencies or set())
-        }
+        self.save_proficiencies = {normalize_ability(x) for x in (self.save_proficiencies or set())}
         self.saves_with_advantage = {
             normalize_ability(x) for x in (self.saves_with_advantage or set())
         }
@@ -211,15 +212,9 @@ class Combatant:
             except Exception:
                 norm_skills[str(key).strip().lower()] = val
         self.skill_overrides = norm_skills
-        self.skill_proficiencies = {
-            normalize_skill(x) for x in (self.skill_proficiencies or set())
-        }
-        self.skill_expertise = {
-            normalize_skill(x) for x in (self.skill_expertise or set())
-        }
-        self.tool_proficiencies = {
-            normalize_tool(x) for x in (self.tool_proficiencies or set())
-        }
+        self.skill_proficiencies = {normalize_skill(x) for x in (self.skill_proficiencies or set())}
+        self.skill_expertise = {normalize_skill(x) for x in (self.skill_expertise or set())}
+        self.tool_proficiencies = {normalize_tool(x) for x in (self.tool_proficiencies or set())}
 
         # ---- Construcción automática de acciones (evita duplicados) ----
         from .actions import ActionType, AttackAction, WeaponAttackAction
@@ -237,16 +232,14 @@ class Combatant:
             act = WeaponAttackAction("Atacar", ActionType.ACTION)
             built.append(act)
 
-        for a in (self.actions or []):
+        for a in self.actions or []:
             built.append(a)
 
         self.actions = built
 
         if self.multiattack is not None and hasattr(self.multiattack, "combatant"):
-            try:
+            with contextlib.suppress(Exception):
                 self.multiattack.combatant = self
-            except Exception:
-                pass
 
     @property
     def team(self) -> str:
@@ -294,9 +287,9 @@ class Combatant:
         if not traits:
             return False
         from ..rules.traits import hooks
+
         try:
-            return any(r.survives_at_zero_hp(self)
-                       for r in hooks(traits, "survives_at_zero_hp"))
+            return any(r.survives_at_zero_hp(self) for r in hooks(traits, "survives_at_zero_hp"))
         except Exception:
             return False
 
@@ -315,10 +308,8 @@ class Combatant:
         # El tamaño vuelve al de la ficha (efectos como Giant Stature).
         self.size = self.size_base
         # Las condiciones duran hasta el fin del combate: se limpian aquí.
-        try:
+        with contextlib.suppress(Exception):
             self.conditions.clear()
-        except Exception:
-            pass
         # Todo el mundo empieza cuerpo a cuerpo, con la reacción cargada y
         # sin enganchar a nadie.
         try:
@@ -362,26 +353,21 @@ class Combatant:
         for action in getattr(self, "actions", []) or []:
             usage = getattr(action, "usage", None)
             if usage is not None:
-                try:
+                with contextlib.suppress(Exception):
                     usage.reset()
-                except Exception:
-                    pass
         # El estado legendario también se reinicia (puntos y resistencia).
         legendary = getattr(self, "legendary", None)
         if legendary is not None:
-            try:
+            with contextlib.suppress(Exception):
                 legendary.reset()
-            except Exception:
-                pass
         # Los rasgos con estado propio por combate (p. ej. Regeneration,
         # que guarda el bloqueo de ácido/fuego y su propia muerte) se
         # limpian aquí: ``simulate()`` reutiliza los mismos objetos.
         from ..rules.traits import hooks
+
         for rasgo in hooks(getattr(self, "traits", None), "reset"):
-            try:
+            with contextlib.suppress(Exception):
                 rasgo.reset()
-            except Exception:
-                pass
 
     @property
     def can_act(self) -> bool:
@@ -422,6 +408,7 @@ class Combatant:
         """¿Está hechizado (sus objetivos están invertidos)?"""
         try:
             from ..rules.conditions import Condition
+
             return self.conditions.has(Condition.CHARMED)
         except Exception:
             return False
@@ -431,6 +418,7 @@ class Combatant:
         """Combatiente que lo hechizó (si lo hay)."""
         try:
             from ..rules.conditions import Condition
+
             for instance in list(self.conditions.instances):
                 if instance.condition is Condition.CHARMED:
                     return instance.source
@@ -533,12 +521,8 @@ class PlayerCharacter(Combatant):
         duplicar) y se guardan normalizados; el transfondo queda registrado
         en ``self.background``.
         """
-        self.skill_proficiencies |= {
-            normalize_skill(x) for x in background.skill_proficiencies
-        }
-        self.tool_proficiencies |= {
-            normalize_tool(x) for x in background.tool_proficiencies
-        }
+        self.skill_proficiencies |= {normalize_skill(x) for x in background.skill_proficiencies}
+        self.tool_proficiencies |= {normalize_tool(x) for x in background.tool_proficiencies}
         self.background = background
 
     def apply_race(self, race: Race, skill: str | None = None) -> None:
@@ -550,19 +534,13 @@ class PlayerCharacter(Combatant):
         registrados en ``self.race.spells``; la raza no toca salvaciones
         ni características.
         """
-        self.skill_proficiencies |= {
-            normalize_skill(x) for x in race.skill_proficiencies
-        }
+        self.skill_proficiencies |= {normalize_skill(x) for x in race.skill_proficiencies}
         if skill is not None:
             choice = normalize_skill(skill)
-            valid = {
-                normalize_skill(x)
-                for x in (*race.skill_proficiencies, *race.skill_choices)
-            }
+            valid = {normalize_skill(x) for x in (*race.skill_proficiencies, *race.skill_choices)}
             if choice not in valid:
                 raise ValueError(
-                    f"{choice!r} no es una habilidad de {race.name!r}: "
-                    f"opciones {sorted(valid)}."
+                    f"{choice!r} no es una habilidad de {race.name!r}: opciones {sorted(valid)}."
                 )
             self.skill_proficiencies.add(choice)
         elif race.skill_choices:
@@ -589,6 +567,7 @@ class Monster(Combatant):
         if not traits:
             return
         from ..rules.traits import hooks
+
         for rasgo in hooks(traits, "extra_actions"):
             extra = rasgo.extra_actions(self) or []
             if extra:

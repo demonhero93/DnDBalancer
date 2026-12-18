@@ -5,25 +5,25 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
+
 from __future__ import annotations
+
 from typing import Any
 
 from ..shared import (
+    ASI_LEVELS,
+    EPIC_BOON_LEVEL,
+    SUBCLASS_FEATURE_LEVELS_BARD,
+    SUBCLASS_LEVEL,
     clamp,
-    proficiency_bonus,
-    spell_save_dc,
-    spell_attack_bonus,
     full_caster_cantrips_known,
     full_caster_prepared_spells,
-    SUBCLASS_FEATURE_LEVELS_BARD,
+    proficiency_bonus,
+    spell_save_dc,
 )
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
-
-
-#: Niveles con Mejora de Puntuación de Característica (ASI).
-from ..shared import ASI_LEVELS, EPIC_BOON_LEVEL, SUBCLASS_LEVEL
 
 BARD_ASI_LEVELS: tuple[int, ...] = ASI_LEVELS
 #: Nivel del don épico.
@@ -53,6 +53,7 @@ BARD_EXPERTISE_LEVELS: tuple[int, ...] = (2, 10)
 
 #: Niveles de Magical Secrets (10, 14, 18).
 BARD_MAGICAL_SECRETS_LEVELS: tuple[int, ...] = (10, 14, 18)
+
 
 #: Trucos conocidos por nivel.
 def bard_cantrips_known(level: int) -> int:
@@ -170,7 +171,7 @@ def animating_performance_statblock(level: int) -> dict[str, Any]:
     return {
         "hp": 5 * lvl,
         "ac": 13 + pb,
-        "attack_bonus": f"spell_mod",  # se resuelve en apply
+        "attack_bonus": "spell_mod",  # se resuelve en apply
         "damage": "1d6+spell_mod",
         "damage_type": "force",
         "size": "tiny",
@@ -204,6 +205,7 @@ def creative_crescendo_max_items(level: int) -> int:
 
 #: College of Glamour — Beguiling Magic (nivel 3): hechizos siempre preparados.
 BEGUILING_MAGIC_SPELLS: tuple[str, ...] = ("charm_person", "mirror_image")
+
 
 #: College of Glamour — Mantle of Inspiration (nivel 3): objetivos máximos = mod CHA (mín 1).
 def mantle_of_inspiration_targets(level: int, cha_mod: int) -> int:
@@ -239,7 +241,11 @@ UNBREAKABLE_MAJESTY_DURATION_ROUNDS: int = 10
 #: Cada entrada: (nombre, tipo, descripción breve, función de resolución opcional).
 TALES_FROM_BEYOND_TABLE: tuple[tuple[str, str, str], ...] = (
     # 1: Beast
-    ("Tale of the Beast", "damage", "1 criatura 30ft: 1d6 necrotic + push 10ft (Str save negates push)"),
+    (
+        "Tale of the Beast",
+        "damage",
+        "1 criatura 30ft: 1d6 necrotic + push 10ft (Str save negates push)",
+    ),
     # 2: Traveler
     ("Tale of the Traveler", "movement", "Aliado 30ft: +10ft speed, no OA 1 ronda"),
     # 3: Beggar
@@ -247,19 +253,35 @@ TALES_FROM_BEYOND_TABLE: tuple[tuple[str, str, str], ...] = (
     # 4: Dragon
     ("Tale of the Dragon", "damage", "Cono 15ft: 1d6 fire, Dex save mitad"),
     # 5: Fiend
-    ("Tale of the Fiend", "damage", "1 criatura 30ft: 1d6 fire, siguiente ataque contra ella adv (1 ronda)"),
+    (
+        "Tale of the Fiend",
+        "damage",
+        "1 criatura 30ft: 1d6 fire, siguiente ataque contra ella adv (1 ronda)",
+    ),
     # 6: Queen
     ("Tale of the Queen", "buff", "Aliado 30ft: +2 AC 1 ronda"),
     # 7: Ghost
-    ("Tale of the Ghost", "debuff", "1 criatura 30ft: 1d6 necrotic, desadv siguiente save (1 ronda)"),
+    (
+        "Tale of the Ghost",
+        "debuff",
+        "1 criatura 30ft: 1d6 necrotic, desadv siguiente save (1 ronda)",
+    ),
     # 8: Hero
     ("Tale of the Hero", "buff", "Aliado 30ft: adv siguiente attack/ability check (1 ronda)"),
     # 9: Mage
     ("Tale of the Mage", "utility", "Recupera 1 slot nivel ≤ PB/2 redondeado arriba"),
     # 10: Mind
-    ("Tale of the Mind", "debuff", "1 criatura 30ft: 1d6 psychic, desadv siguiente attack (1 ronda)"),
+    (
+        "Tale of the Mind",
+        "debuff",
+        "1 criatura 30ft: 1d6 psychic, desadv siguiente attack (1 ronda)",
+    ),
     # 11: Monster
-    ("Tale of the Monster", "damage", "1 criatura 30ft: 1d6 force, debe Wis save o frightened 1 ronda"),
+    (
+        "Tale of the Monster",
+        "damage",
+        "1 criatura 30ft: 1d6 force, debe Wis save o frightened 1 ronda",
+    ),
     # 12: Queen's Favor / Star (varia por edición; usamos Star)
     ("Tale of the Star", "heal", "Hasta 3 criaturas 30ft: 1d6 HP cada una"),
 )
@@ -286,9 +308,9 @@ MYSTICAL_CONNECTION_USES_PER_SHORT_REST: int = 1
 
 #: College of Swords — Blade Flourish options (nivel 3).
 BLADE_FLOURISH_OPTIONS: tuple[str, ...] = (
-    "defensive",   # Defensive Flourish: +dado a AC hasta siguiente turno
-    "slashing",    # Slashing Flourish: +dado daño a objetivo + otra criatura 5ft
-    "mobile",      # Mobile Flourish: push 5ft + movimiento gratis sin OA
+    "defensive",  # Defensive Flourish: +dado a AC hasta siguiente turno
+    "slashing",  # Slashing Flourish: +dado daño a objetivo + otra criatura 5ft
+    "mobile",  # Mobile Flourish: push 5ft + movimiento gratis sin OA
 )
 
 
@@ -315,9 +337,6 @@ def shadow_lore_save_dc(level: int, cha_mod: int) -> int:
 
 #: College of Whispers — Shadow Lore: duración en rondas (8 horas = 480 rondas).
 SHADOW_LORE_DURATION_ROUNDS: int = 480
-
-
-
 
 
 #: Nivel en el que el Bardo gana cada rasgo (PHB 2024).

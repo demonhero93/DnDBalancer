@@ -26,6 +26,7 @@ Decisiones de simulación:
   (hook modify_incoming_damage), ventaja saves vs hechizos
   (hook modify_save_modifiers).
 """
+
 from __future__ import annotations
 
 import random
@@ -33,17 +34,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MIN_LEVEL,
     MAX_LEVEL,
+    MIN_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....spells import aplicar_lanzamiento
-from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
+from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -106,7 +104,10 @@ class WatchersFeatures(Trait):
                 if ctx_round >= self.abjure_ends:
                     remove_condition(target, Condition.FRIGHTENED, ctx)
                     self.abjure_target = None
-                    _log_line(ctx, f"{owner.name} Abjure the Extraplanar termina en {target.name} (duración)")
+                    _log_line(
+                        ctx,
+                        f"{owner.name} Abjure the Extraplanar termina en {target.name} (duración)",
+                    )
                 else:
                     dc = 8 + owner.proficiency + getattr(owner.abilities, "mod", lambda x: 0)("cha")
                     save_bonus = getattr(target.abilities, "mod", lambda x: 0)("wis")
@@ -116,14 +117,21 @@ class WatchersFeatures(Trait):
                     rng = getattr(ctx, "rng", None) if ctx else None
                     if rng is None:
                         import random as _r
+
                         rng = _r.Random()
                     roll = rng.randint(1, 20) + save_bonus
                     if roll >= dc:
                         remove_condition(target, Condition.FRIGHTENED, ctx)
                         self.abjure_target = None
-                        _log_line(ctx, f"{target.name} sale de Abjure the Extraplanar (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx,
+                            f"{target.name} sale de Abjure the Extraplanar (save {roll} vs DC {dc})",  # noqa: E501
+                        )
                     else:
-                        _log_line(ctx, f"{target.name} sigue turned por Abjure the Extraplanar (save {roll} vs DC {dc})")
+                        _log_line(
+                            ctx,
+                            f"{target.name} sigue turned por Abjure the Extraplanar (save {roll} vs DC {dc})",  # noqa: E501
+                        )
 
         # Watcher's Will: duración 1 min (10 rondas)
         if self.watchers_will_active and actor is owner:
@@ -179,8 +187,11 @@ class WatchersFeatures(Trait):
             ctx_round = getattr(ctx, "round", 1)
             self.abjure_target = target
             self.abjure_ends = ctx_round + 10 - 1
-            _log_line(ctx, f"{owner.name} Abjure the Extraplanar: {target.name} turned "
-                           f"(save {roll} vs DC {dc}, hasta ronda {self.abjure_ends})")
+            _log_line(
+                ctx,
+                f"{owner.name} Abjure the Extraplanar: {target.name} turned "
+                f"(save {roll} vs DC {dc}, hasta ronda {self.abjure_ends})",
+            )
 
     # --- Watcher's Will (Channel Divinity) ---
     def can_watchers_will(self, ctx: Any, rng: Any) -> bool:
@@ -190,9 +201,7 @@ class WatchersFeatures(Trait):
         if self.watchers_will_active:
             return False
         rasgo_base = _rasgo(self.owner)
-        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
-            return False
-        return True
+        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
 
     def activate_watchers_will(self, ctx: Any, rng: Any) -> bool:
         """Activa Watcher's Will: acción bonus, 1 min, ventaja INT/SAB/CHA saves."""
@@ -208,8 +217,9 @@ class WatchersFeatures(Trait):
         self.watchers_will_active = True
         ctx_round = getattr(ctx, "round", 1)
         self.watchers_will_ends = ctx_round + 10 - 1
-        _log_line(ctx, f"{owner.name} activa Watcher's Will "
-                       f"(hasta ronda {self.watchers_will_ends})")
+        _log_line(
+            ctx, f"{owner.name} activa Watcher's Will (hasta ronda {self.watchers_will_ends})"
+        )
         return True
 
     def watchers_will_applies(self, target: Any, save_ability: str) -> bool:
@@ -251,9 +261,7 @@ class WatchersFeatures(Trait):
         if owner is None:
             return False
         hostil = getattr(owner, "is_hostile_to", None)
-        if hostil is not None and not hostil(target):
-            return True
-        return False
+        return bool(hostil is not None and not hostil(target))
 
     def apply_vigilant_rebuke(self, attacker: Any, ctx: Any, rng: Any) -> bool:
         """Reacción: ataque contra el agresor, daño fuerza."""
@@ -275,9 +283,7 @@ class WatchersFeatures(Trait):
             return False
         if self.mortal_bulwark_used:
             return False
-        if self.mortal_bulwark_active:
-            return False
-        return True
+        return not self.mortal_bulwark_active
 
     def activate_mortal_bulwark(self, ctx: Any, rng: Any) -> bool:
         """Activa Mortal Bulwark: acción, 1 hora, 1/descanso largo."""
@@ -288,17 +294,18 @@ class WatchersFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.mortal_bulwark_ends = ctx_round + 600 - 1
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Mortal Bulwark "
-                       f"(hasta ronda {self.mortal_bulwark_ends})")
+        _log_line(
+            ctx, f"{owner.name} activa Mortal Bulwark (hasta ronda {self.mortal_bulwark_ends})"
+        )
         return True
 
     def mortal_bulwark_truesight(self) -> int:
         """Truesight 120 pies (Mortal Bulwark)."""
         return 120 if self.mortal_bulwark_active else 0
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Resistencia a daño de hechizos (Mortal Bulwark)."""
         if not self.mortal_bulwark_active:
             return None
@@ -314,10 +321,17 @@ class WatchersFeatures(Trait):
             return amount // 2
         return None
 
-    def modify_save_modifiers(self, mods: Any, attacker: Any, target: Any,
-                              rango: Any, ctx: Any = None,
-                              rng: Any = None, atk: Any = None) -> None:
-        """Ventaja en saves INT/SAB/CHA (Watcher's Will) + ventaja saves vs hechizos (Mortal Bulwark)."""
+    def modify_save_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
+        """Ventaja en saves INT/SAB/CHA (Watcher's Will) + ventaja saves vs hechizos (Mortal Bulwark)."""  # noqa: E501
         owner = self.owner
         if owner is None:
             return
@@ -363,8 +377,9 @@ def _objetivos_abjure(owner: Any, ctx: Any) -> list[Any]:
     return res
 
 
-def apply_watchers(pj: Any, level: int | None = None,
-                   lista: Any = None, rng: Any = None) -> WatchersFeatures:
+def apply_watchers(
+    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
+) -> WatchersFeatures:
     """Aplica el Juramento de los Vigilantes al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -395,11 +410,15 @@ def apply_watchers(pj: Any, level: int | None = None,
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "modify_save_modifiers": "accumulate",      # Watcher's Will + Mortal Bulwark
-        "modify_incoming_damage": "modify",         # Mortal Bulwark resistencia hechizos
-        "on_turn_start": "chain",                   # Duraciones CD + Mortal Bulwark
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "modify_save_modifiers": "accumulate",  # Watcher's Will + Mortal Bulwark
+            "modify_incoming_damage": "modify",  # Mortal Bulwark resistencia hechizos
+            "on_turn_start": "chain",  # Duraciones CD + Mortal Bulwark
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

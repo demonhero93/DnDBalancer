@@ -28,21 +28,21 @@ El estado vive en :class:`dnd_sim.core.combat_state.CombatState`:
 ``attached_to`` solo lo guarda el que engancha; la criatura enganchada no
 guarda referencia (la búsqueda inversa es :func:`enganchador_de`).
 """
+
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass
 from typing import Any
 
+from ..core.dice import RollMode
+from ..core.log import log_line as _log_line
 from ..model.actions import ActionType
 from .conditions import Condition, apply_condition
-from ..core.dice import RollMode
 from .traits import Trait
 
 #: CD de la prueba de Fuerza para desengancharse (ficha del cloaker).
 DC_DESENGANCHE = 16
-
-
-from ..core.log import log_line as _log_line
 
 
 def _ya_cegado_por(target: Any, enganchador: Any) -> bool:
@@ -68,9 +68,16 @@ class Attach(Trait):
 
     name: str = "Enganche"
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         enganchado = getattr(getattr(attacker, "state", None), "attached_to", None)
         if enganchado is target:
             mods.advantage_sources.append(self.name or "Enganche")
@@ -91,8 +98,7 @@ class AttachOnHitEffect:
     #: Modelar el enganche a la cabeza (ventaja -> ceguera) de la ficha.
     cabeza: bool = True
 
-    def execute(self, attacker: Any, target: Any, ctx: Any = None,
-                modifiers: Any = None) -> None:
+    def execute(self, attacker: Any, target: Any, ctx: Any = None, modifiers: Any = None) -> None:
         state = getattr(attacker, "state", None)
         if state is None:
             return
@@ -108,8 +114,7 @@ class AttachOnHitEffect:
         # A la cabeza: con ventaja en el ataque, el objetivo queda cegado
         # mientras dure el enganche (sin repetir la instancia ya puesta).
         con_ventaja = (
-            modifiers is not None
-            and getattr(modifiers, "mode", None) is RollMode.ADVANTAGE
+            modifiers is not None and getattr(modifiers, "mode", None) is RollMode.ADVANTAGE
         )
         if self.cabeza and con_ventaja and not _ya_cegado_por(target, attacker):
             _log_line(
@@ -213,13 +218,15 @@ def intentar_desenganche(actor: Any, ctx: Any) -> None:
             f"{nombre} no logra desengancharse "
             f"(prueba FUE {resultado.total} vs CD {DC_DESENGANCHE})",
         )
-    try:
+    with contextlib.suppress(Exception):
         recursos.use(ActionType.ACTION)
-    except Exception:
-        pass
 
 
 __all__ = [
-    "DC_DESENGANCHE", "Attach", "AttachOnHitEffect",
-    "enganchador_de", "desenganchar", "intentar_desenganche",
+    "DC_DESENGANCHE",
+    "Attach",
+    "AttachOnHitEffect",
+    "enganchador_de",
+    "desenganchar",
+    "intentar_desenganche",
 ]

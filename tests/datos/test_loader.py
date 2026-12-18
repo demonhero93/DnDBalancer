@@ -1,20 +1,15 @@
-﻿import json
+import json
 import random
 from pathlib import Path
 
-import pytest
-
-from dnd_sim.model.actions import MultiattackAction
-from dnd_sim.engine.combat import run_combat
-from dnd_sim.model.combatant import PlayerCharacter
-
-from helpers import load_fixture as _load_fixture
-
-import pytest
-
 import dnd_sim.data.api_client as api_client_mod
+import pytest
 from dnd_sim.data.api_client import get_monster
 from dnd_sim.data.loader import _armor_class_value, load_monster
+from dnd_sim.engine.combat import run_combat
+from dnd_sim.model.actions import MultiattackAction
+from dnd_sim.model.combatant import PlayerCharacter
+from helpers import load_fixture as _load_fixture
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "ogre.json"
 
@@ -116,19 +111,18 @@ def test_load_monster_maps_owlbear_multiattack(monkeypatch):
     c = _load_fixture(monkeypatch, "owlbear")
     assert isinstance(c.multiattack, MultiattackAction)
     assert len(c.multiattack.options) == 1
-    assert [(e.attack_name, e.count) for e in c.multiattack.options[0]] == [
-        ("Rend", 2)
-    ]
-    assert all(getattr(a, "only_in_multiattack", False) for a in c.attacks
-               if a.name == "Rend")
+    assert [(e.attack_name, e.count) for e in c.multiattack.options[0]] == [("Rend", 2)]
+    assert all(getattr(a, "only_in_multiattack", False) for a in c.attacks if a.name == "Rend")
 
 
 def test_owlbear_multiattack_exact_counts(monkeypatch):
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     owlbear = _load_fixture(monkeypatch, "owlbear")
     from dnd_sim.core.abilities import Abilities
-    objetivo = PlayerCharacter(name="Objetivo", max_hp=100000, ac=30,
-                              abilities=Abilities(), attacks=[])
+
+    objetivo = PlayerCharacter(
+        name="Objetivo", max_hp=100000, ac=30, abilities=Abilities(), attacks=[]
+    )
     res = run_combat([objetivo, owlbear], random.Random(3), verbose=True)
     rend = sum(" con Rend:" in line for line in res.log)
     rondas = sum(1 for line in res.log if line.startswith("-- Ronda"))

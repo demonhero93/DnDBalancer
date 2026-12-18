@@ -45,37 +45,30 @@ Decisiones de simulación:
   Blight, Death Ward, Antilife Shell. Gentle Repose, Revivify, Raise Dead
   filtrados. Antilife Shell filtrado (posiciones) -> TODO.
 """
+
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from typing import Any
 from types import SimpleNamespace
+from typing import Any
+
+from dnd_sim.model.actions import ActionType, CombatAction
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
+    GRAVE_DOMAIN_SPELLS,
     MAX_LEVEL,
     MIN_LEVEL,
-    GRAVE_DOMAIN_SPELLS,
-    spell_save_dc,
 )
-from .....core.randomness import pick, sample
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
+from .....core.randomness import pick
+from ....conditions import Condition, remove_condition
+from ....spells import hechizo_soportado
 from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
-from ....saves import saving_throw
-from ....damage import apply_damage_modifiers, inflict_damage
-from .....core.enums import DamageType, parse_damage_type
-from dnd_sim.model.actions import CombatAction, ActionType
-from dnd_sim.model.combatant import Combatant
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.core.targeting import valid_targets
-
+from ...common import _es_aliado_vivo
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -186,24 +179,32 @@ class GraveFeatures(Trait):
         """Reinicio por turno: Keeper of Souls se recarga."""
         self.keeper_of_souls_used_this_turn = False
         # Limpiar detección de no-muertos si expiró
-        if ctx and self.detect_undead_until_round > 0:
-            if ctx.round > self.detect_undead_until_round:
-                self.detect_undead_until_round = 0
+        if (
+            ctx
+            and self.detect_undead_until_round > 0
+            and ctx.round > self.detect_undead_until_round
+        ):
+            self.detect_undead_until_round = 0
         # Limpiar Path to the Grave si expiró
-        if ctx and self.path_to_the_grave_until_round > 0:
-            if ctx.round > self.path_to_the_grave_until_round:
-                self.path_to_the_grave_target = None
-                self.path_to_the_grave_until_round = 0
+        if (
+            ctx
+            and self.path_to_the_grave_until_round > 0
+            and ctx.round > self.path_to_the_grave_until_round
+        ):
+            self.path_to_the_grave_target = None
+            self.path_to_the_grave_until_round = 0
 
     def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
         """Limpieza de marcadores al final de turno (por si acaso)."""
-        if ctx and self.path_to_the_grave_until_round > 0:
-            if ctx.round >= self.path_to_the_grave_until_round:
-                self.path_to_the_grave_target = None
-                self.path_to_the_grave_until_round = 0
+        if (
+            ctx
+            and self.path_to_the_grave_until_round > 0
+            and ctx.round >= self.path_to_the_grave_until_round
+        ):
+            self.path_to_the_grave_target = None
+            self.path_to_the_grave_until_round = 0
 
-    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
-                         ctx: Any = None) -> None:
+    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
         """Hook: Circle of Mortality (3)."""
         if actor is not self.owner:
             return
@@ -248,13 +249,15 @@ class GraveFeatures(Trait):
             return
         self.eyes_of_the_grave_current -= 1
         self.detect_undead_until_round = ctx.round + 1  # fin de siguiente turno
-        _log_line(ctx, f"{owner.name} usa Eyes of the Grave (hasta ronda {self.detect_undead_until_round})")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Eyes of the Grave (hasta ronda {self.detect_undead_until_round})",
+        )
 
     def can_use_path_to_the_grave(self, ctx: Any, rng: Any) -> bool:
         """¿Puede usar Path to the Grave (Channel Divinity)?"""
         if self.level < 3 or rng is None:
             return False
-        from ..features import ClericFeatures
         rasgo_base = None
         for trait in getattr(self.owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -263,14 +266,11 @@ class GraveFeatures(Trait):
         if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
             return False
         # Debe haber al menos un enemigo vivo
-        if not self._hay_enemigos_vivos(ctx):
-            return False
-        return True
+        return self._hay_enemigos_vivos(ctx)
 
     def apply_path_to_the_grave(self, target: Any, ctx: Any, rng: Any) -> None:
         """Ejecuta Path to the Grave: maldice al objetivo hasta fin de siguiente turno."""
         owner = self.owner
-        from ..features import ClericFeatures
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -282,7 +282,10 @@ class GraveFeatures(Trait):
 
         self.path_to_the_grave_target = target
         self.path_to_the_grave_until_round = ctx.round + 1  # fin de siguiente turno
-        _log_line(ctx, f"{owner.name} Path to the Grave en {target.name} (hasta ronda {self.path_to_the_grave_until_round})")
+        _log_line(
+            ctx,
+            f"{owner.name} Path to the Grave en {target.name} (hasta ronda {self.path_to_the_grave_until_round})",  # noqa: E501
+        )
 
     def can_use_sentinel_at_deaths_door(self, ctx: Any, rng: Any) -> bool:
         """¿Puede usar Sentinel at Death's Door ante este crítico?"""
@@ -301,9 +304,7 @@ class GraveFeatures(Trait):
         except Exception:
             pass
         # No reacción ya usada
-        if getattr(owner.state, "reaction_used", False):
-            return False
-        return True
+        return not getattr(owner.state, "reaction_used", False)
 
     def use_sentinel_at_deaths_door(self, ctx: Any, rng: Any) -> SimpleNamespace:
         """Usa Sentinel: gasta uso y reacción, devuelve flag cancel_crit."""
@@ -314,7 +315,9 @@ class GraveFeatures(Trait):
             return SimpleNamespace(ac_extra=0, cancel_crit=False)
         self.sentinel_current -= 1
         owner.state.reaction_used = True
-        _log_line(ctx, f"{owner.name} usa Sentinel at Death's Door: crítico convertido en golpe normal")
+        _log_line(
+            ctx, f"{owner.name} usa Sentinel at Death's Door: crítico convertido en golpe normal"
+        )
         return SimpleNamespace(ac_extra=0, cancel_crit=True)
 
     def on_creature_death(self, muerto: Any, source: Any, ctx: Any, rng: Any) -> None:
@@ -354,10 +357,14 @@ class GraveFeatures(Trait):
         antes = objetivo.hp
         objetivo.hp = min(objetivo.max_hp, antes + hd)
         self.keeper_of_souls_used_this_turn = True
-        _log_line(ctx, f"{owner.name} Keeper of Souls: {objetivo.name} recupera {hd} PG (HP {objetivo.hp}/{objetivo.max_hp})")
+        _log_line(
+            ctx,
+            f"{owner.name} Keeper of Souls: {objetivo.name} recupera {hd} PG (HP {objetivo.hp}/{objetivo.max_hp})",  # noqa: E501
+        )
 
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                           ctx: Any, atk: Any, damage: Any) -> None:
+    def after_dealing_hit(
+        self, target: Any, attacker: Any, rango: Any, ctx: Any, atk: Any, damage: Any
+    ) -> None:
         """Hook: Vampiric Touch - cura al lanzador la mitad del daño infligido."""
         owner = self.owner
         if owner is None or attacker is not owner:
@@ -371,7 +378,9 @@ class GraveFeatures(Trait):
             return
         antes = owner.hp
         owner.hp = min(owner.max_hp, antes + curar)
-        _log_line(ctx, f"{owner.name} Vampiric Touch: recupera {curar} PG (HP {owner.hp}/{owner.max_hp})")
+        _log_line(
+            ctx, f"{owner.name} Vampiric Touch: recupera {curar} PG (HP {owner.hp}/{owner.max_hp})"
+        )
 
     def _hay_enemigos_vivos(self, ctx: Any) -> bool:
         if not ctx or not hasattr(ctx, "combatants"):
@@ -399,8 +408,9 @@ def _cr_to_float(cr: str) -> float:
         return 0.0
 
 
-def apply_grave(pj: Any, level: int | None = None, rng: Any = None,
-                lista: Any = None) -> GraveFeatures:
+def apply_grave(
+    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
+) -> GraveFeatures:
     """Aplica el Dominio de la Tumba al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -435,24 +445,27 @@ def apply_grave(pj: Any, level: int | None = None, rng: Any = None,
     # Crear rasgo de dominio
     trait = GraveFeatures(name="Grave Domain", level=lvl)
     trait.owner = pj
-    trait.circle_of_mortality = (lvl >= 3)
+    trait.circle_of_mortality = lvl >= 3
     trait.reset()
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "after_spell_cast": "chain",              # Circle of Mortality
-        "defensa_ante_ataque": "short_circuit",   # Sentinel at Death's Door
-        "after_attack_roll": "chain",             # Path to the Grave (add vulnerability)
-        "after_dealing_hit": "chain",             # Path to the Grave (cleanup)
-        "on_creature_death": "chain",             # Keeper of Souls
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "after_spell_cast": "chain",  # Circle of Mortality
+            "defensa_ante_ataque": "short_circuit",  # Sentinel at Death's Door
+            "after_attack_roll": "chain",  # Path to the Grave (add vulnerability)
+            "after_dealing_hit": "chain",  # Path to the Grave (cleanup)
+            "on_creature_death": "chain",  # Keeper of Souls
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_spare_the_dying(pj: Any, caster: Any, nivel: int,
-                            lista_clase: Any) -> None:
+def _añadir_spare_the_dying(pj: Any, caster: Any, nivel: int, lista_clase: Any) -> None:
     """Añade el truco Spare the Dying a los trucos del Clérigo.
 
     No cuenta contra el límite de trucos conocidos.
@@ -469,8 +482,9 @@ def _añadir_spare_the_dying(pj: Any, caster: Any, nivel: int,
         return
 
     # Verificar que no esté ya en trucos
-    ya_en_trucos = any(getattr(s, "index", None) == "spare-the-dying"
-                       for s in getattr(caster, "trucos", []) or [])
+    ya_en_trucos = any(
+        getattr(s, "index", None) == "spare-the-dying" for s in getattr(caster, "trucos", []) or []
+    )
     if ya_en_trucos:
         return
 
@@ -481,21 +495,17 @@ def _añadir_spare_the_dying(pj: Any, caster: Any, nivel: int,
 
     # Crear acción de truco (SpareTheDyingAction) y añadir a pj.actions
     spare_action = SpareTheDyingAction(spell=spare_spell, caster=caster)
-    ya_accion = any(getattr(a, "spell", None) is spare_spell
-                    for a in pj.actions)
+    ya_accion = any(getattr(a, "spell", None) is spare_spell for a in pj.actions)
     if not ya_accion:
         pj.actions.append(spare_action)
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de Grave Domain a preparados (si están en pool legal).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     """
-    from .....core.classes import GRAVE_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
     from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
@@ -509,16 +519,12 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
         idx = getattr(spell, "index", None)
         if idx in domain_indices and hechizo_soportado(spell):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # También crear PJSpellAction para el hechizo y añadir a pj.actions
                 pj_action = PJSpellAction(spell=spell, caster=caster)
                 # Buscar si ya existe una acción para este hechizo
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
+                ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
-
-

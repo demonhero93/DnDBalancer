@@ -1,4 +1,5 @@
 """Genera el inventario de ganchos consultados e implementados en dnd_sim."""
+
 from __future__ import annotations
 
 import argparse
@@ -6,7 +7,6 @@ import ast
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "dnd_sim"
@@ -64,25 +64,27 @@ def _assigned_names(target: ast.expr) -> set[str]:
 
 
 def _string_values(
-        expression: ast.expr, scope: ast.FunctionDef | ast.AsyncFunctionDef,
-        assignments: dict[str, list[ast.expr]], seen: frozenset[str] = frozenset()
+    expression: ast.expr,
+    scope: ast.FunctionDef | ast.AsyncFunctionDef,
+    assignments: dict[str, list[ast.expr]],
+    seen: frozenset[str] = frozenset(),
 ) -> set[str]:
     if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
         return {expression.value}
     if isinstance(expression, ast.IfExp):
-        return (_string_values(expression.body, scope, assignments, seen)
-                | _string_values(expression.orelse, scope, assignments, seen))
+        return _string_values(expression.body, scope, assignments, seen) | _string_values(
+            expression.orelse, scope, assignments, seen
+        )
     if isinstance(expression, ast.Name) and expression.id not in seen:
         values: set[str] = set()
         for value in assignments.get(expression.id, []):
-            values.update(_string_values(
-                value, scope, assignments, seen | {expression.id}))
+            values.update(_string_values(value, scope, assignments, seen | {expression.id}))
         return values
     return set()
 
 
 def _scope_assignments(
-        scope: ast.FunctionDef | ast.AsyncFunctionDef,
+    scope: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> dict[str, list[ast.expr]]:
     assignments: dict[str, list[ast.expr]] = defaultdict(list)
     for node in ast.walk(scope):
@@ -101,16 +103,16 @@ def _hook_registry() -> set[str]:
     for node in tree.body:
         if not isinstance(node, ast.Assign):
             continue
-        if not any(isinstance(target, ast.Name)
-                   and target.id == "HOOK_NAMES" for target in node.targets):
+        if not any(
+            isinstance(target, ast.Name) and target.id == "HOOK_NAMES" for target in node.targets
+        ):
             continue
         return set(ast.literal_eval(node.value))
     return set()
 
 
 def _parent_map(tree: ast.AST) -> dict[ast.AST, ast.AST]:
-    return {child: parent for parent in ast.walk(tree)
-            for child in ast.iter_child_nodes(parent)}
+    return {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
 
 
 def _collect_consumers() -> tuple[dict[str, set[str]], dict[str, set[str]]]:
@@ -133,16 +135,21 @@ def _collect_consumers() -> tuple[dict[str, set[str]], dict[str, set[str]]]:
             name = _call_name(call.func)
             location = f"`{relpath}:{context.function_name}:{call.lineno}`"
 
-            if name in {"hooks", "_hooks"} and len(call.args) >= 2:
-                if context.function is None or context.function.name not in {
-                        "hooks", "_hooks"}:
-                    values = (_string_values(
-                        call.args[1], context.function,
-                        _scope_assignments(context.function))
-                        if context.function is not None else set())
-                    for hook in values:
-                        consumers[hook].add(location)
-                        mechanisms[hook].add("HOOK_NAMES")
+            if (
+                name in {"hooks", "_hooks"}
+                and len(call.args) >= 2
+                and (context.function is None or context.function.name not in {"hooks", "_hooks"})
+            ):
+                values = (
+                    _string_values(
+                        call.args[1], context.function, _scope_assignments(context.function)
+                    )
+                    if context.function is not None
+                    else set()
+                )
+                for hook in values:
+                    consumers[hook].add(location)
+                    mechanisms[hook].add("HOOK_NAMES")
 
         for context in collector.calls:
             call = context.call
@@ -156,8 +163,7 @@ def _collect_consumers() -> tuple[dict[str, set[str]], dict[str, set[str]]]:
             parent = parents.get(call)
             invoked = isinstance(parent, ast.Call) and parent.func is call
             if not invoked and isinstance(parent, (ast.Assign, ast.AnnAssign)):
-                targets = (parent.targets if isinstance(parent, ast.Assign)
-                           else [parent.target])
+                targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
                 assigned = set().union(*(_assigned_names(t) for t in targets))
                 if context.function is not None:
                     scope_calls = contexts_by_scope[id(context.function)]
@@ -166,7 +172,8 @@ def _collect_consumers() -> tuple[dict[str, set[str]], dict[str, set[str]]]:
                         and isinstance(candidate.call.func, ast.Name)
                         and candidate.call.func.id in assigned
                         and candidate.call.lineno > call.lineno
-                        for candidate in scope_calls)
+                        for candidate in scope_calls
+                    )
             if invoked:
                 consumers[hook].add(location)
                 mechanisms[hook].add("getattr")
@@ -189,8 +196,7 @@ def _implementations(names: set[str]) -> tuple[dict[str, set[str]], dict[str, se
                 if member.name not in names:
                     continue
                 entry = f"`{node.name}` ({relpath}:{member.lineno})"
-                if (node.name == "Trait"
-                        and path == HOOKS_BASE):
+                if node.name == "Trait" and path == HOOKS_BASE:
                     defaults[member.name].add(entry)
                 else:
                     implementations[member.name].add(entry)
@@ -227,20 +233,23 @@ def render() -> str:
             providers = [f"Sin override; {item} (no-op)" for item in default]
         implementers = ", ".join(providers) or "— (sin implementación de clase encontrada)"
         rows.append(f"| `{name}` | {mechanism} | {callers} | {implementers} |")
-    rows.extend([
-        "",
-        "`HOOK_NAMES` define los ganchos de rasgo validados por",
-        "`dnd_sim.rules.traits.hooks`. Los puntos encontrados por `getattr`",
-        "pueden ser duck-typing fuera de ese registro.",
-        "",
-    ])
+    rows.extend(
+        [
+            "",
+            "`HOOK_NAMES` define los ganchos de rasgo validados por",
+            "`dnd_sim.rules.traits.hooks`. Los puntos encontrados por `getattr`",
+            "pueden ser duck-typing fuera de ese registro.",
+            "",
+        ]
+    )
     return "\n".join(rows)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true",
-                        help="falla si el documento generado está desactualizado")
+    parser.add_argument(
+        "--check", action="store_true", help="falla si el documento generado está desactualizado"
+    )
     args = parser.parse_args()
     content = render()
     if args.check:

@@ -10,18 +10,15 @@ Rasgos por nivel:
 - **Alter Memories** (14): Al lanzar encantamiento, objetivo falla Sab save
   → puede modificar 10 min de memoria. 1/descanso largo.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from .....core.classes import ENCHANTMENT_SCHOOL_SPELLS
-from ....spells import hechizo_soportado
 from ....traits.base import Trait
-from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
+from ..features import WizardFeatures, _añadir_hechizos_escuela
 
 
 @dataclass
@@ -58,23 +55,21 @@ class EnchantmentFeatures(Trait):
             return False
         if attacker is not self.owner:
             return False
-        if rng is None:
-            return False
-        return True
+        return rng is not None
 
     def apply_hypnotic_gaze(self, target: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Aplica Hypnotic Gaze: objetivo hace Sab save o encantado."""
         if not self.can_hypnotic_gaze(self.owner, ctx, rng):
             return False
 
-        from ....core.checks import saving_throw
-        from ....core.enums import DamageType
+        from dnd_sim.rules.saves import saving_throw
 
         dc = self.owner.spell_save_dc if hasattr(self.owner, "spell_save_dc") else 15
         result = saving_throw(target, "wis", dc, source=self.owner, ctx=ctx, rng=rng)
 
         if not result.success:
-            from ....core.conditions import Condition, apply_condition
+            from dnd_sim.rules.conditions import Condition, apply_condition
+
             cond = Condition(
                 type="charmed",
                 duration_rounds=1,  # hasta fin de siguiente turno
@@ -86,7 +81,9 @@ class EnchantmentFeatures(Trait):
             return True
         return False
 
-    def can_instinctive_charm(self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def can_instinctive_charm(
+        self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """Instinctive Charm (nivel 6): reacción al ser atacado."""
         if self.level < 6:
             return False
@@ -96,22 +93,23 @@ class EnchantmentFeatures(Trait):
             return False
         if attacker is self.owner:
             return False
-        if rng is None:
-            return False
-        return True
+        return rng is not None
 
     def apply_instinctive_charm(self, attacker: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Aplica Instinctive Charm: atacante debe atacar a otro."""
         if not self.can_instinctive_charm(attacker, self.owner, ctx, rng):
             return False
 
-        from ....core.checks import saving_throw
+        from dnd_sim.rules.saves import saving_throw
+
         dc = self.owner.spell_save_dc if hasattr(self.owner, "spell_save_dc") else 15
         result = saving_throw(attacker, "wis", dc, source=self.owner, ctx=ctx, rng=rng)
 
         if not result.success:
             self.instinctive_charm_used = True
-            _log_line(ctx, f"{attacker.name} falla Sab save vs Instinctive Charm: debe atacar a otro")
+            _log_line(
+                ctx, f"{attacker.name} falla Sab save vs Instinctive Charm: debe atacar a otro"
+            )
             # El motor debe redirigir el ataque a otro objetivo válido
             return True
         return False
@@ -124,10 +122,7 @@ class EnchantmentFeatures(Trait):
         if spell_level < 1:
             return False
         school = getattr(spell, "school", None)
-        if school and getattr(school, "index", "").lower() != "enchantment":
-            return False
-        # Verificar objetivo único (heurística: no es área)
-        return True
+        return not (school and getattr(school, "index", "").lower() != "enchantment")
 
     def can_alter_memories(self, spell: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Alter Memories (nivel 14): 1/descanso largo tras encantar."""
@@ -138,9 +133,7 @@ class EnchantmentFeatures(Trait):
         school = getattr(spell, "school", None)
         if school and getattr(school, "index", "").lower() != "enchantment":
             return False
-        if rng is None:
-            return False
-        return True
+        return rng is not None
 
 
 def apply_enchantment(pj, level=None, lista=None) -> EnchantmentFeatures:

@@ -10,12 +10,13 @@ Este módulo provee:
 - apply_subclass: función genérica para el patrón apply_*
 - Helpers para validación y creación de traits
 """
+
 from __future__ import annotations
 
 import random
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, TypeVar, Generic, Optional
-from collections.abc import Sequence
+from typing import Any, TypeVar
 
 from ...rules.traits.base import Trait
 from .common import _de
@@ -28,8 +29,10 @@ B = TypeVar("B", bound=Trait)  # Base class trait type
 # Constantes de nivel por clase (evitan importar desde core.classes)
 # =============================================================================
 
+
 class SubclassLevels:
     """Niveles mínimos de subclase por clase (PHB 2024)."""
+
     BARBARIAN = 3
     BARD = 3
     CLERIC = 3
@@ -50,6 +53,7 @@ MAX_LEVEL = 20
 # =============================================================================
 # Base trait para subclases
 # =============================================================================
+
 
 @dataclass
 class SubclassTrait(Trait):
@@ -82,7 +86,7 @@ class SubclassTrait(Trait):
         """Limpieza al final de cualquier turno."""
         pass
 
-    def _base_trait(self, base_cls: type[B]) -> Optional[B]:
+    def _base_trait(self, base_cls: type[B]) -> B | None:
         """Obtiene el trait de la clase base del owner."""
         if self.owner is None:
             return None
@@ -93,7 +97,10 @@ class SubclassTrait(Trait):
 # Helpers de validación y creación
 # =============================================================================
 
-def validate_base_trait(pj: Any, base_cls: type[B], class_name: str, apply_func_name: str | None = None) -> B:
+
+def validate_base_trait(
+    pj: Any, base_cls: type[B], class_name: str, apply_func_name: str | None = None
+) -> B:
     """Valida que el PJ tenga el trait de clase base requerido.
 
     Args:
@@ -111,18 +118,15 @@ def validate_base_trait(pj: Any, base_cls: type[B], class_name: str, apply_func_
     """
     trait = _de(pj, base_cls)
     if trait is None:
-        func_name = apply_func_name or class_name.lower().replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
-        raise ValueError(
-            f"Primero aplica la clase {class_name} con {func_name}(pj)."
-        )
+        func_name = apply_func_name or class_name.lower().replace("á", "a").replace(
+            "é", "e"
+        ).replace("í", "i").replace("ó", "o").replace("ú", "u")
+        raise ValueError(f"Primero aplica la clase {class_name} con {func_name}(pj).")
     return trait
 
 
 def validate_subclass_level(
-    level: int | None,
-    min_level: int,
-    subclass_name: str,
-    pj: Any | None = None
+    level: int | None, min_level: int, subclass_name: str, pj: Any | None = None
 ) -> int:
     """Valida y clampa el nivel para una subclase.
 
@@ -136,10 +140,7 @@ def validate_subclass_level(
         Nivel clampeado [MIN_LEVEL, MAX_LEVEL]
     """
     if level is None:
-        if pj is not None:
-            lvl = getattr(pj, "level", min_level)
-        else:
-            lvl = min_level
+        lvl = getattr(pj, "level", min_level) if pj is not None else min_level
     else:
         lvl = level
     lvl = int(lvl)
@@ -147,11 +148,7 @@ def validate_subclass_level(
 
 
 def create_subclass_trait(
-    trait_cls: type[T],
-    name: str,
-    level: int,
-    owner: Any,
-    **extra_kwargs
+    trait_cls: type[T], name: str, level: int, owner: Any, **extra_kwargs
 ) -> T:
     """Crea y configura un trait de subclase.
 
@@ -184,6 +181,7 @@ def attach_actions(pj: Any, *actions: Any) -> None:
 # Función genérica apply_subclass
 # =============================================================================
 
+
 def apply_subclass(
     pj: Any,
     *,
@@ -197,7 +195,7 @@ def apply_subclass(
     extra_actions: Sequence[Any] = (),
     configure_trait: Callable[[T, Any], None] | None = None,
     chain_hooks: Callable[[B, T], None] | None = None,
-    **trait_kwargs
+    **trait_kwargs,
 ) -> T:
     """Aplica una subclase a un PJ: patrón genérico compartido.
 
@@ -257,15 +255,18 @@ def apply_subclass(
 # Helpers para hooks comunes
 # =============================================================================
 
+
 def chain_hook(base_trait: B, hook_name: str, hook_fn: Callable) -> None:
     """Encadena un hook en el trait base (patrón chain_hook de bard/utils)."""
     existing = getattr(base_trait, hook_name, None)
     if existing is None:
         setattr(base_trait, hook_name, hook_fn)
     else:
+
         def chained(*args, **kwargs):
             existing(*args, **kwargs)
             hook_fn(*args, **kwargs)
+
         setattr(base_trait, hook_name, chained)
 
 
@@ -289,6 +290,7 @@ def chain_hooks(base_trait: B, subclass_trait: T, hooks: dict[str, str]) -> None
 # =============================================================================
 
 _RNG_CREACION = random.Random(0)
+
 
 def get_creation_rng(rng: random.Random | None = None) -> random.Random:
     """Retorna RNG para creación: el pasado o uno con semilla fija."""

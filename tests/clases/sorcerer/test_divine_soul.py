@@ -1,10 +1,13 @@
 """Tests para Divine Soul (Alma Divina) - XGE."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import DivineSoulFeatures, apply_divine_soul, DIVINE_SOUL_AFFINITY_SPELLS
+from dnd_sim.rules.classes.sorcerer.subclasses import (
+    DIVINE_SOUL_AFFINITY_SPELLS,
+    apply_divine_soul,
+)
 from tests.helpers import pj as make_pj
 
 
@@ -49,8 +52,9 @@ class TestDivineSoul:
         """use_favored_by_the_gods consume el uso."""
         pj = _pj_sorcerer_nivel_5()
         trait = apply_divine_soul(pj, level=5)
-        
+
         import random
+
         rng = random.Random(42)
         bonus = trait.use_favored_by_the_gods(pj, None, rng)
         assert bonus > 0
@@ -61,9 +65,10 @@ class TestDivineSoul:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_divine_soul(pj, level=5)
         import random
+
         trait.use_favored_by_the_gods(pj, None, random.Random(42))
         assert trait.favored_by_the_gods_used is True
-        
+
         trait.on_short_rest(pj, None)
         assert trait.favored_by_the_gods_used is False
 

@@ -1,12 +1,11 @@
 """Contrato de subclases del Pícaro (registro y subclase falsa)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.rogue import ROGUE_CLASS
-
 from helpers import pj_picaro
 
 
@@ -15,7 +14,8 @@ def _registrar_subclase_falsa():
         pj.subclase_falsa = "ok"
 
     ROGUE_CLASS.subclasses["falsa"] = SubclassDef(
-        name="Falsa", class_name="rogue", min_level=3, apply=_apply)
+        name="Falsa", class_name="rogue", min_level=3, apply=_apply
+    )
     return ROGUE_CLASS.subclasses
 
 

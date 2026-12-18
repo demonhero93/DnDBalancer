@@ -7,6 +7,7 @@ añade el esqueleto, los rasgos de nivel y los datos sin efecto; las
 mecánicas de Magical Ambush, Versatile Trickster y Spell Thief se
 añaden en pasos posteriores.
 """
+
 from __future__ import annotations
 
 import random
@@ -14,18 +15,24 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL, make_third_caster_def,
-    at_third_caster_cantrips, at_third_caster_prepared, AT_THIRD_CASTER_PREPARED,
-    AT_THIRD_CASTER_CANTRIPS, ThirdCasterFeatures)
-from .....core.randomness import sample, pick
-from .....core.spellcasting import SpellcastingDef
+    AT_THIRD_CASTER_CANTRIPS,
+    AT_THIRD_CASTER_PREPARED,
+    MAX_LEVEL,
+    MIN_LEVEL,
+    ROGUE_SUBCLASS_LEVEL,
+    ThirdCasterFeatures,
+    at_third_caster_cantrips,
+    at_third_caster_prepared,
+    make_third_caster_def,
+)
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick, sample
+from ....conditions import Condition
 from ....spells import aplicar_lanzamiento, hechizo_soportado
 from ....spells.casting import Spell
+from ....traits.base import Trait
 from ...common import _de
 from ..features import RogueFeatures, _orden_tamano
-from ....traits.base import Trait
-from ....conditions import Condition
 
 #: Niveles de activación de los rasgos.
 MAGICAL_AMBUSH_LEVEL = 9
@@ -36,7 +43,10 @@ SPELL_THIEF_LEVEL = 17
 #: de listas descarta los hechizos sin efecto, así que se registra como
 #: dato conocido (sin acción Magia) desde aquí.
 MAGE_HAND = Spell(
-    name="Mage Hand", index="mage-hand", level=0, school="conjuration",
+    name="Mage Hand",
+    index="mage-hand",
+    level=0,
+    school="conjuration",
     ignored="utilidad sin efecto en combate",
 )
 
@@ -57,14 +67,10 @@ def _trucos_iniciales(lista: Any, nivel: int, rng: Any) -> tuple[Any, list]:
     no entra en el pool lanzable, pero la subclase la exige como truco
     conocido. Se devuelve aparte para registrarla solo como dato.
     """
-    pool = [
-        hechizo for hechizo in (lista or [])
-        if int(getattr(hechizo, "level", 0) or 0) == 0
-    ]
+    pool = [hechizo for hechizo in (lista or []) if int(getattr(hechizo, "level", 0) or 0) == 0]
     if not pool:
         return MAGE_HAND, []
-    mano = next(
-        (h for h in pool if getattr(h, "index", "") == "mage-hand"), MAGE_HAND)
+    mano = next((h for h in pool if getattr(h, "index", "") == "mage-hand"), MAGE_HAND)
     lanzables = [h for h in pool if h is not mano and hechizo_soportado(h)]
     cuenta = min(at_third_caster_cantrips(nivel) - 1, len(lanzables))
     generador = rng if rng is not None else random.Random(0)
@@ -78,11 +84,10 @@ def _validar_trucos(cantrips: Any, nivel: int) -> list:
     if len(elegidos) != esperado:
         raise ValueError(
             f"trucos conocidos: {len(elegidos)} hechizos, el conteo de la "
-            f"tabla para nivel {nivel} es {esperado}.")
-    if not any(getattr(h, "index", "") == "mage-hand" for h in elegidos):
-        raise ValueError(
-            "Arcane Trickster: Mage Hand es obligatorio entre los trucos."
+            f"tabla para nivel {nivel} es {esperado}."
         )
+    if not any(getattr(h, "index", "") == "mage-hand" for h in elegidos):
+        raise ValueError("Arcane Trickster: Mage Hand es obligatorio entre los trucos.")
     return elegidos
 
 
@@ -93,7 +98,8 @@ def _validar_hechizos(hechizos: Any, nivel: int) -> list:
     if len(elegidos) != esperado:
         raise ValueError(
             f"hechizos preparados: {len(elegidos)} hechizos, el conteo de "
-            f"la tabla para nivel {nivel} es {esperado}.")
+            f"la tabla para nivel {nivel} es {esperado}."
+        )
     return elegidos
 
 
@@ -154,6 +160,7 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
         self.hand_active = True
 
         # --- Magical Ambush (9) ---
+
     def magical_ambush_save(self, target: Any, ctx: Any, rng: Any) -> tuple[bool, bool, int]:
         """Desventaja en salvación si caster es Invisible."""
         if ctx is None or target is None:
@@ -166,8 +173,9 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
             return False, False, 0
         return False, True, 0
 
-    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
-                            ctx: Any = None) -> tuple[bool, bool, int]:
+    def modificar_salvacion(
+        self, habilidad: Any, sujeto: Any, ctx: Any = None
+    ) -> tuple[bool, bool, int]:
         """Magical Ambush (9): desventaja en salvación si el lanzador es Invisible.
 
         Delega al hook estándar magical_ambush_save.
@@ -200,8 +208,7 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
         elegido = pick(rng, candidatos)
         return [elegido]
 
-    def trip_objetivos_adicionales(self, target: Any,
-                                    ctx: Any = None) -> list:
+    def trip_objetivos_adicionales(self, target: Any, ctx: Any = None) -> list:
         """Versatile Trickster (13): segundo objetivo para Trip.
 
         Delega al hook estándar versatile_trickster_extra_target.
@@ -209,8 +216,7 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
         return self.versatile_trickster_extra_target(target, ctx, getattr(ctx, "rng", None))
 
     # Spell Thief (17)
-    def spell_thief_intercept(self, source: Any, effect: Any,
-                              ctx: Any, rng: Any = None) -> bool:
+    def spell_thief_intercept(self, source: Any, effect: Any, ctx: Any, rng: Any = None) -> bool:
         """Spell Thief (17): reacción para negar y robar un hechizo.
 
         Se evalúa cuando el Arcane Trickster es el objetivo de un hechizo
@@ -267,6 +273,7 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
             estado.reaction_used = True
         # Forzar salvación al lanzador contra la CD de hechizos del AT.
         from ....saves import saving_throw
+
         dc = owner.spellcasting_pc.sc.save_dc if hasattr(owner, "spellcasting_pc") else 0
         if dc == 0:
             # Fallback: 8 + competencia + mod Int
@@ -275,12 +282,18 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
         if sr.success:
             # El lanzador supera la salvación: el hechizo se resuelve normalmente
             # pero la reacción se consume.
-            _log_line(ctx, f"{owner.name} intenta Spell Thief contra {source.name}: "
-                           f"éxito en la salvación (INT {sr.total} vs CD {dc})")
+            _log_line(
+                ctx,
+                f"{owner.name} intenta Spell Thief contra {source.name}: "
+                f"éxito en la salvación (INT {sr.total} vs CD {dc})",
+            )
             return False
         # Lanzador falla: negar efecto contra AT.
-        _log_line(ctx, f"{owner.name} usa Spell Thief contra {source.name}: "
-                       f"fallo en la salvación (INT {sr.total} vs CD {dc})")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Spell Thief contra {source.name}: "
+            f"fallo en la salvación (INT {sr.total} vs CD {dc})",
+        )
         # Robar y bloquear solo si el AT puede lanzar el hechizo (nivel >= 1 y <= max_slot).
         if puede_lanzar:
             _robar_hechizo(owner, source, effect, ctx)
@@ -291,6 +304,7 @@ class ArcaneTricksterFeatures(Trait, ThirdCasterFeatures):
 def _condicion_incapacitado(combatant: Any) -> bool:
     """Comprueba si el combatiente está Incapacitado."""
     from ....conditions import Condition
+
     tracker = getattr(combatant, "conditions", None)
     if tracker is None:
         return False
@@ -324,8 +338,9 @@ def _robar_hechizo(at: Any, source: Any, effect: Any, ctx: Any) -> None:
         caster.hechizos_robados = robados
     if spell_index not in robados:
         robados.add(spell_index)
-        _log_line(ctx, f"{at.name} roba el hechizo {spell_name} (nivel {spell_level}) "
-                       f"de {source.name}")
+        _log_line(
+            ctx, f"{at.name} roba el hechizo {spell_name} (nivel {spell_level}) de {source.name}"
+        )
 
 
 def _bloquear_hechizo_lanzador(source: Any, effect: Any, ctx: Any) -> None:
@@ -359,34 +374,28 @@ def apply_arcane_trickster(
     ``rng`` por defecto con semilla 0 (creación reproducible).
     """
     if _de(pj, RogueFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase pícaro con apply_rogue(pj)."
-        )
+        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
-    lvl = MIN_LEVEL if lvl is None else max(
-        MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
+    lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(
-            f"Arcane Trickster requiere nivel >= 3: llegó {lvl}."
-        )
+        raise ValueError(f"Arcane Trickster requiere nivel >= 3: llegó {lvl}.")
     if cantrips is not None:
         validos = _validar_trucos(cantrips, lvl)
-        mano = next(
-            h for h in validos if getattr(h, "index", "") == "mage-hand")
+        mano = next(h for h in validos if getattr(h, "index", "") == "mage-hand")
         trucos = [h for h in validos if h is not mano]
     else:
         mano, trucos = _trucos_iniciales(lista, lvl, rng)
-    if spells is not None:
-        preparados = _validar_hechizos(spells, lvl)
-    else:
-        preparados = None
+    preparados = _validar_hechizos(spells, lvl) if spells is not None else None
     caster = aplicar_lanzamiento(
-        pj, lvl, ARCANE_TRICKSTER_SPELLS,
+        pj,
+        lvl,
+        ARCANE_TRICKSTER_SPELLS,
         [] if lista is None else lista,
-        rng=rng, trucos=trucos, hechizos=preparados,
+        rng=rng,
+        trucos=trucos,
+        hechizos=preparados,
     )
-    if mano is not None and all(
-            getattr(h, "index", "") != "mage-hand" for h in caster.trucos):
+    if mano is not None and all(getattr(h, "index", "") != "mage-hand" for h in caster.trucos):
         caster.trucos.append(mano)
     trait = ArcaneTricksterFeatures(name="Arcane Trickster", level=lvl)
     trait.owner = pj
@@ -394,5 +403,4 @@ def apply_arcane_trickster(
     return trait
 
 
-__all__ = ["ARCANE_TRICKSTER_SPELLS", "ArcaneTricksterFeatures",
-           "apply_arcane_trickster"]
+__all__ = ["ARCANE_TRICKSTER_SPELLS", "ArcaneTricksterFeatures", "apply_arcane_trickster"]

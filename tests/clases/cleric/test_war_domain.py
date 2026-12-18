@@ -7,25 +7,24 @@ Cubre:
 - Divine Strike (nivel 8): 1d8 radiante/necrótico una vez por turno
 - Avatar of Battle (nivel 17): resistencia B/P/S no mágico + vuelo
 """
+
 from __future__ import annotations
 
-import pytest
-
+from dnd_sim.core.abilities import Abilities
+from dnd_sim.core.enums import DamageType
+from dnd_sim.model.attack import Attack
+from dnd_sim.model.combatant import Combatant
+from dnd_sim.rules.classes.cleric.features import ClericFeatures
 from dnd_sim.rules.classes.cleric.subclasses.war import (
     WarFeatures,
     apply_war,
 )
-from dnd_sim.rules.classes.cleric.features import apply_cleric, ClericFeatures
-from dnd_sim.model.combatant import Combatant
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.model.attack import Attack
-from dnd_sim.core.enums import DamageType
-from tests.helpers import contexto, pj_clerigo, aliado, abilities
-
+from tests.helpers import aliado, contexto, pj_clerigo
 
 # ---------------------------------------------------------------------------
 # Helper: crea PJ Clérigo con War Domain
 # ---------------------------------------------------------------------------
+
 
 def _pj_war(level: int = 3, wis: int = 16, **kwargs):
     """Crea un PJ Clérigo con War Domain."""
@@ -55,6 +54,7 @@ def _enemigo(nombre: str = "Enemigo", hp: int = 50):
 # ---------------------------------------------------------------------------
 # 1) War Priest (nivel 1)
 # ---------------------------------------------------------------------------
+
 
 def test_war_priest_usos_igual_mod_sab_min_1():
     """War Priest: usos = max(1, mod SAB)."""
@@ -94,6 +94,7 @@ def test_war_priest_incapacitado_no_se_ofrece():
     pj = _pj_war(3)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     from dnd_sim.rules.conditions import Condition, apply_condition
+
     apply_condition(pj, Condition.INCAPACITATED, None, source=pj)
     enemigo = _enemigo()
     ctx = contexto(pj, [pj, enemigo], seed=1)
@@ -112,6 +113,7 @@ def test_war_priest_ataque_bonus_con_arma():
 
     # Forzar que diga "sí" con RngMax
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -125,6 +127,7 @@ def test_war_priest_ataque_bonus_con_arma():
 # 2) Channel Divinity: Guided Strike (nivel 2, pero subclase requiere 3)
 # ---------------------------------------------------------------------------
 
+
 def test_guided_strike_nivel_3_requerido():
     """Guided Strike requiere nivel 3+ (nivel de subclase)."""
     pj = _pj_war(3)  # Nivel 3 (mínimo para subclase)
@@ -132,7 +135,7 @@ def test_guided_strike_nivel_3_requerido():
     ctx = contexto(pj, [pj], seed=1)
     # Poner uso CD
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -145,7 +148,7 @@ def test_guided_strike_sin_usos_cd_no_se_ofrece():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     # Poner CD a 0
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 0
             break
     ctx = contexto(pj, [pj], seed=1)
@@ -159,13 +162,14 @@ def test_guided_strike_suma_10_a_tirada():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     # Asegurar uso CD
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
     ctx = contexto(pj, [pj], seed=1)
 
     # Forzar "sí" con RngMax
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -180,12 +184,13 @@ def test_guided_strike_gasta_uso_cd():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     # Asegurar uso CD
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
     ctx = contexto(pj, [pj], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -193,7 +198,7 @@ def test_guided_strike_gasta_uso_cd():
 
     # Verificar que se gastó el uso
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             assert t.channel_divinity_current == 0
             break
 
@@ -201,6 +206,7 @@ def test_guided_strike_gasta_uso_cd():
 # ---------------------------------------------------------------------------
 # 3) Channel Divinity: War God's Blessing (nivel 6)
 # ---------------------------------------------------------------------------
+
 
 def test_war_gods_blessing_nivel_6_requerido():
     """War God's Blessing requiere nivel 6+."""
@@ -215,7 +221,7 @@ def test_war_gods_blessing_nivel_6_requerido():
     ctx2 = contexto(pj2, [pj2, aliado("Aliado", hp=30, ac=14)], seed=1)
     # Poner uso CD
     for t in pj2.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -227,7 +233,7 @@ def test_war_gods_blessing_sin_aliados_no_se_ofrece():
     pj = _pj_war(6)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
     ctx = contexto(pj, [pj], seed=1)  # Solo el PJ, sin aliados
@@ -240,7 +246,7 @@ def test_war_gods_blessing_da_mas_10_a_ataque_aliado():
     pj = _pj_war(6)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -249,6 +255,7 @@ def test_war_gods_blessing_da_mas_10_a_ataque_aliado():
     ctx = contexto(pj, [pj, aliado_pj], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -264,7 +271,7 @@ def test_war_gods_blessing_hook_grant_attack_modifiers():
     pj = _pj_war(6)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -272,6 +279,7 @@ def test_war_gods_blessing_hook_grant_attack_modifiers():
     ctx = contexto(pj, [pj, aliado_pj], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -279,6 +287,7 @@ def test_war_gods_blessing_hook_grant_attack_modifiers():
 
     # Simular hook grant_attack_modifiers
     from types import SimpleNamespace
+
     mods = SimpleNamespace(bonus=0)
     rasgo.grant_attack_modifiers_war_blessing(mods, aliado_pj, ctx)
 
@@ -290,7 +299,7 @@ def test_war_gods_blessing_hook_grant_save_modifiers():
     pj = _pj_war(6)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -298,6 +307,7 @@ def test_war_gods_blessing_hook_grant_save_modifiers():
     ctx = contexto(pj, [pj, aliado_pj], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -305,6 +315,7 @@ def test_war_gods_blessing_hook_grant_save_modifiers():
 
     # Simular hook grant_save_modifiers
     from types import SimpleNamespace
+
     mods = SimpleNamespace(bonus=0)
     rasgo.grant_save_modifiers_war_blessing(mods, aliado_pj, "dex", None, ctx)
 
@@ -316,7 +327,7 @@ def test_war_gods_blessing_se_limpia_tras_usarse():
     pj = _pj_war(6)
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
     for t in pj.traits:
-        if hasattr(t, 'channel_divinity_current'):
+        if hasattr(t, "channel_divinity_current"):
             t.channel_divinity_current = 1
             break
 
@@ -324,6 +335,7 @@ def test_war_gods_blessing_se_limpia_tras_usarse():
     ctx = contexto(pj, [pj, aliado_pj], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -342,6 +354,7 @@ def test_war_gods_blessing_se_limpia_tras_usarse():
 # ---------------------------------------------------------------------------
 # 4) Divine Strike (nivel 8)
 # ---------------------------------------------------------------------------
+
 
 def test_divine_strike_nivel_8_requerido():
     """Divine Strike requiere nivel 8+."""
@@ -364,10 +377,10 @@ def test_divine_strike_una_vez_por_turno():
 
     # No debería aplicar daño extra porque ya se usó
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
-    hp_antes = enemigo.hp
     # Nueva firma: target, attacker, rango, ctx, atk=None, damage=None
     rasgo.after_dealing_hit(enemigo, pj, "melee", ctx, damage=10)
     # No debería haber daño extra (el hook no hace nada si ya se usó)
@@ -382,6 +395,7 @@ def test_divine_strike_solo_ataques_arma():
     ctx = contexto(pj, [pj, enemigo], seed=1)
 
     from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -398,8 +412,9 @@ def test_divine_strike_dano_radiante_o_necrotico():
     enemigo = _enemigo()
     ctx = contexto(pj, [pj, enemigo], seed=1)
 
-    from tests.helpers import RngMax
     from dnd_sim.model.attack import Attack
+    from tests.helpers import RngMax
+
     rng_max = RngMax()
     ctx.rng = rng_max
 
@@ -432,6 +447,7 @@ def test_divine_strike_se_resetea_en_turno_start():
 # 5) Avatar of Battle (nivel 17)
 # ---------------------------------------------------------------------------
 
+
 def test_avatar_of_battle_nivel_17_requerido():
     """Avatar of Battle requiere nivel 17+."""
     pj = _pj_war(8)  # Nivel 8
@@ -449,6 +465,7 @@ def test_avatar_of_battle_resistencia_b_p_s_no_magico():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(resistance_sources=[])
 
     # Daño contundente no mágico
@@ -472,6 +489,7 @@ def test_avatar_of_battle_no_resistencia_magica():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(resistance_sources=[])
 
     # Simular fuente mágica (hechizo)
@@ -481,7 +499,9 @@ def test_avatar_of_battle_no_resistencia_magica():
     fake_spell = FakeSpell()
     fake_spell.spell_attack = True
 
-    rasgo.grant_damage_resistance_avatar(mods, pj, DamageType.BLUDGEONING, source=fake_spell, ctx=None)
+    rasgo.grant_damage_resistance_avatar(
+        mods, pj, DamageType.BLUDGEONING, source=fake_spell, ctx=None
+    )
     assert "Avatar of Battle" not in mods.resistance_sources
 
 
@@ -492,6 +512,7 @@ def test_avatar_of_battle_velocidad_vuelo():
     rasgo = next(t for t in pj.traits if isinstance(t, WarFeatures))
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace()
 
     rasgo.grant_speed_modifiers_avatar(mods, pj, None)
@@ -508,10 +529,13 @@ def test_avatar_of_battle_solo_afecta_al_propio_clerigo():
     aliado_pj = aliado("Aliado", hp=30, ac=14)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(resistance_sources=[])
 
     # No debería dar resistencia al aliado
-    rasgo.grant_damage_resistance_avatar(mods, aliado_pj, DamageType.BLUDGEONING, source=None, ctx=None)
+    rasgo.grant_damage_resistance_avatar(
+        mods, aliado_pj, DamageType.BLUDGEONING, source=None, ctx=None
+    )
     assert "Avatar of Battle" not in mods.resistance_sources
 
     mods2 = SimpleNamespace()
@@ -523,18 +547,23 @@ def test_avatar_of_battle_solo_afecta_al_propio_clerigo():
 # 6) Integración: registro de hooks en apply_war
 # ---------------------------------------------------------------------------
 
+
 def test_apply_war_registra_hooks():
     """apply_war registra todos los hooks en ClericFeatures."""
     pj = _pj_war(17)
-    rasgo_base = next(t for t in pj.traits if hasattr(t, 'channel_divinity_max'))
-    rasgo_war = next(t for t in pj.traits if isinstance(t, WarFeatures))
+    rasgo_base = next(t for t in pj.traits if hasattr(t, "channel_divinity_max"))
+    next(t for t in pj.traits if isinstance(t, WarFeatures))
 
     # Verificar que los hooks están encadenados
-    assert rasgo_base.on_turn_start != getattr(rasgo_base, '_original_on_turn_start', None)
-    assert rasgo_base.grant_attack_modifiers != getattr(rasgo_base, '_original_grant_attack_modifiers', None)
-    assert rasgo_base.grant_save_modifiers != getattr(rasgo_base, '_original_grant_save_modifiers', None)
-    assert rasgo_base.after_dealing_hit != getattr(rasgo_base, '_original_after_dealing_hit', None)
-    assert hasattr(rasgo_base, 'grant_damage_resistance')
+    assert rasgo_base.on_turn_start != getattr(rasgo_base, "_original_on_turn_start", None)
+    assert rasgo_base.grant_attack_modifiers != getattr(
+        rasgo_base, "_original_grant_attack_modifiers", None
+    )
+    assert rasgo_base.grant_save_modifiers != getattr(
+        rasgo_base, "_original_grant_save_modifiers", None
+    )
+    assert rasgo_base.after_dealing_hit != getattr(rasgo_base, "_original_after_dealing_hit", None)
+    assert hasattr(rasgo_base, "grant_damage_resistance")
 
 
 def test_apply_war_anade_hechizos_dominio():

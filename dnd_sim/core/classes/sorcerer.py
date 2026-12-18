@@ -5,21 +5,22 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
+
 from __future__ import annotations
 
 from ..shared import (
-    clamp,
-    proficiency_bonus,
-    spell_save_dc,
-    spell_attack_bonus,
-    full_caster_cantrips_known,
-    full_caster_prepared_spells,
     ASI_LEVELS,
     EPIC_BOON_LEVEL,
-    SUBCLASS_LEVEL,
     SUBCLASS_FEATURE_LEVELS_COMMON,
+    SUBCLASS_LEVEL,
+    clamp,
+    full_caster_cantrips_known,
+    full_caster_prepared_spells,
+    proficiency_bonus,
+    spell_attack_bonus,
+    spell_save_dc,
 )
-from .base_caster import FullCaster, make_full_caster_def
+from .base_caster import make_full_caster_def
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -45,6 +46,7 @@ SORCERER_SKILLS: tuple[str, ...] = (
     "religion",
 )
 
+
 #: Trucos conocidos por nivel (full caster: 2/3/4).
 def sorcerer_cantrips_known(level: int) -> int:
     """Trucos conocidos: 2 (1-3), 3 (4-9), 4 (10+)."""
@@ -65,11 +67,27 @@ def sorcerer_prepared_spells(level: int) -> int:
 #: Puntos de Hechicería máximos por nivel de Hechicero.
 SORCERY_POINTS_BY_LEVEL: dict[int, int] = {
     1: 0,
-    2: 2, 3: 3, 4: 4, 5: 5,
-    6: 6, 7: 7, 8: 8, 9: 9, 10: 10,
-    11: 11, 12: 12, 13: 13, 14: 14, 15: 15,
-    16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+    2: 2,
+    3: 3,
+    4: 4,
+    5: 5,
+    6: 6,
+    7: 7,
+    8: 8,
+    9: 9,
+    10: 10,
+    11: 11,
+    12: 12,
+    13: 13,
+    14: 14,
+    15: 15,
+    16: 16,
+    17: 17,
+    18: 18,
+    19: 19,
+    20: 20,
 }
+
 
 def sorcery_points_max(level: int) -> int:
     """Puntos de Hechicería máximos para el nivel dado."""
@@ -83,26 +101,43 @@ def sorcery_points_max(level: int) -> int:
 
 #: Coste en puntos de hechicería por opción de metamagia.
 METAMAGIC_COSTS: dict[str, int] = {
-    "careful": 1,       # Careful Spell: aliados auto-salvan en área
-    "distant": 1,       # Distant Spell: rango doble (touch→30ft, ranged×2)
-    "empowered": 1,     # Empowered Spell: re-roll dmg dice (hasta mod CHA)
-    "extended": 1,      # Extended Spell: duración ×2 (máx 24h)
-    "heightened": 3,    # Heightened Spell: desventaja en primera salvación
-    "quickened": 2,     # Quickened Spell: acción → bonus action (1/turno, no level 1+ antes/después)
-    "subtle": 1,        # Subtle Spell: sin componentes V/S
-    "transmuted": 1,    # Transmuted Spell: cambia tipo daño (acid/cold/fire/lightning/poison/thunder)
-    "seeking": 1,       # Seeking Spell: re-roll attack roll (PHB 2024)
-    "twinned": 1,       # Twinned Spell: 2 targets para hechizo single-target (PHB 2024)
+    "careful": 1,  # Careful Spell: aliados auto-salvan en área
+    "distant": 1,  # Distant Spell: rango doble (touch→30ft, ranged×2)
+    "empowered": 1,  # Empowered Spell: re-roll dmg dice (hasta mod CHA)
+    "extended": 1,  # Extended Spell: duración ×2 (máx 24h)
+    "heightened": 3,  # Heightened Spell: desventaja en primera salvación
+    "quickened": 2,  # Quickened Spell: acción → bonus action
+    "subtle": 1,  # Subtle Spell: sin componentes V/S
+    "transmuted": 1,  # Transmuted Spell: cambia tipo daño
+    "seeking": 1,  # Seeking Spell: re-roll attack roll (PHB 2024)
+    "twinned": 1,  # Twinned Spell: 2 targets para hechizo single-target (PHB 2024)
 }
 
 #: Opciones de metamagia conocidas por nivel.
 # PHB 2024: 2 en nivel 2, +1 en 10, +1 en 17 = 4 máx en nivel 20
 METAMAGIC_KNOWN: dict[int, int] = {
     1: 0,
-    2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 2,
-    10: 3, 11: 3, 12: 3, 13: 3, 14: 3, 15: 3, 16: 3,
-    17: 4, 18: 4, 19: 4, 20: 4,
+    2: 2,
+    3: 2,
+    4: 2,
+    5: 2,
+    6: 2,
+    7: 2,
+    8: 2,
+    9: 2,
+    10: 3,
+    11: 3,
+    12: 3,
+    13: 3,
+    14: 3,
+    15: 3,
+    16: 3,
+    17: 4,
+    18: 4,
+    19: 4,
+    20: 4,
 }
+
 
 def metamagic_known_count(level: int) -> int:
     """Número de opciones de metamagia conocidas para el nivel."""
@@ -124,6 +159,7 @@ SPELL_SLOT_COST: dict[int, int] = {
     5: 7,
 }
 
+
 #: Máximo nivel de slot que se puede crear (bonus de competencia).
 def max_creatable_slot_level(level: int) -> int:
     """Nivel máximo de slot que se puede crear con Font of Magic."""
@@ -140,6 +176,7 @@ def slot_to_sorcery_points(slot_level: int) -> int:
 # =============================================================================
 # SORCEROUS RESTORATION (Nivel 20)
 # =============================================================================
+
 
 #: Puntos recuperados en descanso corto (nivel 20): mitad nivel redondeado abajo.
 def sorcerous_restoration_points(level: int) -> int:

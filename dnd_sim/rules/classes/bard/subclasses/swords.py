@@ -7,25 +7,23 @@ Rasgos:
 - Nivel 6: Extra Attack (ataca dos veces)
 - Nivel 14: Master's Flourish (Blade Flourish con d6 sin gastar inspiración)
 """
+
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....traits.base import Trait
-from ...common import _de
 from .....core.classes.bard import (
     BLADE_FLOURISH_OPTIONS,
     FIGHTING_STYLE_OPTIONS,
     MASTERS_FLOURISH_DIE,
-    bardic_inspiration_die,
 )
 from .....core.dice import roll_dice
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_void
+from .....core.log import log_line as _log_line
+from ....traits.base import Trait
+from ...common import _de
 from ..features import BardFeatures
+from ..utils import chain_hook, get_bardic_inspiration_die
 
 
 @dataclass
@@ -36,7 +34,7 @@ class SwordsFeatures(Trait):
     # Bonus Proficiencies: medium armor, scimitars, performance (dato)
     bonus_armor_prof: bool = True
     bonus_weapon_prof: bool = True  # scimitars
-    bonus_skill_prof: bool = True   # performance
+    bonus_skill_prof: bool = True  # performance
     # Fighting Style (nivel 3): "dueling" o "two_weapon"
     fighting_style: str = "dueling"
     # Blade Flourish (nivel 3): opciones disponibles
@@ -56,12 +54,11 @@ class SwordsFeatures(Trait):
     # Dato sin efecto de combate adicional
 
     # --- Fighting Style (nivel 3) ---
-    def get_fighting_style_bonus(self, weapon_props: set[str], is_offhand: bool) -> int:
+    def get_fighting_style_bonus(self, weapon_props: set[str]) -> int:
         """Devuelve bonus de daño según Fighting Style.
 
         Args:
             weapon_props: propiedades del arma (ej: {"versatile", "finesse"})
-            is_offhand: True si es ataque con mano secundaria
 
         Returns:
             Bonus de daño (0, 2, o mod de habilidad para TWF)
@@ -83,8 +80,15 @@ class SwordsFeatures(Trait):
         return self.fighting_style == "two_weapon"
 
     # --- Blade Flourish (nivel 3) ---
-    def blade_flourish_attack(self, actor: Any, target: Any, ctx: Any, rng: Any,
-                               flourish_type: str, spend_inspiration: bool = True) -> dict:
+    def blade_flourish_attack(
+        self,
+        actor: Any,
+        target: Any,
+        ctx: Any,
+        rng: Any,
+        flourish_type: str,
+        spend_inspiration: bool = True,
+    ) -> dict:
         """Ejecuta Blade Flourish tras un ataque que impacta.
 
         Args:
@@ -98,7 +102,6 @@ class SwordsFeatures(Trait):
         Returns:
             Dict con efectos aplicados.
         """
-        from ..features import BardFeatures
         rasgo_base = _de(self.owner, BardFeatures)
         if rasgo_base is None:
             return {"applied": False, "reason": "no BardFeatures"}
@@ -126,7 +129,9 @@ class SwordsFeatures(Trait):
         if flourish_type == "defensive":
             # Defensive Flourish: +dado a AC hasta siguiente turno
             # Dato: se registra en actor para que el motor lo use
-            actor.blade_flourish_ac_bonus = getattr(actor, "blade_flourish_ac_bonus", 0) + flourish_die
+            actor.blade_flourish_ac_bonus = (
+                getattr(actor, "blade_flourish_ac_bonus", 0) + flourish_die
+            )
             results["effects"].append(f"+{flourish_die} AC until next turn")
             _log_line(ctx, f"{actor.name} Blade Flourish (Defensive): +{flourish_die} AC")
 
@@ -135,22 +140,27 @@ class SwordsFeatures(Trait):
             # Aplicar daño extra al objetivo principal
             target.hp = max(0, target.hp - flourish_die)
             results["effects"].append(f"+{flourish_die} slashing to primary target")
-            _log_line(ctx, f"{actor.name} Blade Flourish (Slashing): +{flourish_die} to {target.name}")
+            _log_line(
+                ctx, f"{actor.name} Blade Flourish (Slashing): +{flourish_die} to {target.name}"
+            )
 
             # Buscar otra criatura a 5ft (simplificación: primer enemigo vivo distinto)
             for combatant in getattr(ctx, "combatants", []):
-                if combatant is not target and combatant is not actor:
-                    if getattr(combatant, "team", None) != getattr(actor, "team", None):
-                        if getattr(combatant, "alive", True):
-                            combatant.hp = max(0, combatant.hp - flourish_die)
-                            results["effects"].append(f"+{flourish_die} slashing to {combatant.name}")
-                            _log_line(ctx, f"  Splash to {combatant.name}: +{flourish_die}")
-                            break
+                if (
+                    combatant is not target
+                    and combatant is not actor
+                    and getattr(combatant, "team", None) != getattr(actor, "team", None)
+                    and getattr(combatant, "alive", True)
+                ):
+                    combatant.hp = max(0, combatant.hp - flourish_die)
+                    results["effects"].append(f"+{flourish_die} slashing to {combatant.name}")
+                    _log_line(ctx, f"  Splash to {combatant.name}: +{flourish_die}")
+                    break
 
         elif flourish_type == "mobile":
             # Mobile Flourish: push 5ft + movimiento gratis sin OA
             # Dato: push y movimiento sin OA
-            results["effects"].append(f"push 5ft, free movement no OA")
+            results["effects"].append("push 5ft, free movement no OA")
             _log_line(ctx, f"{actor.name} Blade Flourish (Mobile): push 5ft, free movement no OA")
 
         return results
@@ -164,7 +174,7 @@ class SwordsFeatures(Trait):
         return self.level >= 14 and self.masters_flourish
 
 
-def _rasgo(actor: Any) -> Optional[SwordsFeatures]:
+def _rasgo(actor: Any) -> SwordsFeatures | None:
     for trait in getattr(actor, "traits", None) or ():
         if isinstance(trait, SwordsFeatures):
             return trait
@@ -173,7 +183,6 @@ def _rasgo(actor: Any) -> Optional[SwordsFeatures]:
 
 def apply_swords(pj, level=None, rng=None, fighting_style: str = "dueling") -> SwordsFeatures:
     """Aplica College of Swords al PJ (requiere nivel >= 3)."""
-    from ..features import BardFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -184,7 +193,9 @@ def apply_swords(pj, level=None, rng=None, fighting_style: str = "dueling") -> S
 
     # Validar fighting_style
     if fighting_style not in FIGHTING_STYLE_OPTIONS:
-        raise ValueError(f"Fighting Style inválido: {fighting_style}. Opciones: {FIGHTING_STYLE_OPTIONS}")
+        raise ValueError(
+            f"Fighting Style inválido: {fighting_style}. Opciones: {FIGHTING_STYLE_OPTIONS}"
+        )
 
     trait = SwordsFeatures(name="Colegio de las Espadas", level=lvl)
     trait.owner = pj
@@ -206,10 +217,17 @@ def apply_swords(pj, level=None, rng=None, fighting_style: str = "dueling") -> S
     chain_hook(rasgo_base, "blade_flourish_attack", trait.blade_flourish_attack)
 
     # Encadenar Master's Flourish
-    chain_hook(rasgo_base, "masters_flourish_attack",
-               lambda actor, target, ctx, rng, flourish_type:
-               trait.blade_flourish_attack(actor, target, ctx, rng, flourish_type, spend_inspiration=False)
-               if trait.can_use_masters_flourish() else {"applied": False, "reason": "not available"})
+    chain_hook(
+        rasgo_base,
+        "masters_flourish_attack",
+        lambda actor, target, ctx, rng, flourish_type: (
+            trait.blade_flourish_attack(
+                actor, target, ctx, rng, flourish_type, spend_inspiration=False
+            )
+            if trait.can_use_masters_flourish()
+            else {"applied": False, "reason": "not available"}
+        ),
+    )
 
     return trait
 

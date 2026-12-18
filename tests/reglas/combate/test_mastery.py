@@ -1,4 +1,5 @@
-﻿"""Tests del motor de Maestría con Armas (rules/mastery.py)."""
+"""Tests del motor de Maestría con Armas (rules/mastery.py)."""
+
 from __future__ import annotations
 
 import random
@@ -7,40 +8,49 @@ from types import SimpleNamespace
 from dnd_sim import Abilities, Attack, Monster, PlayerCharacter
 from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.mastery import (
-    al_acertar, al_fallar, consumir_marcas, maestria_de, resolver_maestria,
+    al_acertar,
+    al_fallar,
+    consumir_marcas,
+    maestria_de,
+    resolver_maestria,
 )
 
 
 def _hab(**kwargs) -> Abilities:
-    base = dict(str=16, dex=14, con=16, int=10, wis=12, cha=10)
+    base = {"str": 16, "dex": 14, "con": 16, "int": 10, "wis": 12, "cha": 10}
     base.update(kwargs)
     return Abilities(**base)
 
 
 def _atacante() -> PlayerCharacter:
     return PlayerCharacter(
-        name="Thor", max_hp=80, ac=12, level=5, abilities=_hab(),
-        attacks=[Attack("Espada larga", "1d8", ability="str",
-                        mastery="topple")],
+        name="Thor",
+        max_hp=80,
+        ac=12,
+        level=5,
+        abilities=_hab(),
+        attacks=[Attack("Espada larga", "1d8", ability="str", mastery="topple")],
     )
 
 
 def _objetivo() -> Monster:
-    return Monster(name="Muñeco", max_hp=100, ac=10,
-                   abilities=Abilities(str=10, dex=10, con=10, int=10,
-                                       wis=10, cha=10),
-                   attacks=[])
+    return Monster(
+        name="Muñeco",
+        max_hp=100,
+        ac=10,
+        abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
+        attacks=[],
+    )
 
 
 def _arma(mastery: str, nombre: str = "Espada larga") -> Attack:
     return Attack(nombre, "1d8", ability="str", mastery=mastery)
 
 
-from helpers import ctx_mastery as _ctx
+from helpers import ctx_mastery as _ctx  # noqa: E402
 
 
 class _RngSiFalla:
-
     def __init__(self):
         self.llamadas = 0
 
@@ -58,7 +68,6 @@ class _RngSiFalla:
 
 
 class _RngNo:
-
     def randint(self, a: int, b: int) -> int:
         return a
 
@@ -95,8 +104,7 @@ def test_topple_acertado_pide_salvacion_de_con_y_derriba_si_falla():
     ctx = _ctx(rng, combatants=[atacante, objetivo])
     log: list[str] = []
 
-    al_acertar(atacante, objetivo, _arma("topple"), damage=5,
-               ctx=ctx, rng=rng, log=log)
+    al_acertar(atacante, objetivo, _arma("topple"), damage=5, ctx=ctx, rng=rng, log=log)
 
     assert objetivo.conditions.has(Condition.PRONE)
     assert any("Topple" in line for line in log)
@@ -112,8 +120,7 @@ def test_topple_no_derriba_si_la_salvacion_pasa():
     rng = _RngSalva()
     ctx = _ctx(rng, combatants=[atacante, objetivo])
 
-    al_acertar(atacante, objetivo, _arma("topple"), damage=5,
-               ctx=ctx, rng=rng)
+    al_acertar(atacante, objetivo, _arma("topple"), damage=5, ctx=ctx, rng=rng)
 
     assert not objetivo.conditions.has(Condition.PRONE)
 
@@ -123,8 +130,7 @@ def test_topple_con_decision_no_no_hace_nada():
     rng = _RngNo()
     ctx = _ctx(rng, combatants=[atacante, objetivo])
 
-    al_acertar(atacante, objetivo, _arma("topple"), damage=5,
-               ctx=ctx, rng=rng)
+    al_acertar(atacante, objetivo, _arma("topple"), damage=5, ctx=ctx, rng=rng)
 
     assert not objetivo.conditions.has(Condition.PRONE)
 
@@ -145,8 +151,7 @@ def test_vex_concede_ventaja_y_se_consume_en_la_siguiente_tirada():
     ctx = _ctx(ronda=1)
     al_acertar(atacante, objetivo, _arma("vex"), damage=4, ctx=ctx)
 
-    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[],
-                           bonus=0)
+    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[], bonus=0)
     consumir_marcas(mods, atacante, objetivo, ctx)
 
     assert "Maestría Vex" in mods.advantage_sources
@@ -158,8 +163,7 @@ def test_vex_caducada_no_concede_ventaja():
     ctx = _ctx(ronda=1)
     al_acertar(atacante, objetivo, _arma("vex"), damage=4, ctx=ctx)
 
-    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[],
-                           bonus=0)
+    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[], bonus=0)
     consumir_marcas(mods, atacante, objetivo, _ctx(ronda=3))  # caducada
 
     assert mods.advantage_sources == []
@@ -172,8 +176,7 @@ def test_sap_marca_desventaja_en_el_objetivo_y_se_consume():
     al_acertar(atacante, objetivo, _arma("sap"), damage=4, ctx=ctx)
     assert objetivo.state.maestria_desventaja == {"Thor": 2}
 
-    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[],
-                           bonus=0)
+    mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[], bonus=0)
     consumir_marcas(mods, atacante, objetivo, ctx)
 
     assert "Maestría Sap" in mods.disadvantage_sources
@@ -185,23 +188,24 @@ def test_graze_aplica_el_modificador_de_caracteristica_al_fallar():
     ctx = _ctx(combatants=[atacante, objetivo])
     antes = objetivo.hp
 
-    al_fallar(atacante, objetivo, _arma("graze"), ctx=ctx,
-              rng=random.Random(1))
+    al_fallar(atacante, objetivo, _arma("graze"), ctx=ctx, rng=random.Random(1))
 
     assert objetivo.hp == antes - 3  # mod FUE 16 = +3, sin armadura que restar
 
 
 def test_graze_sin_modificador_positivo_no_hace_dano():
     atacante = PlayerCharacter(
-        name="Plana", max_hp=30, ac=10, level=1,
+        name="Plana",
+        max_hp=30,
+        ac=10,
+        level=1,
         abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
         attacks=[Attack("Daga", "1d4", ability="str", mastery="graze")],
     )
     objetivo = _objetivo()
     antes = objetivo.hp
 
-    al_fallar(atacante, objetivo, _arma("graze"), ctx=_ctx(),
-              rng=random.Random(1))
+    al_fallar(atacante, objetivo, _arma("graze"), ctx=_ctx(), rng=random.Random(1))
 
     assert objetivo.hp == antes  # mod 0 → nada
 
@@ -212,8 +216,7 @@ def test_push_y_slow_no_alteran_el_combate():
     hp_antes = objetivo.hp
 
     for clave in ("push", "slow"):
-        al_acertar(atacante, objetivo, _arma(clave), damage=6,
-                   ctx=ctx, rng=_RngNo())
+        al_acertar(atacante, objetivo, _arma(clave), damage=6, ctx=ctx, rng=_RngNo())
 
     assert objetivo.hp == hp_antes
     assert not objetivo.conditions.instances
@@ -226,8 +229,7 @@ def test_sin_maestria_no_se_consume_rng_ni_se_resuelve():
     arma = _arma("", nombre="Garrote")
 
     assert resolver_maestria(atacante, arma, _RngSinLlamadas()) == ""
-    al_acertar(atacante, objetivo, arma, damage=5, ctx=_ctx(),
-               rng=_RngSinLlamadas())
+    al_acertar(atacante, objetivo, arma, damage=5, ctx=_ctx(), rng=_RngSinLlamadas())
     al_fallar(atacante, objetivo, arma, ctx=_ctx(), rng=_RngSinLlamadas())
 
 
@@ -236,9 +238,8 @@ def test_el_motor_invoca_topple_al_acertar(monkeypatch):
     from dnd_sim.engine.combat import attack as atk_mod
 
     monkeypatch.setattr(
-        atk_mod, "roll_d20",
-        lambda rng, mode: D20Result(value=10, rolls=[10],
-                                    mode=RollMode.NORMAL))
+        atk_mod, "roll_d20", lambda rng, mode: D20Result(value=10, rolls=[10], mode=RollMode.NORMAL)
+    )
 
     class _RngBajo:
         def randint(self, a: int, b: int) -> int:
@@ -255,8 +256,7 @@ def test_el_motor_invoca_topple_al_acertar(monkeypatch):
     ctx = _ctx(rng, combatants=[atacante, objetivo])
     log: list[str] = []
 
-    atk_mod.attack_roll(atacante, objetivo, atacante.attacks[0], rng, log,
-                        ctx=ctx)
+    atk_mod.attack_roll(atacante, objetivo, atacante.attacks[0], rng, log, ctx=ctx)
 
     assert any("Topple" in line for line in log), log
     assert objetivo.conditions.has(Condition.PRONE)

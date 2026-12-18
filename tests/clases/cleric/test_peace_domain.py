@@ -10,27 +10,25 @@ Cubre:
 - Potent Spellcasting (nivel 8: dato, conflictua con Divine Strike)
 - Hechizos: Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity
 """
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim.core.classes import PEACE_DOMAIN_SPELLS, _proficiency_bonus
+from dnd_sim.core.abilities import Abilities
+from dnd_sim.core.classes import PEACE_DOMAIN_SPELLS
+from dnd_sim.model.attack import Attack
+from dnd_sim.model.combatant import Combatant
 from dnd_sim.rules.classes.cleric.subclasses.peace import (
     PeaceFeatures,
     apply_peace,
 )
-from dnd_sim.rules.classes.cleric.features import apply_cleric
-from dnd_sim.model.combatant import Combatant
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.core.dice import roll_dice
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.rules.conditions import Condition
 from tests.helpers import contexto, pj_clerigo
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _pj_peace(level: int = 3, **kwargs):
     """Crea un PJ Clérigo con Peace Domain."""
@@ -82,12 +80,16 @@ def _get_cleric_features(pj):
 # 1) Tabla PEACE_DOMAIN_SPELLS
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("level,esperado", [
-    (3, ["heroism", "sanctuary", "aid", "warding-bond"]),
-    (5, ["beacon-of-hope", "warding-bond"]),
-    (7, ["aura-of-purity", "greater-restoration"]),
-    (9, ["greater-restoration"]),
-])
+
+@pytest.mark.parametrize(
+    "level,esperado",
+    [
+        (3, ["heroism", "sanctuary", "aid", "warding-bond"]),
+        (5, ["beacon-of-hope", "warding-bond"]),
+        (7, ["aura-of-purity", "greater-restoration"]),
+        (9, ["greater-restoration"]),
+    ],
+)
 def test_peace_domain_spells_tabla(level, esperado):
     """La tabla de hechizos de dominio coincide con TCoE 2021."""
     assert PEACE_DOMAIN_SPELLS[level] == esperado
@@ -96,6 +98,7 @@ def test_peace_domain_spells_tabla(level, esperado):
 # ---------------------------------------------------------------------------
 # 2) Implement of Peace (dato, nivel 3)
 # ---------------------------------------------------------------------------
+
 
 def test_implement_of_peace_data_nivel_3():
     """Implement of Peace se registra como dato en nivel 3+."""
@@ -107,6 +110,7 @@ def test_implement_of_peace_data_nivel_3():
 def test_implement_of_peace_data_nivel_2_no():
     """Implement of Peace NO activo en nivel 2 (lanza ValueError)."""
     from dnd_sim.core.classes import CLERIC_SUBCLASS_LEVEL
+
     with pytest.raises(ValueError, match=f"Peace Domain requiere nivel >= {CLERIC_SUBCLASS_LEVEL}"):
         _pj_peace(2)
 
@@ -114,6 +118,7 @@ def test_implement_of_peace_data_nivel_2_no():
 # ---------------------------------------------------------------------------
 # 3) Emboldening Bond (acción, nivel 3)
 # ---------------------------------------------------------------------------
+
 
 def test_emboldening_bond_sin_usos_cd_no_se_ofrece():
     """Sin usos de Canalizar Divinidad, Emboldening Bond no se ofrece."""
@@ -172,13 +177,18 @@ def test_emboldening_bond_grant_attack_modifiers_1d4_una_vez_por_turno():
 
     # Mock mods object
     from types import SimpleNamespace
+
     mods = SimpleNamespace(attack_bonus_sources=[], dice_bonus=None)
     target = _enemigo()
 
     # Primera vez: debe añadir el bono (usar rng que siempre elige "si")
     class MockRng:
-        def randrange(self, n): return n - 1  # siempre el último = "si"
-        def randint(self, a, b): return b
+        def randrange(self, n):
+            return n - 1  # siempre el último = "si"
+
+        def randint(self, a, b):
+            return b
+
     rng = MockRng()
 
     rasgo.grant_attack_modifiers_emboldening(mods, aliado, target, ctx, rng)
@@ -203,10 +213,16 @@ def test_emboldening_bond_grant_save_modifiers_1d4():
     rasgo.apply_emboldening_bond(ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(save_bonus_sources=[], save_bonus=0)
+
     class MockRng:
-        def randrange(self, n): return n - 1
-        def randint(self, a, b): return b
+        def randrange(self, n):
+            return n - 1
+
+        def randint(self, a, b):
+            return b
+
     rng = MockRng()
 
     rasgo.grant_save_modifiers_emboldening(mods, aliado, "dex", None, ctx, rng)
@@ -258,6 +274,7 @@ def test_emboldening_bond_dura_100_rondas():
 # 4) Balm of Peace (Canalizar Divinidad, nivel 3)
 # ---------------------------------------------------------------------------
 
+
 def test_balm_of_peace_sin_usos_cd_no_se_ofrece():
     """Sin usos de Canalizar Divinidad, Balm of Peace no se ofrece."""
     pj = _pj_peace(3)
@@ -281,10 +298,18 @@ def test_balm_of_peace_reparto_curacion_entre_aliados():
 
     # Usar RNG controlado para pool predecible
     class MockRng:
-        def randint(self, a, b): return 6  # 2d6 = 12
-        def random(self): return 0.5
-        def randrange(self, n): return 0
-        def choice(self, seq): return seq[0]
+        def randint(self, a, b):
+            return 6  # 2d6 = 12
+
+        def random(self):
+            return 0.5
+
+        def randrange(self, n):
+            return 0
+
+        def choice(self, seq):
+            return seq[0]
+
     rng = MockRng()
 
     # pool = 12 + 3 (MOD SAB=3 para pj_clerigo) + 3 = 18
@@ -307,10 +332,18 @@ def test_balm_of_peace_no_cura_mas_allá_de_max_hp():
     rasgo = _get_peace_features(pj)
 
     class MockRng:
-        def randint(self, a, b): return 6
-        def random(self): return 0.5
-        def randrange(self, n): return 0
-        def choice(self, seq): return seq[0]
+        def randint(self, a, b):
+            return 6
+
+        def random(self):
+            return 0.5
+
+        def randrange(self, n):
+            return 0
+
+        def choice(self, seq):
+            return seq[0]
+
     rng = MockRng()
 
     rasgo.apply_balm_of_peace(ctx, rng)
@@ -320,6 +353,7 @@ def test_balm_of_peace_no_cura_mas_allá_de_max_hp():
 # ---------------------------------------------------------------------------
 # 5) Protective Bond (nivel 6)
 # ---------------------------------------------------------------------------
+
 
 def test_protective_bond_nivel_5_no_disponible():
     """Protective Bond no disponible en nivel 5."""
@@ -404,6 +438,7 @@ def test_protective_bond_usa_otro_vinculado_si_clerigo_sin_reaccion():
 # 6) Expansive Bond (nivel 17)
 # ---------------------------------------------------------------------------
 
+
 def test_expansive_bond_nivel_16_no():
     """Expansive Bond NO activo en nivel 16."""
     pj = _pj_peace(16)
@@ -434,6 +469,7 @@ def test_expansive_bond_nivel_17_da_resistencia():
 # 7) Potent Spellcasting (nivel 8, dato)
 # ---------------------------------------------------------------------------
 
+
 def test_potent_spellcasting_nivel_7_no():
     """Potent Spellcasting NO activo en nivel 7."""
     pj = _pj_peace(7)
@@ -451,6 +487,7 @@ def test_potent_spellcasting_nivel_8_si():
 # ---------------------------------------------------------------------------
 # 8) Sanctuary (hechizo, bonus action)
 # ---------------------------------------------------------------------------
+
 
 def test_sanctuary_aplica_trait_al_objetivo():
     """Sanctuary aplica trait con ventaja en salvaciones y defensa ante ataques."""
@@ -478,12 +515,17 @@ def test_sanctuary_defensa_ante_ataque_save_sab_falla_ataque_falla():
 
     # Mock RNG que falla la save
     class MockRng:
-        def randint(self, a, b): return 1  # save falla
-        def randrange(self, n): return 0
+        def randint(self, a, b):
+            return 1  # save falla
+
+        def randrange(self, n):
+            return 0
+
     rng = MockRng()
 
     resultado = rasgo.defensa_ante_ataque_sanctuary(
-        target=aliado, attacker=enemigo, rango=None, total=20, ca=12, ctx=ctx, rng=rng)
+        target=aliado, attacker=enemigo, rango=None, total=20, ca=12, ctx=ctx, rng=rng
+    )
 
     assert resultado is not None
     assert getattr(resultado, "ataque_falla", False) is True
@@ -500,12 +542,17 @@ def test_sanctuary_defensa_ante_ataque_save_sab_pasa_ataque_normal():
     rasgo.apply_sanctuary(aliado, ctx, ctx.rng)
 
     class MockRng:
-        def randint(self, a, b): return 20  # save pasa
-        def randrange(self, n): return 0
+        def randint(self, a, b):
+            return 20  # save pasa
+
+        def randrange(self, n):
+            return 0
+
     rng = MockRng()
 
     resultado = rasgo.defensa_ante_ataque_sanctuary(
-        target=aliado, attacker=enemigo, rango=None, total=20, ca=12, ctx=ctx, rng=rng)
+        target=aliado, attacker=enemigo, rango=None, total=20, ca=12, ctx=ctx, rng=rng
+    )
 
     assert resultado is None  # no intercepta
 
@@ -522,7 +569,8 @@ def test_sanctuary_no_afecta_ataques_de_aliados():
     rasgo.apply_sanctuary(aliado, ctx, ctx.rng)
 
     resultado = rasgo.defensa_ante_ataque_sanctuary(
-        target=aliado, attacker=otro_aliado, rango=None, total=20, ca=12, ctx=ctx, rng=ctx.rng)
+        target=aliado, attacker=otro_aliado, rango=None, total=20, ca=12, ctx=ctx, rng=ctx.rng
+    )
 
     assert resultado is None
 
@@ -537,6 +585,7 @@ def test_sanctuary_grant_save_modifiers_ventaja():
     rasgo.apply_sanctuary(aliado, ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(advantage_sources=[])
     rasgo.grant_save_modifiers_sanctuary(mods, aliado, "dex", None, ctx)
     assert "Sanctuary" in mods.advantage_sources
@@ -545,6 +594,7 @@ def test_sanctuary_grant_save_modifiers_ventaja():
 # ---------------------------------------------------------------------------
 # 9) Warding Bond (hechizo, action)
 # ---------------------------------------------------------------------------
+
 
 def test_warding_bond_aplica_trait():
     """Warding Bond aplica +1 CA, +1 salvaciones, Resistencia, daño reflejado."""
@@ -570,6 +620,7 @@ def test_warding_bond_grant_ac_modifiers_mas_1():
     rasgo.apply_warding_bond(aliado, ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(ac_bonus=0)
     rasgo.grant_ac_modifiers_warding_bond(mods, aliado, ctx)
     assert mods.ac_bonus == 1
@@ -585,6 +636,7 @@ def test_warding_bond_grant_save_modifiers_mas_1():
     rasgo.apply_warding_bond(aliado, ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(save_bonus=0, save_bonus_sources=[])
     rasgo.grant_save_modifiers_warding_bond(mods, aliado, "dex", None, ctx)
     assert mods.save_bonus == 1
@@ -624,6 +676,7 @@ def test_warding_bond_after_damage_taken_refleja_daño_al_clerigo():
 # 10) Beacon of Hope (hechizo, concentración)
 # ---------------------------------------------------------------------------
 
+
 def test_beacon_of_hope_activa_trait():
     """Beacon of Hope activa trait por 10 rondas."""
     pj = _pj_peace(5)
@@ -647,6 +700,7 @@ def test_beacon_of_hope_grant_save_modifiers_ventaja_sab_y_muerte():
     rasgo.apply_beacon_of_hope(ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(advantage_sources=[])
     rasgo.grant_save_modifiers_beacon(mods, aliado, "wis", None, ctx)
     assert "Beacon of Hope" in mods.advantage_sources
@@ -671,6 +725,7 @@ def test_beacon_of_hope_solo_aliados_en_rango():
     rasgo.apply_beacon_of_hope(ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     mods = SimpleNamespace(advantage_sources=[])
     rasgo.grant_save_modifiers_beacon(mods, enemigo, "wis", None, ctx)
     assert "Beacon of Hope" not in mods.advantage_sources
@@ -679,6 +734,7 @@ def test_beacon_of_hope_solo_aliados_en_rango():
 # ---------------------------------------------------------------------------
 # 11) Aura of Purity (hechizo, concentración)
 # ---------------------------------------------------------------------------
+
 
 def test_aura_of_purity_activa_trait():
     """Aura of Purity activa trait por 10 rondas."""
@@ -703,6 +759,7 @@ def test_aura_of_purity_grant_save_modifiers_ventaja_vs_condiciones():
     rasgo.apply_aura_of_purity(ctx, ctx.rng)
 
     from types import SimpleNamespace
+
     for cond in ["poisoned", "paralyzed", "stunned", "unconscious", "charmed", "frightened"]:
         mods = SimpleNamespace(advantage_sources=[])
         rasgo.grant_save_modifiers_aura(mods, aliado, "wis", cond, ctx)
@@ -740,7 +797,6 @@ def test_aura_of_purity_blocks_condition_envenenado():
 
     rasgo.apply_aura_of_purity(ctx, ctx.rng)
 
-    from dnd_sim.rules.conditions import Condition
     # El trait tiene blocks_condition
     for trait in aliado.traits:
         if hasattr(trait, "blocks_condition"):
@@ -751,11 +807,12 @@ def test_aura_of_purity_blocks_condition_envenenado():
 # 12) Integración: hooks encadenados en apply_peace
 # ---------------------------------------------------------------------------
 
+
 def test_apply_peace_encadena_hooks():
     """apply_peace encadena todos los hooks en ClericFeatures."""
     pj = _pj_peace(17)
     rasgo_base = _get_cleric_features(pj)
-    rasgo = _get_peace_features(pj)
+    _get_peace_features(pj)
 
     # Verificar que los hooks están encadenados
     assert rasgo_base.grant_attack_modifiers is not None
@@ -770,9 +827,11 @@ def test_apply_peace_encadena_hooks():
 # 13) Domain spells se añaden al caster
 # ---------------------------------------------------------------------------
 
+
 def test_peace_domain_spells_se_añaden_al_caster():
     """Los domain spells se añaden a preparados (no cuentan contra límite)."""
     from dnd_sim.rules.spells import Spell
+
     pj = pj_clerigo(level=3)
 
     # Crear lista mock con hechizos de Peace Domain (el parser los filtra como utility)
@@ -799,6 +858,7 @@ def test_peace_domain_spells_se_añaden_al_caster():
 # ---------------------------------------------------------------------------
 # 14) Reset limpia estado
 # ---------------------------------------------------------------------------
+
 
 def test_peace_reset_limpia_estado():
     """reset() limpia todo el estado del Peace Domain."""
@@ -835,6 +895,7 @@ def test_peace_reset_limpia_estado():
 # ---------------------------------------------------------------------------
 # 15) Divine Strike (nivel 8): radiante/necrótico (base)
 # ---------------------------------------------------------------------------
+
 
 def test_divine_strike_damage_types_peace_domain():
     """Peace Domain: Divine Strike usa radiante/necrótico (base, no override)."""

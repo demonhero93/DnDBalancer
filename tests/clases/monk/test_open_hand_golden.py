@@ -3,14 +3,18 @@
 Nivel 17: Open Hand con Open Hand Technique (Push 15ft prone, Reaction negate, Move sin OA),
 Wholeness of Body (cure 3dAM), Tranquility (sanctuary), Quivering Palm (3d10+save, 1/turno).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -28,8 +32,15 @@ def _pj_open_hand_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=16, int=10, wis=16, cha=10),
         attacks=[
-            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
-        ]
+            Attack(
+                "Golpe sin armas",
+                "1d10",
+                "dex",
+                "melee",
+                damage_type="bludgeoning",
+                properties={"finesse"},
+            ),
+        ],
     )
     apply_class(pj, "monk", "open_hand", skills=("acrobatics", "insight"), level=17)
     return pj

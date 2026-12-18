@@ -16,6 +16,7 @@ Rasgos por nivel de Pícaro (3 / 9 / 13 / 17):
 
 Crear el rasgo no consume RNG.
 """
+
 from __future__ import annotations
 
 import random
@@ -31,9 +32,9 @@ from .....core.classes.rogue import (
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
-from ...common import _contexto, _de
 from ....traits.base import Trait
 from ....traits.offense import aliados_capaces
+from ...common import _contexto, _de
 from ..features import RogueFeatures
 
 #: Nivel de Master of Tactics (3).
@@ -110,34 +111,54 @@ class MastermindFeatures(Trait):
         # si el Mastermind ya no llega a actuar.
         self.ayuda_hasta = ronda + 1
 
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                               rango: Any, ctx: Any = None,
-                               rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Ventaja al aliado ayudado en su primer ataque contra el objetivo.
 
         Se consume la marca en la primera tirada (acierte o falle); el
         modo final lo resuelve el motor, así que se cancela con
         Desventaja por las reglas normales. Sin marca no se toca nada.
         """
-        if (self.level < MASTER_OF_TACTICS_LEVEL or self.owner is None
-                or attacker is None or target is None):
+        if (
+            self.level < MASTER_OF_TACTICS_LEVEL
+            or self.owner is None
+            or attacker is None
+            or target is None
+        ):
             return
         if not self.ayuda_activa(ctx):
             return
         if attacker is not self.ayuda_aliado or target is not self.ayuda_objetivo:
             return
         mods.advantage_sources.append("Master of Tactics")
-        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} ataca con "
-                       f"ventaja a {getattr(target, 'name', target)} "
-                       f"(Master of Tactics)")
+        _log_line(
+            ctx,
+            f"{getattr(attacker, 'name', attacker)} ataca con "
+            f"ventaja a {getattr(target, 'name', target)} "
+            f"(Master of Tactics)",
+        )
         self._limpiar_ayuda()
 
     # --- Misdirection (13) -----------------------------------------------
 
-    def redirigir_ataque_antes_de_tirada(self, attacker: Any, target: Any,
-                                         atk: Any, *, ctx: Any = None,
-                                         rng: Any = None,
-                                         log: Any = None) -> Any:
+    def redirigir_ataque_antes_de_tirada(
+        self,
+        attacker: Any,
+        target: Any,
+        atk: Any,
+        *,
+        ctx: Any = None,
+        rng: Any = None,
+        log: Any = None,
+    ) -> Any:
         """Misdirection: reacción para que el ataque impacte a quien da cobertura.
 
         Se consulta antes de los modificadores y del d20. Candidatos: los
@@ -147,17 +168,21 @@ class MastermindFeatures(Trait):
         se decide con otro ``pick`` usar la reacción. Sin candidatos, sin
         reacción o sin cobertura no se consume RNG ni cambia el objetivo.
         """
-        if (self.level < MISDIRECTION_LEVEL or self.owner is None
-                or attacker is None or not self.owner.alive
-                or not self.owner.can_react):
+        if (
+            self.level < MISDIRECTION_LEVEL
+            or self.owner is None
+            or attacker is None
+            or not self.owner.alive
+            or not self.owner.can_react
+        ):
             return None
         estado = getattr(self.owner, "state", None)
         if estado is None or bool(getattr(estado, "reaction_used", False)):
             return None
         candidatos = [
-            otro for otro in (getattr(ctx, "combatants", None) or [])
-            if otro is not self.owner and otro is not attacker
-            and getattr(otro, "alive", False)
+            otro
+            for otro in (getattr(ctx, "combatants", None) or [])
+            if otro is not self.owner and otro is not attacker and getattr(otro, "alive", False)
         ]
         if not candidatos or rng is None:
             return None
@@ -167,15 +192,19 @@ class MastermindFeatures(Trait):
         if pick(rng, ("no", "si")) != "si":
             return None
         estado.reaction_used = True
-        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} redirige el "
-                       f"ataque de {getattr(attacker, 'name', attacker)} a "
-                       f"{getattr(elegido, 'name', elegido)} (Misdirection)")
+        _log_line(
+            ctx,
+            f"{getattr(self.owner, 'name', 'Pícaro')} redirige el "
+            f"ataque de {getattr(attacker, 'name', attacker)} a "
+            f"{getattr(elegido, 'name', elegido)} (Misdirection)",
+        )
         return elegido
 
     @property
     def master_of_intrigue(self) -> bool:
         """Master of Intrigue (3): dato sin efecto (idiomas, juego)."""
         return self.level >= ROGUE_SUBCLASS_LEVEL
+
     def master_of_tactics(self) -> bool:
         """Master of Tactics (3): acción adicional de Help."""
         return self.level >= MASTER_OF_TACTICS_LEVEL
@@ -257,14 +286,18 @@ class MasterOfTacticsAction(CombatAction):
         aliado = pick(rng, aliados)
         objetivo = pick(rng, enemigos)
         trait.conceder_ayuda(aliado, objetivo, context)
-        _log_line(context, f"{getattr(actor, 'name', 'Pícaro')} ayuda a "
-                           f"{getattr(aliado, 'name', aliado)} contra "
-                           f"{getattr(objetivo, 'name', objetivo)} "
-                           f"(Master of Tactics)")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', 'Pícaro')} ayuda a "
+            f"{getattr(aliado, 'name', aliado)} contra "
+            f"{getattr(objetivo, 'name', objetivo)} "
+            f"(Master of Tactics)",
+        )
 
 
-def apply_mastermind(pj: Any, level: int | None = None,
-                     rng: random.Random | None = None) -> MastermindFeatures:
+def apply_mastermind(
+    pj: Any, level: int | None = None, rng: random.Random | None = None
+) -> MastermindFeatures:
     """Aplica la subclase Mastermind a un PJ Pícaro.
 
     Exige que ``pj`` ya tenga :class:`RogueFeatures`
@@ -276,20 +309,14 @@ def apply_mastermind(pj: Any, level: int | None = None,
     _ = rng
     rogue = _de(pj, RogueFeatures)
     if rogue is None:
-        raise ValueError(
-            "Primero aplica la clase pícaro con apply_rogue(pj)."
-        )
+        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(
-            f"Mastermind requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: "
-            f"llegó {lvl}."
-        )
-    pj.tool_proficiencies = (
-        set(getattr(pj, "tool_proficiencies", None) or set())
-        | {normalize_tool(nombre) for nombre in MASTERMIND_TOOLS}
-    )
+        raise ValueError(f"Mastermind requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
+    pj.tool_proficiencies = set(getattr(pj, "tool_proficiencies", None) or set()) | {
+        normalize_tool(nombre) for nombre in MASTERMIND_TOOLS
+    }
     trait = MastermindFeatures(name="Mastermind", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]

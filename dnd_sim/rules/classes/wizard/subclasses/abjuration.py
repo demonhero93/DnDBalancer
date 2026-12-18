@@ -10,20 +10,17 @@ Rasgos por nivel:
 - **Spell Resistance** (14): Ventaja en salvaciones contra hechizos,
   resistencia a daño de hechizos.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from .....core.classes import ABJURATION_SCHOOL_SPELLS
 from .....core.shared import proficiency_bonus
-from ....spells import hechizo_soportado
-from ....spells.caster import SpellSlots
 from ....traits.base import Trait
+from ...common import _es_aliado_vivo
 from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
 
 
 @dataclass
@@ -55,37 +52,45 @@ class AbjurationFeatures(Trait):
         if self.can_recharge_ward(spell_level):
             heal = 2 * spell_level
             self.arcane_ward_current = min(self.arcane_ward_max, self.arcane_ward_current + heal)
-            _log_line(ctx, f"{self.owner.name} Arcane Ward recarga +{heal} "
-                           f"(total {self.arcane_ward_current}/{self.arcane_ward_max})")
+            _log_line(
+                ctx,
+                f"{self.owner.name} Arcane Ward recarga +{heal} "
+                f"(total {self.arcane_ward_current}/{self.arcane_ward_max})",
+            )
 
-    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any,
-                               source: Any, ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Arcane Ward: absorbe daño del mago (y con Projected Ward, aliados)."""
         # Ward del propio mago
         if target is self.owner and self.arcane_ward_current > 0:
             absorbed = min(amount, self.arcane_ward_current)
             self.arcane_ward_current -= absorbed
             remaining = amount - absorbed
-            _log_line(ctx, f"{target.name} Arcane Ward absorbe {absorbed} daño "
-                           f"(ward restante {self.arcane_ward_current})")
+            _log_line(
+                ctx,
+                f"{target.name} Arcane Ward absorbe {absorbed} daño "
+                f"(ward restante {self.arcane_ward_current})",
+            )
             if remaining <= 0:
                 return 0
             return remaining
 
         # Projected Ward (nivel 6+): aliado a 30 ft
-        if self.level >= 6 and self.arcane_ward_current > 0:
-            if _es_aliado_vivo(self.owner, target):
-                # Verificar distancia (simplificado: asumir 30 ft si mismo combate)
-                # En simulación sin posiciones, aplicamos a cualquier aliado
-                absorbed = min(amount, self.arcane_ward_current)
-                self.arcane_ward_current -= absorbed
-                remaining = amount - absorbed
-                _log_line(ctx, f"{target.name} Projected Ward absorbe {absorbed} daño "
-                               f"(ward restante {self.arcane_ward_current})")
-                if remaining <= 0:
-                    return 0
-                return remaining
-
+        if self.level >= 6 and self.arcane_ward_current > 0 and _es_aliado_vivo(self.owner, target):
+            # Verificar distancia (simplificado: asumir 30 ft si mismo combate)
+            # En simulación sin posiciones, aplicamos a cualquier aliado
+            absorbed = min(amount, self.arcane_ward_current)
+            self.arcane_ward_current -= absorbed
+            remaining = amount - absorbed
+            _log_line(
+                ctx,
+                f"{target.name} Projected Ward absorbe {absorbed} daño "
+                f"(ward restante {self.arcane_ward_current})",
+            )
+            if remaining <= 0:
+                return 0
+            return remaining
         return None
 
     def grant_ability_check_bonus(self, actor: Any, ability: str, ctx: Any = None) -> int:
@@ -97,6 +102,7 @@ class AbjurationFeatures(Trait):
             action_name = getattr(ctx, "action_name", "") if ctx else ""
             if "counterspell" in action_name.lower() or "dispel" in action_name.lower():
                 from ..features import _rasgo
+
                 base = _rasgo(actor)
                 if base:
                     return proficiency_bonus(base.level)
@@ -111,15 +117,14 @@ class AbjurationFeatures(Trait):
                 return True
         return False
 
-    def grant_damage_resistance(self, target: Any, damage_type: Any, source: Any,
-                                ctx: Any = None) -> None:
+    def grant_damage_resistance(
+        self, target: Any, damage_type: Any, source: Any, ctx: Any = None
+    ) -> None:
         """Spell Resistance (nivel 14): resistencia a daño de hechizos."""
         if self.level >= 14 and target is self.owner:
             source_caster = getattr(source, "spellcasting_pc", None) if source else None
             if source_caster:
-                from ....core.damage import apply_damage_modifiers
                 # Aplicar resistencia (mitad daño)
-                from ....core.enums import DamageType
                 # El motor llama a esto antes de infligir; devolvemos None pero
                 # el hook grant_damage_resistance muta el objeto mods pasado.
                 # En esta arquitectura, la resistencia se maneja en apply_damage_modifiers
@@ -129,7 +134,6 @@ class AbjurationFeatures(Trait):
 
 def apply_abjuration(pj, level=None, lista=None) -> AbjurationFeatures:
     """Aplica la subclase Escuela de Abjuración al PJ."""
-    from ....spells import aplicar_lanzamiento
     from . import AbjurationFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
@@ -158,7 +162,10 @@ def apply_abjuration(pj, level=None, lista=None) -> AbjurationFeatures:
     ward_max = 2 * lvl + int_mod
     domain.arcane_ward_max = max(1, ward_max)
     domain.arcane_ward_current = domain.arcane_ward_max
-    _log_line(None, f"{pj.name} Arcane Ward: {domain.arcane_ward_max} PG máximos (2×{lvl} + {int_mod} INT)")
+    _log_line(
+        None,
+        f"{pj.name} Arcane Ward: {domain.arcane_ward_max} PG máximos (2×{lvl} + {int_mod} INT)",
+    )
 
     # Añadir hechizos de escuela siempre preparados
     _añadir_hechizos_escuela(pj, pj.spellcasting_pc, lvl, lista, "abjuration")

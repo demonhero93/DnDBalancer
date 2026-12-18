@@ -12,6 +12,7 @@ Registro de escuelas implementadas:
 - Order of Scribes - TCE p77
 - War Magic - XGE p59
 """
+
 from __future__ import annotations
 
 from .abjuration import AbjurationFeatures, apply_abjuration
@@ -26,14 +27,24 @@ from .transmutation import TransmutationFeatures, apply_transmutation
 from .war import WarMagicFeatures, apply_war
 
 __all__ = [
-    "AbjurationFeatures", "apply_abjuration",
-    "BladesingerFeatures", "apply_bladesinger",
-    "DivinationFeatures", "apply_divination",
-    "EnchantmentFeatures", "apply_enchantment",
-    "EvocationFeatures", "apply_evocation",
-    "IllusionFeatures", "apply_illusion",
-    "NecromancyFeatures", "apply_necromancy",
-    "ScribesFeatures", "apply_scribes",
-    "TransmutationFeatures", "apply_transmutation",
-    "WarMagicFeatures", "apply_war",
+    "AbjurationFeatures",
+    "apply_abjuration",
+    "BladesingerFeatures",
+    "apply_bladesinger",
+    "DivinationFeatures",
+    "apply_divination",
+    "EnchantmentFeatures",
+    "apply_enchantment",
+    "EvocationFeatures",
+    "apply_evocation",
+    "IllusionFeatures",
+    "apply_illusion",
+    "NecromancyFeatures",
+    "apply_necromancy",
+    "ScribesFeatures",
+    "apply_scribes",
+    "TransmutationFeatures",
+    "apply_transmutation",
+    "WarMagicFeatures",
+    "apply_war",
 ]

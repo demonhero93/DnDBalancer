@@ -4,14 +4,18 @@ Nivel 17: Assassin con Assassinate (ventaja iniciativa, crit ronda 1 vs no actua
 Assassin's Tools (disguise, poisoner kit), Infiltration Expertise (persona falsa),
 Envenom Weapons (Poison CS = 2d6, ignora resistencia), Death Strike (CON save, doble daño).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -31,7 +35,7 @@ def _pj_assassin_17():
         attacks=[
             Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}),
             Attack("Daga", "1d4", "dex", "ranged", properties={"finesse", "light", "thrown"}),
-        ]
+        ],
     )
     apply_class(pj, "rogue", "assassin", skills=("stealth", "deception"), level=17)
     return pj

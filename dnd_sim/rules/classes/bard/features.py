@@ -38,47 +38,34 @@ Decisiones de simulación documentadas:
 - **Superior Inspiration** (nivel 20): al iniciar combate, si 0 usos
   de inspiración, recupera 1.
 """
+
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from ....core.backgrounds import normalize_tool
 from ....core.classes.bard import (
-    MIN_LEVEL,
-    MAX_LEVEL,
     BARD_ASI_LEVELS,
     BARD_EPIC_BOON_LEVEL,
     BARD_SAVES,
     BARD_SKILLS,
-    BARD_EXPERTISE_LEVELS,
-    BARD_MAGICAL_SECRETS_LEVELS,
-    BARD_SUBCLASS_LEVEL,
-    BARD_SUBCLASS_FEATURE_LEVELS,
-    bard_cantrips_known,
-    bard_prepared_spells,
-    bardic_inspiration_die,
-    font_of_inspiration,
-    song_of_rest_die,
-    jack_of_all_trades,
-    countercharm,
-    magical_secrets_count,
-    superior_inspiration,
-    spell_save_dc,
-    spell_attack_bonus,
+    MAX_LEVEL,
+    MIN_LEVEL,
     _proficiency_bonus,
+    bardic_inspiration_die,
+    countercharm,
+    font_of_inspiration,
+    jack_of_all_trades,
+    song_of_rest_die,
+    superior_inspiration,
 )
-from ....core.dice import roll_dice
 from ....core.log import log_line as _log_line
-from ....core.randomness import pick, sample
+from ....core.randomness import sample
 from ....core.skills import normalize_skill
-from ....core.spellcasting import SpellcastingDef
 from ...spells import aplicar_lanzamiento
 from ...traits.base import Trait
-from ...conditions import Condition, apply_condition
 from ..common import asignar_maestrias
-from .utils import get_bard_features, get_bardic_inspiration_die, chain_hook, chain_hook_void, chain_hook_any
 
 _RNG_CREACION = random.Random(0)
 
@@ -140,7 +127,9 @@ class BardFeatures(Trait):
             return
         if self.font_of_inspiration:
             self.bardic_inspiration_current = self.bardic_inspiration_max
-            _log_line(ctx, f"{self.owner.name} recupera usos de Inspiración Barda (Font of Inspiration)")
+            _log_line(
+                ctx, f"{self.owner.name} recupera usos de Inspiración Barda (Font of Inspiration)"
+            )
 
     def on_combat_start(self, actor: Any, ctx: Any = None) -> None:
         """Superior Inspiration: recupera 1 uso al iniciar combate si 0."""
@@ -148,23 +137,28 @@ class BardFeatures(Trait):
             return
         if self.superior_inspiration and self.bardic_inspiration_current == 0:
             self.bardic_inspiration_current = 1
-            _log_line(ctx, f"{self.owner.name} recupera 1 uso de Inspiración Barda (Superior Inspiration)")
+            _log_line(
+                ctx, f"{self.owner.name} recupera 1 uso de Inspiración Barda (Superior Inspiration)"
+            )
 
-    def modify_check_modifiers(self, mods: Any, target: Any, ability: str,
-                                skill: str | None = None, **kwargs: Any) -> None:
+    def modify_check_modifiers(
+        self, mods: Any, target: Any, ability: str, skill: str | None = None, **kwargs: Any
+    ) -> None:
         """Jack of All Trades: mitad PB (redondeado abajo) a skills sin competencia."""
         if not self.jack_of_all_trades or target is not self.owner or skill is None:
             return
         nombre = normalize_skill(skill)
-        competentes = (set(getattr(target, "skill_proficiencies", None) or ())
-                       | set(getattr(target, "skill_expertise", None) or ()))
+        competentes = set(getattr(target, "skill_proficiencies", None) or ()) | set(
+            getattr(target, "skill_expertise", None) or ()
+        )
         if nombre in competentes:
             return
         pb = _proficiency_bonus(self.level)
         mods.check_bonus += pb // 2
 
-    def grant_advantage_on_save(self, mods: Any, target: Any, ability: str,
-                                 source: Any = None, ctx: Any = None) -> None:
+    def grant_advantage_on_save(
+        self, mods: Any, target: Any, ability: str, source: Any = None, ctx: Any = None
+    ) -> None:
         """Countercharm: ventaja en salvaciones contra frightened/charmed a aliados."""
         if not self.countercharm_active or not self.countercharm_concentration:
             return
@@ -188,9 +182,7 @@ class BardFeatures(Trait):
         if not getattr(criatura, "alive", True):
             return False
         hostil = getattr(self.owner, "is_hostile_to", None)
-        if hostil is not None and hostil(criatura):
-            return False
-        return True
+        return not (hostil is not None and hostil(criatura))
 
 
 def _rasgo(actor: Any) -> BardFeatures | None:
@@ -236,15 +228,12 @@ def _elegir_expertise(pj, lvl: int, expertise, rng) -> list[str]:
         for habilidad in expertise:
             nombre = normalize_skill(habilidad)
             if nombre not in competentes:
-                raise ValueError(
-                    f"Expertise requiere competencia previa en {nombre!r}."
-                )
+                raise ValueError(f"Expertise requiere competencia previa en {nombre!r}.")
             if nombre not in elegidas:
                 elegidas.append(nombre)
         if len(elegidas) > cupo:
             raise ValueError(
-                f"Expertise permite {cupo} habilidades en nivel {lvl}: "
-                f"{len(elegidas)} indicadas."
+                f"Expertise permite {cupo} habilidades en nivel {lvl}: {len(elegidas)} indicadas."
             )
         return elegidas
     if cupo > 0:
@@ -252,8 +241,9 @@ def _elegir_expertise(pj, lvl: int, expertise, rng) -> list[str]:
     return []
 
 
-def apply_bard(pj, skills=(), level=None, rng=None, expertise=(),
-               magical_secrets=(), lista=None) -> BardFeatures:
+def apply_bard(
+    pj, skills=(), level=None, rng=None, expertise=(), magical_secrets=(), lista=None
+) -> BardFeatures:
     """Aplica la clase Bardo a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Destreza y Carisma, 3 habilidades
@@ -266,33 +256,27 @@ def apply_bard(pj, skills=(), level=None, rng=None, expertise=(),
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
     # Import diferido para evitar ciclo: actions.py importa features.py
-    from .actions import BardicInspirationAction, CountercharmAction, SongOfRestAction
-    from ...spells import aplicar_lanzamiento
     from . import BARD_SPELLS
+    from .actions import BardicInspirationAction, CountercharmAction, SongOfRestAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = (
-        set(pj.save_proficiencies or set()) | set(BARD_SAVES)
-    )
+    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(BARD_SAVES)
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = (
-        set(pj.skill_proficiencies or set()) | set(elegidas)
-    )
+    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
 
     trait = BardFeatures(name="Bardo", level=lvl)
     trait.owner = pj
     trait.skills_chosen = elegidas
-    trait.expertise = _elegir_expertise(pj, lvl, expertise, rng if rng is not None else _RNG_CREACION)
-    pj.skill_expertise = (
-        set(pj.skill_expertise or set()) | set(trait.expertise)
+    trait.expertise = _elegir_expertise(
+        pj, lvl, expertise, rng if rng is not None else _RNG_CREACION
     )
+    pj.skill_expertise = set(pj.skill_expertise or set()) | set(trait.expertise)
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
-    trait.maestrias = asignar_maestrias(
-        pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Bardic Inspiration
     pb = _proficiency_bonus(lvl)

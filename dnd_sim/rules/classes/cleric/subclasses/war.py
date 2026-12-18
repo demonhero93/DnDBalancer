@@ -33,29 +33,22 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from typing import Any
-from types import SimpleNamespace
+
+from dnd_sim.rules.spells import hechizo_soportado
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
     MAX_LEVEL,
     MIN_LEVEL,
     WAR_DOMAIN_SPELLS,
-    spell_save_dc,
-    divine_strike_dice,
 )
-from .....core.randomness import pick
-from .....core.dice import roll_dice
+from .....core.enums import DamageType
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
+from .....core.randomness import pick
+from ....conditions import Condition
 from ....spells.caster import PCSpellcasting
-from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
-from ....saves import saving_throw
-from ....damage import apply_damage_modifiers, inflict_damage
-from .....core.enums import DamageType, parse_damage_type
-
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -154,17 +147,21 @@ class WarFeatures(Trait):
 
         # Ejecutar ataque con el arma elegida
         from dnd_sim.model.actions import AttackAction
+
         # El attacker se toma de context.actor, así que no hace falta pasarlo
-        atk_action = AttackAction(attack=arma)
+        AttackAction(attack=arma)
         # Temporalmente cambiar el actor del contexto para que sea el objetivo correcto
-        # Pero AttackAction usa context.actor, así que necesitamos un contexto con el owner como actor
+        # Pero AttackAction usa context.actor, así que necesitamos un contexto con el owner como actor  # noqa: E501
         # y el objetivo como target. AttackAction usa _living_enemies para elegir target.
         # Para War Priest, queremos atacar al objetivo específico que elegimos.
         # Crear un contexto modificado o usar attack_roll directamente.
         from dnd_sim.engine.combat import attack_roll
+
         attack_roll(owner, objetivo, arma, rng, ctx.log if ctx else None, ctx=ctx)
 
-        _log_line(ctx, f"{owner.name} War Priest: ataque bonus con {arma.name} contra {objetivo.name}")
+        _log_line(
+            ctx, f"{owner.name} War Priest: ataque bonus con {arma.name} contra {objetivo.name}"
+        )
 
     # --- Channel Divinity: Guided Strike (nivel 2) ---
     def can_guided_strike(self, ctx: Any, rng: Any) -> bool:
@@ -181,9 +178,7 @@ class WarFeatures(Trait):
         owner = self.owner
         if owner is None or not getattr(owner, "alive", True):
             return False
-        if not getattr(owner, "can_act", True):
-            return False
-        return True
+        return getattr(owner, "can_act", True)
 
     def apply_guided_strike(self, attack_roll_total: int, ctx: Any, rng: Any) -> int:
         """Aplica Guided Strike: +10 a la tirada de ataque tras ver el resultado."""
@@ -196,6 +191,7 @@ class WarFeatures(Trait):
             return attack_roll_total
 
         from ..features import ClericFeatures
+
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -205,7 +201,9 @@ class WarFeatures(Trait):
             rasgo_base.use_channel_divinity(rng)
 
         nuevo_total = attack_roll_total + 10
-        _log_line(ctx, f"{owner.name} Guided Strike: tirada {attack_roll_total} -> {nuevo_total} (+10)")
+        _log_line(
+            ctx, f"{owner.name} Guided Strike: tirada {attack_roll_total} -> {nuevo_total} (+10)"
+        )
         return nuevo_total
 
     # --- Channel Divinity: War God's Blessing (nivel 6) ---
@@ -226,9 +224,7 @@ class WarFeatures(Trait):
         if not getattr(owner, "can_act", True):
             return False
         # Debe haber al menos un aliado vivo (excluyendo al propio Clérigo)
-        if not self._hay_aliados_vivos(ctx):
-            return False
-        return True
+        return self._hay_aliados_vivos(ctx)
 
     def _hay_aliados_vivos(self, ctx: Any) -> bool:
         if not ctx or not hasattr(ctx, "combatants"):
@@ -254,6 +250,7 @@ class WarFeatures(Trait):
             return
 
         from ..features import ClericFeatures
+
         rasgo_base = None
         for trait in getattr(owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -285,9 +282,14 @@ class WarFeatures(Trait):
         # Usamos un atributo temporal en el objetivo
         objetivo._war_gods_blessing_active = True
         objetivo._war_gods_blessing_source = owner
-        _log_line(ctx, f"{owner.name} War God's Blessing en {objetivo.name}: +10 a siguiente ataque o salvación")
+        _log_line(
+            ctx,
+            f"{owner.name} War God's Blessing en {objetivo.name}: +10 a siguiente ataque o salvación",  # noqa: E501
+        )
 
-    def grant_attack_modifiers_war_blessing(self, mods: Any, creature: Any, ctx: Any = None) -> None:
+    def grant_attack_modifiers_war_blessing(
+        self, mods: Any, creature: Any, ctx: Any = None
+    ) -> None:
         """Hook: War God's Blessing da +10 a ataque del aliado bendecido."""
         if not getattr(creature, "_war_gods_blessing_active", False):
             return
@@ -296,8 +298,9 @@ class WarFeatures(Trait):
         mods.bonus = getattr(mods, "bonus", 0) + 10
         _log_line(ctx, f"War God's Blessing: {creature.name} gana +10 a ataque")
 
-    def grant_save_modifiers_war_blessing(self, mods: Any, target: Any, ability: str,
-                                           kind: str | None = None, ctx: Any = None) -> None:
+    def grant_save_modifiers_war_blessing(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: War God's Blessing da +10 a salvación del aliado bendecido."""
         if not getattr(target, "_war_gods_blessing_active", False):
             return
@@ -315,15 +318,22 @@ class WarFeatures(Trait):
 
     # after_dealing_hit: base (ClericFeatures) ya aplica Divine Strike.
     # Este método existe para compatibilidad con tests que llaman al trait del dominio.
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                           ctx: Any = None, atk: Any = None,
-                           damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         # Base se encarga via hook encadenado; no-op aquí.
         pass
 
     # --- Avatar of Battle (nivel 17) ---
-    def grant_damage_resistance_avatar(self, mods: Any, target: Any, damage_type: DamageType,
-                                        source: Any = None, ctx: Any = None) -> None:
+    def grant_damage_resistance_avatar(
+        self, mods: Any, target: Any, damage_type: DamageType, source: Any = None, ctx: Any = None
+    ) -> None:
         """Hook: Avatar of Battle da resistencia a contundente/perforante/cortante no mágico."""
         if not self.avatar_of_battle_data:
             return
@@ -343,7 +353,10 @@ class WarFeatures(Trait):
                     es_magico = True
             if not es_magico:
                 mods.resistance_sources.append("Avatar of Battle")
-                _log_line(ctx, f"Avatar of Battle: {target.name} resistencia a {damage_type.value} no mágico")
+                _log_line(
+                    ctx,
+                    f"Avatar of Battle: {target.name} resistencia a {damage_type.value} no mágico",
+                )
 
     def grant_speed_modifiers_avatar(self, mods: Any, creature: Any, ctx: Any = None) -> None:
         """Hook: Avatar of Battle da velocidad de vuelo = velocidad de tierra."""
@@ -371,8 +384,7 @@ _WAR_DOMAIN_SUPPORTED: set[str] = {
 }
 
 
-def apply_war(pj: Any, level: int | None = None, rng: Any = None,
-              lista: Any = None) -> WarFeatures:
+def apply_war(pj: Any, level: int | None = None, rng: Any = None, lista: Any = None) -> WarFeatures:
     """Aplica el Dominio de la Guerra al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -403,34 +415,35 @@ def apply_war(pj: Any, level: int | None = None, rng: Any = None,
     trait.owner = pj
     trait.reset()
     # Registrar datos / flags por nivel
-    trait.divine_strike_data = (lvl >= 8)
-    trait.avatar_of_battle_data = (lvl >= 17)
+    trait.divine_strike_data = lvl >= 8
+    trait.avatar_of_battle_data = lvl >= 17
 
     # War Domain: Divine Strike radiante/necrótico
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"), ("necrotic", "necrótico"))
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "on_turn_start": "chain",                # War Priest reset, Divine Strike reset
-        "grant_attack_modifiers": "accumulate",  # War God's Blessing + Avatar of Battle vuelo
-        "grant_save_modifiers": "accumulate",    # War God's Blessing
-        "after_dealing_hit": "chain",            # Divine Strike
-        "grant_damage_resistance": "accumulate", # Avatar of Battle
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "on_turn_start": "chain",  # War Priest reset, Divine Strike reset
+            "grant_attack_modifiers": "accumulate",  # War God's Blessing + Avatar of Battle vuelo
+            "grant_save_modifiers": "accumulate",  # War God's Blessing
+            "after_dealing_hit": "chain",  # Divine Strike
+            "grant_damage_resistance": "accumulate",  # Avatar of Battle
+        },
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de War Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     """
-    from .....core.classes import WAR_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
     from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
@@ -444,14 +457,12 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
         idx = getattr(spell, "index", None)
         if idx in domain_indices and (hechizo_soportado(spell) or idx in _WAR_DOMAIN_SUPPORTED):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # Crear PJSpellAction genérica
                 pj_action = PJSpellAction(spell=spell, caster=caster)
-                ya_accion = any(getattr(a, "spell", None) is spell
-                                for a in pj.actions)
+                ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                 if not ya_accion:
                     pj.actions.append(pj_action)
 

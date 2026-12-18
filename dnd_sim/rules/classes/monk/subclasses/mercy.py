@@ -83,18 +83,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
-from .....core.classes.monk import monk_save_dc, martial_arts_die
+from .....core.classes.monk import martial_arts_die
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, apply_condition, remove_condition
-from ....saves import registrar_resistencia, saving_throw
-from ....traits.base import Trait
-from .....core.targeting import valid_targets
-from ..features import MonkFeatures, _rasgo
 from ....damage import apply_damage_modifiers, inflict_damage
-from ...common import _orden_tamano, asignar_maestrias
+from ....traits.base import Trait
+from ..features import _rasgo
 
 #: Niveles de activación de los rasgos.
 IMPLEMENTS_OF_MERCY_LEVEL = 3
@@ -184,16 +181,26 @@ class MercyFeatures(Trait):
         self.flurry_healing_harm_used_this_flurry = False
 
     # --- Hook: after_dealing_hit (Hand of Harm) ---
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                          ctx: Any = None, atk: Any = None,
-                          damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         """Hand of Harm (nivel 3): tras impactar con golpe sin armas.
 
         Se llama desde el motor tras aplicar el daño. Solo una vez por turno.
         """
-        if (not self.hand_of_harm or attacker is not self.owner
-                or self.hand_of_harm_used_this_turn
-                or ctx is None or atk is None):
+        if (
+            not self.hand_of_harm
+            or attacker is not self.owner
+            or self.hand_of_harm_used_this_turn
+            or ctx is None
+            or atk is None
+        ):
             return
         monk = _rasgo(attacker)
         if monk is None or monk.focus_points_current < HAND_OF_HARM_COST:
@@ -211,8 +218,9 @@ class MercyFeatures(Trait):
         self.try_hand_of_harm(attacker, target, atk, int(damage), ctx, rng)
 
     # --- Hand of Harm (nivel 3) ---
-    def try_hand_of_harm(self, attacker: Any, target: Any, atk: Any,
-                          damage: int, ctx: Any = None, rng: Any = None) -> bool:
+    def try_hand_of_harm(
+        self, attacker: Any, target: Any, atk: Any, damage: int, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """Ejecuta Hand of Harm (los requisitos ya se verificaron en after_dealing_hit).
 
         Devuelve True si se usó.
@@ -228,16 +236,20 @@ class MercyFeatures(Trait):
 
         # Daño extra = dado AM + mod Sab (mín 0)
         die_str = martial_arts_die(self.level)  # p.ej. "1d8"
-        die_sides = int(die_str.split('d')[-1])
+        die_sides = int(die_str.split("d")[-1])
         roll = int(roll_dice(f"1d{die_sides}", rng))
         wis_mod = self.owner.abilities.mod("wis")
         extra_damage = max(0, roll + wis_mod)
 
-        _log_line(ctx, f"{self.owner.name} usa Hand of Harm (1 PF): +{extra_damage} "
-                        f"necrótico (PF restantes: {monk.focus_points_current})")
+        _log_line(
+            ctx,
+            f"{self.owner.name} usa Hand of Harm (1 PF): +{extra_damage} "
+            f"necrótico (PF restantes: {monk.focus_points_current})",
+        )
 
         # Aplicar daño necrótico (pasa por resistencias/inmunidades)
         from .....core.enums import parse_damage_type
+
         dt = parse_damage_type("necrotic")
         final_damage = apply_damage_modifiers(extra_damage, dt, target)
         if final_damage > 0:
@@ -260,12 +272,8 @@ class MercyFeatures(Trait):
         """Aplica Poisoned hasta final del siguiente turno del Monje (1 ronda)."""
         if target is None or ctx is None:
             return
-        from ....conditions import apply_condition
         # duration_rounds=1 = hasta el final del siguiente turno del dueño
-        apply_condition(
-            target, Condition.POISONED, ctx, source=self.owner,
-            duration_rounds=1
-        )
+        apply_condition(target, Condition.POISONED, ctx, source=self.owner, duration_rounds=1)
         _log_line(ctx, f"  {target.name} queda Envenenado (Physician's Touch)")
 
     # --- Hand of Healing (nivel 3) ---
@@ -290,6 +298,7 @@ class MercyFeatures(Trait):
 
         # Aliados (misma facción = no hostiles)
         from dnd_sim.core.targeting import valid_targets
+
         enemigos = valid_targets(owner, ctx=ctx)
         for c in getattr(ctx, "combatants", None) or []:
             if c is owner:
@@ -316,14 +325,13 @@ class MercyFeatures(Trait):
     def hand_of_healing_amount(self, rng: Any) -> int:
         """Cantidad curada = dado AM + mod Sab (mín 1)."""
         die_str = martial_arts_die(self.level)
-        die_sides = int(die_str.split('d')[-1])
+        die_sides = int(die_str.split("d")[-1])
         roll = int(roll_dice(f"1d{die_sides}", rng))
         wis_mod = self.owner.abilities.mod("wis")
         return max(1, roll + wis_mod)
 
     # Punto de extensión para Flurry of Blows: variante "Hand of Healing gratis"
-    def get_flurry_variant(self, actor: Any, ctx: Any = None,
-                           rng: Any = None) -> dict | None:
+    def get_flurry_variant(self, actor: Any, ctx: Any = None, rng: Any = None) -> dict | None:
         """Punto de extensión: variante de Flurry para Hand of Healing.
 
         Devuelve dict con:
@@ -349,12 +357,14 @@ class MercyFeatures(Trait):
 
         # Verificar si se usa Flurry of Healing and Harm (nivel 11+)
         use_flurry_hh = False
-        if self.flurry_of_healing_and_harm and self.flurry_healing_harm_uses > 0:
-            # Decidir si usar la reserva en este Flurry
-            if pick(rng, ("no", "si")) == "si":
-                use_flurry_hh = True
-                self.flurry_healing_harm_uses -= 1
-                self.flurry_healing_harm_used_this_flurry = True
+        if (
+            self.flurry_of_healing_and_harm
+            and self.flurry_healing_harm_uses > 0
+            and pick(rng, ("no", "si")) == "si"
+        ):
+            use_flurry_hh = True
+            self.flurry_healing_harm_uses -= 1
+            self.flurry_healing_harm_used_this_flurry = True
 
         max_subs = 1  # nivel 3-10: máximo 1 sustitución
         if use_flurry_hh:
@@ -367,9 +377,9 @@ class MercyFeatures(Trait):
             "uses_flurry_healing_harm": use_flurry_hh,
         }
 
-    def execute_hand_of_healing_in_flurry(self, actor: Any, ctx: Any,
-                                           rng: Any, substitutions_made: int,
-                                           max_subs: int) -> int:
+    def execute_hand_of_healing_in_flurry(
+        self, actor: Any, ctx: Any, rng: Any, substitutions_made: int, max_subs: int
+    ) -> int:
         """Ejecuta Hand of Healing como sustitución dentro de Flurry.
 
         Devuelve el nuevo contador de sustituciones hechas.
@@ -389,9 +399,12 @@ class MercyFeatures(Trait):
         max_hp = getattr(objetivo, "max_hp", 0)
         objetivo.hp = min(max_hp, antes + cantidad)
 
-        _log_line(ctx, f"{actor.name} usa Hand of Healing en Flurry (gratis): "
-                        f"cura a {objetivo.name} +{cantidad} HP "
-                        f"(HP {objetivo.hp}/{max_hp})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Hand of Healing en Flurry (gratis): "
+            f"cura a {objetivo.name} +{cantidad} HP "
+            f"(HP {objetivo.hp}/{max_hp})",
+        )
 
         # Physician's Touch (nivel 6): terminar una condición terminable
         if self.physicians_touch:
@@ -478,9 +491,12 @@ class MercyFeatures(Trait):
             max_hp = getattr(objetivo, "max_hp", 0)
             objetivo.hp = min(max_hp, antes + cantidad)
 
-            _log_line(ctx, f"{actor.name} usa Hand of Healing (1 PF): "
-                            f"cura a {objetivo.name} +{cantidad} HP "
-                            f"(HP {objetivo.hp}/{max_hp}) (PF restantes: {monk.focus_points_current})")
+            _log_line(
+                ctx,
+                f"{actor.name} usa Hand of Healing (1 PF): "
+                f"cura a {objetivo.name} +{cantidad} HP "
+                f"(HP {objetivo.hp}/{max_hp}) (PF restantes: {monk.focus_points_current})",
+            )
 
             # Physician's Touch (nivel 6): terminar una condición terminable
             if rasgo.physicians_touch:
@@ -497,8 +513,7 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_mercy(pj: Any, level: int | None = None,
-                rng: Any = None) -> MercyFeatures:
+def apply_mercy(pj: Any, level: int | None = None, rng: Any = None) -> MercyFeatures:
     """Aplica Warrior of Mercy a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -513,8 +528,7 @@ def apply_mercy(pj: Any, level: int | None = None,
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < IMPLEMENTS_OF_MERCY_LEVEL:
         raise ValueError(
-            f"Warrior of Mercy requiere nivel >= {IMPLEMENTS_OF_MERCY_LEVEL}: "
-            f"llegó {lvl}."
+            f"Warrior of Mercy requiere nivel >= {IMPLEMENTS_OF_MERCY_LEVEL}: llegó {lvl}."
         )
     rasgo = MercyFeatures(name="Mercy", level=lvl)
     rasgo.owner = pj
@@ -524,10 +538,11 @@ def apply_mercy(pj: Any, level: int | None = None,
     # (el kit de herbolario es dato sin efecto)
     if lvl >= IMPLEMENTS_OF_MERCY_LEVEL:
         from dnd_sim.core.skills import normalize_skill
+
         for habilidad in ("insight", "medicine"):
-            pj.skill_proficiencies = (
-                set(pj.skill_proficiencies or set()) | {normalize_skill(habilidad)}
-            )
+            pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | {
+                normalize_skill(habilidad)
+            }
 
     # Registrar acciones
     if lvl >= HAND_OF_HEALING_LEVEL:

@@ -11,6 +11,7 @@ El estado de uso vive **en la acción**, nunca en el combatiente: cada copia
 de un monstruo creada por ``load_monster()`` tiene sus propios objetos
 ``ActionUsage``, así que gastar un uso en uno no afecta a los demás.
 """
+
 from __future__ import annotations
 
 import random
@@ -127,7 +128,9 @@ class ActionUsage:
         return False
 
 
-from ..core.log import log_line as _log_line
+import contextlib  # noqa: E402
+
+from ..core.log import log_line as _log_line  # noqa: E402
 
 
 def begin_turn(actor, ctx):
@@ -160,26 +163,20 @@ def begin_turn(actor, ctx):
     from ..model.actions import TurnResources
 
     resources = TurnResources()
-    try:
+    with contextlib.suppress(Exception):
         ctx.resources = resources
-    except Exception:
-        pass
 
     # (1) Puntos legendarios: se rellenan hasta el máximo (no se acumulan).
     legendary = getattr(actor, "legendary", None)
     if legendary is not None:
-        try:
+        with contextlib.suppress(Exception):
             legendary.refill_points(getattr(ctx, "round", 0))
-        except Exception:
-            pass
 
     # (2) Recarga de la reacción al inicio del turno propio (5e).
     state = getattr(actor, "state", None)
     if state is not None:
-        try:
+        with contextlib.suppress(Exception):
             state.reaction_used = False
-        except Exception:
-            pass
         # Reinicio de los indicadores por turno (Furia: ataque o salvación
         # forzada en el turno anterior ya no cuenta para extenderla).
         try:
@@ -220,31 +217,28 @@ def begin_turn(actor, ctx):
     traits = getattr(actor, "traits", None)
     if traits:
         from .traits import hooks
+
         for rasgo in hooks(traits, "on_turn_start"):
             rasgo.on_turn_start(actor, ctx)
 
     # (5) Intentos de escape (automáticos).
     from .conditions import attempt_escapes
-    try:
+
+    with contextlib.suppress(Exception):
         attempt_escapes(actor, ctx)
-    except Exception:
-        pass
 
     # (6) Intento de desenganche (automático): CD 16 de Fuerza para
     #     soltarse del enganche de otra criatura (cloaker). Import local:
     #     attach importa a actions, que importa este módulo (haría ciclo).
     from .attach import intentar_desenganche
-    try:
+
+    with contextlib.suppress(Exception):
         intentar_desenganche(actor, ctx)
-    except Exception:
-        pass
 
     # (7) Un combatiente incapacitado pierde el turno entero.
     if not getattr(actor, "can_act", True):
-        try:
+        with contextlib.suppress(Exception):
             ctx.skip_turn = True
-        except Exception:
-            pass
         _log_line(ctx, f"{getattr(actor, 'name', actor)} está incapacitado y pierde su turno")
         return resources
 

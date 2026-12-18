@@ -1,4 +1,4 @@
-﻿"""Invisibility del duergar: invisible = ventaja al atacar y desventaja al ser atacado.
+"""Invisibility del duergar: invisible = ventaja al atacar y desventaja al ser atacado.
 
 La condición «invisible» salió del catálogo de no modeladas (ocultación)
 y pasa a modelarse en los dos sentidos de la 5e: da **ventaja** al propio
@@ -10,17 +10,21 @@ calcular el modo). La acción es de uso limitado (1 por combate).
 
 Todas las fichas salen de fixtures reales de la API.
 """
+
 import json
 import random
 from pathlib import Path
 
+from dnd_sim.core.dice import RollMode
+from dnd_sim.data.loader import load_monster
 from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.combatant import Monster
 from dnd_sim.rules.conditions import (
-    CONDITION_LABELS, EXCLUDED_CONDITIONS, Condition, apply_condition
+    CONDITION_LABELS,
+    EXCLUDED_CONDITIONS,
+    Condition,
+    apply_condition,
 )
-from dnd_sim.data.loader import load_monster
-from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.roll_modifiers import attack_modifiers
 from dnd_sim.rules.spells import SpellFixedDamageAction, SpellStateAction
 from dnd_sim.rules.usage import UsageKind
@@ -29,6 +33,7 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
+
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -40,10 +45,8 @@ def _duergar(monkeypatch) -> Monster:
     return load_monster("duergar")
 
 
-from helpers import pj_con_espada as _pj
-
-
-from helpers import ctx_3 as _ctx
+from helpers import ctx_3 as _ctx  # noqa: E402
+from helpers import pj_con_espada as _pj  # noqa: E402
 
 
 def _accion(m, nombre):
@@ -55,6 +58,7 @@ def _ataque(m, nombre):
 
 
 # --- Carga del duergar ------------------------------------------------------ #
+
 
 def test_el_duergar_carga_su_invisibility_como_accion_de_estado(monkeypatch):
     duergar = _duergar(monkeypatch)
@@ -75,22 +79,23 @@ def test_invisible_es_una_condicion_modelada():
 
 # --- El estado -------------------------------------------------------------- #
 
+
 def test_ejecutar_invisibility_aplica_el_estado(monkeypatch):
     duergar = _duergar(monkeypatch)
     objetivo = _pj()
     ctx = _ctx(duergar, [duergar, objetivo])
     _accion(duergar, "Invisibility").execute(ctx)
     assert duergar.conditions.has(Condition.INVISIBLE)
-    assert any("queda invisible" in l for l in ctx.log)
+    assert any("queda invisible" in linea for linea in ctx.log)
 
 
 # --- Desventaja al ser atacado ---------------------------------------------- #
 
+
 def test_atacar_a_un_invisible_tiene_desventaja():
     atacante = _pj(name="Atacante")
     invisible = _pj(name="Invisible")
-    apply_condition(invisible, Condition.INVISIBLE, _ctx(invisible, []),
-                    duration_rounds=None)
+    apply_condition(invisible, Condition.INVISIBLE, _ctx(invisible, []), duration_rounds=None)
     mods = attack_modifiers(atacante, invisible, atacante.attacks[0])
     assert mods.mode is RollMode.DISADVANTAGE
     assert "objetivo invisible" in mods.disadvantage_sources
@@ -115,11 +120,11 @@ def test_ventaja_y_desventaja_de_invisible_y_derribado_se_cancelan():
 
 # --- Ventaja al atacar ------------------------------------------------------ #
 
+
 def test_atacar_siendo_invisible_da_ventaja():
     atacante = _pj(name="Atacante")
     objetivo = _pj(name="Objetivo")
-    apply_condition(atacante, Condition.INVISIBLE, _ctx(atacante, []),
-                    duration_rounds=None)
+    apply_condition(atacante, Condition.INVISIBLE, _ctx(atacante, []), duration_rounds=None)
     mods = attack_modifiers(atacante, objetivo, atacante.attacks[0])
     assert mods.mode is RollMode.ADVANTAGE
     assert "atacante invisible" in mods.advantage_sources
@@ -142,6 +147,7 @@ def test_el_primer_ataque_del_invisible_usa_ventaja_y_luego_pierde_la_invisibili
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
 
     import dnd_sim.engine.combat.attack as combat_mod
+
     original = combat_mod.roll_d20
     modos = []
 
@@ -151,8 +157,7 @@ def test_el_primer_ataque_del_invisible_usa_ventaja_y_luego_pierde_la_invisibili
 
     monkeypatch.setattr(combat_mod, "roll_d20", espia)
     ctx.log.clear()
-    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
-                random.Random(5), ctx.log, ctx=ctx)
+    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"), random.Random(5), ctx.log, ctx=ctx)
     assert modos and modos[0] is RollMode.ADVANTAGE
     assert not duergar.conditions.has(Condition.INVISIBLE)
 
@@ -164,6 +169,7 @@ def test_el_segundo_ataque_del_duergar_ya_no_tiene_ventaja(monkeypatch):
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
 
     import dnd_sim.engine.combat.attack as combat_mod
+
     original = combat_mod.roll_d20
     modos = []
 
@@ -175,11 +181,12 @@ def test_el_segundo_ataque_del_duergar_ya_no_tiene_ventaja(monkeypatch):
     atk = _ataque(duergar, "War Pick")
     attack_roll(duergar, objetivo, atk, random.Random(5), ctx.log, ctx=ctx)
     attack_roll(duergar, objetivo, atk, random.Random(9), ctx.log, ctx=ctx)
-    assert modos[0] is RollMode.ADVANTAGE   # el que rompió la invisibilidad
-    assert modos[1] is RollMode.NORMAL      # el siguiente, ya visible
+    assert modos[0] is RollMode.ADVANTAGE  # el que rompió la invisibilidad
+    assert modos[1] is RollMode.NORMAL  # el siguiente, ya visible
 
 
 # --- Termina al atacar ------------------------------------------------------ #
+
 
 def test_atacar_deja_de_ser_invisible(monkeypatch):
     duergar = _duergar(monkeypatch)
@@ -187,22 +194,21 @@ def test_atacar_deja_de_ser_invisible(monkeypatch):
     ctx = _ctx(duergar, [duergar, objetivo])
     apply_condition(duergar, Condition.INVISIBLE, ctx, duration_rounds=None)
     ctx.log.clear()
-    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
-                random.Random(5), ctx.log, ctx=ctx)
+    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"), random.Random(5), ctx.log, ctx=ctx)
     assert not duergar.conditions.has(Condition.INVISIBLE)
-    assert any("deja de estar invisible (ataca)" in l for l in ctx.log)
+    assert any("deja de estar invisible (ataca)" in linea for linea in ctx.log)
 
 
 def test_el_duergar_visible_no_pierde_nada_al_atacar(monkeypatch):
     duergar = _duergar(monkeypatch)
     objetivo = _pj()
     ctx = _ctx(duergar, [duergar, objetivo])
-    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
-                random.Random(5), ctx.log, ctx=ctx)
-    assert not any("invisible" in l for l in ctx.log)
+    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"), random.Random(5), ctx.log, ctx=ctx)
+    assert not any("invisible" in linea for linea in ctx.log)
 
 
 # --- Termina al lanzar un hechizo ------------------------------------------- #
+
 
 def test_usar_enlarge_rompe_la_invisibilidad(monkeypatch):
     duergar = _duergar(monkeypatch)
@@ -212,8 +218,7 @@ def test_usar_enlarge_rompe_la_invisibilidad(monkeypatch):
     _accion(duergar, "Enlarge").execute(ctx)
     assert not duergar.conditions.has(Condition.INVISIBLE)
     assert duergar.conditions.has(Condition.ENLARGED)
-    assert any("deja de estar invisible (lanza un hechizo)" in l
-               for l in ctx.log)
+    assert any("deja de estar invisible (lanza un hechizo)" in linea for linea in ctx.log)
 
 
 def test_refrescar_invisibility_no_deja_al_duergar_visible(monkeypatch):
@@ -230,11 +235,9 @@ def test_lanzar_un_hechizo_de_dano_rompe_la_invisibilidad():
     ctx = _ctx(lanzador, [lanzador, objetivo])
     apply_condition(lanzador, Condition.INVISIBLE, ctx, duration_rounds=None)
     ctx.log.clear()
-    SpellFixedDamageAction(name="Proyectil Mágico", damage="1d4",
-                           elements=1).execute(ctx)
+    SpellFixedDamageAction(name="Proyectil Mágico", damage="1d4", elements=1).execute(ctx)
     assert not lanzador.conditions.has(Condition.INVISIBLE)
-    assert any("deja de estar invisible (lanza un hechizo)" in l
-               for l in ctx.log)
+    assert any("deja de estar invisible (lanza un hechizo)" in linea for linea in ctx.log)
 
 
 def test_lanzar_un_hechizo_sin_invisibilidad_no_registra_nada(monkeypatch):
@@ -242,15 +245,16 @@ def test_lanzar_un_hechizo_sin_invisibilidad_no_registra_nada(monkeypatch):
     ctx = _ctx(duergar, [duergar])
     ctx.log.clear()
     _accion(duergar, "Enlarge").execute(ctx)
-    assert not any("invisible" in l for l in ctx.log)
+    assert not any("invisible" in linea for linea in ctx.log)
 
 
 # --- Integración con el motor ----------------------------------------------- #
 
+
 def test_un_combate_completo_usa_invisibility(monkeypatch):
     duergar = _duergar(monkeypatch)
     pjs = [_pj(name="A"), _pj(name="B")]
-    res = run_combat([*pjs, duergar], random.Random(5), verbose=True,
-                     max_rounds=20)
-    assert any("queda invisible" in l for l in res.log), \
+    res = run_combat([*pjs, duergar], random.Random(5), verbose=True, max_rounds=20)
+    assert any("queda invisible" in linea for linea in res.log), (
         "el duergar debe poder volverse invisible en combate"
+    )

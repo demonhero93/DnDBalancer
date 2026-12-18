@@ -4,16 +4,17 @@ Blood Frenzy, Pack Tactics y Martial Advantage comparten los helpers de
 posiciﾃｳn (:func:`aliados_capaces`, :func:`_condicion_posicional`): sin
 modelo de coordenadas, la condiciﾃｳn de ﾂｫaliado a 5 ft.ﾂｻ se sortea.
 """
+
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from typing import Any
 
-from .base import Trait
 from ...core.dice import roll_dice
 from ...core.randomness import pick
 from ..roll_modifiers import AttackRange
+from .base import Trait
 
 
 @dataclass
@@ -24,14 +25,21 @@ class BloodFrenzy(Trait):
     that doesn't have all its hit points.» (SRD 2014)
     """
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         if rango is not AttackRange.MELEE:
             return  # solo ataques cuerpo a cuerpo
         max_hp = int(getattr(target, "max_hp", 0) or 0)
         hp = int(getattr(target, "hp", max_hp) or 0)
-        if 0 < max_hp and hp < max_hp:
+        if max_hp > 0 and hp < max_hp:
             mods.advantage_sources.append(self.name or "Blood Frenzy")
 
 
@@ -74,6 +82,7 @@ def _condicion_posicional(combatiente: Any, ctx: Any, rng: Any) -> bool:
         return False
     return bool(pick(rng, [True, False]))
 
+
 @dataclass
 class PackTactics(Trait):
     """Pack Tactics (lobo): ventaja si un aliado está cerca del objetivo.
@@ -85,9 +94,16 @@ class PackTactics(Trait):
     :func:`_condicion_posicional`.
     """
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         if _condicion_posicional(attacker, ctx, rng):
             mods.advantage_sources.append(self.name or "Pack Tactics")
 
@@ -111,8 +127,8 @@ class MartialAdvantage(Trait):
     # llega a tener Multiattack o varios ataques por turno.
     """
 
-    dice: str = ""      # dados del extra, p. ej. «2d6»
-    bonus: int = 0      # media que imprime la ficha, p. ej. 7 (informativa)
+    dice: str = ""  # dados del extra, p. ej. «2d6»
+    bonus: int = 0  # media que imprime la ficha, p. ej. 7 (informativa)
 
     def __post_init__(self) -> None:
         match = re.search(r"an extra (\d+) \((\d+d\d+)\)", self.desc or "")
@@ -120,9 +136,16 @@ class MartialAdvantage(Trait):
             self.bonus = int(match.group(1))
             self.dice = match.group(2)
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         if not self.dice:
             return 0  # descripción no interpretable: el rasgo no hace nada
         if not _condicion_posicional(attacker, ctx, rng):

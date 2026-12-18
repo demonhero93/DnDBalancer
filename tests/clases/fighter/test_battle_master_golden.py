@@ -4,17 +4,20 @@ Nivel 18: Battle Master con Combat Superiority (6 d12), Know Your Enemy,
 Improved Combat Superiority (d10), Relentless (maniobra extra).
 Maniobras: Riposte, Precision Attack, Trip Attack, Menacing Attack, Disarming Attack, Brace.
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
-from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
@@ -34,10 +37,26 @@ def _pj_battle_master_18():
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
-        ]
+        ],
     )
-    apply_class(pj, "fighter", "battle_master", skills=("athletics", "intimidation"), level=18,
-                maneuvers=("Riposte", "Precision Attack", "Trip Attack", "Menacing Attack", "Disarming Attack", "Parry", "Pushing Attack", "Rally", "Commander's Strike"))
+    apply_class(
+        pj,
+        "fighter",
+        "battle_master",
+        skills=("athletics", "intimidation"),
+        level=18,
+        maneuvers=(
+            "Riposte",
+            "Precision Attack",
+            "Trip Attack",
+            "Menacing Attack",
+            "Disarming Attack",
+            "Parry",
+            "Pushing Attack",
+            "Rally",
+            "Commander's Strike",
+        ),
+    )
     return pj
 
 

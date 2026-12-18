@@ -7,18 +7,18 @@ Rasgos:
 - Nivel 14: Otherworldly Wings: Vuelo 30ft (bonus action), gasta 1 pt
 - Nivel 18: Unearthly Recovery: Curación 1d8+level al terminar turno (si < half HP)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
+from .....core.classes.sorcerer import DIVINE_SOUL_AFFINITY_SPELLS
 from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
-from .....core.classes.sorcerer import DIVINE_SOUL_AFFINITY_SPELLS
 
 
 @dataclass
@@ -128,10 +128,11 @@ def _rasgo(actor: Any) -> DivineSoulFeatures | None:
     return None
 
 
-def apply_divine_soul(pj, level=None, rng=None, divine_affinity="good",
-                      origin_spells=()) -> DivineSoulFeatures:
+def apply_divine_soul(
+    pj, level=None, rng=None, divine_affinity="good", origin_spells=()
+) -> DivineSoulFeatures:
     """Aplica Divine Soul al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures, _añadir_hechizos_origen
+    from ..features import SorcererFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -141,7 +142,9 @@ def apply_divine_soul(pj, level=None, rng=None, divine_affinity="good",
         raise ValueError("Divine Soul requiere SorcererFeatures base.")
 
     if divine_affinity not in DIVINE_SOUL_AFFINITY_SPELLS:
-        raise ValueError(f"Afinidad divina inválida: {divine_affinity}. Válidas: {sorted(DIVINE_SOUL_AFFINITY_SPELLS)}")
+        raise ValueError(
+            f"Afinidad divina inválida: {divine_affinity}. Válidas: {sorted(DIVINE_SOUL_AFFINITY_SPELLS)}"  # noqa: E501
+        )
 
     trait = DivineSoulFeatures(name="Alma Divina", level=lvl)
     trait.owner = pj
@@ -159,6 +162,7 @@ def apply_divine_soul(pj, level=None, rng=None, divine_affinity="good",
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
+
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, [affinity_spell])
         # Divine Magic: acceso a lista cleric (se maneja en spell selection)

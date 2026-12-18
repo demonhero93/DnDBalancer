@@ -1,4 +1,4 @@
-﻿"""Tests de la subclase Eldritch Knight (Caballero Sobrenatural, PHB 2024).
+"""Tests de la subclase Eldritch Knight (Caballero Sobrenatural, PHB 2024).
 
 Solo cubren lo que existe: en A1, las tablas de ``core/classes.py``; en
 A2, el esqueleto, el registro, la equivalencia de vías y los datos sin
@@ -14,8 +14,8 @@ from pathlib import Path
 
 from dnd_sim import Abilities, Attack, Monster, apply_class
 from dnd_sim.core.classes import (
-    third_caster_cantrips,
     ek_third_caster_prepared,
+    third_caster_cantrips,
 )
 from dnd_sim.data.spell_parser import parse_spell
 from dnd_sim.engine.combat import run_combat
@@ -40,9 +40,24 @@ SPELLS = Path(__file__).parents[2] / "fixtures" / "spells"
 
 def test_la_tabla_de_hechizos_preparados_coincide_con_el_phb():
     esperado = {
-        3: 3, 4: 4, 5: 4, 6: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 8,
-        12: 8, 13: 9, 14: 10, 15: 10, 16: 11, 17: 11, 18: 11,
-        19: 12, 20: 13,
+        3: 3,
+        4: 4,
+        5: 4,
+        6: 4,
+        7: 5,
+        8: 6,
+        9: 6,
+        10: 7,
+        11: 8,
+        12: 8,
+        13: 9,
+        14: 10,
+        15: 10,
+        16: 11,
+        17: 11,
+        18: 11,
+        19: 12,
+        20: 13,
     }
     for nivel, valor in esperado.items():
         assert ek_third_caster_prepared(nivel) == valor, nivel
@@ -65,7 +80,7 @@ def test_third_caster_cantrips_es_cero_dos_o_tres():
 # --- A2: esqueleto, registro y vías ------------------------------------------ #
 
 
-from helpers import pj as _pj_factory
+from helpers import pj as _pj_factory  # noqa: E402
 
 _pj = partial(_pj_factory, "aldric")
 
@@ -73,8 +88,9 @@ _pj = partial(_pj_factory, "aldric")
 def _lista():
     out = []
     for ruta in sorted(SPELLS.glob("*.json")):
-        spell = parse_spell(json.loads(ruta.read_text(encoding="utf-8")),
-                            "EK", Spellcasting(level=5))
+        spell = parse_spell(
+            json.loads(ruta.read_text(encoding="utf-8")), "EK", Spellcasting(level=5)
+        )
         if spell is not None and hechizo_soportado(spell):
             out.append(spell)
     return out
@@ -95,6 +111,7 @@ def test_eldritch_knight_esta_registrado_con_tercio_int_y_lista_wizard():
     assert ELDRITCH_KNIGHT_SPELLS.lista_clase == "wizard"
     assert ELDRITCH_KNIGHT_SPELLS.escuelas is None
     from dnd_sim import EldritchKnightFeatures as Facade
+
     assert Facade is EldritchKnightFeatures
 
 
@@ -146,13 +163,11 @@ def test_kwargs_de_preparacion_invalidos_son_error():
     pj = _pj()
     apply_fighter(pj, level=3)
     with pytest.raises(ValueError):
-        apply_eldritch_knight(pj, level=3, lista=_lista(),
-                              cantrips=[_spell("magic-missile")])
+        apply_eldritch_knight(pj, level=3, lista=_lista(), cantrips=[_spell("magic-missile")])
     pj2 = _pj()
     apply_fighter(pj2, level=3)
     with pytest.raises(ValueError):
-        apply_eldritch_knight(pj2, level=3, lista=_lista(),
-                              spells=[_spell("fireball")])
+        apply_eldritch_knight(pj2, level=3, lista=_lista(), spells=[_spell("fireball")])
 
 
 def test_war_bond_y_arcane_charge_son_datos_sin_efecto():
@@ -179,24 +194,25 @@ def _ek(nivel: int = 3, *, spells=None, cantrips=None):
     pj = _pj(level=nivel)
     apply_fighter(pj, level=nivel, rng=random.Random(0))
     apply_eldritch_knight(
-        pj, level=nivel, lista=_lista(),
+        pj,
+        level=nivel,
+        lista=_lista(),
         spells=None if spells is None else [_spell(i) for i in spells],
-        cantrips=None if cantrips is None else [_spell(i) for i in cantrips])
+        cantrips=None if cantrips is None else [_spell(i) for i in cantrips],
+    )
     return pj
 
 
 def _orco(hp: int = 100) -> Monster:
-    return Monster(name="Orco", max_hp=hp, ac=12, abilities=Abilities(),
-                   attacks=[])
+    return Monster(name="Orco", max_hp=hp, ac=12, abilities=Abilities(), attacks=[])
 
 
-from helpers import ctx_4 as _ctx
+from helpers import ctx_4 as _ctx  # noqa: E402
 
 
 def test_ek_nivel_3_lanza_un_hechizo_de_nivel_1_en_combate_y_gasta_un_espacio():
     ek = _ek(3, spells=["magic-missile"])
-    hechizo = next(a for a in ek.actions
-                   if isinstance(a, PJSpellAction) and a.spell.level > 0)
+    hechizo = next(a for a in ek.actions if isinstance(a, PJSpellAction) and a.spell.level > 0)
     vistas: list[list[str]] = []
 
     def policy(ctx):
@@ -215,15 +231,14 @@ def test_ek_nivel_3_lanza_un_hechizo_de_nivel_1_en_combate_y_gasta_un_espacio():
 def test_la_cd_y_el_ataque_de_hechizo_del_ek_usan_inteligencia():
     ek = _ek(3)
     sc = ek.spellcasting_pc.sc
-    assert sc.ability_mod == 3          # INT 16 → +3
-    assert sc.save_dc == 13             # 8 + PB 2 + 3
-    assert sc.attack_bonus == 5         # PB 2 + 3
+    assert sc.ability_mod == 3  # INT 16 → +3
+    assert sc.save_dc == 13  # 8 + PB 2 + 3
+    assert sc.attack_bonus == 5  # PB 2 + 3
 
 
 def test_un_ek_lanza_un_truco_sin_gastar_espacio_en_combate():
     ek = _ek(3, cantrips=["fire-bolt"])
-    truco = next(a for a in ek.actions
-                 if isinstance(a, PJSpellAction) and a.spell.level == 0)
+    truco = next(a for a in ek.actions if isinstance(a, PJSpellAction) and a.spell.level == 0)
     vistas: list[list[str]] = []
 
     def policy(ctx):
@@ -241,27 +256,23 @@ def test_un_ek_lanza_un_truco_sin_gastar_espacio_en_combate():
 
 def test_ek_nivel_10_con_sobrecarga_elige_espacio_sup_con_pick():
     ek = _ek(10, spells=["burning-hands"])
-    accion = next(a for a in ek.actions
-                  if isinstance(a, PJSpellAction) and a.spell.level > 0)
+    accion = next(a for a in ek.actions if isinstance(a, PJSpellAction) and a.spell.level > 0)
     rng = random.Random(0)
     gastados: set[int] = set()
     for _ in range(40):
         ek.spell_slots.reset()
         antes = list(ek.spell_slots.actuales)
         accion.execute(_ctx(ek, [_orco()], rng=rng))
-        for nivel, (b, a) in enumerate(
-                zip(antes, ek.spell_slots.actuales), start=1):
+        for nivel, (b, a) in enumerate(zip(antes, ek.spell_slots.actuales, strict=False), start=1):
             if a < b:
                 gastados.add(nivel)
     assert gastados == {1, 2}
-    assert (accion.construir(2).effect.effect.damage
-            != accion.construir(1).effect.effect.damage)
+    assert accion.construir(2).effect.effect.damage != accion.construir(1).effect.effect.damage
 
 
 def test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando():
     ek = _ek(3, spells=["faerie-fire"])
-    conc = next(a for a in ek.actions
-                if isinstance(a, PJSpellAction) and a.spell.concentration)
+    conc = next(a for a in ek.actions if isinstance(a, PJSpellAction) and a.spell.concentration)
     vistas: list[list[str]] = []
 
     def policy(ctx):
@@ -278,8 +289,7 @@ def test_ek_lanza_un_hechizo_de_concentracion_y_queda_concentrando():
 
 def test_la_oleada_de_accion_del_ek_no_lanza_hechizos():
     ek = _ek(3, spells=["magic-missile"])
-    hechizo = next(a for a in ek.actions
-                   if isinstance(a, PJSpellAction) and a.spell.level > 0)
+    hechizo = next(a for a in ek.actions if isinstance(a, PJSpellAction) and a.spell.level > 0)
     oleada = next(a for a in ek.actions if a.name == "Oleada de Acción")
     vistas: list[list[str]] = []
 
@@ -288,21 +298,20 @@ def test_la_oleada_de_accion_del_ek_no_lanza_hechizos():
             return ctx.available_actions[0] if ctx.available_actions else None
         vistas.append([a.name for a in ctx.available_actions])
         n = len(vistas)
-        if n == 1:      # 1ª pasada (acción): lanzo el hechizo
+        if n == 1:  # 1ª pasada (acción): lanzo el hechizo
             return hechizo
-        if n == 2:      # bonus: la Oleada restaura la acción
+        if n == 2:  # bonus: la Oleada restaura la acción
             return oleada
-        if n == 3:      # pasada extra: SIN hechizos de PJ
+        if n == 3:  # pasada extra: SIN hechizos de PJ
             assert hechizo not in ctx.available_actions
-            assert all(not getattr(a, "es_accion_magia", False)
-                       for a in ctx.available_actions)
+            assert all(not getattr(a, "es_accion_magia", False) for a in ctx.available_actions)
         return ctx.available_actions[0]
 
     r = run_combat([ek, _orco()], random.Random(4), policy=policy)
     assert hechizo.name in vistas[0]
     assert "Oleada de Acción" in vistas[1]
     assert hechizo.name not in vistas[2]
-    assert hechizo.name in vistas[3]     # la ronda 2 vuelve a verlo
+    assert hechizo.name in vistas[3]  # la ronda 2 vuelve a verlo
     assert sum(r.spell_slots_spent.values()) == 1
 
 
@@ -310,7 +319,6 @@ def test_la_oleada_de_accion_del_ek_no_lanza_hechizos():
 
 
 class _RngEspia:
-
     def __init__(self, guion=()):
         self._guion = list(guion)
         self.ns: list[int] = []
@@ -331,7 +339,6 @@ class _RngEspia:
 
 
 class _RngQueExplota:
-
     def __getattr__(self, nombre):
         raise AssertionError(f"no debía consumirse RNG: {nombre}")
 
@@ -343,13 +350,13 @@ def _trait(pj):
 def test_war_magic_sustituye_un_ataque_por_un_truco_y_consume_ese_ataque():
     ek = _ek(7, cantrips=["fire-bolt"], spells=["magic-missile"])
     victima = _orco(hp=100)
-    rng = _RngEspia(guion=[1, 0])   # 1er ataque: «sí»; 2º: «no»
+    rng = _RngEspia(guion=[1, 0])  # 1er ataque: «sí»; 2º: «no»
     ctx = _ctx(ek, [victima], rng=rng)
     multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))
     multi.execute(ctx)
-    lineas = [str(l) for l in ctx.log]
-    assert sum("con Fire Bolt" in l for l in lineas) == 1
-    assert sum("con Espada larga" in l for l in lineas) == 1
+    lineas = [str(log_line) for log_line in ctx.log]
+    assert sum("con Fire Bolt" in log_line for log_line in lineas) == 1
+    assert sum("con Espada larga" in log_line for log_line in lineas) == 1
     assert tuple(ek.spell_slots.actuales) == ek.spell_slots.maximos
 
 
@@ -374,7 +381,7 @@ def test_war_magic_no_se_ofrece_en_reacciones_ni_fuera_de_la_accion_atacar():
     ctx.is_reaction = True
     assert _trait(ek).sustituir_ataque_por_hechizo(2, ctx) is None
     ctx.is_reaction = False
-    ctx.in_attack_action = False       # ataque adicional o bonus
+    ctx.in_attack_action = False  # ataque adicional o bonus
     assert _trait(ek).sustituir_ataque_por_hechizo(2, ctx) is None
 
 
@@ -385,10 +392,10 @@ def test_el_truco_sustituido_usa_la_cd_y_el_escalado_del_pj():
     accion, coste = _trait(ek).sustituir_ataque_por_hechizo(2, ctx)
     assert coste == 1
     assert accion.spell.name == "Fire Bolt"
-    assert accion.caster.sc.attack_bonus == 6     # PB 3 (nivel 7) + INT 3
+    assert accion.caster.sc.attack_bonus == 6  # PB 3 (nivel 7) + INT 3
     assert accion.caster.sc.save_dc == 14
     interno = accion.construir(None)
-    assert "2d10" in str(interno.effect.attack.damage)   # escala a nivel 7
+    assert "2d10" in str(interno.effect.attack.damage)  # escala a nivel 7
 
 
 def test_sin_la_subclase_el_punto_de_consulta_no_consume_rng():
@@ -408,7 +415,7 @@ def test_improved_war_magic_solo_es_elegible_con_dos_ataques_restantes():
     ctx = _ctx(ek, [_orco()], rng=rng)
     ctx.in_attack_action = True
     assert _trait(ek).sustituir_ataque_por_hechizo(1, ctx) is None
-    assert rng.ns == [2]   # solo «no»/«truco»: sin opción de hechizo
+    assert rng.ns == [2]  # solo «no»/«truco»: sin opción de hechizo
 
 
 def test_improved_war_magic_consume_dos_ataques_y_gasta_un_espacio():
@@ -418,10 +425,10 @@ def test_improved_war_magic_consume_dos_ataques_y_gasta_un_espacio():
     ctx = _ctx(ek, [victima], rng=rng)
     multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))
     multi.execute(ctx)
-    lineas = [str(l) for l in ctx.log]
-    assert sum("con Espada larga" in l for l in lineas) == 1
+    lineas = [str(log_line) for log_line in ctx.log]
+    assert sum("con Espada larga" in log_line for log_line in lineas) == 1
     assert sum(ek.spell_slots.maximos) - sum(ek.spell_slots.actuales) == 1
-    assert any("Magic Missile" in l for l in lineas)
+    assert any("Magic Missile" in log_line for log_line in lineas)
 
 
 def test_improved_war_magic_no_ofrece_hechizos_de_nivel_3_o_superior():
@@ -430,7 +437,7 @@ def test_improved_war_magic_no_ofrece_hechizos_de_nivel_3_o_superior():
     ctx = _ctx(ek, [_orco()], rng=rng)
     ctx.in_attack_action = True
     assert _trait(ek).sustituir_ataque_por_hechizo(3, ctx) is None
-    assert rng.ns == [2]   # fireball (nivel 3) no entra en las opciones
+    assert rng.ns == [2]  # fireball (nivel 3) no entra en las opciones
 
 
 def test_pick_unico_sobre_las_opciones_equiprobables():
@@ -451,7 +458,7 @@ def test_sin_espacios_el_hechizo_no_es_elegible():
     ctx = _ctx(ek, [_orco()], rng=rng)
     ctx.in_attack_action = True
     accion, coste = _trait(ek).sustituir_ataque_por_hechizo(3, ctx)
-    assert coste == 1          # solo queda la opción de truco
+    assert coste == 1  # solo queda la opción de truco
     assert rng.ns == [2]
     assert accion.spell.level == 0
 
@@ -462,7 +469,7 @@ def test_en_nivel_17_improved_war_magic_no_actua():
     ctx = _ctx(ek, [_orco()], rng=rng)
     ctx.in_attack_action = True
     assert _trait(ek).sustituir_ataque_por_hechizo(3, ctx) is None
-    assert rng.ns == [2]   # sin opción «hechizo» a nivel 17
+    assert rng.ns == [2]  # sin opción «hechizo» a nivel 17
 
 
 # --- A6: Eldritch Strike ------------------------------------------------------
@@ -473,8 +480,8 @@ def test_eldritch_strike_marca_al_objetivo_al_impactar_con_arma():
     victima = _orco()
     ctx = _ctx(ek, [victima])
     _trait(ek).after_attack_roll(ek, victima, ek.attacks[0], True, ctx=ctx)
-    assert _trait(ek).strike_marks == {"Orco": 3}   # ronda 1 + 2
-    assert any("Eldritch Strike" in str(l) for l in ctx.log)
+    assert _trait(ek).strike_marks == {"Orco": 3}  # ronda 1 + 2
+    assert any("Eldritch Strike" in str(log_line) for log_line in ctx.log)
 
 
 def test_eldritch_strike_no_marca_si_la_tirada_falla():
@@ -497,8 +504,7 @@ def test_eldritch_strike_no_marca_con_ataques_de_hechizo():
 def test_eldritch_strike_no_marca_si_no_ataca_el_dueno():
     ek = _ek(10, cantrips=[], spells=[])
     victima = _orco()
-    otro = Monster(name="Goblin", max_hp=10, ac=12,
-                   abilities=Abilities(), attacks=[])
+    otro = Monster(name="Goblin", max_hp=10, ac=12, abilities=Abilities(), attacks=[])
     ctx = _ctx(otro, [ek, victima])
     _trait(ek).after_attack_roll(otro, victima, ek.attacks[0], True, ctx=ctx)
     assert _trait(ek).strike_marks == {}
@@ -515,8 +521,7 @@ def test_eldritch_strike_en_nivel_9_no_actua():
 def test_la_desventaja_solo_se_aplica_con_el_dueno_de_turno_y_se_consume():
     ek = _ek(10, cantrips=[], spells=[])
     victima = _orco()
-    otro = Monster(name="Goblin", max_hp=10, ac=12,
-                   abilities=Abilities(), attacks=[])
+    otro = Monster(name="Goblin", max_hp=10, ac=12, abilities=Abilities(), attacks=[])
     marca = _trait(ek)
     marca.after_attack_roll(ek, victima, ek.attacks[0], True, ctx=_ctx(ek))
     ajeno = _ctx(otro, [ek, victima])
@@ -545,8 +550,7 @@ def test_la_marca_de_eldritch_strike_caduca_por_ronda():
 
 def test_las_marcas_son_independientes_por_objetivo():
     ek = _ek(10, cantrips=[], spells=[])
-    uno, dos = _orco(), Monster(name="Gnoll", max_hp=10, ac=12,
-                                abilities=Abilities(), attacks=[])
+    uno, dos = _orco(), Monster(name="Gnoll", max_hp=10, ac=12, abilities=Abilities(), attacks=[])
     marca = _trait(ek)
     marca.after_attack_roll(ek, uno, ek.attacks[0], True, ctx=_ctx(ek))
     marca.after_attack_roll(ek, dos, ek.attacks[0], True, ctx=_ctx(ek))
@@ -576,8 +580,9 @@ def test_sin_la_subclase_no_hay_eldritch_strike():
     apply_fighter(pj, level=10)
     victima = _orco()
     ctx = _ctx(pj, [victima])
-    assert not any(isinstance(t, EldritchKnightFeatures)
-                   for t in hooks(pj.traits, "after_attack_roll"))
+    assert not any(
+        isinstance(t, EldritchKnightFeatures) for t in hooks(pj.traits, "after_attack_roll")
+    )
     assert consulta_salvacion("dex", victima, ctx) == (False, False, 0)
 
 
@@ -609,6 +614,7 @@ def test_eldritch_strike_aparece_en_el_log_del_combate():
 
 def test_la_plantilla_caballero_es_un_eldritch_knight_con_lista_wizard():
     from party_templates import PARTY_TEMPLATES_BY_CLASS
+
     # Buscar en las subclases de fighter
     plantilla = PARTY_TEMPLATES_BY_CLASS["fighter"]["subclasses"]["eldritch_knight"]
     assert plantilla["class_name"] == "fighter"
@@ -616,8 +622,10 @@ def test_la_plantilla_caballero_es_un_eldritch_knight_con_lista_wizard():
 
 
 def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
-    import main
     from dnd_sim.data import class_spells
+
+    import main
+
     llamadas = []
 
     def cargador(index, **kwargs):
@@ -629,10 +637,10 @@ def test_build_party_carga_la_lista_de_la_plantilla_ek_sin_red(monkeypatch):
     party = main._build_party_by_subclasses(["eldritch_knight"])
     assert llamadas == [("wizard", {"nivel_lanzador": 5})]
     ek = party[0]
-    from dnd_sim.core.classes import third_caster_cantrips
-    from dnd_sim.core.classes import ek_third_caster_prepared
+    from dnd_sim.core.classes import ek_third_caster_prepared, third_caster_cantrips
+
     assert _trait(ek) is not None
-    assert len(ek.spell_slots.maximos) > 0          # third: espacios creados
+    assert len(ek.spell_slots.maximos) > 0  # third: espacios creados
     assert len(ek.spellcasting_pc.trucos) == third_caster_cantrips(5)
     assert len(ek.spellcasting_pc.preparados) == ek_third_caster_prepared(5)
 
@@ -643,9 +651,7 @@ def test_build_party_sin_plantilla_ek_no_toca_el_cargador(monkeypatch):
     def cargador(index, **kwargs):
         raise AssertionError(f"no debería cargar {index!r}")
 
-    monkeypatch.setattr("dnd_sim.data.class_spells.load_class_spell_list",
-                        cargador)
+    monkeypatch.setattr("dnd_sim.data.class_spells.load_class_spell_list", cargador)
     party = main._build_party(5)
     assert len(party) == 5
-    assert not any(isinstance(t, EldritchKnightFeatures)
-                   for pj in party for t in pj.traits)
+    assert not any(isinstance(t, EldritchKnightFeatures) for pj in party for t in pj.traits)

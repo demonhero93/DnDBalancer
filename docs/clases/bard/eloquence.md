@@ -114,15 +114,17 @@ from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim import PlayerCharacter, Abilities
 
 # Crear bardo nivel 14 con College of Eloquence
-pj = PlayerCharacter(name="Cassandra", level=14, abilities=Abilities(8, 14, 12, 13, 11, 18), max_hp=80, ac=14)
+pj = PlayerCharacter(
+    name="Cassandra", level=14, abilities=Abilities(8, 14, 12, 13, 11, 18), max_hp=80, ac=14
+)
 apply_bard(pj, level=14)
 apply_eloquence(pj, level=14)
 
 eloquence = next(t for t in pj.traits if isinstance(t, EloquenceFeatures))
-print(eloquence.silver_tongue)           # True
-print(eloquence.unsettling_words)        # True
-print(eloquence.unfailing_inspiration)   # True
-print(eloquence.universal_speech)        # True
+print(eloquence.silver_tongue)  # True
+print(eloquence.unsettling_words)  # True
+print(eloquence.unfailing_inspiration)  # True
+print(eloquence.universal_speech)  # True
 print(eloquence.infectious_inspiration)  # True
 
 # Silver Tongue advantage

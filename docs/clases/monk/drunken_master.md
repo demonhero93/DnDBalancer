@@ -107,12 +107,7 @@ Punto de extensión para **variantes de Flurry of Blows**. Permite a subclases m
 
 ```python
 def get_flurry_variant(self, actor: Any, ctx: Any, rng: Any) -> dict | None:
-    return {
-        "max_attacks": 6,
-        "distinct_targets": True,
-        "cost_pf_extra": 0,
-        "enemies_pool": [...]
-    }
+    return {"max_attacks": 6, "distinct_targets": True, "cost_pf_extra": 0, "enemies_pool": [...]}
 ```
 
 El motor (`FlurryOfBlowsAction.execute`) consulta este método en todos los traits del actor. Si devuelve dict no-None, usa la variante.

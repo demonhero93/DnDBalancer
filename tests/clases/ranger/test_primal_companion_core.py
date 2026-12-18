@@ -2,27 +2,27 @@
 
 Cubre la tabla 4.4 del prompt y todos los niveles 3–20.
 """
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes.ranger import (
-    PRIMAL_COMPANION_KINDS,
+    PRIMAL_COMPANION_ABILITIES,
     PRIMAL_COMPANION_DAMAGE_TYPES,
+    PRIMAL_COMPANION_KINDS,
+    PRIMAL_COMPANION_SENSES,
     PRIMAL_COMPANION_SIZE,
     PRIMAL_COMPANION_SPEEDS,
-    PRIMAL_COMPANION_ABILITIES,
-    PRIMAL_COMPANION_SENSES,
-    primal_companion_max_hp,
+    primal_companion_abilities,
     primal_companion_ac,
     primal_companion_attack_bonus,
-    primal_companion_spell_save_dc,
     primal_companion_beasts_strike_damage,
-    primal_companion_abilities,
-    primal_companion_speed,
-    primal_companion_size,
-    primal_companion_senses,
     primal_companion_charge_extra_damage,
+    primal_companion_max_hp,
+    primal_companion_senses,
+    primal_companion_size,
+    primal_companion_speed,
+    primal_companion_spell_save_dc,
     proficiency_bonus,
 )
 
@@ -144,10 +144,10 @@ class TestPrimalCompanionAttackBonus:
     @pytest.mark.parametrize(
         "level,wis_mod,expected_bonus",
         [
-            (3, 3, 5),   # PB +2, SAB 16 (+3) = +5
-            (5, 3, 6),   # PB +3, SAB 16 (+3) = +6
+            (3, 3, 5),  # PB +2, SAB 16 (+3) = +5
+            (5, 3, 6),  # PB +3, SAB 16 (+3) = +6
             (11, 4, 8),  # PB +4, SAB 18 (+4) = +8
-            (20, 5, 11), # PB +6, SAB 20 (+5) = +11
+            (20, 5, 11),  # PB +6, SAB 20 (+5) = +11
         ],
     )
     def test_attack_bonus_pb_mas_sab(self, level: int, wis_mod: int, expected_bonus: int) -> None:
@@ -163,8 +163,8 @@ class TestPrimalCompanionSpellSaveDC:
         [
             (3, 3, 13),  # 8 + 2 + 3 = 13
             (5, 3, 14),  # 8 + 3 + 3 = 14
-            (11, 4, 16), # 8 + 4 + 4 = 16
-            (20, 5, 19), # 8 + 6 + 5 = 19
+            (11, 4, 16),  # 8 + 4 + 4 = 16
+            (20, 5, 19),  # 8 + 6 + 5 = 19
         ],
     )
     def test_spell_save_dc(self, level: int, wis_mod: int, expected_dc: int) -> None:

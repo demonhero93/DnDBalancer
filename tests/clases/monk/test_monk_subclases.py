@@ -4,9 +4,10 @@ Verifica que apply_class(pj, "monk") sin subclase funciona,
 que una subclase desconocida da error, que exige nivel >= 3
 y que no deja rastro al registrar/retirar una subclase falsa.
 """
+
 from __future__ import annotations
 
-from dnd_sim import apply_class, apply_monk, MonkFeatures
+from dnd_sim import MonkFeatures, apply_class, apply_monk
 from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk import MONK_CLASS
 from tests.helpers import pj_monje
@@ -29,18 +30,17 @@ def test_apply_monk_subclase_desconocida() -> None:
         assert "no_existe" in str(e)
         assert "monk" in str(e)
     else:
-        assert False, "Debió lanzar ValueError"
+        raise AssertionError("Debió lanzar ValueError")
 
 
 def test_apply_monk_subclase_nivel_insuficiente() -> None:
     """Subclase válida pero nivel < 3 lanza ValueError."""
+
     # Registrar una subclase falsa temporalmente
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake"] = fake_sub
     try:
         pj = pj_monje(level=2)
@@ -48,7 +48,7 @@ def test_apply_monk_subclase_nivel_insuficiente() -> None:
     except ValueError as e:
         assert "Fake Monk requiere nivel >= 3" in str(e)
     else:
-        assert False, "Debió lanzar ValueError"
+        raise AssertionError("Debió lanzar ValueError")
     finally:
         del MONK_CLASS.subclasses["fake"]
 
@@ -63,9 +63,7 @@ def test_apply_monk_subclase_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake", level=3)
@@ -73,21 +71,18 @@ def test_apply_monk_subclase_clase_incorrecta() -> None:
         assert "fake" in str(e)
         assert "rogue" in str(e)
     else:
-        assert False, "Debió lanzar ValueError"
+        raise AssertionError("Debió lanzar ValueError")
     finally:
         del MONK_CLASS.subclasses["fake"]
 
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-    from dnd_sim import apply_monk
 
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Monk", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake"] = fake_sub
 
     # Verificar que se registró

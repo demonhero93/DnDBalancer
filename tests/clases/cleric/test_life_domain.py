@@ -5,37 +5,38 @@ Cubre:
 - Preserve Life (acción de Canalizar Divinidad)
 - Disciple of Life / Blessed Healer / Supreme Healing
 """
+
 from __future__ import annotations
 
 import pytest
-
+from dnd_sim.core.abilities import Abilities
 from dnd_sim.core.classes import preserve_life_split
+from dnd_sim.model.attack import Attack
+from dnd_sim.model.combatant import Combatant
 from dnd_sim.rules.classes.cleric.subclasses.life import (
     LifeFeatures,
-    apply_life,
     _aliados_para_preservar,
+    apply_life,
 )
-from dnd_sim.rules.classes.cleric.features import apply_cleric
-from dnd_sim.model.combatant import Combatant
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.core.dice import roll_dice
-from dnd_sim.model.attack import Attack
 from tests.helpers import contexto, pj_clerigo
-
 
 # ---------------------------------------------------------------------------
 # 1) preserve_life_split — 7 vectores exactos del prompt (6.2)
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("pool,topes,esperado", [
-    (30, [10, 10, 10], [10, 10, 10]),
-    (20, [30, 30], [10, 10]),
-    (25, [5, 30], [5, 20]),
-    (7, [10, 10, 10], [3, 2, 2]),
-    (100, [4, 4], [4, 4]),
-    (50, [], []),
-    (10, [0, 0], [0, 0]),
-])
+
+@pytest.mark.parametrize(
+    "pool,topes,esperado",
+    [
+        (30, [10, 10, 10], [10, 10, 10]),
+        (20, [30, 30], [10, 10]),
+        (25, [5, 30], [5, 20]),
+        (7, [10, 10, 10], [3, 2, 2]),
+        (100, [4, 4], [4, 4]),
+        (50, [], []),
+        (10, [0, 0], [0, 0]),
+    ],
+)
 def test_preserve_life_split_vectores_exactos(pool, topes, esperado):
     """Reparte exacto según algoritmo 6.2."""
     assert preserve_life_split(pool, topes) == esperado
@@ -51,11 +52,11 @@ def test_preserve_life_split_pool_cero_o_negativo():
 # 2) Preserve Life — acción de Canalizar Divinidad
 # ---------------------------------------------------------------------------
 
+
 def _pj_life(level: int = 3, **kwargs):
     """Crea un PJ Clérigo con Life Domain."""
     pj = pj_clerigo(level=level)
     # Sobrescribir para Life Domain (sin lista de hechizos para tests simples)
-    from dnd_sim.rules.classes.cleric.subclasses.life import apply_life
     apply_life(pj, level=level, lista=[])
     return pj
 
@@ -227,6 +228,7 @@ def test_preserve_life_usa_uso_de_canalizar_divinidad():
 # 3) _aliados_para_preservar — helpers
 # ---------------------------------------------------------------------------
 
+
 def test_aliados_para_preservar_incluye_propio_clerigo():
     """El propio Clérigo puede ser objetivo si está bloodied."""
     pj = _pj_life(3)
@@ -263,10 +265,12 @@ def test_aliados_para_preservar_excluye_no_bloodied():
 # 4) Disciple of Life / Blessed Healer / Supreme Healing
 # ---------------------------------------------------------------------------
 
+
 def test_disciple_of_life_bonus_cure_wounds():
     """Disciple of Life: Cure Wounds espacio 1 → +3 PG extra (2+1)."""
     pj = _pj_life(3)
     from dnd_sim.rules.classes.cleric.subclasses.life import LifeFeatures
+
     rasgo = next(t for t in pj.traits if isinstance(t, LifeFeatures))
 
     bonus = rasgo.disciple_of_life_bonus(1)
@@ -285,7 +289,7 @@ def test_disciple_of_life_bonus_espacio_3():
 def test_blessed_healer_solo_si_cura_a_otro():
     """Blessed Healer solo se dispara si cura a otra criatura."""
     pj = _pj_life(6)
-    rasgo = next(t for t in pj.traits if isinstance(t, LifeFeatures))
+    next(t for t in pj.traits if isinstance(t, LifeFeatures))
 
     # Simular: curó solo a sí mismo → no autocura
     # (El test real se hace vía after_spell_cast con targets)
@@ -311,15 +315,18 @@ def test_supreme_healing_flag_nivel_16_no():
 # 5) Integración: HealAction + Supreme Healing
 # ---------------------------------------------------------------------------
 
+
 def test_supreme_healing_cure_wounds_espacio_1_max():
     """Cure Wounds 2d8+MOD en espacio 1 con Supreme Healing = 16 + MOD."""
     from dnd_sim.rules.spells.effects import HealEffect
 
     effect = HealEffect(heal="2d8+5")  # MOD=5 simulado
+
     class MockCaster:
-        traits = [type('t', (), {'supreme_healing': True})()]
+        traits = [type("t", (), {"supreme_healing": True})()]
 
     import random
+
     rng = random.Random(42)
     # Con Supreme Healing, siempre 16 + 5 = 21
     cantidades = [effect.amount(rng, caster=MockCaster()) for _ in range(5)]
@@ -331,10 +338,12 @@ def test_supreme_healing_healing_word_espacio_1_max():
     from dnd_sim.rules.spells.effects import HealEffect
 
     effect = HealEffect(heal="2d4+4")  # MOD=4 simulado
+
     class MockCaster:
-        traits = [type('t', (), {'supreme_healing': True})()]
+        traits = [type("t", (), {"supreme_healing": True})()]
 
     import random
+
     rng = random.Random(42)
     cantidades = [effect.amount(rng, caster=MockCaster()) for _ in range(5)]
     assert all(c == 12 for c in cantidades)  # 2*4 + 4 = 12
@@ -349,7 +358,8 @@ def test_supreme_healing_divine_spark_nivel_17():
 
     # Simular Divine Spark heal con Supreme Healing
     import re
-    match = re.match(r'(\d+)d(\d+)', dice)
+
+    match = re.match(r"(\d+)d(\d+)", dice)
     if match:
         num = int(match.group(1))
         max_roll = num * 8
@@ -359,6 +369,7 @@ def test_supreme_healing_divine_spark_nivel_17():
 # ---------------------------------------------------------------------------
 # 6) Divine Strike (nivel 8): solo radiante
 # ---------------------------------------------------------------------------
+
 
 def test_divine_strike_damage_types_life_domain():
     """Life Domain: Divine Strike usa solo daño radiante (override)."""

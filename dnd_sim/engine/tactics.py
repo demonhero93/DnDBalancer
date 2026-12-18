@@ -1,4 +1,5 @@
 """Políticas de decisión para el combate (aleatoria pura)."""
+
 from __future__ import annotations
 
 from ..core.randomness import pick

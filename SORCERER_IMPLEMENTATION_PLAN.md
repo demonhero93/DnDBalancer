@@ -43,53 +43,77 @@ dnd_sim/rules/classes/sorcerer/
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
-SORCERER_ASI_LEVELS = ASI_LEVELS              # 4, 8, 12, 16
-SORCERER_EPIC_BOON_LEVEL = EPIC_BOON_LEVEL    # 19
-SORCERER_SUBCLASS_LEVEL = SUBCLASS_LEVEL      # 3
+SORCERER_ASI_LEVELS = ASI_LEVELS  # 4, 8, 12, 16
+SORCERER_EPIC_BOON_LEVEL = EPIC_BOON_LEVEL  # 19
+SORCERER_SUBCLASS_LEVEL = SUBCLASS_LEVEL  # 3
 SORCERER_SUBCLASS_FEATURE_LEVELS = (3, 6, 10, 14)
 
-SORCERER_SAVES = ("dex", "cha")               # Salvaciones
-SORCERER_SKILLS = (                            # Elige 2
-    "arcana", "deception", "insight", 
-    "intimidation", "persuasion", "religion"
+SORCERER_SAVES = ("dex", "cha")  # Salvaciones
+SORCERER_SKILLS = (  # Elige 2
+    "arcana",
+    "deception",
+    "insight",
+    "intimidation",
+    "persuasion",
+    "religion",
 )
 ```
 
 ### Progresión de conjuros (Full Caster - usa tablas shared.py)
 ```python
-sorcerer_cantrips_known = full_caster_cantrips_known    # 2/3/4
+sorcerer_cantrips_known = full_caster_cantrips_known  # 2/3/4
 sorcerer_prepared_spells = full_caster_prepared_spells  # Tabla PHB 2024
 ```
 
 ### Puntos de Hechicería por nivel
 ```python
 SORCERY_POINTS_BY_LEVEL: dict[int, int] = {
-    1: 0,  2: 2,  3: 3,  4: 4,  5: 5,
-    6: 6,  7: 7,  8: 8,  9: 9,  10: 10,
-    11: 11, 12: 12, 13: 13, 14: 14, 15: 15,
-    16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+    1: 0,
+    2: 2,
+    3: 3,
+    4: 4,
+    5: 5,
+    6: 6,
+    7: 7,
+    8: 8,
+    9: 9,
+    10: 10,
+    11: 11,
+    12: 12,
+    13: 13,
+    14: 14,
+    15: 15,
+    16: 16,
+    17: 17,
+    18: 18,
+    19: 19,
+    20: 20,
 }
 ```
 
 ### Metamagic Costs (PHB 2024)
 ```python
 METAMAGIC_COSTS: dict[str, int] = {
-    "careful": 1,      # Careful Spell
-    "distant": 1,      # Distant Spell
-    "empowered": 1,    # Empowered Spell
-    "extended": 1,     # Extended Spell
-    "heightened": 3,   # Heightened Spell
-    "quickened": 2,    # Quickened Spell
-    "subtle": 1,       # Subtle Spell
-    "transmuted": 1,   # Transmuted Spell
-    "seeking": 1,      # Seeking Spell (PHB 2024)
+    "careful": 1,  # Careful Spell
+    "distant": 1,  # Distant Spell
+    "empowered": 1,  # Empowered Spell
+    "extended": 1,  # Extended Spell
+    "heightened": 3,  # Heightened Spell
+    "quickened": 2,  # Quickened Spell
+    "subtle": 1,  # Subtle Spell
+    "transmuted": 1,  # Transmuted Spell
+    "seeking": 1,  # Seeking Spell (PHB 2024)
 }
 ```
 
 ### Font of Magic - Slot creation costs
 ```python
 SPELL_SLOT_COST: dict[int, int] = {
-    1: 2, 2: 3, 3: 5, 4: 6, 5: 7,
+    1: 2,
+    2: 3,
+    3: 5,
+    4: 6,
+    5: 7,
 }
 # Máx nivel slot creable = proficiency bonus (redondeo arriba)
 ```
@@ -97,10 +121,25 @@ SPELL_SLOT_COST: dict[int, int] = {
 ### Metamagic Known by Level
 ```python
 METAMAGIC_KNOWN: dict[int, int] = {
-    2: 2, 3: 2, 4: 2, 5: 2, 6: 2,
-    7: 2, 8: 2, 9: 2, 10: 3, 11: 3,
-    12: 3, 13: 3, 14: 3, 15: 3, 16: 3,
-    17: 4, 18: 4, 19: 4, 20: 4,
+    2: 2,
+    3: 2,
+    4: 2,
+    5: 2,
+    6: 2,
+    7: 2,
+    8: 2,
+    9: 2,
+    10: 3,
+    11: 3,
+    12: 3,
+    13: 3,
+    14: 3,
+    15: 3,
+    16: 3,
+    17: 4,
+    18: 4,
+    19: 4,
+    20: 4,
 }
 ```
 
@@ -152,54 +191,52 @@ SORCERER_SPELLS = make_full_caster_def(
 class SorcererFeatures(FullCaster):
     level: int
     owner: Any
-    
+
     # Font of Magic
     sorcery_points_max: int = 0
     sorcery_points_current: int = 0
-    
+
     # Metamagic
     metamagic_known: list[str] = field(default_factory=list)  # keys de METAMAGIC_COSTS
-    
+
     # Sorcerous Restoration (nivel 20)
     sorcerous_restoration: bool = False
-    
+
     def reset(self):
         super().reset()
         self.sorcery_points_current = self.sorcery_points_max
-    
+
     def on_long_rest(self, actor, ctx):
         super().on_long_rest(actor, ctx)
         if self.sorcerous_restoration and self.level >= 20:
             self.sorcery_points_current = min(
-                self.sorcery_points_max, 
-                self.sorcery_points_current + 4
+                self.sorcery_points_max, self.sorcery_points_current + 4
             )
-    
+
     def on_short_rest(self, actor, ctx):
         # Font of Magic no recarga en short rest por defecto
         pass
-    
+
     def can_apply_metamagic(self, metamagic: str) -> bool:
         return metamagic in self.metamagic_known
-    
+
     def spend_sorcery_points(self, cost: int) -> bool:
         if self.sorcery_points_current >= cost:
             self.sorcery_points_current -= cost
             return True
         return False
-    
+
     def create_spell_slot(self, slot_level: int) -> bool:
         cost = SPELL_SLOT_COST.get(slot_level, 99)
         max_creatable = proficiency_bonus(self.level)
         if slot_level > max_creatable:
             return False
         return self.spend_sorcery_points(cost)
-    
+
     def convert_slot_to_points(self, slot_level: int) -> int:
         """Convierte slot gastado en puntos. Retorna puntos ganados."""
         self.sorcery_points_current = min(
-            self.sorcery_points_max,
-            self.sorcery_points_current + slot_level
+            self.sorcery_points_max, self.sorcery_points_current + slot_level
         )
         return slot_level
 ```
@@ -310,20 +347,22 @@ class SorcererFeatures(FullCaster):
 ## 5. Registro — `rules/classes/sorcerer/__init__.py`
 
 ```python
-SORCERER_CLASS = register_class(ClassDef(
-    name="sorcerer",
-    apply=apply_sorcerer,
-    subclasses={
-        "draconic": SubclassDef("Draconic Bloodline", "sorcerer", 3, apply_draconic),
-        "wild_magic": SubclassDef("Wild Magic", "sorcerer", 3, apply_wild_magic),
-        "aberrant_mind": SubclassDef("Aberrant Mind", "sorcerer", 3, apply_aberrant_mind),
-        "clockwork_soul": SubclassDef("Clockwork Soul", "sorcerer", 3, apply_clockwork_soul),
-        "divine_soul": SubclassDef("Divine Soul", "sorcerer", 3, apply_divine_soul),
-        "shadow_magic": SubclassDef("Shadow Magic", "sorcerer", 3, apply_shadow_magic),
-        "storm_sorcery": SubclassDef("Storm Sorcery", "sorcerer", 3, apply_storm_sorcery),
-    },
-    spellcasting=SORCERER_SPELLS,
-))
+SORCERER_CLASS = register_class(
+    ClassDef(
+        name="sorcerer",
+        apply=apply_sorcerer,
+        subclasses={
+            "draconic": SubclassDef("Draconic Bloodline", "sorcerer", 3, apply_draconic),
+            "wild_magic": SubclassDef("Wild Magic", "sorcerer", 3, apply_wild_magic),
+            "aberrant_mind": SubclassDef("Aberrant Mind", "sorcerer", 3, apply_aberrant_mind),
+            "clockwork_soul": SubclassDef("Clockwork Soul", "sorcerer", 3, apply_clockwork_soul),
+            "divine_soul": SubclassDef("Divine Soul", "sorcerer", 3, apply_divine_soul),
+            "shadow_magic": SubclassDef("Shadow Magic", "sorcerer", 3, apply_shadow_magic),
+            "storm_sorcery": SubclassDef("Storm Sorcery", "sorcerer", 3, apply_storm_sorcery),
+        },
+        spellcasting=SORCERER_SPELLS,
+    )
+)
 ```
 
 ---
@@ -361,13 +400,20 @@ SORCERER_CLASS = register_class(ClassDef(
 ### `core/classes/__init__.py`
 ```python
 from .sorcerer import (
-    SORCERER_ASI_LEVELS, SORCERER_EPIC_BOON_LEVEL,
-    SORCERER_SUBCLASS_LEVEL, SORCERER_SUBCLASS_FEATURE_LEVELS,
-    SORCERER_SAVES, SORCERER_SKILLS,
+    SORCERER_ASI_LEVELS,
+    SORCERER_EPIC_BOON_LEVEL,
+    SORCERER_SUBCLASS_LEVEL,
+    SORCERER_SUBCLASS_FEATURE_LEVELS,
+    SORCERER_SAVES,
+    SORCERER_SKILLS,
     SORCERER_FEATURES,
-    sorcerer_cantrips_known, sorcerer_prepared_spells,
-    SORCERY_POINTS_BY_LEVEL, METAMAGIC_COSTS, METAMAGIC_KNOWN,
-    SPELL_SLOT_COST, SORCERER_SPELLS,
+    sorcerer_cantrips_known,
+    sorcerer_prepared_spells,
+    SORCERY_POINTS_BY_LEVEL,
+    METAMAGIC_COSTS,
+    METAMAGIC_KNOWN,
+    SPELL_SLOT_COST,
+    SORCERER_SPELLS,
     # Origin spells tables
 )
 ```

@@ -4,11 +4,13 @@
 :mod:`dnd_sim.rules.classes.common`; aquí se conserva `_orden_de` para
 los imports existentes y `_furia_de` para las subclases bárbaras.
 """
+
 from __future__ import annotations
 
 from typing import Any
 
-from ..common import _de, _orden_tamano as _orden_de
+from ..common import _de
+from ..common import _orden_tamano as _orden_de
 from .features import RageAction
 
 

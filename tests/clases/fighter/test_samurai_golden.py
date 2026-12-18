@@ -4,14 +4,18 @@ Nivel 18: Samurai con Bonus Proficiency, Fighting Spirit (3 usos, ventaja + temp
 Elegant Courtier (ventaja Persuasion, competencia Sab), Tireless Spirit (recupera uso),
 Rapid Strike (ataque extra cediendo ventaja), Strength Before Death (turno extra a 0 PG).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -33,7 +37,7 @@ def _pj_samurai_18():
             Attack("Katana", "1d10", "str", "melee", properties={"versatile"}),
             Attack("Katana", "1d10", "str", "melee", properties={"versatile"}),
             Attack("Katana", "1d10", "str", "melee", properties={"versatile"}),
-        ]
+        ],
     )
     apply_class(pj, "fighter", "samurai", skills=("athletics", "persuasion"), level=18)
     return pj

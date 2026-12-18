@@ -1,33 +1,36 @@
-﻿"""Inmunidades a condiciones: campo estático, hook blocks_condition y loader."""
+"""Inmunidades a condiciones: campo estático, hook blocks_condition y loader."""
+
 import warnings
 
 from dnd_sim import (
-    Condition, Monster, apply_condition, load_monster,
+    Condition,
+    Monster,
+    apply_condition,
+    load_monster,
 )
 from dnd_sim.rules.conditions import ConditionAction, ConditionEffect
 from dnd_sim.rules.traits import Trait
-
-
-
 from helpers import pj_guerrero500
 
 _pj = pj_guerrero500
 
 
-from helpers import ctx_5 as _ctx
+from helpers import ctx_5 as _ctx  # noqa: E402
 
 
 def _ghoul(monkeypatch) -> Monster:
     import json
     from pathlib import Path
 
-    datos = json.loads((Path(__file__).parents[2] / "fixtures" / "ghoul.json")
-                       .read_text(encoding="utf-8"))
+    datos = json.loads(
+        (Path(__file__).parents[2] / "fixtures" / "ghoul.json").read_text(encoding="utf-8")
+    )
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: datos)
     return load_monster("ghoul")
 
 
 # --- Estática --------------------------------------------------------------- #
+
 
 def test_el_cargador_carga_las_inmunidades_del_fixture(monkeypatch):
     ghoul = _ghoul(monkeypatch)
@@ -46,16 +49,16 @@ def test_una_condicion_desconocida_de_la_api_avisa(monkeypatch):
     import json
     from pathlib import Path
 
-    datos = json.loads((Path(__file__).parents[2] / "fixtures" / "ghoul.json")
-                       .read_text(encoding="utf-8"))
+    datos = json.loads(
+        (Path(__file__).parents[2] / "fixtures" / "ghoul.json").read_text(encoding="utf-8")
+    )
     datos["condition_immunities"] = [{"index": "paralizado"}]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda name: datos)
     with warnings.catch_warnings(record=True) as lista:
         warnings.simplefilter("always")
         monstruo = load_monster("ghoul")
     assert monstruo.condition_immunities == set()
-    assert any("Condición inmune desconocida" in str(w.message)
-               for w in lista)
+    assert any("Condición inmune desconocida" in str(w.message) for w in lista)
 
 
 def test_apply_condition_no_crea_instancia_si_el_objetivo_es_inmune(monkeypatch):
@@ -92,8 +95,8 @@ def test_el_bando_pj_tambien_puede_ser_inmune():
 
 # --- Dinámica (hook blocks_condition) --------------------------------------- #
 
-class _InmuneMientrasActivo(Trait):
 
+class _InmuneMientrasActivo(Trait):
     def __init__(self, condicion: Condition):
         super().__init__(name="Inmunidad temporal")
         self.condicion = condicion
@@ -137,14 +140,14 @@ def test_el_rasgo_no_bloquea_condiciones_distintas():
 
 # --- Caminos de aplicación (todos pasan por apply_condition) ---------------- #
 
+
 def test_la_condicion_de_un_rider_no_se_aplica_si_el_objetivo_es_inmune(monkeypatch):
     ghoul = _ghoul(monkeypatch)
     atacante = _pj(name="Atacante")
     ctx = _ctx(actor=atacante, combatants=[atacante, ghoul])
     accion = ConditionAction(
         name="Mordida ponzoñosa",
-        effect=ConditionEffect(condition=Condition.POISONED,
-                               save_ability="con", dc=30),
+        effect=ConditionEffect(condition=Condition.POISONED, save_ability="con", dc=30),
     )
     accion.execute(ctx)
     assert not ghoul.conditions.has(Condition.POISONED)
@@ -152,6 +155,7 @@ def test_la_condicion_de_un_rider_no_se_aplica_si_el_objetivo_es_inmune(monkeypa
 
 
 # --- Ataque Temerario: propiedad expuesta ----------------------------------- #
+
 
 def test_reckless_active_this_turn_refleja_el_estado():
     from dnd_sim.rules.classes.barbarian import BarbarianFeatures

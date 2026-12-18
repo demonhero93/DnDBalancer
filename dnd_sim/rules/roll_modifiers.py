@@ -20,16 +20,16 @@ Ninguna regla consume RNG salvo en dos casos, ambos documentados:
   aliados y la llamada llega con ``ctx`` y ``rng``: una llamada directa
   sin contexto no consume nada.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .conditions import Condition
-from ..core.enums import AttackRange  # noqa: F401  (reexport)
 from ..core.dice import RollMode
+from ..core.enums import AttackRange  # noqa: F401  (reexport)
 from ..core.randomness import pick
-
+from .conditions import Condition
 
 # Bonus de CA para atacar a un objetivo que está a distancia (cobertura
 # simulada). No afecta a las salvaciones.
@@ -185,6 +185,7 @@ def _hooks(traits: Any, nombre: str) -> list:
     """Rasgos que sobrescriben ``nombre`` (import perezoso: evita el ciclo
     ``roll_modifiers`` -> ``traits``, que importa AttackRange de aquí)."""
     from .traits import hooks
+
     return hooks(traits, nombre)
 
 
@@ -209,8 +210,7 @@ def _instancias(combatant: Any, condition: Any) -> list:
     tracker = getattr(combatant, "conditions", None)
     if tracker is None:
         return []
-    return [inst for inst in getattr(tracker, "instances", []) or []
-            if inst.condition is condition]
+    return [inst for inst in getattr(tracker, "instances", []) or [] if inst.condition is condition]
 
 
 def resolve_attack_range(attack: Any, rng: Any) -> AttackRange:
@@ -268,10 +268,8 @@ def _mods_fijos(mods: AttackModifiers, attacker: Any, target: Any) -> None:
         mods.disadvantage_sources.append("efecto fijo del objetivo")
     # Ambush Master (Scout): el primer objetivo golpeado en la ronda 1
     # da ventaja a todos los ataques contra él mientras la marca viva.
-    marcador_ambush = getattr(getattr(target, "state", None),
-                              "ambush_master", None)
-    if marcador_ambush is not None and getattr(
-            marcador_ambush, "alive", True):
+    marcador_ambush = getattr(getattr(target, "state", None), "ambush_master", None)
+    if marcador_ambush is not None and getattr(marcador_ambush, "alive", True):
         mods.advantage_sources.append("Ambush Master")
 
     # 1b. Marcas de defensor (p. ej. Protectores Ancestrales): quien está
@@ -283,8 +281,7 @@ def _mods_fijos(mods: AttackModifiers, attacker: Any, target: Any) -> None:
         mods.disadvantage_sources.append("marca del defensor")
 
 
-def _mods_atacante(mods: AttackModifiers, attacker: Any, target: Any,
-                   cond_atacante: Any) -> None:
+def _mods_atacante(mods: AttackModifiers, attacker: Any, target: Any, cond_atacante: Any) -> None:
     """Bloques 2-2b: condiciones del atacante y Agarrado 2024."""
     # 2. Condiciones del atacante: desventaja en sus ataques.
     if Condition.BLINDED in cond_atacante:
@@ -312,15 +309,16 @@ def _mods_atacante(mods: AttackModifiers, attacker: Any, target: Any,
     # 2b. Agarrado (PHB 2024): quien está agarrado ataca con desventaja
     # salvo contra la criatura que lo agarra (la instancia con ``source``).
     if Condition.GRAPPLED in cond_atacante and target is not None:
-        agarradores = [inst.source for inst in
-                       _instancias(attacker, Condition.GRAPPLED)
-                       if inst.source is not None]
+        agarradores = [
+            inst.source
+            for inst in _instancias(attacker, Condition.GRAPPLED)
+            if inst.source is not None
+        ]
         if agarradores and all(target is not a for a in agarradores):
             mods.disadvantage_sources.append("atacante agarrado")
 
 
-def _mods_objetivo(mods: AttackModifiers, target: Any, cond_objetivo: Any,
-                   rango: Any) -> None:
+def _mods_objetivo(mods: AttackModifiers, target: Any, cond_objetivo: Any, rango: Any) -> None:
     """Bloques 4-4b: condiciones del objetivo y Esquivar."""
     # 4. Condiciones del objetivo.
     if Condition.BLINDED in cond_objetivo:
@@ -352,13 +350,16 @@ def _mods_objetivo(mods: AttackModifiers, target: Any, cond_objetivo: Any,
     # 4b. Esquivar: mientras el objetivo esquiva, sus atacantes tienen
     # desventaja (la esquiva se pierde al quedar incapacitado y
     # ``begin_turn`` la limpia al empezar su propio turno).
-    if (getattr(getattr(target, "state", None), "dodging", False)
-            and Condition.INCAPACITATED not in cond_objetivo):
+    if (
+        getattr(getattr(target, "state", None), "dodging", False)
+        and Condition.INCAPACITATED not in cond_objetivo
+    ):
         mods.disadvantage_sources.append("Esquivar")
 
 
-def _mods_rasgos(mods: AttackModifiers, attacker: Any, target: Any,
-                 attack: Any, rango: Any, ctx: Any, rng: Any) -> None:
+def _mods_rasgos(
+    mods: AttackModifiers, attacker: Any, target: Any, attack: Any, rango: Any, ctx: Any, rng: Any
+) -> None:
     """Bloques 5-5c: rasgos propios, de terceros y marcas de maestría."""
     # 5. Rasgos especiales del atacante (Blood Frenzy, Pack Tactics...):
     #    cada rasgo decide por sí mismo si aplica (rango, objetivo herido,
@@ -368,8 +369,9 @@ def _mods_rasgos(mods: AttackModifiers, attacker: Any, target: Any,
     traits_atacante = getattr(attacker, "traits", None)
     if traits_atacante:
         for rasgo in _hooks(traits_atacante, "modify_attack_modifiers"):
-            rasgo.modify_attack_modifiers(mods, attacker, target, rango,
-                                          ctx=ctx, rng=rng, atk=attack)
+            rasgo.modify_attack_modifiers(
+                mods, attacker, target, rango, ctx=ctx, rng=rng, atk=attack
+            )
 
     # 5b. Rasgos de OTROS que grantan ventaja/desventaja a este ataque
     #     (p. ej. Lobo/León del Corazón Salvaje): mismo patrón que
@@ -385,13 +387,15 @@ def _mods_rasgos(mods: AttackModifiers, attacker: Any, target: Any,
             if not traits_otro:
                 continue
             for rasgo in _hooks(traits_otro, "grant_attack_modifiers"):
-                rasgo.grant_attack_modifiers(mods, attacker, target, rango,
-                                             ctx=ctx, rng=rng, atk=attack)
+                rasgo.grant_attack_modifiers(
+                    mods, attacker, target, rango, ctx=ctx, rng=rng, atk=attack
+                )
 
     # 5c. Marcas de maestría (Vex/Sap) pendientes contra este objetivo:
     #     se consumen al concederse y sin marcas no se toca nada.
     if attack is not None:
         from .mastery import consumir_marcas
+
         consumir_marcas(mods, attacker, target, ctx)
 
 
@@ -401,7 +405,7 @@ def _eludir_ventaja(target: Any) -> bool:
     Duck-typing: el rasgo define ``eludir_ventaja() -> bool``. Sin rasgo
     que lo defina, ``False`` y ningún RNG.
     """
-    for rasgo in (getattr(target, "traits", None) or ()):
+    for rasgo in getattr(target, "traits", None) or ():
         metodo = getattr(rasgo, "eludir_ventaja", None)
         if metodo is None:
             continue
@@ -413,9 +417,9 @@ def _eludir_ventaja(target: Any) -> bool:
     return False
 
 
-def attack_modifiers(attacker: Any, target: Any, attack: Any,
-                     rango: Any = None, *, ctx: Any = None,
-                     rng: Any = None) -> AttackModifiers:
+def attack_modifiers(
+    attacker: Any, target: Any, attack: Any, rango: Any = None, *, ctx: Any = None, rng: Any = None
+) -> AttackModifiers:
     """Reúne los modificadores de la tirada de ataque de ``attacker``.
 
     ``rango`` es el rango ya resuelto (:func:`resolve_attack_range`): si no
@@ -449,8 +453,9 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
 
     # 6. Crítico automático: contra un objetivo paralizado o inconsciente,
     #    todo ataque cuerpo a cuerpo que impacte es crítico.
-    if rango is AttackRange.MELEE and (Condition.PARALYZED in cond_objetivo
-                                       or Condition.UNCONSCIOUS in cond_objetivo):
+    if rango is AttackRange.MELEE and (
+        Condition.PARALYZED in cond_objetivo or Condition.UNCONSCIOUS in cond_objetivo
+    ):
         mods.auto_crit_on_hit = True
 
     # Hook para cancelar desventaja (Drunkard's Luck, nivel 11 Drunken Master):
@@ -465,10 +470,15 @@ def attack_modifiers(attacker: Any, target: Any, attack: Any,
     return mods
 
 
-def save_modifiers(target: Any, ability: str,
-                   kind: str | None = None, *,
-                   magical: bool = False,
-                   ctx: Any = None, rng: Any = None) -> SaveModifiers:
+def save_modifiers(
+    target: Any,
+    ability: str,
+    kind: str | None = None,
+    *,
+    magical: bool = False,
+    ctx: Any = None,
+    rng: Any = None,
+) -> SaveModifiers:
     """Reúne los modificadores de una tirada de salvación del objetivo.
 
     Además de condiciones e indicadores estáticos, consulta los hooks
@@ -492,10 +502,13 @@ def save_modifiers(target: Any, ability: str,
 
     # Fallo automático: aturdido/paralizado/inconsciente/petrificado fallan
     # siempre las salvaciones de FUE y DES.
-    if (Condition.STUNNED in cond or Condition.PARALYZED in cond
-            or Condition.UNCONSCIOUS in cond or Condition.PETRIFIED in cond):
-        if str(ability).strip().lower() in ("str", "strength", "dex", "dexterity"):
-            mods.auto_fail = True
+    if (
+        Condition.STUNNED in cond
+        or Condition.PARALYZED in cond
+        or Condition.UNCONSCIOUS in cond
+        or Condition.PETRIFIED in cond
+    ) and str(ability).strip().lower() in ("str", "strength", "dex", "dexterity"):
+        mods.auto_fail = True
 
     # Indicadores estáticos.
     ventaja = getattr(target, "saves_with_advantage", set()) or set()
@@ -510,14 +523,15 @@ def save_modifiers(target: Any, ability: str,
         # Ralentizado (hechizo Slow): desventaja en salvaciones de Destreza
         mods.disadvantage_sources.append("ralentizado")
     # Agrandado (Enlarge del duergar / hechizo Enlarge): ventaja en FUE.
-    if (Condition.ENLARGED in cond
-            and str(ability).strip().lower() in ("str", "strength")):
+    if Condition.ENLARGED in cond and str(ability).strip().lower() in ("str", "strength"):
         mods.advantage_sources.append("agrandado")
     # Esquivar: ventaja en salvaciones de Destreza mientras dure (mismo
     # criterio de incapacidad que en los ataques).
-    if (str(ability).strip().lower() in ("dex", "dexterity")
-            and getattr(getattr(target, "state", None), "dodging", False)
-            and Condition.INCAPACITATED not in cond):
+    if (
+        str(ability).strip().lower() in ("dex", "dexterity")
+        and getattr(getattr(target, "state", None), "dodging", False)
+        and Condition.INCAPACITATED not in cond
+    ):
         mods.advantage_sources.append("Esquivar")
 
     # Rasgos especiales (Turn Resistance): cada rasgo decide por sí mismo si
@@ -541,8 +555,7 @@ def save_modifiers(target: Any, ability: str,
             if not traits_otro:
                 continue
             for rasgo in _hooks(traits_otro, "grant_save_modifiers"):
-                rasgo.grant_save_modifiers(mods, target, ability, kind,
-                                           ctx=ctx)
+                rasgo.grant_save_modifiers(mods, target, ability, kind, ctx=ctx)
 
     # Resistencia mágica: ventaja solo si la salvación proviene de un
     # efecto mágico (``magical=True``) y el objetivo tiene el rasgo. Va
@@ -562,9 +575,9 @@ def save_modifiers(target: Any, ability: str,
     return mods
 
 
-def check_modifiers(target: Any, ability: str,
-                    skill: str | None = None, *,
-                    ctx: Any = None, rng: Any = None) -> CheckModifiers:
+def check_modifiers(
+    target: Any, ability: str, skill: str | None = None, *, ctx: Any = None, rng: Any = None
+) -> CheckModifiers:
     """Modificadores de una prueba de característica.
 
     - POISONED y FRIGHTENED dan desventaja en toda prueba.
@@ -585,8 +598,7 @@ def check_modifiers(target: Any, ability: str,
     if Condition.FRIGHTENED in cond:
         # TODO: línea de visión (se asume que la fuente está a la vista).
         mods.disadvantage_sources.append("aterrorizado")
-    if (Condition.ENLARGED in cond
-            and str(ability).strip().lower() in ("str", "strength")):
+    if Condition.ENLARGED in cond and str(ability).strip().lower() in ("str", "strength"):
         mods.advantage_sources.append("agrandado")
 
     ventaja = getattr(target, "checks_with_advantage", set()) or set()
@@ -615,6 +627,7 @@ def check_modifiers(target: Any, ability: str,
 
 # --- Consulta perezosa de salvaciones y pruebas (duck-typing) -----------------
 
+
 def fusionar_modo(mode: Any, ventaja: bool, desventaja: bool) -> RollMode:
     """Combina un modo ya resuelto con fuentes nuevas (regla estándar).
 
@@ -631,8 +644,7 @@ def fusionar_modo(mode: Any, ventaja: bool, desventaja: bool) -> RollMode:
     return RollMode.NORMAL
 
 
-def _modificar_tirada(metodo: str, habilidad: str, sujeto: Any,
-                      ctx: Any) -> tuple[bool, bool, int]:
+def _modificar_tirada(metodo: str, habilidad: str, sujeto: Any, ctx: Any) -> tuple[bool, bool, int]:
     """``(ventaja, desventaja, bonus)`` de los rasgos que lo definen.
 
     Duck-typing SIN entrada en ``HOOK_NAMES`` (patrón
@@ -667,8 +679,7 @@ def _modificar_tirada(metodo: str, habilidad: str, sujeto: Any,
     return ventaja, desventaja, bonus
 
 
-def modificar_salvacion(habilidad: str, sujeto: Any,
-                        ctx: Any) -> tuple[bool, bool, int]:
+def modificar_salvacion(habilidad: str, sujeto: Any, ctx: Any) -> tuple[bool, bool, int]:
     """Consulta perezosa para salvaciones (A3, sin ``HOOK_NAMES``).
 
     Los rasgos devuelven ``(ventaja, desventaja, bonus)`` según la
@@ -679,8 +690,7 @@ def modificar_salvacion(habilidad: str, sujeto: Any,
     return _modificar_tirada("modificar_salvacion", habilidad, sujeto, ctx)
 
 
-def modificar_prueba(habilidad: str, sujeto: Any,
-                     ctx: Any) -> tuple[bool, bool, int]:
+def modificar_prueba(habilidad: str, sujeto: Any, ctx: Any) -> tuple[bool, bool, int]:
     """Consulta perezosa para pruebas de característica (sin ``HOOK_NAMES``).
 
     Misma firma que :func:`modificar_salvacion`. Extiende —sin
@@ -693,8 +703,19 @@ def modificar_prueba(habilidad: str, sujeto: Any,
     return _modificar_tirada("modificar_prueba", habilidad, sujeto, ctx)
 
 
-__all__ = ["AttackRange", "AttackModifiers", "SaveModifiers", "CheckModifiers",
-           "attack_modifiers", "save_modifiers", "check_modifiers",
-           "resolve_attack_range", "effective_ac", "cobertura_bulwark_activa",
-           "RANGED_COVER_AC_BONUS", "fusionar_modo", "modificar_salvacion",
-           "modificar_prueba"]
+__all__ = [
+    "AttackRange",
+    "AttackModifiers",
+    "SaveModifiers",
+    "CheckModifiers",
+    "attack_modifiers",
+    "save_modifiers",
+    "check_modifiers",
+    "resolve_attack_range",
+    "effective_ac",
+    "cobertura_bulwark_activa",
+    "RANGED_COVER_AC_BONUS",
+    "fusionar_modo",
+    "modificar_salvacion",
+    "modificar_prueba",
+]

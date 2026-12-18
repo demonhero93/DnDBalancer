@@ -3,11 +3,12 @@
 Comprueba los 20 niveles contra la tabla oficial: CD, trucos, preparados,
 espacios, Wild Shape (usos, CR, nado/vuelo), Circle Spells, etc.
 """
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes import (
+    ARID_LAND_SPELLS,
     DRUID_ASI_LEVELS,
     DRUID_EPIC_BOON_LEVEL,
     DRUID_FEATURES,
@@ -15,46 +16,217 @@ from dnd_sim.core.classes import (
     DRUID_SKILLS,
     DRUID_SUBCLASS_FEATURE_LEVELS,
     DRUID_SUBCLASS_LEVEL,
-    druid_cantrips_known,
-    druid_prepared_spells,
-    wild_shape_uses,
-    wild_shape_max_cr,
-    wild_shape_swim_fly,
-    spell_attack_bonus,
-    spell_save_dc,
-    ARID_LAND_SPELLS,
+    MOON_CIRCLE_FORMS_CR,
     POLAR_LAND_SPELLS,
+    SEA_WRATH_DAMAGE,
+    SPORES_HALO_DAMAGE,
+    STARRY_FORMS,
     TEMPERATE_LAND_SPELLS,
     TROPICAL_LAND_SPELLS,
-    MOON_CIRCLE_FORMS_CR,
-    SEA_WRATH_DAMAGE,
-    STARRY_FORMS,
-    SPORES_HALO_DAMAGE,
+    druid_cantrips_known,
+    druid_prepared_spells,
+    spell_attack_bonus,
+    spell_save_dc,
+    wild_shape_max_cr,
+    wild_shape_swim_fly,
+    wild_shape_uses,
 )
-
 
 # Tabla oficial PHB 2024 (nivel -> valores esperados)
 TABLA_OFICIAL = {
-    1:  {"ws_uses": 0, "ws_cr": 0.0, "ws_swim": False, "ws_fly": False, "tr": 2, "pr": 4, "esp": (2,)},
-    2:  {"ws_uses": 2, "ws_cr": 0.25, "ws_swim": False, "ws_fly": False, "tr": 2, "pr": 5, "esp": (3,)},
-    3:  {"ws_uses": 2, "ws_cr": 0.25, "ws_swim": False, "ws_fly": False, "tr": 2, "pr": 6, "esp": (4, 2), "subclass": True},
-    4:  {"ws_uses": 2, "ws_cr": 0.5, "ws_swim": False, "ws_fly": False, "tr": 3, "pr": 7, "esp": (4, 3), "asi": True},
-    5:  {"ws_uses": 2, "ws_cr": 1.0, "ws_swim": True, "ws_fly": False, "tr": 3, "pr": 9, "esp": (4, 3, 2)},
-    6:  {"ws_uses": 2, "ws_cr": 1.0, "ws_swim": True, "ws_fly": False, "tr": 3, "pr": 10, "esp": (4, 3, 3), "subclass_feat": True},
-    7:  {"ws_uses": 2, "ws_cr": 1.0, "ws_swim": True, "ws_fly": False, "tr": 3, "pr": 11, "esp": (4, 3, 3, 1)},
-    8:  {"ws_uses": 2, "ws_cr": 2.0, "ws_swim": True, "ws_fly": True, "tr": 3, "pr": 12, "esp": (4, 3, 3, 2), "asi": True},
-    9:  {"ws_uses": 2, "ws_cr": 2.0, "ws_swim": True, "ws_fly": True, "tr": 3, "pr": 14, "esp": (4, 3, 3, 3, 1)},
-    10: {"ws_uses": 2, "ws_cr": 2.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 15, "esp": (4, 3, 3, 3, 2), "subclass_feat": True},
-    11: {"ws_uses": 2, "ws_cr": 3.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 16, "esp": (4, 3, 3, 3, 2, 1)},
-    12: {"ws_uses": 2, "ws_cr": 3.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 16, "esp": (4, 3, 3, 3, 2, 1), "asi": True},
-    13: {"ws_uses": 2, "ws_cr": 3.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 17, "esp": (4, 3, 3, 3, 2, 1, 1)},
-    14: {"ws_uses": 2, "ws_cr": 4.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 17, "esp": (4, 3, 3, 3, 2, 1, 1), "subclass_feat": True},
-    15: {"ws_uses": 2, "ws_cr": 4.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 18, "esp": (4, 3, 3, 3, 2, 1, 1, 1)},
-    16: {"ws_uses": 2, "ws_cr": 4.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 18, "esp": (4, 3, 3, 3, 2, 1, 1, 1), "asi": True},
-    17: {"ws_uses": 2, "ws_cr": 5.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 19, "esp": (4, 3, 3, 3, 2, 1, 1, 1, 1), "subclass_feat": True},
-    18: {"ws_uses": 2, "ws_cr": 5.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 20, "esp": (4, 3, 3, 3, 3, 1, 1, 1, 1), "timeless": True, "beast_spells": True},
-    19: {"ws_uses": 2, "ws_cr": 5.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 21, "esp": (4, 3, 3, 3, 3, 2, 1, 1, 1), "boon": True},
-    20: {"ws_uses": 2, "ws_cr": 6.0, "ws_swim": True, "ws_fly": True, "tr": 4, "pr": 22, "esp": (4, 3, 3, 3, 3, 2, 2, 1, 1), "archdruid": True},
+    1: {
+        "ws_uses": 0,
+        "ws_cr": 0.0,
+        "ws_swim": False,
+        "ws_fly": False,
+        "tr": 2,
+        "pr": 4,
+        "esp": (2,),
+    },
+    2: {
+        "ws_uses": 2,
+        "ws_cr": 0.25,
+        "ws_swim": False,
+        "ws_fly": False,
+        "tr": 2,
+        "pr": 5,
+        "esp": (3,),
+    },
+    3: {
+        "ws_uses": 2,
+        "ws_cr": 0.25,
+        "ws_swim": False,
+        "ws_fly": False,
+        "tr": 2,
+        "pr": 6,
+        "esp": (4, 2),
+        "subclass": True,
+    },
+    4: {
+        "ws_uses": 2,
+        "ws_cr": 0.5,
+        "ws_swim": False,
+        "ws_fly": False,
+        "tr": 3,
+        "pr": 7,
+        "esp": (4, 3),
+        "asi": True,
+    },
+    5: {
+        "ws_uses": 2,
+        "ws_cr": 1.0,
+        "ws_swim": True,
+        "ws_fly": False,
+        "tr": 3,
+        "pr": 9,
+        "esp": (4, 3, 2),
+    },
+    6: {
+        "ws_uses": 2,
+        "ws_cr": 1.0,
+        "ws_swim": True,
+        "ws_fly": False,
+        "tr": 3,
+        "pr": 10,
+        "esp": (4, 3, 3),
+        "subclass_feat": True,
+    },
+    7: {
+        "ws_uses": 2,
+        "ws_cr": 1.0,
+        "ws_swim": True,
+        "ws_fly": False,
+        "tr": 3,
+        "pr": 11,
+        "esp": (4, 3, 3, 1),
+    },
+    8: {
+        "ws_uses": 2,
+        "ws_cr": 2.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 3,
+        "pr": 12,
+        "esp": (4, 3, 3, 2),
+        "asi": True,
+    },
+    9: {
+        "ws_uses": 2,
+        "ws_cr": 2.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 3,
+        "pr": 14,
+        "esp": (4, 3, 3, 3, 1),
+    },
+    10: {
+        "ws_uses": 2,
+        "ws_cr": 2.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 15,
+        "esp": (4, 3, 3, 3, 2),
+        "subclass_feat": True,
+    },
+    11: {
+        "ws_uses": 2,
+        "ws_cr": 3.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 16,
+        "esp": (4, 3, 3, 3, 2, 1),
+    },
+    12: {
+        "ws_uses": 2,
+        "ws_cr": 3.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 16,
+        "esp": (4, 3, 3, 3, 2, 1),
+        "asi": True,
+    },
+    13: {
+        "ws_uses": 2,
+        "ws_cr": 3.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 17,
+        "esp": (4, 3, 3, 3, 2, 1, 1),
+    },
+    14: {
+        "ws_uses": 2,
+        "ws_cr": 4.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 17,
+        "esp": (4, 3, 3, 3, 2, 1, 1),
+        "subclass_feat": True,
+    },
+    15: {
+        "ws_uses": 2,
+        "ws_cr": 4.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 18,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1),
+    },
+    16: {
+        "ws_uses": 2,
+        "ws_cr": 4.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 18,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1),
+        "asi": True,
+    },
+    17: {
+        "ws_uses": 2,
+        "ws_cr": 5.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 19,
+        "esp": (4, 3, 3, 3, 2, 1, 1, 1, 1),
+        "subclass_feat": True,
+    },
+    18: {
+        "ws_uses": 2,
+        "ws_cr": 5.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 20,
+        "esp": (4, 3, 3, 3, 3, 1, 1, 1, 1),
+        "timeless": True,
+        "beast_spells": True,
+    },
+    19: {
+        "ws_uses": 2,
+        "ws_cr": 5.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 21,
+        "esp": (4, 3, 3, 3, 3, 2, 1, 1, 1),
+        "boon": True,
+    },
+    20: {
+        "ws_uses": 2,
+        "ws_cr": 6.0,
+        "ws_swim": True,
+        "ws_fly": True,
+        "tr": 4,
+        "pr": 22,
+        "esp": (4, 3, 3, 3, 3, 2, 2, 1, 1),
+        "archdruid": True,
+    },
 }
 
 
@@ -82,6 +254,7 @@ def test_tabla_oficial_nivel(nivel):
 
     # Espacios (usando spell_slots_for con progresion="full")
     from dnd_sim.core.spellcasting import spell_slots_for
+
     assert spell_slots_for("full", nivel) == esperado["esp"], f"Nivel {nivel}: espacios"
 
 
@@ -161,10 +334,16 @@ def test_niveles_fuera_de_rango_se_clampan():
 # SUBCLASES - Circle Spells y features específicas
 # =============================================================================
 
+
 def test_circle_of_the_land_spells():
-    """Circle of the Land: 4 terrenos con hechizos en niveles 3,5,7,9 (índices API druid válidos)."""
+    """Circle of the Land: 4 terrenos con hechizos en niveles 3,5,7,9 (índices API druid válidos)."""  # noqa: E501
     # Arid
-    assert ARID_LAND_SPELLS[3] == ["sleet-storm", "wind-wall", "protection-from-energy", "speak-with-plants"]
+    assert ARID_LAND_SPELLS[3] == [
+        "sleet-storm",
+        "wind-wall",
+        "protection-from-energy",
+        "speak-with-plants",
+    ]
     assert ARID_LAND_SPELLS[5] == ["blight", "locate-creature"]
     assert ARID_LAND_SPELLS[7] == ["insect-plague", "wall-of-stone"]
     assert ARID_LAND_SPELLS[9] == ["transport-via-plants", "wall-of-thorns"]
@@ -176,13 +355,23 @@ def test_circle_of_the_land_spells():
     assert POLAR_LAND_SPELLS[9] == ["cone-of-cold", "wall-of-thorns"]
 
     # Temperate
-    assert TEMPERATE_LAND_SPELLS[3] == ["wind-wall", "plant-growth", "spike-growth", "conjure-animals"]
+    assert TEMPERATE_LAND_SPELLS[3] == [
+        "wind-wall",
+        "plant-growth",
+        "spike-growth",
+        "conjure-animals",
+    ]
     assert TEMPERATE_LAND_SPELLS[5] == ["blight", "polymorph"]
     assert TEMPERATE_LAND_SPELLS[7] == ["insect-plague", "tree-stride"]
     assert TEMPERATE_LAND_SPELLS[9] == ["mass-cure-wounds", "wall-of-stone"]
 
     # Tropical
-    assert TROPICAL_LAND_SPELLS[3] == ["water-breathing", "protection-from-poison", "sleet-storm", "speak-with-animals"]
+    assert TROPICAL_LAND_SPELLS[3] == [
+        "water-breathing",
+        "protection-from-poison",
+        "sleet-storm",
+        "speak-with-animals",
+    ]
     assert TROPICAL_LAND_SPELLS[5] == ["blight", "polymorph"]
     assert TROPICAL_LAND_SPELLS[7] == ["insect-plague", "scrying"]
     assert TROPICAL_LAND_SPELLS[9] == ["mass-cure-wounds", "reincarnate"]

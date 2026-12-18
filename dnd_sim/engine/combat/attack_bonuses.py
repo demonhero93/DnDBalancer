@@ -1,4 +1,5 @@
 """Modificadores de la tirada de ataque y daño base del arma."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -51,11 +52,20 @@ def _bonus_de_tamano(attacker: Any, atk: Any, rng: Any) -> int:
         return 0
     # Import diferido: el test parchea ``attack.roll_dice`` y debe verse.
     from .attack import roll_dice
+
     return roll_dice("1d4", rng)
 
 
-def _bonus_de_rasgos(attacker: Any, target: Any, rango: Any, crit: bool,
-                     ctx: Any, rng: Any, log: Any, atk: Any = None) -> int:
+def _bonus_de_rasgos(
+    attacker: Any,
+    target: Any,
+    rango: Any,
+    crit: bool,
+    ctx: Any,
+    rng: Any,
+    log: Any,
+    atk: Any = None,
+) -> int:
     """Daño adicional que los rasgos del atacante suman a este golpe.
 
     Hoy solo Martial Advantage (hobgoblin): el hook decide si le aplica (su
@@ -68,23 +78,26 @@ def _bonus_de_rasgos(attacker: Any, target: Any, rango: Any, crit: bool,
     if not traits:
         return 0
     from ...rules.traits import hooks
+
     total = 0
     for rasgo in hooks(traits, "extra_attack_damage"):
-        bonus = int(rasgo.extra_attack_damage(attacker, target, rango,
-                                              crit=crit, ctx=ctx,
-                                              rng=rng, atk=atk) or 0)
+        bonus = int(
+            rasgo.extra_attack_damage(attacker, target, rango, crit=crit, ctx=ctx, rng=rng, atk=atk)
+            or 0
+        )
         if bonus <= 0:
             continue
         total += bonus
         if log is not None:
-            log.append(f"  {getattr(attacker, 'name', attacker)} suma "
-                       f"{bonus} de {getattr(rasgo, 'name', rasgo)} "
-                       f"(daño extra)")
+            log.append(
+                f"  {getattr(attacker, 'name', attacker)} suma "
+                f"{bonus} de {getattr(rasgo, 'name', rasgo)} "
+                f"(daño extra)"
+            )
     return total
 
 
-def _piso_dados_rasgos(attacker: Any, atk: Any, rango: Any, ctx: Any,
-                       rng: Any) -> int:
+def _piso_dados_rasgos(attacker: Any, atk: Any, rango: Any, ctx: Any, rng: Any) -> int:
     """Piso de los dados de daño que los rasgos del atacante imponen.
 
     Mismo patrón perezoso que :func:`_bonus_de_rasgos`; el máximo entre
@@ -94,16 +107,18 @@ def _piso_dados_rasgos(attacker: Any, atk: Any, rango: Any, ctx: Any,
     if not traits:
         return 0
     from ...rules.traits import hooks
+
     piso = 0
     for rasgo in hooks(traits, "damage_dice_upgrades"):
-        piso = max(piso, int(rasgo.damage_dice_upgrades(attacker, atk,
-                                                        rango=rango, ctx=ctx,
-                                                        rng=rng) or 0))
+        piso = max(
+            piso, int(rasgo.damage_dice_upgrades(attacker, atk, rango=rango, ctx=ctx, rng=rng) or 0)
+        )
     return piso
 
 
-def _bonus_defensivo(target: Any, attacker: Any, rango: Any, total: int,
-                     ca: int, ctx: Any, rng: Any) -> int:
+def _bonus_defensivo(
+    target: Any, attacker: Any, rango: Any, total: int, ca: int, ctx: Any, rng: Any
+) -> int:
     """CA extra que los rasgos del defensor suman a **este** ataque.
 
     Hoy solo Parry (hobgoblin warlord): el hook decide si le aplica (solo
@@ -117,18 +132,19 @@ def _bonus_defensivo(target: Any, attacker: Any, rango: Any, total: int,
     if not traits:
         return 0
     from ...rules.traits import hooks
+
     total_bonus = 0
     for rasgo in hooks(traits, "defensive_ac_bonus"):
-        bonus = int(rasgo.defensive_ac_bonus(target, attacker, rango,
-                                              total=total, ca=ca, ctx=ctx,
-                                              rng=rng) or 0)
+        bonus = int(
+            rasgo.defensive_ac_bonus(target, attacker, rango, total=total, ca=ca, ctx=ctx, rng=rng)
+            or 0
+        )
         if bonus > 0:
             total_bonus += bonus
     return total_bonus
 
 
-def _renunciar_ventaja(attacker: Any, atk: Any, mode: RollMode,
-                       ctx: Any, rng: Any) -> bool:
+def _renunciar_ventaja(attacker: Any, atk: Any, mode: RollMode, ctx: Any, rng: Any) -> bool:
     """Rapid Strike (Samurai): ¿renuncia a la ventaja neta de esta tirada?
 
     Duck-typing (patrón ``_reaccionar_al_fallo``, SIN entrada en
@@ -143,7 +159,7 @@ def _renunciar_ventaja(attacker: Any, atk: Any, mode: RollMode,
     """
     if mode is not RollMode.ADVANTAGE:
         return False
-    for rasgo in (getattr(attacker, "traits", None) or []):
+    for rasgo in getattr(attacker, "traits", None) or []:
         metodo = getattr(rasgo, "renunciar_ventaja", None)
         if metodo is None:
             continue

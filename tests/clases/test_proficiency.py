@@ -1,19 +1,17 @@
-﻿"""Bono de competencia por nivel (proficiency bonus) de los PJ."""
+"""Bono de competencia por nivel (proficiency bonus) de los PJ."""
+
 import random
 
 from dnd_sim import Attack, Monster
 from dnd_sim.core.proficiency import MAX_LEVEL, MIN_LEVEL, proficiency_bonus
 from dnd_sim.rules.checks import ability_check, ability_check_bonus
 
-
 # --- Utilidades ------------------------------------------------------------- #
-
-from helpers import abilities_2 as _abilities, pj_4 as _pj
-
-
-
+from helpers import abilities_2 as _abilities
+from helpers import pj_4 as _pj
 
 # --- Tabla PHB -------------------------------------------------------------- #
+
 
 def test_tabla_niveles():
     assert proficiency_bonus(1) == 2
@@ -37,6 +35,7 @@ def test_nivel_recortado_al_rango_1_20():
 
 
 # --- Campo level en PlayerCharacter ---------------------------------------- #
+
 
 def test_level_recalcula_proficiency():
     pj = _pj(level=5)
@@ -63,6 +62,7 @@ def test_monstruo_no_tiene_level():
 
 # --- to_hit ----------------------------------------------------------------- #
 
+
 def test_to_hit_suma_competencia_si_proficient():
     ataque = Attack("Espada larga", "1d8", ability="str")
     pj = _pj(level=5, abilities=_abilities(str=16))  # mod +3, PB +3
@@ -83,29 +83,29 @@ def test_to_hit_attack_bonus_fijo_manda():
 
 # --- Salvaciones ------------------------------------------------------------- #
 
+
 def test_saving_throw_bonus_con_competencia():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             save_proficiencies={"str"})
+    pj = _pj(level=5, abilities=_abilities(str=16), save_proficiencies={"str"})
     assert pj.saving_throw_bonus("str") == 6  # +3 mod, +3 PB
 
 
 def test_saving_throw_bonus_sin_competencia():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             save_proficiencies={"dex"})
+    pj = _pj(level=5, abilities=_abilities(str=16), save_proficiencies={"dex"})
     assert pj.saving_throw_bonus("str") == 3
 
 
 def test_saving_throw_override_fijo_manda():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             save_proficiencies={"str"}, save_overrides={"str": 9})
+    pj = _pj(
+        level=5, abilities=_abilities(str=16), save_proficiencies={"str"}, save_overrides={"str": 9}
+    )
     assert pj.saving_throw_bonus("str") == 9
 
 
 # --- Pruebas de característica ---------------------------------------------- #
 
+
 def test_check_bonus_con_competencia():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             check_proficiencies={"str"})
+    pj = _pj(level=5, abilities=_abilities(str=16), check_proficiencies={"str"})
     assert pj.check_bonus("str") == 6
     assert pj.check_bonus("dex") == 0  # sin competencia: solo el mod
 
@@ -116,8 +116,7 @@ def test_check_bonus_sin_competencia():
 
 
 def test_ability_check_bonus_delega_en_check_bonus():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             check_proficiencies={"str"})
+    pj = _pj(level=5, abilities=_abilities(str=16), check_proficiencies={"str"})
     assert ability_check_bonus(pj, "str") == 6
     assert ability_check_bonus(pj, "dex") == 0
 
@@ -131,8 +130,7 @@ def test_ability_check_bonus_sin_metodo_check_bonus():
 
 
 def test_ability_check_usa_el_bono_completo():
-    pj = _pj(level=5, abilities=_abilities(str=16),
-             check_proficiencies={"str"})
+    pj = _pj(level=5, abilities=_abilities(str=16), check_proficiencies={"str"})
     rng = random.Random(0)
     resultado = ability_check(pj, "str", dc=10, rng=rng)
     assert resultado.bonus == 6

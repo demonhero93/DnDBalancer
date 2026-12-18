@@ -1,13 +1,13 @@
 """Tests de Thief's Reflexes (Thief 17): segundo turno en la ronda 1."""
+
 from __future__ import annotations
 
 import random
 
+import dnd_sim.engine.combat.encounter as encounter
 from dnd_sim import Monster
 from dnd_sim.rules.classes.rogue import apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses.thief import apply_thief
-import dnd_sim.engine.combat.encounter as encounter
-
 from helpers import pj_con_espada, pj_picaro
 
 
@@ -20,8 +20,12 @@ def _ladron(level=17):
 
 def _estado(order, *, rnd=0, max_rounds=1):
     return encounter._EstadoCombate(
-        rng=random.Random(0), order=order, verbose=False,
-        max_rounds=max_rounds, policy=encounter.random_policy)
+        rng=random.Random(0),
+        order=order,
+        verbose=False,
+        max_rounds=max_rounds,
+        policy=encounter.random_policy,
+    )
 
 
 def _capturar_turnos(monkeypatch):
@@ -68,8 +72,11 @@ def test_el_segundo_turno_solo_ocurre_en_la_ronda_1(monkeypatch):
     encounter._luchar(_estado([pj, otro], max_rounds=2))
 
     assert vistos == [
-        ("Pícaro", False), ("Otro", False), ("Pícaro", True),
-        ("Pícaro", False), ("Otro", False),
+        ("Pícaro", False),
+        ("Otro", False),
+        ("Pícaro", True),
+        ("Pícaro", False),
+        ("Otro", False),
     ]
 
 
@@ -102,8 +109,7 @@ def test_el_segundo_turno_reinicia_el_uso_de_sneak(monkeypatch):
     enemigo.initiative = 10
     pj.initiative = 15
     rogue = next(t for t in pj.traits if type(t).__name__ == "RogueFeatures")
-    monkeypatch.setattr(encounter, "_pasada",
-                        lambda *a, **k: True)
+    monkeypatch.setattr(encounter, "_pasada", lambda *a, **k: True)
 
     estado = _estado([pj, enemigo])
     assert encounter._turno(estado, pj)

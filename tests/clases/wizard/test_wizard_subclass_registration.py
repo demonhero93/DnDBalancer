@@ -1,27 +1,36 @@
 """Tests de registro y aplicación común para todas las subclases de Wizard."""
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim import apply_class
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
     apply_wizard,
 )
 from dnd_sim.rules.classes.wizard.subclasses import (
-    AbjurationFeatures, apply_abjuration,
-    DivinationFeatures, apply_divination,
-    EvocationFeatures, apply_evocation,
-    IllusionFeatures, apply_illusion,
-    NecromancyFeatures, apply_necromancy,
-    TransmutationFeatures, apply_transmutation,
-    EnchantmentFeatures, apply_enchantment,
-    BladesingerFeatures, apply_bladesinger,
-    ScribesFeatures, apply_scribes,
-    WarMagicFeatures, apply_war,
+    AbjurationFeatures,
+    BladesingerFeatures,
+    DivinationFeatures,
+    EnchantmentFeatures,
+    EvocationFeatures,
+    IllusionFeatures,
+    NecromancyFeatures,
+    ScribesFeatures,
+    TransmutationFeatures,
+    WarMagicFeatures,
+    apply_abjuration,
+    apply_bladesinger,
+    apply_divination,
+    apply_enchantment,
+    apply_evocation,
+    apply_illusion,
+    apply_necromancy,
+    apply_scribes,
+    apply_transmutation,
+    apply_war,
 )
-from dnd_sim.data.class_spells import load_class_spell_list
-from tests.helpers import pj as make_pj, _firmas
+from tests.helpers import pj as make_pj
 
 
 # Fixture compartida: lista de hechizos wizard
@@ -51,19 +60,24 @@ class TestWizardSubclassRegistration:
     def test_todas_subclases_registradas_en_wizard_class(self):
         """Todas las subclaves están en WIZARD_CLASS.subclasses."""
         from dnd_sim.rules.classes.wizard import WIZARD_CLASS
+
         claves = set(WIZARD_CLASS.subclasses.keys())
         esperadas = {k for k, _, _, _, _ in SUBCLASES_WIZARD}
         assert claves == esperadas
 
     @pytest.mark.parametrize("clave,nombre,apply_fn,feature_clase,nivel_min", SUBCLASES_WIZARD)
-    def test_apply_subclase_requiere_wizard_base(self, clave, nombre, apply_fn, feature_clase, nivel_min):
+    def test_apply_subclase_requiere_wizard_base(
+        self, clave, nombre, apply_fn, feature_clase, nivel_min
+    ):
         """apply_<subclase> falla si no hay WizardFeatures base."""
         pj = make_pj()
         with pytest.raises(ValueError, match="WizardFeatures base"):
             apply_fn(pj, level=5)
 
     @pytest.mark.parametrize("clave,nombre,apply_fn,feature_clase,nivel_min", SUBCLASES_WIZARD)
-    def test_apply_subclase_nivel_insuficiente_retorna_none(self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista):
+    def test_apply_subclase_nivel_insuficiente_retorna_none(
+        self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista
+    ):
         """Nivel < 2 retorna None sin añadir trait."""
         pj = make_pj()
         apply_wizard(pj, level=1, lista=wizard_lista)
@@ -73,7 +87,9 @@ class TestWizardSubclassRegistration:
         assert not any(isinstance(t, feature_clase) for t in pj.traits)
 
     @pytest.mark.parametrize("clave,nombre,apply_fn,feature_clase,nivel_min", SUBCLASES_WIZARD)
-    def test_apply_subclase_añade_trait_y_hechizos(self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista):
+    def test_apply_subclase_añade_trait_y_hechizos(
+        self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista
+    ):
         """Nivel >= 2 añade trait de subclase y hechizos de escuela."""
         pj = make_pj()
         apply_wizard(pj, level=5, lista=wizard_lista)
@@ -86,7 +102,9 @@ class TestWizardSubclassRegistration:
         assert any(isinstance(t, feature_clase) for t in pj.traits)
 
     @pytest.mark.parametrize("clave,nombre,apply_fn,feature_clase,nivel_min", SUBCLASES_WIZARD)
-    def test_apply_subclase_encadena_hooks(self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista):
+    def test_apply_subclase_encadena_hooks(
+        self, clave, nombre, apply_fn, feature_clase, nivel_min, wizard_lista
+    ):
         """apply_<subclase> encadena hooks en WizardFeatures base."""
         pj = make_pj()
         apply_wizard(pj, level=5, lista=wizard_lista)
@@ -98,13 +116,15 @@ class TestWizardSubclassRegistration:
 
         # El encadenamiento crea funciones wrapper; verificar que no son las originales
         # (esto es una prueba de humo básica)
-        assert hasattr(base, "modify_incoming_damage") or \
-               hasattr(base, "grant_ability_check_bonus") or \
-               hasattr(base, "grant_save_advantage") or \
-               hasattr(base, "grant_ac_modifiers") or \
-               hasattr(base, "grant_save_bonus") or \
-               hasattr(base, "after_spell_cast") or \
-               hasattr(base, "after_dealing_hit")
+        assert (
+            hasattr(base, "modify_incoming_damage")
+            or hasattr(base, "grant_ability_check_bonus")
+            or hasattr(base, "grant_save_advantage")
+            or hasattr(base, "grant_ac_modifiers")
+            or hasattr(base, "grant_save_bonus")
+            or hasattr(base, "after_spell_cast")
+            or hasattr(base, "after_dealing_hit")
+        )
 
 
 if __name__ == "__main__":

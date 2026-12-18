@@ -4,14 +4,18 @@ Nivel 17: Kensei con Path of the Kensei (2 armas kensei), Agile Parry (+2 CA),
 Kensei's Shot (ranged +1d4), Way of the Brush (competencia), One with the Blade (magic, +1d4),
 Deft Strike (1 ki, damage type change + alcance +20ft ranged).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.core.enums import AttackRange
@@ -30,12 +34,37 @@ def _pj_kensei_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=16, int=10, wis=16, cha=10),
         attacks=[
-            Attack("Katana kensei", "1d10", "dex", "melee", damage_type="slashing", properties={"finesse", "versatile"}, attack_bonus=9, damage_bonus=4),
-            Attack("Arco largo kensei", "1d8", "dex", "ranged", damage_type="piercing", properties={"ammunition", "two_handed"}, range_type=AttackRange.RANGED, attack_bonus=9, damage_bonus=4),
-        ]
+            Attack(
+                "Katana kensei",
+                "1d10",
+                "dex",
+                "melee",
+                damage_type="slashing",
+                properties={"finesse", "versatile"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+            Attack(
+                "Arco largo kensei",
+                "1d8",
+                "dex",
+                "ranged",
+                damage_type="piercing",
+                properties={"ammunition", "two_handed"},
+                range_type=AttackRange.RANGED,
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+        ],
     )
-    apply_class(pj, "monk", "kensei", skills=("acrobatics", "insight"), level=17,
-                kensei_weapons=("Katana kensei", "Arco largo kensei"))
+    apply_class(
+        pj,
+        "monk",
+        "kensei",
+        skills=("acrobatics", "insight"),
+        level=17,
+        kensei_weapons=("Katana kensei", "Arco largo kensei"),
+    )
     return pj
 
 

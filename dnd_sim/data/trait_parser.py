@@ -19,6 +19,7 @@ Formato real de la entrada (dnd5eapi.co, SRD 2014):
      "desc": "If the boar takes 7 damage or less ... instead.",
      "usage": {"type": "recharge after rest", "rest_types": ["short", "long"]}}
 """
+
 from __future__ import annotations
 
 from dataclasses import fields
@@ -26,7 +27,6 @@ from typing import Any
 
 from ..rules.traits import TRAIT_CLASSES, Trait
 from .usage_parser import UnknownUsageError, parse_usage
-
 
 #: Secciones de la ficha donde la API puede traer un rasgo modelable.
 _SECCIONES = ("special_abilities", "reactions")
@@ -86,8 +86,7 @@ def parse_traits(monster_json: dict) -> list[Trait]:
             "desc": str(ability.get("desc") or ""),
         }
         if _declara_uso(clase):
-            kwargs["usage"] = _usage(ability.get("usage"), monster_name,
-                                     nombre)
+            kwargs["usage"] = _usage(ability.get("usage"), monster_name, nombre)
         traits.append(clase(**kwargs))
     return traits
 

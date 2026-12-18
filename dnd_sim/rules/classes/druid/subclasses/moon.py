@@ -6,16 +6,15 @@ Features por nivel:
 - 10: Elemental Wild Shape (gasta 2 usos -> elemental CR 5)
 - 14: Thousand Forms (alter self a voluntad)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from dnd_sim.core.classes import MOON_CIRCLE_FORMS_CR
-from dnd_sim.core.log import log_line as _log_line
-from dnd_sim.rules.spells import hechizo_soportado
-from dnd_sim.rules.spells.caster import PJSpellAction
 from dnd_sim.rules.classes.common import _encadenar_hook
+
 from ..features import DruidFeatures as _DruidFeatures
 
 

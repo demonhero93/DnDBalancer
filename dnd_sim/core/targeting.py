@@ -18,6 +18,7 @@ por terminado en cuanto cae el último de un lado.
 
 Reglas: nunca el propio actor, nunca los aliados, nunca los muertos.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -38,8 +39,9 @@ def _objetivo_enganche(actor: Any, atk: Any) -> Any:
     return None
 
 
-def valid_targets(actor: Any, ctx: Any = None, combatants: Any = None,
-                  enemies: Any = None, atk: Any = None) -> list:
+def valid_targets(
+    actor: Any, ctx: Any = None, combatants: Any = None, enemies: Any = None, atk: Any = None
+) -> list:
     """Objetivos hostiles vivos de ``actor``.
 
     Parámetros

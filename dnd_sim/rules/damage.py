@@ -1,6 +1,8 @@
 """Tipos de daño de D&D 5e y modificadores (resistencia, vulnerabilidad, inmunidad)."""
+
 from __future__ import annotations
 
+import contextlib
 from typing import TYPE_CHECKING, Any
 
 from ..core.enums import DamageType, parse_damage_type  # noqa: F401  (reexport)
@@ -14,9 +16,10 @@ if TYPE_CHECKING:
     from ..model.combatant import Combatant
 
 
-def _is_petrified(target: "Combatant") -> bool:
+def _is_petrified(target: Combatant) -> bool:
     """¿Está el objetivo petrificado (resistencia a todo el daño)?"""
     from .conditions import Condition
+
     conditions = getattr(target, "conditions", None)
     if conditions is None:
         return False
@@ -26,10 +29,14 @@ def _is_petrified(target: "Combatant") -> bool:
         return False
 
 
-def apply_damage_modifiers(amount: int, damage_type: str | DamageType,
-                           target: "Combatant", *,
-                           magical: bool = False,
-                           ignore_resistance: bool = False) -> int:
+def apply_damage_modifiers(
+    amount: int,
+    damage_type: str | DamageType,
+    target: Combatant,
+    *,
+    magical: bool = False,
+    ignore_resistance: bool = False,
+) -> int:
     """Aplica inmunidad, resistencia y vulnerabilidad del objetivo (en ese orden).
 
     ``magical`` dice si el daño es mágico (hechizos, armas mágicas). Los
@@ -91,7 +98,7 @@ class DamageRecorder:
         self.records: list = []
         self._previous: list | None = None
 
-    def __enter__(self) -> "DamageRecorder":
+    def __enter__(self) -> DamageRecorder:
         global DAMAGE_DEALT
         self._previous = DAMAGE_DEALT
         DAMAGE_DEALT = self.records
@@ -103,18 +110,19 @@ class DamageRecorder:
         return False
 
 
-def _notify_damage_dealt(source, target, amount, damage_type,
-                         magical: bool = False) -> None:
+def _notify_damage_dealt(source, target, amount, damage_type, magical: bool = False) -> None:
     """Anota el daño infligido (solo hay coste si hay grabación activa)."""
     if DAMAGE_DEALT is None:
         return
-    DAMAGE_DEALT.append({
-        "source": source,
-        "target": target,
-        "amount": int(amount or 0),
-        "damage_type": damage_type,
-        "magical": bool(magical),
-    })
+    DAMAGE_DEALT.append(
+        {
+            "source": source,
+            "target": target,
+            "amount": int(amount or 0),
+            "damage_type": damage_type,
+            "magical": bool(magical),
+        }
+    )
 
 
 def _notify_damage_taken(target, amount, damage_type, source):
@@ -122,14 +130,19 @@ def _notify_damage_taken(target, amount, damage_type, source):
     if not getattr(target, "can_react", True):
         return
     # 1) Métodos del objetivo.
-    for name in ("on_damage_taken", "damage_taken", "on_take_damage",
-                 "react_damage_taken", "dmg_taken"):
+    for name in (
+        "on_damage_taken",
+        "damage_taken",
+        "on_take_damage",
+        "react_damage_taken",
+        "dmg_taken",
+    ):
         cb = getattr(target, name, None)
         if callable(cb):
             for call in (
-                lambda: cb(source=source, amount=amount, damage_type=damage_type),
-                lambda: cb(amount, damage_type, source),
-                lambda: cb(amount),
+                lambda cb=cb: cb(source=source, amount=amount, damage_type=damage_type),
+                lambda cb=cb: cb(amount, damage_type, source),
+                lambda cb=cb: cb(amount),
             ):
                 try:
                     call()
@@ -143,24 +156,18 @@ def _notify_damage_taken(target, amount, damage_type, source):
         for r in list(getattr(target, attr, []) or []):
             if callable(r):
                 try:
-                    r(source=source, target=target, amount=amount,
-                      damage_type=damage_type)
+                    r(source=source, target=target, amount=amount, damage_type=damage_type)
                 except TypeError:
-                    try:
+                    with contextlib.suppress(Exception):
                         r(amount)
-                    except Exception:
-                        pass
                 except Exception:
                     pass
             elif hasattr(r, "execute"):
-                try:
+                with contextlib.suppress(Exception):
                     r.execute(None)
-                except Exception:
-                    pass
     # 3) Callbacks globales (pueden ser callables o listas).
     callbacks = []
-    for attr in ("DAMAGE_TAKEN", "DAMAGE_TAKEN_CALLBACKS",
-                 "DAMAGE_TAKEN_REACTIONS"):
+    for attr in ("DAMAGE_TAKEN", "DAMAGE_TAKEN_CALLBACKS", "DAMAGE_TAKEN_REACTIONS"):
         obj = globals().get(attr)
         if callable(obj) and not isinstance(obj, (list, tuple, set, dict)):
             callbacks.append(obj)
@@ -170,10 +177,9 @@ def _notify_damage_taken(target, amount, damage_type, source):
         if not callable(cb):
             continue
         for call in (
-            lambda: cb(target=target, source=source, amount=amount,
-                       damage_type=damage_type),
-            lambda: cb(source, target, amount, damage_type),
-            lambda: cb(amount),
+            lambda cb=cb: cb(target=target, source=source, amount=amount, damage_type=damage_type),
+            lambda cb=cb: cb(source, target, amount, damage_type),
+            lambda cb=cb: cb(amount),
         ):
             try:
                 call()
@@ -190,12 +196,20 @@ def _hooks(traits: Any, nombre: str) -> list:
     """Rasgos que sobrescriben ``nombre`` (import perezoso: evita el ciclo
     ``traits`` -> ``damage``; traits.py importa este módulo)."""
     from .traits import hooks
+
     return hooks(traits, nombre)
 
 
-def _salvar_a_cero(target: "Combatant", hp_antes: int, amount: int,
-                   damage_type: Any, source: Any, crit: bool, ctx: Any,
-                   rng: Any) -> None:
+def _salvar_a_cero(
+    target: Combatant,
+    hp_antes: int,
+    amount: int,
+    damage_type: Any,
+    source: Any,
+    crit: bool,
+    ctx: Any,
+    rng: Any,
+) -> None:
     """Aplica (si procede) el hook ``on_reduced_to_zero_hp`` del objetivo.
 
     Se llama justo después de que el daño baje a 0 PV y **antes** de avisar
@@ -218,16 +232,17 @@ def _salvar_a_cero(target: "Combatant", hp_antes: int, amount: int,
     if not traits:
         return
     for rasgo in _hooks(traits, "on_reduced_to_zero_hp"):
-        nuevo = rasgo.on_reduced_to_zero_hp(target, amount, damage_type,
-                                            source, crit=crit, ctx=ctx,
-                                            rng=rng)
+        nuevo = rasgo.on_reduced_to_zero_hp(
+            target, amount, damage_type, source, crit=crit, ctx=ctx, rng=rng
+        )
         if nuevo is not None and int(nuevo) > 0:
             target.hp = int(nuevo)
             return
 
 
-def _mark_dead_if_down(target: "Combatant", *, source: Any = None,
-                       ctx: Any = None, rng: Any = None) -> None:
+def _mark_dead_if_down(
+    target: Combatant, *, source: Any = None, ctx: Any = None, rng: Any = None
+) -> None:
     """Pone el estado de muerto si el objetivo sigue a 0 PV.
 
     Consulta ``target.alive``: un rasgo como Regeneration mantiene a la
@@ -246,21 +261,16 @@ def _mark_dead_if_down(target: "Combatant", *, source: Any = None,
         return
     marca = getattr(target, "mark_dead", None)
     if callable(marca):
-        try:
+        with contextlib.suppress(Exception):
             marca()
-        except Exception:
-            pass
     else:
         # Objetivos duck-typed (fichas de prueba sin la API completa).
-        try:
+        with contextlib.suppress(Exception):
             target.dead = True
-        except Exception:
-            pass
     _avisar_muerte(target, source, ctx, rng)
 
 
-def _avisar_muerte(muerto: "Combatant", source: Any, ctx: Any,
-                   rng: Any) -> None:
+def _avisar_muerte(muerto: Combatant, source: Any, ctx: Any, rng: Any) -> None:
     """Avisa a los rasgos de los demás combatientes de una muerte.
 
     Hook ``on_creature_death``: sin rasgos que lo sobrescriban no hay
@@ -275,11 +285,10 @@ def _avisar_muerte(muerto: "Combatant", source: Any, ctx: Any,
         if not traits:
             continue
         for rasgo in _hooks(traits, "on_creature_death"):
-            rasgo.on_creature_death(muerto, source=source, ctx=ctx,
-                                    rng=rng)
+            rasgo.on_creature_death(muerto, source=source, ctx=ctx, rng=rng)
 
 
-def _absorber_pv_temporales(target: "Combatant", amount: int) -> int:
+def _absorber_pv_temporales(target: Combatant, amount: int) -> int:
     """Fase 1c: gasta los PV temporales del objetivo con el daño recibido.
 
     Regla 5e: el daño baja primero de los PV temporales y solo lo que
@@ -293,15 +302,12 @@ def _absorber_pv_temporales(target: "Combatant", amount: int) -> int:
     if temp <= 0:
         return amount
     absorbido = min(temp, amount)
-    try:
+    with contextlib.suppress(Exception):
         target.temp_hp = temp - absorbido
-    except Exception:
-        pass
     return amount - absorbido
 
 
-def _avisar_ataque_especial_marca(target: "Combatant", source: Any,
-                                  ctx: Any) -> None:
+def _avisar_ataque_especial_marca(target: Combatant, source: Any, ctx: Any) -> None:
     """Unwavering Mark (Cavalier): el marcado daña a un tercero.
 
     Si ``source`` está marcada por un Cavalier vivo y el daño NO va
@@ -310,8 +316,7 @@ def _avisar_ataque_especial_marca(target: "Combatant", source: Any,
     nadie tiene la subclase— el diccionario está vacío y se sale sin
     consultar rasgos ni tirar nada (cero RNG).
     """
-    marcas = getattr(getattr(source, "state", None),
-                     "marca_cavalier", None)
+    marcas = getattr(getattr(source, "state", None), "marca_cavalier", None)
     if not marcas:
         return
     ronda = int(getattr(ctx, "round", 0) or 0)
@@ -321,8 +326,7 @@ def _avisar_ataque_especial_marca(target: "Combatant", source: Any,
             continue  # marca caducada
         if target is ref:
             continue  # dañar al propio Cavalier no arma el ataque
-        if not (getattr(ref, "alive", True)
-                and getattr(ref, "can_act", True)):
+        if not (getattr(ref, "alive", True) and getattr(ref, "can_act", True)):
             continue  # fin anticipado: marcador muerto/incapacitado
         for rasgo in getattr(ref, "traits", None) or ():
             arma = getattr(rasgo, "marcar_ataque_especial", None)
@@ -331,10 +335,17 @@ def _avisar_ataque_especial_marca(target: "Combatant", source: Any,
                 return
 
 
-def inflict_damage(target: "Combatant", amount: int,
-                   damage_type: Any = None, source: Any = None,
-                   ctx: Any = None, *, crit: bool = False,
-                   rng: Any = None, magical: bool = False) -> int:
+def inflict_damage(
+    target: Combatant,
+    amount: int,
+    damage_type: Any = None,
+    source: Any = None,
+    ctx: Any = None,
+    *,
+    crit: bool = False,
+    rng: Any = None,
+    magical: bool = False,
+) -> int:
     """Inflige daño final (ya modificado) al objetivo y dispara reacciones.
 
     Los rasgos del objetivo intervienen en tres momentos (p. ej. el Damage
@@ -381,8 +392,7 @@ def inflict_damage(target: "Combatant", amount: int,
     traits = getattr(target, "traits", None)
     if original > 0 and traits:
         for rasgo in _hooks(traits, "modify_incoming_damage"):
-            nuevo = rasgo.modify_incoming_damage(target, amt, damage_type,
-                                                 source, ctx)
+            nuevo = rasgo.modify_incoming_damage(target, amt, damage_type, source, ctx)
             if nuevo is not None:
                 amt = max(0, int(nuevo))
     # 1b. Mitigación de otros combatientes (Espíritu Guardián): requiere
@@ -393,8 +403,7 @@ def inflict_damage(target: "Combatant", amount: int,
     # cualquier combatiente del contexto (el propio objetivo incluido),
     # justo antes de que toquen los PV (y antes de los PV temporales).
     if original > 0 and amt > 0 and ctx is not None:
-        amt = _proteccion_psionica(target, amt, damage_type, source, ctx,
-                                   rng)
+        amt = _proteccion_psionica(target, amt, damage_type, source, ctx, rng)
     # 1c. PV temporales: absorben lo que sobre antes de tocar los PV
     # normales (lo que se gasta aquí no vuelve a contar como daño a PV).
     if original > 0 and amt > 0:
@@ -411,10 +420,8 @@ def inflict_damage(target: "Combatant", amount: int,
     try:
         target.hp = hp_despues
     except Exception:
-        try:
-            setattr(target, "hp", hp_despues)
-        except Exception:
-            pass
+        with contextlib.suppress(Exception):
+            target.hp = hp_despues
     # PV mínimos (métricas de riesgo de engine.stats): solo el daño baja
     # el contador; curaciones y salvaciones a 0 (Undead Fortitude) lo
     # suben después sin borrar el mínimo ya registrado.
@@ -426,9 +433,8 @@ def inflict_damage(target: "Combatant", amount: int,
     # del final lo marca muerto. Daño desde PV positivos con flag
     # obsoleto = había curado entre medias: se limpia y la resolución
     # normal manda. Sin daño que llegue a PV no se toca nada.
-    if original > 0 and getattr(target, "en_pie_pendiente", False):
-        if hp_antes > 0 or amt > 0:
-            _liberar_turno_extra(target)
+    if original > 0 and getattr(target, "en_pie_pendiente", False) and (hp_antes > 0 or amt > 0):
+        _liberar_turno_extra(target)
     dt = damage_type
     try:
         if dt is not None:
@@ -444,6 +450,7 @@ def inflict_damage(target: "Combatant", amount: int,
     # el flag, no hace nada.
     if original > 0 and amt > 0:
         from .conditions import remove_conditions_ended_by_damage
+
         remove_conditions_ended_by_damage(target, ctx)
     # Unwavering Mark (Cavalier): el marcado causó daño a un tercero →
     # arma el ataque especial de su marcador. Cubre también el daño de
@@ -454,6 +461,7 @@ def inflict_damage(target: "Combatant", amount: int,
         # marca (los ataques ya la rompen al resolverse; esto cubre
         # hechizos y efectos de área).
         from .roll_modifiers import romper_panache
+
         romper_panache(target, source)
     if original > 0 and traits:
         for rasgo in _hooks(traits, "after_damage_taken"):
@@ -467,8 +475,8 @@ def inflict_damage(target: "Combatant", amount: int,
     # (y muerto a 0 PV no tira, arriba ya se resolvió).
     if original > 0 and int(getattr(target, "hp", 0) or 0) > 0:
         from .spells.effects import chequeo_concentracion_al_danio
-        chequeo_concentracion_al_danio(target, original, ctx, rng,
-                                       magical=magical)
+
+        chequeo_concentracion_al_danio(target, original, ctx, rng, magical=magical)
     return amt
 
 

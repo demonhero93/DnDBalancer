@@ -19,8 +19,10 @@ El único RNG propio de la subclase es el ``pick`` de objetivo de
 Insightful Fighting y las tiradas de la prueba enfrentada; crear el
 rasgo no consume RNG.
 """
+
 from __future__ import annotations
 
+import contextlib
 import random
 from dataclasses import dataclass, field
 from typing import Any
@@ -37,10 +39,10 @@ from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from ....checks import skill_check
-from ...common import _contexto, _de
 from ....conditions import Condition
-from ..features import RogueFeatures
 from ....traits.base import Trait
+from ...common import _contexto, _de
+from ..features import RogueFeatures
 
 #: Nivel de Steady Eye (9).
 STEADY_EYE_LEVEL = 9
@@ -103,10 +105,8 @@ class InquisitiveFeatures(Trait):
     def unerring_eye_uses(self) -> int:
         """Usos de Unerring Eye: ``max(1, mod SAB)`` (tabla pura)."""
         wis = 0
-        try:
+        with contextlib.suppress(Exception):
             wis = int(self.owner.abilities.mod("wis"))
-        except Exception:
-            pass
         return unerring_eye_uses(wis)
 
     # --- Insightful Fighting (3) -----------------------------------------
@@ -131,8 +131,9 @@ class InquisitiveFeatures(Trait):
         self.marca = target
         self.marca_hasta = ronda + MARK_ROUNDS - 1
 
-    def modify_check_modifiers(self, mods: Any, target: Any, ability: Any,
-                               skill: Any = None) -> None:
+    def modify_check_modifiers(
+        self, mods: Any, target: Any, ability: Any, skill: Any = None
+    ) -> None:
         """Steady Eye (9): Ventaja en Percepción e Investigación.
 
         El modelo no tiene movimiento, así que «no moverse más de la
@@ -140,8 +141,11 @@ class InquisitiveFeatures(Trait):
         habilidades; ataques, salvaciones y demás pruebas no cambian.
         Sin RNG.
         """
-        if (target is not self.owner or self.level < STEADY_EYE_LEVEL
-                or skill not in ("perception", "investigation")):
+        if (
+            target is not self.owner
+            or self.level < STEADY_EYE_LEVEL
+            or skill not in ("perception", "investigation")
+        ):
             return
         mods.advantage_sources.append("Steady Eye")
 
@@ -154,16 +158,14 @@ class InquisitiveFeatures(Trait):
         """
         return self.marca_activa(ctx, target)
 
-    def dano_ojo_debilidad(self, target: Any, ctx: Any, rng: Any, *,
-                           crit: bool = False) -> int:
+    def dano_ojo_debilidad(self, target: Any, ctx: Any, rng: Any, *, crit: bool = False) -> int:
         """Eye for Weakness (17): 3d6 aparte contra el objetivo marcado.
 
         Solo se llama cuando el Sneak Attack de este ataque ya se aplicó;
         los dados son independientes del pool, no pagan Cunning Strike y
         se duplican en crítico como el resto.
         """
-        if (self.level < EYE_FOR_WEAKNESS_LEVEL
-                or self.owner is None or rng is None):
+        if self.level < EYE_FOR_WEAKNESS_LEVEL or self.owner is None or rng is None:
             return 0
         if not self.marca_activa(ctx, target):
             return 0
@@ -201,21 +203,25 @@ class InquisitiveFeatures(Trait):
             validos.append(otro)
         return validos
 
-    def resolver_insightful_fighting(self, target: Any, ctx: Any,
-                                     rng: Any) -> bool:
+    def resolver_insightful_fighting(self, target: Any, ctx: Any, rng: Any) -> bool:
         """Prueba enfrentada Intuición vs Engaño; empate = fallo."""
         engaño = skill_check(target, "deception", 0, rng, ctx=ctx)
-        insight = skill_check(self.owner, "insight", engaño.total + 1,
-                              rng, ctx=ctx)
+        insight = skill_check(self.owner, "insight", engaño.total + 1, rng, ctx=ctx)
         if not insight.success:
-            _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} falla "
-                           f"Intuición contra {getattr(target, 'name', target)} "
-                           f"({insight.total} vs {engaño.total})")
+            _log_line(
+                ctx,
+                f"{getattr(self.owner, 'name', 'Pícaro')} falla "
+                f"Intuición contra {getattr(target, 'name', target)} "
+                f"({insight.total} vs {engaño.total})",
+            )
             return False
         self.marcar(target, ctx)
-        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
-                       f"{getattr(target, 'name', target)} con Lucha "
-                       f"Perspicaz ({insight.total} vs {engaño.total})")
+        _log_line(
+            ctx,
+            f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
+            f"{getattr(target, 'name', target)} con Lucha "
+            f"Perspicaz ({insight.total} vs {engaño.total})",
+        )
         return True
 
 
@@ -240,8 +246,12 @@ class InsightfulFightingAction(CombatAction):
         actor = getattr(ctx, "actor", None)
         trait = _de(actor, InquisitiveFeatures)
         rng = getattr(ctx, "rng", None)
-        if (trait is None or trait.level < ROGUE_SUBCLASS_LEVEL
-                or rng is None or not trait._objetivos_elegibles(ctx)):
+        if (
+            trait is None
+            or trait.level < ROGUE_SUBCLASS_LEVEL
+            or rng is None
+            or not trait._objetivos_elegibles(ctx)
+        ):
             return False
         return pick(rng, ("no", "si")) == "si"
 
@@ -258,9 +268,9 @@ class InsightfulFightingAction(CombatAction):
         trait.resolver_insightful_fighting(objetivo, context, rng)
 
 
-def apply_inquisitive(pj: Any, level: int | None = None,
-                      rng: random.Random | None = None
-                      ) -> InquisitiveFeatures:
+def apply_inquisitive(
+    pj: Any, level: int | None = None, rng: random.Random | None = None
+) -> InquisitiveFeatures:
     """Aplica la subclase Inquisitive a un PJ Pícaro.
 
     Exige que ``pj`` ya tenga :class:`RogueFeatures`
@@ -271,16 +281,11 @@ def apply_inquisitive(pj: Any, level: int | None = None,
     _ = rng
     rogue = _de(pj, RogueFeatures)
     if rogue is None:
-        raise ValueError(
-            "Primero aplica la clase pícaro con apply_rogue(pj)."
-        )
+        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(
-            f"Inquisitive requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: "
-            f"llegó {lvl}."
-        )
+        raise ValueError(f"Inquisitive requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
     trait = InquisitiveFeatures(name="Inquisitive", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]

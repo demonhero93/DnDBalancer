@@ -1,25 +1,25 @@
 """Tests de tablas puras para Circle of the Wildfire (TCE, adaptado PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.core.classes import (
-    WILDFIRE_CIRCLE_SPELLS,
-    WILDFIRE_SPIRIT_HP_BASE,
-    WILDFIRE_SPIRIT_HP_PER_LEVEL,
-    WILDFIRE_SPIRIT_AC,
-    WILDFIRE_SPIRIT_DURATION_ROUNDS,
-    WILDFIRE_SPIRIT_SUMMON_RANGE,
-    WILDFIRE_SPIRIT_BLAST_RADIUS,
-    WILDFIRE_SPIRIT_BLAST_DAMAGE,
-    ENHANCED_BOND_DIE,
+    BLAZING_REVIVAL_RANGE,
     CAUTERIZING_FLAME_DAMAGE,
     CAUTERIZING_FLAME_RANGE,
-    BLAZING_REVIVAL_RANGE,
-    wildfire_spirit_max_hp,
-    wildfire_spirit_attack_bonus,
     DRUID_SUBCLASS_FEATURE_LEVELS,
     DRUID_SUBCLASS_LEVEL,
+    ENHANCED_BOND_DIE,
+    WILDFIRE_CIRCLE_SPELLS,
+    WILDFIRE_SPIRIT_AC,
+    WILDFIRE_SPIRIT_BLAST_DAMAGE,
+    WILDFIRE_SPIRIT_BLAST_RADIUS,
+    WILDFIRE_SPIRIT_DURATION_ROUNDS,
+    WILDFIRE_SPIRIT_HP_BASE,
+    WILDFIRE_SPIRIT_HP_PER_LEVEL,
+    WILDFIRE_SPIRIT_SUMMON_RANGE,
+    wildfire_spirit_attack_bonus,
+    wildfire_spirit_max_hp,
 )
 
 
@@ -36,9 +36,17 @@ class TestWildfireTablas:
             9: ["flame-strike", "mass-cure-wounds"],
         }
 
-    @pytest.mark.parametrize("level,expected", [
-        (1, 10), (3, 20), (6, 35), (10, 55), (14, 75), (20, 105),
-    ])
+    @pytest.mark.parametrize(
+        "level,expected",
+        [
+            (1, 10),
+            (3, 20),
+            (6, 35),
+            (10, 55),
+            (14, 75),
+            (20, 105),
+        ],
+    )
     def test_spirit_max_hp(self, level, expected):
         """TCE p40: 5 + 5 × nivel de druida."""
         assert wildfire_spirit_max_hp(level) == expected

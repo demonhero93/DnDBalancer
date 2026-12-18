@@ -3,37 +3,32 @@
 Compañero Primal (Land/Sea/Sky) que escala con el nivel del Ranger.
 Actúa en el turno del Ranger (sin iniciativa propia).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
-from .....core.randomness import pick
-from .....model.combatant import Combatant
-from .....model.attack import Attack
-from .....core.enums import AttackRange, DamageType
 from .....core.abilities import Abilities
-from ..features import RangerFeatures
-from ....traits.base import Trait
-from ....traits.defense import _ve_al_atacante
 from .....core.classes.ranger import (
-    PRIMAL_COMPANION_KINDS,
-    PRIMAL_COMPANION_DAMAGE_TYPES,
-    PRIMAL_COMPANION_SIZE,
-    PRIMAL_COMPANION_SPEEDS,
     PRIMAL_COMPANION_ABILITIES,
     PRIMAL_COMPANION_SENSES,
-    primal_companion_max_hp,
+    PRIMAL_COMPANION_SIZE,
+    PRIMAL_COMPANION_SPEEDS,
     primal_companion_ac,
     primal_companion_attack_bonus,
-    primal_companion_spell_save_dc,
     primal_companion_beasts_strike_damage,
-    primal_companion_charge_extra_damage,
+    primal_companion_max_hp,
+    primal_companion_spell_save_dc,
     proficiency_bonus,
 )
-from .....model.actions import CombatAction, ActionType
-
+from .....core.dice import roll_dice
+from .....core.enums import AttackRange, DamageType
+from .....core.randomness import pick
+from .....model.actions import ActionType, CombatAction
+from .....model.attack import Attack
+from .....model.combatant import Combatant
+from ....traits.base import Trait
 
 #: Nombres de visualización por kind
 PRIMAL_COMPANION_NAMES: dict[str, str] = {
@@ -108,12 +103,14 @@ class BeastMasterFeatures(Trait):
         if not self.owner:
             return False
         from .....rules.conditions import Condition
+
         return Condition.INCAPACITATED in getattr(self.owner, "conditions", {})
 
     def _beast_dodges(self, ctx: Any) -> None:
         """La bestia toma la acción Dodge (por defecto)."""
         if ctx and hasattr(ctx, "log"):
-            from ....core.log import log_line as _log_line
+            from dnd_sim.core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.companion.name} esquiva (Dodge por defecto)")
         # Dodge: hasta el inicio de su siguiente turno, ataques contra ella tienen desventaja
         # y tiene ventaja en salvaciones de DEX. Se modela via flags en el combatiente.
@@ -128,12 +125,14 @@ class BeastMasterFeatures(Trait):
         else:
             self._beast_dodges(ctx)
 
-    def on_creature_death(self, muerto: Any, *, source: Any = None,
-                          ctx: Any = None, rng: Any = None) -> None:
+    def on_creature_death(
+        self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Hook: si el Ranger muere, la bestia desaparece del combate."""
         if muerto is self.owner and self.companion is not None:
             if ctx and hasattr(ctx, "log"):
-                from ....core.log import log_line as _log_line
+                from dnd_sim.core.log import log_line as _log_line
+
                 _log_line(ctx, f"  → {self.companion.name} desaparece (su Ranger ha muerto)")
             # Marcar bestia como muerta/retirada
             self.companion.hp = 0
@@ -170,8 +169,12 @@ class BeastMasterFeatures(Trait):
         )
 
         # Habilidades base
-        str_val, dex_val, con_val, int_val, wis_val, cha_val = PRIMAL_COMPANION_ABILITIES[self.beast_kind]
-        abilities = Abilities(str=str_val, dex=dex_val, con=con_val, int=int_val, wis=wis_val, cha=cha_val)
+        str_val, dex_val, con_val, int_val, wis_val, cha_val = PRIMAL_COMPANION_ABILITIES[
+            self.beast_kind
+        ]
+        abilities = Abilities(
+            str=str_val, dex=dex_val, con=con_val, int=int_val, wis=wis_val, cha=cha_val
+        )
 
         # Tamaño
         size = PRIMAL_COMPANION_SIZE[self.beast_kind]
@@ -229,8 +232,12 @@ class BeastMasterFeatures(Trait):
             companion.darkvision = sense_dist
 
         if ctx is not None:
-            from ....core.log import log_line as _log_line
-            _log_line(ctx, f"{ranger.name} invoca a {companion.name} ({self.beast_kind}, daño {self.beast_damage_type})")
+            from dnd_sim.core.log import log_line as _log_line
+
+            _log_line(
+                ctx,
+                f"{ranger.name} invoca a {companion.name} ({self.beast_kind}, daño {self.beast_damage_type})",  # noqa: E501
+            )
 
         return companion
 
@@ -249,13 +256,10 @@ class BeastMasterFeatures(Trait):
         pass
 
     # --- Ordenar a la bestia ---
-    def command_companion(self, ctx: Any = None, use_bonus_action: bool = True) -> bool:
-        """Ordena a la bestia usar Beast's Strike.
-
-        Si use_bonus_action=True: el Ranger gasta su Bonus Action.
-        Si use_bonus_action=False: el Ranger sacrifica un ataque (desde nivel 5).
-        """
+    def command_companion(self, ctx: Any = None) -> bool:
+        """Ordena a la bestia usar Beast's Strike."""
         from .....engine.combat import attack_roll
+
         if self.level < 3 or self.companion is None or not self.companion.alive:
             return False
 
@@ -295,11 +299,11 @@ class BeastMasterFeatures(Trait):
                         )
 
                         # Hunter's Mark extra: primera vez por turno que impacta a criatura marcada
-                        if not self._hunters_mark_extra_done:
-                            # Verificar si el objetivo tiene Hunter's Mark del Ranger
-                            if self._target_has_hunters_mark(target, ctx):
-                                self._apply_hunters_mark_extra(target, ctx)
-                                self._hunters_mark_extra_done = True
+                        if not self._hunters_mark_extra_done and self._target_has_hunters_mark(
+                            target, ctx
+                        ):
+                            self._apply_hunters_mark_extra(target, ctx)
+                            self._hunters_mark_extra_done = True
 
                     break
 
@@ -314,12 +318,14 @@ class BeastMasterFeatures(Trait):
     def _apply_hunters_mark_extra(self, target: Combatant, ctx: Any) -> None:
         """Aplica daño extra de Hunter's Mark (nivel 11)."""
         # Hunter's Mark = 1d6 (o d10 con Foe Slayer). Usar el dado del simulador.
-        from ....core.log import log_line as _log_line
+        from dnd_sim.core.log import log_line as _log_line
+
         extra = roll_dice("1d6", ctx.rng if ctx else None)
         if ctx and hasattr(ctx, "log"):
             _log_line(ctx, f"  → Bestial Fury + Hunter's Mark: +{extra} force")
         # Infligir daño force extra
-        from ....damage import inflict_damage
+        from dnd_sim.rules.damage import inflict_damage
+
         inflict_damage(target, extra, DamageType.FORCE, ctx, attacker=self.companion)
 
     # --- Nivel 7: Exceptional Training ---
@@ -348,7 +354,8 @@ class BeastMasterFeatures(Trait):
             # Help: el siguiente ataque de un aliado contra enemigo al alcance tiene ventaja
             # Reutilizar implementación existente de Help
             if ctx and hasattr(ctx, "log"):
-                from ....core.log import log_line as _log_line
+                from dnd_sim.core.log import log_line as _log_line
+
                 _log_line(ctx, f"  → {self.companion.name} usa Help (Bonus Action)")
             # Marcar que hay Help disponible para aliados
             self.companion.help_granted = True
@@ -361,7 +368,8 @@ class BeastMasterFeatures(Trait):
 
 
 def apply_beast_master(
-    pj: Any, level: int | None = None,
+    pj: Any,
+    level: int | None = None,
     beast_kind: str = "land",
     beast_damage_type: str = "slashing",
 ) -> BeastMasterFeatures:
@@ -406,5 +414,6 @@ def _get_beast_master_trait(actor: Any) -> BeastMasterFeatures | None:
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass
+from . import register_ranger_subclass  # noqa: E402
+
 register_ranger_subclass("beast_master", apply_beast_master)

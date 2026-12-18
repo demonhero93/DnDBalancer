@@ -1,14 +1,25 @@
-﻿"""Métricas de riesgo y percentiles de engine.stats (post-proceso puro)."""
+"""Métricas de riesgo y percentiles de engine.stats (post-proceso puro)."""
+
 from dnd_sim import Abilities, Attack, PlayerCharacter
 from dnd_sim.engine.stats import _percentil, simulate
 
 
 def _duelo():
     return [
-        PlayerCharacter(name="A", max_hp=12, ac=11, abilities=Abilities(str=12),
-                        attacks=[Attack("Golpe", "1d6", ability="str")]),
-        PlayerCharacter(name="B", max_hp=12, ac=11, abilities=Abilities(str=12),
-                        attacks=[Attack("Golpe", "1d6", ability="str")]),
+        PlayerCharacter(
+            name="A",
+            max_hp=12,
+            ac=11,
+            abilities=Abilities(str=12),
+            attacks=[Attack("Golpe", "1d6", ability="str")],
+        ),
+        PlayerCharacter(
+            name="B",
+            max_hp=12,
+            ac=11,
+            abilities=Abilities(str=12),
+            attacks=[Attack("Golpe", "1d6", ability="str")],
+        ),
     ]
 
 
@@ -25,10 +36,7 @@ def test_metricas_de_riesgo_y_percentiles_son_coherentes():
     assert stats["rounds_std"] >= 0
     assert 0.0 <= stats["multi_pj_downed_rate"] <= stats["any_pj_downed_rate"] <= 1.0
     assert set(stats["pj_downed_rate"]) == {"A", "B"}
-    assert (stats["hp_min_frac_p5"]
-            <= stats["hp_min_frac_p10"]
-            <= stats["hp_min_frac_p25"])
+    assert stats["hp_min_frac_p5"] <= stats["hp_min_frac_p10"] <= stats["hp_min_frac_p25"]
     assert 0.0 <= stats["hp_min_frac_p10_by_name"]["A"] <= 1.0
-    assert (stats["rounds_p10"] <= stats["rounds_p50"]
-            <= stats["rounds_p90"] <= stats["rounds_p99"])
+    assert stats["rounds_p10"] <= stats["rounds_p50"] <= stats["rounds_p90"] <= stats["rounds_p99"]
     assert stats["rounds_p99"] <= stats["rounds_max"]

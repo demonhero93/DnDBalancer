@@ -1,29 +1,30 @@
-"""Horizon Walker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de caminante planar.
+"""Horizon Walker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de caminante
+planar.
 
 Nivel 3: Horizon Walker Magic (conjuros extra siempre preparados)
-Nivel 3: Detect Portal (acción, detecta portales a 1 milla)
-Nivel 3: Planar Warrior (bonus action, 1/turno: arma hace daño fuerza + 1d8 fuerza, rango 30 ft si cuerpo a cuerpo)
-Nivel 7: Ethereal Step (bonus action, etherealness sin slot 1/descanso largo, termina al final del turno)
-Nivel 11: Distant Strike (acción de ataque: teletransporta hasta 10 pies antes de cada ataque, si ataca 2+ criaturas distintas, 1 ataque extra vs tercera)
-Nivel 15: Spectral Defense (reacción al ser impactado: resistencia a todo daño hasta inicio de siguiente turno)
+Nivel 3: Detect Portal (acción, detecta portales a 1 milla)  # noqa: E501
+Nivel 3: Planar Warrior (bonus action, 1/turno: arma hace daño fuerza + 1d8 fuerza, rango 30
+ft si cuerpo a cuerpo)
+Nivel 7: Ethereal Step (bonus action, etherealness sin slot 1/descanso largo, termina al final
+del turno)
+Nivel 11: Distant Strike (acción de ataque: teletransporta hasta 10 pies antes de cada ataque,
+si ataca 2+ criaturas distintas, 1 ataque extra vs tercera)
+Nivel 15: Spectral Defense (reacción al ser impactado: resistencia a todo daño hasta inicio de
+siguiente turno)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.dice import roll_dice
-from .....core.randomness import pick
-from .....model.combatant import Combatant
-from .....model.attack import Attack
 from .....core.enums import AttackRange, DamageType
-from ....conditions import Condition
-from ..features import RangerFeatures
+from .....core.randomness import pick
+from .....model.actions import ActionType, CombatAction
+from .....model.attack import Attack
+from .....model.combatant import Combatant
 from ....traits.base import Trait
-from .....core.classes.ranger import proficiency_bonus
-from .....model.actions import CombatAction, ActionType
-from .....core.abilities import Abilities
-
 
 #: Conjuros extra del Horizon Walker por nivel (siempre preparados, no cuentan contra límite)
 HORIZON_WALKER_SPELLS: dict[int, tuple[str, ...]] = {
@@ -107,6 +108,7 @@ class HorizonWalkerFeatures(Trait):
             return False
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.owner.name} usa Detect Portal (detecta portales a 1 milla)")
         return True
 
@@ -119,7 +121,7 @@ class HorizonWalkerFeatures(Trait):
 
     def activate_planar_warrior(self, ctx: Any = None) -> bool:
         """Activa Planar Warrior: el próximo ataque con arma hace daño fuerza + 1d8 fuerza.
-        
+
         Si el arma es de cuerpo a cuerpo, su rango se vuelve 30 ft.
         """
         if not self.can_planar_warrior():
@@ -128,29 +130,34 @@ class HorizonWalkerFeatures(Trait):
         self._planar_warrior_active = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Planar Warrior (próximo ataque: fuerza + 1d8 fuerza, rango 30 ft)")
+
+            _log_line(
+                ctx,
+                f"  → {self.owner.name} usa Planar Warrior (próximo ataque: fuerza + 1d8 fuerza, rango 30 ft)",  # noqa: E501
+            )
         return True
 
     def apply_planar_warrior(self, attack: Attack, target: Combatant, ctx: Any) -> None:
         """Aplica el daño extra de Planar Warrior al ataque."""
         if not self._planar_warrior_active:
             return
-        
+
         # El daño extra es 1d8 fuerza
         extra = roll_dice("1d8", ctx.rng if ctx else None)
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → Planar Warrior: +{extra} fuerza a {target.name}")
-        
+
         # Añadir como daño extra al ataque
         attack.extra_damage = getattr(attack, "extra_damage", []) + [
             (extra, DamageType.FORCE, False)
         ]
-        
+
         # El daño del arma se convierte en fuerza (se maneja en el motor de combate)
         # Para simplificar: marcamos que el ataque hace daño fuerza
         attack.damage_type = DamageType.FORCE
-        
+
         # Resetear para que solo afecte a un ataque
         self._planar_warrior_active = False
 
@@ -162,7 +169,7 @@ class HorizonWalkerFeatures(Trait):
 
     def pre_resolve_attack_range(self, attacker: Any, atk: Any, *, ctx: Any, rng: Any) -> None:
         """Hook: se llama antes de resolver el rango del ataque.
-        
+
         Si Planar Warrior está activo y el arma es de cuerpo a cuerpo,
         cambia el rango a RANGED (30 ft) para este ataque.
         """
@@ -183,7 +190,10 @@ class HorizonWalkerFeatures(Trait):
         self._ethereal_step_used = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Ethereal Step (etherealness hasta final de turno)")
+
+            _log_line(
+                ctx, f"  → {self.owner.name} usa Ethereal Step (etherealness hasta final de turno)"
+            )
         # El motor de combate debería aplicar la condición ETHEREAL
         # Aquí solo marcamos que se usó
         return True
@@ -205,7 +215,7 @@ class HorizonWalkerFeatures(Trait):
 
     def on_distant_strike_attack(self, target: Combatant, ctx: Any = None) -> None:
         """Hook: se llama cuando el Ranger ataca con Distant Strike.
-        
+
         Registra el objetivo atacado para determinar si califica para el ataque extra.
         """
         if not self.can_distant_strike():
@@ -216,7 +226,7 @@ class HorizonWalkerFeatures(Trait):
 
     def can_distant_strike_extra_attack(self) -> bool:
         """Verifica si puede hacer el ataque extra de Distant Strike.
-        
+
         Condición: ha atacado a 2+ criaturas distintas este turno con Distant Strike,
         y no ha usado el ataque extra aún.
         """
@@ -233,7 +243,10 @@ class HorizonWalkerFeatures(Trait):
         self._distant_strike_extra_used = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Distant Strike: ataque extra vs tercera criatura")
+
+            _log_line(
+                ctx, f"  → {self.owner.name} usa Distant Strike: ataque extra vs tercera criatura"
+            )
         return True
 
     # ---------------------------------------------------------------------
@@ -251,6 +264,7 @@ class HorizonWalkerFeatures(Trait):
         self._spectral_defense_active = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.owner.name} usa Spectral Defense (resistencia a todo daño)")
         return True
 
@@ -260,7 +274,7 @@ class HorizonWalkerFeatures(Trait):
 
     def on_attacked(self, attacker: Combatant, ctx: Any = None, rng: Any = None) -> bool:
         """Hook: se llama cuando el Ranger es atacado.
-        
+
         Decide aleatoriamente si usar Spectral Defense (pick uniforme).
         Devuelve True si se usó Spectral Defense.
         """
@@ -391,7 +405,10 @@ def apply_horizon_walker(pj: Any, level: int | None = None) -> HorizonWalkerFeat
 
     # Añadir acciones de combate
     # Nivel 3: Detect Portal (Action), Planar Warrior (Bonus Action)
-    pj.actions = list(getattr(pj, "actions", []) or []) + [DetectPortalAction(), PlanarWarriorAction()]
+    pj.actions = list(getattr(pj, "actions", []) or []) + [
+        DetectPortalAction(),
+        PlanarWarriorAction(),
+    ]
 
     # Nivel 7: Ethereal Step (Bonus Action)
     if lvl >= 7:
@@ -401,5 +418,6 @@ def apply_horizon_walker(pj: Any, level: int | None = None) -> HorizonWalkerFeat
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass
+from . import register_ranger_subclass  # noqa: E402
+
 register_ranger_subclass("horizon_walker", apply_horizon_walker)

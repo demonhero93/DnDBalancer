@@ -69,6 +69,7 @@ Decisiones de simulación documentadas:
   completos); dato de tabla. Reabrir solo si el sim modela más de un
   combate por descanso.
 """
+
 from __future__ import annotations
 
 import random
@@ -90,8 +91,7 @@ from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, apply_condition
 from ....damage import apply_damage_modifiers, inflict_damage
-from ....saves import (SaveDamage, apply_save_damage, registrar_resistencia,
-                       saving_throw)
+from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
 from ....traits.base import AtaqueSustituido, Trait
 from ....usage import ActionUsage, UsageKind
 from .._util import _de
@@ -125,8 +125,7 @@ ARCANE_ARCHER_CANTRIPS: tuple[str, ...] = ("Prestidigitación", "Druidismo")
 
 #: Nombres de arco que Magic Arrow vuelve mágicos (EN y ES, en
 #: minúsculas; misma normalización que ``rules/mastery.py``).
-_ARCOS: frozenset[str] = frozenset(
-    {"arco corto", "arco largo", "shortbow", "longbow"})
+_ARCOS: frozenset[str] = frozenset({"arco corto", "arco largo", "shortbow", "longbow"})
 
 #: RNG con semilla fija para Lore y opciones cuando no pasa ``rng``:
 #: crea el personaje siempre igual (reproducible).
@@ -170,8 +169,7 @@ class ArcaneArcherFeatures(Trait):
     #: Truco aprendido con Lore (dato sin efecto).
     truco: str = ""
     #: Opciones de Arcane Shot conocidas (nombres de :data:`ARCANE_SHOTS`).
-    opciones_conocidas: list[str] = field(
-        default_factory=list, repr=False, compare=False)
+    opciones_conocidas: list[str] = field(default_factory=list, repr=False, compare=False)
     #: Usos de Arcane Shot por descanso (patrón Second Wind).
     arcane_shot_usage: ActionUsage | None = None
     #: ¿Ya se aplicó Arcane Shot en el turno actual? (una vez por turno).
@@ -179,17 +177,14 @@ class ArcaneArcherFeatures(Trait):
     #: Opción de impacto decidida ANTES de la tirada y aún no aplicada:
     #: solo se gasta el uso si el ataque llega a impactar. Se limpia al
     #: empezar el turno (decisión caducada).
-    opcion_pendiente: str | None = field(
-        default=None, repr=False, compare=False)
+    opcion_pendiente: str | None = field(default=None, repr=False, compare=False)
     #: Beguiling Arrow: nombre de la víctima → aliado hechizador. La
     #: borra el propio rasgo cuando el aliado ataca a la víctima.
-    beguiling: dict[str, Any] = field(
-        default_factory=dict, repr=False, compare=False)
+    beguiling: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
     #: Curving Shot: ataque mágico fallado pendiente de re-tirar y
     #: nombre del objetivo que lo falló (para elegir a OTRO enemigo).
     curving_atk: Any = field(default=None, repr=False, compare=False)
-    curving_contra: str | None = field(
-        default=None, repr=False, compare=False)
+    curving_contra: str | None = field(default=None, repr=False, compare=False)
     #: Dueño (para que ``reset`` pueda apagar los flags en el combatiente).
     owner: Any = field(default=None, repr=False, compare=False)
 
@@ -210,9 +205,9 @@ class ArcaneArcherFeatures(Trait):
             self.arcane_shot_usage.reset()
 
     # --- Arcane Shot (3) ------------------------------------------------------
-    def sustituir_ataque(self, attacker: Any, target: Any, atk: Any,
-                         rango: Any, *, ctx: Any = None,
-                         rng: Any = None) -> Any:
+    def sustituir_ataque(
+        self, attacker: Any, target: Any, atk: Any, rango: Any, *, ctx: Any = None, rng: Any = None
+    ) -> Any:
         """Punto ÚNICO de decisión de Arcane Shot, antes de la tirada.
 
         Lo llama el motor en el paso 2b de ``attack_roll`` (duck-typing).
@@ -224,19 +219,20 @@ class ArcaneArcherFeatures(Trait):
         opciones de impacto se guardan en ``opcion_pendiente`` y el uso
         se gasta SOLO al impactar (``extra_attack_damage``).
         """
-        if (attacker is not self.owner
-                or target is None
-                or rango is not AttackRange.RANGED
-                or self.arcane_shot_usage is None
-                or not self.arcane_shot_usage.available
-                or self.shot_used_this_turn
-                or self.opcion_pendiente is not None
-                or rng is None):
+        if (
+            attacker is not self.owner
+            or target is None
+            or rango is not AttackRange.RANGED
+            or self.arcane_shot_usage is None
+            or not self.arcane_shot_usage.available
+            or self.shot_used_this_turn
+            or self.opcion_pendiente is not None
+            or rng is None
+        ):
             return None
         elegibles = valid_targets(self.owner, ctx)
         pool = tuple(
-            o for o in self.opciones_conocidas
-            if o not in ARCANE_SHOTS_SIN_TIRADA or elegibles
+            o for o in self.opciones_conocidas if o not in ARCANE_SHOTS_SIN_TIRADA or elegibles
         )
         if not pool:
             return None  # sin elegibles: cero RNG
@@ -254,10 +250,17 @@ class ArcaneArcherFeatures(Trait):
         self.opcion_pendiente = opcion
         return None
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            *, crit: bool = False, ctx: Any = None,
-                            rng: Any = None,
-                            atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        *,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """Aplica la opción de impacto pendiente al impactar a distancia.
 
         La decisión ya se tomó en ``sustituir_ataque``; aquí solo se
@@ -265,14 +268,16 @@ class ArcaneArcherFeatures(Trait):
         turno, sin rng o ataque a cuerpo a cuerpo → 0 SIN RNG. El daño
         extra se suma al del ataque.
         """
-        if (attacker is not self.owner
-                or target is None
-                or rango is not AttackRange.RANGED
-                or self.opcion_pendiente is None
-                or self.arcane_shot_usage is None
-                or not self.arcane_shot_usage.available
-                or self.shot_used_this_turn
-                or rng is None):
+        if (
+            attacker is not self.owner
+            or target is None
+            or rango is not AttackRange.RANGED
+            or self.opcion_pendiente is None
+            or self.arcane_shot_usage is None
+            or not self.arcane_shot_usage.available
+            or self.shot_used_this_turn
+            or rng is None
+        ):
             return 0
         opcion = self.opcion_pendiente
         self.opcion_pendiente = None
@@ -299,7 +304,8 @@ class ArcaneArcherFeatures(Trait):
         combatientes = getattr(ctx, "combatants", None) or []
         hostil = getattr(self.owner, "is_hostile_to", None)
         aliados = [
-            c for c in combatientes
+            c
+            for c in combatientes
             if c is not self.owner
             and getattr(c, "alive", True)
             and (hostil is None or not hostil(c))
@@ -308,8 +314,7 @@ class ArcaneArcherFeatures(Trait):
             return None
         return pick(rng, aliados)
 
-    def _efecto_de_opcion(self, opcion: str, target: Any, ctx: Any,
-                          rng: Any) -> None:
+    def _efecto_de_opcion(self, opcion: str, target: Any, ctx: Any, rng: Any) -> None:
         """Salvación y condición de la opción elegida (tras el daño).
 
         Cada rama tira con la CD del rasgo; si la salvación se pasa no
@@ -323,8 +328,9 @@ class ArcaneArcherFeatures(Trait):
                 # «Hasta el final de tu siguiente turno» ≈ 2 rondas del
                 # afectado (la duración tickea al fin de SU turno); la
                 # inatacabilidad del objetivo no está modelada (TODO.md).
-                apply_condition(target, Condition.INCAPACITATED, ctx,
-                                source=self.owner, duration_rounds=2)
+                apply_condition(
+                    target, Condition.INCAPACITATED, ctx, source=self.owner, duration_rounds=2
+                )
         elif opcion == "Beguiling Arrow":
             aliado = self._aliado_para_beguiling(ctx, rng)
             if aliado is None:
@@ -333,8 +339,8 @@ class ArcaneArcherFeatures(Trait):
             registrar_resistencia(ctx, target, sr)
             if not sr.success:
                 instancia = apply_condition(
-                    target, Condition.CHARMED, ctx, source=aliado,
-                    duration_rounds=2)
+                    target, Condition.CHARMED, ctx, source=aliado, duration_rounds=2
+                )
                 if instancia is not None:
                     self.beguiling[getattr(target, "name", "")] = aliado
         elif opcion == "Enfeebling Arrow":
@@ -352,31 +358,39 @@ class ArcaneArcherFeatures(Trait):
             if not sr.success:
                 # Solo daño + salvación: la visión a 5 pies no depende
                 # de la distancia por ataque (TODO.md).
-                _log_line(ctx, f"{getattr(target, 'name', target)} no ve "
-                               f"a más de 5 pies (sin efecto de visión)")
+                _log_line(
+                    ctx,
+                    f"{getattr(target, 'name', target)} no ve "
+                    f"a más de 5 pies (sin efecto de visión)",
+                )
         elif opcion == "Bursting Arrow":
             # «Cada criatura a 10 pies» sin posiciones: todos los
             # enemigos vivos del arquero salvo el objetivo (patrón de
             # área del sim: nunca aliados). Sin RNG en la selección y
             # una sola tirada de 2d6 compartida por los vecinos.
-            vecinos = [c for c in valid_targets(self.owner, ctx)
-                       if c is not target and getattr(c, "alive", True)]
+            vecinos = [
+                c
+                for c in valid_targets(self.owner, ctx)
+                if c is not target and getattr(c, "alive", True)
+            ]
             if not vecinos:
                 return
             dado = int(roll_dice("2d6", rng))
             fuerza = parse_damage_type("force")
             for vecino in vecinos:
-                dano = apply_damage_modifiers(dado, fuerza, vecino,
-                                              magical=True)
-                inflict_damage(vecino, dano, fuerza, source=self.owner,
-                               ctx=ctx, rng=rng, magical=True)
-            _log_line(ctx, f"Bursting Arrow: {len(vecinos)} criatura(s) "
-                           f"a 10 pies reciben {dado} de daño de fuerza")
+                dano = apply_damage_modifiers(dado, fuerza, vecino, magical=True)
+                inflict_damage(
+                    vecino, dano, fuerza, source=self.owner, ctx=ctx, rng=rng, magical=True
+                )
+            _log_line(
+                ctx,
+                f"Bursting Arrow: {len(vecinos)} criatura(s) "
+                f"a 10 pies reciben {dado} de daño de fuerza",
+            )
         # Grasping Arrow: solo daño (velocidad/moverse: sin movimiento).
 
     # --- Piercing y Seeking (sin tirada de ataque) ----------------------------
-    def _ejecutar_piercing(self, target: Any, atk: Any, rango: Any,
-                           ctx: Any, rng: Any) -> bool:
+    def _ejecutar_piercing(self, target: Any, atk: Any, rango: Any, ctx: Any, rng: Any) -> bool:
         """Piercing Arrow: línea (sin posiciones) con hasta 3 criaturas.
 
         Objetivos = ``valid_targets`` (mismo convenio de fuego amigo que
@@ -398,12 +412,11 @@ class ArcaneArcherFeatures(Trait):
             elegidos.append(elegido)
             resto = [c for c in resto if c is not elegido]
         self._danar_con_salvacion(
-            "Piercing Arrow", elegidos, target, atk, rango,
-            "piercing", ctx, rng)
+            "Piercing Arrow", elegidos, target, atk, rango, "piercing", ctx, rng
+        )
         return True
 
-    def _ejecutar_seeking(self, target: Any, atk: Any, rango: Any,
-                          ctx: Any, rng: Any) -> bool:
+    def _ejecutar_seeking(self, target: Any, atk: Any, rango: Any, ctx: Any, rng: Any) -> bool:
         """Seeking Arrow: una criatura vista, salvación DES.
 
         «Sabes su ubicación» y «si no hay camino, la flecha desaparece»
@@ -416,14 +429,20 @@ class ArcaneArcherFeatures(Trait):
         self.arcane_shot_usage.spend()
         self.shot_used_this_turn = True
         elegido = pick(rng, elegibles)
-        self._danar_con_salvacion(
-            "Seeking Arrow", [elegido], target, atk, rango,
-            "force", ctx, rng)
+        self._danar_con_salvacion("Seeking Arrow", [elegido], target, atk, rango, "force", ctx, rng)
         return True
 
-    def _danar_con_salvacion(self, opcion: str, elegidos: list, target: Any,
-                             atk: Any, rango: Any, tipo_extra: str,
-                             ctx: Any, rng: Any) -> None:
+    def _danar_con_salvacion(
+        self,
+        opcion: str,
+        elegidos: list,
+        target: Any,
+        atk: Any,
+        rango: Any,
+        tipo_extra: str,
+        ctx: Any,
+        rng: Any,
+    ) -> None:
         """Daño del arma (una tirada) + extra (una tirada) con salvación DES.
 
         Cada objetivo tira su propia salvación con ``apply_save_damage``
@@ -435,30 +454,39 @@ class ArcaneArcherFeatures(Trait):
         """
         # Local: patrón CurvingShotAction (evita ciclo con el motor).
         from .....engine.combat.attack import daño_base_arma
-        arma = daño_base_arma(self.owner, target, atk, rango, crit=False,
-                              ctx=ctx, rng=rng, log=None)
+
+        arma = daño_base_arma(
+            self.owner, target, atk, rango, crit=False, ctx=ctx, rng=rng, log=None
+        )
         dados = "1d6" if self.level < 18 else "2d6"
         extra = int(roll_dice(dados, rng))
         _log_line(ctx, f"Arcane Shot ({opcion}): +{arma + extra} de daño")
         ctx_r = _ctx_con_rng(ctx, rng)
         tipo = parse_damage_type(tipo_extra)
         efecto = SaveDamage(
-            ability="dex", dc=self._cd(), damage="0",
-            damage_type=atk.damage_type, on_success="half",
+            ability="dex",
+            dc=self._cd(),
+            damage="0",
+            damage_type=atk.damage_type,
+            on_success="half",
             magical=bool(getattr(atk, "magical", False)),
         )
         for elegido in elegidos:
-            salida = apply_save_damage(
-                self.owner, elegido, efecto, arma, ctx_r)
+            salida = apply_save_damage(self.owner, elegido, efecto, arma, ctx_r)
             bruto = extra // 2 if salida.save.success else extra
-            final = apply_damage_modifiers(bruto, tipo, elegido,
-                                           magical=True)
-            inflict_damage(elegido, final, tipo, source=self.owner,
-                           ctx=ctx, rng=rng, magical=True)
+            final = apply_damage_modifiers(bruto, tipo, elegido, magical=True)
+            inflict_damage(elegido, final, tipo, source=self.owner, ctx=ctx, rng=rng, magical=True)
 
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                               rango: Any, ctx: Any = None,
-                               rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Beguiling: el hechizo termina si el aliado fuente ataca.
 
         El hook se despacha en cada tirada; sin marcas no hace nada
@@ -474,21 +502,21 @@ class ArcaneArcherFeatures(Trait):
         tracker = getattr(target, "conditions", None)
         if tracker is not None:
             for instancia in list(tracker.instances):
-                if (instancia.condition is Condition.CHARMED
-                        and instancia.source is aliado):
+                if instancia.condition is Condition.CHARMED and instancia.source is aliado:
                     tracker.remove_instance(instancia)
                     _log_line(
                         ctx,
                         f"El hechizo de {getattr(aliado, 'name', aliado)} "
-                        f"sobre {nombre} termina (el aliado ataca)")
+                        f"sobre {nombre} termina (el aliado ataca)",
+                    )
                     break
         self.beguiling.pop(nombre, None)
         return None
 
     # --- Curving Shot (7) -----------------------------------------------------
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
-                          hit: bool, ctx: Any = None,
-                          rng: Any = None) -> None:
+    def after_attack_roll(
+        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Marca el fallo con un arco mágico para poder re-tirar."""
         if self.level < 7 or hit or attacker is not self.owner:
             return None
@@ -506,9 +534,11 @@ class ArcaneArcherFeatures(Trait):
 
 def _otros_enemigos(actor: Any, ctx: Any, contra: str | None) -> list:
     """Enemigos vivos distintos de ``contra`` («60 pies» sin posiciones)."""
-    return [c for c in valid_targets(actor, ctx)
-            if getattr(c, "alive", True)
-            and getattr(c, "name", None) != contra]
+    return [
+        c
+        for c in valid_targets(actor, ctx)
+        if getattr(c, "alive", True) and getattr(c, "name", None) != contra
+    ]
 
 
 class CurvingShotAction(CombatAction):
@@ -541,9 +571,7 @@ class CurvingShotAction(CombatAction):
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return False  # sin RNG el rasgo se abstiene
-        if pick(rng, ("no", "si")) == "no":
-            return False  # decisión aleatoria de re-tirar
-        return True
+        return pick(rng, ("no", "si")) != "no"
 
     def execute(self, context: Any) -> None:
         actor = context.actor
@@ -559,13 +587,14 @@ class CurvingShotAction(CombatAction):
         trait.curving_atk = None
         trait.curving_contra = None
         from .....engine.combat import attack_roll  # local: evita ciclo
+
         log = getattr(context, "log", None)
         attack_roll(actor, objetivo, atk, rng, log, ctx=context)
 
 
-def apply_arcane_archer(pj: Any, level: int | None = None,
-                        arcane_shots: tuple[str, ...] | None = None,
-                        rng: Any = None) -> ArcaneArcherFeatures:
+def apply_arcane_archer(
+    pj: Any, level: int | None = None, arcane_shots: tuple[str, ...] | None = None, rng: Any = None
+) -> ArcaneArcherFeatures:
     """Aplica la subclase Arcane Archer a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -574,9 +603,7 @@ def apply_arcane_archer(pj: Any, level: int | None = None,
     el nivel (o las explícitas del kwarg ``arcane_shots``).
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase guerrero con apply_fighter(pj)."
-        )
+        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     generador = rng if rng is not None else _RNG_CREACION
@@ -595,8 +622,7 @@ def apply_arcane_archer(pj: Any, level: int | None = None,
         invalidas = [s for s in opciones if s not in ARCANE_SHOTS]
         if invalidas:
             raise ValueError(
-                f"{invalidas!r} no es una opción de Arcane Shot: "
-                f"opciones {sorted(ARCANE_SHOTS)}."
+                f"{invalidas!r} no es una opción de Arcane Shot: opciones {sorted(ARCANE_SHOTS)}."
             )
         if len(opciones) != n:
             raise ValueError(
@@ -615,9 +641,7 @@ def apply_arcane_archer(pj: Any, level: int | None = None,
     # Arcane Shot: usos por descanso (0 por debajo del nivel 3 → sin
     # gancho posible; patrón Second Wind).
     usos = arcane_shot_uses(lvl)
-    trait.arcane_shot_usage = (
-        ActionUsage(UsageKind.PER_DAY, uses_max=usos) if usos else None
-    )
+    trait.arcane_shot_usage = ActionUsage(UsageKind.PER_DAY, uses_max=usos) if usos else None
     pj.traits.append(trait)
     if lvl >= 7:
         # Magic Arrow (7): los arcos se vuelven mágicos. Mutación
@@ -631,6 +655,12 @@ def apply_arcane_archer(pj: Any, level: int | None = None,
     return trait
 
 
-__all__ = ["ARCANE_ARCHER_CANTRIPS", "ARCANE_ARCHER_SKILLS", "ARCANE_SHOTS",
-           "ARCANE_SHOTS_SIN_TIRADA", "ArcaneArcherFeatures",
-           "CurvingShotAction", "apply_arcane_archer"]
+__all__ = [
+    "ARCANE_ARCHER_CANTRIPS",
+    "ARCANE_ARCHER_SKILLS",
+    "ARCANE_SHOTS",
+    "ARCANE_SHOTS_SIN_TIRADA",
+    "ArcaneArcherFeatures",
+    "CurvingShotAction",
+    "apply_arcane_archer",
+]

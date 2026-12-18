@@ -1,4 +1,5 @@
 """Base de los rasgos: la clase base y el despacho de hooks."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,9 +14,16 @@ class Trait:
     desc: str = ""
 
     # --- Tiradas -----------------------------------------------------------
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Hook: añade ventaja/desventaja a ``mods`` si el rasgo aplica.
 
         ``mods`` es un :class:`dnd_sim.rules.roll_modifiers.AttackModifiers` y
@@ -31,9 +39,16 @@ class Trait:
         return None
 
     # --- Ventaja/desventaja que este rasgo granta a los ataques de otros ------
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                               rango: Any, ctx: Any = None,
-                               rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Hook: ventaja/desventaja que este rasgo **granta** al ataque de ``attacker``.
 
         Se ejecuta en :func:`dnd_sim.rules.roll_modifiers.attack_modifiers`
@@ -48,9 +63,9 @@ class Trait:
         return None
 
     # --- Daño recibido (fases de dnd_sim.rules.damage.inflict_damage) ------------
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Hook fase 1: ajusta el daño que ``target`` va a recibir.
 
         Recibe la cantidad en curso; devolver ``None`` deja el daño como
@@ -58,8 +73,9 @@ class Trait:
         """
         return None
 
-    def after_damage_taken(self, target: Any, amount: int, damage_type: Any,
-                           source: Any, ctx: Any = None) -> None:
+    def after_damage_taken(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> None:
         """Hook fase 2: efectos tras aplicar el daño.
 
         ``amount`` es el **daño original** que recibió ``target`` (ya
@@ -68,8 +84,7 @@ class Trait:
         return None
 
     # --- Al ser golpeado (hook de dnd_sim.engine.combat.attack_roll) ---------------
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
-                        ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
         """Hook: reacción cuando ``attacker`` **impacta** a ``target``.
 
         Se ejecuta tras el daño, en cada impacto (aunque el daño sea 0 por
@@ -79,9 +94,15 @@ class Trait:
         return None
 
     # --- Al golpear (otro hook de dnd_sim.engine.combat.attack_roll) ---------
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                          ctx: Any = None, atk: Any = None,
-                          damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         """Hook: efecto cuando ``attacker`` (dueño del rasgo) **impacta**.
 
         Espejo de :meth:`after_being_hit` por el lado del atacante: se
@@ -95,8 +116,9 @@ class Trait:
         return None
 
     # --- Aliado impacta con arma (hook para reacciones como Infused Strikes) ---
-    def on_ally_weapon_hit(self, attacker: Any, target: Any, atk: Any,
-                           ctx: Any = None, rng: Any = None) -> None:
+    def on_ally_weapon_hit(
+        self, attacker: Any, target: Any, atk: Any, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Hook: un aliado del dueño del rasgo ha impactado con un ataque con arma.
 
         Se llama en TODOS los combatientes tras un impacto de arma (no hechizo),
@@ -107,9 +129,9 @@ class Trait:
         return None
 
     # --- Tras la tirada de ataque (hook de dnd_sim.engine.combat.attack_roll) -
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
-                          hit: bool, ctx: Any = None,
-                          rng: Any = None) -> None:
+    def after_attack_roll(
+        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Hook: efecto tras resolver una tirada de ataque, acierte o falle.
 
         Se dispara al final de :func:`dnd_sim.engine.combat.attack_roll`,
@@ -141,10 +163,9 @@ class Trait:
         return None
 
     # --- Mitigar daño de otros (hook de dnd_sim.rules.damage) ----------------
-    def reduce_damage_to_allies(self, target: Any, amount: int,
-                                damage_type: Any = None,
-                                source: Any = None,
-                                ctx: Any = None) -> int | None:
+    def reduce_damage_to_allies(
+        self, target: Any, amount: int, damage_type: Any = None, source: Any = None, ctx: Any = None
+    ) -> int | None:
         """Hook: reducir el daño que recibe **otro** combatiente.
 
         Se consulta a los rasgos del resto de combatientes (hace falta
@@ -156,9 +177,16 @@ class Trait:
         """
         return None
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """Hook: daño adicional que ``attacker`` suma a **este** ataque.
 
         Devuelve los PV extra (0 = nada). El motor los suma al daño bruto
@@ -172,9 +200,9 @@ class Trait:
         return 0
 
     # --- Piso de los dados de daño (Great Weapon Fighting) --------------------
-    def damage_dice_upgrades(self, attacker: Any, atk: Any,
-                             rango: Any = None, ctx: Any = None,
-                             rng: Any = None) -> int:
+    def damage_dice_upgrades(
+        self, attacker: Any, atk: Any, rango: Any = None, ctx: Any = None, rng: Any = None
+    ) -> int:
         """Hook: valor mínimo que pueden mostrar los dados de **este** golpe.
 
         Devuelve el piso (0 = sin piso); el motor lo pasa a
@@ -185,8 +213,9 @@ class Trait:
         return 0
 
     # --- Salvaciones -------------------------------------------------------
-    def modify_save_modifiers(self, mods: Any, target: Any,
-                              ability: str, kind: str | None = None) -> None:
+    def modify_save_modifiers(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None
+    ) -> None:
         """Hook: ventaja/desventaja en la salvación ``ability`` de ``target``.
 
         ``mods`` es un :class:`dnd_sim.rules.roll_modifiers.SaveModifiers` y
@@ -199,9 +228,9 @@ class Trait:
         """
         return None
 
-    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
-                             kind: str | None = None,
-                             ctx: Any = None) -> None:
+    def grant_save_modifiers(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
+    ) -> None:
         """Hook: ventaja/desventaja que este rasgo **granta** a la salvación de ``target``.
 
         Se ejecuta en :func:`dnd_sim.rules.roll_modifiers.save_modifiers`
@@ -216,8 +245,7 @@ class Trait:
         return None
 
     # --- Tras fallar una salvación -------------------------------------------
-    def after_failed_save(self, target: Any, ability: str, result: Any,
-                          ctx: Any = None) -> Any:
+    def after_failed_save(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
         """Hook: ``target`` acaba de FALLAR una salvación (o auto-falló).
 
         Se despacha desde :func:`dnd_sim.rules.registrar_resistencia`
@@ -234,8 +262,9 @@ class Trait:
         return None
 
     # --- Pruebas de característica ----------------------------------------
-    def modify_check_modifiers(self, mods: Any, target: Any, ability: str,
-                               skill: str | None = None) -> None:
+    def modify_check_modifiers(
+        self, mods: Any, target: Any, ability: str, skill: str | None = None
+    ) -> None:
         """Hook: ventaja/desventaja en la prueba ``ability`` de ``target``.
 
         ``mods`` es un :class:`dnd_sim.rules.roll_modifiers.CheckModifiers`.
@@ -246,8 +275,7 @@ class Trait:
         """
         return None
 
-    def after_failed_check(self, target: Any, ability: str, result: Any,
-                           ctx: Any = None) -> Any:
+    def after_failed_check(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
         """Hook: ``target`` acaba de FALLAR una prueba de característica.
 
         Se despacha desde :func:`dnd_sim.rules.checks._avisar_fallo_prueba`
@@ -327,10 +355,16 @@ class Trait:
         """
         return False
 
-    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
-                              damage_type: Any = None, source: Any = None,
-                              crit: bool = False, ctx: Any = None,
-                              rng: Any = None) -> int | None:
+    def on_reduced_to_zero_hp(
+        self,
+        owner: Any,
+        amount: int,
+        damage_type: Any = None,
+        source: Any = None,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int | None:
         """Hook: el daño acaba de dejar a ``owner`` a 0 PV; decide ya.
 
         A diferencia de ``survives_at_zero_hp``, que se consulta de forma
@@ -348,8 +382,9 @@ class Trait:
         """
         return None
 
-    def on_creature_death(self, muerto: Any, *, source: Any = None,
-                          ctx: Any = None, rng: Any = None) -> None:
+    def on_creature_death(
+        self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Hook: otra criatura acaba de morir.
 
         Lo llama :func:`dnd_sim.rules.damage.inflict_damage` una sola vez,
@@ -374,9 +409,16 @@ class Trait:
         return []
 
     # --- CA del defensor ----------------------------------------------------
-    def defensive_ac_bonus(self, target: Any, attacker: Any, rango: Any,
-                           total: int | None = None, ca: int | None = None,
-                           ctx: Any = None, rng: Any = None) -> int:
+    def defensive_ac_bonus(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int:
         """Hook: CA extra que ``target`` suma contra **este** ataque.
 
         Solo se le pregunta cuando el ataque iba a impactar y no es
@@ -389,9 +431,16 @@ class Trait:
         """
         return 0
 
-    def defensa_ante_ataque(self, target: Any, attacker: Any, rango: Any,
-                            total: int | None = None, ca: int | None = None,
-                            ctx: Any = None, rng: Any = None) -> Any:
+    def defensa_ante_ataque(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> Any:
         """Hook: defensa de reacción del bando de ``target`` contra un golpe.
 
         Se le pregunta a los rasgos del OBJETIVO y de sus aliados vivos
@@ -406,8 +455,9 @@ class Trait:
         return None
 
     # --- Multiataque (Astral Barrage, etc.) -----------------------------------
-    def modify_multiattack_options(self, actor: Any, chosen: list,
-                                   ctx: Any = None, rng: Any = None) -> list | None:
+    def modify_multiattack_options(
+        self, actor: Any, chosen: list, ctx: Any = None, rng: Any = None
+    ) -> list | None:
         """Hook: permite modificar la alternativa de multiataque elegida.
 
         Se llama justo después de elegir la alternativa en
@@ -428,8 +478,7 @@ class Trait:
         return None
 
     # --- Tras lanzar hechizo (Disciple of Life, Blessed Healer) ---------------
-    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
-                         ctx: Any = None) -> None:
+    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
         """Hook: disparado tras lanzar un hechizo con espacio de nivel >= 1.
 
         Parámetros:

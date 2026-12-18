@@ -1,4 +1,4 @@
-﻿"""Turn Resistance del lich (ventaja en las salvaciones de conversión).
+"""Turn Resistance del lich (ventaja en las salvaciones de conversión).
 
 El rasgo solo sabe una cosa: «advantage on saving throws against any effect
 that turns undead». Por eso la salvación llega marcada con ``kind="turn"``,
@@ -6,12 +6,13 @@ que es como se distingue ese efecto de cualquier otro. Hoy ningún efecto del
 motor convierte (# TODO: Turn Undead), así que el rasgo está cableado de
 punta a punta y probado, pero en reposo.
 """
+
 import json
 import random
 from pathlib import Path
 
-from dnd_sim.data.loader import load_monster
 from dnd_sim.core.dice import RollMode
+from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.roll_modifiers import save_modifiers
 from dnd_sim.rules.saves import saving_throw
 
@@ -20,29 +21,35 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
+
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
 
 
 def _lich(monkeypatch):
     data = _datos("lich")
-    data["special_abilities"] = list(data.get("special_abilities") or []) + [{
-        "name": "Turn Resistance",
-        "desc": ("The lich has advantage on saving throws against any effect "
-                 "that turns undead."),
-        "damage": [],
-    }]
+    data["special_abilities"] = list(data.get("special_abilities") or []) + [
+        {
+            "name": "Turn Resistance",
+            "desc": (
+                "The lich has advantage on saving throws against any effect that turns undead."
+            ),
+            "damage": [],
+        }
+    ]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("lich")
 
 
-from functools import partial
-from helpers import pj
+from functools import partial  # noqa: E402
+
+from helpers import pj  # noqa: E402
 
 _pj = partial(pj, "clerigo")
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
+
 
 def test_el_lich_carga_su_turn_resistance(monkeypatch):
     lich = _lich(monkeypatch)
@@ -52,6 +59,7 @@ def test_el_lich_carga_su_turn_resistance(monkeypatch):
 
 
 # --- Reglas ----------------------------------------------------------------- #
+
 
 def test_da_ventaja_si_la_salvacion_es_de_conversion(monkeypatch):
     lich = _lich(monkeypatch)
@@ -74,18 +82,18 @@ def test_sin_el_tipo_de_efecto_no_aplica(monkeypatch):
 
 def test_solo_afecta_a_las_criaturas_con_el_rasgo():
     assert save_modifiers(_pj(), "wis", kind="turn").mode is RollMode.NORMAL
-    assert saving_throw(_pj(), "wis", 30, random.Random(3),
-                        kind="turn").mode is RollMode.NORMAL
+    assert saving_throw(_pj(), "wis", 30, random.Random(3), kind="turn").mode is RollMode.NORMAL
 
 
 def test_con_ventaja_acierta_mas_que_sin_ella(monkeypatch):
     lich = _lich(monkeypatch)
     dc = 25
     aciertos_ventaja = sum(
-        saving_throw(lich, "wis", dc, random.Random(s), kind="turn").success
-        for s in range(300))
+        saving_throw(lich, "wis", dc, random.Random(s), kind="turn").success for s in range(300)
+    )
     aciertos_normal = sum(
-        saving_throw(lich, "wis", dc, random.Random(s)).success
-        for s in range(300))
+        saving_throw(lich, "wis", dc, random.Random(s)).success for s in range(300)
+    )
     assert aciertos_ventaja > aciertos_normal, (
-        f"ventaja: {aciertos_ventaja} vs normal: {aciertos_normal}")
+        f"ventaja: {aciertos_ventaja} vs normal: {aciertos_normal}"
+    )

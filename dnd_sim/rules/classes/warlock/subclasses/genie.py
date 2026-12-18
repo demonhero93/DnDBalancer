@@ -7,18 +7,16 @@ Rasgos por nivel:
 - Nivel 10: Sanctuary Vessel
 - Nivel 14: Limited Wish
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
 from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
-from ....conditions import Condition, apply_condition
-from ...common import _de, _es_aliado_vivo
-from ..features import WarlockFeatures, _rasgo, _añadir_hechizos_origen
+from ..features import _añadir_hechizos_origen, _rasgo
 
 #: Niveles de activación de los rasgos.
 GENIE_VESSEL_LEVEL = 1
@@ -28,10 +26,10 @@ LIMITED_WISH_LEVEL = 14
 
 #: Tipos de genio y sus propiedades.
 GENIE_KINDS: dict[str, dict] = {
-    "dao":    {"element": "earth", "damage": "bludgeoning", "resistance": "bludgeoning"},
-    "djinni": {"element": "air",   "damage": "thunder",    "resistance": "thunder"},
-    "efreeti": {"element": "fire",  "damage": "fire",      "resistance": "fire"},
-    "marid":  {"element": "water", "damage": "cold",       "resistance": "cold"},
+    "dao": {"element": "earth", "damage": "bludgeoning", "resistance": "bludgeoning"},
+    "djinni": {"element": "air", "damage": "thunder", "resistance": "thunder"},
+    "efreeti": {"element": "fire", "damage": "fire", "resistance": "fire"},
+    "marid": {"element": "water", "damage": "cold", "resistance": "cold"},
 }
 
 #: Hechizos base del genio (siempre preparados).
@@ -121,7 +119,8 @@ class GenieFeatures(Trait):
         if actor is not self.owner:
             return
         # Recargar Elemental Gift uses
-        from ....core.shared import proficiency_bonus
+        from dnd_sim.core.shared import proficiency_bonus
+
         self.elemental_gift_uses_max = proficiency_bonus(self.level)
         self.elemental_gift_uses_current = self.elemental_gift_uses_max
         # Limited Wish: 1d4 long rests para recargar
@@ -141,12 +140,16 @@ class GenieFeatures(Trait):
         # Sanctuary Vessel: aliados en el vessel ganan beneficio de descanso corto en 10 min
         # (en simulación: otorgar PG temporales = nivel + PB a los aliados del vessel)
         if self.level >= SANCTUARY_VESSEL_LEVEL and self.sanctuary_vessel_allies:
-            from ....core.shared import proficiency_bonus
+            from dnd_sim.core.shared import proficiency_bonus
+
             temp_hp = self.level + proficiency_bonus(self.level)
             for ally in self.sanctuary_vessel_allies:
                 if getattr(ally, "alive", True):
                     ally.temp_hp = max(getattr(ally, "temp_hp", 0), temp_hp)
-                    _log_line(ctx, f"Sanctuary Vessel: {ally.name} gana {temp_hp} PG temporales (descanso corto en vessel)")
+                    _log_line(
+                        ctx,
+                        f"Sanctuary Vessel: {ally.name} gana {temp_hp} PG temporales (descanso corto en vessel)",  # noqa: E501
+                    )
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Reinicio por turno."""
@@ -166,7 +169,8 @@ class GenieFeatures(Trait):
 
     def genie_wrath_damage_bonus(self) -> int:
         """Daño extra = bonus de competencia."""
-        from ....core.shared import proficiency_bonus
+        from dnd_sim.core.shared import proficiency_bonus
+
         return proficiency_bonus(self.level)
 
     # --- Elemental Gift (nivel 6) ---
@@ -182,7 +186,10 @@ class GenieFeatures(Trait):
         self.elemental_gift_active = True
         round_num = getattr(ctx, "round", 0)
         self.elemental_gift_ends_round = round_num + 10  # 10 minutos = 10 rondas
-        _log_line(ctx, f"{actor.name} activa Elemental Gift: vuelo 30 ft + resistencia por 10 min (usos restantes: {self.elemental_gift_uses_current})")
+        _log_line(
+            ctx,
+            f"{actor.name} activa Elemental Gift: vuelo 30 ft + resistencia por 10 min (usos restantes: {self.elemental_gift_uses_current})",  # noqa: E501
+        )
         return True
 
     # --- Sanctuary Vessel (nivel 10) ---
@@ -220,7 +227,9 @@ class GenieFeatures(Trait):
     def set_limited_wish_cooldown(self, rng: Any) -> None:
         """Establece cooldown de 1d4 largos descansos."""
         self.limited_wish_available = False
-        self.limited_wish_recharge_roll = roll_dice("1d4", rng).value if hasattr(roll_dice("1d4", rng), "value") else 1
+        self.limited_wish_recharge_roll = (
+            roll_dice("1d4", rng).value if hasattr(roll_dice("1d4", rng), "value") else 1
+        )
 
 
 def _get_genie_trait(actor: Any) -> GenieFeatures | None:
@@ -248,11 +257,12 @@ def _build_genie_expanded_spells(genie_kind: str, level: int) -> list[str]:
 
 def apply_genie(pj, level=None, rng=None, genie_kind="efreeti") -> GenieFeatures:
     """Aplica Genie al PJ (requiere nivel >= 1)."""
-    from ..features import WarlockFeatures, _añadir_hechizos_origen
 
     # Validar genie_kind
     if genie_kind not in GENIE_KINDS:
-        raise ValueError(f"Tipo de genio inválido: {genie_kind}. Válidos: {sorted(GENIE_KINDS.keys())}")
+        raise ValueError(
+            f"Tipo de genio inválido: {genie_kind}. Válidos: {sorted(GENIE_KINDS.keys())}"
+        )
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1
@@ -267,6 +277,7 @@ def apply_genie(pj, level=None, rng=None, genie_kind="efreeti") -> GenieFeatures
 
     # Genie's Vessel (nivel 1): datos del vessel
     from .....core.shared import proficiency_bonus
+
     trait.vessel_ac = rasgo_base.spell_save_dc
     trait.vessel_hp = lvl + proficiency_bonus(lvl)
     trait.genie_wrath_active = True
@@ -286,12 +297,14 @@ def apply_genie(pj, level=None, rng=None, genie_kind="efreeti") -> GenieFeatures
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
+
         spell_list = load_class_spell_list("warlock")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, expanded_spells)
 
     # Resistencia elemental (Elemental Gift, nivel 6)
     if lvl >= ELEMENTAL_GIFT_LEVEL:
         from .....core.enums import DamageType
+
         resistance = GENIE_KINDS.get(genie_kind, {}).get("resistance", "fire")
         pj.resistances.add(DamageType[resistance.upper()])
         _log_line(None, f"{pj.name} gana Elemental Gift: resistencia a {resistance}")

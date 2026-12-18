@@ -1,10 +1,10 @@
 """Tests para Clockwork Soul (Alma Maquinaria) - TCE."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import ClockworkSoulFeatures, apply_clockwork_soul
+from dnd_sim.rules.classes.sorcerer.subclasses import apply_clockwork_soul
 from tests.helpers import pj as make_pj
 
 
@@ -37,7 +37,7 @@ class TestClockworkSoul:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_clockwork_soul(pj, level=5)
         usos_antes = trait.restore_balance_uses
-        
+
         ok = trait.use_restore_balance(pj, None)
         assert ok
         assert trait.restore_balance_uses == usos_antes - 1
@@ -47,7 +47,7 @@ class TestClockworkSoul:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_clockwork_soul(pj, level=5)
         trait.restore_balance_uses = 0
-        
+
         ok = trait.use_restore_balance(pj, None)
         assert not ok
 
@@ -62,7 +62,7 @@ class TestClockworkSoul:
         """activate_trance_of_order marca como usada y activa."""
         pj = _pj_sorcerer_nivel_5()
         trait = apply_clockwork_soul(pj, level=5)
-        
+
         ok = trait.activate_trance_of_order(pj, None)
         assert ok
         assert trait.trance_of_order_active is True
@@ -73,7 +73,7 @@ class TestClockworkSoul:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_clockwork_soul(pj, level=5)
         trait.trance_of_order_active = True
-        
+
         assert trait.trance_of_order_modify_roll(5) == 10
         assert trait.trance_of_order_modify_roll(15) == 15
         assert trait.trance_of_order_modify_roll(10) == 10
@@ -89,8 +89,9 @@ class TestClockworkSoul:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_clockwork_soul(pj, level=6)
         target = make_pj()
-        
+
         import random
+
         rng = random.Random(42)
         ward = trait.create_bastion_ward(pj, target, None, rng)
         assert ward > 0

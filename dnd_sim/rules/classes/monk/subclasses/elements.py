@@ -102,18 +102,13 @@ from .....core.classes.monk import (
     monk_save_dc,
 )
 from .....core.dice import roll_dice
-from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick, sample
-from .....model.actions import ActionType, CombatAction
-from ....area import AreaSaveAction, AreaTargeting, select_area_targets
-from ....conditions import Condition
-from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
-from ....traits.base import Trait
+from .....core.randomness import pick
 from .....core.targeting import valid_targets
-from ..features import MonkFeatures, _rasgo
-from ....damage import apply_damage_modifiers, inflict_damage
-from ...common import _orden_tamano, asignar_maestrias
+from ....area import AreaTargeting, select_area_targets
+from ....saves import SaveDamage, apply_save_damage
+from ....traits.base import Trait
+from ..features import _rasgo
 
 #: Niveles de activación de los rasgos.
 ELEMENTAL_ATTUNEMENT_LEVEL = 3
@@ -131,12 +126,13 @@ ELEMENTAL_BURST_COST = 2
 #: Tipos de daño elementales de la subclase.
 ELEMENTAL_DAMAGE_TYPES: tuple[str, ...] = ("acid", "cold", "fire", "lightning", "thunder")
 
+
 #: Dados de daño para Elemental Burst (3 dados de Artes Marciales).
 def elemental_burst_damage_die(level: int) -> str:
     """Dado de daño del Elemental Burst: 3dX según nivel."""
-    from .....core.classes.monk import martial_arts_die
-    die = martial_arts_die(level).split('d')[-1]
+    die = martial_arts_die(level).split("d")[-1]
     return f"3d{die}"
+
 
 #: Radio de la esfera de Elemental Burst (20 ft).
 ELEMENTAL_BURST_RADIUS = 20
@@ -184,6 +180,9 @@ class ElementsFeatures(Trait):
         if actor is not self.owner:
             return
 
+        # Flag de Empowered Strikes
+        self.empowered_strikes_used_this_turn = False
+
         # Decrementar duración de Attunement
         if self.attunement_active:
             self.attunement_rounds_left -= 1
@@ -222,8 +221,11 @@ class ElementsFeatures(Trait):
         monk.focus_points_current -= ATTUNEMENT_COST
         self.attunement_active = True
         self.attunement_rounds_left = ATTUNEMENT_DURATION_ROUNDS
-        _log_line(ctx, f"{actor.name} activa Elemental Attunement "
-                       f"(1 PF, PF restantes: {monk.focus_points_current})")
+        _log_line(
+            ctx,
+            f"{actor.name} activa Elemental Attunement "
+            f"(1 PF, PF restantes: {monk.focus_points_current})",
+        )
 
     def _terminar_attunement(self, actor: Any, ctx: Any) -> None:
         """Termina Elemental Attunement y revoca resistencia."""
@@ -251,12 +253,12 @@ class ElementsFeatures(Trait):
                 self._revocar_resistencia(actor, ctx)
             self._otorgar_resistencia(actor, ctx, nuevo_tipo)
             self.damage_resistance_type = nuevo_tipo
-            _log_line(ctx, f"{actor.name} Elemental Epitome: resistencia a "
-                           f"{nuevo_tipo}")
+            _log_line(ctx, f"{actor.name} Elemental Epitome: resistencia a {nuevo_tipo}")
 
     def _otorgar_resistencia(self, actor: Any, ctx: Any, damage_type: str) -> None:
         """Concede resistencia al tipo elemental al Monje."""
         from ....damage import parse_damage_type
+
         tipo = parse_damage_type(damage_type)
         actor.resistances = set(actor.resistances or set()) | {tipo}
 
@@ -265,6 +267,7 @@ class ElementsFeatures(Trait):
         if self.damage_resistance_type is None:
             return
         from ....damage import parse_damage_type
+
         tipo = parse_damage_type(self.damage_resistance_type)
         actor.resistances = set(actor.resistances or set()) - {tipo}
         self.damage_resistance_type = None
@@ -301,8 +304,11 @@ class ElementsFeatures(Trait):
         dc = monk_save_dc(self.level, actor.abilities.mod("wis"))
         die_str = elemental_burst_damage_die(self.level)  # p.ej. "3d8"
 
-        _log_line(ctx, f"{actor.name} usa Elemental Burst ({damage_type}, "
-                       f"{die_str}, 2 PF, PF restantes: {monk.focus_points_current})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Elemental Burst ({damage_type}, "
+            f"{die_str}, 2 PF, PF restantes: {monk.focus_points_current})",
+        )
 
         # Crear efecto de salvación
         effect = SaveDamage(
@@ -322,32 +328,44 @@ class ElementsFeatures(Trait):
 
         targets = select_area_targets(actor, ctx, targeting)
 
-        _log_line(ctx, f"  Esfera {damage_type} ({die_str}): {len(targets)} "
-                       f"de {len(pool)} objetivo(s)")
+        _log_line(
+            ctx, f"  Esfera {damage_type} ({die_str}): {len(targets)} de {len(pool)} objetivo(s)"
+        )
 
         for target in targets:
             outcome = apply_save_damage(actor, target, effect, raw_damage, ctx)
             sr = outcome.save
             roll_value = sr.total - sr.bonus
             from ....saves import _outcome_tag
+
             tag = _outcome_tag(sr, effect.on_success)
             mode_str = ""
             if sr.mode.value == "advantage":
                 mode_str = f" (ventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
             elif sr.mode.value == "disadvantage":
                 mode_str = f" (desventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
-            _log_line(ctx,
-                      f"  {target.name}: salvación DEX {roll_value}{mode_str}"
-                      f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
-                      f"{'éxito' if sr.success else 'fallo'}, "
-                      f"daño base {outcome.rolled_damage} -> "
-                      f"{outcome.damage_after_save} ({tag}), "
-                      f"daño final {outcome.final_damage}")
+            _log_line(
+                ctx,
+                f"  {target.name}: salvación DEX {roll_value}{mode_str}"
+                f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
+                f"{'éxito' if sr.success else 'fallo'}, "
+                f"daño base {outcome.rolled_damage} -> "
+                f"{outcome.damage_after_save} ({tag}), "
+                f"daño final {outcome.final_damage}",
+            )
 
     # --- Empowered Strikes de la subclase (nivel 17) ---
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        *,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """Elemental Epitome - Empowered Strikes (nivel 17):
         Una vez por turno propio, al impactar con un golpe sin armas,
         1 dado AM extra del mismo tipo que el daño del golpe.
@@ -367,31 +385,8 @@ class ElementsFeatures(Trait):
             return 0
 
         self.empowered_strikes_used_this_turn = True
-        from .....core.classes.monk import martial_arts_die
         die_str = martial_arts_die(self.level)
         return int(roll_dice(die_str, rng, crit=crit))
-
-    # --- Hook para resetear flag de Empowered Strikes ---
-    def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
-        """Al inicio del turno propio: resetear flag de Empowered Strikes."""
-        if actor is not self.owner:
-            return
-        # Flag de Empowered Strikes
-        self.empowered_strikes_used_this_turn = False
-
-        # Decrementar Attunement (se llama después)
-        if self.attunement_active:
-            self.attunement_rounds_left -= 1
-            if self.attunement_rounds_left <= 0:
-                self._terminar_attunement(actor, ctx)
-                return
-
-        # Elemental Epitome - Damage Resistance
-        if self.elemental_epitome and self.attunement_active:
-            self._elegir_resistencia_elemental(actor, ctx)
-
-        # Intentar activar Attunement
-        self._maybe_activate_attunement(actor, ctx)
 
     # --- Hook para reacciones (si se usa la reacción en Deflect Attacks, etc.) ---
     def on_any_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -399,8 +394,7 @@ class ElementsFeatures(Trait):
         pass
 
 
-def apply_elements(pj: Any, level: int | None = None,
-                   rng: Any = None) -> ElementsFeatures:
+def apply_elements(pj: Any, level: int | None = None, rng: Any = None) -> ElementsFeatures:
     """Aplica Warrior of the Elements a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -415,8 +409,7 @@ def apply_elements(pj: Any, level: int | None = None,
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < ELEMENTAL_ATTUNEMENT_LEVEL:
         raise ValueError(
-            f"Warrior of the Elements requiere nivel >= {ELEMENTAL_ATTUNEMENT_LEVEL}: "
-            f"llegó {lvl}."
+            f"Warrior of the Elements requiere nivel >= {ELEMENTAL_ATTUNEMENT_LEVEL}: llegó {lvl}."
         )
     rasgo = ElementsFeatures(name="Warrior of the Elements", level=lvl)
     rasgo.owner = pj

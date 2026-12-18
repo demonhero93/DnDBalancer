@@ -37,9 +37,11 @@ Registro: clave ``"rune_knight"`` en ``fighter/__init__.py``. Ver
 ``TODO.md`` (plan «Rune Knight») y las entradas de
 ``PASOS-ANTERIORES.txt``.
 """
+
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from ......core.classes import (
     MAX_LEVEL,
@@ -60,10 +62,13 @@ from .features import RuneKnightFeatures
 #: Creación reproducible (patrón de todas las subclases de Fighter).
 _RNG_CREACION = random.Random(0)
 
-def apply_rune_knight(pj: Any, level: int | None = None,
-                      runes: tuple[str, ...] | None = None,
-                      rng: random.Random | None = None
-                      ) -> RuneKnightFeatures:
+
+def apply_rune_knight(
+    pj: Any,
+    level: int | None = None,
+    runes: tuple[str, ...] | None = None,
+    rng: random.Random | None = None,
+) -> RuneKnightFeatures:
     """Aplica la subclase Rune Knight a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -74,15 +79,11 @@ def apply_rune_knight(pj: Any, level: int | None = None,
     reproducible.
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase guerrero con apply_fighter(pj)."
-        )
+        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(
-            f"Rune Knight requiere nivel >= 3: llegó {lvl}."
-        )
+        raise ValueError(f"Rune Knight requiere nivel >= 3: llegó {lvl}.")
     generador = rng if rng is not None else _RNG_CREACION
 
     # Runas conocidas: N del pool (sample) o las explícitas.
@@ -94,13 +95,11 @@ def apply_rune_knight(pj: Any, level: int | None = None,
         invalidas = [r for r in elegidas if r not in RUNES]
         if invalidas:
             raise ValueError(
-                f"{invalidas!r} no es una runa de Rune Knight: "
-                f"opciones {sorted(RUNES)}."
+                f"{invalidas!r} no es una runa de Rune Knight: opciones {sorted(RUNES)}."
             )
         if len(elegidas) != n:
             raise ValueError(
-                f"se esperaban {n} runas para el nivel {lvl} y "
-                f"llegaron {len(elegidas)}."
+                f"se esperaban {n} runas para el nivel {lvl} y llegaron {len(elegidas)}."
             )
 
     # Pasivo de Hill: resistencia permanente a veneno (solo si se
@@ -130,5 +129,4 @@ def apply_rune_knight(pj: Any, level: int | None = None,
     return trait
 
 
-__all__ = ["GiantsMightAction", "RuneInvokeAction", "RuneKnightFeatures",
-           "apply_rune_knight"]
+__all__ = ["GiantsMightAction", "RuneInvokeAction", "RuneKnightFeatures", "apply_rune_knight"]

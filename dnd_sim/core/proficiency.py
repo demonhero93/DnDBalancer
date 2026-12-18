@@ -8,6 +8,7 @@ Regla 5e (PHB, «Using Ability Scores»): el bono de competencia de un PJ
 depende **solo** de su nivel total; el de un monstruo, de su CR (y lo
 trae la ficha en ``proficiency_bonus``).
 """
+
 from __future__ import annotations
 
 # Nivel mínimo y máximo admitidos para un PJ (la tabla no sale de 1..20).

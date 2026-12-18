@@ -1,13 +1,11 @@
 """Tests del alta y los datos del Thief (Pícaro, PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.rogue import apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses.thief import (
-    ThiefFeatures, apply_thief)
-
+from dnd_sim.rules.classes.rogue.subclasses.thief import ThiefFeatures, apply_thief
 from helpers import RngExplota, pj_picaro
 
 

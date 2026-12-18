@@ -1,18 +1,20 @@
 """Tests para la subclase Escuela de Encantamiento (PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
     apply_wizard,
 )
 from dnd_sim.rules.classes.wizard.subclasses import (
-    EnchantmentFeatures, apply_enchantment,
+    EnchantmentFeatures,
+    apply_enchantment,
 )
-from dnd_sim.data.class_spells import load_class_spell_list
-from tests.helpers import pj as make_pj, _firmas
+from tests.helpers import _firmas
+from tests.helpers import pj as make_pj
 
 
 # Fixture compartida: lista de hechizos wizard
@@ -58,13 +60,15 @@ class TestEnchantmentRegistration:
 
         apply_enchantment(pj, level=5, lista=wizard_lista)
 
-        assert hasattr(base, "modify_incoming_damage") or \
-               hasattr(base, "grant_ability_check_bonus") or \
-               hasattr(base, "grant_save_advantage") or \
-               hasattr(base, "grant_ac_modifiers") or \
-               hasattr(base, "grant_save_bonus") or \
-               hasattr(base, "after_spell_cast") or \
-               hasattr(base, "after_dealing_hit")
+        assert (
+            hasattr(base, "modify_incoming_damage")
+            or hasattr(base, "grant_ability_check_bonus")
+            or hasattr(base, "grant_save_advantage")
+            or hasattr(base, "grant_ac_modifiers")
+            or hasattr(base, "grant_save_bonus")
+            or hasattr(base, "after_spell_cast")
+            or hasattr(base, "after_dealing_hit")
+        )
 
 
 class TestEnchantmentSchool:
@@ -85,10 +89,10 @@ class TestApplyClassEnchantment:
         """apply_class('wizard', 'enchantment') == apply_wizard + apply_enchantment."""
         a = make_pj()
         b = make_pj()
-        apply_class(a, "wizard", "enchantment", level=5, lista=wizard_lista,
-                    skills=("arcana", "history"))
-        apply_wizard(b, level=5, lista=wizard_lista,
-                     skills=("arcana", "history"))
+        apply_class(
+            a, "wizard", "enchantment", level=5, lista=wizard_lista, skills=("arcana", "history")
+        )
+        apply_wizard(b, level=5, lista=wizard_lista, skills=("arcana", "history"))
         apply_enchantment(b, level=5, lista=wizard_lista)
 
         assert _firmas(a) == _firmas(b)

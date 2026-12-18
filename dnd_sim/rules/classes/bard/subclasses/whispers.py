@@ -8,27 +8,26 @@ Rasgos:
 - Nivel 14: Shadow Lore (acción, gasta inspiración, 1 criatura 30ft
            Wis save -> charmed 8h, obedece órdenes no suicidas)
 """
+
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from ....traits.base import Trait
-from ....conditions import Condition, apply_condition
-from ...common import _de
-from .....core.dice import roll_dice
-from ....saves import saving_throw
 from .....core.classes.bard import (
+    SHADOW_LORE_DURATION_ROUNDS,
     psychic_blades_die,
     shadow_lore_save_dc,
-    SHADOW_LORE_DURATION_ROUNDS,
-    bardic_inspiration_die,
 )
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_void
+from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from ....conditions import Condition, apply_condition
+from ....saves import saving_throw
+from ....traits.base import Trait
+from ...common import _de
 from ..features import BardFeatures
+from ..utils import chain_hook, chain_hook_void
 
 
 @dataclass
@@ -58,14 +57,12 @@ class WhispersFeatures(Trait):
         self.shadow_lore_used = False
 
     # --- Psychic Blades (nivel 3) ---
-    def psychic_blades_damage(self, attacker: Any, target: Any, rng: Any,
-                               ctx: Any) -> int:
+    def psychic_blades_damage(self, attacker: Any, target: Any, rng: Any, ctx: Any) -> int:
         """Añade daño psíquico tras impactar (bonus action implícita).
 
         Returns:
             Daño psíquico extra aplicado (0 si no se usa).
         """
-        from ..features import BardFeatures
         rasgo = _de(self.owner, BardFeatures)
         if not self.psychic_blades or rasgo is None:
             return 0
@@ -75,11 +72,14 @@ class WhispersFeatures(Trait):
         if pick(rng, ("no", "si")) == "no":
             return 0
 
-        die = psychic_blades_die(rasgo.level) if hasattr(rasgo, 'level') else "1d6"
+        die = psychic_blades_die(rasgo.level) if hasattr(rasgo, "level") else "1d6"
         extra = roll_dice(die, rng)
         rasgo.bardic_inspiration_current -= 1
-        _log_line(ctx, f"{self.owner.name} usa Psychic Blades: +{extra} psychic "
-                       f"(usos restantes: {rasgo.bardic_inspiration_current})")
+        _log_line(
+            ctx,
+            f"{self.owner.name} usa Psychic Blades: +{extra} psychic "
+            f"(usos restantes: {rasgo.bardic_inspiration_current})",
+        )
         return extra
 
     # --- Words of Terror (nivel 3) ---
@@ -105,7 +105,6 @@ class WhispersFeatures(Trait):
         Returns:
             True si el objetivo falla la save y queda charmed.
         """
-        from ..features import BardFeatures
         if not self.can_use_shadow_lore():
             return False
         if rng is None:
@@ -117,7 +116,9 @@ class WhispersFeatures(Trait):
             return False
 
         # Wisdom save
-        dc = shadow_lore_save_dc(self.level, actor.abilities.mod("cha") if hasattr(actor, "abilities") else 0)
+        dc = shadow_lore_save_dc(
+            self.level, actor.abilities.mod("cha") if hasattr(actor, "abilities") else 0
+        )
         save_result = saving_throw(target, "wis", dc, rng)
         if save_result.success:
             _log_line(ctx, f"{self.owner.name} Shadow Lore: {target.name} save éxito (DC {dc})")
@@ -127,8 +128,11 @@ class WhispersFeatures(Trait):
         rasgo.bardic_inspiration_current -= 1
         self.shadow_lore_used = True
         apply_condition(target, Condition.CHARMED, SHADOW_LORE_DURATION_ROUNDS, source=actor)
-        _log_line(ctx, f"{self.owner.name} Shadow Lore: {target.name} CHARMED 8h "
-                       f"(gasta inspiración, usos restantes: {rasgo.bardic_inspiration_current})")
+        _log_line(
+            ctx,
+            f"{self.owner.name} Shadow Lore: {target.name} CHARMED 8h "
+            f"(gasta inspiración, usos restantes: {rasgo.bardic_inspiration_current})",
+        )
         return True
 
 
@@ -141,7 +145,6 @@ def _rasgo(actor: Any) -> WhispersFeatures | None:
 
 def apply_whispers(pj, level=None, rng=None) -> WhispersFeatures:
     """Aplica College of Whispers al PJ (requiere nivel >= 3)."""
-    from ..features import BardFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3

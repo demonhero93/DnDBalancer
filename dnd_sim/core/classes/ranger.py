@@ -5,10 +5,18 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
+
 from __future__ import annotations
 
-from ..shared import clamp, channel_nature_uses, half_caster_prepared_spells, extra_attacks_standard, proficiency_bonus
+from typing import Any
 
+from ..shared import (
+    channel_nature_uses,
+    clamp,
+    extra_attacks_standard,
+    half_caster_prepared_spells,
+    proficiency_bonus,
+)
 from .third_caster import (
     RANGER_HALF_CASTER_CANTRIPS,
     RANGER_HALF_CASTER_PREPARED,
@@ -40,6 +48,7 @@ RANGER_SKILLS: tuple[str, ...] = (
     "survival",
 )
 
+
 #: Hechizos preparados de nivel 1+ por nivel (half caster, nivel 2+).
 def ranger_prepared_spells(level: int) -> int:
     """Hechizos preparados según tabla PHB 2024 (half caster)."""
@@ -69,6 +78,7 @@ RANGER_SPELL_SLOTS: dict[int, tuple[int, ...]] = {
     19: (4, 3, 3, 3, 2),
     20: (4, 3, 3, 3, 2),
 }
+
 
 #: Golpes de la acción Atacar del Ranger (1/2/3 en 1/5/11/20).
 def ranger_extra_attacks_for(level: int) -> int:
@@ -108,6 +118,7 @@ RANGER_STYLES: tuple[str, ...] = (
     "Dueling",
     "Two-Weapon Fighting",
 )
+
 
 #: Factory para SpellcastingDef del Ranger (half caster, WIS, lista ranger).
 def make_ranger_spellcasting_def(
@@ -196,9 +207,7 @@ def primal_companion_spell_save_dc(ranger_pb: int, ranger_wis_mod: int) -> int:
     return 8 + ranger_pb + ranger_wis_mod
 
 
-def primal_companion_beasts_strike_damage(
-    kind: str, ranger_wis_mod: int, damage_type: str
-) -> str:
+def primal_companion_beasts_strike_damage(kind: str, ranger_wis_mod: int, damage_type: str) -> str:
     """Cadena de daño para Beast's Strike.
 
     Land: 1d8 + 2 + mod SAB (tipo elegido: bludgeoning/piercing/slashing)
@@ -268,7 +277,7 @@ def drake_companion_bite_base_damage(ranger_pb: int) -> str:
 
 def drake_companion_essence_dice(ranger_level: int) -> str:
     """Dados extra de daño de esencia del Bite por nivel.
-    
+
     Nivel 3-6: 0
     Nivel 7-14: 1d6
     Nivel 15+: 2d6
@@ -283,7 +292,7 @@ def drake_companion_essence_dice(ranger_level: int) -> str:
 
 def drake_companion_size(ranger_level: int) -> str:
     """Tamaño del Drake por nivel.
-    
+
     Nivel 3-6: Small
     Nivel 7-14: Medium
     Nivel 15+: Large
@@ -298,7 +307,7 @@ def drake_companion_size(ranger_level: int) -> str:
 
 def drake_companion_breath_dice(ranger_level: int) -> str:
     """Dados del aliento del Drake (Drake's Breath, nivel 11+).
-    
+
     Nivel 11-14: 8d6
     Nivel 15+: 10d6
     """

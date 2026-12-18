@@ -3,6 +3,7 @@
 Las clases importan aquí solo operaciones comunes sobre traits, contexto,
 tamaño y combatientes; el módulo no depende de Barbarian ni de Fighter.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -56,16 +57,15 @@ def _es_aliado_vivo(owner: Any, criatura: Any) -> bool:
     if not getattr(criatura, "alive", True):
         return False
     hostil = getattr(owner, "is_hostile_to", None)
-    if hostil is not None and hostil(criatura):
-        return False
-    return True
+    return not (hostil is not None and hostil(criatura))
 
 
 def _armas_propias(criatura: Any) -> tuple:
     """Armas propias: attacks, o weapons junto a dynamic_weapons."""
     ataques = list(getattr(criatura, "attacks", None) or []) or (
         list(getattr(criatura, "weapons", None) or [])
-        + list(getattr(criatura, "dynamic_weapons", None) or []))
+        + list(getattr(criatura, "dynamic_weapons", None) or [])
+    )
     return tuple(ataques)
 
 
@@ -79,14 +79,12 @@ def asignar_maestrias(pj: Any, rng: Any, cantidad: int) -> list[str]:
     nombre fuera de la tabla queda sin maestría y sin error. Devuelve los
     nombres elegidos (orden de la selección).
     """
-    pool = (list(getattr(pj, "weapons", None) or [])
-            or list(getattr(pj, "attacks", None) or []))
+    pool = list(getattr(pj, "weapons", None) or []) or list(getattr(pj, "attacks", None) or [])
     if int(cantidad) <= 0 or not pool:
         return []
     elegidas = [atk.name for atk in sample(rng, pool, cantidad)]
     nombres = set(elegidas)
-    for lista in (getattr(pj, "attacks", None),
-                  getattr(pj, "weapons", None)):
+    for lista in (getattr(pj, "attacks", None), getattr(pj, "weapons", None)):
         for atk in lista or ():
             clave = maestria_de(atk.name)
             if clave and atk.name in nombres:
@@ -147,6 +145,7 @@ def _encadenar_hooks(
                     if res is not None:
                         return res
                 return dh(*args, **kwargs)
+
             return encadenado
 
         def make_accumulate(orig, dh=domain_hook):
@@ -154,6 +153,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 dh(*args, **kwargs)
+
             return encadenado
 
         def make_modify(orig, dh=domain_hook):
@@ -166,6 +166,7 @@ def _encadenar_hooks(
                     if val2 is not None:
                         amount = val2
                 return amount
+
             return encadenado
 
         def make_chain(orig, dh=domain_hook):
@@ -173,6 +174,7 @@ def _encadenar_hooks(
                 if orig:
                     orig(*args, **kwargs)
                 dh(*args, **kwargs)
+
             return encadenado
 
         if mode == "short_circuit":

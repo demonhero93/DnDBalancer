@@ -1,4 +1,5 @@
-"""Gloom Stalker (Ranger, Xanathar's Guide to Everything / PHB 2024) – Subclase de acecho en la oscuridad.
+"""Gloom Stalker (Ranger, Xanathar's Guide to Everything /
+PHB 2024) – Subclase de acecho en la oscuridad.
 
 Nivel 3: Gloom Stalker Magic (conjuros extra siempre preparados)
 Nivel 3: Dread Ambusher (bonus iniciativa, ataque extra en primer turno, +PB daño, +10 ft velocidad)
@@ -7,23 +8,16 @@ Nivel 7: Iron Mind (competencia en Sabiduría o ventaja si ya la tiene)
 Nivel 11: Stalker's Flurry (una vez por turno, si fallas un ataque, haces otro)
 Nivel 15: Shadowy Dodge (reacción: imponer desventaja a ataque contra ti)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
+from .....core.classes.ranger import proficiency_bonus
 from .....core.randomness import pick
 from .....model.combatant import Combatant
-from .....model.attack import Attack
-from .....core.enums import AttackRange, DamageType
-from ....conditions import Condition
-from ..features import RangerFeatures
 from ....traits.base import Trait
-from .....core.classes.ranger import proficiency_bonus
-from .....model.actions import CombatAction, ActionType
-from .....core.abilities import Abilities
-
 
 #: Conjuros extra del Gloom Stalker por nivel (siempre preparados, no cuentan contra límite)
 GLOOM_STALKER_SPELLS: dict[int, tuple[str, ...]] = {
@@ -96,9 +90,7 @@ class GloomStalkerFeatures(Trait):
         """Verifica si puede hacer el ataque extra de Dread Ambusher (primer turno, 1 vez)."""
         if self.level < 3 or not self._first_turn:
             return False
-        if self._dread_ambusher_used:
-            return False
-        return True
+        return not self._dread_ambusher_used
 
     def dread_ambusher_extra_damage(self) -> int:
         """Daño extra del ataque de Dread Ambusher: bono de competencia."""
@@ -152,13 +144,11 @@ class GloomStalkerFeatures(Trait):
         """Verifica si Stalker's Flurry puede usarse (una vez por turno, tras fallo)."""
         if self.level < 11:
             return False
-        if self._stalkers_flurry_used:
-            return False
-        return True
+        return not self._stalkers_flurry_used
 
     def on_attack_miss(self, ctx: Any = None) -> bool:
         """Hook: se llama cuando el Ranger falla un ataque.
-        
+
         Si Stalker's Flurry está disponible, permite hacer otro ataque.
         Devuelve True si se activó Stalker's Flurry.
         """
@@ -167,7 +157,10 @@ class GloomStalkerFeatures(Trait):
         self._stalkers_flurry_used = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-            _log_line(ctx, f"  → {self.owner.name} usa Stalker's Flurry (ataque adicional tras fallo)")
+
+            _log_line(
+                ctx, f"  → {self.owner.name} usa Stalker's Flurry (ataque adicional tras fallo)"
+            )
         return True
 
     # ---------------------------------------------------------------------
@@ -177,9 +170,7 @@ class GloomStalkerFeatures(Trait):
         """Verifica si Shadowy Dodge puede usarse (reacción, 1/turno)."""
         if self.level < 15:
             return False
-        if self._shadowy_dodge_used:
-            return False
-        return True
+        return not self._shadowy_dodge_used
 
     def use_shadowy_dodge(self, ctx: Any = None) -> bool:
         """Usa Shadowy Dodge: impone desventaja al ataque contra el Ranger."""
@@ -188,12 +179,13 @@ class GloomStalkerFeatures(Trait):
         self._shadowy_dodge_used = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
+
             _log_line(ctx, f"  → {self.owner.name} usa Shadowy Dodge (desventaja al ataque)")
         return True
 
     def on_attacked(self, attacker: Combatant, ctx: Any = None, rng: Any = None) -> bool:
         """Hook: se llama cuando el Ranger es atacado.
-        
+
         Decide aleatoriamente si usar Shadowy Dodge (pick uniforme).
         Devuelve True si se usó Shadowy Dodge.
         """
@@ -230,5 +222,6 @@ def apply_gloom_stalker(pj: Any, level: int | None = None) -> GloomStalkerFeatur
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass
+from . import register_ranger_subclass  # noqa: E402
+
 register_ranger_subclass("gloom_stalker", apply_gloom_stalker)

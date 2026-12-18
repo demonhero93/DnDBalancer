@@ -48,6 +48,7 @@ Decisiones de simulación:
 - Hechizos filtrados (dato sin efecto): Command, Zone of Truth, Slow,
   Compulsion, Locate Creature, Commune, Dominate Person.
 """
+
 from __future__ import annotations
 
 import random
@@ -59,17 +60,16 @@ from .....core.classes import (
     MAX_LEVEL,
     MIN_LEVEL,
     ORDER_DOMAIN_SPELLS,
-    spell_save_dc,
 )
-from .....core.randomness import pick
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....spells import aplicar_lanzamiento, hechizo_soportado
-from ..features import ClericFeatures, _rasgo, _encadenar_hooks
-from ....spells.caster import PCSpellcasting
+from .....core.randomness import pick
 from ....conditions import Condition, apply_condition
+from ....spells import hechizo_soportado
+from ....spells.caster import PCSpellcasting
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo, _cobertura
+from ...common import _es_aliado_vivo
+from ..features import ClericFeatures, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -84,8 +84,6 @@ _ORDER_DOMAIN_SUPPORTED: set[str] = {
 
 
 @dataclass
-
-
 @dataclass
 class OrderFeatures(Trait):
     """Rasgos del Dominio del Orden y estado por combate."""
@@ -112,7 +110,6 @@ class OrderFeatures(Trait):
 
     def reset(self) -> None:
         """Un combate nuevo: recarga reservas y limpia estado."""
-        from ...cleric import _proficiency_bonus
         wis_mod = self.owner.abilities.mod("wis") if self.owner else 0
         self.embodiment_max = max(1, wis_mod)
         self.embodiment_current = self.embodiment_max
@@ -124,12 +121,15 @@ class OrderFeatures(Trait):
         if actor is not self.owner:
             return
         # Order's Wrath expira al inicio del siguiente turno del Clérigo
-        if self._wrath_target is not None and ctx is not None:
-            if getattr(ctx, "round", 0) >= self._wrath_expires_round:
-                self._limpiar_maldicion(ctx)
+        if (
+            self._wrath_target is not None
+            and ctx is not None
+            and getattr(ctx, "round", 0) >= self._wrath_expires_round
+        ):
+            self._limpiar_maldicion(ctx)
 
     def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
-        """Comprobar fin de Order's Demand (Encantado termina al final del siguiente turno del Clérigo)."""
+        """Comprobar fin de Order's Demand (Encantado termina al final del siguiente turno del Clérigo)."""  # noqa: E501
         # Order's Demand dura hasta el final del siguiente turno del Clérigo
         # Se gestiona mediante duration_rounds=1 en apply_condition
 
@@ -146,11 +146,14 @@ class OrderFeatures(Trait):
         # Expira al inicio del siguiente turno del Clérigo (ronda actual + 1)
         if ctx is not None:
             self._wrath_expires_round = ctx.round + 1
-        _log_line(ctx, f"Order's Wrath: {objetivo.name} maldito hasta inicio del siguiente turno del Clérigo")
+        _log_line(
+            ctx,
+            f"Order's Wrath: {objetivo.name} maldito hasta inicio del siguiente turno del Clérigo",
+        )
 
     def order_wrath_consumir(self, atacante: Any, objetivo: Any, ctx: Any, rng: Any) -> int:
         """Si el atacante es un aliado (distinto del Clérigo) y el objetivo está maldito,
-        consume la maldición e inflige 2d8 psíquicos extra. Devuelve el daño extra (0 si no aplica)."""
+        consume la maldición e inflige 2d8 psíquicos extra. Devuelve el daño extra (0 si no aplica)."""  # noqa: E501
         if self._wrath_target is not objetivo:
             return 0
         # El atacante debe ser aliado del Clérigo y distinto del Clérigo
@@ -189,7 +192,7 @@ class OrderFeatures(Trait):
                 return False
         except Exception:
             pass
-        # Debe haber al menos un enemigo elegible (no inmune a Encantado, no ya encantado por el Clérigo)
+        # Debe haber al menos un enemigo elegible (no inmune a Encantado, no ya encantado por el Clérigo)  # noqa: E501
         return bool(self._elegibles_order_demand(ctx))
 
     def _elegibles_order_demand(self, ctx: Any) -> list[Any]:
@@ -218,7 +221,7 @@ class OrderFeatures(Trait):
                             continue
             except Exception:
                 pass
-            # Nota: inmunidad a condiciones se modelaría en el monstruo; aquí asumimos que no hay inmunidad
+            # Nota: inmunidad a condiciones se modelaría en el monstruo; aquí asumimos que no hay inmunidad  # noqa: E501
             res.append(c)
         return res
 
@@ -231,8 +234,14 @@ class OrderFeatures(Trait):
         # Gasta uso de CD (lo hace la acción ChannelDivinityAction)
         # Aplicar Encantado a todos los elegibles
         for objetivo in elegibles:
-            apply_condition(objetivo, Condition.CHARMED, ctx, source=owner,
-                            duration_rounds=1, ends_on_damage=True)
+            apply_condition(
+                objetivo,
+                Condition.CHARMED,
+                ctx,
+                source=owner,
+                duration_rounds=1,
+                ends_on_damage=True,
+            )
         _log_line(ctx, f"{owner.name} usa Order's Demand: {len(elegibles)} enemigos Encantados")
 
     def embodiment_usos_disponibles(self) -> int:
@@ -254,10 +263,7 @@ class OrderFeatures(Trait):
             return False
         # Verificar tiempo de lanzamiento normal = 1 acción
         casting_time = getattr(spell, "casting_time", "")
-        if "bonus action" in casting_time.lower() or "reaction" in casting_time.lower():
-            return False
-        # "1 action" o "action" normal
-        return True
+        return not ("bonus action" in casting_time.lower() or "reaction" in casting_time.lower())
 
     def use_embodiment(self) -> None:
         """Gasta un uso de Embodiment of the Law."""
@@ -265,8 +271,9 @@ class OrderFeatures(Trait):
             self.embodiment_current -= 1
 
 
-def apply_order(pj: Any, level: int | None = None, rng: Any = None,
-                lista: Any = None) -> OrderFeatures:
+def apply_order(
+    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
+) -> OrderFeatures:
     """Aplica el Dominio del Orden al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -296,38 +303,40 @@ def apply_order(pj: Any, level: int | None = None, rng: Any = None,
     trait = OrderFeatures(name="Order Domain", level=lvl)
     trait.owner = pj
     # Registrar datos sin efecto
-    trait.bonus_proficiencies_data = (lvl >= 3)
-    trait.order_demand_data = (lvl >= 3)
+    trait.bonus_proficiencies_data = lvl >= 3
+    trait.order_demand_data = lvl >= 3
 
     # Order Domain: Divine Strike psíquico
     rasgo_base.divine_strike_damage_types = (("psychic", "psíquico"),)
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(rasgo_base, trait, {
-        "after_spell_cast": "chain",         # Voice of Authority
-        "after_dealing_hit": "chain",        # Order's Wrath
-    })
+    _encadenar_hooks(
+        rasgo_base,
+        trait,
+        {
+            "after_spell_cast": "chain",  # Voice of Authority
+            "after_dealing_hit": "chain",  # Order's Wrath
+        },
+    )
 
     # Embodiment of the Law (nivel 6): añadir acción de acción adicional
     if lvl >= 6:
         from ....spells.actions import EmbodimentOfLawAction
+
         pj.actions.append(EmbodimentOfLawAction())
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
-                             lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
     """Añade hechizos de Order Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
     Se ganan en niveles de Clérigo 3, 5, 7, 9.
     """
-    from .....core.classes import ORDER_DOMAIN_SPELLS
-    from ....spells import hechizo_soportado
-    from ....spells.caster import PJSpellAction
     from ....spells.actions import HeroismAction
+    from ....spells.caster import PJSpellAction
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
@@ -340,30 +349,29 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
         idx = getattr(spell, "index", None)
         if idx in domain_indices and (hechizo_soportado(spell) or idx in _ORDER_DOMAIN_SUPPORTED):
             # Verificar que no esté ya preparado
-            ya_preparado = any(getattr(s, "index", None) == idx
-                               for s in caster.preparados)
+            ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
             if not ya_preparado:
                 caster.preparados.append(spell)
                 # Para Heroism: usar acción custom en lugar de PJSpellAction genérica
                 if idx == "heroism":
                     heroism_action = HeroismAction(spell=spell)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(heroism_action)
                 else:
                     # También crear PJSpellAction para el hechizo y añadir a pj.actions
                     pj_action = PJSpellAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell
-                                    for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(pj_action)
 
 
 # --- Order's Wrath ---
 
-def _order_wrath_on_divine_strike(self: OrderFeatures, target: Any, attacker: Any,
-                                  ctx: Any, atk: Any, damage: int | None) -> None:
+
+def _order_wrath_on_divine_strike(
+    self: OrderFeatures, target: Any, attacker: Any, ctx: Any, atk: Any, damage: int | None
+) -> None:
     """Se dispara tras infligir Divine Strike: marca objetivo con Order's Wrath."""
     if attacker is not self.owner:
         return
@@ -376,8 +384,10 @@ def _order_wrath_on_divine_strike(self: OrderFeatures, target: Any, attacker: An
 
 # --- Voice of Authority ---
 
-def _voice_of_authority(self: OrderFeatures, actor: Any, spell: Any, slot_level: int,
-                        ctx: Any = None) -> None:
+
+def _voice_of_authority(
+    self: OrderFeatures, actor: Any, spell: Any, slot_level: int, ctx: Any = None
+) -> None:
     """Voice of Authority: al lanzar hechizo con slot >= 1 que apunta a aliado,
     ese aliado puede usar reacción para atacar a un enemigo."""
     if actor is not self.owner:
@@ -397,7 +407,9 @@ def _voice_of_authority(self: OrderFeatures, actor: Any, spell: Any, slot_level:
         return
 
     # Clérigo elige un aliado (pick uniforme)
-    aliado_elegido = pick(ctx.rng, aliados_elegibles) if len(aliados_elegibles) > 1 else aliados_elegibles[0]
+    aliado_elegido = (
+        pick(ctx.rng, aliados_elegibles) if len(aliados_elegibles) > 1 else aliados_elegibles[0]
+    )
 
     # El aliado decide si usa su reacción (política de reacciones del proyecto)
     # Verificar state.reaction_used
@@ -425,11 +437,18 @@ def _hechizo_apunta_a_aliado(spell: Any, caster: Any, ctx: Any) -> bool:
         return True
     # Hechizos de buff conocidos por índice
     idx = getattr(spell, "index", "")
-    buff_spells = {"bless", "heroism", "aid", "mass-healing-word", "prayer-of-healing",
-                   "aura-of-vitality", "aura-of-life", "death-ward", "beacon-of-hope"}
-    if idx in buff_spells:
-        return True
-    return False
+    buff_spells = {
+        "bless",
+        "heroism",
+        "aid",
+        "mass-healing-word",
+        "prayer-of-healing",
+        "aura-of-vitality",
+        "aura-of-life",
+        "death-ward",
+        "beacon-of-hope",
+    }
+    return idx in buff_spells
 
 
 def _aliados_para_voice_of_authority(owner: Any, ctx: Any) -> list[Any]:
@@ -479,10 +498,7 @@ def _enemigos_vivos(owner: Any, ctx: Any) -> list[Any]:
 
 def _aliado_ataca_con_arma(aliado: Any, objetivo: Any, ctx: Any) -> None:
     """El aliado hace un ataque con arma contra el objetivo (consume reacción)."""
-    from ....model.actions import AttackEntry
-    from .....core.dice import roll_dice
-    from ....damage import apply_damage_modifiers, inflict_damage
-    from .....core.enums import DamageType, parse_damage_type
+    from dnd_sim.model.actions import AttackEntry
 
     # Elegir arma (el motor ya tiene lógica para elegir arma)
     armas = _armas_propias(aliado)
@@ -497,7 +513,8 @@ def _aliado_ataca_con_arma(aliado: Any, objetivo: Any, ctx: Any) -> None:
     # Resolver ataque (simplificado: tirada de ataque + daño)
     # Nota: esto es una simplificación; el motor completo está en engine/combat/attack.py
     # Para Voice of Authority usamos attack_roll del motor
-    from engine.combat.attack import attack_roll
+    from dnd_sim.engine.combat.attack import attack_roll
+
     atk_entry = AttackEntry(
         name=arma.name,
         damage=arma.damage,
@@ -511,14 +528,17 @@ def _aliado_ataca_con_arma(aliado: Any, objetivo: Any, ctx: Any) -> None:
     )
     # Usar attack_roll del motor
     attack_roll(aliado, objetivo, atk_entry, ctx)
-    _log_line(ctx, f"Voice of Authority: {aliado.name} ataca a {objetivo.name} con {arma.name} (reacción)")
+    _log_line(
+        ctx, f"Voice of Authority: {aliado.name} ataca a {objetivo.name} con {arma.name} (reacción)"
+    )
 
 
 def _armas_propias(criatura: Any) -> tuple:
     """Armas propias: attacks, o weapons junto a dynamic_weapons."""
     ataques = list(getattr(criatura, "attacks", None) or []) or (
         list(getattr(criatura, "weapons", None) or [])
-        + list(getattr(criatura, "dynamic_weapons", None) or []))
+        + list(getattr(criatura, "dynamic_weapons", None) or [])
+    )
     return tuple(ataques)
 
 

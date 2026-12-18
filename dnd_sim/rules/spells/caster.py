@@ -14,13 +14,15 @@ Los monstruos con ``Spellcasting`` de ficha no pasan por aquí: sus
 acciones siguen construyéndose en ``data/spell_parser.py`` con sus
 datos fijos (suite idéntica).
 """
+
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
 from ...core.randomness import pick
-from ...core.spellcasting import SpellSlots, SpellcastingDef
+from ...core.spellcasting import SpellcastingDef, SpellSlots
 from ...model.actions import ActionType, CombatAction, TurnResources
 from ..usage import ActionUsage
 from .casting import Spell, Spellcasting, spell_action
@@ -51,8 +53,7 @@ class PCSpellcasting:
     preparados: list[Spell] = field(default_factory=list, repr=False)
 
 
-def estadisticas_lanzador(pj: Any, caracteristica: str,
-                          nivel: int) -> Spellcasting:
+def estadisticas_lanzador(pj: Any, caracteristica: str, nivel: int) -> Spellcasting:
     """CD y bonificador del PJ: ``8 + PB + mod`` y ``PB + mod``.
 
     Usa la competencia y las características del propio personaje; los
@@ -83,7 +84,7 @@ class PJSpellAction(CombatAction):
     # Fuera del repr: es el PCSpellcasting completo del PJ y repetirlo en
     # cada acción imprime trucos/preparados (con Spell enteros) decenas
     # de veces en el repr del personaje.
-    caster: Any = field(repr=False, default=None)   # PCSpellcasting
+    caster: Any = field(repr=False, default=None)  # PCSpellcasting
     action_type: ActionType = ActionType.ACTION
     name: str = "Hechizo"
     usage: ActionUsage | None = None
@@ -95,8 +96,7 @@ class PJSpellAction(CombatAction):
 
     def construir(self, slot_level: int | None = None) -> Any:
         """Acción interna con la CD/bonificador del PJ (sin RNG)."""
-        return spell_action(self.spell, self.caster.sc,
-                            slot_level=slot_level)
+        return spell_action(self.spell, self.caster.sc, slot_level=slot_level)
 
     def can_use(self, *args: Any, **kwargs: Any) -> bool:
         # Recursos de turno, combatiente vivo y uso (heredado).
@@ -136,14 +136,17 @@ class PJSpellAction(CombatAction):
         if nivel >= 1:
             disponibles = self.caster.slots.niveles_disponibles(nivel)
             if not disponibles:
-                return              # sin espacios: no gasta nada
+                return  # sin espacios: no gasta nada
             slot = pick(context.rng, disponibles)  # 1 opción = sin RNG
             self.caster.slots.spend(slot)
         interno = self.construir(slot)
-        print(f"DEBUG PJSpellAction.execute: interno={type(interno).__name__ if interno else None}", flush=True)
+        print(
+            f"DEBUG PJSpellAction.execute: interno={type(interno).__name__ if interno else None}",
+            flush=True,
+        )
         if interno is None:
             return
-        print(f"DEBUG PJSpellAction.execute: calling interno.execute", flush=True)
+        print("DEBUG PJSpellAction.execute: calling interno.execute", flush=True)
         interno.execute(context)
         # R5: marcar hechizos lanzados para la regla de acción adicional.
         resources = getattr(context, "resources", None)
@@ -158,20 +161,18 @@ class PJSpellAction(CombatAction):
         # Hook tras lanzar hechizo con espacio (Disciple of Life, etc.)
         if slot is not None:
             from ..traits import hooks
+
             caster_obj = getattr(self.caster, "caster", None)
             actor = caster_obj or getattr(context, "actor", None)
             if actor is not None:
                 for rasgo in hooks(getattr(actor, "traits", None), "after_spell_cast"):
-                    try:
+                    with contextlib.suppress(Exception):
                         rasgo.after_spell_cast(actor, self.spell, slot, context)
-                    except Exception:
-                        pass
 
 
 def construir_acciones(caster: PCSpellcasting) -> list[PJSpellAction]:
     """Una acción Magia por truco conocido y hechizo preparado."""
-    return [PJSpellAction(spell=s, caster=caster)
-            for s in [*caster.trucos, *caster.preparados]]
+    return [PJSpellAction(spell=s, caster=caster) for s in [*caster.trucos, *caster.preparados]]
 
 
 def aplicar_lanzamiento(
@@ -198,8 +199,8 @@ def aplicar_lanzamiento(
     sc = estadisticas_lanzador(pj, def_.caracteristica, nivel)
     slots = SpellSlots.from_def(def_, nivel)
     sel_trucos, sel_hechizos = preparar_hechizos(
-        lista_clase, nivel, def_, trucos=trucos, hechizos=hechizos,
-        rng=rng)
+        lista_clase, nivel, def_, trucos=trucos, hechizos=hechizos, rng=rng
+    )
     caster = PCSpellcasting(
         ability=str(def_.caracteristica),
         level=int(nivel),
@@ -216,5 +217,10 @@ def aplicar_lanzamiento(
     return caster
 
 
-__all__ = ["PCSpellcasting", "PJSpellAction", "construir_acciones",
-           "estadisticas_lanzador", "aplicar_lanzamiento"]
+__all__ = [
+    "PCSpellcasting",
+    "PJSpellAction",
+    "construir_acciones",
+    "estadisticas_lanzador",
+    "aplicar_lanzamiento",
+]

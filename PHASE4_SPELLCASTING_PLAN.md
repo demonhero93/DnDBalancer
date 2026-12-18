@@ -219,8 +219,8 @@ WIZARD_SPELLS = SpellcastingDef(
     progresion="full",
     caracteristica="int",
     lista_clase="wizard",
-    trucos_conocidos={n: wizard_cantrips_known(n) for n in range(1,21)},
-    preparados={n: wizard_prepared_spells(n) for n in range(1,21)},
+    trucos_conocidos={n: wizard_cantrips_known(n) for n in range(1, 21)},
+    preparados={n: wizard_prepared_spells(n) for n in range(1, 21)},
     escuelas=None,  # Sin restricción base (subclases pueden restringir)
     min_level=1,
 )

@@ -1,17 +1,22 @@
 """Escenario dorado: subclase_rogue_soulknife_17
-
-Nivel 17: Soulknife con Psionic Power (PB d6 dice), Psychic Blades (melee/ranged, psychic, no two-weapon),
+  # noqa: E501
+Nivel 17: Soulknife con Psionic Power (PB d6 dice), Psychic Blades (melee/ranged, psychic, no
+two-weapon),
 Soul Blades (homing +60ft ranged, teleport), Psychic Veil (invisible 1h, 1/turno),
 Rend Mind (stun on Sneak, CON save, 1/turno), Knack (skill expertise + d6, 1/turno).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -29,8 +34,15 @@ def _pj_soulknife_17():
         proficiency=6,
         abilities=Abilities(str=10, dex=18, con=14, int=16, wis=14, cha=14),
         attacks=[
-            Attack("Psychic Blade", "1d6", "dex", "melee", damage_type="psychic", properties={"finesse"}),
-        ]
+            Attack(
+                "Psychic Blade",
+                "1d6",
+                "dex",
+                "melee",
+                damage_type="psychic",
+                properties={"finesse"},
+            ),
+        ],
     )
     apply_class(pj, "rogue", "soulknife", skills=("stealth", "insight"), level=17)
     return pj

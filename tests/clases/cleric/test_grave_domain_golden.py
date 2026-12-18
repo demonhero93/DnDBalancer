@@ -3,19 +3,23 @@
 Nivel 17: Clérigo Grave con Keeper of Souls, Path to the Grave, Sentinel,
 Circle of Mortality, Eyes of the Grave.
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
-from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
 from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
+from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
@@ -29,11 +33,17 @@ def _pj_grave_17():
         level=17,
         proficiency=6,
         abilities=Abilities(str=12, dex=12, con=14, int=10, wis=16, cha=14),
-        attacks=[]
+        attacks=[],
     )
     lista_clerigo = load_class_spell_list("cleric", nivel_lanzador=17)
-    apply_class(pj, "cleric", skills=("medicine", "religion"), level=17,
-                lista=lista_clerigo, blessed_strikes="potent_spellcasting")
+    apply_class(
+        pj,
+        "cleric",
+        skills=("medicine", "religion"),
+        level=17,
+        lista=lista_clerigo,
+        blessed_strikes="potent_spellcasting",
+    )
 
     apply_grave(pj, level=17, lista=lista_clerigo)
     return pj
@@ -52,7 +62,7 @@ def _campeon_aliado():
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
-        ]
+        ],
     )
     apply_class(pj, "fighter", skills=("athletics", "intimidation"), level=17)
     return pj

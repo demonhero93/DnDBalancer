@@ -1,15 +1,12 @@
 """Tests del alta y los recursos del Soulknife (Pícaro, PHB 2024)."""
+
 from __future__ import annotations
 
 import pytest
-
-from dnd_sim.core.classes.fighter import (psionic_dice_count,
-                                          psionic_die_sides)
+from dnd_sim.core.classes.fighter import psionic_dice_count, psionic_die_sides
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.rogue import apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses.soulknife import (
-    SoulknifeFeatures, apply_soulknife)
-
+from dnd_sim.rules.classes.rogue.subclasses.soulknife import SoulknifeFeatures, apply_soulknife
 from helpers import RngExplota, pj_picaro
 
 
@@ -72,8 +69,7 @@ def test_apply_class_soulknife_equivale_a_apply_soulknife():
     apply_class(por_registro, "rogue", "soulknife", level=5)
 
     assert _rasgo(directo).level == _rasgo(por_registro).level == 5
-    assert (_rasgo(directo).dados_restantes
-            == _rasgo(por_registro).dados_restantes)
+    assert _rasgo(directo).dados_restantes == _rasgo(por_registro).dados_restantes
 
 
 def test_soulknife_no_impone_competencias_de_habilidad():
@@ -92,8 +88,7 @@ def test_soulknife_no_cambia_las_acciones_del_picaro_base_a_nivel_5():
     apply_rogue(soul, level=5)
     apply_soulknife(soul, level=5)
 
-    extra = [nombre for nombre in _nombres_acciones(soul)
-             if nombre not in _nombres_acciones(base)]
+    extra = [nombre for nombre in _nombres_acciones(soul) if nombre not in _nombres_acciones(base)]
     assert extra == ["PsychicBladeBonusAction"]
 
 

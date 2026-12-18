@@ -4,14 +4,18 @@ Nivel 17: Drunken Master con Bonus Proficiencies (performance, brewer's supplies
 Drunken Technique (disengage + speed + ki save reroll), Tipsy Sway (redirect attack, prone, move),
 Intoxicated Frenzy (flurry extra attacks, no ki cost).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -29,8 +33,15 @@ def _pj_drunken_master_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=14, int=10, wis=16, cha=14),
         attacks=[
-            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
-        ]
+            Attack(
+                "Golpe sin armas",
+                "1d10",
+                "dex",
+                "melee",
+                damage_type="bludgeoning",
+                properties={"finesse"},
+            ),
+        ],
     )
     apply_class(pj, "monk", "drunken_master", skills=("acrobatics", "insight"), level=17)
     return pj

@@ -1,15 +1,14 @@
 """Sudden Strike (Scout 17): ataque adicional y segundo Sneak Attack."""
+
 from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
-
-from dnd_sim import Monster, apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses import apply_scout
 import dnd_sim.model.actions as actions_mod
 import dnd_sim.rules.classes.rogue.features as rogue_features
-
+import pytest
+from dnd_sim import Monster, apply_rogue
+from dnd_sim.rules.classes.rogue.subclasses import apply_scout
 from helpers import RngMax, contexto, pj_picaro
 
 
@@ -18,30 +17,26 @@ def _preparar(level=17, enemigos=2, *, scout=True):
     apply_rogue(pj, level=level)
     if scout:
         apply_scout(pj, level=level)
-    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12)
-               for i in range(enemigos)]
+    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12) for i in range(enemigos)]
     ctx = contexto(pj, [pj, *rivales], seed=3)
     rogue = next(t for t in pj.traits if hasattr(t, "extra_attack_damage"))
     return pj, rogue, rivales, ctx
 
 
 def _accion(pj):
-    return next(a for a in pj.actions
-                if type(a).__name__ == "SuddenStrikeAction")
+    return next(a for a in pj.actions if type(a).__name__ == "SuddenStrikeAction")
 
 
 def _sneak(rogue, pj, objetivo, ctx, *, eleccion=()):
-    with patch.object(rogue_features, "pick",
-                      lambda rng, opciones: eleccion):
+    with patch.object(rogue_features, "pick", lambda rng, opciones: eleccion):
         return rogue.extra_attack_damage(
-            pj, objetivo, pj.attacks[0], ctx=ctx, rng=RngMax(),
-            atk=pj.attacks[0])
+            pj, objetivo, pj.attacks[0], ctx=ctx, rng=RngMax(), atk=pj.attacks[0]
+        )
 
 
 def test_golpe_repentino_no_existe_antes_del_nivel_17():
     pj, _, _, _ = _preparar(level=16)
-    assert not any(type(a).__name__ == "SuddenStrikeAction"
-                   for a in pj.actions)
+    assert not any(type(a).__name__ == "SuddenStrikeAction" for a in pj.actions)
 
 
 def test_golpe_repentino_es_accion_adicional():
@@ -117,8 +112,7 @@ def test_sudden_strike_exige_las_condiciones_normales_de_sneak():
     pj, rogue, rivales, ctx = _preparar()
     ctx.sudden_strike_attack = True
     rogue.sneak_used_this_turn = True
-    with patch.object(rogue_features, "_condicion_posicional",
-                      lambda *a, **k: False):
+    with patch.object(rogue_features, "_condicion_posicional", lambda *a, **k: False):
         assert _sneak(rogue, pj, rivales[1], ctx) == 0
 
 

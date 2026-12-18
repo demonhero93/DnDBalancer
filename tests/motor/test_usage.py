@@ -1,16 +1,16 @@
-﻿"""Usos limitados y recarga de acciones."""
+"""Usos limitados y recarga de acciones."""
+
 import json
 import random
 import statistics
 from pathlib import Path
 
-
 from dnd_sim.core.abilities import Abilities
-from dnd_sim.model.actions import CombatContext, TurnResources
-from dnd_sim.rules.area import AreaSaveAction
-from dnd_sim.engine.combat import run_combat
-from dnd_sim.model.combatant import PlayerCharacter
 from dnd_sim.data.loader import load_monster
+from dnd_sim.engine.combat import run_combat
+from dnd_sim.model.actions import CombatContext, TurnResources
+from dnd_sim.model.combatant import PlayerCharacter
+from dnd_sim.rules.area import AreaSaveAction
 from dnd_sim.rules.usage import ActionUsage, UsageKind, begin_turn
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
@@ -18,7 +18,7 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
-from helpers import _load_fixture as _load_fixture
+from helpers import _load_fixture as _load_fixture  # noqa: E402
 
 
 def _breath(monkeypatch, index: str = "adult-red-dragon"):
@@ -31,14 +31,16 @@ def _breath(monkeypatch, index: str = "adult-red-dragon"):
 
 def _player(name: str = "Guerrero", hp: int = 100000) -> PlayerCharacter:
     return PlayerCharacter(
-        name=name, max_hp=hp, ac=18, proficiency=2,
+        name=name,
+        max_hp=hp,
+        ac=18,
+        proficiency=2,
         abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
         attacks=[],
     )
 
 
 class _FixedRandom:
-
     def __init__(self, value: int):
         self.value = value
         self.calls = 0
@@ -56,13 +58,19 @@ class _FixedRandom:
 
 # --- PER_DAY --------------------------------------------------------------- #
 
+
 def test_per_day_dos_usos_y_luego_can_use_falso(monkeypatch):
     monster, breath = _breath(monkeypatch)
     usage = ActionUsage(kind=UsageKind.PER_DAY, uses_max=2)
     breath.usage = usage
 
-    ctx = CombatContext(rng=random.Random(1), actor=monster, combatants=[monster],
-                        round=1, resources=TurnResources())
+    ctx = CombatContext(
+        rng=random.Random(1),
+        actor=monster,
+        combatants=[monster],
+        round=1,
+        resources=TurnResources(),
+    )
 
     assert usage.available
     assert breath.can_use(ctx.resources, ctx)
@@ -100,6 +108,7 @@ def test_at_will_nunca_se_agota():
 
 
 # --- RECHARGE_ROLL --------------------------------------------------------- #
+
 
 def test_recharge_roll_al_gastarse_queda_descargada():
     usage = ActionUsage(kind=UsageKind.RECHARGE_ROLL, recharge_dice="1d6", recharge_min=5)
@@ -168,14 +177,16 @@ def test_per_day_no_tira_recarga():
 
 # --- begin_turn ------------------------------------------------------------ #
 
+
 def test_begin_turn_reinicia_recursos_y_tira_una_recarga_por_accion(monkeypatch):
     monster, breath = _breath(monkeypatch)
     usage = breath.usage
     usage.spend()  # queda descargada
 
     rng = _FixedRandom(5)
-    ctx = CombatContext(rng=rng, actor=monster, combatants=[monster], round=1,
-                        resources=TurnResources())
+    ctx = CombatContext(
+        rng=rng, actor=monster, combatants=[monster], round=1, resources=TurnResources()
+    )
     ctx.resources.action_used = True
     ctx.resources.bonus_action_used = True
 
@@ -191,13 +202,15 @@ def test_begin_turn_reinicia_recursos_y_tira_una_recarga_por_accion(monkeypatch)
 def test_begin_turn_no_tira_nada_si_estan_cargadas(monkeypatch):
     monster, breath = _breath(monkeypatch)
     rng = _FixedRandom(5)
-    ctx = CombatContext(rng=rng, actor=monster, combatants=[monster], round=1,
-                        resources=TurnResources())
+    ctx = CombatContext(
+        rng=rng, actor=monster, combatants=[monster], round=1, resources=TurnResources()
+    )
     begin_turn(monster, ctx)
     assert rng.calls == 0
 
 
 # --- Comportamiento en combate --------------------------------------------- #
+
 
 def _eventos(log):
     usa = []
@@ -217,7 +230,7 @@ def test_dragon_nunca_usa_el_aliento_dos_turnos_seguidos_sin_recarga(monkeypatch
     for _ in range(40):
         res = run_combat([jugador, monster], rng, verbose=True, max_rounds=30)
         usa, recarga = _eventos(res.log)
-        for i, j in zip(usa, usa[1:]):
+        for i, j in zip(usa, usa[1:], strict=False):
             assert any(i < r < j for r in recarga), (
                 "dos usos de aliento sin recarga entre medias:\n" + "\n".join(res.log)
             )
@@ -279,13 +292,15 @@ def test_dos_combates_seguidos_empiezan_con_el_aliento_cargado(monkeypatch):
                 return a
         return ctx.available_actions[0]
 
-    res = run_combat([jugador, monster], random.Random(4), verbose=True, max_rounds=10,
-                     policy=_breath_first)
+    res = run_combat(
+        [jugador, monster], random.Random(4), verbose=True, max_rounds=10, policy=_breath_first
+    )
     usa, _ = _eventos(res.log)
     assert usa, "el primer combate debería usar el aliento"
 
-    res2 = run_combat([jugador, monster], random.Random(4), verbose=True, max_rounds=10,
-                      policy=_breath_first)
+    res2 = run_combat(
+        [jugador, monster], random.Random(4), verbose=True, max_rounds=10, policy=_breath_first
+    )
     usa2, _ = _eventos(res2.log)
     assert usa2, "el segundo combate debería poder usar el aliento (reset)"
 

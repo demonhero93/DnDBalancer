@@ -3,19 +3,19 @@
 Damage Transfer, Heated Body (represalia al ser golpeado), Turn
 Resistance y Parry (reacciﾃｳn que sube la CA).
 """
+
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from typing import Any
 
-from .base import Trait
-from ..conditions import Condition
-from ..damage import (apply_damage_modifiers, inflict_damage,
-                       parse_damage_type)
 from ...core.dice import roll_dice
 from ...core.log import log_line as _log_line
+from ..conditions import Condition
+from ..damage import apply_damage_modifiers, inflict_damage, parse_damage_type
 from ..roll_modifiers import AttackRange
+from .base import Trait
 
 
 @dataclass
@@ -40,15 +40,16 @@ class DamageTransfer(Trait):
             return None  # muerto de los dos lados: el reparto no aplica
         return otro
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         if self._enganchado(target) is None:
             return None
         return int(amount) // 2  # «only half ... (rounded down)»
 
-    def after_damage_taken(self, target: Any, amount: int, damage_type: Any,
-                           source: Any, ctx: Any = None) -> None:
+    def after_damage_taken(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> None:
         otro = self._enganchado(target)
         if otro is None:
             return
@@ -63,6 +64,7 @@ class DamageTransfer(Trait):
         except Exception:
             dt = None
         from ...engine.combat import _tag_modificadores as _tag
+
         final = mitad if dt is None else apply_damage_modifiers(mitad, dt, otro)
         tag = "" if dt is None else _tag(mitad, final, dt, otro)
         inflict_damage(otro, final, dt, source=source, ctx=ctx)
@@ -94,8 +96,7 @@ class HeatedBody(Trait):
     damage: str = "1d10"
     damage_type: str = "fire"
 
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
-                        ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
         if rango is not AttackRange.MELEE:
             return  # solo el contacto / ataque cuerpo a cuerpo
         if attacker is None or not getattr(attacker, "alive", True):
@@ -113,14 +114,14 @@ class HeatedBody(Trait):
         # impacto quede registrado como en el daño principal.
         cantidad = apply_damage_modifiers(cantidad, self.damage_type, attacker)
         sin_efecto = "" if cantidad > 0 else " (sin efecto: inmune o resistente)"
-        inflict_damage(attacker, cantidad, self.damage_type,
-                       source=target, ctx=ctx)
+        inflict_damage(attacker, cantidad, self.damage_type, source=target, ctx=ctx)
         _log_line(
             ctx,
             f"{getattr(target, 'name', target)} quema a "
             f"{getattr(attacker, 'name', attacker)} (cuerpo ardiente): "
             f"{cantidad} daño de fuego{sin_efecto}",
         )
+
 
 @dataclass
 class TurnResistance(Trait):
@@ -134,8 +135,9 @@ class TurnResistance(Trait):
     (# TODO: cuando exista Turn Undead deberá pasar ``kind="turn"``).
     """
 
-    def modify_save_modifiers(self, mods: Any, target: Any, ability: str,
-                              kind: str | None = None) -> None:
+    def modify_save_modifiers(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None
+    ) -> None:
         if kind == "turn":
             mods.advantage_sources.append(self.name or "Turn Resistance")
 
@@ -153,8 +155,7 @@ def _empuna_arma_melee(defensor: Any) -> bool:
     weapon»). Sin ataques a distancia no hay con qué parar nada."""
     ataques = getattr(defensor, "attacks", None) or []
     return any(
-        getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED
-        for a in ataques
+        getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED for a in ataques
     )
 
 
@@ -186,9 +187,16 @@ class Parry(Trait):
         if match:
             self.bonus = int(match.group(1))
 
-    def defensive_ac_bonus(self, target: Any, attacker: Any, rango: Any,
-                           total: int | None = None, ca: int | None = None,
-                           ctx: Any = None, rng: Any = None) -> int:
+    def defensive_ac_bonus(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int:
         if self.bonus <= 0:
             return 0  # descripción no interpretable: el rasgo no hace nada
         if rango is not AttackRange.MELEE:
@@ -202,7 +210,10 @@ class Parry(Trait):
             return 0  # no compensa: no se gasta la reacción en vano
         if estado is not None:
             estado.reaction_used = True
-        _log_line(ctx, f"{getattr(target, 'name', target)} usa "
-                       f"{self.name or 'Parry'}: +{self.bonus} CA "
-                       f"(el ataque no llega)")
+        _log_line(
+            ctx,
+            f"{getattr(target, 'name', target)} usa "
+            f"{self.name or 'Parry'}: +{self.bonus} CA "
+            f"(el ataque no llega)",
+        )
         return self.bonus

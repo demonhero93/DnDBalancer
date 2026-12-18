@@ -41,6 +41,7 @@ Clasificación de cada entrada (en este orden):
 4. Todo lo demás (movimiento, detección, curación, conjuros, utilidades):
    ``warnings.warn`` y omisión.
 """
+
 from __future__ import annotations
 
 import re
@@ -49,14 +50,22 @@ from typing import Any
 
 from ..model.actions import ActionType, AttackAction
 from ..model.attack import Attack
-from ..rules.legendary import (DEFAULT_LEGENDARY_POINTS,
-                               LEGENDARY_LAIR_BONUS,
-                               LEGENDARY_POINTS_OVERRIDES,
-                               LegendaryAction, LegendaryState)
+from ..rules.legendary import (
+    DEFAULT_LEGENDARY_POINTS,
+    LEGENDARY_LAIR_BONUS,
+    LEGENDARY_POINTS_OVERRIDES,
+    LegendaryAction,
+    LegendaryState,
+)
 from .area_classifier import is_area_action
 from .condition_parser import parse_condition_effects, parse_range_type
-from .save_builder import (build_condition_action, build_save_action,
-                           build_save_effect, damage_dice_of, damage_type_of)
+from .save_builder import (
+    build_condition_action,
+    build_save_action,
+    build_save_effect,
+    damage_dice_of,
+    damage_type_of,
+)
 from .usage_parser import UnknownUsageError, parse_usage
 
 # Sufijo de coste en el nombre: "(Costs 2 Actions)".
@@ -75,13 +84,18 @@ TEXT_SAVE_PATTERN = re.compile(
 
 # Motivos de omisión (vocabulario cerrado).
 MOVEMENT_MARKERS = (
-    "moves up to", "move up to", "fly up to", "can then fly", "shifts up to",
-    "teleport", "swims up to", "dash",
+    "moves up to",
+    "move up to",
+    "fly up to",
+    "can then fly",
+    "shifts up to",
+    "teleport",
+    "swims up to",
+    "dash",
 )
 DETECTION_MARKERS = ("perception",)
 HEAL_MARKERS = ("regains", "regain", "heal self", "healing touch", "hit points")
-SPELL_MARKERS = ("cantrip", "casts a spell", "cast a spell", "spell slot",
-                 "casts the", "casts a")
+SPELL_MARKERS = ("cantrip", "casts a spell", "cast a spell", "spell slot", "casts the", "casts a")
 
 
 def _warn(monster_name: str, action_name: str, motivo: str) -> None:
@@ -194,8 +208,7 @@ def _por_datos(entry: dict, monster_name: str) -> Any:
 
     # (c) Condición con salvación (dc sin daño).
     if isinstance(dc_info, dict) and not damage_list:
-        efectos = parse_condition_effects(entry, monster_name, dc_info,
-                                           allow_extra_patterns=True)
+        efectos = parse_condition_effects(entry, monster_name, dc_info, allow_extra_patterns=True)
         if not efectos:
             return None
         return build_condition_action(entry, efectos[0], None)
@@ -207,13 +220,11 @@ def _condicion_de(entry: dict, monster_name: str, dc_info: dict | None) -> Any:
     """Condición de la entrada (si la tiene), para el daño con salvación."""
     if not entry.get("damage"):
         return None
-    efectos = parse_condition_effects(entry, monster_name, dc_info,
-                                       allow_extra_patterns=True)
+    efectos = parse_condition_effects(entry, monster_name, dc_info, allow_extra_patterns=True)
     return efectos[0] if efectos else None
 
 
-def _por_referencia(entry: dict, monster_name: str,
-                     loaded_actions: list) -> tuple[Any, str]:
+def _por_referencia(entry: dict, monster_name: str, loaded_actions: list) -> tuple[Any, str]:
     """Busca una acción ya cargada del monstruo a la que se refiera la entrada.
 
     Devuelve ``(accion, "")`` si hay exactamente una coincidencia, o
@@ -240,8 +251,9 @@ def _por_referencia(entry: dict, monster_name: str,
     accion = coincidencias[0]
     usage = getattr(accion, "usage", None)
     if usage is not None:
-        return None, ("la acción referida tiene uso limitado y no puede "
-                      "usarse como acción legendaria")
+        return None, (
+            "la acción referida tiene uso limitado y no puede usarse como acción legendaria"
+        )
     return accion, ""
 
 
@@ -257,6 +269,7 @@ def _por_texto(entry: dict, monster_name: str) -> Any:
     entry = _con_nombre_limpio(entry)
     dc = int(match.group(1))
     from ..rules.saves import normalize_ability
+
     try:
         ability = normalize_ability(match.group(2))
     except Exception:
@@ -353,7 +366,8 @@ def parse_legendary(monster_json: dict, loaded_actions: list) -> LegendaryState 
     # excepciones es la fuente del valor base. Siempre en guarida:
     # points_max = base + LEGENDARY_LAIR_BONUS (MM 2024: 3, o 4 en guarida).
     base = LEGENDARY_POINTS_OVERRIDES.get(
-        str(monster_json.get("index") or ""), DEFAULT_LEGENDARY_POINTS)
+        str(monster_json.get("index") or ""), DEFAULT_LEGENDARY_POINTS
+    )
     puntos = base + LEGENDARY_LAIR_BONUS
     state = LegendaryState(
         actions=acciones,

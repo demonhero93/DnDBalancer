@@ -1,20 +1,20 @@
 """Tests de la subclase Oath of the Ancients (PHB 2024)."""
+
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
-
 from dnd_sim import (
     AncientsFeatures,
-    apply_paladin,
-    apply_ancients,
     Condition,
+    apply_ancients,
+    apply_paladin,
 )
 from dnd_sim.rules.classes.paladin.subclasses.ancients import ANCIENTS_OATH_SPELLS
-
-from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
+from helpers import monstruo_1 as _monstruo
+from helpers import pj_5 as _pj
 
 
 def _escudo(pj, level=5):
@@ -23,6 +23,7 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
+
 
 def test_ancients_features_por_nivel():
     assert ANCIENTS_OATH_SPELLS == {
@@ -49,6 +50,7 @@ def test_apply_anade_trait_con_nivel():
 
 
 # --- Nature's Wrath (Channel Divinity) ---------------------------------------
+
 
 def test_natures_wrath_restrained():
     pj = _pj(level=5)
@@ -81,6 +83,7 @@ def test_natures_wrath_save_repeticion():
 
 # --- Turn the Faithless (Channel Divinity) -----------------------------------
 
+
 def test_turn_faithless_frightens_fey_fiend():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -90,17 +93,13 @@ def test_turn_faithless_frightens_fey_fiend():
     fey.creature_type = "fey"
     fiend = _monstruo(name="Fiend")
     fiend.creature_type = "fiend"
-    ctx = SimpleNamespace(
-        combatants=[pj, fey, fiend],
-        round=1,
-        rng=random.Random(0),
-        log=[]
-    )
+    ctx = SimpleNamespace(combatants=[pj, fey, fiend], round=1, rng=random.Random(0), log=[])
     sub.apply_turn_faithless(ctx, ctx.rng)
     # Verificar que fey y fiend frightened
 
 
 # --- Aura of Warding (7) -----------------------------------------------------
+
 
 def test_aura_of_warding_resistencia_hechizos():
     pj = _pj(level=7)
@@ -108,15 +107,20 @@ def test_aura_of_warding_resistencia_hechizos():
     sub = apply_ancients(pj, level=7)
     sub.owner = pj
     from dnd_sim import CombatantType
+
     aliado = SimpleNamespace(dead=False, combatant_type=CombatantType.PLAYER)
+
     # Daño de hechizo
     class FuenteHechizo:
         spell = True
+
     fuente = FuenteHechizo()
     assert sub.aura_of_warding_applies(aliado, fuente) is True
+
     # Daño no hechizo
     class FuenteNoHechizo:
         pass
+
     fuente2 = FuenteNoHechizo()
     assert sub.aura_of_warding_applies(aliado, fuente2) is False
 
@@ -127,15 +131,19 @@ def test_modify_incoming_damage_aura_warding():
     sub = apply_ancients(pj, level=7)
     sub.owner = pj
     from dnd_sim import CombatantType
+
     aliado = SimpleNamespace(dead=False, combatant_type=CombatantType.PLAYER)
+
     class FuenteHechizo:
         spell = True
+
     fuente = FuenteHechizo()
     res = sub.modify_incoming_damage(aliado, 10, "fire", fuente, ctx=None)
     assert res == 5  # mitad
 
 
 # --- Undying Sentinel (15) ---------------------------------------------------
+
 
 def test_undying_sentinel_cae_a_1_pg():
     pj = _pj(level=15)
@@ -166,6 +174,7 @@ def test_undying_sentinel_una_vez():
 
 # --- Elder Champion (20) -----------------------------------------------------
 
+
 def test_elder_champion_cura_10_por_turno():
     pj = _pj(level=20)
     pj.max_hp = 20
@@ -180,6 +189,7 @@ def test_elder_champion_cura_10_por_turno():
 
 
 # --- Reset -------------------------------------------------------------------
+
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -196,5 +206,3 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
-
-from types import SimpleNamespace

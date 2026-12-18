@@ -7,6 +7,7 @@ módulos (area, attach, conditions, legendary, saves, traits y usage).
 Si el contexto no tiene log (combate no ``verbose``) no se hace nada y las
 excepciones al escribir jamás interrumpen un combate.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -14,39 +15,40 @@ from typing import Any
 
 class LogColor:
     """Códigos ANSI para colorear el log de combate."""
+
     RESET = "\033[0m"
     BOLD = "\033[1m"
     DIM = "\033[2m"
 
     # Rondas y fases
-    ROUND = "\033[1;36m"       # Bold cyan
+    ROUND = "\033[1;36m"  # Bold cyan
 
     # Equipos
-    PJ = "\033[32m"            # Green
-    NPC = "\033[31m"           # Red
+    PJ = "\033[32m"  # Green
+    NPC = "\033[31m"  # Red
 
     # Ataques
-    ATTACK = "\033[33m"        # Yellow
-    HIT = "\033[33m"           # Yellow
-    MISS = "\033[90m"          # Gray
-    CRIT = "\033[1;31m"        # Bold red
+    ATTACK = "\033[33m"  # Yellow
+    HIT = "\033[33m"  # Yellow
+    MISS = "\033[90m"  # Gray
+    CRIT = "\033[1;31m"  # Bold red
 
     # Daño y curación
-    DAMAGE = "\033[31m"        # Red
-    HEAL = "\033[32m"          # Green
+    DAMAGE = "\033[31m"  # Red
+    HEAL = "\033[32m"  # Green
 
     # Condiciones y efectos
-    CONDITION = "\033[35m"     # Magenta
-    SAVE = "\033[34m"          # Blue
+    CONDITION = "\033[35m"  # Magenta
+    SAVE = "\033[34m"  # Blue
     SAVE_SUCCESS = "\033[32m"  # Green
-    SAVE_FAIL = "\033[31m"     # Red
+    SAVE_FAIL = "\033[31m"  # Red
 
     # Especiales
-    DEATH = "\033[1;37;41m"    # Bold white on red
-    LEGENDARY = "\033[1;35m"   # Bold magenta
-    RAGE = "\033[1;31m"        # Bold red
-    SPELL = "\033[36m"         # Cyan
-    UTILITY = "\033[33m"       # Yellow
+    DEATH = "\033[1;37;41m"  # Bold white on red
+    LEGENDARY = "\033[1;35m"  # Bold magenta
+    RAGE = "\033[1;31m"  # Bold red
+    SPELL = "\033[36m"  # Cyan
+    UTILITY = "\033[33m"  # Yellow
 
 
 def colorize(text: str, color: str, enabled: bool = True) -> str:

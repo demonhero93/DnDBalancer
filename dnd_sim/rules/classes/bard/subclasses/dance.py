@@ -11,20 +11,19 @@ Rasgos:
 - Nivel 14: Leading Evasion (DEX save half damage: éxito = 0, fallo = half.
   Comparte con criaturas ≤5ft mismo save. No si incapacitado)
 """
+
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from ....traits.base import Trait
 from ....conditions import Condition
+from ....traits.base import Trait
 from ...common import _de
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_void
 from ..features import BardFeatures
-
+from ..utils import chain_hook, get_bardic_inspiration_die
 
 
 @dataclass
@@ -89,7 +88,9 @@ class DanceFeatures(Trait):
         if pick(rng, ("no", "si")) == "no":
             return False
 
-        _log_line(ctx, f"{actor.name} usa Agile Strikes: Unarmed Strike como parte de gastar inspiración")
+        _log_line(
+            ctx, f"{actor.name} usa Agile Strikes: Unarmed Strike como parte de gastar inspiración"
+        )
         return True
 
     def bardic_damage_unarmed(self, actor: Any, target: Any, ctx: Any, rng: Any) -> int:
@@ -108,12 +109,16 @@ class DanceFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo_bard)
         from .....core.dice import roll_dice
+
         inspiration_roll = roll_dice(die, rng)
         dex_mod = actor.abilities.mod("dex") if actor.abilities else 0
         total_damage = inspiration_roll + dex_mod
 
-        _log_line(ctx, f"{actor.name} Bardic Damage (Unarmed Strike): {total_damage} contundente "
-                       f"(dado inspiración {inspiration_roll} + DEX {dex_mod})")
+        _log_line(
+            ctx,
+            f"{actor.name} Bardic Damage (Unarmed Strike): {total_damage} contundente "
+            f"(dado inspiración {inspiration_roll} + DEX {dex_mod})",
+        )
         return total_damage
 
     def uses_dex_for_unarmed(self) -> bool:
@@ -124,11 +129,15 @@ class DanceFeatures(Trait):
 
     def can_inspiring_movement(self, rasgo_bard: Any) -> bool:
         """¿Puede usar Inspiring Movement? (nivel 6+, enemigo ≤5ft, gasta 1 inspiración)."""
-        return (self.inspiring_movement
-                and rasgo_bard is not None
-                and rasgo_bard.bardic_inspiration_current > 0)
+        return (
+            self.inspiring_movement
+            and rasgo_bard is not None
+            and rasgo_bard.bardic_inspiration_current > 0
+        )
 
-    def inspiring_movement_trigger(self, actor: Any, enemy: Any, ctx: Any, rng: Any) -> tuple[bool, int | None]:
+    def inspiring_movement_trigger(
+        self, actor: Any, enemy: Any, ctx: Any, rng: Any
+    ) -> tuple[bool, int | None]:
         """Trigger de Inspiring Movement: enemigo termina turno ≤5ft.
 
         Args:
@@ -155,14 +164,14 @@ class DanceFeatures(Trait):
         # Movimiento = mitad speed (asumimos 30ft base -> 15ft)
         # speed puede ser int (legacy) o dict {"walk": 30, "fly": 40, ...}
         raw_speed = getattr(actor, "speed", 30)
-        if isinstance(raw_speed, dict):
-            speed = raw_speed.get("walk", 30)
-        else:
-            speed = raw_speed
+        speed = raw_speed.get("walk", 30) if isinstance(raw_speed, dict) else raw_speed
         half_speed = speed // 2
 
-        _log_line(ctx, f"{actor.name} usa Inspiring Movement: se mueve {half_speed}ft "
-                       f"(enemigo {enemy.name} terminó turno ≤5ft), gasta 1 inspiración")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Inspiring Movement: se mueve {half_speed}ft "
+            f"(enemigo {enemy.name} terminó turno ≤5ft), gasta 1 inspiración",
+        )
         return (True, half_speed)
 
     def inspiring_movement_ally_move(self, actor: Any, ctx: Any, rng: Any) -> bool:
@@ -182,6 +191,7 @@ class DanceFeatures(Trait):
             return False
 
         from ...common import _es_aliado_vivo
+
         allies = [c for c in combatants if _es_aliado_vivo(actor, c) and c is not actor]
         if not allies:
             return False
@@ -191,8 +201,11 @@ class DanceFeatures(Trait):
         speed = getattr(ally, "speed", 30)
         half_speed = speed // 2
 
-        _log_line(ctx, f"  {ally.name} usa su reacción para moverse {half_speed}ft "
-                       f"(Inspiring Movement de {actor.name}, sin OA)")
+        _log_line(
+            ctx,
+            f"  {ally.name} usa su reacción para moverse {half_speed}ft "
+            f"(Inspiring Movement de {actor.name}, sin OA)",
+        )
         return True
 
     # --- Tandem Footwork (nivel 6) ---
@@ -230,10 +243,13 @@ class DanceFeatures(Trait):
         # Tirar dado de inspiración
         die = get_bardic_inspiration_die(rasgo_bard)
         from .....core.dice import roll_dice
+
         bonus = roll_dice(die, rng)
 
-        _log_line(ctx, f"{actor.name} usa Tandem Footwork: +{bonus} a iniciativa "
-                       f"(gasta 1 inspiración, {die})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Tandem Footwork: +{bonus} a iniciativa (gasta 1 inspiración, {die})",
+        )
 
         # Aplicar a aliados ≤30ft que pueden ver/oir
         # Simplificado: log only, la aplicación real requeriría sistema de posiciones/visión
@@ -243,8 +259,13 @@ class DanceFeatures(Trait):
 
     # --- Leading Evasion (nivel 14) ---
 
-    def leading_evasion_modify_save(self, actor: Any, save_result: str, damage_half: int,
-                                     ctx: Any, allies_nearby: list[Any] = None) -> tuple[str, int]:
+    def leading_evasion_modify_save(
+        self,
+        actor: Any,
+        save_result: str,
+        damage_half: int,
+        ctx: Any,
+    ) -> tuple[str, int]:
         """Leading Evasion: modifica resultado de DEX save para half damage.
 
         Args:
@@ -252,7 +273,6 @@ class DanceFeatures(Trait):
             save_result: "success" | "fail"
             damage_half: daño a la mitad (valor numérico)
             ctx: contexto
-            allies_nearby: aliados ≤5ft haciendo el mismo save
 
         Returns:
             (nuevo_resultado, daño_final)
@@ -270,7 +290,9 @@ class DanceFeatures(Trait):
             _log_line(ctx, f"{actor.name} Leading Evasion: éxito en DEX save → 0 daño")
             return ("success", 0)
         else:
-            _log_line(ctx, f"{actor.name} Leading Evasion: fallo en DEX save → mitad daño ({damage_half})")
+            _log_line(
+                ctx, f"{actor.name} Leading Evasion: fallo en DEX save → mitad daño ({damage_half})"
+            )
             return ("fail", damage_half)
 
     def leading_evasion_aura(self, actor: Any, ctx: Any) -> list[Any]:
@@ -280,7 +302,10 @@ class DanceFeatures(Trait):
         """
         if not self.leading_evasion:
             return []
-        _log_line(ctx, f"{actor.name} Leading Evasion aura: aliados ≤5ft comparten beneficio [dato sin efecto]")
+        _log_line(
+            ctx,
+            f"{actor.name} Leading Evasion aura: aliados ≤5ft comparten beneficio [dato sin efecto]",  # noqa: E501
+        )
         return []
 
 
@@ -318,20 +343,22 @@ def apply_dance(pj, level=None, rng=None) -> DanceFeatures:
             break
 
     if original_bi_execute is not None:
+
         def dance_bi_execute(actor: Any, target: Any, ctx: Any = None) -> None:
             # Ejecutar inspiración normal primero
             original_bi_execute(actor, target, ctx)
 
             # Agile Strikes: unarmed strike al gastar inspiración
             rasgo_dance = _de(actor, DanceFeatures)
-            if (rasgo_dance is not None
-                    and rasgo_dance.dazzling_footwork
-                    and ctx is not None):
+            if rasgo_dance is not None and rasgo_dance.dazzling_footwork and ctx is not None:
                 rng = getattr(ctx, "rng", None)
                 if rng is not None and rasgo_dance.agile_strikes_unarmed(actor, ctx, rng):
                     # El motor de combate debería ejecutar el unarmed strike aquí
                     # Por ahora: log
-                    _log_line(ctx, f"  Agile Strikes: {actor.name} puede hacer Unarmed Strike [pendiente motor]")
+                    _log_line(
+                        ctx,
+                        f"  Agile Strikes: {actor.name} puede hacer Unarmed Strike [pendiente motor]",  # noqa: E501
+                    )
 
         action.execute = dance_bi_execute
 
@@ -356,7 +383,6 @@ def apply_dance(pj, level=None, rng=None) -> DanceFeatures:
 
 
 # Import forward reference for type hints
-from ..features import BardFeatures
-from ..actions import BardicInspirationAction
+from ..actions import BardicInspirationAction  # noqa: E402
 
 __all__ = ["DanceFeatures", "apply_dance"]

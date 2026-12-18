@@ -47,27 +47,27 @@ Decisiones de simulación documentadas:
   solo lo invoca en el golpe); sin ``rng`` no derriba. No se aplica a
   distancia (# TODO: alcance/«voluntaria» no modelados).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MAX_LEVEL, MIN_LEVEL
+from .....core.classes import MIN_LEVEL
 from .....core.enums import AttackRange, DamageType
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from ....conditions import Condition, EscapeCheck, apply_condition
-from .._util import _de, _orden_de
 from ...common import _cobertura
-from ..features import BarbarianFeatures
 from ...subclass_factory import (
     SubclassTrait,
+    attach_trait,
+    create_subclass_trait,
     validate_base_trait,
     validate_subclass_level,
-    create_subclass_trait,
-    attach_trait,
-    attach_actions,
 )
+from .._util import _de, _orden_de
+from ..features import BarbarianFeatures
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
 WILD_HEART_FEATURES: dict[int, tuple[str, ...]] = {
@@ -95,14 +95,18 @@ WILD_HEART_COVERAGE_PROBABILITY: float = 1.0
 
 #: Resistencias que concede Bear: todos los tipos salvo los 4
 #: excluidos y los B/P/S (ver docstring: ya los da la Furia base).
-_BEAR_EXCEPTO = frozenset({
-    DamageType.FORCE, DamageType.NECROTIC,
-    DamageType.PSYCHIC, DamageType.RADIANT,
-    DamageType.BLUDGEONING, DamageType.PIERCING, DamageType.SLASHING,
-})
-_BEAR_RESISTENCIAS: frozenset[DamageType] = (
-    frozenset(DamageType) - _BEAR_EXCEPTO
+_BEAR_EXCEPTO = frozenset(
+    {
+        DamageType.FORCE,
+        DamageType.NECROTIC,
+        DamageType.PSYCHIC,
+        DamageType.RADIANT,
+        DamageType.BLUDGEONING,
+        DamageType.PIERCING,
+        DamageType.SLASHING,
+    }
 )
+_BEAR_RESISTENCIAS: frozenset[DamageType] = frozenset(DamageType) - _BEAR_EXCEPTO
 
 #: Fuentes de ventaja/desventaja en el log.
 _FUENTE_LOBO = "Lobo (Corazón Salvaje)"
@@ -123,8 +127,7 @@ def _en_5_pies(rng: Any) -> bool:
 def _con_beneficio(combatiente: Any) -> bool:
     """¿Tiene el beneficio de protección de León (Wild Heart en Furia)?"""
     tr = _de(combatiente, WildHeartFeatures)
-    return bool(tr is not None and tr.level >= 14 and tr._furiosa
-                and tr.opcion_power == "lion")
+    return bool(tr is not None and tr.level >= 14 and tr._furiosa and tr.opcion_power == "lion")
 
 
 @dataclass
@@ -140,8 +143,7 @@ class WildHeartFeatures(SubclassTrait):
     opcion_power: str | None = None
     #: Resistencias concedidas por Bear: solo las que ESTE rasgo añadió
     #: (si el PJ ya la tenía, no se registra ni se retira al terminar).
-    _concedidas: list = field(default_factory=list, repr=False,
-                              compare=False)
+    _concedidas: list = field(default_factory=list, repr=False, compare=False)
     owner: Any = field(default=None, repr=False, compare=False)
 
     @property
@@ -159,31 +161,30 @@ class WildHeartFeatures(SubclassTrait):
             return  # sin RNG no se elige opción (no inventa)
         nombre = getattr(actor, "name", actor)
         self.opcion_rage = pick(rng, RAGE_OPTIONS)
-        _log_line(ctx, f"{nombre} elige {self.opcion_rage} "
-                       f"(Rage of the Wilds)")
+        _log_line(ctx, f"{nombre} elige {self.opcion_rage} (Rage of the Wilds)")
         if self.opcion_rage == "bear":
             self._otorgar_bear(actor, ctx)
         elif self.opcion_rage == "eagle":
-            _log_line(ctx, "  Águila: Disengage/Dash sin efecto "
-                           "(sin sistema de movimiento)")
+            _log_line(ctx, "  Águila: Disengage/Dash sin efecto (sin sistema de movimiento)")
         if self.level >= 14:
             self.opcion_power = pick(rng, POWER_OPTIONS)
-            _log_line(ctx, f"{nombre} elige {self.opcion_power} "
-                           f"(Power of the Wilds)")
+            _log_line(ctx, f"{nombre} elige {self.opcion_power} (Power of the Wilds)")
 
     def _otorgar_bear(self, actor: Any, ctx: Any) -> None:
         """Bear: resistencias temporales con lista de fuente propia."""
         previas = set(getattr(actor, "resistances", None) or set())
-        nuevas = [t for t in sorted(_BEAR_RESISTENCIAS, key=lambda t: t.value)
-                  if t not in previas]
+        nuevas = [t for t in sorted(_BEAR_RESISTENCIAS, key=lambda t: t.value) if t not in previas]
         if not nuevas:
             return
         actor.resistances = previas | set(nuevas)
         for tipo in nuevas:
             self._concedidas.append((actor, tipo))
-        _log_line(ctx, f"  {getattr(actor, 'name', actor)} gana "
-                       f"resistencia a "
-                       f"{', '.join(t.value for t in nuevas)} (Bear)")
+        _log_line(
+            ctx,
+            f"  {getattr(actor, 'name', actor)} gana "
+            f"resistencia a "
+            f"{', '.join(t.value for t in nuevas)} (Bear)",
+        )
 
     def _revocar(self) -> None:
         """Retira SOLO las resistencias que este rasgo concedió."""
@@ -194,39 +195,60 @@ class WildHeartFeatures(SubclassTrait):
         self._concedidas.clear()
 
     # --- Wolf/Lion: ventaja/desventaja a ataques de terceros ------------------
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                               rango: Any, ctx: Any = None,
-                               rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Wolf: ventaja de aliados; Lion: desventaja de enemigos a 5 pies."""
-        if (self.level < 3 or self.owner is None or attacker is None
-                or target is None or attacker is self.owner):
+        if (
+            self.level < 3
+            or self.owner is None
+            or attacker is None
+            or target is None
+            or attacker is self.owner
+        ):
             return
         if not self._furiosa:
             return
         owner = self.owner
         if not _hostil(owner, attacker):
             # Wolf: aliado del bárbaro ataca a un enemigo del bárbaro.
-            if (self.opcion_rage == "wolf" and _hostil(owner, target)
-                    and _en_5_pies(rng)):
+            if self.opcion_rage == "wolf" and _hostil(owner, target) and _en_5_pies(rng):
                 mods.advantage_sources.append(_FUENTE_LOBO)
-        elif (self.level >= 14 and self.opcion_power == "lion"
-              and target is not owner and not _con_beneficio(target)
-              and _en_5_pies(rng)):
+        elif (
+            self.level >= 14
+            and self.opcion_power == "lion"
+            and target is not owner
+            and not _con_beneficio(target)
+            and _en_5_pies(rng)
+        ):
             # Lion: enemigo a 5 pies ataca a otro objetivo.
             mods.disadvantage_sources.append(_FUENTE_LEON)
 
     # --- Ram (14): derribar al acertar ---------------------------------------
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """PRONE sin salvación al acertar en cuerpo a cuerpo (opción Ram).
 
         Devuelve siempre 0 (no añade daño): el efecto es la condición.
         El motor solo invoca este hook en el golpe, así que «solo si
         acierta» está garantizado; sin ``rng`` el rasgo se abstiene.
         """
-        if (self.level < 14 or attacker is not self.owner
-                or target is None or not self._furiosa):
+        if self.level < 14 or attacker is not self.owner or target is None or not self._furiosa:
             return 0
         if self.opcion_power != "ram":
             return 0
@@ -238,11 +260,14 @@ class WildHeartFeatures(SubclassTrait):
             return 0  # sin RNG el rasgo se abstiene
         if pick(rng, ("no", "si")) == "no":
             return 0  # decisión aleatoria de usarlo
-        apply_condition(target, Condition.PRONE, ctx, source=self.owner,
-                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
-                                           consumes_action=False))
-        _log_line(ctx, f"{getattr(target, 'name', target)} cae derribado "
-                       f"(Ram, Corazón Salvaje)")
+        apply_condition(
+            target,
+            Condition.PRONE,
+            ctx,
+            source=self.owner,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
+        )
+        _log_line(ctx, f"{getattr(target, 'name', target)} cae derribado (Ram, Corazón Salvaje)")
         return 0
 
     # --- Ciclo de vida --------------------------------------------------------
@@ -258,8 +283,7 @@ class WildHeartFeatures(SubclassTrait):
         self.opcion_power = None
 
 
-def apply_wild_heart(pj: Any, level: int | None = None,
-                     aspecto: str = "owl") -> WildHeartFeatures:
+def apply_wild_heart(pj: Any, level: int | None = None, aspecto: str = "owl") -> WildHeartFeatures:
     """Aplica la subclase Path of the Wild Heart a un PJ bárbaro.
 
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
@@ -267,19 +291,22 @@ def apply_wild_heart(pj: Any, level: int | None = None,
     Aspect of the Wilds (nivel 6): ``owl``/``panther``/``salmon``.
     """
     if aspecto not in ASPECTOS:
-        raise ValueError(
-            f"Aspecto desconocido {aspecto!r}: válidos {list(ASPECTOS)}."
-        )
+        raise ValueError(f"Aspecto desconocido {aspecto!r}: válidos {list(ASPECTOS)}.")
     # Usar factory helper para el boilerplate común
     validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Wild Heart", pj)
 
-    trait = create_subclass_trait(WildHeartFeatures, "Wild Heart", lvl, pj,
-                                  aspecto=aspecto)
+    trait = create_subclass_trait(WildHeartFeatures, "Wild Heart", lvl, pj, aspecto=aspecto)
     attach_trait(pj, trait)
     return trait
 
 
-__all__ = ["ASPECTOS", "POWER_OPTIONS", "RAGE_OPTIONS",
-           "WILD_HEART_COVERAGE_PROBABILITY", "WILD_HEART_FEATURES",
-           "WildHeartFeatures", "apply_wild_heart"]
+__all__ = [
+    "ASPECTOS",
+    "POWER_OPTIONS",
+    "RAGE_OPTIONS",
+    "WILD_HEART_COVERAGE_PROBABILITY",
+    "WILD_HEART_FEATURES",
+    "WildHeartFeatures",
+    "apply_wild_heart",
+]

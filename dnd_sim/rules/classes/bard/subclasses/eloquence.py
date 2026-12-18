@@ -12,6 +12,7 @@ Rasgos:
 - Nivel 14: Infectious Inspiration (cuando criatura usa tu inspiración
   y tiene éxito, puedes dar inspiración a otra criatura sin gasto, 1/turno)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -22,7 +23,7 @@ from .....core.randomness import pick
 from ....traits.base import Trait
 from ...common import _de
 from ..features import BardFeatures
-from ..utils import get_bardic_inspiration_die, chain_hook, chain_hook_any, get_bard_features
+from ..utils import chain_hook, get_bard_features, get_bardic_inspiration_die
 
 
 @dataclass
@@ -63,8 +64,9 @@ class EloquenceFeatures(Trait):
             return False
         return skill in ("persuasion", "deception")
 
-    def silver_tongue_reroll(self, actor: Any, roll: int, skill: str,
-                              ctx: Any, rng: Any) -> int | None:
+    def silver_tongue_reroll(
+        self, actor: Any, roll: int, skill: str, ctx: Any, rng: Any
+    ) -> int | None:
         """Si falla check Persuasion/Deception, puede gastar inspiración para reroll + dado.
 
         Args:
@@ -97,20 +99,26 @@ class EloquenceFeatures(Trait):
         # Reroll d20 + sumar dado inspiración
         die = get_bardic_inspiration_die(rasgo_bard)
         from .....core.dice import roll_dice
+
         inspiration_roll = roll_dice(die, rng)
         new_roll = roll_dice("1d20", rng) + inspiration_roll
 
-        _log_line(ctx, f"{actor.name} usa Silver Tongue (reroll {skill}): "
-                       f"{roll} -> {new_roll} (gasta inspiración, +{inspiration_roll})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Silver Tongue (reroll {skill}): "
+            f"{roll} -> {new_roll} (gasta inspiración, +{inspiration_roll})",
+        )
         return new_roll
 
     # --- Unsettling Words (nivel 3) ---
 
     def can_unsettling_words(self, rasgo_bard: Any) -> bool:
         """¿Puede usar Unsettling Words? (nivel 3+, gasta 1 inspiración)."""
-        return (self.unsettling_words
-                and rasgo_bard is not None
-                and rasgo_bard.bardic_inspiration_current > 0)
+        return (
+            self.unsettling_words
+            and rasgo_bard is not None
+            and rasgo_bard.bardic_inspiration_current > 0
+        )
 
     def unsettling_words_penalty(self, actor: Any, enemy: Any, ctx: Any, rng: Any) -> int | None:
         """Unsettling Words: reacción, gasta 1 inspiración, resta dado a save enemigo.
@@ -137,16 +145,21 @@ class EloquenceFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo_bard)
         from .....core.dice import roll_dice
+
         penalty = roll_dice(die, rng)
 
-        _log_line(ctx, f"{actor.name} usa Unsettling Words: {enemy.name} save -{penalty} "
-                       f"(gasta 1 inspiración, {die})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Unsettling Words: {enemy.name} save -{penalty} "
+            f"(gasta 1 inspiración, {die})",
+        )
         return penalty
 
     # --- Unfailing Inspiration (nivel 6) ---
 
-    def unfailing_inspiration_check(self, actor: Any, roll: int, roll_type: str,
-                                     ctx: Any, rng: Any) -> bool:
+    def unfailing_inspiration_check(
+        self, actor: Any, roll: int, roll_type: str, ctx: Any, rng: Any
+    ) -> bool:
         """Unfailing Inspiration: si la tirada con inspiración falla, no gasta el uso.
 
         Se llama DESPUÉS de resolver la tirada con inspiración.
@@ -175,12 +188,14 @@ class EloquenceFeatures(Trait):
 
         # Devolver 1 uso de inspiración
         rasgo_bard.bardic_inspiration_current = min(
-            rasgo_bard.bardic_inspiration_max,
-            rasgo_bard.bardic_inspiration_current + 1
+            rasgo_bard.bardic_inspiration_max, rasgo_bard.bardic_inspiration_current + 1
         )
 
-        _log_line(ctx, f"{actor.name} Unfailing Inspiration: uso devuelto "
-                       f"(tirada {roll_type} falló, usos ahora: {rasgo_bard.bardic_inspiration_current})")
+        _log_line(
+            ctx,
+            f"{actor.name} Unfailing Inspiration: uso devuelto "
+            f"(tirada {roll_type} falló, usos ahora: {rasgo_bard.bardic_inspiration_current})",
+        )
         return True
 
     # --- Universal Speech (nivel 6) ---
@@ -188,8 +203,7 @@ class EloquenceFeatures(Trait):
 
     # --- Infectious Inspiration (nivel 14) ---
 
-    def infectious_inspiration_trigger(self, actor: Any, target: Any,
-                                        ctx: Any, rng: Any) -> bool:
+    def infectious_inspiration_trigger(self, actor: Any, target: Any, ctx: Any, rng: Any) -> bool:
         """Infectious Inspiration: cuando criatura usa inspiración con éxito,
         das inspiración a otra criatura (sin gasto, 1/turno).
 
@@ -219,13 +233,17 @@ class EloquenceFeatures(Trait):
         if combatants is None:
             return False
 
-        from ...common import _es_aliado_vivo
         from .....rules.conditions import Condition
-        allies = [c for c in combatants
-                  if _es_aliado_vivo(actor, c)
-                  and c is not actor
-                  and c is not target
-                  and not c.conditions.has(Condition.INCAPACITATED)]
+        from ...common import _es_aliado_vivo
+
+        allies = [
+            c
+            for c in combatants
+            if _es_aliado_vivo(actor, c)
+            and c is not actor
+            and c is not target
+            and not c.conditions.has(Condition.INCAPACITATED)
+        ]
         if not allies:
             return False
 
@@ -244,8 +262,11 @@ class EloquenceFeatures(Trait):
 
         self._infectious_used_this_turn = True
 
-        _log_line(ctx, f"{actor.name} Infectious Inspiration: {recipient.name} "
-                       f"recibe inspiración infecciosa (1/turno, sin gasto)")
+        _log_line(
+            ctx,
+            f"{actor.name} Infectious Inspiration: {recipient.name} "
+            f"recibe inspiración infecciosa (1/turno, sin gasto)",
+        )
         return True
 
 
@@ -259,7 +280,6 @@ def _rasgo(actor: Any) -> EloquenceFeatures | None:
 def apply_eloquence(pj, level=None, rng=None) -> EloquenceFeatures:
     """Aplica College of Eloquence al PJ (requiere nivel >= 3)."""
     from ..features import BardFeatures
-    from ..actions import BardicInspirationAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -291,6 +311,7 @@ def apply_eloquence(pj, level=None, rng=None) -> EloquenceFeatures:
             break
 
     if original_bi_execute is not None:
+
         def eloquence_bi_execute(actor: Any, target: Any, ctx: Any = None) -> None:
             # Ejecutar inspiración normal
             original_bi_execute(actor, target, ctx)
@@ -299,11 +320,13 @@ def apply_eloquence(pj, level=None, rng=None) -> EloquenceFeatures:
             # Nota: la implementación completa requiere que el motor informe
             # si la tirada tuvo éxito. Aquí solo documentamos el hook.
             rasgo_eloquence = _de(actor, EloquenceFeatures)
-            if (rasgo_eloquence is not None
-                    and rasgo_eloquence.unfailing_inspiration
-                    and ctx is not None):
+            if (
+                rasgo_eloquence is not None
+                and rasgo_eloquence.unfailing_inspiration
+                and ctx is not None
+            ):
                 # El motor debería llamar a unfailing_inspiration_check en fallo
-                _log_line(ctx, f"  Unfailing Inspiration: hook activo [pendiente motor]")
+                _log_line(ctx, "  Unfailing Inspiration: hook activo [pendiente motor]")
 
         action.execute = eloquence_bi_execute
 
@@ -312,14 +335,15 @@ def apply_eloquence(pj, level=None, rng=None) -> EloquenceFeatures:
     # Por ahora documentamos el método infectious_inspiration_trigger
 
     # --- Universal Speech: dato sin efecto ---
-    _log_line(None, f"{pj.name} Universal Speech: entiende/habla todos los idiomas [dato sin efecto]")
+    _log_line(
+        None, f"{pj.name} Universal Speech: entiende/habla todos los idiomas [dato sin efecto]"
+    )
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
 # Import forward reference
-from ..features import BardFeatures
-from ..actions import BardicInspirationAction
+from ..actions import BardicInspirationAction  # noqa: E402
 
 __all__ = ["EloquenceFeatures", "apply_eloquence"]

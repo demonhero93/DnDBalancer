@@ -4,14 +4,18 @@ Nivel 17: Sun Soul con Radiant Sun Bolt (ranged 30/120ft, radiant, scales),
 Searing Arc Strike (2 ki, fire AoE), Searing Sunburst (3 ki, 40ft radiant AoE, 6d6+6d6),
 Sun Shield (reaction, radiant反弹), Incendiary Flare (radiant + blind).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -29,8 +33,17 @@ def _pj_sun_soul_17():
         proficiency=6,
         abilities=Abilities(str=14, dex=18, con=16, int=10, wis=16, cha=14),
         attacks=[
-            Attack("Radiant Sun Bolt", "1d10", "dex", "ranged", damage_type="radiant", properties={"ammunition", "finesse"}, attack_bonus=9, damage_bonus=4),
-        ]
+            Attack(
+                "Radiant Sun Bolt",
+                "1d10",
+                "dex",
+                "ranged",
+                damage_type="radiant",
+                properties={"ammunition", "finesse"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+        ],
     )
     apply_class(pj, "monk", "sun_soul", skills=("acrobatics", "religion"), level=17)
     return pj

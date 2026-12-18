@@ -1,14 +1,14 @@
-﻿"""Multiataque: opciones de la API, alternativas y número de ataques por turno."""
+"""Multiataque: opciones de la API, alternativas y número de ataques por turno."""
+
 import json
 import random
 from pathlib import Path
 
-
-from dnd_sim.model.actions import AttackAction, MultiattackAction
-from dnd_sim.engine.combat import run_combat
-from helpers import pj_multiattack as _pj
 from dnd_sim.data.loader import load_monster
+from dnd_sim.engine.combat import run_combat
+from dnd_sim.model.actions import AttackAction, MultiattackAction
 from dnd_sim.rules.usage import UsageKind
+from helpers import pj_multiattack as _pj
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 
@@ -35,16 +35,22 @@ def _chimera_con_alternativas_sinteticas() -> dict:
         "from": {
             "option_set_type": "options_array",
             "options": [
-                {"option_type": "multiple", "items": [
-                    {"action_name": "Ram", "count": 1, "type": "melee"},
-                    {"action_name": "Bite", "count": 1, "type": "melee"},
-                    {"action_name": "Claw", "count": 1, "type": "melee"},
-                ]},
-                {"option_type": "multiple", "items": [
-                    {"action_name": "Ram", "count": 1, "type": "melee"},
-                    {"action_name": "Bite", "count": 1, "type": "melee"},
-                    {"action_name": "Fire Breath", "count": 1, "type": "special"},
-                ]},
+                {
+                    "option_type": "multiple",
+                    "items": [
+                        {"action_name": "Ram", "count": 1, "type": "melee"},
+                        {"action_name": "Bite", "count": 1, "type": "melee"},
+                        {"action_name": "Claw", "count": 1, "type": "melee"},
+                    ],
+                },
+                {
+                    "option_type": "multiple",
+                    "items": [
+                        {"action_name": "Ram", "count": 1, "type": "melee"},
+                        {"action_name": "Bite", "count": 1, "type": "melee"},
+                        {"action_name": "Fire Breath", "count": 1, "type": "special"},
+                    ],
+                },
             ],
         },
     }
@@ -52,6 +58,7 @@ def _chimera_con_alternativas_sinteticas() -> dict:
 
 
 # --- La quimera: la API trae el multiataque en "action_options" ------------ #
+
 
 def test_multiattack_de_la_quimera_se_parsea_desde_action_options(monkeypatch):
     data = _data("chimera")
@@ -64,9 +71,7 @@ def test_multiattack_de_la_quimera_se_parsea_desde_action_options(monkeypatch):
     assert len(chimera.multiattack.options) == 2
 
     esperadas = [[opcion["action_name"]] for opcion in opciones]
-    obtenidas = [
-        [e.attack_name for e in alt] for alt in chimera.multiattack.options
-    ]
+    obtenidas = [[e.attack_name for e in alt] for alt in chimera.multiattack.options]
     assert obtenidas == esperadas
     for alternativa in chimera.multiattack.options:
         assert len(alternativa) == 1
@@ -96,6 +101,7 @@ def test_la_quimera_hace_tres_ataques_por_turno(monkeypatch):
 
     assert rondas, "debe haber rondas con ataques"
     assert all(n == 3 for n in rondas.values()), rondas
+
 
 def test_el_aliento_dentro_del_multiataque_gasta_su_uso(monkeypatch):
     quimera = _load(monkeypatch, "chimera")
@@ -132,14 +138,14 @@ def test_las_alternativas_con_el_aliento_descargado_no_son_viables(monkeypatch):
 
 # --- El dragón rojo: formato "actions" (sin cambios) ---------------------- #
 
+
 def test_multiattack_del_dragon_sigue_igual(monkeypatch):
     data = _data("adult-red-dragon")
     bruto = _raw_multiattack(data)
     assert bruto["multiattack_type"] == "actions"
 
     dragon = _load(monkeypatch, "adult-red-dragon")
-    alternativas = [[(e.attack_name, e.count) for e in alt]
-                    for alt in dragon.multiattack.options]
+    alternativas = [[(e.attack_name, e.count) for e in alt] for alt in dragon.multiattack.options]
     assert alternativas == [[("Rend", 1)]]
     nombres = [getattr(a, "name", "") for a in dragon.actions]
     assert "Fire Breath" in nombres
@@ -161,8 +167,7 @@ def test_el_dragon_hace_tres_ataques_por_turno(monkeypatch):
     for line in res.log:
         if line.startswith("-- Ronda"):
             ronda = line
-            rondas[ronda] = {"ataques": 0, "aliento": 0, "legendarias": 0,
-                             "hechizo": 0}
+            rondas[ronda] = {"ataques": 0, "aliento": 0, "legendarias": 0, "hechizo": 0}
             en_legendaria = False
         elif line.startswith("[Legendaria]"):
             en_legendaria = True
@@ -190,14 +195,16 @@ def test_el_dragon_hace_tres_ataques_por_turno(monkeypatch):
         else:
             assert cuenta["hechizo"] >= 1, ronda
 
+
 # --- El búho: formato "actions" con un solo ataque (Rend x2) --------------- #
+
 
 def test_multiattack_del_owlbear_no_cambia(monkeypatch):
 
     owlbear = _load(monkeypatch, "owlbear")
-    entradas = [[(e.attack_name, e.count) for e in alt]
-                for alt in owlbear.multiattack.options]
+    entradas = [[(e.attack_name, e.count) for e in alt] for alt in owlbear.multiattack.options]
     assert entradas == [[("Rend", 2)]]
-    assert all(getattr(a, "only_in_multiattack", False) for a in owlbear.attacks
-               if a.name == "Rend")
+    assert all(
+        getattr(a, "only_in_multiattack", False) for a in owlbear.attacks if a.name == "Rend"
+    )
     assert not [a for a in owlbear.actions if isinstance(a, AttackAction)]

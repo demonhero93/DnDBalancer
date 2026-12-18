@@ -1,4 +1,4 @@
-﻿"""Undead Fortitude del zombi: salvación para no caer a 0 PV.
+"""Undead Fortitude del zombi: salvación para no caer a 0 PV.
 
 La ficha (fixture real de la API) dice: si el daño lo deja a 0, tira
 Constitución con CD 5 + daño recibido y, con éxito, queda a 1 PV; no hay
@@ -6,21 +6,25 @@ salvación si el daño es radiante o viene de un crítico. Es la primera
 consumidora del hook ``on_reduced_to_zero_hp``, que se resuelve **al
 aplicar el daño** (no en el turno) y tira con ``saving_throw`` de siempre.
 """
+
 import json
 import random
 from pathlib import Path
 
 from dnd_sim import Monster
-from dnd_sim.engine.combat import run_combat
 from dnd_sim.data.loader import load_monster
 from dnd_sim.data.trait_parser import parse_traits
+from dnd_sim.engine.combat import run_combat
 from dnd_sim.rules.damage import inflict_damage
 from dnd_sim.rules.traits import UndeadFortitude
+from helpers import ctx_2 as _ctx
+from helpers import pj_7 as _pj
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
+
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -30,20 +34,18 @@ def _zombi(monkeypatch) -> Monster:
     data = _datos("zombie")
     for sa in data.get("special_abilities") or []:
         if sa.get("name") == "Undead Fortitude":
-            sa["desc"] = ("If damage reduces the zombie to 0 Hit Points, "
-                          "it makes a Constitution saving throw with a DC of "
-                          "5 plus the damage taken unless the damage is "
-                          "Radiant or from a Critical Hit. On a successful "
-                          "save, the zombie drops to 1 Hit Point instead.")
+            sa["desc"] = (
+                "If damage reduces the zombie to 0 Hit Points, "
+                "it makes a Constitution saving throw with a DC of "
+                "5 plus the damage taken unless the damage is "
+                "Radiant or from a Critical Hit. On a successful "
+                "save, the zombie drops to 1 Hit Point instead."
+            )
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("zombie")
 
 
-from helpers import ctx_2 as _ctx, pj_7 as _pj
-
-
-def _salva(monkeypatch, danyo: int, tipo: str = "slashing",
-           semillas=range(40), **kw):
+def _salva(monkeypatch, danyo: int, tipo: str = "slashing", semillas=range(40), **kw):
     zombi = _zombi(monkeypatch)
     superado = caido = 0
     log_exito: list[str] = []
@@ -59,14 +61,12 @@ def _salva(monkeypatch, danyo: int, tipo: str = "slashing",
         elif zombi.hp == 0:
             caido += 1
         else:
-            raise AssertionError(
-                f"hp inesperado: {zombi.hp} (semilla {semilla})")
+            raise AssertionError(f"hp inesperado: {zombi.hp} (semilla {semilla})")
     return superado, caido, log_exito
 
 
-
-
 # --- Carga de la ficha ------------------------------------------------------ #
+
 
 def test_el_zombi_carga_su_undead_fortitude_con_su_dc(monkeypatch):
     zombi = _zombi(monkeypatch)
@@ -77,17 +77,21 @@ def test_el_zombi_carga_su_undead_fortitude_con_su_dc(monkeypatch):
 
 
 def test_una_descripcion_no_interpretable_no_salva():
-    rasgo = parse_traits({"special_abilities": [
-        {"name": "Undead Fortitude", "desc": "Se resiste con uñas."},
-    ]})[0]
+    rasgo = parse_traits(
+        {
+            "special_abilities": [
+                {"name": "Undead Fortitude", "desc": "Se resiste con uñas."},
+            ]
+        }
+    )[0]
     assert isinstance(rasgo, UndeadFortitude)
     assert rasgo.dc_base == 0
     ctx = _ctx(None, [])
-    assert rasgo.on_reduced_to_zero_hp(None, 10, "slashing", ctx=ctx,
-                                       rng=random.Random(1)) is None
+    assert rasgo.on_reduced_to_zero_hp(None, 10, "slashing", ctx=ctx, rng=random.Random(1)) is None
 
 
 # --- Reglas ----------------------------------------------------------------- #
+
 
 def test_la_salvacion_puede_salvarlo_o_no(monkeypatch):
     superado, caido, _ = _salva(monkeypatch, danyo=10)
@@ -98,12 +102,15 @@ def test_la_salvacion_puede_salvarlo_o_no(monkeypatch):
 def test_queda_a_un_pv_y_lo_registra_en_el_log(monkeypatch):
     _, _, log = _salva(monkeypatch, danyo=10, semillas=range(40))
     assert log, "alguna semilla debe superar la salvación"
-    assert any("Undead Fortitude" in l and "DC 15" in l and "queda a 1 PV" in l
-               for l in log), log
+    assert any(
+        "Undead Fortitude" in log_line and "DC 15" in log_line and "queda a 1 PV" in log_line
+        for log_line in log
+    ), log
 
 
 def test_la_cd_es_cinco_mas_el_danyo_recibido(monkeypatch):
     import dnd_sim.rules.saves as saves_mod
+
     original = saves_mod.saving_throw
     capturas = []
 
@@ -120,15 +127,13 @@ def test_la_cd_es_cinco_mas_el_danyo_recibido(monkeypatch):
 
 
 def test_el_danyo_radiante_no_da_salvacion(monkeypatch):
-    superado, caido, _ = _salva(monkeypatch, danyo=10, tipo="radiant",
-                                semillas=range(10))
+    superado, caido, _ = _salva(monkeypatch, danyo=10, tipo="radiant", semillas=range(10))
     assert superado == 0, "«unless the damage is radiant»"
     assert caido > 0
 
 
 def test_un_critico_no_da_salvacion(monkeypatch):
-    superado, caido, _ = _salva(monkeypatch, danyo=10, crit=True,
-                                semillas=range(10))
+    superado, caido, _ = _salva(monkeypatch, danyo=10, crit=True, semillas=range(10))
     assert superado == 0, "«unless ... from a critical hit»"
     assert caido > 0
 
@@ -140,7 +145,7 @@ def test_a_un_zombi_ya_caido_no_le_vuelven_a_salvar(monkeypatch):
     ctx.log.clear()
     inflict_damage(zombi, 10, "slashing", ctx=ctx)
     assert zombi.hp == 0
-    assert not any("Undead Fortitude" in l for l in ctx.log)
+    assert not any("Undead Fortitude" in log_line for log_line in ctx.log)
 
 
 def test_sin_rng_no_se_tira_la_salvacion(monkeypatch):
@@ -153,12 +158,12 @@ def test_sin_rng_no_se_tira_la_salvacion(monkeypatch):
 
 # --- Integración con el motor ----------------------------------------------- #
 
+
 def test_un_combate_completo_usa_undead_fortitude(monkeypatch):
     for semilla in range(1, 12):
         zombi = _zombi(monkeypatch)
-        res = run_combat([_pj(), zombi], random.Random(semilla), verbose=True,
-                         max_rounds=30)
+        res = run_combat([_pj(), zombi], random.Random(semilla), verbose=True, max_rounds=30)
         assert not zombi.alive, "el zombi debe acabar muriendo"
-        if any("Undead Fortitude" in l for l in res.log):
+        if any("Undead Fortitude" in log_line for log_line in res.log):
             return
     raise AssertionError("ningún combate superó la salvación")

@@ -3,28 +3,24 @@
 Cubre: registro, nivel 3 (Shadow Arts: Darkness, Darkvision, Shadowy Figments),
 nivel 6 (Shadow Step), nivel 11 (Improved Shadow Step), nivel 17 (Cloak of Shadows).
 """
+
 from __future__ import annotations
 
-from dnd_sim import apply_class, apply_monk, ShadowFeatures
-from dnd_sim.rules.classes.monk import MONK_CLASS
-from dnd_sim.rules.classes.base import SubclassDef
-from dnd_sim.rules.classes.monk.subclasses.shadow import (
-    SHADOW_ARTS_LEVEL,
-    SHADOW_STEP_LEVEL,
-    IMPROVED_SHADOW_STEP_LEVEL,
-    CLOAK_OF_SHADOWS_LEVEL,
-    ShadowFeatures as ShFeatures,
-    apply_shadow,
-    SHADOW_STEP_COST,
-    IMPROVED_SHADOW_STEP_COST,
-    CLOAK_OF_SHADOWS_COST,
-)
-from tests.helpers import pj_monje, contexto, _RngSi, _RngNo, monstruo_1
-from dnd_sim import MonkFeatures
-from dnd_sim.model.attack import Attack
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.rules.conditions import Condition
 import random
+
+from dnd_sim import MonkFeatures, ShadowFeatures, apply_class, apply_monk
+from dnd_sim.core.enums import AttackRange
+from dnd_sim.model.attack import Attack
+from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.monk.subclasses.shadow import (
+    ShadowFeatures as ShFeatures,
+)
+from dnd_sim.rules.classes.monk.subclasses.shadow import (
+    apply_shadow,
+)
+from dnd_sim.rules.conditions import Condition
+from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
 
 
 def test_apply_shadow_registro() -> None:
@@ -48,6 +44,7 @@ def test_apply_shadow_equivale_a_apply_class() -> None:
 def test_apply_shadow_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
+
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Warrior of Shadow requiere nivel >= 3"):
@@ -64,9 +61,7 @@ def test_apply_shadow_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(
-        name="Fake Shadow", class_name="monk", min_level=3, apply=fake_apply
-    )
+    fake_sub = SubclassDef(name="Fake Shadow", class_name="monk", min_level=3, apply=fake_apply)
     MONK_CLASS.subclasses["fake_shadow"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_shadow", level=3)
@@ -74,7 +69,7 @@ def test_apply_shadow_clase_incorrecta() -> None:
         assert "fake_shadow" in str(e)
         assert "rogue" in str(e)
     else:
-        assert False, "Debió lanzar ValueError"
+        raise AssertionError("Debió lanzar ValueError")
     finally:
         del MONK_CLASS.subclasses["fake_shadow"]
 
@@ -136,8 +131,9 @@ def test_shadow_step_da_ventaja_en_siguiente_ataque_melee() -> None:
 
     # Simular ataque cuerpo a cuerpo
     mods = AttackModifiers()
-    atk = Attack("Golpe sin armas", "1d1", ability="dex",
-                 damage_type="bludgeoning", properties={"finesse"})
+    atk = Attack(
+        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
+    )
     rasgo.modify_attack_modifiers(mods, pj, enemigo, AttackRange.MELEE, ctx, None, atk)
 
     assert "Shadow Step" in mods.advantage_sources
@@ -158,9 +154,14 @@ def test_shadow_step_no_da_ventaja_en_ataque_ranged() -> None:
     rasgo.shadow_step_pending = True
 
     mods = AttackModifiers()
-    atk = Attack("Arco", "1d8", ability="dex",
-                 damage_type="piercing", range_type=AttackRange.RANGED,
-                 properties={"finesse"})
+    atk = Attack(
+        "Arco",
+        "1d8",
+        ability="dex",
+        damage_type="piercing",
+        range_type=AttackRange.RANGED,
+        properties={"finesse"},
+    )
     rasgo.modify_attack_modifiers(mods, pj, enemigo, AttackRange.RANGED, ctx, None, atk)
 
     assert "Shadow Step" not in mods.advantage_sources
@@ -215,7 +216,6 @@ def test_improved_shadow_step_cuesta_1_pf() -> None:
 
 def test_improved_shadow_step_golpe_inmediato_con_ventaja() -> None:
     """Improved Shadow Step: hace un golpe sin armas inmediato con ventaja."""
-    from dnd_sim.rules.roll_modifiers import AttackModifiers
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -242,7 +242,7 @@ def test_improved_shadow_step_golpe_inmediato_con_ventaja() -> None:
 
 
 def test_improved_shadow_step_funciona_aunque_accion_adicional_despues() -> None:
-    """Improved Shadow Step: funciona aunque la acción adicional se resuelva después de la acción."""
+    """Improved Shadow Step: funciona aunque la acción adicional se resuelva después de la acción."""  # noqa: E501
     # El golpe inmediato con ventaja se hace DENTRO de la acción adicional,
     # así que no depende del orden de resolución del turno.
     pj = pj_monje(level=11)
@@ -328,7 +328,7 @@ def test_cloak_of_shadows_dura_10_rondas() -> None:
     assert rasgo.cloak_of_shadows_rounds_left == 10
 
     # Simular inicio de turnos
-    for i in range(10):
+    for _i in range(10):
         rasgo.on_any_turn_start(pj, None)
     assert rasgo.cloak_of_shadows_active is False
     assert rasgo.cloak_of_shadows_rounds_left == 0
@@ -336,7 +336,7 @@ def test_cloak_of_shadows_dura_10_rondas() -> None:
 
 def test_cloak_of_shadows_termina_si_incapacitado() -> None:
     """Cloak of Shadows: termina si el Monje queda Incapacitado."""
-    from dnd_sim.rules.conditions import apply_condition, Condition
+    from dnd_sim.rules.conditions import Condition, apply_condition
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -378,6 +378,7 @@ def test_cloak_of_shadows_shadow_flurry_flurry_gratis() -> None:
 
     # Flurry debería ofrecerse aunque tengas 0 PF (si la capa está activa)
     from dnd_sim.rules.classes.monk.actions import FlurryOfBlowsAction
+
     accion = FlurryOfBlowsAction()
     ctx = contexto(pj, [pj, monstruo_1(name="Enemigo")], rng=_RngSi())
     pj.focus_points_current = 0  # Con capa activa, debería poder usar Flurry
@@ -401,13 +402,16 @@ def test_luz_siempre_cumplida_sin_parametros() -> None:
     """La convención de luz: no hay parámetros de luz en la API pública."""
     # Verificar que ningún método público tiene parámetros de luz
     import inspect
+
     from dnd_sim.rules.classes.monk.subclasses.shadow import ShadowFeatures
 
     for nombre, metodo in inspect.getmembers(ShadowFeatures, predicate=inspect.isfunction):
         if not nombre.startswith("_"):
             sig = inspect.signature(metodo)
             for param in sig.parameters.values():
-                assert "light" not in param.name.lower(), f"Parámetro de luz en {nombre}: {param.name}"
+                assert "light" not in param.name.lower(), (
+                    f"Parámetro de luz en {nombre}: {param.name}"
+                )
 
 
 def test_combate_completo_reproducible_nivel_3() -> None:
@@ -487,15 +491,17 @@ def test_combate_completo_reproducible_nivel_17() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Otras subclases mantienen RNG idéntico."""
-    from dnd_sim import run_combat
-    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
-    from dnd_sim import AstralSelfFeatures, apply_astral_self
-    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
-    from dnd_sim import ElementsFeatures, apply_elements
-    from dnd_sim import KenseiFeatures, apply_kensei
-    from dnd_sim import LongDeathFeatures, apply_long_death
-    from dnd_sim import MercyFeatures, apply_mercy
-    from dnd_sim import OpenHandFeatures, apply_open_hand
+    from dnd_sim import (
+        apply_ascendant_dragon,
+        apply_astral_self,
+        apply_drunken_master,
+        apply_elements,
+        apply_kensei,
+        apply_long_death,
+        apply_mercy,
+        apply_open_hand,
+        run_combat,
+    )
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),

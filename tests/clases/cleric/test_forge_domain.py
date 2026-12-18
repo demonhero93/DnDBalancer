@@ -1,9 +1,9 @@
 """Tests del Forge Domain (Dominio de la Forja, XGE 2014)."""
 
-from dnd_sim.rules.classes.cleric import apply_cleric
-from dnd_sim.rules.classes.cleric.subclasses.forge import ForgeFeatures, apply_forge
-from dnd_sim.model.combatant import PlayerCharacter
 from dnd_sim.core.abilities import Abilities
+from dnd_sim.model.combatant import PlayerCharacter
+from dnd_sim.rules.classes.cleric import apply_cleric
+from dnd_sim.rules.classes.cleric.subclasses.forge import apply_forge
 
 
 def _pj_base(nivel: int = 3) -> PlayerCharacter:
@@ -23,6 +23,7 @@ def _pj_base(nivel: int = 3) -> PlayerCharacter:
 # ---------------------------------------------------------------------------
 # 1) Divine Strike (nivel 8): radiante/necrótico (base)
 # ---------------------------------------------------------------------------
+
 
 def test_divine_strike_damage_types_forge_domain():
     """Forge Domain: Divine Strike usa radiante/necrótico (base, no override)."""

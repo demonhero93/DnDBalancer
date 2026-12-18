@@ -6,19 +6,19 @@ from __future__ import annotations
 import inspect
 import random
 from dataclasses import dataclass, field
+from typing import Any
 
+from ...core.dice import RollMode, d20, roll_d20
+from ...core.randomness import pick
+from ...core.targeting import combat_finished, living_teams
 from ...model.actions import ActionType, CombatContext
 from ...model.combatant import Combatant, valid_targets
-from ...core.targeting import combat_finished, living_teams
 from ...rules.conditions import end_turn
 from ...rules.damage import DamageRecorder
-from ...core.dice import RollMode, d20, roll_d20
 from ...rules.legendary import lair_phase, legendary_phase
-from ...core.randomness import pick
-from ..tactics import random_policy
 from ...rules.usage import begin_turn
-from ...rules.utility import (DodgeAction, debe_usar_utilitaria,
-                              hay_utilitaria_accion)
+from ...rules.utility import DodgeAction, debe_usar_utilitaria, hay_utilitaria_accion
+from ..tactics import random_policy
 
 
 @dataclass
@@ -127,8 +127,9 @@ def _invoke_policy(policy, ctx: CombatContext, candidates: list):
             return policy(ctx)
 
 
-def _avisar_ganchos_de_turno(order: list[Combatant], actor: Combatant,
-                             ctx: CombatContext, *, inicio: bool) -> None:
+def _avisar_ganchos_de_turno(
+    order: list[Combatant], actor: Combatant, ctx: CombatContext, *, inicio: bool
+) -> None:
     """Avisa ``on_any_turn_start``/``on_any_turn_end`` a todos los vivos.
 
     El argumento es el combatiente que actúa (``actor``); lo reciben los
@@ -144,13 +145,18 @@ def _avisar_ganchos_de_turno(order: list[Combatant], actor: Combatant,
         if not traits:
             continue
         from ...rules.traits import hooks
+
         for rasgo in hooks(traits, metodo):
             getattr(rasgo, metodo)(actor, ctx)
 
 
-def run_combat(combatants: list[Combatant], rng: random.Random,
-               verbose: bool = False, max_rounds: int = 100,
-               policy=None) -> CombatResult:
+def run_combat(
+    combatants: list[Combatant],
+    rng: random.Random,
+    verbose: bool = False,
+    max_rounds: int = 100,
+    policy=None,
+) -> CombatResult:
     """Ejecuta un combate y devuelve el resultado con sus estadísticas.
 
     El daño infligido se registra durante el combate (:class:`DamageRecorder`)
@@ -161,8 +167,7 @@ def run_combat(combatants: list[Combatant], rng: random.Random,
     (sin fichero no hay fase, ni aviso, ni RNG).
     """
     with DamageRecorder() as recorder:
-        result = _run_combat(combatants, rng, verbose=verbose, max_rounds=max_rounds,
-                             policy=policy)
+        result = _run_combat(combatants, rng, verbose=verbose, max_rounds=max_rounds, policy=policy)
     dealt, received = _summarize_damage(recorder.records)
     result.damage_dealt = dealt
     result.damage_received = received
@@ -193,7 +198,8 @@ class _EstadoCombate:
     escape_successes: dict[str, int] = field(default_factory=dict)
     attacks_at_range: list[int] = field(default_factory=list)
     legendary_stats: dict = field(
-        default_factory=lambda: {"actions": {}, "points": 0, "resistances": 0})
+        default_factory=lambda: {"actions": {}, "points": 0, "resistances": 0}
+    )
     accion_ejecutada: bool = False
     # Combatientes que ya empezaron su primer turno (Assassinate). Se
     # reinicia con el estado, es decir, en cada combate Monte Carlo.
@@ -202,9 +208,14 @@ class _EstadoCombate:
     def contexto(self, actor: Combatant) -> CombatContext:
         """Contexto de un turno o de la fase de guarida (mismo round)."""
         return CombatContext(
-            rng=self.rng, actor=actor, combatants=self.order, round=self.rnd,
-            log=self.log if self.verbose else None, verbose=self.verbose,
-            resources=None, action_uses=self.action_uses,
+            rng=self.rng,
+            actor=actor,
+            combatants=self.order,
+            round=self.rnd,
+            log=self.log if self.verbose else None,
+            verbose=self.verbose,
+            resources=None,
+            action_uses=self.action_uses,
             area_targets_hit=self.area_targets_hit,
             conditions_applied=self.conditions_applied,
             escape_attempts=self.escape_attempts,
@@ -215,9 +226,15 @@ class _EstadoCombate:
         )
 
 
-def _pasada(estado: _EstadoCombate, actor: Combatant, resources,
-            ctx: CombatContext, action_type: ActionType, *,
-            permitir_magia: bool = True) -> bool:
+def _pasada(
+    estado: _EstadoCombate,
+    actor: Combatant,
+    resources,
+    ctx: CombatContext,
+    action_type: ActionType,
+    *,
+    permitir_magia: bool = True,
+) -> bool:
     """Ejecuta como mucho una acción de ``action_type``.
 
     Devuelve ``False`` si el turno debe parar (combate terminado o actor
@@ -234,10 +251,10 @@ def _pasada(estado: _EstadoCombate, actor: Combatant, resources,
     if not actor.alive:
         return False
     candidates = [
-        a for a in getattr(actor, "actions", [])
+        a
+        for a in getattr(actor, "actions", [])
         if getattr(a, "action_type", None) == action_type
-        and (permitir_magia
-             or not getattr(a, "es_accion_magia", False))
+        and (permitir_magia or not getattr(a, "es_accion_magia", False))
         and a.can_use(resources, ctx)
         and getattr(actor, "can_act", True)
     ]
@@ -247,9 +264,11 @@ def _pasada(estado: _EstadoCombate, actor: Combatant, resources,
     # Utilitaria: Esquivar sustituye la ACTION si toca. Disponibilidad
     # primero (hay acción, vivo, puede actuar y no esquiva ya),
     # probabilidad después.
-    if (action_type is ActionType.ACTION
-            and hay_utilitaria_accion(actor)
-            and debe_usar_utilitaria(estado.rng)):
+    if (
+        action_type is ActionType.ACTION
+        and hay_utilitaria_accion(actor)
+        and debe_usar_utilitaria(estado.rng)
+    ):
         chosen = DodgeAction()
     if chosen is None:
         chosen = _invoke_policy(estado.policy, ctx, candidates)
@@ -268,13 +287,10 @@ def _pasada(estado: _EstadoCombate, actor: Combatant, resources,
     enemies = valid_targets(actor, combatants=estado.order)
     # Con este golpe puede haber caído el último enemigo (o el último
     # aliado, vía represalias): fin del combate.
-    if not enemies or combat_finished(estado.order):
-        return False
-    return True
+    return not (not enemies or combat_finished(estado.order))
 
 
-def _turno(estado: _EstadoCombate, actor: Combatant,
-           turno_extra: bool = False) -> bool:
+def _turno(estado: _EstadoCombate, actor: Combatant, turno_extra: bool = False) -> bool:
     """Ejecuta el turno completo de ``actor``.
 
     Es el cuerpo de antes, extraído del bucle de rondas en A5 para
@@ -314,24 +330,26 @@ def _turno(estado: _EstadoCombate, actor: Combatant,
     if not ctx.skip_turn:
         estado.accion_ejecutada = False
         # Ejecuta como mucho una ACTION y una BONUS_ACTION por turno.
-        if (_pasada(estado, actor, resources, ctx, ActionType.ACTION)
-                and _pasada(estado, actor, resources, ctx,
-                            ActionType.BONUS_ACTION)):
+        if (
+            _pasada(estado, actor, resources, ctx, ActionType.ACTION)
+            and _pasada(estado, actor, resources, ctx, ActionType.BONUS_ACTION)
+            and estado.accion_ejecutada
+            and not resources.action_used
+        ):
             # Oleada de Acción: la acción bonus restauró el recurso de
             # acción, así que toca UNA pasada de acción extra. Sin
             # Oleada la acción queda gastada y no se entra aquí (cero
             # cambio de comportamiento ni de RNG).
-            if estado.accion_ejecutada and not resources.action_used:
-                # Pasada extra de Oleada: SIN hechizos de PJ (PHB).
-                _pasada(estado, actor, resources, ctx, ActionType.ACTION,
-                        permitir_magia=False)
+            # Pasada extra de Oleada: SIN hechizos de PJ (PHB).
+            _pasada(estado, actor, resources, ctx, ActionType.ACTION, permitir_magia=False)
     else:
         # Turno perdido. Solo cuenta como incapacitación si la criatura
         # sigue viva: quien muere al empezar su turno (Regeneration) no
         # «pierde» el turno, ya no está.
         if actor.alive:
             estado.turns_lost_incapacitated[actor.name] = (
-                estado.turns_lost_incapacitated.get(actor.name, 0) + 1)
+                estado.turns_lost_incapacitated.get(actor.name, 0) + 1
+            )
     # El combate terminado no cierra turnos ni dispara la fase
     # legendaria: el bucle se corta en el momento en que cae el último
     # de un bando.
@@ -352,9 +370,7 @@ def _turno(estado: _EstadoCombate, actor: Combatant,
     # Fase legendaria: los demás monstruos legítimos pueden usar una
     # acción legendaria tras el turno de este combatiente.
     legendary_phase(actor, ctx)
-    if combat_finished(estado.order):
-        return False
-    return True
+    return not combat_finished(estado.order)
 
 
 def _procesar_turnos_extra(estado: _EstadoCombate) -> None:
@@ -371,8 +387,7 @@ def _procesar_turnos_extra(estado: _EstadoCombate) -> None:
       PV > 0 → se suelta el flag, 0 PV → muere.
     """
     for combatiente in estado.order:
-        cola = getattr(getattr(combatiente, "state", None),
-                       "turnos_extra_pendientes", None)
+        cola = getattr(getattr(combatiente, "state", None), "turnos_extra_pendientes", None)
         if not cola:
             continue
         while cola:
@@ -420,32 +435,25 @@ def _luchar(estado: _EstadoCombate) -> None:
         if estado.rnd == 1:
             for actor in estado.order:
                 if _tiene_reflejos_de_ladron(actor):
-                    programa.append(
-                        (actor, int(actor.initiative) - 10, True))
-            programa.sort(
-                key=lambda item: (item[1], item[0].abilities.dex),
-                reverse=True)
+                    programa.append((actor, int(actor.initiative) - 10, True))
+            programa.sort(key=lambda item: (item[1], item[0].abilities.dex), reverse=True)
         # Fase de guarida: iniciativa 20 con empates perdidos (tras todos
         # los >= 20 y antes del primero con < 20; 0 = al inicio de la
         # ronda, len = al final). Siempre activa: sin fichero de guarida
         # la fase no hace nada ni consume RNG.
-        lair_cut = next(
-            (i for i, item in enumerate(programa) if item[1] < 20),
-            len(programa))
+        lair_cut = next((i for i, item in enumerate(programa) if item[1] < 20), len(programa))
         for idx, (actor, _iniciativa, segundo) in enumerate(programa):
             if idx == lair_cut and not combat_finished(estado.order):
                 lair_phase(estado.contexto(actor))
                 if combat_finished(estado.order):
                     break
             if segundo and estado.verbose:
-                estado.log.append(
-                    f"{actor.name}: turno adicional (Thief's Reflexes)")
+                estado.log.append(f"{actor.name}: turno adicional (Thief's Reflexes)")
             if not _turno(estado, actor, turno_extra=segundo):
                 break
         # Fase de guarida al final de la ronda: todos los combatientes
         # tenían iniciativa >= 20.
-        if (lair_cut == len(programa)
-                and not combat_finished(estado.order)):
+        if lair_cut == len(programa) and not combat_finished(estado.order):
             lair_phase(estado.contexto(estado.order[0]))
         if combat_finished(estado.order):
             break
@@ -462,11 +470,15 @@ def _resultado(estado: _EstadoCombate) -> CombatResult:
         winner = "Empate"
     espacios_gastados = {
         c.name: sum(c.spell_slots.maximos) - sum(c.spell_slots.actuales)
-        for c in estado.order if getattr(c, "spell_slots", None) is not None
+        for c in estado.order
+        if getattr(c, "spell_slots", None) is not None
     }
     return CombatResult(
-        winner, estado.rnd, {c.name: max(c.hp, 0) for c in estado.order},
-        estado.log, action_uses=estado.action_uses,
+        winner,
+        estado.rnd,
+        {c.name: max(c.hp, 0) for c in estado.order},
+        estado.log,
+        action_uses=estado.action_uses,
         area_targets_hit=estado.area_targets_hit,
         conditions_applied=estado.conditions_applied,
         turns_lost_incapacitated=estado.turns_lost_incapacitated,
@@ -477,19 +489,24 @@ def _resultado(estado: _EstadoCombate) -> CombatResult:
         legendary_points_spent=int(estado.legendary_stats["points"]),
         legendary_resistances_used=int(estado.legendary_stats["resistances"]),
         spell_slots_spent=espacios_gastados,
-        min_hp={c.name: int(getattr(c, "min_hp_reached", max(c.hp, 0)))
-                for c in estado.order})
+        min_hp={c.name: int(getattr(c, "min_hp_reached", max(c.hp, 0))) for c in estado.order},
+    )
 
 
-def _run_combat(combatants: list[Combatant], rng: random.Random,
-                verbose: bool = False, max_rounds: int = 100,
-                policy=None) -> CombatResult:
+def _run_combat(
+    combatants: list[Combatant],
+    rng: random.Random,
+    verbose: bool = False,
+    max_rounds: int = 100,
+    policy=None,
+) -> CombatResult:
     if policy is None:
         policy = random_policy
     for c in combatants:
         c.reset()
     order = roll_initiative(combatants, rng)
-    estado = _EstadoCombate(rng=rng, order=order, verbose=verbose,
-                            max_rounds=max_rounds, policy=policy)
+    estado = _EstadoCombate(
+        rng=rng, order=order, verbose=verbose, max_rounds=max_rounds, policy=policy
+    )
     _luchar(estado)
     return _resultado(estado)

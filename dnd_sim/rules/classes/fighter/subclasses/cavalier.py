@@ -46,6 +46,7 @@ Rasgos por nivel (Fighter 3 / 7 / 10 / 15 / 18):
 Ver ``TODO.md`` (plan «Cavalier», casillas B y Verificación) y las
 entradas de ``PASOS-ANTERIORES.txt``.
 """
+
 from __future__ import annotations
 
 import copy
@@ -87,8 +88,9 @@ def _armas_melee_de(criatura: Any) -> tuple:
     Mismo criterio que ``battle_master._armas_melee_propias``:
     ``attacks`` si existe, si no ``weapons`` + ``dynamic_weapons``.
     """
-    return tuple(a for a in _armas_propias(criatura)
-                 if getattr(a, "range_type", None) is AttackRange.MELEE)
+    return tuple(
+        a for a in _armas_propias(criatura) if getattr(a, "range_type", None) is AttackRange.MELEE
+    )
 
 
 @dataclass
@@ -98,11 +100,9 @@ class CavalierFeatures(Trait):
     #: Nivel del personaje (manda en las tablas de la subclase).
     level: int = MIN_LEVEL
     #: Usos de Unwavering Mark por descanso (se crean en ``apply_cavalier``).
-    marca_usos: ActionUsage | None = field(
-        default=None, repr=False, compare=False)
+    marca_usos: ActionUsage | None = field(default=None, repr=False, compare=False)
     #: Usos de Warding Maneuver (nivel 7+; ``None`` por debajo).
-    warding_usos: ActionUsage | None = field(
-        default=None, repr=False, compare=False)
+    warding_usos: ActionUsage | None = field(default=None, repr=False, compare=False)
     #: Habilidad ganada con Bonus Proficiency ("" sin candidatas).
     competencia: str = ""
     #: Born to the Saddle (3): dato sin efecto (sin monturas ni caídas).
@@ -146,9 +146,9 @@ class CavalierFeatures(Trait):
             self.warding_usos.reset()
 
     # --- Unwavering Mark (3): marca y desventaja --------------------------------
-    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
-                          hit: bool, ctx: Any = None,
-                          rng: Any = None) -> None:
+    def after_attack_roll(
+        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
+    ) -> None:
         """Marca al ``target`` tras impactarle con arma cuerpo a cuerpo.
 
         Marca hasta el final del siguiente turno del dueño (aproximación
@@ -172,8 +172,7 @@ class CavalierFeatures(Trait):
             return None
         if self.marca_usos is None or not self.marca_usos.available:
             return None
-        if not getattr(target, "alive", True) or not getattr(
-                target, "name", None):
+        if not getattr(target, "alive", True) or not getattr(target, "name", None):
             return None
         estado = getattr(target, "state", None)
         ronda = getattr(ctx, "round", None)
@@ -188,13 +187,11 @@ class CavalierFeatures(Trait):
         # shortcut: caduca a las 2 rondas («hasta el final de tu
         # siguiente turno»), mismo criterio que Goading; la ref al
         # marcador permite anularla si muere o queda incapacitado.
-        estado.marca_cavalier[self.owner.name] = (
-            int(ronda) + 2, self.owner)
+        estado.marca_cavalier[self.owner.name] = (int(ronda) + 2, self.owner)
         return None
 
     # --- Ferocious Charger (15): salvación de FUE al cargar -------------------
-    def _evaluar_carga(self, target: Any, atk: Any, *, ctx: Any = None,
-                       rng: Any = None) -> None:
+    def _evaluar_carga(self, target: Any, atk: Any, *, ctx: Any = None, rng: Any = None) -> None:
         """Evalúa la carga una vez por turno sobre el primer impacto melee.
 
         Simplificación documentada: el movimiento por turno se simula con
@@ -231,23 +228,28 @@ class CavalierFeatures(Trait):
             return None
         if pick(rng, ("no", "si")) == "no":
             return None  # no fuerza la salvación
-        cd = (8 + int(getattr(owner, "proficiency", 0) or 0)
-              + int(owner.abilities.mod("str")))
+        cd = 8 + int(getattr(owner, "proficiency", 0) or 0) + int(owner.abilities.mod("str"))
         sr = saving_throw(target, "str", cd, rng)
         registrar_resistencia(ctx, target, sr)
         if sr.success:
             return None
-        apply_condition(target, Condition.PRONE, ctx, source=owner,
-                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
-                                           consumes_action=False))
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} derriba con una "
-                       f"carga a {getattr(target, 'name', target)} "
-                       f"(salvación de FUE CD {cd})")
+        apply_condition(
+            target,
+            Condition.PRONE,
+            ctx,
+            source=owner,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
+        )
+        _log_line(
+            ctx,
+            f"{getattr(owner, 'name', owner)} derriba con una "
+            f"carga a {getattr(target, 'name', target)} "
+            f"(salvación de FUE CD {cd})",
+        )
         return None
 
     # --- Unwavering Mark (3): ataque especial ----------------------------------
-    def marcar_ataque_especial(self, marcado: Any,
-                               ctx: Any = None) -> None:
+    def marcar_ataque_especial(self, marcado: Any, ctx: Any = None) -> None:
         """Arma el ataque especial de la marca para el próximo turno propio.
 
         Lo llama ``inflict_damage`` (punto central con fuente) cuando
@@ -263,11 +265,16 @@ class CavalierFeatures(Trait):
         return None
 
     # --- Warding Maneuver (7): defensa de reacción ----------------------------
-    def defensa_ante_ataque(self, target: Any, attacker: Any, rango: Any,
-                            total: int | None = None,
-                            ca: int | None = None,
-                            ctx: Any = None,
-                            rng: Any = None) -> Any:
+    def defensa_ante_ataque(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> Any:
         """Warding Maneuver: 1d8 de CA y resistencia si el golpe sigue.
 
         Lo llama el motor (hook ``defensa_ante_ataque``, punto de
@@ -295,12 +302,10 @@ class CavalierFeatures(Trait):
             return None
         if not getattr(target, "alive", True):
             return None
-        if not getattr(owner, "alive", True) or not getattr(
-                owner, "can_act", True):
+        if not getattr(owner, "alive", True) or not getattr(owner, "can_act", True):
             return None
         fighter = _de(owner, FighterFeatures)
-        escudo = bool(fighter is not None
-                      and getattr(fighter, "tiene_escudo", False))
+        escudo = bool(fighter is not None and getattr(fighter, "tiene_escudo", False))
         if not escudo and not _armas_melee_de(owner):
             return None  # sin escudo ni arma cuerpo a cuerpo no hay con qué
         if self.warding_usos is None or not self.warding_usos.available:
@@ -312,15 +317,18 @@ class CavalierFeatures(Trait):
         owner.state.reaction_used = True
         self.warding_usos.spend()
         valor = int(roll_dice("1d8", rng))
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Warding "
-                       f"Maneuver: +{valor} de CA a "
-                       f"{getattr(target, 'name', target)}")
+        _log_line(
+            ctx,
+            f"{getattr(owner, 'name', owner)} usa Warding "
+            f"Maneuver: +{valor} de CA a "
+            f"{getattr(target, 'name', target)}",
+        )
         return SimpleNamespace(ac_extra=valor, resistencia=True)
 
     # --- Hold the Line (10): ataque de oportunidad abstracto -----------------
-    def ataque_de_oportunidad(self, attacker: Any, target: Any, *,
-                              ctx: Any = None, rng: Any = None,
-                              log: Any = None) -> None:
+    def ataque_de_oportunidad(
+        self, attacker: Any, target: Any, *, ctx: Any = None, rng: Any = None, log: Any = None
+    ) -> None:
         """Hold the Line: ataque de reacción contra el atacante de un aliado.
 
         Reinterpretación documentada: en las reglas la criatura
@@ -352,8 +360,11 @@ class CavalierFeatures(Trait):
         if getattr(ctx, "is_reaction", False):
             return None  # reentrada: un ataque de reacción no dispara otro
         owner = self.owner
-        if owner is None or not getattr(owner, "alive", True) or not getattr(
-                owner, "can_act", True):
+        if (
+            owner is None
+            or not getattr(owner, "alive", True)
+            or not getattr(owner, "can_act", True)
+        ):
             return None
         if not getattr(attacker, "alive", True):
             return None
@@ -370,9 +381,12 @@ class CavalierFeatures(Trait):
         # ajeno barato en ctx.
         estado = getattr(owner, "state", None)
         ronda = getattr(ctx, "round", None)
-        especial = (self.level >= 18 and ronda is not None
-                    and getattr(ctx, "actor", None) is not owner
-                    and int(ronda) != self.especial_usada_en_ronda)
+        especial = (
+            self.level >= 18
+            and ronda is not None
+            and getattr(ctx, "actor", None) is not owner
+            and int(ronda) != self.especial_usada_en_ronda
+        )
         if not especial and estado is not None and estado.reaction_used:
             return None  # sin especial ni reacción normal libre
         armas = _armas_melee_de(owner)
@@ -385,13 +399,17 @@ class CavalierFeatures(Trait):
             self.especial_usada_en_ronda = int(ronda)
         elif estado is not None:
             estado.reaction_used = True
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Hold the Line "
-                       f"contra {getattr(attacker, 'name', attacker)}")
+        _log_line(
+            ctx,
+            f"{getattr(owner, 'name', owner)} usa Hold the Line "
+            f"contra {getattr(attacker, 'name', attacker)}",
+        )
         # TODO: velocidad 0 hasta el final del turno del atacante (dato
         # sin efecto: el sim no modela velocidad ni movimiento).
         r_ctx = copy.copy(ctx)
         r_ctx.is_reaction = True  # reentrada: el contraataque no dispara otro
         from .....engine.combat import attack_roll  # local: evita ciclo
+
         attack_roll(owner, attacker, arma, rng, log=log, ctx=r_ctx)
         return None
 
@@ -438,9 +456,7 @@ class CavalierMarkAttackAction(CombatAction):
         marcado = trait.ataque_marca_objetivo
         if marcado is None or not getattr(marcado, "alive", True):
             return False
-        if not _armas_melee_de(actor):
-            return False
-        return True
+        return _armas_melee_de(actor)
 
     def execute(self, context: Any) -> None:
         actor = context.actor
@@ -449,9 +465,11 @@ class CavalierMarkAttackAction(CombatAction):
         if trait is None or rng is None:
             return  # sin RNG el rasgo se abstiene
         marcado = trait.ataque_marca_objetivo
-        if (trait.ataque_marca_pendiente != trait.turno_cavalier
-                or marcado is None
-                or not getattr(marcado, "alive", True)):
+        if (
+            trait.ataque_marca_pendiente != trait.turno_cavalier
+            or marcado is None
+            or not getattr(marcado, "alive", True)
+        ):
             return  # caducado o marcado muerto: sin RNG
         armas = _armas_melee_de(actor)
         if not armas:
@@ -461,9 +479,12 @@ class CavalierMarkAttackAction(CombatAction):
         # objetivo tras la comprobación.
         trait.ataque_marca_pendiente = 0
         trait.ataque_marca_objetivo = None
-        _log_line(context, f"{getattr(actor, 'name', actor)} realiza un "
-                           f"Ataque de Marca contra "
-                           f"{getattr(marcado, 'name', marcado)}")
+        _log_line(
+            context,
+            f"{getattr(actor, 'name', actor)} realiza un "
+            f"Ataque de Marca contra "
+            f"{getattr(marcado, 'name', marcado)}",
+        )
         r_ctx = copy.copy(context)
         r_ctx.is_reaction = True  # reentrada: no activa maniobras
         # Daño extra nivel//2: daño_base_arma lo suma plano solo si
@@ -475,15 +496,14 @@ class CavalierMarkAttackAction(CombatAction):
         actor.attacks_with_advantage = True
         try:
             from .....engine.combat import attack_roll  # local: evita ciclo
-            attack_roll(actor, marcado, arma, rng,
-                        log=getattr(context, "log", None), ctx=r_ctx)
+
+            attack_roll(actor, marcado, arma, rng, log=getattr(context, "log", None), ctx=r_ctx)
         finally:
             actor.attacks_with_advantage = antes
         return None
 
 
-def apply_cavalier(pj: Any, level: int | None = None,
-                   rng: Any = None) -> CavalierFeatures:
+def apply_cavalier(pj: Any, level: int | None = None, rng: Any = None) -> CavalierFeatures:
     """Aplica la subclase Cavalier a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -493,15 +513,11 @@ def apply_cavalier(pj: Any, level: int | None = None,
     (máx(1, mod CON)).
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError(
-            "Primero aplica la clase guerrero con apply_fighter(pj)."
-        )
+        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(
-            f"Cavalier requiere nivel >= 3: llegó {lvl}."
-        )
+        raise ValueError(f"Cavalier requiere nivel >= 3: llegó {lvl}.")
     generador = rng if rng is not None else _RNG_CREACION
 
     # Bonus Proficiency (3): una habilidad del pool que el PJ no tenga.

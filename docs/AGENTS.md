@@ -61,8 +61,9 @@ Ruta real del test de arquitectura: `tests/arquitectura/test_arquitectura.py` (n
   `grep -n "^def \|^class "` y lee solo el rango. No releas lo ya leído.
 - Para saber quién usa un símbolo, `grep`; no abras a los usuarios.
 - Edita con parches pequeños; no reescribas ficheros enteros.
-- Verificacion: `python tools/verificar.py` (hasta 8 lineas); durante un paso, solo los
+- Verificacion: `python tools/verificar.py` (hasta 8 lineas, ~58s); durante un paso, solo los
   tests del área; la suite completa al cerrarlo.
+  Flags: `--rapido` (omite suite), `--listar` (14 checks), `--solo NOMBRE[,NOMBRE...]`.
 - ARCHITECTURE.md: lee solo la sección que tocas (`grep -n "^## "`).
 - Tus mensajes, mínimos; el detalle va a PASOS-ANTERIORES.txt. Si el
   contexto pasa de ~60 %, cierra el paso, registra y para.
@@ -149,7 +150,10 @@ Temerario (0.5), utilitarias (0.05).
 ## Verificacion al cerrar cada paso
 
 ```bash
-python tools/verificar.py
+python tools/verificar.py              # 8 checks por defecto (~58s)
+python tools/verificar.py --rapido     # omite la suite pytest
+python tools/verificar.py --listar     # lista los 14 checks disponibles
+python tools/verificar.py --solo dorado,capas,mapa  # solo checks nombrados
 ```
 
 `python tools/verificar.py --rapido` omite la suite completa. Al anadir tests,

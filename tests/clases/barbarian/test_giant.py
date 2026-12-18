@@ -1,48 +1,46 @@
-﻿"""Features de la subclase Path of la Giant del bárbaro (Camino del Gigante).
+"""Features de la subclase Path of la Giant del bárbaro (Camino del Gigante).
 
 Cubre la tabla de features, Giant Stature/Demiurgic Colossus (tamaño),
 Crushing Throw (arrojadiza con FUE), Elemental Cleaver (tipo +1d6/2d6,
 arrojadiza, restauración), Mighty Impel (bonus action con agarrado), el
 límite de tamaño de Agarrar y la reproducibilidad con semilla fija.
 """
+
 from __future__ import annotations
 
 import random
 
 import pytest
-
-
 from dnd_sim import (
-    Attack, GiantFeatures, RollMode, D20Result, apply_barbarian, apply_class,
+    Attack,
+    D20Result,
+    GiantFeatures,
+    RollMode,
+    apply_barbarian,
+    apply_class,
     rage_damage,
 )
 from dnd_sim.core.enums import AttackRange
+from dnd_sim.engine.combat import attack_roll
 from dnd_sim.model.actions import ActionType
 from dnd_sim.rules import utility
 from dnd_sim.rules.classes.barbarian import BARBARIAN_CLASS
 from dnd_sim.rules.classes.barbarian.subclasses.giant import (
-    GIANT_FEATURES, MightyImpelAction, apply_giant,
+    GIANT_FEATURES,
+    MightyImpelAction,
+    apply_giant,
 )
 from dnd_sim.rules.conditions import Condition, apply_condition
-from dnd_sim.engine.combat import attack_roll
-
-
-from helpers import (barbaro_1 as _barbaro,
-                     ctx_1 as _ctx, furia_de, stub_salvacion)
-
-
-from helpers import pj_1 as _pj, mon_1 as _mon
-
-
+from helpers import barbaro_1 as _barbaro
+from helpers import ctx_1 as _ctx
+from helpers import furia_de, stub_salvacion
+from helpers import mon_1 as _mon
+from helpers import pj_1 as _pj
 
 
 def _giant(pj, level):
     apply_barbarian(pj, level=level)
     return apply_giant(pj, level=level)
-
-
-
-
 
 
 _furia = furia_de(_giant)
@@ -52,6 +50,7 @@ _siempre_falla = stub_salvacion(False)
 
 
 # --- Tabla y aplicación ------------------------------------------------------
+
 
 def test_giant_features_por_nivel():
     assert GIANT_FEATURES == {
@@ -74,8 +73,7 @@ def test_apply_anade_trait_y_accion():
     assert isinstance(sub, GiantFeatures)
     assert sub.level == 5
     assert sub in pj.traits
-    accion = next(a for a in pj.actions
-                  if isinstance(a, MightyImpelAction))
+    accion = next(a for a in pj.actions if isinstance(a, MightyImpelAction))
     assert accion.action_type is ActionType.BONUS_ACTION
     assert accion.name == "Lanzamiento potente"
     assert accion.usage is None  # el límite es la Furia y el agarrado
@@ -89,6 +87,7 @@ def test_apply_class_registra_giant():
 
 
 # --- Giant Stature / Demiurgic Colossus --------------------------------------
+
 
 def test_giant_stature_hace_grande_al_barbaro_en_furia():
     pj = _pj(level=3)
@@ -125,8 +124,7 @@ def test_nivel_3_no_recibe_elemental_cleaver_ni_mighty_impel():
     objetivo = _mon()
     ctx.combatants = [pj, objetivo]
     apply_condition(objetivo, Condition.GRAPPLED, ctx, source=pj)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, MightyImpelAction))
+    accion = next(a for a in pj.actions if isinstance(a, MightyImpelAction))
     assert accion.can_use(ctx) is False  # Mighty Impel es nivel 10
 
 
@@ -138,31 +136,25 @@ def test_nivel_6_no_recibe_mighty_impel_y_el_tamano_no_es_huge():
     objetivo = _mon()
     ctx.combatants = [pj, objetivo]
     apply_condition(objetivo, Condition.GRAPPLED, ctx, source=pj)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, MightyImpelAction))
+    accion = next(a for a in pj.actions if isinstance(a, MightyImpelAction))
     assert accion.can_use(ctx) is False
 
 
 # --- Crushing Throw ----------------------------------------------------------
 
+
 def test_crushing_throw_solo_en_arrojadiza_con_fue():
     pj = _pj(level=5)
     giant, barb, _ctx_ = _furia(pj, 5, seed=1)
-    lanzamiento = Attack("Jabalina", "1d6", ability="str",
-                         range_type=AttackRange.RANGED)
+    lanzamiento = Attack("Jabalina", "1d6", ability="str", range_type=AttackRange.RANGED)
     cuerpo = Attack("Hacha", "1d12", ability="str")
-    dex = Attack("Daga", "1d4", ability="dex",
-                 range_type=AttackRange.RANGED)
+    dex = Attack("Daga", "1d4", ability="dex", range_type=AttackRange.RANGED)
     esperado = rage_damage(5)
-    assert giant.extra_attack_damage(
-        pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == esperado
-    assert giant.extra_attack_damage(
-        pj, _mon(), AttackRange.MELEE, atk=cuerpo) == 0
-    assert giant.extra_attack_damage(
-        pj, _mon(), AttackRange.RANGED, atk=dex) == 0
+    assert giant.extra_attack_damage(pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == esperado
+    assert giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, atk=cuerpo) == 0
+    assert giant.extra_attack_damage(pj, _mon(), AttackRange.RANGED, atk=dex) == 0
     barb.rage_active = False
-    assert giant.extra_attack_damage(
-        pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == 0
+    assert giant.extra_attack_damage(pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == 0
 
 
 def test_la_furia_base_no_suma_en_ataques_arrojadizos():
@@ -170,13 +162,10 @@ def test_la_furia_base_no_suma_en_ataques_arrojadizos():
     apply_barbarian(pj, level=5)
     barb = _barbaro(pj)
     barb.activate(1)
-    lanzamiento = Attack("Jabalina", "1d6", ability="str",
-                         range_type=AttackRange.RANGED)
+    lanzamiento = Attack("Jabalina", "1d6", ability="str", range_type=AttackRange.RANGED)
     cuerpo = Attack("Hacha", "1d12", ability="str")
-    assert barb.extra_attack_damage(
-        pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == 0
-    assert barb.extra_attack_damage(
-        pj, _mon(), AttackRange.MELEE, atk=cuerpo) == rage_damage(5)
+    assert barb.extra_attack_damage(pj, _mon(), AttackRange.RANGED, atk=lanzamiento) == 0
+    assert barb.extra_attack_damage(pj, _mon(), AttackRange.MELEE, atk=cuerpo) == rage_damage(5)
 
 
 def test_crushing_throw_no_se_paga_si_el_ataque_falla(monkeypatch):
@@ -185,6 +174,7 @@ def test_crushing_throw_no_se_paga_si_el_ataque_falla(monkeypatch):
     def fijar(valor):
         def espia(rng, mode=RollMode.NORMAL, **kw):
             return D20Result(value=valor, rolls=[valor, valor], mode=mode)
+
         monkeypatch.setattr(combat_mod, "roll_d20", espia)
 
     pj = _pj(level=5)
@@ -192,8 +182,7 @@ def test_crushing_throw_no_se_paga_si_el_ataque_falla(monkeypatch):
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=3)
     ctx.combatants = [pj, objetivo]
-    javalina = Attack("Jabalina", "1d6", ability="str",
-                      range_type=AttackRange.RANGED)
+    javalina = Attack("Jabalina", "1d6", ability="str", range_type=AttackRange.RANGED)
     fijar(1)
     log = []
     attack_roll(pj, objetivo, javalina, random.Random(3), log=log, ctx=ctx)
@@ -206,11 +195,11 @@ def test_crushing_throw_no_se_paga_si_el_ataque_falla(monkeypatch):
 
 # --- Elemental Cleaver -------------------------------------------------------
 
+
 def test_elemental_cleaver_imbuye_un_arma_al_entrar_en_furia():
     pj = _pj(level=6)
     giant, _barb, ctx = _furia(pj, 6, seed=11)
-    assert giant.elemental_tipo in ("acid", "cold", "fire",
-                                    "lightning", "thunder")
+    assert giant.elemental_tipo in ("acid", "cold", "fire", "lightning", "thunder")
     arma = giant.elemental_arma
     assert arma is pj.attacks[0]
     assert arma.damage_type.value == giant.elemental_tipo
@@ -231,13 +220,13 @@ def test_elemental_cleaver_suma_1d6_al_impactar(monkeypatch):
     pj = _pj(level=6)
     giant, _barb, ctx = _furia(pj, 6, seed=1)
     arma = giant.elemental_arma
-    bonus = giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False,
-                                      ctx, ctx.rng, atk=arma)
+    bonus = giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False, ctx, ctx.rng, atk=arma)
     assert bonus == 5
     assert llamadas == ["1d6"]
     otro = Attack("Daga", "1d4", ability="str")
-    assert giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False,
-                                     ctx, ctx.rng, atk=otro) == 0
+    assert (
+        giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False, ctx, ctx.rng, atk=otro) == 0
+    )
 
 
 def test_elemental_cleaver_sube_a_2d6_en_el_nivel_14(monkeypatch):
@@ -252,9 +241,9 @@ def test_elemental_cleaver_sube_a_2d6_en_el_nivel_14(monkeypatch):
     monkeypatch.setattr(giant_mod, "roll_dice", fijo)
     pj = _pj(level=14)
     giant, _barb, ctx = _furia(pj, 14, seed=2)
-    bonus = giant.extra_attack_damage(pj, _mon(), AttackRange.MELEE, False,
-                                      ctx, ctx.rng,
-                                      atk=giant.elemental_arma)
+    bonus = giant.extra_attack_damage(
+        pj, _mon(), AttackRange.MELEE, False, ctx, ctx.rng, atk=giant.elemental_arma
+    )
     assert bonus == 6
     assert llamadas == ["2d6"]
 
@@ -276,11 +265,11 @@ def test_elemental_cleaver_restaura_el_arma_al_terminar_la_furia():
 
 # --- Mighty Impel ------------------------------------------------------------
 
+
 def test_mighty_impel_lanza_al_agarrado(monkeypatch):
     import dnd_sim.rules.classes.barbarian.subclasses.giant as giant_mod
 
-    monkeypatch.setattr(giant_mod, "roll_dice",
-                        lambda expr, rng, crit=False: 10)
+    monkeypatch.setattr(giant_mod, "roll_dice", lambda expr, rng, crit=False: 10)
     pj = _pj(level=10)
     apply_barbarian(pj, level=10)
     apply_giant(pj, level=10)
@@ -288,14 +277,14 @@ def test_mighty_impel_lanza_al_agarrado(monkeypatch):
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=5)
     apply_condition(objetivo, Condition.GRAPPLED, ctx, source=pj)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, MightyImpelAction))
+    accion = next(a for a in pj.actions if isinstance(a, MightyImpelAction))
     assert accion.can_use(ctx) is True
     hp_antes = objetivo.hp
     accion.execute(ctx)
     assert Condition.PRONE in objetivo.conditions.active()
-    assert not any(i.condition is Condition.GRAPPLED and i.source is pj
-                   for i in objetivo.conditions.instances)
+    assert not any(
+        i.condition is Condition.GRAPPLED and i.source is pj for i in objetivo.conditions.instances
+    )
     assert objetivo.hp == hp_antes - 10  # 3d6 fijado a 10
     assert any("Lanzamiento potente" in linea for linea in ctx.log)
 
@@ -307,8 +296,7 @@ def test_mighty_impel_no_disponible_sin_furia_sin_agarrado_o_en_grande():
     barb = _barbaro(pj)
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=1)
-    accion = next(a for a in pj.actions
-                  if isinstance(a, MightyImpelAction))
+    accion = next(a for a in pj.actions if isinstance(a, MightyImpelAction))
     apply_condition(objetivo, Condition.GRAPPLED, ctx, source=pj)
     assert accion.can_use(ctx) is False
     barb.activate(1)
@@ -323,6 +311,7 @@ def test_mighty_impel_no_disponible_sin_furia_sin_agarrado_o_en_grande():
 
 # --- Interacción con el límite de Agarrar ------------------------------------
 
+
 def test_giant_stature_amplia_el_limite_de_agarrar(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
@@ -334,18 +323,16 @@ def test_giant_stature_amplia_el_limite_de_agarrar(monkeypatch):
     dragon.size = "huge"
     ctx.combatants = [pj, dragon]
     apply_condition(dragon, Condition.PRONE, ctx, source=pj)
-    assert utility.ataque_utilitario(pj, ctx, ctx.rng,
-                                    atk=pj.attacks[0]) is False
+    assert utility.ataque_utilitario(pj, ctx, ctx.rng, atk=pj.attacks[0]) is False
     barb.activate(1)
     giant.on_rage_start(pj, ctx)
     assert pj.size == "large"
-    assert utility.ataque_utilitario(pj, ctx, ctx.rng,
-                                    atk=pj.attacks[0]) is True
-    assert any(i.condition is Condition.GRAPPLED
-               for i in dragon.conditions.instances)
+    assert utility.ataque_utilitario(pj, ctx, ctx.rng, atk=pj.attacks[0]) is True
+    assert any(i.condition is Condition.GRAPPLED for i in dragon.conditions.instances)
 
 
 # --- Determinismo -------------------------------------------------------------
+
 
 def test_la_misma_semilla_elige_el_mismo_elemental():
     pj1 = _pj(level=6)
@@ -354,9 +341,9 @@ def test_la_misma_semilla_elige_el_mismo_elemental():
     giant2, _b2, ctx2 = _furia(pj2, 6, seed=42)
     assert giant1.elemental_tipo == giant2.elemental_tipo
     extra1 = giant1.extra_attack_damage(
-        pj1, _mon(), AttackRange.MELEE, False, ctx1, random.Random(9),
-        atk=giant1.elemental_arma)
+        pj1, _mon(), AttackRange.MELEE, False, ctx1, random.Random(9), atk=giant1.elemental_arma
+    )
     extra2 = giant2.extra_attack_damage(
-        pj2, _mon(), AttackRange.MELEE, False, ctx2, random.Random(9),
-        atk=giant2.elemental_arma)
+        pj2, _mon(), AttackRange.MELEE, False, ctx2, random.Random(9), atk=giant2.elemental_arma
+    )
     assert extra1 == extra2

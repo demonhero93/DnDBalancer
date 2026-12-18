@@ -1,11 +1,12 @@
 """Acciones del Bardo (PHB 2024)."""
+
 from __future__ import annotations
 
 from typing import Any
 
-from ...traits.base import Trait
 from ....model.actions import ActionType
-from ..common import _de, _contexto, _es_aliado_vivo
+from ...traits.base import Trait
+from ..common import _de, _es_aliado_vivo
 
 
 class BardicInspirationAction(Trait):
@@ -16,8 +17,7 @@ class BardicInspirationAction(Trait):
 
     def is_available(self, actor: Any, ctx: Any = None) -> bool:
         rasgo = _de(actor, BardFeatures)
-        return (rasgo is not None
-                and rasgo.bardic_inspiration_current > 0)
+        return rasgo is not None and rasgo.bardic_inspiration_current > 0
 
     def execute(self, actor: Any, target: Any, ctx: Any = None) -> None:
         rasgo = _de(actor, BardFeatures)
@@ -28,14 +28,12 @@ class BardicInspirationAction(Trait):
         if not _es_aliado_vivo(rasgo.owner, target):
             return
 
-        from ....core.randomness import pick
-        from ....core.dice import roll_dice
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return
 
         rasgo.bardic_inspiration_current -= 1
-        die = rasgo.bardic_inspiration_die() if hasattr(rasgo, 'bardic_inspiration_die') else "1d6"
+        die = rasgo.bardic_inspiration_die() if hasattr(rasgo, "bardic_inspiration_die") else "1d6"
         # El dado se guarda en el objetivo para uso posterior
         if not hasattr(target, "bardic_inspiration_die"):
             target.bardic_inspiration_die = None
@@ -44,7 +42,11 @@ class BardicInspirationAction(Trait):
         target.bardic_inspiration_expires = getattr(ctx, "round", 0) + 10
 
         from ....core.log import log_line as _log_line
-        _log_line(ctx, f"{actor.name} usa Inspiración Barda en {target.name}: {die} (usos restantes: {rasgo.bardic_inspiration_current})")
+
+        _log_line(
+            ctx,
+            f"{actor.name} usa Inspiración Barda en {target.name}: {die} (usos restantes: {rasgo.bardic_inspiration_current})",  # noqa: E501
+        )
 
 
 class SongOfRestAction(Trait):
@@ -68,9 +70,9 @@ class CountercharmAction(Trait):
 
     def is_available(self, actor: Any, ctx: Any = None) -> bool:
         rasgo = _de(actor, BardFeatures)
-        return (rasgo is not None
-                and rasgo.countercharm_active
-                and not rasgo.countercharm_concentration)
+        return (
+            rasgo is not None and rasgo.countercharm_active and not rasgo.countercharm_concentration
+        )
 
     def execute(self, actor: Any, target: Any, ctx: Any = None) -> None:
         rasgo = _de(actor, BardFeatures)
@@ -81,8 +83,9 @@ class CountercharmAction(Trait):
 
         rasgo.countercharm_concentration = True
         from ....core.log import log_line as _log_line
+
         _log_line(ctx, f"{actor.name} inicia Contracanto (concentración)")
 
 
 # Import forward reference
-from .features import BardFeatures
+from .features import BardFeatures  # noqa: E402

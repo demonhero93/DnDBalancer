@@ -8,6 +8,7 @@ modelable, reacciones de hechizo como Shield o Absorb Elements,
 hechizos de acción bonus) queda FUERA: ver «Hechizos de PJ: pendientes
 reales» en ``TODO.md``.
 """
+
 from __future__ import annotations
 
 import random
@@ -70,8 +71,7 @@ def preparar_hechizos(
       arriba.
     """
     escuelas = getattr(def_, "escuelas", None)
-    escuelas_norm = ({str(e).strip().lower() for e in escuelas}
-                     if escuelas else None)
+    escuelas_norm = {str(e).strip().lower() for e in escuelas} if escuelas else None
 
     def _legal(spell: Any) -> bool:
         if not hechizo_soportado(spell):
@@ -84,42 +84,43 @@ def preparar_hechizos(
 
     pool = [s for s in (lista_clase or []) if _legal(s)]
     espacios = def_.espacios(nivel)
-    max_slot = max((i for i, n in enumerate(espacios, 1) if n > 0),
-                   default=0)
-    pool_trucos = [s for s in pool
-                   if int(getattr(s, "level", 0) or 0) == 0]
-    pool_preparables = [s for s in pool
-                        if 1 <= int(getattr(s, "level", 0) or 0) <= max_slot]
+    max_slot = max((i for i, n in enumerate(espacios, 1) if n > 0), default=0)
+    pool_trucos = [s for s in pool if int(getattr(s, "level", 0) or 0) == 0]
+    pool_preparables = [s for s in pool if 1 <= int(getattr(s, "level", 0) or 0) <= max_slot]
     cuenta_trucos = max(0, int(def_.trucos_conocidos.get(nivel, 0) or 0))
     cuenta_preparados = max(0, int(def_.preparados.get(nivel, 0) or 0))
 
-    def _validar(sel: list[Spell], pool_ok: list[Spell], cuenta: int,
-                 categoria: str) -> list[Spell]:
+    def _validar(
+        sel: list[Spell], pool_ok: list[Spell], cuenta: int, categoria: str
+    ) -> list[Spell]:
         if len(sel) > cuenta:
             raise ValueError(
                 f"{categoria}: {len(sel)} hechizos, el conteo de la tabla "
-                f"para nivel {nivel} es {cuenta}.")
+                f"para nivel {nivel} es {cuenta}."
+            )
         vistos: set[Any] = set()
         for s in sel:
             clave = getattr(s, "index", None) or id(s)
             if clave in vistos:
-                raise ValueError(f"{categoria}: hechizo repetido "
-                                 f"{getattr(s, 'name', s)!r}.")
+                raise ValueError(f"{categoria}: hechizo repetido {getattr(s, 'name', s)!r}.")
             vistos.add(clave)
             if s in pool_ok:
                 continue
             niv_s = int(getattr(s, "level", 0) or 0)
             if categoria == "hechizos preparados" and niv_s == 0:
-                raise ValueError(f"{categoria}: {getattr(s, 'name', s)!r} "
-                                 f"es un truco; no puede prepararse.")
+                raise ValueError(
+                    f"{categoria}: {getattr(s, 'name', s)!r} es un truco; no puede prepararse."
+                )
             if niv_s > max_slot:
                 raise ValueError(
                     f"{categoria}: {getattr(s, 'name', s)!r} tiene nivel "
                     f"{niv_s} inalcanzable (mayor espacio disponible: "
-                    f"{max_slot}).")
+                    f"{max_slot})."
+                )
             raise ValueError(
                 f"{categoria}: {getattr(s, 'name', s)!r} no está en el "
-                f"pool legal (lista, soporte o escuela).")
+                f"pool legal (lista, soporte o escuela)."
+            )
         return list(sel)
 
     def _muestrear(pool_ok: list[Spell], cuenta: int) -> list[Spell]:
@@ -133,13 +134,13 @@ def preparar_hechizos(
     if trucos is None:
         sel_trucos = _muestrear(pool_trucos, cuenta_trucos)
     else:
-        sel_trucos = _validar(list(trucos), pool_trucos, cuenta_trucos,
-                              "trucos conocidos")
+        sel_trucos = _validar(list(trucos), pool_trucos, cuenta_trucos, "trucos conocidos")
     if hechizos is None:
         sel_hechizos = _muestrear(pool_preparables, cuenta_preparados)
     else:
-        sel_hechizos = _validar(list(hechizos), pool_preparables,
-                                cuenta_preparados, "hechizos preparados")
+        sel_hechizos = _validar(
+            list(hechizos), pool_preparables, cuenta_preparados, "hechizos preparados"
+        )
     return sel_trucos, sel_hechizos
 
 

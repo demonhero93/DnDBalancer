@@ -8,18 +8,15 @@ Rasgos por nivel:
 - Nivel 10: Accursed Specter. Maldición crea espectro al matar.
 - Nivel 14: Armor of Hexes. Fallo automático contra ti con 50%.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
-from .....core.dice import roll_dice
-from .....core.randomness import pick
 from ....traits.base import Trait
-from ....conditions import Condition, apply_condition
-from ...common import _de
-from ..features import WarlockFeatures, _rasgo, ELDRITCH_INVOCATIONS
+from ..features import _rasgo
 
 #: Niveles de activación de los rasgos.
 HEXBLADES_CURSE_LEVEL = 1
@@ -75,7 +72,9 @@ class HexbladeFeatures(Trait):
         self.hexblades_curse_active = False
         self.accursed_specter_active = False
         self.accursed_specter_target = None
-        _log_line(ctx, f"{self.owner.name} recupera Hexblade's Curse y Accursed Specter (descanso largo)")
+        _log_line(
+            ctx, f"{self.owner.name} recupera Hexblade's Curse y Accursed Specter (descanso largo)"
+        )
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Expira Hexblade's Curse."""
@@ -114,29 +113,56 @@ class HexbladeFeatures(Trait):
         """Crítico en 19-20 contra objetivo maldito."""
         return 19
 
-    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Si el maldito muere, el brujo recupera PG."""
-        if self.hexblades_curse_active and target is self.hexblades_curse_target:
-            # Verificar si el daño mata al objetivo
-            if target.hp <= amount:
-                rasgo = _rasgo(self.owner)
-                if rasgo:
-                    heal = rasgo.cha_mod + rasgo.level
-                    from ....conditions import apply_condition, Condition
-                    self.owner.hp = min(self.owner.max_hp, self.owner.hp + heal)
-                    _log_line(ctx, f"Hexblade's Curse: {self.owner.name} recupera {heal} PG al matar a {target.name}")
+        if (
+            self.hexblades_curse_active
+            and target is self.hexblades_curse_target
+            and target.hp <= amount
+        ):
+            rasgo = _rasgo(self.owner)
+            if rasgo:
+                heal = rasgo.cha_mod + rasgo.level
+                self.owner.hp = min(self.owner.max_hp, self.owner.hp + heal)
+                _log_line(
+                    ctx,
+                    f"Hexblade's Curse: {self.owner.name} recupera {heal} PG al matar a {target.name}",  # noqa: E501
+                )
         return None
 
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None, atk: Any = None, damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         """Daño extra +CHA contra maldito; crítico 19-20."""
         if not self.hexblades_curse_active or target is not self.hexblades_curse_target:
             return
         # El daño extra se aplica en attack_roll
         pass
 
-    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any, rango: Any, ctx: Any = None, rng: Any = None, atk: Any = None) -> None:
+    def grant_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Hexblade's Curse: crítico 19-20 contra maldito."""
-        if self.hexblades_curse_active and target is self.hexblades_curse_target and attacker is self.owner:
+        if (
+            self.hexblades_curse_active
+            and target is self.hexblades_curse_target
+            and attacker is self.owner
+        ):
             mods.crit_threshold = 19
 
     # --- Hex Warrior (nivel 6) ---
@@ -171,7 +197,9 @@ class HexbladeFeatures(Trait):
     def armor_of_hexes_available(self) -> bool:
         return self.level >= ARMOR_OF_HEXES_LEVEL
 
-    def armor_of_hexes_check(self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def armor_of_hexes_check(
+        self, attacker: Any, target: Any, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """Armor of Hexes: 50% fallo automático si maldición activa."""
         if not self.armor_of_hexes_available():
             return False
@@ -186,22 +214,32 @@ class HexbladeFeatures(Trait):
         # 50% chance
         return rng.random() < 0.5
 
-    def defensa_ante_ataque(self, target: Any, attacker: Any, rango: Any, total: int | None = None, ca: int | None = None, ctx: Any = None, rng: Any = None) -> Any:
+    def defensa_ante_ataque(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        total: int | None = None,
+        ca: int | None = None,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> Any:
         """Armor of Hexes: 50% fallo automático."""
         if self.armor_of_hexes_check(attacker, target, ctx, rng):
-            _log_line(ctx, f"Armor of Hexes: {attacker.name} falla automáticamente contra {target.name}")
-            from ...common import _de
-            from ...traits.base import Trait
+            _log_line(
+                ctx, f"Armor of Hexes: {attacker.name} falla automáticamente contra {target.name}"
+            )
+
             class _Result:
                 ac_extra = 999  # Garantiza fallo
                 resistencia = False
+
             return _Result()
         return None
 
 
 def apply_hexblade(pj, level=None, rng=None) -> HexbladeFeatures:
     """Aplica Hexblade al PJ (requiere nivel >= 1)."""
-    from ..features import WarlockFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1

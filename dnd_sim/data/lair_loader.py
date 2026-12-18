@@ -32,6 +32,7 @@ Cualquier campo desconocido (o valor fuera de rango) lanza ``ValueError``
 con el fichero, la acción y el campo: los datos son del repo, así que un
 error es un fallo de escritura, no un caso a omitir.
 """
+
 from __future__ import annotations
 
 import json
@@ -48,13 +49,27 @@ from ..rules.saves import SaveDamage
 LAIR_DIR = Path(__file__).parent / "lairs"
 
 # Campos aceptados en cada bloque (vocabulario cerrado).
-_ATAQUE_FIELDS = {"name", "damage", "ability", "attack_bonus",
-                  "damage_bonus", "damage_type", "range_type", "magical"}
-_SAVE_FIELDS = {"ability", "dc", "damage", "damage_type", "on_success",
-                "magical"}
+_ATAQUE_FIELDS = {
+    "name",
+    "damage",
+    "ability",
+    "attack_bonus",
+    "damage_bonus",
+    "damage_type",
+    "range_type",
+    "magical",
+}
+_SAVE_FIELDS = {"ability", "dc", "damage", "damage_type", "on_success", "magical"}
 _TARGETING_FIELDS = {"min_targets", "max_targets"}
-_COND_FIELDS = {"condition", "save_ability", "dc", "duration_rounds",
-                "repeat_save", "on_success", "magical"}
+_COND_FIELDS = {
+    "condition",
+    "save_ability",
+    "dc",
+    "duration_rounds",
+    "repeat_save",
+    "on_success",
+    "magical",
+}
 
 _TOP_FIELDS = {
     "attack": {"name", "kind", "attack"},
@@ -68,28 +83,24 @@ def _error(fichero: Path, accion: str, motivo: str) -> ValueError:
     return ValueError(f"{fichero.name}: acción {accion!r}: {motivo}")
 
 
-def _check_fields(fichero: Path, accion: str, bloque: str, datos: dict,
-                  permitidos: set[str]) -> None:
+def _check_fields(
+    fichero: Path, accion: str, bloque: str, datos: dict, permitidos: set[str]
+) -> None:
     desconocidos = sorted(set(datos) - permitidos)
     if desconocidos:
-        raise _error(fichero, accion,
-                     f"campo(s) desconocido(s) en {bloque}: {desconocidos}")
+        raise _error(fichero, accion, f"campo(s) desconocido(s) en {bloque}: {desconocidos}")
 
 
 def _construir(entrada: dict, fichero: Path):
     """Valida una entrada y construye su acción de combate."""
     if not isinstance(entrada, dict):
-        raise _error(fichero, "?",
-                     f"la entrada debe ser un objeto, no {type(entrada).__name__}")
+        raise _error(fichero, "?", f"la entrada debe ser un objeto, no {type(entrada).__name__}")
     name = entrada.get("name")
     kind = entrada.get("kind")
     if not isinstance(name, str) or not name.strip():
-        raise _error(fichero, str(name),
-                     "el campo 'name' debe ser una cadena no vacía")
+        raise _error(fichero, str(name), "el campo 'name' debe ser una cadena no vacía")
     if kind not in _TOP_FIELDS:
-        raise _error(fichero, name,
-                     f"kind inválido: {kind!r} "
-                     f"(aceptados: {sorted(_TOP_FIELDS)})")
+        raise _error(fichero, name, f"kind inválido: {kind!r} (aceptados: {sorted(_TOP_FIELDS)})")
     _check_fields(fichero, name, "raíz", entrada, _TOP_FIELDS[kind])
 
     if kind == "attack":
@@ -106,32 +117,34 @@ def _construir(entrada: dict, fichero: Path):
         _check_fields(fichero, name, "save", datos, _SAVE_FIELDS)
         dc = datos.get("dc")
         if not isinstance(dc, int) or dc <= 0:
-            raise _error(fichero, name,
-                         f"save.dc debe ser un entero > 0, no {dc!r}")
+            raise _error(fichero, name, f"save.dc debe ser un entero > 0, no {dc!r}")
         efecto = SaveDamage(**datos)
         if kind == "save_damage":
             return SaveAction(effect=efecto, name=name)
         targeting = entrada.get("targeting") or {}
         if not isinstance(targeting, dict):
             raise _error(fichero, name, "targeting debe ser un objeto")
-        _check_fields(fichero, name, "targeting", targeting,
-                      _TARGETING_FIELDS)
+        _check_fields(fichero, name, "targeting", targeting, _TARGETING_FIELDS)
         min_targets = targeting.get("min_targets", 1)
         max_targets = targeting.get("max_targets")
         if not isinstance(min_targets, int) or min_targets < 1:
-            raise _error(fichero, name,
-                         "targeting.min_targets debe ser un entero >= 1, "
-                         f"no {min_targets!r}")
+            raise _error(
+                fichero, name, f"targeting.min_targets debe ser un entero >= 1, no {min_targets!r}"
+            )
         if max_targets is not None and (
-                not isinstance(max_targets, int)
-                or max_targets < min_targets):
-            raise _error(fichero, name,
-                         "targeting.max_targets debe ser None o un entero "
-                         f">= min_targets, no {max_targets!r}")
-        return AreaSaveAction(effect=efecto, name=name,
-                              targeting=AreaTargeting(
-                                  min_targets=min_targets,
-                                  max_targets=max_targets))
+            not isinstance(max_targets, int) or max_targets < min_targets
+        ):
+            raise _error(
+                fichero,
+                name,
+                "targeting.max_targets debe ser None o un entero "
+                f">= min_targets, no {max_targets!r}",
+            )
+        return AreaSaveAction(
+            effect=efecto,
+            name=name,
+            targeting=AreaTargeting(min_targets=min_targets, max_targets=max_targets),
+        )
 
     # condition
     datos = entrada.get("condition")
@@ -140,17 +153,16 @@ def _construir(entrada: dict, fichero: Path):
     _check_fields(fichero, name, "condition", datos, _COND_FIELDS)
     dc = datos.get("dc")
     if not isinstance(dc, int) or dc <= 0:
-        raise _error(fichero, name,
-                     f"condition.dc debe ser un entero > 0, no {dc!r}")
+        raise _error(fichero, name, f"condition.dc debe ser un entero > 0, no {dc!r}")
     duracion = datos.get("duration_rounds")
-    if duracion is not None and (
-            not isinstance(duracion, int) or duracion < 0):
-        raise _error(fichero, name,
-                     "condition.duration_rounds debe ser None o un entero "
-                     f">= 0, no {duracion!r}")
+    if duracion is not None and (not isinstance(duracion, int) or duracion < 0):
+        raise _error(
+            fichero,
+            name,
+            f"condition.duration_rounds debe ser None o un entero >= 0, no {duracion!r}",
+        )
     efecto = ConditionEffect(**datos)
-    return ConditionAction(effect=efecto, name=name,
-                           es_area=bool(entrada.get("es_area", False)))
+    return ConditionAction(effect=efecto, name=name, es_area=bool(entrada.get("es_area", False)))
 
 
 def load_lair(index: str) -> list:
@@ -164,8 +176,7 @@ def load_lair(index: str) -> list:
         return []
     datos = json.loads(fichero.read_text(encoding="utf-8"))
     if not isinstance(datos, list):
-        raise ValueError(
-            f"{fichero.name}: el fichero debe ser una lista de acciones")
+        raise ValueError(f"{fichero.name}: el fichero debe ser una lista de acciones")
     acciones = []
     for entrada in datos:
         accion = _construir(entrada, fichero)

@@ -10,19 +10,16 @@ Rasgos por nivel:
   oscuridad 60 ft, visión etérea 30 ft, ver invisibles 30 ft, o leer idiomas.
 - **Greater Portent** (14): Portent ahora da 3d20 en lugar de 2.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.log import log_line as _log_line
-from .....core.randomness import pick
 from .....core.dice import roll_d20
-from .....core.classes import DIVINATION_SCHOOL_SPELLS
-from ....spells import hechizo_soportado
+from .....core.log import log_line as _log_line
 from ....traits.base import Trait
 from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
-from ...common import _de, _es_aliado_vivo
 
 
 @dataclass
@@ -53,8 +50,10 @@ class DivinationFeatures(Trait):
         # Estrategia simple: usar el mejor dado disponible
         best_idx = max(range(len(self.portent_dice)), key=lambda i: self.portent_dice[i])
         value = self.portent_dice.pop(best_idx)
-        _log_line(ctx, f"{actor.name} usa Portent: sustituye tirada por {value} "
-                       f"(quedan {self.portent_dice})")
+        _log_line(
+            ctx,
+            f"{actor.name} usa Portent: sustituye tirada por {value} (quedan {self.portent_dice})",
+        )
         return value
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
@@ -80,6 +79,7 @@ class DivinationFeatures(Trait):
 
         # Recuperar slot gastado de nivel inferior (máx 5)
         from dnd_sim.core.spellcasting import SpellSlots
+
         slots: SpellSlots = caster.slots
         for i in range(spell_level - 1, -1, -1):
             slot_level = i + 1
@@ -88,7 +88,9 @@ class DivinationFeatures(Trait):
             max_slots = slots.maximos[i] if i < len(slots.maximos) else 0
             if slots.actuales[i] < max_slots:
                 slots.actuales[i] += 1
-                _log_line(ctx, f"{actor.name} Expert Divination: recupera 1 slot nivel {slot_level}")
+                _log_line(
+                    ctx, f"{actor.name} Expert Divination: recupera 1 slot nivel {slot_level}"
+                )
                 break
 
     def grant_vision(self, actor: Any, ctx: Any = None) -> dict[str, Any]:

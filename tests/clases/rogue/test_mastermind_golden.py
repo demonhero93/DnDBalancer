@@ -4,14 +4,18 @@ Nivel 17: Mastermind con Master of Intrigue (tools, languages, mimicry),
 Master of Tactics (bonus action Help 30ft, Sneak Attack), Insightful Manipulator (compare stats),
 Misdirection (reaction, redirect attack to ally), Soul of Deceit (thoughts shield, false thoughts).
 """
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from dnd_sim import (
-    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
+    Abilities,
+    Attack,
+    PlayerCharacter,
+    apply_class,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -29,9 +33,25 @@ def _pj_mastermind_17():
         proficiency=6,
         abilities=Abilities(str=10, dex=18, con=16, int=18, wis=16, cha=18),
         attacks=[
-            Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}, attack_bonus=9, damage_bonus=4),
-            Attack("Ballesta de mano", "1d6", "dex", "ranged", properties={"ammunition", "light", "loading"}, attack_bonus=9, damage_bonus=4),
-        ]
+            Attack(
+                "Daga",
+                "1d4",
+                "dex",
+                "melee",
+                properties={"finesse", "light"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+            Attack(
+                "Ballesta de mano",
+                "1d6",
+                "dex",
+                "ranged",
+                properties={"ammunition", "light", "loading"},
+                attack_bonus=9,
+                damage_bonus=4,
+            ),
+        ],
     )
     apply_class(pj, "rogue", "mastermind", skills=("insight", "deception"), level=17)
     return pj

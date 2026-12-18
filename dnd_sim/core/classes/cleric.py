@@ -5,22 +5,21 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
+
 from __future__ import annotations
 
 from ..shared import (
-    clamp,
-    proficiency_bonus,
-    spell_save_dc,
-    spell_attack_bonus,
-    full_caster_cantrips_known,
-    full_caster_prepared_spells,
-    channel_divinity_uses,
     ASI_LEVELS,
     EPIC_BOON_LEVEL,
-    SUBCLASS_LEVEL,
     SUBCLASS_FEATURE_LEVELS_COMMON,
-    heal_pool_split as preserve_life_split,
+    SUBCLASS_LEVEL,
+    channel_divinity_uses,
+    clamp,
     cr_to_float,
+    full_caster_prepared_spells,
+    proficiency_bonus,
+    spell_attack_bonus,
+    spell_save_dc,
 )
 
 MIN_LEVEL = 1
@@ -48,6 +47,7 @@ CLERIC_SKILLS: tuple[str, ...] = (
 
 #: Usos de Canalizar Divinidad por nivel (shared).
 channel_divinity_uses = channel_divinity_uses
+
 
 #: Trucos conocidos por nivel (clérigo tiene 3/4/5 vs 2/3/4 full caster estándar).
 def cleric_cantrips_known(level: int) -> int:
@@ -199,7 +199,9 @@ PEACE_DOMAIN_SPELLS: dict[int, list[str]] = {
     3: ["heroism", "sanctuary", "aid", "warding-bond"],
     5: ["beacon-of-hope", "warding-bond"],  # Warding Bond se gana a nivel 5
     7: ["aura-of-purity", "greater-restoration"],
-    9: ["greater-restoration"],  # Sending, Otiluke's Resilient Sphere, Rary's Telepathic Bond filtrados
+    9: [
+        "greater-restoration"
+    ],  # Sending, Otiluke's Resilient Sphere, Rary's Telepathic Bond filtrados
 }
 
 
@@ -246,11 +248,22 @@ WAR_DOMAIN_SPELLS: dict[int, list[str]] = {
 #: Umbral de CR para destierro de Arcane Abjuration por nivel de Clérigo.
 #: 5-7: ½ (0.5) ; 8-10: 1 ; 11-13: 2 ; 14-16: 3 ; 17-20: 4.
 ARCANA_BANISHMENT_CR_THRESHOLD: dict[int, float] = {
-    5: 0.5, 6: 0.5, 7: 0.5,
-    8: 1.0, 9: 1.0, 10: 1.0,
-    11: 2.0, 12: 2.0, 13: 2.0,
-    14: 3.0, 15: 3.0, 16: 3.0,
-    17: 4.0, 18: 4.0, 19: 4.0, 20: 4.0,
+    5: 0.5,
+    6: 0.5,
+    7: 0.5,
+    8: 1.0,
+    9: 1.0,
+    10: 1.0,
+    11: 2.0,
+    12: 2.0,
+    13: 2.0,
+    14: 3.0,
+    15: 3.0,
+    16: 3.0,
+    17: 4.0,
+    18: 4.0,
+    19: 4.0,
+    20: 4.0,
 }
 
 

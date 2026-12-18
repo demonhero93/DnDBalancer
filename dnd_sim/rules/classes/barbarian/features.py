@@ -24,8 +24,10 @@ Decisiones de simulación documentadas:
 - **Unarmored Defense** se aplica como ``ac = max(ac, 10+DEX+CON)`` porque
   el modelo no distingue armaduras.
 """
+
 from __future__ import annotations
 
+import contextlib
 import random
 from dataclasses import dataclass, field
 from typing import Any
@@ -89,6 +91,7 @@ class BarbarianFeatures(Trait):
     def reckless_active_this_turn(self) -> bool:
         """¿Usó Ataque Temerario en el turno actual? (alias claro para Frenzy)."""
         return self.reckless_active
+
     # Brutal Strike: pendiente de pagar en este golpe / ya usada este turno.
     brutal_pending: bool = False
     brutal_used_this_turn: bool = False
@@ -97,8 +100,7 @@ class BarbarianFeatures(Trait):
     # Maestría con Armas (1): 3 armas elegidas (nombres); ``apply_barbarian``
     # marca ``atk.mastery`` de cada una con la propiedad de la tabla. No es
     # estado de combate: no se limpia en ``reset``.
-    maestrias: list[str] = field(
-        default_factory=list, repr=False, compare=False)
+    maestrias: list[str] = field(default_factory=list, repr=False, compare=False)
     # Dueño (para que ``reset`` pueda apagar los flags en el combatiente).
     owner: Any = field(default=None, repr=False, compare=False)
 
@@ -114,6 +116,7 @@ class BarbarianFeatures(Trait):
         if atk is None:
             return True
         from ....core.abilities import normalize_ability
+
         try:
             return normalize_ability(getattr(atk, "ability", "")) == "str"
         except Exception:
@@ -128,6 +131,7 @@ class BarbarianFeatures(Trait):
 
     def _incapacitado(self, actor: Any) -> bool:
         from ...conditions import Condition
+
         return self._condicion(actor, Condition.INCAPACITATED)
 
     def activate(self, round_: int) -> None:
@@ -162,9 +166,16 @@ class BarbarianFeatures(Trait):
         else:
             _log_line(ctx, f"{nombre} decide no atacar con temeridad")
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         # El pendiente de un golpe anterior (si falló) caduca aquí: cada
         # ataque evalúa lo suyo.
         self.brutal_pending = False
@@ -179,38 +190,50 @@ class BarbarianFeatures(Trait):
         # Una sola decisión por turno, en la primera tirada de FUE del
         # turno propio (ctx sin actor = invocación directa de test).
         ctx_actor = getattr(ctx, "actor", None) if ctx is not None else None
-        if (not self.reckless_decided
-                and not (ctx is not None and ctx_actor is not None
-                         and ctx_actor is not attacker)):
+        if not self.reckless_decided and not (
+            ctx is not None and ctx_actor is not None and ctx_actor is not attacker
+        ):
             self._decidir_reckless(attacker, ctx, rng)
         if not self.reckless_active:
             return
         fuente = "Ataque Temerario"
         mods.advantage_sources.append(fuente)
-        try:
+        with contextlib.suppress(Exception):
             attacker.grants_advantage_to_attackers = True
-        except Exception:
-            pass
         # Brutal Strike (9): una vez por turno, si la ventaja de este ataque
         # es SOLO la del Reckless, se renuncia a ella (sin desventaja) y el
         # golpe pasa a pagar 1d10 extra si impacta.
-        if (self.level >= 9 and not self.brutal_used_this_turn
-                and not mods.disadvantage_sources
-                and len(mods.advantage_sources) == 1):
+        if (
+            self.level >= 9
+            and not self.brutal_used_this_turn
+            and not mods.disadvantage_sources
+            and len(mods.advantage_sources) == 1
+        ):
             mods.advantage_sources.remove(fuente)
             self.brutal_pending = True
             self.brutal_used_this_turn = True
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         bonus = 0
         # Daño de Furia: ataques cuerpo a cuerpo con FUE mientras dura
         # (los ataques con bono fijo de hechizo no pasan por aquí con
         # otra característica). Un ataque arrojadizo no lo recibe: lo
         # añade Crushing Throw (Path of the Giant).
-        if (self.rage_active and atk is not None and self._es_fue(atk)
-                and rango is not AttackRange.RANGED):
+        if (
+            self.rage_active
+            and atk is not None
+            and self._es_fue(atk)
+            and rango is not AttackRange.RANGED
+        ):
             bonus += rage_damage(self.level)
         if self.brutal_pending:
             if rng is None:
@@ -221,9 +244,9 @@ class BarbarianFeatures(Trait):
         return bonus
 
     # --- Daño recibido: resistencia de Furia --------------------------------
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         if not self.rage_active:
             return None
         tipo = getattr(damage_type, "value", damage_type)
@@ -232,25 +255,30 @@ class BarbarianFeatures(Trait):
         return max(0, int(amount) // 2)
 
     # --- Salvaciones: Furia (FUE), Sentido del Peligro, Indomitable Might ---
-    def modify_save_modifiers(self, mods: Any, target: Any,
-                              ability: str, kind: str | None = None) -> None:
+    def modify_save_modifiers(
+        self, mods: Any, target: Any, ability: str, kind: str | None = None
+    ) -> None:
         if self.rage_active and ability == "str":
             mods.advantage_sources.append("Furia")
-        if (self.rage_active and ability == "dex" and self.level >= 2
-                and not self._incapacitado(target)):
+        if (
+            self.rage_active
+            and ability == "dex"
+            and self.level >= 2
+            and not self._incapacitado(target)
+        ):
             mods.advantage_sources.append("Sentido del Peligro")
         if self.level >= 18 and ability == "str":
             score = int(getattr(getattr(target, "abilities", None), "str", 0) or 0)
             mods.minimum_total = score
 
     # --- Pruebas: Furia (FUE), Primal Knowledge, Indomitable Might ---------
-    def modify_check_modifiers(self, mods: Any, target: Any, ability: str,
-                               skill: str | None = None) -> None:
+    def modify_check_modifiers(
+        self, mods: Any, target: Any, ability: str, skill: str | None = None
+    ) -> None:
         eff = ability
         # Primal Knowledge (3): con Furia activa, estas habilidades se
         # tiran como FUE (y Furia da ventaja en tiradas de FUE).
-        if (skill is not None and self.rage_active
-                and skill in BARBARIAN_PRIMAL_SKILLS):
+        if skill is not None and self.rage_active and skill in BARBARIAN_PRIMAL_SKILLS:
             mods.ability_override = "str"
             eff = "str"
         if self.rage_active and eff == "str":
@@ -260,8 +288,7 @@ class BarbarianFeatures(Trait):
             mods.minimum_total = score
 
     # --- Ciclo de turno -----------------------------------------------------
-    def _finalizar_furia(self, actor: Any, ctx: Any = None, *,
-                         log: bool = False) -> None:
+    def _finalizar_furia(self, actor: Any, ctx: Any = None, *, log: bool = False) -> None:
         """Termina la Furia y avisa a las subclases (hook ``on_rage_end``)."""
         self.rage_active = False
         if log:
@@ -277,10 +304,8 @@ class BarbarianFeatures(Trait):
         # anterior no vale para el nuevo.
         if self.reckless_active:
             self.reckless_active = False
-            try:
+            with contextlib.suppress(Exception):
                 actor.grants_advantage_to_attackers = False
-            except Exception:
-                pass
         self.reckless_decided = False
         self.brutal_used_this_turn = False
         if not self.rage_active:
@@ -288,6 +313,7 @@ class BarbarianFeatures(Trait):
         # La Furia termina antes con Incapacitado; Persistente (15) solo
         # con Unconscious (y también con armadura pesada: sin sistema).
         from ...conditions import Condition
+
         if self.persistent_rage:
             if self._condicion(actor, Condition.UNCONSCIOUS):
                 self._finalizar_furia(actor, ctx)
@@ -304,8 +330,9 @@ class BarbarianFeatures(Trait):
         if round_ < self.rage_expires_round:
             return  # aún no llega su fin
         state = getattr(actor, "state", None)
-        extendio = bool(state is not None and (
-            state.attacked_this_turn or state.forced_save_this_turn))
+        extendio = bool(
+            state is not None and (state.attacked_this_turn or state.forced_save_this_turn)
+        )
         if extendio:
             # Atacar u obligar a un enemigo a salvar extiende automáticamente
             # hasta el final del siguiente turno (sin gastar acción bonus).
@@ -314,10 +341,16 @@ class BarbarianFeatures(Trait):
             self._finalizar_furia(actor, ctx, log=True)
 
     # --- Supervivencia: Furia Inaguantable (11) -----------------------------
-    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
-                              damage_type: Any = None, source: Any = None,
-                              crit: bool = False, ctx: Any = None,
-                              rng: Any = None) -> int | None:
+    def on_reduced_to_zero_hp(
+        self,
+        owner: Any,
+        amount: int,
+        damage_type: Any = None,
+        source: Any = None,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+    ) -> int | None:
         if not self.rage_active or self.level < 11:
             return None
         if rng is None:
@@ -351,13 +384,12 @@ class BarbarianFeatures(Trait):
         self.relentless_uses = 0
         owner = self.owner
         if owner is not None:
-            try:
+            with contextlib.suppress(Exception):
                 owner.grants_advantage_to_attackers = False
-            except Exception:
-                pass
 
 
 # --- Acciones bonus de Furia -------------------------------------------------
+
 
 def _rasgo(actor: Any) -> BarbarianFeatures | None:
     return _de(actor, BarbarianFeatures)
@@ -424,10 +456,7 @@ class ExtendRageAction(CombatAction):
         if round_ < trait.rage_expires_round:
             return False  # la Furia sigue vigente: aún no toca extender
         state = getattr(actor, "state", None)
-        if state is not None and (state.attacked_this_turn
-                                  or state.forced_save_this_turn):
-            return False  # ya se extiende sola al fin del turno
-        return True
+        return not (state is not None and (state.attacked_this_turn or state.forced_save_this_turn))
 
     def execute(self, context: Any) -> None:
         actor = context.actor
@@ -445,9 +474,10 @@ class ExtendRageAction(CombatAction):
 
 # --- Aplicación de la clase a un PJ ------------------------------------------
 
-def apply_barbarian(pj: Any, skills: tuple[str, ...] = (),
-                    level: int | None = None,
-                    rng: Any = None) -> BarbarianFeatures:
+
+def apply_barbarian(
+    pj: Any, skills: tuple[str, ...] = (), level: int | None = None, rng: Any = None
+) -> BarbarianFeatures:
     """Aplica la clase bárbaro a ``pj`` según su nivel.
 
     - Salvaciones: FUE y CON.
@@ -473,18 +503,14 @@ def apply_barbarian(pj: Any, skills: tuple[str, ...] = (),
             name = normalize_skill(raw)
             if name not in validas:
                 raise ValueError(
-                    f"{name!r} no es una habilidad de la clase bárbaro: "
-                    f"opciones {sorted(validas)}."
+                    f"{name!r} no es una habilidad de la clase bárbaro: opciones {sorted(validas)}."
                 )
             nuevas.add(name)
         pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | nuevas
 
     # Unarmored Defense (1): sin armadura, CA = 10 + DEX + CON.
-    try:
-        pj.ac = max(int(pj.ac),
-                    10 + pj.abilities.mod("dex") + pj.abilities.mod("con"))
-    except Exception:
-        pass
+    with contextlib.suppress(Exception):
+        pj.ac = max(int(pj.ac), 10 + pj.abilities.mod("dex") + pj.abilities.mod("con"))
 
     # Extra Attack (5): dos golpes con la acción Atacar.
     golpes = extra_attacks_for(lvl)
@@ -493,16 +519,16 @@ def apply_barbarian(pj: Any, skills: tuple[str, ...] = (),
             pj.extra_attacks = max(int(pj.extra_attacks), golpes - 1)
         else:
             from ....model.actions import AttackAction
-            ataques = [a for a in pj.attacks
-                       if not getattr(a, "only_in_multiattack", False)] or list(pj.attacks)
+
+            ataques = [
+                a for a in pj.attacks if not getattr(a, "only_in_multiattack", False)
+            ] or list(pj.attacks)
             if ataques:
                 entradas = [
-                    AttackEntry(ataques[i % len(ataques)].name, count=1)
-                    for i in range(golpes)
+                    AttackEntry(ataques[i % len(ataques)].name, count=1) for i in range(golpes)
                 ]
                 multi = MultiattackAction([entradas])
-                restantes = [a for a in pj.actions
-                             if not isinstance(a, AttackAction)]
+                restantes = [a for a in pj.actions if not isinstance(a, AttackAction)]
                 restantes.append(multi)
                 pj.actions = restantes
 
@@ -518,7 +544,8 @@ def apply_barbarian(pj: Any, skills: tuple[str, ...] = (),
     # ataques; sin ninguno, lista vacía.
     pool = list(pj.weapons or []) or list(pj.attacks or [])
     trait.maestrias = [
-        atk.name for atk in sample(
+        atk.name
+        for atk in sample(
             rng if rng is not None else _RNG_CREACION,
             pool,
             _MAESTRIAS_BARBARO,
@@ -541,5 +568,10 @@ def apply_barbarian(pj: Any, skills: tuple[str, ...] = (),
     return trait
 
 
-__all__ = ["BarbarianFeatures", "ExtendRageAction", "RageAction",
-           "RECKLESS_USE_PROBABILITY", "apply_barbarian"]
+__all__ = [
+    "BarbarianFeatures",
+    "ExtendRageAction",
+    "RageAction",
+    "RECKLESS_USE_PROBABILITY",
+    "apply_barbarian",
+]

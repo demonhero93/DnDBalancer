@@ -1,8 +1,8 @@
-﻿"""Registro de clases: apply_class (equivalencia con los apply sueltos)."""
+"""Registro de clases: apply_class (equivalencia con los apply sueltos)."""
+
 from __future__ import annotations
 
 import pytest
-
 from dnd_sim import apply_class
 from dnd_sim.rules.classes import (
     CLASSES,
@@ -14,14 +14,8 @@ from dnd_sim.rules.classes.barbarian.subclasses import (
     apply_ancestral_guardian,
     apply_battlerager,
 )
-
-
-from helpers import pj_6 as _pj
-
-
-
-
 from helpers import _firmas as _firmas
+from helpers import pj_6 as _pj
 
 
 def test_apply_class_battlerager_equivalente_a_los_apply_suelto():
@@ -68,8 +62,7 @@ def test_subclase_inexistente_da_value_error():
 
 
 def test_subclase_de_otra_clase_da_value_error():
-    register_class(ClassDef(name="claseficticia",
-                            apply=lambda pj, **kw: None))
+    register_class(ClassDef(name="claseficticia", apply=lambda pj, **kw: None))
     try:
         with pytest.raises(ValueError, match="no es una subclase"):
             apply_class(_pj(), "claseficticia", "battlerager")
@@ -86,13 +79,13 @@ def test_apply_subclase_sin_clase_previa_sigue_fallando():
     from dnd_sim.rules.classes.barbarian.subclasses import (
         apply_ancestral_guardian as apply_sub,
     )
+
     with pytest.raises(ValueError, match="apply_barbarian"):
         apply_sub(_pj())
 
 
 def test_apply_class_reenvia_kwargs_a_la_clase():
     pj = _pj()
-    apply_class(pj, "barbarian", "battlerager",
-                skills=("athletics", "intimidation"), level=5)
+    apply_class(pj, "barbarian", "battlerager", skills=("athletics", "intimidation"), level=5)
     assert {"athletics", "intimidation"} <= pj.skill_proficiencies
     assert pj.level == 5

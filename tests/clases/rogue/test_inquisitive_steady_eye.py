@@ -1,11 +1,11 @@
 """Steady Eye (Inquisitive 9): Ventaja en Percepción e Investigación."""
+
 from __future__ import annotations
 
 from dnd_sim import apply_rogue
 from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.classes.rogue.subclasses import apply_inquisitive
 from dnd_sim.rules.roll_modifiers import check_modifiers
-
 from helpers import pj_picaro
 
 

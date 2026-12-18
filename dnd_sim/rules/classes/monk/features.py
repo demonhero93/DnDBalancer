@@ -59,6 +59,7 @@ Decisiones de simulación documentadas:
 - **Golpe sin armas**: se modela como arma "Golpe sin armas" con dado
   base 1 (se sobrescribe por Martial Arts).
 """
+
 from __future__ import annotations
 
 import random
@@ -67,32 +68,28 @@ from typing import Any
 
 from ....core.classes import (
     MIN_LEVEL,
-    MAX_LEVEL,
     MONK_ASI_LEVELS,
     MONK_EPIC_BOON_LEVEL,
     MONK_SAVES,
     MONK_SKILLS,
+    deflect_redirect_damage,
+    deflect_reduce_damage,
     focus_points,
     martial_arts_die,
-    extra_attacks_for,
     monk_save_dc,
-    unarmored_movement_bonus,
-    deflect_reduce_damage,
-    deflect_redirect_damage,
 )
 from ....core.dice import roll_dice
-from ....core.enums import AttackRange
+from ....core.enums import AttackRange, parse_damage_type
 from ....core.log import log_line as _log_line
 from ....core.randomness import pick, sample
 from ....core.skills import normalize_skill
 from ....core.targeting import valid_targets
-from ....core.enums import DamageType, parse_damage_type
 from ...conditions import Condition, apply_condition, remove_condition
 from ...damage import apply_damage_modifiers, inflict_damage
 from ...saves import registrar_resistencia, saving_throw
 from ...traits.base import Trait
 from ...traits.defense import _ve_al_atacante
-from ..common import _orden_tamano, asignar_maestrias
+from ..common import asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
 
@@ -148,9 +145,16 @@ class MonkFeatures(Trait):
 
     # --- Martial Arts: modifica el dado de daño y el modificador de ataque ---
 
-    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
-                                rango: Any, ctx: Any = None,
-                                rng: Any = None, atk: Any = None) -> None:
+    def modify_attack_modifiers(
+        self,
+        mods: Any,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> None:
         """Martial Arts: usa DEX en lugar de FUE para ataque y daño.
 
         Si el ataque es con arma de Monje o golpe sin armas y DEX > FUE,
@@ -167,9 +171,17 @@ class MonkFeatures(Trait):
             # Fuerza el uso de DEX sobrescribiendo el ability del ataque
             atk.ability = "dex"
 
-    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
-                            crit: bool = False, ctx: Any = None,
-                            rng: Any = None, atk: Any = None) -> int:
+    def extra_attack_damage(
+        self,
+        attacker: Any,
+        target: Any,
+        rango: Any,
+        *,
+        crit: bool = False,
+        ctx: Any = None,
+        rng: Any = None,
+        atk: Any = None,
+    ) -> int:
         """Martial Arts: sustituye el dado de daño por el de Artes Marciales.
 
         Si el ataque es con arma de Monje o golpe sin armas y el dado
@@ -187,11 +199,11 @@ class MonkFeatures(Trait):
         # Si el dado base ya es >= dado AM, no hay extra
         # (comparación simple de caras: d4=4, d6=6, d8=8, d10=10, d12=12)
         try:
-            base_sides = int(''.join(filter(str.isdigit, die_base.split('d')[-1])))
+            base_sides = int("".join(filter(str.isdigit, die_base.split("d")[-1])))
         except Exception:
             base_sides = 1
         # die_am ahora es "1d8", "1d10", etc. Extraer el número después de 'd'
-        am_sides = int(die_am.split('d')[-1])
+        am_sides = int(die_am.split("d")[-1])
         if base_sides >= am_sides:
             return 0
         # Devolvemos la tirada completa del dado AM.
@@ -199,9 +211,16 @@ class MonkFeatures(Trait):
 
     # --- Deflect Attacks (nivel 3, reacción) ---
 
-    def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
-                              *, ctx: Any = None, rng: Any = None,
-                              log: Any = None) -> int:
+    def reducir_dano_recibido(
+        self,
+        attacker: Any,
+        rango: Any,
+        dmg: int,
+        *,
+        ctx: Any = None,
+        rng: Any = None,
+        log: Any = None,
+    ) -> int:
         """Deflect Attacks (nivel 3): reacción para reducir daño 1d10+DEX+nivel.
 
         Disparador: una tirada de ataque impacta al Monje y su daño incluye
@@ -217,8 +236,7 @@ class MonkFeatures(Trait):
         uniforme entre elegibles.
         """
         owner = self.owner
-        if (self.level < 3 or owner is None or attacker is owner
-                or int(dmg) <= 0 or rng is None):
+        if self.level < 3 or owner is None or attacker is owner or int(dmg) <= 0 or rng is None:
             return int(dmg)
         estado = getattr(owner, "state", None)
         if estado is None or bool(getattr(estado, "reaction_used", False)):
@@ -228,7 +246,6 @@ class MonkFeatures(Trait):
         if self.level < 13 and dmg_type not in ("bludgeoning", "piercing", "slashing"):
             return int(dmg)
         # Debe poder ver al atacante
-        from ...traits.defense import _ve_al_atacante
         if not _ve_al_atacante(attacker):
             return int(dmg)
         # Decidir si usa la reacción
@@ -239,43 +256,46 @@ class MonkFeatures(Trait):
         self.deflect_used_this_round = True
 
         # Reducción: 1d10 + mod DES + nivel
-        from ....core.classes import deflect_reduce_damage
         reduccion_str = deflect_reduce_damage(self.level, owner.abilities.mod("dex"))
         # Parsear "1d10+X"
         try:
-            if '+' in reduccion_str:
-                die_part, mod_part = reduccion_str.split('+')
+            if "+" in reduccion_str:
+                die_part, mod_part = reduccion_str.split("+")
                 mod_val = int(mod_part)
             else:
                 die_part = reduccion_str
                 mod_val = 0
             # die_part es "1d10", extraer el número después de 'd'
-            die_sides = int(die_part.split('d')[-1])
+            die_sides = int(die_part.split("d")[-1])
             reduccion_tirada = int(roll_dice(f"1d{die_sides}", rng)) + mod_val
         except Exception:
             reduccion_tirada = 0
 
         daño_restante = max(0, int(dmg) - reduccion_tirada)
-        _log_line(ctx, f"{owner.name} usa Deflect Attacks: reduce {int(dmg)} "
-                       f"en {reduccion_tirada} (queda {daño_restante})")
+        _log_line(
+            ctx,
+            f"{owner.name} usa Deflect Attacks: reduce {int(dmg)} "
+            f"en {reduccion_tirada} (queda {daño_restante})",
+        )
 
         # Si reduce a 0 y tiene ≥1 PF, puede redirigir
-        if daño_restante == 0 and self.focus_points_current >= 1:
-            if pick(rng, ("no", "si")) == "si":
-                self.focus_points_current -= 1
-                self._redirigir_ataque(attacker, rango, ctx, rng, dmg_type)
+        if (
+            daño_restante == 0
+            and self.focus_points_current >= 1
+            and pick(rng, ("no", "si")) == "si"
+        ):
+            self.focus_points_current -= 1
+            self._redirigir_ataque(attacker, rango, ctx, rng, dmg_type)
 
         return daño_restante
 
-    def _redirigir_ataque(self, attacker: Any, rango: Any, ctx: Any,
-                          rng: Any, dmg_type: str) -> None:
+    def _redirigir_ataque(
+        self, attacker: Any, rango: Any, ctx: Any, rng: Any, dmg_type: str
+    ) -> None:
         """Redirige el ataque deflectado a otra criatura."""
         owner = self.owner
-        from ....core.classes import deflect_redirect_damage
-        from ....core.targeting import valid_targets
-        from ...saves import registrar_resistencia, saving_throw
-        from ...conditions import apply_condition
         from ....core.dice import roll_dice
+        from ...saves import registrar_resistencia, saving_throw
 
         dc = monk_save_dc(self.level, owner.abilities.mod("wis"))
         # Objetivos: criaturas que el monje ve, a ≤5 pies (cuerpo) o ≤60 (distancia)
@@ -290,21 +310,21 @@ class MonkFeatures(Trait):
         die_str = deflect_redirect_damage(self.level)  # p.ej. "2d6" o "2d12"
         # Parsear "2dX" -> X
         try:
-            die_sides = int(die_str.split('d')[-1])
+            die_sides = int(die_str.split("d")[-1])
         except Exception:
             die_sides = 6
         roll1 = int(roll_dice(f"1d{die_sides}", rng))
         roll2 = int(roll_dice(f"1d{die_sides}", rng))
         daño = roll1 + roll2 + owner.abilities.mod("dex")
-        _log_line(ctx, f"{owner.name} redirige a {objetivo.name}: "
-                       f"salvación DES CD {dc} ({daño} {dmg_type})")
+        _log_line(
+            ctx,
+            f"{owner.name} redirige a {objetivo.name}: salvación DES CD {dc} ({daño} {dmg_type})",
+        )
         sr = saving_throw(objetivo, "dex", dc, rng, ctx=ctx)
         sr = registrar_resistencia(ctx, objetivo, sr)
         if sr.success:
             _log_line(ctx, f"  {objetivo.name} salva: sin efecto")
             return
-        from ...damage import apply_damage_modifiers, inflict_damage
-        from ....core.enums import DamageType, parse_damage_type
         dt = parse_damage_type(dmg_type)
         daño_final = apply_damage_modifiers(daño, dt, objetivo)
         inflict_damage(objetivo, daño_final, dt, source=owner, ctx=ctx, rng=rng)
@@ -324,8 +344,9 @@ class MonkFeatures(Trait):
             state = getattr(self.owner, "state", None)
             if state is not None:
                 state.dodging = False
-            _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} "
-                           f"deja de esquivar (Patient Defense)")
+            _log_line(
+                ctx, f"{getattr(self.owner, 'name', self.owner)} deja de esquivar (Patient Defense)"
+            )
         # Superior Defense (nivel 18): decide si activar resistencia
         self._maybe_activate_superior_defense(ctx)
 
@@ -338,31 +359,36 @@ class MonkFeatures(Trait):
             self.superior_defense_rounds_left -= 1
             if self.superior_defense_rounds_left <= 0:
                 self.superior_defense_active = False
-                _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} "
-                               f"Superior Defense termina")
+                _log_line(
+                    ctx, f"{getattr(self.owner, 'name', self.owner)} Superior Defense termina"
+                )
 
     # --- Stunning Strike (nivel 5) ---
 
-    def can_stunning_strike(self, attacker: Any, target: Any, atk: Any,
-                            ctx: Any = None, rng: Any = None) -> bool:
+    def can_stunning_strike(
+        self, attacker: Any, target: Any, atk: Any, ctx: Any = None, rng: Any = None
+    ) -> bool:
         """¿Puede usar Stunning Strike en este impacto?
 
         Requisitos: nivel >= 5, dueño del rasgo, flag de turno libre,
         ≥1 PF, arma de monje o golpe sin armas, objetivo vivo.
         Decisión: pick uniforme «no»/«sí».
         """
-        if (self.level < 5 or attacker is not self.owner
-                or self.stunning_strike_used_this_turn
-                or self.focus_points_current <= 0
-                or rng is None or target is None
-                or not getattr(target, "alive", True)):
+        if (
+            self.level < 5
+            or attacker is not self.owner
+            or self.stunning_strike_used_this_turn
+            or self.focus_points_current <= 0
+            or rng is None
+            or target is None
+            or not getattr(target, "alive", True)
+        ):
             return False
         if not self._es_arma_monje_o_golpe_sin_armas(atk):
             return False
         return pick(rng, ("no", "si")) == "si"
 
-    def apply_stunning_strike(self, target: Any, ctx: Any = None,
-                              rng: Any = None) -> bool:
+    def apply_stunning_strike(self, target: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Aplica Stunning Strike: gasta 1 PF, objetivo salvación CON.
 
         Fallo: Stunned hasta inicio del siguiente turno del monje.
@@ -374,16 +400,24 @@ class MonkFeatures(Trait):
         self.stunning_strike_used_this_turn = True
         dueño = self.owner
         dc = monk_save_dc(self.level, dueño.abilities.mod("wis"))
-        _log_line(ctx, f"{getattr(dueño, 'name', dueño)} usa Stunning Strike "
-                       f"(CD {dc}, PF restantes: {self.focus_points_current})")
-        from ...saves import registrar_resistencia, saving_throw
-        from ...conditions import Condition, RepeatSave, apply_condition
+        _log_line(
+            ctx,
+            f"{getattr(dueño, 'name', dueño)} usa Stunning Strike "
+            f"(CD {dc}, PF restantes: {self.focus_points_current})",
+        )
+        from ...conditions import Condition, RepeatSave
+
         sr = saving_throw(target, "con", dc, rng, ctx=ctx)
         sr = registrar_resistencia(ctx, target, sr)
         if not sr.success:
-            apply_condition(target, Condition.STUNNED, ctx, source=dueño,
-                            duration_rounds=10,
-                            repeat_save=RepeatSave("con", dc))
+            apply_condition(
+                target,
+                Condition.STUNNED,
+                ctx,
+                source=dueño,
+                duration_rounds=10,
+                repeat_save=RepeatSave("con", dc),
+            )
             _log_line(ctx, f"{target.name} queda Aturdido (Stunning Strike)")
             return True
         # Éxito: velocidad mitad (dato sin efecto) + ventaja siguiente ataque
@@ -396,8 +430,9 @@ class MonkFeatures(Trait):
             # La ronda actual se obtiene del contexto
             ronda_actual = getattr(ctx, "round", 1)
             state.maestria_desventaja["stunning_strike"] = ronda_actual + 1
-        _log_line(ctx, f"{target.name} resiste Stunning Strike: "
-                       f"ventaja al siguiente ataque contra él")
+        _log_line(
+            ctx, f"{target.name} resiste Stunning Strike: ventaja al siguiente ataque contra él"
+        )
         return False
 
     # --- Empowered Strikes (nivel 6) ---
@@ -428,7 +463,8 @@ class MonkFeatures(Trait):
         opciones.extend(alternativos)
         # Si todas son equivalentes contra el objetivo, no consume RNG
         if target is not None and alternativos:
-            from ....damage import apply_damage_modifiers
+            from dnd_sim.rules.damage import apply_damage_modifiers
+
             base_tipo = "bludgeoning"
             # Verificar si todos los tipos dan el mismo modificador
             mods = set()
@@ -456,8 +492,7 @@ class MonkFeatures(Trait):
         Requisitos: nivel >= 18, no activo, ≥3 PF.
         Duración: 10 rondas (1 min) o hasta Incapacitado.
         """
-        if (self.level < 18 or self.superior_defense_active
-                or self.focus_points_current < 3):
+        if self.level < 18 or self.superior_defense_active or self.focus_points_current < 3:
             return
         rng = getattr(ctx, "rng", None) if ctx is not None else None
         if rng is None:
@@ -468,41 +503,54 @@ class MonkFeatures(Trait):
         self.superior_defense_active = True
         self.superior_defense_rounds_left = 10
         dueño = self.owner
-        _log_line(ctx, f"{getattr(dueño, 'name', dueño)} activa Superior "
-                       f"Defense (resistencia a todo daño salvo Fuerza, "
-                       f"PF restantes: {self.focus_points_current})")
+        _log_line(
+            ctx,
+            f"{getattr(dueño, 'name', dueño)} activa Superior "
+            f"Defense (resistencia a todo daño salvo Fuerza, "
+            f"PF restantes: {self.focus_points_current})",
+        )
 
-    def modify_incoming_damage(self, target: Any, amount: int,
-                               damage_type: Any, source: Any,
-                               ctx: Any = None) -> int | None:
+    def modify_incoming_damage(
+        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
+    ) -> int | None:
         """Superior Defense: resistencia a todo daño salvo Fuerza.
 
         Hook fase 1 (patrón base): ajusta el daño que ``target`` (self.owner)
         va a recibir. Devuelve el daño ajustado o None para no cambiarlo.
         """
-        if (self.superior_defense_active
-                and str(damage_type).lower() != "force"
-                and amount > 0):
+        if self.superior_defense_active and str(damage_type).lower() != "force" and amount > 0:
             reducido = amount // 2
-            _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} "
-                           f"Superior Defense: {amount} -> {reducido} "
-                           f"(resistencia a {damage_type})")
+            _log_line(
+                ctx,
+                f"{getattr(self.owner, 'name', self.owner)} "
+                f"Superior Defense: {amount} -> {reducido} "
+                f"(resistencia a {damage_type})",
+            )
             return reducido
         return None
 
     # --- Stunning Strike hook (nivel 5) ---
 
-    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
-                          ctx: Any = None, atk: Any = None,
-                          damage: int | None = None) -> None:
+    def after_dealing_hit(
+        self,
+        target: Any,
+        attacker: Any,
+        rango: Any,
+        ctx: Any = None,
+        atk: Any = None,
+        damage: int | None = None,
+    ) -> None:
         """Stunning Strike (nivel 5): tras impactar con arma de monje o
         golpe sin armas, puede gastar 1 PF para aturdir.
 
         Se llama desde el motor tras aplicar el daño. Solo una vez por turno.
         """
-        if (self.level < 5 or attacker is not self.owner
-                or self.stunning_strike_used_this_turn
-                or self.focus_points_current <= 0):
+        if (
+            self.level < 5
+            or attacker is not self.owner
+            or self.stunning_strike_used_this_turn
+            or self.focus_points_current <= 0
+        ):
             return
         if not self._es_arma_monje_o_golpe_sin_armas(atk):
             return
@@ -539,16 +587,18 @@ class MonkFeatures(Trait):
 
     def on_turn_end(self, actor: Any, ctx: Any = None) -> None:
         """Al final de su turno, termina uno de Charmed/Frightened/Poisoned."""
-        if (actor is not self.owner or self.level < 10):
+        if actor is not self.owner or self.level < 10:
             return
-        from ...conditions import Condition, remove_condition
+        from ...conditions import Condition
+
         tracker = getattr(self.owner, "conditions", None)
         if tracker is None:
             return
-        afectadas = [cond for cond in (Condition.CHARMED,
-                                       Condition.FRIGHTENED,
-                                       Condition.POISONED)
-                     if tracker.has(cond)]
+        afectadas = [
+            cond
+            for cond in (Condition.CHARMED, Condition.FRIGHTENED, Condition.POISONED)
+            if tracker.has(cond)
+        ]
         if not afectadas:
             return
         rng = getattr(ctx, "rng", None) if ctx is not None else None
@@ -556,37 +606,52 @@ class MonkFeatures(Trait):
             return
         cond = pick(rng, afectadas)
         remove_condition(self.owner, cond, ctx)
-        _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} "
-                       f"termina {cond.value} (Self-Restoration)")
+        _log_line(
+            ctx,
+            f"{getattr(self.owner, 'name', self.owner)} termina {cond.value} (Self-Restoration)",
+        )
 
     # --- Disciplined Survivor (nivel 14) ---
 
-    def after_failed_save(self, target: Any, ability: str, result: Any,
-                          ctx: Any = None) -> Any:
+    def after_failed_save(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
         """Disciplined Survivor (nivel 14): tras fallar una salvación,
         puede gastar 1 PF para repetirla y quedarse con la segunda tirada.
 
         Decisión: pick uniforme «no»/«sí». Patrón Indomitable del Guerrero.
         """
-        if (target is not self.owner or self.level < 14
-                or self.focus_points_current <= 0 or ctx is None):
+        if (
+            target is not self.owner
+            or self.level < 14
+            or self.focus_points_current <= 0
+            or ctx is None
+        ):
             return None
         rng = getattr(ctx, "rng", None)
         if rng is None or pick(rng, ("no", "si")) == "no":
             return None
         self.focus_points_current -= 1
         dueño = self.owner
-        _log_line(ctx, f"{getattr(dueño, 'name', dueño)} usa Disciplined "
-                       f"Survivor: repite salvación de {ability.upper()} "
-                       f"(PF restantes: {self.focus_points_current})")
+        _log_line(
+            ctx,
+            f"{getattr(dueño, 'name', dueño)} usa Disciplined "
+            f"Survivor: repite salvación de {ability.upper()} "
+            f"(PF restantes: {self.focus_points_current})",
+        )
         # Repetir la salvación con el mismo DC
-        from ...saves import registrar_resistencia, saving_throw
-        sr = saving_throw(target, ability, result.dc, rng, ctx=ctx,
-                          kind=result.kind if hasattr(result, 'kind') else None,
-                          magical=result.magical if hasattr(result, 'magical') else False)
+        sr = saving_throw(
+            target,
+            ability,
+            result.dc,
+            rng,
+            ctx=ctx,
+            kind=result.kind if hasattr(result, "kind") else None,
+            magical=result.magical if hasattr(result, "magical") else False,
+        )
         sr = registrar_resistencia(ctx, target, sr)
-        _log_line(ctx, f"  nueva tirada: {sr.total} vs CD {result.dc} "
-                       f"({'éxito' if sr.success else 'fallo'})")
+        _log_line(
+            ctx,
+            f"  nueva tirada: {sr.total} vs CD {result.dc} ({'éxito' if sr.success else 'fallo'})",
+        )
         return sr
 
     def apply_disciplined_survivor_proficiencies(self) -> None:
@@ -598,9 +663,7 @@ class MonkFeatures(Trait):
             all_saves = {"str", "dex", "con", "int", "wis", "cha"}
             dueño = self.owner
             if dueño is not None:
-                dueño.save_proficiencies = (
-                    set(dueño.save_proficiencies or set()) | all_saves
-                )
+                dueño.save_proficiencies = set(dueño.save_proficiencies or set()) | all_saves
 
     # --- Unarmored Defense: CA calculada ---
 
@@ -678,32 +741,27 @@ def apply_monk(pj, skills=(), level=None, rng=None) -> MonkFeatures:
     Defense se aplica como max(ac, 10+DEX+WIS) en el motor.
     """
     # Import diferido para evitar ciclo: actions.py importa features.py
-    from .actions import MartialArtsBonusAction, FlurryOfBlowsAction, PatientDefenseAction
+    from .actions import FlurryOfBlowsAction, MartialArtsBonusAction, PatientDefenseAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(20, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = (
-        set(pj.save_proficiencies or set()) | set(MONK_SAVES)
-    )
+    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(MONK_SAVES)
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = (
-        set(pj.skill_proficiencies or set()) | set(elegidas)
-    )
+    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
 
     trait = MonkFeatures(name="Monje", level=lvl)
     trait.owner = pj
     trait.skills_chosen = elegidas
     trait.focus_points_max = focus_points(lvl)
     trait.focus_points_current = trait.focus_points_max
-    trait.heightened_focus = (lvl >= 10)
+    trait.heightened_focus = lvl >= 10
 
     # Maestría con armas (PHB 2024: 2 armas de Monje, no escala)
     # Usamos el helper compartido; el monje elige de sus armas de Monje.
     # Por simplicidad, asignamos 2 si tiene armas; el helper filtra.
-    trait.maestrias = asignar_maestrias(
-        pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Acciones bonus por nivel
     acciones = []

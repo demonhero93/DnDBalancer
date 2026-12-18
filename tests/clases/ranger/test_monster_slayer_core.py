@@ -1,20 +1,21 @@
 """Tests de cifras del Monster Slayer (PHB 2024).
 
 Valida:
-- Monster Slayer Magic (nivel 3): conjuros extra siempre preparados
-- Hunter's Sense (nivel 3): bonus action, PB/descanso, revela inmunidades/resistencias/vulnerabilidades
+- Monster Slayer Magic (nivel 3): conjuros extra siempre preparados  # noqa: E501
+- Hunter's Sense (nivel 3): bonus action, PB/descanso, revela
+inmunidades/resistencias/vulnerabilidades
 - Slayer's Prey (nivel 3): bonus action, marcar criatura, +1d6 daño 1/turno, PB/descanso
 - Supernatural Defense (nivel 7): reacción, +1d6 a salvación/prueba fallida, PB/descanso
 - Magic-User's Nemesis (nivel 11): reacción, forzar salvación Sab a lanzador
 - Slayer's Counter (nivel 15): reacción, atacar presa cuando te fuerza salvación
 """
-import pytest
+
 import random
 
-from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
+from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
+from dnd_sim.core.enums import DamageType
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
-from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
@@ -26,17 +27,31 @@ def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
         attacks=[
-            Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                   attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing"),
-            Attack(name="Longsword", damage="1d8", ability="str", proficient=True,
-                   attack_bonus=2, range_type=AttackRange.MELEE, damage_type="slashing"),
+            Attack(
+                name="Longbow",
+                damage="1d8",
+                ability="dex",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.RANGED,
+                damage_type="piercing",
+            ),
+            Attack(
+                name="Longsword",
+                damage="1d8",
+                ability="str",
+                proficient=True,
+                attack_bonus=2,
+                range_type=AttackRange.MELEE,
+                damage_type="slashing",
+            ),
         ],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
-    ctx = type('MockCtx', (), {})()
+    ctx = type("MockCtx", (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     ctx.all_combatants = lambda: []
@@ -186,8 +201,12 @@ class TestHuntersSense:
         trait = factory(pj, 3)
 
         target = PlayerCharacter(
-            name="Target", max_hp=20, ac=12, level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[]
+            name="Target",
+            max_hp=20,
+            ac=12,
+            level=1,
+            abilities=Abilities(10, 10, 10, 10, 10, 10),
+            attacks=[],
         )
         target.damage_immunities = ["poison", "psychic"]
         target.damage_resistances = ["fire", "cold"]
@@ -279,8 +298,15 @@ class TestSlayersPrey:
         ctx = _make_mock_ctx()
         trait.mark_slayers_prey(target, ctx)
 
-        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        attack = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
 
         # Primer ataque: aplica daño
         trait.apply_slayers_prey_damage(attack, target, ctx)
@@ -292,8 +318,15 @@ class TestSlayersPrey:
         assert trait._slayers_prey_damage_done is True
 
         # Segundo ataque mismo turno: no aplica
-        attack2 = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                         attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        attack2 = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
         trait.apply_slayers_prey_damage(attack2, target, ctx)
         assert not hasattr(attack2, "extra_damage") or len(attack2.extra_damage) == 0
 
@@ -311,16 +344,30 @@ class TestSlayersPrey:
         ctx = _make_mock_ctx()
         trait.mark_slayers_prey(prey, ctx)
 
-        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        attack = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
 
         # Atacar a la presa: aplica daño
         trait.apply_slayers_prey_damage(attack, prey, ctx)
         assert hasattr(attack, "extra_damage") and len(attack.extra_damage) == 1
 
         # Atacar a otro: no aplica
-        attack2 = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                         attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        attack2 = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
         trait.apply_slayers_prey_damage(attack2, other, ctx)
         assert not hasattr(attack2, "extra_damage") or len(attack2.extra_damage) == 0
 
@@ -335,8 +382,15 @@ class TestSlayersPrey:
         ctx = _make_mock_ctx()
         trait.mark_slayers_prey(target, ctx)
 
-        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
-                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
+        attack = Attack(
+            name="Longbow",
+            damage="1d8",
+            ability="dex",
+            proficient=True,
+            attack_bonus=5,
+            range_type=AttackRange.RANGED,
+            damage_type="piercing",
+        )
         trait.apply_slayers_prey_damage(attack, target, ctx)
         assert trait._slayers_prey_damage_done is True
 
