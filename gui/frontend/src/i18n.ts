@@ -18,14 +18,25 @@ function detectInitialLanguage(): Locale {
   return "en";
 }
 
-const resources: Record<Locale, { translation: Record<string, unknown> }> = {
-  es: { translation: esTranslations as Record<string, unknown> },
-  en: { translation: enTranslations as Record<string, unknown> },
-};
+// Flatten nested JSON with dot-notation keys for i18n (keySeparator = ".")
+function flattenTranslations(obj: Record<string, unknown>, prefix = ""): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const newKey = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      Object.assign(result, flattenTranslations(value as Record<string, unknown>, newKey));
+    } else {
+      result[newKey] = value;
+    }
+  }
+  return result;
+}
 
-const readyPromise = Promise.resolve();
+// ALL keys flattened in default namespace (components use useTranslation() with full paths like "encounter.party.title")
+const esFlat = flattenTranslations(esTranslations);
+const enFlat = flattenTranslations(enTranslations);
 
-i18n
+const initPromise = i18n
   .use(initReactI18next)
   .init({
     lng: detectInitialLanguage(),
@@ -33,7 +44,10 @@ i18n
     supportedLngs: locales,
     ns: ["translation"],
     defaultNS: "translation",
-    resources,
+    resources: {
+      es: { translation: esFlat },
+      en: { translation: enFlat },
+    },
     interpolation: {
       escapeValue: false,
     },
@@ -41,6 +55,11 @@ i18n
       useSuspense: false,
     },
   });
+
+// Exponer en window para tests E2E (Playwright)
+if (typeof window !== "undefined") {
+  (window as any).__I18N__ = i18n;
+}
 
 export async function changeLanguage(lng: Locale) {
   if (!locales.includes(lng)) return;
@@ -52,7 +71,7 @@ export function getCurrentLanguage(): Locale {
 }
 
 export function getReadyPromise() {
-  return readyPromise;
+  return initPromise;
 }
 
 export default i18n;

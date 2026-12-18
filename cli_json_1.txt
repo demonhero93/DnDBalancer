@@ -1,0 +1,156 @@
+{
+  "n": 1000,
+  "win_rate": {
+    "NPC": 0.0,
+    "PJ": 1.0
+  },
+  "draw_rate": 0.0,
+  "rounds_avg": 5.417,
+  "rounds_median": 5.0,
+  "rounds_max": 10,
+  "hp_left_avg": {
+    "Campe\u00f3n": 50.941,
+    "Cazador": 28.435,
+    "Heraldo Tormenta (Tundra)": 42.927,
+    "Monje": 39.015,
+    "Troll": 0,
+    "Goblin Minion 1": 0,
+    "Goblin Minion 2": 0,
+    "Goblin Minion 3": 0,
+    "Goblin Boss": 0
+  },
+  "hp_max": {
+    "Campe\u00f3n": 55,
+    "Cazador": 48,
+    "Heraldo Tormenta (Tundra)": 55,
+    "Monje": 50,
+    "Troll": 94,
+    "Goblin Minion 1": 7,
+    "Goblin Minion 2": 7,
+    "Goblin Minion 3": 7,
+    "Goblin Boss": 21
+  },
+  "hp_left_pct_avg": {
+    "Campe\u00f3n": 92.62,
+    "Cazador": 59.239583333333336,
+    "Heraldo Tormenta (Tundra)": 78.0490909090909,
+    "Monje": 78.03,
+    "Troll": 0.0,
+    "Goblin Minion 1": 0.0,
+    "Goblin Minion 2": 0.0,
+    "Goblin Minion 3": 0.0,
+    "Goblin Boss": 0.0
+  },
+  "action_uses_avg": {
+    "Multiattack": 17.188,
+    "Oleada de Acci\u00f3n": 1.0,
+    "Esquivar": 1.553,
+    "Dagger": 2.517,
+    "Entrar en Furia": 1.094,
+    "Pu\u00f1o": 4.634,
+    "Arco largo": 4.499,
+    "Activar Aura de Tormenta": 3.392,
+    "Tomar Aliento": 1.695,
+    "Mantener la Furia": 0.121
+  },
+  "action_uses_total": {
+    "Multiattack": 17188,
+    "Oleada de Acci\u00f3n": 1000,
+    "Esquivar": 1553,
+    "Dagger": 2517,
+    "Entrar en Furia": 1094,
+    "Pu\u00f1o": 4634,
+    "Arco largo": 4499,
+    "Activar Aura de Tormenta": 3392,
+    "Tomar Aliento": 1695,
+    "Mantener la Furia": 121
+  },
+  "action_limits": {
+    "Entrar en Furia": {
+      "kind": "per day",
+      "uses_max": 3,
+      "recharge_dice": "",
+      "recharge_min": 0
+    }
+  },
+  "area_uses_total": 0,
+  "area_targets_avg": 0.0,
+  "damage_dealt_avg": {
+    "Campe\u00f3n": 59.72,
+    "Cazador": 20.279,
+    "Heraldo Tormenta (Tundra)": 58.121,
+    "Monje": 19.435,
+    "Troll": 46.619,
+    "Goblin Minion 1": 0.904,
+    "Goblin Minion 2": 1.012,
+    "Goblin Minion 3": 0.918,
+    "Goblin Boss": 10.077
+  },
+  "damage_received_avg": {
+    "Campe\u00f3n": 16.661,
+    "Cazador": 19.789,
+    "Heraldo Tormenta (Tundra)": 12.074,
+    "Monje": 11.006,
+    "Troll": 98.415,
+    "Goblin Minion 1": 11.076,
+    "Goblin Minion 2": 11.148,
+    "Goblin Minion 3": 11.288,
+    "Goblin Boss": 25.628
+  },
+  "teams": {
+    "Campe\u00f3n": "PJ",
+    "Cazador": "PJ",
+    "Heraldo Tormenta (Tundra)": "PJ",
+    "Monje": "PJ",
+    "Troll": "NPC",
+    "Goblin Minion 1": "NPC",
+    "Goblin Minion 2": "NPC",
+    "Goblin Minion 3": "NPC",
+    "Goblin Boss": "NPC"
+  },
+  "conditions_applied_avg": {
+    "prone": 0.489,
+    "grappled": 0.511
+  },
+  "turns_lost_incapacitated_avg": {},
+  "escape_attempts_avg": {
+    "prone": 0.499,
+    "grappled": 0.66
+  },
+  "escape_successes_avg": {
+    "prone": 0.343,
+    "grappled": 0.301
+  },
+  "attacks_vs_at_range_avg": 7.903,
+  "legendary_actions_used_avg": {},
+  "legendary_actions_used_total": {},
+  "legendary_points_spent_avg": 0.0,
+  "legendary_resistances_used_avg": 0.0,
+  "any_pj_downed_rate": 0.06,
+  "multi_pj_downed_rate": 0.001,
+  "pj_downed_rate": {
+    "Campe\u00f3n": 0.0,
+    "Cazador": 0.054,
+    "Heraldo Tormenta (Tundra)": 0.001,
+    "Monje": 0.006
+  },
+  "hp_min_frac_p5": 0.0,
+  "hp_min_frac_p10": 0.14,
+  "hp_min_frac_p25": 0.3333333333333333,
+  "hp_min_frac_p10_by_name": {
+    "Campe\u00f3n": 0.6,
+    "Cazador": 0.16666666666666666,
+    "Heraldo Tormenta (Tundra)": 0.5272727272727272,
+    "Monje": 0.5,
+    "Troll": 0.0,
+    "Goblin Minion 1": 0.0,
+    "Goblin Minion 2": 0.0,
+    "Goblin Minion 3": 0.0,
+    "Goblin Boss": 0.0
+  },
+  "rounds_std": 1.0812543641530423,
+  "rounds_p10": 4,
+  "rounds_p50": 5,
+  "rounds_p90": 7,
+  "rounds_p99": 8
+}

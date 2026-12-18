@@ -1,0 +1,254 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export interface PartyMember {
+  name: string;
+  class_key: string;
+  subclass_key: string;
+  level: number;
+  hp: number;
+  max_hp: number;
+  ac: number;
+  abilities: Record<string, number>;
+  attacks: { name: string; damage: string; ability: string; range: string }[];
+  class_applied?: boolean;
+}
+
+export interface EnemyRow {
+  index: string;
+  name: string;
+  cr: string;
+  hp: number;
+  ac: number;
+  legendary: boolean;
+  lair: boolean;
+  count: number;
+}
+
+export interface SimulationParams {
+  n: number;
+  seed: number;
+  show_first_combat: boolean;
+  reckless_p: number;
+  charge_p: number;
+  utility_p: number;
+  legendary_p: number;
+  resistance_p: number;
+  legendary_points: number | null;
+}
+
+export interface SimulationResult {
+  win_rate: { pjs: number; monsters: number; draws: number };
+  rounds_avg: number;
+  rounds_median: number;
+  any_pj_downed_rate: number;
+  pj_downed_rate: Record<string, number>;
+  damage_dealt_avg: Record<string, number>;
+  damage_received_avg: Record<string, number>;
+  hp_remaining_avg: Record<string, number>;
+  conditions_applied_avg: Record<string, number>;
+  escapes_avg: Record<string, number>;
+  rounds_dist: Record<string, number>;
+  [key: string]: unknown;
+}
+
+export interface SimulationTask {
+  task_id: string;
+  status: "pending" | "running" | "done" | "cancelled" | "error";
+  progress: number;
+  result: SimulationResult | null;
+  first_combat_log: string[] | null;
+  error: string | null;
+}
+
+export interface EncounterState {
+  // Party
+  party: PartyMember[];
+  party_mode: "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+  party_class_key: string | null;
+  party_subclass_keys: string[];
+  party_generating: boolean;
+  
+  // Enemies
+  enemies: EnemyRow[];
+  monsters_cache: MonsterSummary[];
+  monsters_loading: boolean;
+  search_query: string;
+  cr_filter: string;
+  type_filter: string;
+  size_filter: string;
+  page: number;
+  
+  // Simulation
+  sim_params: SimulationParams;
+  sim_task: SimulationTask | null;
+  sim_polling: boolean;
+  sim_advanced_open: boolean;
+  estimated_time: string;
+  
+  // Actions - Party
+  set_party: (party: PartyMember[]) => void;
+  add_party_member: (member: PartyMember) => void;
+  remove_party_member: (index: number) => void;
+  update_party_member: (index: number, member: Partial<PartyMember>) => void;
+  set_party_mode: (mode: PartyMode) => void;
+  set_party_class_key: (key: string | null) => void;
+  set_party_subclass_keys: (keys: string[]) => void;
+  set_party_generating: (v: boolean) => void;
+  
+  // Actions - Enemies
+  set_enemies: (enemies: EnemyRow[]) => void;
+  add_enemy: (monster: MonsterSummary) => void;
+  change_enemy_count: (index: string, delta: number) => void;
+  remove_enemy: (index: string) => void;
+  set_monsters_cache: (monsters: MonsterSummary[]) => void;
+  set_monsters_loading: (v: boolean) => void;
+  set_search_query: (q: string) => void;
+  set_cr_filter: (cr: string) => void;
+  set_type_filter: (t: string) => void;
+  set_size_filter: (s: string) => void;
+  set_page: (p: number) => void;
+  
+  // Actions - Simulation
+  set_sim_params: (params: Partial<SimulationParams>) => void;
+  set_sim_task: (task: SimulationTask | null) => void;
+  set_sim_polling: (v: boolean) => void;
+  set_sim_advanced_open: (v: boolean) => void;
+  set_estimated_time: (time: string) => void;
+  
+  // Computed
+  total_enemies: () => number;
+  total_xp: () => number;
+  difficulty_official: () => string;
+  difficulty_simulated: () => string;
+  can_simulate: () => boolean;
+}
+
+export type PartyMode = "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+
+export interface MonsterSummary {
+  index: string;
+  name: string;
+  cr: string;
+  type: string;
+  size: string;
+  hp: number;
+  ac: number;
+  legendary: boolean;
+  lair: boolean;
+}
+
+const DEFAULT_SIM_PARAMS: SimulationParams = {
+  n: 1000,
+  seed: 1,
+  show_first_combat: true,
+  reckless_p: 0.5,
+  charge_p: 0.5,
+  utility_p: 0.05,
+  legendary_p: 1.0,
+  resistance_p: 1.0,
+  legendary_points: null,
+};
+
+export const useEncounterStore = create<EncounterState>()(
+  persist(
+    (set, get) => ({
+      // Party
+      party: [],
+      party_mode: "random",
+      party_class_key: null,
+      party_subclass_keys: [],
+      party_generating: false,
+      
+      // Enemies
+      enemies: [],
+      monsters_cache: [],
+      monsters_loading: false,
+      search_query: "",
+      cr_filter: "",
+      type_filter: "",
+      size_filter: "",
+      page: 1,
+      
+      // Simulation
+      sim_params: DEFAULT_SIM_PARAMS,
+      sim_task: null,
+      sim_polling: false,
+      sim_advanced_open: false,
+      estimated_time: "~0s",
+      
+      // Party actions
+      set_party: (party) => set({ party }),
+      add_party_member: (member) => set({ party: [...get().party, member] }),
+      remove_party_member: (index) => set({ party: get().party.filter((_, i) => i !== index) }),
+      update_party_member: (index, member) => set({
+        party: get().party.map((m, i) => i === index ? { ...m, ...member } : m)
+      }),
+      set_party_mode: (mode) => set({ party_mode: mode }),
+      set_party_class_key: (key) => set({ party_class_key: key }),
+      set_party_subclass_keys: (keys) => set({ party_subclass_keys: keys }),
+      set_party_generating: (v) => set({ party_generating: v }),
+      
+      // Enemies actions
+      set_enemies: (enemies) => set({ enemies }),
+      add_enemy: (monster) => set({
+        enemies: get().enemies.some(e => e.index === monster.index)
+          ? get().enemies.map(e => e.index === monster.index ? { ...e, count: e.count + 1 } : e)
+          : [...get().enemies, { ...monster, count: 1 }]
+      }),
+      change_enemy_count: (index, delta) => set({
+        enemies: get().enemies.map(e => e.index === index ? { ...e, count: Math.max(1, Math.min(20, e.count + delta)) } : e)
+      }),
+      remove_enemy: (index) => set({ enemies: get().enemies.filter(e => e.index !== index) }),
+      set_monsters_cache: (monsters) => set({ monsters_cache: monsters }),
+      set_monsters_loading: (v) => set({ monsters_loading: v }),
+      set_search_query: (q) => set({ search_query: q, page: 1 }),
+      set_cr_filter: (cr) => set({ cr_filter: cr, page: 1 }),
+      set_type_filter: (t) => set({ type_filter: t, page: 1 }),
+      set_size_filter: (s) => set({ size_filter: s, page: 1 }),
+      set_page: (p) => set({ page: p }),
+      
+      // Simulation actions
+      set_sim_params: (params) => set({ sim_params: { ...get().sim_params, ...params } }),
+      set_sim_task: (task) => set({ sim_task: task }),
+      set_sim_polling: (v) => set({ sim_polling: v }),
+      set_sim_advanced_open: (v) => set({ sim_advanced_open: v }),
+      set_estimated_time: (time) => set({ estimated_time: time }),
+      
+      // Computed
+      total_enemies: () => get().enemies.reduce((sum, e) => sum + e.count, 0),
+      total_xp: () => {
+        const crToXp: Record<string, number> = {
+          "0": 0, "1/8": 25, "1/4": 50, "1/2": 100, "1": 200, "2": 450, "3": 700,
+          "4": 1100, "5": 1800, "6": 2300, "7": 2900, "8": 3900, "9": 5000,
+          "10": 5900, "11": 7200, "12": 8400, "13": 10000, "14": 11500,
+          "15": 13000, "16": 15000, "17": 18000, "18": 20000, "19": 22000,
+          "20": 25000, "21": 33000, "22": 41000, "23": 50000, "24": 62000,
+          "25": 75000, "26": 90000, "27": 105000, "28": 120000, "29": 135000,
+          "30": 155000,
+        };
+        return get().enemies.reduce((sum, e) => sum + (crToXp[e.cr] || 0) * e.count, 0);
+      },
+      difficulty_official: () => {
+        const totalXp = get().total_xp();
+        if (totalXp === 0) return "Sin enemigos";
+        if (totalXp < 500) return "Baja";
+        if (totalXp < 1000) return "Moderada";
+        if (totalXp < 1500) return "Alta";
+        return "Superior a Alta";
+      },
+      difficulty_simulated: () => {
+        const result = get().sim_task?.result;
+        if (!result) return "—";
+        const pFall = result.any_pj_downed_rate || 0;
+        const pDefeat = result.win_rate?.monsters || 0;
+        if (pDefeat > 0.25) return "Superior";
+        if (pDefeat > 0.05 || pFall > 0.6) return "Alta";
+        if (pFall > 0.25) return "Moderada";
+        return "Baja";
+      },
+      can_simulate: () => get().party.length > 0 && get().enemies.length > 0 && !get().sim_polling,
+    }),
+    { name: "dndsim-encounter", partialize: (state) => ({ party: state.party, enemies: state.enemies, sim_params: state.sim_params, party_mode: state.party_mode }) }
+  )
+);

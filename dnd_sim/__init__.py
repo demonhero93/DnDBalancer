@@ -148,9 +148,21 @@ from .rules.classes.cleric.subclasses.arcana import (
     ArcanaFeatures,
     apply_arcana,
 )
+from .rules.classes.cleric.subclasses.forge import (
+    ForgeFeatures,
+    apply_forge,
+)
 from .rules.classes.cleric.subclasses.grave import (
     GraveFeatures,
     apply_grave,
+)
+from .rules.classes.cleric.subclasses.life import (
+    LifeFeatures,
+    apply_life,
+)
+from .rules.classes.cleric.subclasses.light import (
+    LightFeatures,
+    apply_light,
 )
 from .rules.classes.cleric.subclasses.order import (
     OrderFeatures,
@@ -163,6 +175,10 @@ from .rules.classes.cleric.subclasses.peace import (
 from .rules.classes.cleric.subclasses.trickery import (
     TrickeryFeatures,
     apply_trickery,
+)
+from .rules.classes.cleric.subclasses.twilight import (
+    TwilightFeatures,
+    apply_twilight,
 )
 from .rules.classes.cleric.subclasses.war import (
     WarFeatures,
@@ -246,6 +262,15 @@ from .rules.classes.ranger import (
     RangerFeatures,
     apply_ranger,
 )
+from .rules.classes.ranger.subclasses.beast_master import apply_beast_master
+from .rules.classes.ranger.subclasses.drakewarden import apply_drakewarden
+from .rules.classes.ranger.subclasses.fey_wanderer import apply_fey_wanderer
+from .rules.classes.ranger.subclasses.gloom_stalker import apply_gloom_stalker
+from .rules.classes.ranger.subclasses.hollow_warden import apply_hollow_warden
+from .rules.classes.ranger.subclasses.horizon_walker import apply_horizon_walker
+from .rules.classes.ranger.subclasses.hunter import apply_hunter
+from .rules.classes.ranger.subclasses.monster_slayer import apply_monster_slayer
+from .rules.classes.ranger.subclasses.swarmkeeper import apply_swarmkeeper
 from .rules.classes.rogue import (
     ArcaneTricksterFeatures,
     AssassinFeatures,
@@ -402,6 +427,27 @@ __all__ = [
     "BloodFrenzy",
     "CLERIC_CLASS",
     "ClericFeatures",
+    "apply_cleric",
+    "LifeFeatures",
+    "apply_life",
+    "LightFeatures",
+    "apply_light",
+    "ArcanaFeatures",
+    "apply_arcana",
+    "ForgeFeatures",
+    "apply_forge",
+    "GraveFeatures",
+    "apply_grave",
+    "OrderFeatures",
+    "apply_order",
+    "PeaceFeatures",
+    "apply_peace",
+    "TwilightFeatures",
+    "apply_twilight",
+    "TrickeryFeatures",
+    "apply_trickery",
+    "WarFeatures",
+    "apply_war",
     "ConquestFeatures",
     "AncientsFeatures",
     "apply_ancients",
@@ -412,16 +458,21 @@ __all__ = [
     "apply_devotion",
     "GloryFeatures",
     "apply_glory",
-    "GraveFeatures",
-    "apply_grave",
-    "OrderFeatures",
-    "apply_order",
     "PaladinFeatures",
     "apply_paladin",
     "PALADIN_CLASS",
     "RANGER_CLASS",
     "RangerFeatures",
     "apply_ranger",
+    "apply_beast_master",
+    "apply_hunter",
+    "apply_drakewarden",
+    "apply_fey_wanderer",
+    "apply_gloom_stalker",
+    "apply_hollow_warden",
+    "apply_horizon_walker",
+    "apply_monster_slayer",
+    "apply_swarmkeeper",
     "ChannelDivinityAction",
     "DivineSmiteAction",
     "LayOnHandsAction",

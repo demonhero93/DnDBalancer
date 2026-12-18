@@ -1,0 +1,103 @@
+/* Temas: Taberna (oscuro) y Pergamino (claro) */
+
+/* Tema oscuro "Taberna" - DEFAULT */
+[data-theme="dark"] {
+  --color-bg: #1a0f0f;
+  --color-bg-elevated: #241414;
+  --color-bg-hover: #2d1818;
+  --color-text: #e8dcc8;
+  --color-text-muted: #a89680;
+  --color-primary: #c9a84c;
+  --color-primary-hover: #d4b85c;
+  --color-secondary: #4a7c4a;
+  --color-danger: #b84a3a;
+  --color-warning: #d4a53a;
+  --color-border: #3d2828;
+  --color-focus: #c9a84c;
+
+  --color-party: #4ecdc4;
+  --color-party-hover: #3dbdb5;
+  --color-monster: #ff6b4a;
+  --color-monster-hover: #e85d3d;
+  --color-neutral: #a89680;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Tema claro "Pergamino" */
+[data-theme="light"] {
+  --color-bg: #fdf6e3;
+  --color-bg-elevated: #f5ebe0;
+  --color-bg-hover: #e8dcc8;
+  --color-text: #2d1818;
+  --color-text-muted: #6b5b4a;
+  --color-primary: #8b7530;
+  --color-primary-hover: #7a6528;
+  --color-secondary: #3a6b3a;
+  --color-danger: #9a3a2a;
+  --color-warning: #b88a2a;
+  --color-border: #d4c4b0;
+  --color-focus: #8b7530;
+
+  --color-party: #2a9d8f;
+  --color-party-hover: #238b7e;
+  --color-monster: #c44a2a;
+  --color-monster-hover: #b04023;
+  --color-neutral: #6b5b4a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Respeto a prefers-color-scheme si no hay tema explícito */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --color-bg: #fdf6e3;
+    --color-bg-elevated: #f5ebe0;
+    --color-bg-hover: #e8dcc8;
+    --color-text: #2d1818;
+    --color-text-muted: #6b5b4a;
+    --color-primary: #8b7530;
+    --color-primary-hover: #7a6528;
+    --color-secondary: #3a6b3a;
+    --color-danger: #9a3a2a;
+    --color-warning: #b88a2a;
+    --color-border: #d4c4b0;
+    --color-focus: #8b7530;
+
+    --color-party: #2a9d8f;
+    --color-party-hover: #238b7e;
+    --color-monster: #c44a2a;
+    --color-monster-hover: #b04023;
+    --color-neutral: #6b5b4a;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Accesibilidad: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accesibilidad: prefers-contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: currentColor;
+    --shadow-sm: 0 0 0 1px currentColor;
+    --shadow-md: 0 0 0 2px currentColor;
+    --shadow-lg: 0 0 0 3px currentColor;
+  }
+}

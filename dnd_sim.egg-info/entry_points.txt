@@ -1,0 +1,3 @@
+[console_scripts]
+dndsim = dnd_sim.__main__:main
+dndsim-gui = gui.backend.main:cli_entry

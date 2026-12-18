@@ -1,0 +1,18 @@
+C:\Users\Jose Maria\Desktop\DnDBalancer\gui\backend\routes\encounters.py:100: UserWarning: Field name "schema" in "EncounterBase" shadows an attribute in parent "BaseModel"
+  class EncounterBase(BaseModel):
+C:\Users\Jose Maria\Desktop\DnDBalancer\gui\backend\routes\encounters.py:123: UserWarning: Field name "schema" in "EncounterResponse" shadows an attribute in parent "BaseModel"
+  class EncounterResponse(BaseModel):
+C:\Users\Jose Maria\Desktop\DnDBalancer\gui\backend\routes\encounters.py:100: UserWarning: Field name "schema" in "EncounterBase" shadows an attribute in parent "BaseModel"
+  class EncounterBase(BaseModel):
+C:\Users\Jose Maria\Desktop\DnDBalancer\gui\backend\routes\encounters.py:123: UserWarning: Field name "schema" in "EncounterResponse" shadows an attribute in parent "BaseModel"
+  class EncounterResponse(BaseModel):
+Traceback (most recent call last):
+  File "C:\Users\Jose Maria\Desktop\DnDBalancer\e2e_paridad.py", line 132, in <module>
+    main()
+  File "C:\Users\Jose Maria\Desktop\DnDBalancer\e2e_paridad.py", line 125, in main
+    diff_json(cli, api)
+  File "C:\Users\Jose Maria\Desktop\DnDBalancer\e2e_paridad.py", line 92, in diff_json
+    log(f"FALTA EN CLI {path}.{k} (solo API): {b[k]!r}")
+  File "C:\Users\Jose Maria\Desktop\DnDBalancer\e2e_paridad.py", line 21, in log
+    print(txt)
+UnicodeEncodeError: 'cp932' codec can't encode character '\xf3' in position 51: illegal multibyte sequence

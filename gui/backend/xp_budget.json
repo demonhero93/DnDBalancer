@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2024-01/schema",
+  "title": "XP Budget por nivel (SRD 5.2.1)",
+  "description": "Presupuesto de XP por personaje según nivel para cálculo de dificultad oficial (SRD 5.2.1, 2024). Fuente: https://dnd.wizards.com/articles/features/rules-and-rules-updates-5-2 (SRD 5.2.1 - Combat Encounter Difficulty). NO multiplicador por nº de monstruos. Etiqueta = dificultad más baja cuyo presupuesto cubre XP total; si supera todo -> 'Superior a Alta'.",
+  "levels": {
+    "1": { "low": 25, "moderate": 50, "high": 75 },
+    "2": { "low": 50, "moderate": 75, "high": 100 },
+    "3": { "low": 75, "moderate": 150, "high": 225 },
+    "4": { "low": 125, "moderate": 250, "high": 375 },
+    "5": { "low": 500, "moderate": 750, "high": 1100 },
+    "6": { "low": 600, "moderate": 900, "high": 1400 },
+    "7": { "low": 750, "moderate": 1100, "high": 1700 },
+    "8": { "low": 900, "moderate": 1400, "high": 2100 },
+    "9": { "low": 1100, "moderate": 1600, "high": 2400 },
+    "10": { "low": 1200, "moderate": 1900, "high": 2800 },
+    "11": { "low": 1400, "moderate": 2200, "high": 3300 },
+    "12": { "low": 1600, "moderate": 2500, "high": 3800 },
+    "13": { "low": 1800, "moderate": 2900, "high": 4400 },
+    "14": { "low": 2000, "moderate": 3200, "high": 4900 },
+    "15": { "low": 2200, "moderate": 3600, "high": 5500 },
+    "16": { "low": 2400, "moderate": 4000, "high": 6100 },
+    "17": { "low": 2700, "moderate": 4500, "high": 6800 },
+    "18": { "low": 3000, "moderate": 5000, "high": 7600 },
+    "19": { "low": 3300, "moderate": 5600, "high": 8500 },
+    "20": { "low": 3600, "moderate": 6300, "high": 9500 }
+  },
+  "notes": [
+    "Presupuesto de grupo = suma de presupuesto por PJ (niveles mixtos = suma).",
+    "XP total = suma XP cada monstruo (campo xp o tabla CR).",
+    "Sin multiplicador por número de monstruos (regla SRD 5.2.1).",
+    "Etiqueta: Baja/Moderada/Alta = más baja que cubre XP; si supera Alta -> 'Superior a Alta'."
+  ]
+}

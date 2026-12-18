@@ -23,16 +23,24 @@ from .features import RangerFeatures, apply_ranger
 from .subclasses import (
     apply_beast_master,
     apply_drakewarden,
+    apply_fey_wanderer,
+    apply_gloom_stalker,
     apply_horizon_walker,
+    apply_hollow_warden,
     apply_hunter,
+    apply_monster_slayer,
+    apply_swarmkeeper,
     beast_master,  # noqa: F401
     drakewarden,  # noqa: F401 (Fizban's)
     fey_wanderer,  # noqa: F401
     get_ranger_subclass,
     gloom_stalker,  # noqa: F401
+    hollow_warden,  # noqa: F401
     horizon_walker,  # noqa: F401
     hunter,  # noqa: F401
+    monster_slayer,  # noqa: F401
     register_ranger_subclass,
+    swarmkeeper,  # noqa: F401
 )
 
 RANGER_SPELLS = SpellcastingDef(
@@ -75,6 +83,36 @@ RANGER_CLASS = register_class(
                 apply=apply_horizon_walker,
                 min_level=3,
             ),
+            "fey_wanderer": SubclassDef(
+                name="Fey Wanderer",
+                class_name="ranger",
+                apply=apply_fey_wanderer,
+                min_level=3,
+            ),
+            "gloom_stalker": SubclassDef(
+                name="Gloom Stalker",
+                class_name="ranger",
+                apply=apply_gloom_stalker,
+                min_level=3,
+            ),
+            "hollow_warden": SubclassDef(
+                name="Hollow Warden",
+                class_name="ranger",
+                apply=apply_hollow_warden,
+                min_level=3,
+            ),
+            "monster_slayer": SubclassDef(
+                name="Monster Slayer",
+                class_name="ranger",
+                apply=apply_monster_slayer,
+                min_level=3,
+            ),
+            "swarmkeeper": SubclassDef(
+                name="Swarmkeeper",
+                class_name="ranger",
+                apply=apply_swarmkeeper,
+                min_level=3,
+            ),
         },
         spellcasting=RANGER_SPELLS,
     )
@@ -91,6 +129,9 @@ __all__ = [
     "apply_drakewarden",
     "apply_fey_wanderer",
     "apply_gloom_stalker",
+    "apply_hollow_warden",
     "apply_horizon_walker",
+    "apply_monster_slayer",
+    "apply_swarmkeeper",
     "RANGER_SPELLS",
 ]

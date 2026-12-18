@@ -1,0 +1,349 @@
+{
+  "classes": [
+    {
+      "key": "barbarian",
+      "name": "Bárbaro",
+      "base_subclass": "beast",
+      "subclasses": [
+        {
+          "key": "ancestral_guardian",
+          "name": "Guardián Ancestral"
+        },
+        {
+          "key": "battlerager",
+          "name": "Battlerager"
+        },
+        {
+          "key": "beast",
+          "name": "Bestia"
+        },
+        {
+          "key": "berserker",
+          "name": "Berserker"
+        },
+        {
+          "key": "giant",
+          "name": "Gigante"
+        },
+        {
+          "key": "storm_herald_desert",
+          "name": "Heraldo Tormenta (Desierto)"
+        },
+        {
+          "key": "storm_herald_sea",
+          "name": "Heraldo Tormenta (Mar)"
+        },
+        {
+          "key": "storm_herald_tundra",
+          "name": "Heraldo Tormenta (Tundra)"
+        },
+        {
+          "key": "wild_heart",
+          "name": "Corazón Salvaje"
+        },
+        {
+          "key": "wild_magic",
+          "name": "Magia Salvaje"
+        },
+        {
+          "key": "world_tree",
+          "name": "Árbol del Mundo"
+        },
+        {
+          "key": "zealot",
+          "name": "Zelote"
+        }
+      ]
+    },
+    {
+      "key": "fighter",
+      "name": "Guerrero",
+      "base_subclass": "battle_master",
+      "subclasses": [
+        {
+          "key": "arcane_archer",
+          "name": "Arquero Arcano"
+        },
+        {
+          "key": "battle_master",
+          "name": "Maestro de Batalla"
+        },
+        {
+          "key": "cavalier",
+          "name": "Cavalier"
+        },
+        {
+          "key": "champion",
+          "name": "Campeón"
+        },
+        {
+          "key": "eldritch_knight",
+          "name": "Caballero Eldritch"
+        },
+        {
+          "key": "psi_warrior",
+          "name": "Guerrero Psiónico"
+        },
+        {
+          "key": "rune_knight",
+          "name": "Caballero de Runas"
+        },
+        {
+          "key": "samurai",
+          "name": "Samurái"
+        }
+      ]
+    },
+    {
+      "key": "rogue",
+      "name": "Pícaro",
+      "base_subclass": "thief",
+      "subclasses": [
+        {
+          "key": "arcane_trickster",
+          "name": "Truhán Arcano"
+        },
+        {
+          "key": "assassin",
+          "name": "Asesino"
+        },
+        {
+          "key": "inquisitive",
+          "name": "Inquisitivo"
+        },
+        {
+          "key": "mastermind",
+          "name": "Cerebro"
+        },
+        {
+          "key": "phantom",
+          "name": "Fantasma"
+        },
+        {
+          "key": "scout",
+          "name": "Explorador"
+        },
+        {
+          "key": "soulknife",
+          "name": "Cuchilla de Alma"
+        },
+        {
+          "key": "swashbuckler",
+          "name": "Espadachín"
+        },
+        {
+          "key": "thief",
+          "name": "Ladrón"
+        }
+      ]
+    },
+    {
+      "key": "monk",
+      "name": "Monje",
+      "base_subclass": "open_hand",
+      "subclasses": [
+        {
+          "key": "ascendant_dragon",
+          "name": "Dragón Ascendiente"
+        },
+        {
+          "key": "astral_self",
+          "name": "Yo Astral"
+        },
+        {
+          "key": "drunken_master",
+          "name": "Maestro Borracho"
+        },
+        {
+          "key": "elements",
+          "name": "Guerrero de los Elementos"
+        },
+        {
+          "key": "kensei",
+          "name": "Kensei"
+        },
+        {
+          "key": "long_death",
+          "name": "Larga Muerte"
+        },
+        {
+          "key": "mercy",
+          "name": "Guerrero de la Misericordia"
+        },
+        {
+          "key": "open_hand",
+          "name": "Mano Abierta"
+        },
+        {
+          "key": "shadow",
+          "name": "Guerrero de las Sombras"
+        },
+        {
+          "key": "sun_soul",
+          "name": "Alma del Sol"
+        }
+      ]
+    },
+    {
+      "key": "cleric",
+      "name": "Clérigo",
+      "base_subclass": "life",
+      "subclasses": [
+        {
+          "key": "life",
+          "name": "Dominio de la Vida"
+        },
+        {
+          "key": "light",
+          "name": "Dominio de la Luz"
+        },
+        {
+          "key": "forge",
+          "name": "Dominio de la Forja"
+        },
+        {
+          "key": "arcana",
+          "name": "Dominio Arcano"
+        },
+        {
+          "key": "grave",
+          "name": "Dominio de la Tumba"
+        },
+        {
+          "key": "order",
+          "name": "Dominio del Orden"
+        },
+        {
+          "key": "peace",
+          "name": "Dominio de la Paz"
+        },
+        {
+          "key": "trickery",
+          "name": "Dominio del Engaño"
+        }
+      ]
+    },
+    {
+      "key": "paladin",
+      "name": "Paladín",
+      "base_subclass": "devotion",
+      "subclasses": [
+        {
+          "key": "ancients",
+          "name": "Juramento de los Ancestros"
+        },
+        {
+          "key": "conquest",
+          "name": "Juramento de la Conquista"
+        },
+        {
+          "key": "crown",
+          "name": "Juramento de la Corona"
+        },
+        {
+          "key": "devotion",
+          "name": "Juramento de Devoción"
+        },
+        {
+          "key": "glory",
+          "name": "Juramento de la Gloria"
+        },
+        {
+          "key": "vengeance",
+          "name": "Juramento de Venganza"
+        },
+        {
+          "key": "watchers",
+          "name": "Juramento de los Vigilantes"
+        },
+        {
+          "key": "oathbreaker",
+          "name": "Rompejuramentos"
+        }
+      ]
+    },
+    {
+      "key": "druid",
+      "name": "Druida",
+      "base_subclass": "land",
+      "subclasses": [
+        {
+          "key": "land_arid",
+          "name": "Círculo de la Tierra (Árida)"
+        },
+        {
+          "key": "land_polar",
+          "name": "Círculo de la Tierra (Polar)"
+        },
+        {
+          "key": "land_temperate",
+          "name": "Círculo de la Tierra (Templada)"
+        },
+        {
+          "key": "land_tropical",
+          "name": "Círculo de la Tierra (Tropical)"
+        },
+        {
+          "key": "moon",
+          "name": "Círculo de la Luna"
+        },
+        {
+          "key": "sea",
+          "name": "Círculo del Mar"
+        },
+        {
+          "key": "stars",
+          "name": "Círculo de las Estrellas"
+        },
+        {
+          "key": "spores",
+          "name": "Círculo de las Esporas"
+        }
+      ]
+    },
+    {
+      "key": "ranger",
+      "name": "Explorador",
+      "base_subclass": null,
+      "subclasses": [
+        {
+          "key": "beast_master",
+          "name": "Maestro de Bestias"
+        },
+        {
+          "key": "hunter",
+          "name": "Cazador"
+        },
+        {
+          "key": "drakewarden",
+          "name": "Campeón Dracónico"
+        }
+      ]
+    },
+    {
+      "key": "generic",
+      "name": "Generic",
+      "base_subclass": null,
+      "subclasses": [
+        {
+          "key": "paladin",
+          "name": "Paladín"
+        },
+        {
+          "key": "wizard",
+          "name": "Mago"
+        },
+        {
+          "key": "bard",
+          "name": "Bardo"
+        }
+      ]
+    },
+    {
+      "key": "sorcerer",
+      "name": "Hechicero",
+      "base_subclass": null,
+      "subclasses": []
+    }
+  ]
+}

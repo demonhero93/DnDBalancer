@@ -1,0 +1,2534 @@
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+[1;36m-- Ronda 1 --[0m
+Campeﾃｳn intenta empujar a Goblin Minion 3
+[34m  salvaciﾃｳn STR 14 vs CD 14: sin efecto[0m
+[1;31m  Campeﾃｳn -> Goblin Minion 1 con Espadﾃｳn: 19+6=25 vs CA 12 CRﾃ控ICO, 11 daﾃｱo (HP 0/7)[0m
+Campeﾃｳn usa Oleada de Acciﾃｳn: acciﾃｳn restaurada (0 usos)
+[33mCampeﾃｳn esquiva[0m
+[33mGoblin Minion 2 esquiva[0m
+[90m  Troll -> Cazador con Rend: 7+7=14 vs CA 15, falla[0m
+[90m  Troll -> Campeﾃｳn con Rend: 8 (desventaja: 17, 8 -> 8; Esquivar)+7=15 vs CA 18, falla[0m
+[33m  Troll -> Cazador con Rend: 18+7=25 vs CA 15, 9 daﾃｱo (HP 39/48)[0m
+  Goblin Minion 3 pasa a distancia
+[90m  Goblin Minion 3 -> Cazador con Dagger: 1+4=5 vs CA 15, falla[0m
+[1;31mHeraldo Tormenta (Tundra) ataca con temeridad[0m
+[33m  Heraldo Tormenta (Tundra) -> Goblin Minion 2 con Hacha de guerra: 10 (ventaja y desventaja se anulan)+6=16 vs CA 12, 5 daﾃｱo (HP 2/7)[0m
+[33m  Heraldo Tormenta (Tundra) -> Goblin Boss con Hacha de guerra: 17 (ventaja: 17, 7 -> 17; Ataque Temerario)+6=23 vs CA 17, 8 daﾃｱo (HP 13/21)[0m
+[1;31mHeraldo Tormenta (Tundra) entra en Furia (hasta el final de su siguiente turno)[0m
+Heraldo Tormenta (Tundra) activa su Aura de Tormenta (tundra)
+  Campeﾃｳn: 3 PV temporales (aura)
+  Heraldo Tormenta (Tundra): 3 PV temporales (aura)
+  Monje: 3 PV temporales (aura)
+  Cazador: 3 PV temporales (aura)
+  Goblin Boss pasa a distancia
+[33m  Goblin Boss -> Cazador con Shortbow: 19+4=23 vs CA 15, 3 daﾃｱo + 4 piercing (HP 35/48)[0m
+[33m  Goblin Boss -> Heraldo Tormenta (Tundra) con Shortbow: 14 (ventaja: 13, 14 -> 14; efecto fijo del objetivo)+4=18 vs CA 15, 8 daﾃｱo + 2 piercing (HP 53/55)[0m
+[90m  Monje -> Goblin Minion 3 con Puﾃｱo: 3+6=9 vs CA 14 (+2 cobertura a distancia), falla[0m
+  Cazador pasa a distancia
+[33m  Cazador -> Goblin Minion 2 con Arco largo: 6 (desventaja: 6, 17 -> 6; Esquivar)+6=12 vs CA 12, 10 daﾃｱo (HP 0/7)[0m
+[1;36m-- Ronda 2 --[0m
+[90m  Campeﾃｳn -> Goblin Minion 3 con Espadﾃｳn: 2+6=8 vs CA 14 (+2 cobertura a distancia), falla[0m
+[1;31m  Campeﾃｳn -> Goblin Boss con Espadﾃｳn: 19+6=25 vs CA 19 (+2 cobertura a distancia) CRﾃ控ICO, 20 daﾃｱo (HP 0/21)[0m
+[90m  Troll -> Heraldo Tormenta (Tundra) con Rend: 7 (ventaja: 1, 7 -> 7; efecto fijo del objetivo)+7=14 vs CA 15, falla[0m
+[33m  Troll -> Heraldo Tormenta (Tundra) con Rend: 17 (ventaja: 13, 17 -> 17; efecto fijo del objetivo)+7=24 vs CA 15, 12 daﾃｱo (HP 47/55)[0m
+[33m  Troll -> Monje con Rend: 18+7=25 vs CA 17, 15 daﾃｱo (HP 38/50)[0m
+  Goblin Minion 3 se acerca
+[33m  Goblin Minion 3 -> Heraldo Tormenta (Tundra) con Dagger: 14 (ventaja: 14, 2 -> 14; efecto fijo del objetivo)+4=18 vs CA 15, 6 daﾃｱo (HP 44/55)[0m
+[1;31mHeraldo Tormenta (Tundra) decide no atacar con temeridad[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 14+6=20 vs CA 15, 13 daﾃｱo (HP 81/94)[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Goblin Minion 3 con Hacha de guerra: 12+6=18 vs CA 12, 6 daﾃｱo (HP 1/7)[0m
+Heraldo Tormenta (Tundra) activa su Aura de Tormenta (tundra)
+  Campeﾃｳn: 3 PV temporales (aura)
+  Heraldo Tormenta (Tundra): 3 PV temporales (aura)
+  Monje: 3 PV temporales (aura)
+  Cazador: 3 PV temporales (aura)
+[33m  Monje -> Goblin Minion 3 con Puﾃｱo: 15+6=21 vs CA 12, 8 daﾃｱo (HP 0/7)[0m
+[33mCazador esquiva[0m
+[1;36m-- Ronda 3 --[0m
+[1;31m  Campeﾃｳn -> Troll con Espadﾃｳn: 19+6=25 vs CA 15 CRﾃ控ICO, 8 daﾃｱo (HP 73/94)[0m
+[33m  Campeﾃｳn -> Troll con Espadﾃｳn: 9+6=15 vs CA 15, 4 daﾃｱo (HP 69/94)[0m
+[90m  Troll -> Campeﾃｳn con Rend: 1+7=8 vs CA 18, falla[0m
+[90m  Troll -> Monje con Rend: 8+7=15 vs CA 17, falla[0m
+[33m  Troll -> Heraldo Tormenta (Tundra) con Rend: 12+7=19 vs CA 15, 8 daﾃｱo (HP 43/55)[0m
+[1;31mHeraldo Tormenta (Tundra) decide no atacar con temeridad[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 9+6=15 vs CA 15, 10 daﾃｱo (HP 59/94)[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 11+6=17 vs CA 15, 13 daﾃｱo (HP 46/94)[0m
+Heraldo Tormenta (Tundra) activa su Aura de Tormenta (tundra)
+  Campeﾃｳn: 3 PV temporales (aura)
+  Heraldo Tormenta (Tundra): 3 PV temporales (aura)
+  Monje: 3 PV temporales (aura)
+  Cazador: 3 PV temporales (aura)
+Monje intenta empujar a Troll
+[34m  salvaciﾃｳn DEX 15 vs CD 12: sin efecto[0m
+[33m  Cazador -> Troll con Arco largo: 9+6=15 vs CA 15, 5 daﾃｱo (HP 41/94)[0m
+[1;36m-- Ronda 4 --[0m
+[90m  Campeﾃｳn -> Troll con Espadﾃｳn: 7+6=13 vs CA 15, falla[0m
+[33m  Campeﾃｳn -> Troll con Espadﾃｳn: 14+6=20 vs CA 15, 4 daﾃｱo (HP 37/94)[0m
+[90m  Troll -> Campeﾃｳn con Rend: 6+7=13 vs CA 18, falla[0m
+[33m  Troll -> Cazador con Rend: 18+7=25 vs CA 17 (+2 cobertura a distancia), 12 daﾃｱo (HP 26/48)[0m
+[90m  Troll -> Cazador con Rend: 8+7=15 vs CA 17 (+2 cobertura a distancia), falla[0m
+Heraldo Tormenta (Tundra) intenta empujar a Troll
+[31m  falla la salvaciﾃｳn DEX (3 vs CD 14)[0m
+[35mTroll queda derribado[0m
+[1;31mHeraldo Tormenta (Tundra) ataca con temeridad[0m
+[90m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 7 (ventaja: 7, 2 -> 7; objetivo derribado, cuerpo a cuerpo, Ataque Temerario)+6=13 vs CA 15, falla[0m
+Heraldo Tormenta (Tundra) activa su Aura de Tormenta (tundra)
+  Campeﾃｳn: 3 PV temporales (aura)
+  Heraldo Tormenta (Tundra): 3 PV temporales (aura)
+  Monje: 3 PV temporales (aura)
+  Cazador: 3 PV temporales (aura)
+[33m  Monje -> Troll con Puﾃｱo: 10 (ventaja: 10, 10 -> 10; objetivo derribado, cuerpo a cuerpo)+6=16 vs CA 15, 9 daﾃｱo (HP 28/94)[0m
+[33m  Cazador -> Troll con Arco largo: 9 (desventaja: 19, 9 -> 9; objetivo derribado, a distancia)+6=15 vs CA 15, 6 daﾃｱo (HP 22/94)[0m
+[1;36m-- Ronda 5 --[0m
+[33mCampeﾃｳn esquiva[0m
+Troll se libera de derribado (prueba STR 23 vs CD 10)
+[90m  Troll -> Cazador con Rend: 6+7=13 vs CA 17 (+2 cobertura a distancia), falla[0m
+[90m  Troll -> Campeﾃｳn con Rend: 7 (desventaja: 13, 7 -> 7; Esquivar)+7=14 vs CA 18, falla[0m
+[33m  Troll -> Heraldo Tormenta (Tundra) con Rend: 19 (ventaja: 19, 14 -> 19; efecto fijo del objetivo)+7=26 vs CA 15, 11 daﾃｱo (HP 41/55)[0m
+[1;31mHeraldo Tormenta (Tundra) ataca con temeridad[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 17 (ventaja: 17, 16 -> 17; Ataque Temerario)+6=23 vs CA 15, 6 daﾃｱo (HP 16/94)[0m
+  Heraldo Tormenta (Tundra) suma 2 de Bﾃ｡rbaro (daﾃｱo extra)
+[33m  Heraldo Tormenta (Tundra) -> Troll con Hacha de guerra: 13 (ventaja: 13, 10 -> 13; Ataque Temerario)+6=19 vs CA 15, 6 daﾃｱo (HP 10/94)[0m
+Heraldo Tormenta (Tundra) activa su Aura de Tormenta (tundra)
+  Campeﾃｳn: 3 PV temporales (aura)
+  Heraldo Tormenta (Tundra): 3 PV temporales (aura)
+  Monje: 3 PV temporales (aura)
+  Cazador: 3 PV temporales (aura)
+[33m  Monje -> Troll con Puﾃｱo: 19+6=25 vs CA 15, 5 daﾃｱo (HP 5/94)[0m
+[90m  Cazador -> Troll con Arco largo: 7+6=13 vs CA 15, falla[0m
+[1;36m-- Ronda 6 --[0m
+[33m  Campeﾃｳn -> Troll con Espadﾃｳn: 13+6=19 vs CA 15, 12 daﾃｱo (HP 0/94)[0m
+
+Ganador: PJ en 6 rondas
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 3 with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Minion 2 with Arco largo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Minion 1 with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Heraldo Tormenta (Tundra) with Dagger
+DEBUG AttackAction.execute: attacking Cazador with Dagger
+DEBUG AttackAction.execute: attacking Goblin Boss with Arco largo
+DEBUG AttackAction.execute: attacking Goblin Boss with Puﾃｱo
+DEBUG AttackAction.execute: attacking Campeﾃｳn with Dagger
+DEBUG AttackAction.execute: attacking Monje with Dagger
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+DEBUG AttackAction.execute: attacking Troll with Arco largo
+DEBUG AttackAction.execute: attacking Troll with Puﾃｱo
+{
+  "n": 200,
+  "win_rate": {
+    "PJ": 1.0,
+    "NPC": 0.0
+  },
+  "draw_rate": 0.0,
+  "rounds_avg": 5.4,
+  "rounds_median": 5.0,
+  "rounds_max": 8,
+  "hp_left_avg": {
+    "Campe\u00f3n": 51.36,
+    "Cazador": 29.265,
+    "Heraldo Tormenta (Tundra)": 43.96,
+    "Monje": 40.2,
+    "Troll": 0,
+    "Goblin Minion 1": 0,
+    "Goblin Minion 2": 0,
+    "Goblin Minion 3": 0,
+    "Goblin Boss": 0
+  },
+  "hp_max": {
+    "Campe\u00f3n": 55,
+    "Cazador": 48,
+    "Heraldo Tormenta (Tundra)": 55,
+    "Monje": 50,
+    "Troll": 94,
+    "Goblin Minion 1": 7,
+    "Goblin Minion 2": 7,
+    "Goblin Minion 3": 7,
+    "Goblin Boss": 21
+  },
+  "hp_left_pct_avg": {
+    "Campe\u00f3n": 93.38181818181818,
+    "Cazador": 60.96875000000001,
+    "Heraldo Tormenta (Tundra)": 79.92727272727272,
+    "Monje": 80.4,
+    "Troll": 0.0,
+    "Goblin Minion 1": 0.0,
+    "Goblin Minion 2": 0.0,
+    "Goblin Minion 3": 0.0,
+    "Goblin Boss": 0.0
+  },
+  "action_uses_avg": {
+    "Multiattack": 17.1,
+    "Oleada de Acci\u00f3n": 1.0,
+    "Esquivar": 1.52,
+    "Dagger": 2.44,
+    "Entrar en Furia": 1.11,
+    "Pu\u00f1o": 4.63,
+    "Arco largo": 4.535,
+    "Activar Aura de Tormenta": 3.375,
+    "Tomar Aliento": 1.735,
+    "Mantener la Furia": 0.125
+  },
+  "action_uses_total": {
+    "Multiattack": 3420,
+    "Oleada de Acci\u00f3n": 200,
+    "Esquivar": 304,
+    "Dagger": 488,
+    "Entrar en Furia": 222,
+    "Pu\u00f1o": 926,
+    "Arco largo": 907,
+    "Activar Aura de Tormenta": 675,
+    "Tomar Aliento": 347,
+    "Mantener la Furia": 25
+  },
+  "action_limits": {
+    "Entrar en Furia": {
+      "kind": "per day",
+      "uses_max": 3,
+      "recharge_dice": "",
+      "recharge_min": 0
+    }
+  },
+  "area_uses_total": 0,
+  "area_targets_avg": 0.0,
+  "damage_dealt_avg": {
+    "Campe\u00f3n": 58.275,
+    "Cazador": 20.72,
+    "Heraldo Tormenta (Tundra)": 58.275,
+    "Monje": 20.29,
+    "Troll": 44.695,
+    "Goblin Minion 1": 0.815,
+    "Goblin Minion 2": 0.905,
+    "Goblin Minion 3": 0.815,
+    "Goblin Boss": 9.445
+  },
+  "damage_received_avg": {
+    "Campe\u00f3n": 16.88,
+    "Cazador": 18.955,
+    "Heraldo Tormenta (Tundra)": 11.04,
+    "Monje": 9.8,
+    "Troll": 98.58,
+    "Goblin Minion 1": 10.995,
+    "Goblin Minion 2": 11.065,
+    "Goblin Minion 3": 11.02,
+    "Goblin Boss": 25.9
+  },
+  "teams": {
+    "Campe\u00f3n": "PJ",
+    "Cazador": "PJ",
+    "Heraldo Tormenta (Tundra)": "PJ",
+    "Monje": "PJ",
+    "Troll": "NPC",
+    "Goblin Minion 1": "NPC",
+    "Goblin Minion 2": "NPC",
+    "Goblin Minion 3": "NPC",
+    "Goblin Boss": "NPC"
+  },
+  "conditions_applied_avg": {
+    "prone": 0.42,
+    "grappled": 0.46
+  },
+  "turns_lost_incapacitated_avg": {},
+  "escape_attempts_avg": {
+    "prone": 0.44,
+    "grappled": 0.605
+  },
+  "escape_successes_avg": {
+    "prone": 0.305,
+    "grappled": 0.305
+  },
+  "attacks_vs_at_range_avg": 8.13,
+  "legendary_actions_used_avg": {},
+  "legendary_actions_used_total": {},
+  "legendary_points_spent_avg": 0.0,
+  "legendary_resistances_used_avg": 0.0,
+  "any_pj_downed_rate": 0.045,
+  "multi_pj_downed_rate": 0.0,
+  "pj_downed_rate": {
+    "Campe\u00f3n": 0.0,
+    "Cazador": 0.04,
+    "Heraldo Tormenta (Tundra)": 0.0,
+    "Monje": 0.005
+  },
+  "hp_min_frac_p5": 0.041666666666666664,
+  "hp_min_frac_p10": 0.16,
+  "hp_min_frac_p25": 0.3958333333333333,
+  "hp_min_frac_p10_by_name": {
+    "Campe\u00f3n": 0.6,
+    "Cazador": 0.20833333333333334,
+    "Heraldo Tormenta (Tundra)": 0.5818181818181818,
+    "Monje": 0.52,
+    "Troll": 0.0,
+    "Goblin Minion 1": 0.0,
+    "Goblin Minion 2": 0.0,
+    "Goblin Minion 3": 0.0,
+    "Goblin Boss": 0.0
+  },
+  "rounds_std": 1.104536101718726,
+  "rounds_p10": 4,
+  "rounds_p50": 5,
+  "rounds_p90": 7,
+  "rounds_p99": 8
+}

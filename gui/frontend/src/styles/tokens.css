@@ -1,0 +1,69 @@
+/* Tokens de diseño - Fuente única de verdad para colores, espaciado, tipografía */
+
+:root {
+  /* === Colores base (Tema Taberna - Oscuro) === */
+  --color-bg: #1a0f0f;
+  --color-bg-elevated: #241414;
+  --color-bg-hover: #2d1818;
+  --color-text: #e8dcc8;
+  --color-text-muted: #a89680;
+  --color-primary: #c9a84c;       /* Oro envejecido */
+  --color-primary-hover: #d4b85c;
+  --color-secondary: #4a7c4a;     /* Verde bosque */
+  --color-danger: #b84a3a;        /* Naranja/rojo */
+  --color-warning: #d4a53a;
+  --color-border: #3d2828;
+  --color-focus: #c9a84c;
+
+  /* Colores de equipo (daltonismo-safe + iconos) */
+  --color-party: #4ecdc4;         /* Teal - PJ */
+  --color-party-hover: #3dbdb5;
+  --color-monster: #ff6b4a;       /* Naranja-rojo - Monstruos */
+  --color-monster-hover: #e85d3d;
+  --color-neutral: #a89680;       /* Neutral - Empates */
+
+  /* === Espaciado (base 8px) === */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-8: 3rem;      /* 48px */
+
+  /* === Bordes y sombras === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* === Transiciones === */
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+
+  /* === Tipografía === */
+  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-ui: "Inter", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", monospace;
+
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+  --font-size-3xl: 1.75rem;   /* 28px */
+  --font-size-4xl: 2.5rem;    /* 40px */
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.6;
+  --line-height-relaxed: 1.8;
+
+  /* === Z-index === */
+  --z-dropdown: 100;
+  --z-modal: 200;
+  --z-tooltip: 300;
+  --z-toast: 400;
+}
