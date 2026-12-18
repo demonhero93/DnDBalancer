@@ -1,0 +1,480 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { useEncounterStore } from "./encounterStore";
+
+type PartyMember = {
+  name: string;
+  class_key: string;
+  subclass_key: string;
+  level: number;
+  hp: number;
+  max_hp: number;
+  ac: number;
+  abilities: Record<string, number>;
+  attacks: Array<{ name: string; damage: string; ability: string; range: string }>;
+};
+
+type EnemyInput = {
+  index: string;
+  name: string;
+  cr: string;
+  hp: number;
+  ac: number;
+  legendary: boolean;
+  lair: boolean;
+};
+
+type EnemyRow = {
+  index: string;
+  name: string;
+  cr: string;
+  hp: number;
+  ac: number;
+  legendary: boolean;
+  lair: boolean;
+  count: number;
+};
+
+describe("encounterStore", () => {
+  beforeEach(() => {
+    // Resetear el store a estado inicial antes de cada test
+    useEncounterStore.setState({
+      party: [],
+      party_mode: "random",
+      party_class_key: null,
+      party_subclass_keys: [],
+      party_generating: false,
+      enemies: [],
+      monsters_cache: [],
+      monsters_loading: false,
+      search_query: "",
+      cr_filter: "",
+      type_filter: "",
+      size_filter: "",
+      page: 1,
+      sim_params: {
+        n: 1000,
+        seed: 1,
+        show_first_combat: true,
+        reckless_p: 0.5,
+        charge_p: 0.5,
+        utility_p: 0.05,
+        legendary_p: 1.0,
+        resistance_p: 1.0,
+        legendary_points: null,
+      },
+      sim_task: null,
+      sim_polling: false,
+      sim_advanced_open: false,
+      estimated_time: "~0s",
+    });
+  });
+
+  describe("Party actions", () => {
+    it("set_party reemplaza el grupo", () => {
+      const { set_party } = useEncounterStore.getState();
+      set_party([
+        {
+          name: "A",
+          class_key: "fighter",
+          subclass_key: "champion",
+          level: 5,
+          hp: 30,
+          max_hp: 30,
+          ac: 15,
+          abilities: {},
+          attacks: [],
+        },
+      ]);
+      expect(useEncounterStore.getState().party).toHaveLength(1);
+      expect(useEncounterStore.getState().party[0].name).toBe("A");
+    });
+
+    it("add_party_member añade un miembro", () => {
+      const { add_party_member } = useEncounterStore.getState();
+      const p1: PartyMember = {
+        name: "A",
+        class_key: "fighter",
+        subclass_key: "champion",
+        level: 5,
+        hp: 30,
+        max_hp: 30,
+        ac: 15,
+        abilities: {},
+        attacks: [],
+      };
+      const p2: PartyMember = {
+        name: "B",
+        class_key: "cleric",
+        subclass_key: "life",
+        level: 5,
+        hp: 35,
+        max_hp: 35,
+        ac: 14,
+        abilities: {},
+        attacks: [],
+      };
+      add_party_member(p1);
+      add_party_member(p2);
+      expect(useEncounterStore.getState().party).toHaveLength(2);
+    });
+
+    it("remove_party_member elimina por índice", () => {
+      const { set_party, remove_party_member } = useEncounterStore.getState();
+      set_party([
+        {
+          name: "A",
+          class_key: "fighter",
+          subclass_key: "champion",
+          level: 5,
+          hp: 30,
+          max_hp: 30,
+          ac: 15,
+          abilities: {},
+          attacks: [],
+        },
+        {
+          name: "B",
+          class_key: "cleric",
+          subclass_key: "life",
+          level: 5,
+          hp: 35,
+          max_hp: 35,
+          ac: 14,
+          abilities: {},
+          attacks: [],
+        },
+      ]);
+      remove_party_member(0);
+      expect(useEncounterStore.getState().party).toHaveLength(1);
+      expect(useEncounterStore.getState().party[0].name).toBe("B");
+    });
+
+    it("update_party_member actualiza campos parciales", () => {
+      const { set_party, update_party_member } = useEncounterStore.getState();
+      set_party([
+        {
+          name: "A",
+          class_key: "fighter",
+          subclass_key: "champion",
+          level: 5,
+          hp: 30,
+          max_hp: 30,
+          ac: 15,
+          abilities: {},
+          attacks: [],
+        },
+      ]);
+      update_party_member(0, { hp: 20 });
+      expect(useEncounterStore.getState().party[0].hp).toBe(20);
+      expect(useEncounterStore.getState().party[0].max_hp).toBe(30);
+    });
+
+    it("set_party_mode cambia el modo", () => {
+      const { set_party_mode } = useEncounterStore.getState();
+      set_party_mode("by_subclass");
+      expect(useEncounterStore.getState().party_mode).toBe("by_subclass");
+    });
+
+    it("set_party_class_key y set_party_subclass_keys", () => {
+      const { set_party_class_key, set_party_subclass_keys } = useEncounterStore.getState();
+      set_party_class_key("fighter");
+      set_party_subclass_keys(["champion", "battle_master"]);
+      expect(useEncounterStore.getState().party_class_key).toBe("fighter");
+      expect(useEncounterStore.getState().party_subclass_keys).toEqual([
+        "champion",
+        "battle_master",
+      ]);
+    });
+  });
+
+  describe("Enemies actions", () => {
+    it("set_enemies reemplaza la lista", () => {
+      const { set_enemies } = useEncounterStore.getState();
+      set_enemies([
+        {
+          index: "troll",
+          name: "Troll",
+          cr: "5",
+          hp: 94,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 1,
+        },
+      ] as EnemyRow[]);
+      expect(useEncounterStore.getState().enemies).toHaveLength(1);
+    });
+
+    it("add_enemy acumula count si ya existe", () => {
+      const { set_enemies, add_enemy } = useEncounterStore.getState();
+      set_enemies([
+        {
+          index: "goblin-minion",
+          name: "Goblin Minion",
+          cr: "1/8",
+          hp: 7,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 1,
+        },
+      ]);
+      add_enemy({
+        index: "goblin-minion",
+        name: "Goblin Minion",
+        cr: "1/8",
+        hp: 7,
+        ac: 15,
+        legendary: false,
+        lair: false,
+        type: "humanoid",
+        size: "Small",
+      });
+      expect(useEncounterStore.getState().enemies[0].count).toBe(2);
+    });
+
+    it("add_enemy añade nuevo si no existe", () => {
+      const { add_enemy } = useEncounterStore.getState();
+      add_enemy({
+        index: "troll",
+        name: "Troll",
+        cr: "5",
+        hp: 94,
+        ac: 15,
+        legendary: false,
+        lair: false,
+        type: "humanoid",
+        size: "Medium",
+      });
+      add_enemy({
+        index: "goblin-boss",
+        name: "Goblin Boss",
+        cr: "3",
+        hp: 21,
+        ac: 17,
+        legendary: true,
+        lair: false,
+        type: "humanoid",
+        size: "Medium",
+      });
+      expect(useEncounterStore.getState().enemies).toHaveLength(2);
+    });
+
+    it("change_enemy_count ajusta count entre 1 y 20", () => {
+      const { set_enemies, change_enemy_count } = useEncounterStore.getState();
+      const e: EnemyInput = {
+        index: "troll",
+        name: "Troll",
+        cr: "5",
+        hp: 94,
+        ac: 15,
+        legendary: false,
+        lair: false,
+      };
+      set_enemies([{ ...e, count: 1 }]);
+      change_enemy_count("troll", 5);
+      expect(useEncounterStore.getState().enemies[0].count).toBe(6);
+      change_enemy_count("troll", -100);
+      expect(useEncounterStore.getState().enemies[0].count).toBe(1);
+    });
+
+    it("remove_enemy elimina por index", () => {
+      const { set_enemies, remove_enemy } = useEncounterStore.getState();
+      set_enemies([
+        {
+          index: "troll",
+          name: "Troll",
+          cr: "5",
+          hp: 94,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 1,
+        },
+        {
+          index: "goblin-boss",
+          name: "Goblin Boss",
+          cr: "3",
+          hp: 21,
+          ac: 17,
+          legendary: true,
+          lair: false,
+          count: 1,
+        },
+      ] as EnemyRow[]);
+      remove_enemy("troll");
+      expect(useEncounterStore.getState().enemies).toHaveLength(1);
+      expect(useEncounterStore.getState().enemies[0].index).toBe("goblin-boss");
+    });
+  });
+
+  describe("Filters", () => {
+    it("set_search_query resetea page a 1", () => {
+      const { set_page, set_search_query } = useEncounterStore.getState();
+      set_page(5);
+      set_search_query("dragon");
+      expect(useEncounterStore.getState().search_query).toBe("dragon");
+      expect(useEncounterStore.getState().page).toBe(1);
+    });
+
+    it("set_cr_filter, set_type_filter, set_size_filter", () => {
+      const { set_cr_filter, set_type_filter, set_size_filter } = useEncounterStore.getState();
+      set_cr_filter("5");
+      set_type_filter("humanoid");
+      set_size_filter("Medium");
+      expect(useEncounterStore.getState().cr_filter).toBe("5");
+      expect(useEncounterStore.getState().type_filter).toBe("humanoid");
+      expect(useEncounterStore.getState().size_filter).toBe("Medium");
+    });
+
+    it("set_page", () => {
+      const { set_page } = useEncounterStore.getState();
+      set_page(3);
+      expect(useEncounterStore.getState().page).toBe(3);
+    });
+  });
+
+  describe("Simulation actions", () => {
+    it("set_sim_params fusiona parámetros", () => {
+      const { set_sim_params } = useEncounterStore.getState();
+      set_sim_params({ n: 500, reckless_p: 0.8 });
+      const s = useEncounterStore.getState().sim_params;
+      expect(s.n).toBe(500);
+      expect(s.reckless_p).toBe(0.8);
+      expect(s.seed).toBe(1);
+    });
+
+    it("set_sim_task y set_sim_polling", () => {
+      const { set_sim_task, set_sim_polling } = useEncounterStore.getState();
+      set_sim_task({
+        task_id: "t1",
+        status: "running",
+        progress: 50,
+        result: null,
+        first_combat_log: null,
+        error: null,
+      });
+      set_sim_polling(true);
+      expect(useEncounterStore.getState().sim_task?.task_id).toBe("t1");
+      expect(useEncounterStore.getState().sim_polling).toBe(true);
+    });
+  });
+
+  describe("Computed", () => {
+    it("total_enemies suma los counts", () => {
+      const { set_enemies } = useEncounterStore.getState();
+      set_enemies([
+        {
+          index: "a",
+          name: "A",
+          cr: "1",
+          hp: 10,
+          ac: 10,
+          legendary: false,
+          lair: false,
+          count: 3,
+        },
+        {
+          index: "b",
+          name: "B",
+          cr: "2",
+          hp: 20,
+          ac: 12,
+          legendary: false,
+          lair: false,
+          count: 2,
+        },
+      ]);
+      expect(useEncounterStore.getState().total_enemies()).toBe(5);
+    });
+
+    it("total_xp calcula desde CR", () => {
+      const { set_enemies } = useEncounterStore.getState();
+      set_enemies([
+        {
+          index: "goblin",
+          name: "Goblin",
+          cr: "1/4",
+          hp: 7,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 4,
+        },
+      ]);
+      // 50 XP * 4 = 200
+      expect(useEncounterStore.getState().total_xp()).toBe(200);
+    });
+
+    it("difficulty_official con tabla oficial (simplificada)", () => {
+      const { set_enemies } = useEncounterStore.getState();
+      // 1 goblin = 50 XP -> Baja (< 500)
+      set_enemies([
+        {
+          index: "g",
+          name: "Goblin",
+          cr: "1/4",
+          hp: 7,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 1,
+        },
+      ]);
+      expect(useEncounterStore.getState().difficulty_official()).toBe("Baja");
+
+      // 4 ogros = 700 * 4 = 2800 -> Superior a Alta (>= 1500)
+      set_enemies([
+        {
+          index: "o",
+          name: "Ogro",
+          cr: "5",
+          hp: 59,
+          ac: 11,
+          legendary: false,
+          lair: false,
+          count: 4,
+        },
+      ]);
+      expect(useEncounterStore.getState().difficulty_official()).toBe("Superior a Alta");
+    });
+
+    it("difficulty_official sin enemigos devuelve 'Sin enemigos'", () => {
+      expect(useEncounterStore.getState().difficulty_official()).toBe("Sin enemigos");
+    });
+
+    it("can_simulate requiere party y enemigos y no polling", () => {
+      const { set_party, set_enemies, set_sim_polling } = useEncounterStore.getState();
+      set_sim_polling(false);
+      set_party([
+        {
+          name: "A",
+          class_key: "fighter",
+          subclass_key: "champion",
+          level: 5,
+          hp: 30,
+          max_hp: 30,
+          ac: 15,
+          abilities: {},
+          attacks: [],
+        },
+      ]);
+      set_enemies([
+        {
+          index: "t",
+          name: "Troll",
+          cr: "5",
+          hp: 94,
+          ac: 15,
+          legendary: false,
+          lair: false,
+          count: 1,
+        },
+      ]);
+      expect(useEncounterStore.getState().can_simulate()).toBe(true);
+
+      set_sim_polling(true);
+      expect(useEncounterStore.getState().can_simulate()).toBe(false);
+    });
+  });
+});

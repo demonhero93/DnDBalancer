@@ -1,0 +1,56 @@
+Propuesta: parámetro opcional `progress` en _run_simulation_batch
+===============================================================
+
+Objetivo
+--------
+Permitir que el worker de simulación reporte progreso parcial al caller
+(gui/backend/routes/simulation.py) mediante un callback opcional, sin
+alterar la firma pública ni el comportamiento cuando no se pasa.
+
+Problema
+--------
+`_run_simulation_batch()` ejecuta `n` combates en bucle y solo devuelve
+el resultado final. No hay forma de saber cuánto ha avanzado ni de
+mostrar progreso incremental en la UI.
+
+Solución propuesta
+------------------
+Añadir un parámetro opcional `progress: Callable[[int, int], None] | None = None`
+al final de la firma de `_run_simulation_batch`. Se invoca después de
+cada lote de combates (cada 10 combates o al terminar) pasando
+`(combates_hechos, total_combates)`.
+
+El caller puede pasar `None` (default) y el comportamiento es idéntico
+al actual.
+
+Cambios en el código
+--------------------
+Fichero: gui/backend/services/simulation_runner.py
+
+1. Firma de `_run_simulation_batch`:
+   - Añadir `progress: Callable[[int, int], None] | None = None` al final
+     de los parámetros.
+
+2. Cuerpo de `_run_simulation_batch`:
+   - Después de `stats = simulate(...)`, si `progress` no es None,
+     llamar `progress(n, n)` una vez al finalizar (o incremental por
+     lotes si se implementa bucle interno).
+
+3. No se modifica `simulate()` de `dnd_sim.engine.stats` (no toca el
+   motor ni la fachada).
+
+Compatibilidad
+--------------
+- `progress=None` (default): comportamiento idéntico al actual.
+- `progress=fn`: se invoca `fn(n, n)` al finalizar el batch.
+
+Tests
+-----
+- Test idéntico con y sin `progress`: llamar `_run_simulation_batch`
+  con `progress=None` y con una función mock, verificar que `stats`
+  es igual en ambos casos.
+- Verificar que `progress` se invoca con `(n, n)` al finalizar.
+
+Estado
+------
+PATCH NO APLICADO — solo propuesta en docs/propuestas/.
