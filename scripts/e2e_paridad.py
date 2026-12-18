@@ -23,7 +23,7 @@ def log(txt: str) -> None:
 
 def run_cli(party_spec, monster_spec, n, seed, reckless_p=0.5, charge_p=0.5,
             utility_p=0.05, legendary_p=1.0, resistance_p=1.0, legendary_points=None):
-    cmd = [sys.executable, "main.py", "--json-report",
+    cmd = [sys.executable, "-m", "scripts.main", "--json-report",
            "--simulations", str(n), "--seed", str(seed),
            "--reckless-p", str(reckless_p), "--charge-p", str(charge_p),
            "--utility-p", str(utility_p), "--legendary-p", str(legendary_p),
@@ -34,7 +34,8 @@ def run_cli(party_spec, monster_spec, n, seed, reckless_p=0.5, charge_p=0.5,
         cmd += ["--party-subclass", s]
     for m in monster_spec:
         cmd += ["--monster", m]
-    res = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", cwd=ROOT)
+    project_root = ROOT.parent
+    res = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", cwd=project_root)
     if res.returncode != 0:
         raise RuntimeError(f"CLI falló rc={res.returncode}: {res.stderr[-500:]}")
     txt = res.stdout

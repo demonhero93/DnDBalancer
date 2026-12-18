@@ -1,7 +1,0 @@
-=== default_seed1 (n=1000, seed=1) ===
---- fin default_seed1 ---
-=== seed7 (n=1000, seed=7) ===
---- fin seed7 ---
-=== 2fighters_1caster_seed1 (n=1000, seed=1) ===
---- fin 2fighters_1caster_seed1 ---
-E2E COMPLETADO
