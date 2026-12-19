@@ -1,25 +1,18 @@
 """Escenario dorado: subclase_fighter_rune_knight_18
 
-Nivel 18: Rune Knight con Rune Carver (5 runas:
-Cloud, Fire, Frost, Stone, Hill),
-Giant's Might (BA, Large, ventaja Fue, 1d6 extra),
-Runic Shield (reaction, fuerza fallo),
+Nivel 18: Rune Knight con Rune Carver (5 runas: Cloud, Fire, Frost, Stone, Hill),
+Giant's Might (BA, Large, ventaja Fue, 1d6 extra), Runic Shield (reaction, fuerza fallo),
 Great Stature (Huge, alcance +5ft), Master of Runes (6 runas, 2/turno).
-Runas: Cloud (teleport), Fire (daño + prone), Frost (restrain),
-Stone (ventaja), Hill (resistance + move).
+Runas: Cloud (teleport), Fire (daño + prone), Frost (restrain), Stone (ventaja), Hill (resistance + move).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -41,16 +34,10 @@ def _pj_rune_knight_18():
             Attack("Greatsword", "2d6", "str", "melee", properties={"two_handed"}),
             Attack("Greatsword", "2d6", "str", "melee", properties={"two_handed"}),
             Attack("Greatsword", "2d6", "str", "melee", properties={"two_handed"}),
-        ],
+        ]
     )
-    apply_class(
-        pj,
-        "fighter",
-        "rune_knight",
-        skills=("athletics", "insight"),
-        level=18,
-        runes=("cloud", "fire", "frost", "stone", "hill"),
-    )
+    apply_class(pj, "fighter", "rune_knight", skills=("athletics", "insight"), level=18,
+                runes=("cloud", "fire", "frost", "stone", "hill"))
     return pj
 
 

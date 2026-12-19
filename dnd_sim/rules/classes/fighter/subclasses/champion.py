@@ -34,7 +34,6 @@ Registro: clave ``"champion"`` en ``fighter/__init__.py``. Ver
 ``TODO.md`` (plan «Champion») y las entradas de
 ``PASOS-ANTERIORES.txt``.
 """
-
 from __future__ import annotations
 
 import random
@@ -108,9 +107,8 @@ class ChampionFeatures(Trait):
         """
         return self.level >= 3
 
-    def modify_check_modifiers(
-        self, mods: Any, target: Any, ability: str, skill: str | None = None
-    ) -> None:
+    def modify_check_modifiers(self, mods: Any, target: Any, ability: str,
+                               skill: str | None = None) -> None:
         """Remarkable Athlete: ventaja en pruebas de Atletismo (3+).
 
         Patrón Furia del bárbaro: solo el dueño y solo la habilidad
@@ -145,15 +143,14 @@ class ChampionFeatures(Trait):
         if cura <= 0:
             return  # CON tan baja que la tabla da 0
         actor.hp = pg + cura  # nunca por encima de los PG máximos
-        _log_line(ctx, f"{getattr(actor, 'name', actor)} recupera {cura} PG con Heroic Rally")
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} recupera "
+                       f"{cura} PG con Heroic Rally")
 
 
-def apply_champion(
-    pj: Any,
-    level: int | None = None,
-    rng: random.Random | None = None,
-    additional_fighting_style: str | None = None,
-) -> ChampionFeatures:
+def apply_champion(pj: Any, level: int | None = None,
+                   rng: random.Random | None = None,
+                   additional_fighting_style: str | None = None
+                   ) -> ChampionFeatures:
     """Aplica la subclase Champion a un PJ Guerrero.
 
     Exige que ``pj`` ya tenga :class:`FighterFeatures`
@@ -168,11 +165,15 @@ def apply_champion(
     """
     fighter = _de(pj, FighterFeatures)
     if fighter is None:
-        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
+        raise ValueError(
+            "Primero aplica la clase guerrero con apply_fighter(pj)."
+        )
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(f"Champion requiere nivel >= 3: llegó {lvl}.")
+        raise ValueError(
+            f"Champion requiere nivel >= 3: llegó {lvl}."
+        )
     if additional_fighting_style is not None:
         if additional_fighting_style not in FIGHTER_STYLES:
             raise ValueError(
@@ -194,11 +195,9 @@ def apply_champion(
     if lvl >= 7:
         generador = rng if rng is not None else _RNG_CREACION
         pool = tuple(s for s in FIGHTER_STYLES if s != fighter.estilo)
-        segundo = (
-            additional_fighting_style
-            if additional_fighting_style is not None
-            else pick(generador, pool)
-        )
+        segundo = (additional_fighting_style
+                   if additional_fighting_style is not None
+                   else pick(generador, pool))
         fighter.estilos_extra.append(segundo)
         if segundo == "Defense":
             pj.ac += 1

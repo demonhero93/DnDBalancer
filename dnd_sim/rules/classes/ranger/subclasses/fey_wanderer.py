@@ -7,22 +7,24 @@ Nivel 7: Beguiling Twist (ventaja vs encantado/asustado, reacción para encantar
 Nivel 11: Fey Reinforcements (invocar espíritu feérico, 1 gratis/descanso largo, luego slot 4+)
 Nivel 15: Misty Wanderer (misty step como bonus action, lleva criaturas, usos = mod SAB mínimo 1)
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.abilities import Abilities
-from .....core.classes.ranger import proficiency_bonus
 from .....core.dice import roll_dice
-from .....core.enums import AttackRange, DamageType
 from .....core.randomness import pick
-from .....model.actions import ActionType, CombatAction
-from .....model.attack import Attack
 from .....model.combatant import Combatant
-from ....conditions import Condition, apply_condition
+from .....model.attack import Attack
+from .....core.enums import AttackRange, DamageType
+from ....conditions import Condition
+from ....conditions import apply_condition, Condition
+from ..features import RangerFeatures
 from ....traits.base import Trait
+from .....core.classes.ranger import proficiency_bonus
+from .....model.actions import CombatAction, ActionType
+from .....core.abilities import Abilities
+
 
 #: Conjuros extra del Fey Wanderer por nivel (siempre preparados, no cuentan contra límite)
 FEY_WANDERER_SPELLS: dict[int, tuple[str, ...]] = {
@@ -88,10 +90,8 @@ class FeyWandererFeatures(Trait):
         dmg = roll_dice(self.dreadful_strikes_damage(), ctx.rng if ctx else None)
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
             _log_line(ctx, f"  → Dreadful Strikes: +{dmg} psíquico a {target.name}")
         from ....damage import inflict_damage
-
         inflict_damage(target, dmg, DamageType.PSYCHIC, source=self.owner, ctx=ctx, magical=True)
         return dmg
 
@@ -122,17 +122,22 @@ class FeyWandererFeatures(Trait):
 
     def can_beguiling_twist_reaction(self, target: Combatant, ctx: Any) -> bool:
         """Verifica si se puede usar la reacción de Beguiling Twist.
-
+        
         Condiciones:
         - Nivel 7+
         - No se ha usado esta ronda
         - El objetivo (Ranger o aliado a ≤120 ft) tiene éxito en salvación vs encantado/asustado
         """
-        return self.has_beguiling_twist() and not self._beguiling_twist_used
+        if not self.has_beguiling_twist():
+            return False
+        if self._beguiling_twist_used:
+            return False
+        # En simulación sin posiciones: asumimos que está a ≤120 ft si es aliado vivo
+        return True
 
     def apply_beguiling_twist(self, target: Combatant, ctx: Any = None, rng: Any = None) -> bool:
         """Usa la reacción: objetivo a ≤120 ft hace salvación SAB o queda encantado/asustado (pick).
-
+        
         Devuelve True si se aplicó el efecto.
         """
         if not self.can_beguiling_twist_reaction(target, ctx):
@@ -148,33 +153,20 @@ class FeyWandererFeatures(Trait):
         condition = pick(rng, [Condition.CHARMED, Condition.FRIGHTENED])
 
         from ....saves import saving_throw
-
         success = saving_throw(target, "wis", dc, rng, ctx=ctx, magical=True)
 
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
-            _log_line(
-                ctx,
-                f"  → Beguiling Twist: {target.name} CD {dc} Sab {'éxito' if success else 'fallo'} vs {condition.value}",  # noqa: E501
-            )
+            _log_line(ctx, f"  → Beguiling Twist: {target.name} CD {dc} Sab {'éxito' if success else 'fallo'} vs {condition.value}")
 
         if not success:
             apply_condition(target, condition, source=self.owner, duration_rounds=1, ctx=ctx)
             return True
         return False
 
-    def on_ally_save_success(
-        self,
-        ally: Combatant,
-        save_type: str,
-        condition: Condition,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> None:
-        """Hook: se llama cuando un aliado (incluyendo al Ranger)
-        tiene éxito en salvación vs encantado/asustado.
-
+    def on_ally_save_success(self, ally: Combatant, save_type: str, condition: Condition, ctx: Any = None, rng: Any = None) -> None:
+        """Hook: se llama cuando un aliado (incluyendo al Ranger) tiene éxito en salvación vs encantado/asustado.
+        
         Puede usar reacción para forzar salvación a otra criatura.
         """
         if not self.has_beguiling_twist():
@@ -265,14 +257,13 @@ class FeyWandererFeatures(Trait):
 
         if ctx is not None:
             from .....core.log import log_line as _log_line
-
             _log_line(ctx, f"{ranger.name} invoca un Espíritu Feérico (Fey Reinforcements)")
 
         return spirit
 
     def summon_fey_spirit(self, ctx: Any = None, free: bool = True) -> bool:
         """Invoca al espíritu feérico.
-
+        
         free=True: 1 gratis por descanso largo.
         free=False: cuesta slot de nivel 4+.
         """
@@ -284,8 +275,9 @@ class FeyWandererFeatures(Trait):
         if free and self._fey_reinforcements_summoned_free:
             return False
 
-        if not free and not self._spend_spell_slot(ctx, min_level=4):
-            return False
+        if not free:
+            if not self._spend_spell_slot(ctx, min_level=4):
+                return False
 
         self._fey_spirit = self._build_fey_spirit(ctx)
         self._fey_reinforcements_summoned_free = free
@@ -301,7 +293,6 @@ class FeyWandererFeatures(Trait):
             spell_slots.spend(lvl)
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
                 _log_line(ctx, f"  → {ranger.name} gasta slot nivel {lvl} para Fey Reinforcements")
             return True
         return False
@@ -326,7 +317,6 @@ class FeyWandererFeatures(Trait):
                 for atk in self._fey_spirit.attacks:
                     if atk.name == "Fey Touch":
                         from .....engine.combat import attack_roll
-
                         attack_roll(
                             self._fey_spirit,
                             target,
@@ -340,14 +330,12 @@ class FeyWandererFeatures(Trait):
             self._fey_spirit.help_granted = True
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(ctx, "  → Espíritu Feérico usa Help")
+                _log_line(ctx, f"  → Espíritu Feérico usa Help")
         else:  # Dodge
             self._fey_spirit.state.dodging = True
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(ctx, "  → Espíritu Feérico esquiva")
+                _log_line(ctx, f"  → Espíritu Feérico esquiva")
 
         return True
 
@@ -364,8 +352,7 @@ class FeyWandererFeatures(Trait):
             self._fey_spirit.state.dodging = True
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(ctx, "  → Espíritu Feérico esquiva (por defecto)")
+                _log_line(ctx, f"  → Espíritu Feérico esquiva (por defecto)")
 
     def _owner_incapacitated(self) -> bool:
         if not self.owner:
@@ -375,23 +362,19 @@ class FeyWandererFeatures(Trait):
             return False
         return conditions.has(Condition.INCAPACITATED)
 
-    def on_creature_death(
-        self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def on_creature_death(self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None) -> None:
         """Si el espíritu muere, se retira. Si el Ranger muere, el espíritu desaparece."""
         if muerto is self.owner and self._fey_spirit is not None:
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(ctx, "  → Espíritu Feérico desaparece (su Ranger ha muerto)")
+                _log_line(ctx, f"  → Espíritu Feérico desaparece (su Ranger ha muerto)")
             self._fey_spirit.hp = 0
             self._fey_spirit.dead = True
             self._fey_spirit = None
         elif muerto is self._fey_spirit:
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(ctx, "  → Espíritu Feérico ha sido reducido a 0 PG y desaparece")
+                _log_line(ctx, f"  → Espíritu Feérico ha sido reducido a 0 PG y desaparece")
             self._fey_spirit = None
 
     # ---------------------------------------------------------------------
@@ -409,11 +392,9 @@ class FeyWandererFeatures(Trait):
             return False
         return self._misty_wanderer_used < self.misty_wanderer_max_uses()
 
-    def use_misty_wanderer(
-        self, ctx: Any = None, rng: Any = None, bring_allies: bool = True
-    ) -> bool:
+    def use_misty_wanderer(self, ctx: Any = None, rng: Any = None, bring_allies: bool = True) -> bool:
         """Usa Misty Step como bonus action. Puede llevar criaturas voluntarias a 5 pies.
-
+        
         Devuelve True si se usó.
         """
         if not self.can_misty_wanderer():
@@ -424,23 +405,17 @@ class FeyWandererFeatures(Trait):
         # Teletransportar al Ranger (simplificado: log)
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
             _log_line(ctx, f"{self.owner.name} usa Misty Wanderer (misty step como bonus action)")
 
         # Llevar aliados a 5 pies (simplificado: log)
         if bring_allies and ctx and hasattr(ctx, "all_combatants"):
             allies_brought = 0
             for c in ctx.all_combatants():
-                if (
-                    c is not self.owner
-                    and c.alive
-                    and c.combatant_type == self.owner.combatant_type
-                ):
+                if c is not self.owner and c.alive and c.combatant_type == self.owner.combatant_type:
                     # En simulación sin posiciones, asumimos que están a 5 pies
                     allies_brought += 1
             if allies_brought > 0 and ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
                 _log_line(ctx, f"  → Lleva {allies_brought} aliado(s) consigo")
 
         return True
@@ -540,11 +515,7 @@ class FeyReinforcementsAction(CombatAction):
         if actor is None:
             return False
         trait = _get_fey_wanderer_trait(actor)
-        return (
-            trait is not None
-            and trait.can_fey_reinforcements()
-            and (trait._fey_spirit is None or not trait._fey_spirit.alive)
-        )
+        return trait is not None and trait.can_fey_reinforcements() and (trait._fey_spirit is None or not trait._fey_spirit.alive)
 
     def execute(self, context: Any) -> None:
         actor = context.actor
@@ -585,6 +556,5 @@ def apply_fey_wanderer(pj: Any, level: int | None = None) -> FeyWandererFeatures
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass  # noqa: E402
-
+from . import register_ranger_subclass
 register_ranger_subclass("fey_wanderer", apply_fey_wanderer)

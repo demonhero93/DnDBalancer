@@ -7,7 +7,6 @@ simulada).
 # TODO: cobertura real (obstrucciones, medio cuerpo), movimiento y
 distancia entre varios combatientes.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -71,23 +70,27 @@ class CombatState:
     # Maestría Vex: nombre del objetivo → ronda de caducidad. La marca
     # quien ACIERTA y la consume su propia tirada siguiente (la guarda el
     # SUJETO que gana la ventaja). La limpia ``Combatant.reset()``.
-    maestria_ventaja: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    maestria_ventaja: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Maestría Sap: nombre del atacante → ronda de caducidad. La marca
     # quien RECIBE el golpe y da desventaja al SUJETO atacante hasta el
     # inicio del siguiente turno del marcador. La limpia
     # ``Combatant.reset()``.
-    maestria_desventaja: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    maestria_desventaja: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Enfeebling Arrow (Arcane Archer): nombre del arquero → ronda de
     # caducidad. La marca quien RECIBE la salvación fallida y mitiga a la
     # mitad el daño de SUS ataques con arma mientras siga vigente (lo
     # consume ``engine/combat/attack.py``). La limpia ``Combatant.reset()``.
-    enfeeble_hasta_ronda: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    enfeeble_hasta_ronda: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Goading Attack (Battle Master): nombre del Maestro de Batalla →
     # ronda de caducidad. La marca quien RECIBE la salvación fallida y da
     # desventaja a ESE SUJETO al atacar a cualquiera que no sea su
     # marcador; NO se consume (solo caduca; lo aplica
     # ``rules.mastery.consumir_marcas``). La limpia ``Combatant.reset()``.
-    goading: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    goading: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Unwavering Mark (Cavalier): nombre del marcador → (ronda de
     # caducidad, referencia al marcador). Vive en el SUJETO marcado y da
     # desventaja a SUS ataques contra quien no sea el marcador; NO se
@@ -95,12 +98,14 @@ class CombatState:
     # incapacitado (lo aplica ``rules.mastery.consumir_marcas``). La
     # limpia ``Combatant.reset()``. La ref permite comprobar el estado
     # del marcador sin un lookup por nombre.
-    marca_cavalier: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+    marca_cavalier: dict[str, Any] = field(
+        default_factory=dict, repr=False, compare=False)
     # Distracting Strike (Battle Master): nombre del Maestro de Batalla →
     # ronda de caducidad. La marca quien RECIBE la maniobra y da ventaja
     # al primer ATACANTE distinto del marcador, que la consume (lo aplica
     # ``rules.mastery.consumir_marcas``). La limpia ``Combatant.reset()``.
-    distracting: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    distracting: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Fire Rune (Rune Knight): dueño de la runa y ronda de caducidad
     # (~1 minuto = todo el combate) en ESTE combatiente mientras esté
     # Restringido por ella; da 2d6 de fuego al inicio de su turno y se
@@ -118,7 +123,8 @@ class CombatState:
     # de ESTE combatiente (el flag ``en_pie_pendiente`` del propio
     # combatiente es el predicado «en pie»; la cola da la lista a
     # procesar al final de cada turno). La vacía ``Combatant.reset()``.
-    turnos_extra_pendientes: list = field(default_factory=list, repr=False, compare=False)
+    turnos_extra_pendientes: list = field(
+        default_factory=list, repr=False, compare=False)
 
     def enfeeble_mitiga(self, ronda: int | None) -> bool:
         """¿Vigente la marca de Enfeebling en ``ronda``?
@@ -129,7 +135,8 @@ class CombatState:
         """
         if ronda is None:
             return False
-        return any(hasta >= ronda for hasta in self.enfeeble_hasta_ronda.values())
+        return any(hasta >= ronda
+                   for hasta in self.enfeeble_hasta_ronda.values())
 
 
 __all__ = ["CombatState"]

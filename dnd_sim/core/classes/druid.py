@@ -5,19 +5,19 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
-
 from __future__ import annotations
 
 from ..shared import (
-    ASI_LEVELS,
-    EPIC_BOON_LEVEL,
-    SUBCLASS_FEATURE_LEVELS_DRUID,
-    SUBCLASS_LEVEL,
     clamp,
+    proficiency_bonus,
+    spell_save_dc,
+    spell_attack_bonus,
     full_caster_cantrips_known,
     full_caster_prepared_spells,
-    spell_attack_bonus,
-    spell_save_dc,
+    ASI_LEVELS,
+    EPIC_BOON_LEVEL,
+    SUBCLASS_LEVEL,
+    SUBCLASS_FEATURE_LEVELS_DRUID,
 )
 
 MIN_LEVEL = 1
@@ -256,73 +256,32 @@ SPORES_FLY_SPEED = 10
 
 WILD_SHAPE_FORMS_BY_CR: dict[float, list[str]] = {
     0.25: [
-        "cat",
-        "deer",
-        "frog",
-        "hawk",
-        "lizard",
-        "owl",
-        "rat",
-        "raven",
-        "spider",
-        "weasel",
+        "cat", "deer", "frog", "hawk", "lizard", "owl", "rat", "raven",
+        "spider", "weasel",
     ],
     0.5: [
-        "ape",
-        "black-bear",
-        "boar",
-        "constrictor-snake",
-        "crocodile",
-        "dire-wolf",
-        "elk",
-        "giant-goat",
-        "giant-sea-horse",
-        "giant-wasp",
-        "hyena",
-        "jackal",
-        "leopard",
-        "octopus",
-        "panther",
-        "pteranodon",
-        "quipper",
-        "reef-shark",
-        "giant-spider",
-        "vulture",
-        "warhorse",
-        "wolf",
+        "ape", "black-bear", "boar", "constrictor-snake", "crocodile",
+        "dire-wolf", "elk", "giant-goat", "giant-sea-horse", "giant-wasp",
+        "hyena", "jackal", "leopard", "octopus", "panther", "pteranodon",
+        "quipper", "reef-shark", "giant-spider", "vulture", "warhorse", "wolf",
     ],
     1.0: [
-        "brown-bear",
-        "dire-wolf",
-        "giant-eagle",
-        "giant-hyena",
-        "giant-octopus",
-        "giant-spider",
-        "giant-toad",
-        "giant-vulture",
-        "lion",
-        "tiger",
+        "brown-bear", "dire-wolf", "giant-eagle", "giant-hyena",
+        "giant-octopus", "giant-spider", "giant-toad", "giant-vulture",
+        "lion", "tiger",
     ],
     2.0: [
-        "giant-constrictor-snake",
-        "giant-elk",
-        "plesiosaurus",
-        "polar-bear",
-        "rhinoceros",
-        "saber-toothed-tiger",
+        "giant-constrictor-snake", "giant-elk", "plesiosaurus",
+        "polar-bear", "rhinoceros", "saber-toothed-tiger",
     ],
     3.0: [
-        "giant-scorpion",
-        "killer-whale",
+        "giant-scorpion", "killer-whale",
     ],
     4.0: [
-        "elephant",
-        "stegosaurus",
+        "elephant", "stegosaurus",
     ],
     5.0: [
-        "brontosaurus",
-        "giant-crocodile",
-        "triceratops",
+        "brontosaurus", "giant-crocodile", "triceratops",
     ],
     6.0: [
         "mammoth",
@@ -332,26 +291,14 @@ WILD_SHAPE_FORMS_BY_CR: dict[float, list[str]] = {
 
 #: Bestias con nado (CR ≤ 1 para nivel 5+, CR ≤ 2 para nivel 8+)
 WILD_SHAPE_SWIM_FORMS: set[str] = {
-    "crocodile",
-    "giant-sea-horse",
-    "octopus",
-    "quipper",
-    "reef-shark",
-    "giant-octopus",
-    "giant-toad",
-    "plesiosaurus",
-    "polar-bear",
-    "killer-whale",
-    "giant-crocodile",
+    "crocodile", "giant-sea-horse", "octopus", "quipper", "reef-shark",
+    "giant-octopus", "giant-toad", "plesiosaurus", "polar-bear",
+    "killer-whale", "giant-crocodile",
 }
 
 #: Bestias con vuelo (CR ≤ 1 para nivel 8+)
 WILD_SHAPE_FLY_FORMS: set[str] = {
-    "hawk",
-    "pteranodon",
-    "giant-eagle",
-    "giant-vulture",
-    "vulture",
+    "hawk", "pteranodon", "giant-eagle", "giant-vulture", "vulture",
 }
 
 
@@ -359,7 +306,6 @@ WILD_SHAPE_FLY_FORMS: set[str] = {
 # CIRCLE OF THE DREAMS (XGE) — Balm of the Summer Court / Hidden Paths
 # PHB 2024 levels: 3, 6, 10, 14
 # =============================================================================
-
 
 #: Balm of the Summer Court — pool de dados = nivel de druida (d6 cada uno).
 #: Gasto máximo por uso = level // 2 (redondeo abajo, mínimo 1).
@@ -403,7 +349,6 @@ SHEPHERD_TOTEM_BEAR_TEMP_HP_BASE = 5
 
 #: Mighty Summoner — PG extra por Hit Die de la criatura invocada.
 SHEPHERD_MIGHTY_SUMMONER_HP_PER_HD = 2
-
 
 #: Guardian Spirit — curación al final del turno (half druid level).
 def guardian_spirit_heal(level: int) -> int:
@@ -545,7 +490,7 @@ __all__ = [
     "WILDFIRE_SPIRIT_AC",
     "WILDFIRE_SPIRIT_DURATION_ROUNDS",
     "WILDFIRE_SPIRIT_SUMMON_RANGE",
-    "WILDFIRE_SPIRIT_BLAST_RADIUS",
+    "WILDING_SPIRIT_BLAST_RADIUS",
     "WILDFIRE_SPIRIT_BLAST_DAMAGE",
     "ENHANCED_BOND_DIE",
     "CAUTERIZING_FLAME_DAMAGE",

@@ -4,21 +4,18 @@ Nivel 17: Arcane Trickster con Spellcasting (wizard, INT), Mage Hand Legerdemain
 Magical Ambush (desventaja save vs spells), Versatile Trickster (Mage Hand distraction),
 Spell Thief (reaction, steal spell, use it).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
+from dnd_sim import apply_class, apply_arcane_trickster
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 SPELLS = FIXTURES / "spells"
@@ -26,15 +23,13 @@ SPELLS = FIXTURES / "spells"
 
 def _lista():
     """Carga la lista de hechizos desde fixtures locales (mismo método que tests regulares)."""
-    from dnd_sim import Spellcasting
     from dnd_sim.data.spell_parser import parse_spell
     from dnd_sim.rules.spells import hechizo_soportado
-
+    from dnd_sim import Spellcasting
     out = []
     for ruta in sorted(SPELLS.glob("*.json")):
-        spell = parse_spell(
-            json.loads(ruta.read_text(encoding="utf-8")), "AT", Spellcasting(level=5)
-        )
+        spell = parse_spell(json.loads(ruta.read_text(encoding="utf-8")),
+                            "AT", Spellcasting(level=5))
         if spell is not None and hechizo_soportado(spell):
             out.append(spell)
     return out
@@ -42,6 +37,7 @@ def _lista():
 
 def _pj_arcane_trickster_17():
     """Crea Arcane Trickster nivel 17 con todo configurado (usa hechizos del pool)."""
+    from dnd_sim import PlayerCharacter, Abilities, Attack, apply_class
     pj = PlayerCharacter(
         name="ArcaneTrickster",
         max_hp=200,
@@ -50,34 +46,12 @@ def _pj_arcane_trickster_17():
         proficiency=6,
         abilities=Abilities(str=10, dex=18, con=16, int=18, wis=14, cha=16),
         attacks=[
-            Attack(
-                "Daga",
-                "1d4",
-                "dex",
-                "melee",
-                properties={"finesse", "light"},
-                attack_bonus=9,
-                damage_bonus=4,
-            ),
-            Attack(
-                "Daga",
-                "1d4",
-                "dex",
-                "ranged",
-                properties={"finesse", "light", "thrown"},
-                attack_bonus=9,
-                damage_bonus=4,
-            ),
-        ],
+            Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}, attack_bonus=9, damage_bonus=4),
+            Attack("Daga", "1d4", "dex", "ranged", properties={"finesse", "light", "thrown"}, attack_bonus=9, damage_bonus=4),
+        ]
     )
-    apply_class(
-        pj,
-        "rogue",
-        "arcane_trickster",
-        skills=("stealth", "sleight_of_hand"),
-        level=17,
-        lista=_lista(),
-    )
+    apply_class(pj, "rogue", "arcane_trickster", skills=("stealth", "sleight_of_hand"), level=17,
+                lista=_lista())
     return pj
 
 

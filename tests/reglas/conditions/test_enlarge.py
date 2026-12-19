@@ -1,4 +1,4 @@
-"""Enlarge del duergar y hechizo Enlarge/Reduce (estado compartido).
+﻿"""Enlarge del duergar y hechizo Enlarge/Reduce (estado compartido).
 
 Ambos comparten la condición ``ENLARGED`` (ventaja en pruebas y
 salvaciones de Fuerza) y la misma máquina de estado
@@ -11,20 +11,21 @@ salvaciones de Fuerza) y la misma máquina de estado
 
 Todas las fichas salen de fixtures reales de la API.
 """
-
 import json
 import random
 from pathlib import Path
 
-from dnd_sim.core.dice import doblar_dados
-from dnd_sim.data.loader import load_monster
-from dnd_sim.data.spell_parser import build_spell_actions, parse_spell
-from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.attack import Attack
+from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.combatant import Monster
 from dnd_sim.rules.conditions import Condition, apply_condition, end_turn
+from dnd_sim.data.loader import load_monster
+from dnd_sim.data.spell_parser import build_spell_actions, parse_spell
+from dnd_sim.core.dice import doblar_dados
 from dnd_sim.rules.roll_modifiers import check_modifiers, save_modifiers
-from dnd_sim.rules.spells import SpellAction, Spellcasting, SpellStateAction, spell_action
+from dnd_sim.rules.spells import (
+    SpellAction, SpellStateAction, Spellcasting, spell_action
+)
 from dnd_sim.rules.usage import UsageKind
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
@@ -32,7 +33,6 @@ SPELLS = FIXTURES / "spells"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -48,7 +48,7 @@ def _duergar(monkeypatch) -> Monster:
     return load_monster("duergar")
 
 
-from helpers import pj_con_espada as _pj  # noqa: E402
+from helpers import pj_con_espada as _pj
 
 
 def _ogro(monkeypatch) -> Monster:
@@ -57,7 +57,7 @@ def _ogro(monkeypatch) -> Monster:
     return load_monster("ogre")
 
 
-from helpers import ctx_3 as _ctx  # noqa: E402
+from helpers import ctx_3 as _ctx
 
 
 def _accion(m, nombre):
@@ -70,7 +70,6 @@ def _ataque(m, nombre):
 
 def _spy_roll_dice(monkeypatch) -> list:
     import dnd_sim.engine.combat.attack as combat
-
     llamadas = []
     original = combat.roll_dice
 
@@ -84,13 +83,12 @@ def _spy_roll_dice(monkeypatch) -> list:
 
 # --- Carga del duergar ------------------------------------------------------ #
 
-
 def test_el_duergar_carga_su_enlarge_como_accion_de_estado(monkeypatch):
     duergar = _duergar(monkeypatch)
     enlarge = _accion(duergar, "Enlarge")
     assert isinstance(enlarge, SpellStateAction)
     assert enlarge.effect.condition is Condition.ENLARGED
-    assert enlarge.effect.duration_rounds == 10  # 1 minuto
+    assert enlarge.effect.duration_rounds == 10   # 1 minuto
     assert enlarge.effect.target == "self"
     assert enlarge.usage.kind is UsageKind.PER_DAY
     assert enlarge.usage.uses_left == 1
@@ -114,11 +112,11 @@ def test_solo_el_duergar_con_enlarge_declara_variante(monkeypatch):
     data = _datos("ogre")
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     ogro = load_monster("ogre")
-    assert all(getattr(a, "enlarged_damage", None) is None for a in ogro.attacks)
+    assert all(getattr(a, "enlarged_damage", None) is None
+               for a in ogro.attacks)
 
 
 # --- El estado ENLARGED ----------------------------------------------------- #
-
 
 def test_enlarge_aplica_el_estado_durante_10_rondas(monkeypatch):
     duergar = _duergar(monkeypatch)
@@ -126,9 +124,10 @@ def test_enlarge_aplica_el_estado_durante_10_rondas(monkeypatch):
     ctx = _ctx(duergar, [duergar, objetivo])
     _accion(duergar, "Enlarge").execute(ctx)
     assert duergar.conditions.has(Condition.ENLARGED)
-    instancia = next(i for i in duergar.conditions.instances if i.condition is Condition.ENLARGED)
+    instancia = next(i for i in duergar.conditions.instances
+                     if i.condition is Condition.ENLARGED)
     assert instancia.remaining_rounds == 10
-    assert any("queda agrandado" in linea for linea in ctx.log)
+    assert any("queda agrandado" in l for l in ctx.log)
 
 
 def test_el_estado_caduca_tras_10_rondas(monkeypatch):
@@ -152,14 +151,14 @@ def test_agrandado_da_ventaja_en_pruebas_y_salvaciones_de_fuerza():
 
 # --- Daño agrandado --------------------------------------------------------- #
 
-
 def test_el_duergar_agrandado_tira_sus_dados_duplicados(monkeypatch):
     duergar = _duergar(monkeypatch)
     objetivo = _pj()
     ctx = _ctx(duergar, [duergar, objetivo])
     apply_condition(duergar, Condition.ENLARGED, ctx, duration_rounds=10)
     llamadas = _spy_roll_dice(monkeypatch)
-    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"), random.Random(5), ctx.log, ctx=ctx)
+    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
+                random.Random(5), ctx.log, ctx=ctx)
     assert llamadas == ["2d8+2"], "debe usar la variante de la ficha"
     assert "1d4" not in llamadas
 
@@ -169,11 +168,13 @@ def test_sin_agrandar_tira_los_dados_normales(monkeypatch):
     objetivo = _pj()
     ctx = _ctx(duergar, [duergar, objetivo])
     llamadas = _spy_roll_dice(monkeypatch)
-    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"), random.Random(5), ctx.log, ctx=ctx)
+    attack_roll(duergar, objetivo, _ataque(duergar, "War Pick"),
+                random.Random(5), ctx.log, ctx=ctx)
     assert llamadas == ["1d8+2"]
 
 
-def test_un_arma_gana_1d4_si_el_lanzador_fue_agrandado_por_el_hechizo(monkeypatch):
+def test_un_arma_gana_1d4_si_el_lanzador_fue_agrandado_por_el_hechizo(
+        monkeypatch):
     pj = _pj()
     enemigo = _ogro(monkeypatch)
     ctx = _ctx(pj, [pj, enemigo])
@@ -190,13 +191,13 @@ def test_los_ataques_de_hechizo_no_reciben_el_1d4(monkeypatch):
     ctx = _ctx(pj, [pj, enemigo])
     apply_condition(pj, Condition.ENLARGED, ctx, duration_rounds=10)
     llamadas = _spy_roll_dice(monkeypatch)
-    hechizo = Attack(name="Dardo mágico", damage="1d4", ability="int", attack_bonus=6)
+    hechizo = Attack(name="Dardo mágico", damage="1d4", ability="int",
+                     attack_bonus=6)
     attack_roll(pj, enemigo, hechizo, random.Random(5), ctx.log, ctx=ctx)
     assert llamadas == ["1d4"]
 
 
 # --- El hechizo Enlarge/Reduce ---------------------------------------------- #
-
 
 def test_el_hechizo_enlarge_es_un_estado_self():
     spell = parse_spell(_spell_data("enlarge-reduce"), "Test")
@@ -204,7 +205,8 @@ def test_el_hechizo_enlarge_es_un_estado_self():
     assert spell.state.condition is Condition.ENLARGED
     assert spell.state.duration_rounds == 10
     assert spell.state.target == "self"
-    accion = spell_action(spell, Spellcasting(level=5, ability="int", attack_bonus=6, save_dc=14))
+    accion = spell_action(spell, Spellcasting(level=5, ability="int",
+                                              attack_bonus=6, save_dc=14))
     assert isinstance(accion, SpellAction)
     assert isinstance(accion.effect, SpellStateAction)
     assert accion.concentration is True
@@ -212,7 +214,8 @@ def test_el_hechizo_enlarge_es_un_estado_self():
 
 def test_lanzar_el_hechizo_agranda_al_lanzador():
     spell = parse_spell(_spell_data("enlarge-reduce"), "Test")
-    accion = spell_action(spell, Spellcasting(level=5, ability="int", attack_bonus=6, save_dc=14))
+    accion = spell_action(spell, Spellcasting(level=5, ability="int",
+                                              attack_bonus=6, save_dc=14))
     lanzador = _pj(name="Lanzador")
     objetivo = _pj(name="Objetivo")
     ctx = _ctx(lanzador, [lanzador, objetivo])
@@ -225,25 +228,19 @@ def test_un_lanzador_carga_el_hechizo_con_su_uso_propio():
     data = {
         "name": "Lanzador",
         "proficiency_bonus": 4,
-        "actions": [
-            {
-                "name": "Spellcasting",
-                "spellcasting": {
-                    "ability": {"index": "int"},
-                    "dc": 13,
-                    "spells": [
-                        {
-                            "name": "Enlarge/Reduce",
-                            "level": 2,
+        "actions": [{
+            "name": "Spellcasting",
+            "spellcasting": {
+                "ability": {"index": "int"},
+                "dc": 13,
+                "spells": [{"name": "Enlarge/Reduce", "level": 2,
                             "url": "/api/2024/spells/enlarge-reduce",
-                            "usage": {"type": "per day", "times": 3},
-                        }
-                    ],
-                },
-            }
-        ],
+                            "usage": {"type": "per day", "times": 3}}],
+            },
+        }],
     }
-    acciones = build_spell_actions(data, "Test", get_spell=lambda indice, **k: _spell_data(indice))
+    acciones = build_spell_actions(
+        data, "Test", get_spell=lambda indice, **k: _spell_data(indice))
     assert len(acciones) == 1
     assert acciones[0].name == "Enlarge/Reduce"
     assert acciones[0].usage.uses_left == 3
@@ -252,12 +249,11 @@ def test_un_lanzador_carga_el_hechizo_con_su_uso_propio():
 
 # --- Integración con el motor ----------------------------------------------- #
 
-
 def test_un_combate_completo_con_duergar(monkeypatch):
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
     duergar = _duergar(monkeypatch)
     pjs = [_pj(name="A"), _pj(name="B")]
-    res = run_combat([*pjs, duergar], random.Random(2), verbose=True, max_rounds=20)
-    assert any("queda agrandado" in linea for linea in res.log), (
+    res = run_combat([*pjs, duergar], random.Random(2), verbose=True,
+                     max_rounds=20)
+    assert any("queda agrandado" in l for l in res.log), \
         "el duergar debe poder agrandarse en combate"
-    )

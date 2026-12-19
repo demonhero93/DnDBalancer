@@ -7,7 +7,6 @@ from ..shared import clamp, extra_attacks_standard
 MIN_LEVEL = 1
 MAX_LEVEL = 20
 
-
 def rage_uses(level: int) -> int:
     """Usos de Furia (Rage) por descanso según el nivel (tabla PHB 2024)."""
     lvl = clamp(level)
@@ -35,7 +34,6 @@ def rage_damage(level: int) -> int:
 def extra_attacks_for(level: int) -> int:
     """Golpes de la acción Atacar (1 en niveles 1-4, 2 desde el 5)."""
     return extra_attacks_standard(level)
-
 
 #: Nivel en el que el bárbaro gana cada feature (PHB 2024, vía API).
 #: Solo documentación/paridad: la simulación consulta el ``level`` directo.

@@ -5,7 +5,6 @@ Separadas de :mod:`features` para no engordar el módulo de la clase.
 La elegibilidad no consume RNG salvo el ``pick`` «no»/«sí» de uso
 opcional; sin datos, sin consulta ni azar.
 """
-
 from __future__ import annotations
 
 from typing import Any
@@ -13,6 +12,7 @@ from typing import Any
 from ....core.log import log_line as _log_line
 from ....core.randomness import pick
 from ....model.actions import ActionType, CombatAction
+from ...conditions import Condition, apply_condition
 from .features import _rasgo
 
 
@@ -58,14 +58,11 @@ class MartialArtsBonusAction(CombatAction):
         target = pick(rng, enemies)
         # Golpe sin armas: damage="1d1" (el daño real viene de
         # extra_attack_damage en MonkFeatures que usa el dado AM)
-        golpe = Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        )
-        _log_line(context, f"{actor.name} usa Golpe sin Armas Adicional contra {target.name}")
+        golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                       damage_type="bludgeoning",
+                       properties={"finesse"})
+        _log_line(context, f"{actor.name} usa Golpe sin Armas Adicional "
+                           f"contra {target.name}")
         attack_roll(actor, target, golpe, rng, context.log, ctx=context)
 
 
@@ -165,27 +162,20 @@ class FlurryOfBlowsAction(CombatAction):
 
                 rasgo.focus_points_current -= cost_modifier
                 rasgo.flurry_used_this_turn = True
-                _log_line(
-                    context,
-                    f"{actor.name} usa Flurry of Blows "
-                    f"(variante Frenzy: {max_attacks} golpes, "
-                    f"PF restantes: {rasgo.focus_points_current})",
-                )
+                _log_line(context, f"{actor.name} usa Flurry of Blows "
+                                   f"(variante Frenzy: {max_attacks} golpes, "
+                                   f"PF restantes: {rasgo.focus_points_current})")
 
                 pool = list(enemies_pool)
-                for _i in range(max_attacks):
+                for i in range(max_attacks):
                     if not pool:
                         break
                     target = pick(rng, pool)
                     if distinct:
                         pool.remove(target)
-                    golpe = Attack(
-                        "Golpe sin armas",
-                        "1d1",
-                        ability="dex",
-                        damage_type="bludgeoning",
-                        properties={"finesse"},
-                    )
+                    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                                   damage_type="bludgeoning",
+                                   properties={"finesse"})
                     attack_roll(actor, target, golpe, rng, context.log, ctx=context)
                 return
 
@@ -194,26 +184,23 @@ class FlurryOfBlowsAction(CombatAction):
             # "healing_costs_pf", "uses_flurry_healing_harm"
             if variant.get("allow_healing_substitution"):
                 max_subs = variant.get("max_healing_substitutions", 1)
-                variant.get("healing_costs_pf", False)
-                variant.get("uses_flurry_healing_harm", False)
+                healing_costs_pf = variant.get("healing_costs_pf", False)
+                uses_flurry_hh = variant.get("uses_flurry_healing_harm", False)
 
                 rasgo.focus_points_current -= cost_modifier
                 rasgo.flurry_used_this_turn = True
 
                 num_golpes = 3 if rasgo.heightened_focus else 2
 
-                _log_line(
-                    context,
-                    f"{actor.name} usa Flurry of Blows "
-                    f"(variante Mercy: {num_golpes} huecos, "
-                    f"máx {max_subs} curaciones, "
-                    f"PF restantes: {rasgo.focus_points_current})",
-                )
+                _log_line(context, f"{actor.name} usa Flurry of Blows "
+                                   f"(variante Mercy: {num_golpes} huecos, "
+                                   f"máx {max_subs} curaciones, "
+                                   f"PF restantes: {rasgo.focus_points_current})")
 
                 # Marcar que estamos en Flurry para Open Hand Technique
                 context.in_flurry = True
                 substitutions_made = 0
-                for _i in range(num_golpes):
+                for i in range(num_golpes):
                     # Decidir: golpe normal o Hand of Healing (solo si quedan subs)
                     use_healing = False
                     if substitutions_made < max_subs:
@@ -226,8 +213,7 @@ class FlurryOfBlowsAction(CombatAction):
                     if use_healing:
                         if variant_source is not None:
                             substitutions_made = variant_source.execute_hand_of_healing_in_flurry(
-                                actor, context, rng, substitutions_made, max_subs
-                            )
+                                actor, context, rng, substitutions_made, max_subs)
                         continue
 
                     # Golpe sin armas normal
@@ -235,13 +221,9 @@ class FlurryOfBlowsAction(CombatAction):
                     if not enemies_now:
                         break
                     target = pick(rng, enemies_now)
-                    golpe = Attack(
-                        "Golpe sin armas",
-                        "1d1",
-                        ability="dex",
-                        damage_type="bludgeoning",
-                        properties={"finesse"},
-                    )
+                    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                                   damage_type="bludgeoning",
+                                   properties={"finesse"})
                     attack_roll(actor, target, golpe, rng, context.log, ctx=context)
                 context.in_flurry = False
                 return
@@ -251,28 +233,21 @@ class FlurryOfBlowsAction(CombatAction):
 
         rasgo.focus_points_current -= cost_modifier
         rasgo.flurry_used_this_turn = True
-        _log_line(
-            context,
-            f"{actor.name} usa Flurry of Blows "
-            f"({num_golpes} golpes, PF restantes: "
-            f"{rasgo.focus_points_current})",
-        )
+        _log_line(context, f"{actor.name} usa Flurry of Blows "
+                           f"({num_golpes} golpes, PF restantes: "
+                           f"{rasgo.focus_points_current})")
 
         # Marcar que estamos en Flurry para Open Hand Technique
         context.in_flurry = True
         # Cada golpe es un ataque normal (puede activar Stunning Strike)
-        for _i in range(num_golpes):
+        for i in range(num_golpes):
             enemies = valid_targets(actor, ctx=context)
             if not enemies:
                 break
             target = pick(rng, enemies)
-            golpe = Attack(
-                "Golpe sin armas",
-                "1d1",
-                ability="dex",
-                damage_type="bludgeoning",
-                properties={"finesse"},
-            )
+            golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                           damage_type="bludgeoning",
+                           properties={"finesse"})
             attack_roll(actor, target, golpe, rng, context.log, ctx=context)
         context.in_flurry = False
 
@@ -334,26 +309,19 @@ class PatientDefenseAction(CombatAction):
         temp_hp_ganados = 0
         if rasgo.heightened_focus:
             from ....core.classes import martial_arts_die
-
             die_str = martial_arts_die(rasgo.level)  # "1d8", "1d10", etc.
-            die_sides = int(die_str.split("d")[-1])
+            die_sides = int(die_str.split('d')[-1])
             roll1 = int(roll_dice(f"1d{die_sides}", rng))
             roll2 = int(roll_dice(f"1d{die_sides}", rng))
             temp_hp_ganados = roll1 + roll2
             actual = int(getattr(actor, "temp_hp", 0) or 0)
             actor.temp_hp = max(actual, temp_hp_ganados)
-            _log_line(
-                context,
-                f"{actor.name} usa Patient Defense: "
-                f"Dodge + {temp_hp_ganados} PG temporales "
-                f"(PF restantes: {rasgo.focus_points_current})",
-            )
+            _log_line(context, f"{actor.name} usa Patient Defense: "
+                               f"Dodge + {temp_hp_ganados} PG temporales "
+                               f"(PF restantes: {rasgo.focus_points_current})")
         else:
-            _log_line(
-                context,
-                f"{actor.name} usa Patient Defense: "
-                f"Dodge (PF restantes: {rasgo.focus_points_current})",
-            )
+            _log_line(context, f"{actor.name} usa Patient Defense: "
+                               f"Dodge (PF restantes: {rasgo.focus_points_current})")
 
 
 def _contexto(args, kwargs):
@@ -363,4 +331,5 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-__all__ = ["MartialArtsBonusAction", "FlurryOfBlowsAction", "PatientDefenseAction"]
+__all__ = ["MartialArtsBonusAction", "FlurryOfBlowsAction",
+           "PatientDefenseAction"]

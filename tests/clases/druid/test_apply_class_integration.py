@@ -1,30 +1,22 @@
 """Tests de integración: apply_class con subclases de Druida (patrón Fighter Samurai)."""
-
 from __future__ import annotations
 
 import random
 
 import pytest
+
 from dnd_sim import Abilities, Attack, PlayerCharacter, apply_class
 from dnd_sim.rules.classes import DRUID_CLASS
 from dnd_sim.rules.classes.druid.features import DruidFeatures
 from dnd_sim.rules.classes.druid.subclasses import (
-    DreamsFeatures,
-    LandFeatures,
-    MoonFeatures,
-    SeaFeatures,
-    ShepherdFeatures,
-    SporesFeatures,
-    StarsFeatures,
-    WildfireFeatures,
-    apply_dreams,
-    apply_land,
-    apply_moon,
-    apply_sea,
-    apply_shepherd,
-    apply_spores,
-    apply_stars,
-    apply_wildfire,
+    LandFeatures, apply_land,
+    MoonFeatures, apply_moon,
+    SeaFeatures, apply_sea,
+    StarsFeatures, apply_stars,
+    SporesFeatures, apply_spores,
+    DreamsFeatures, apply_dreams,
+    ShepherdFeatures, apply_shepherd,
+    WildfireFeatures, apply_wildfire,
 )
 
 
@@ -56,36 +48,27 @@ _SUBCLASS_KWARGS = {
 }
 
 
-@pytest.mark.parametrize(
-    "subclass_name,apply_fn,FeatureClass",
-    [
-        ("land", apply_land, LandFeatures),
-        ("moon", apply_moon, MoonFeatures),
-        ("sea", apply_sea, SeaFeatures),
-        ("stars", apply_stars, StarsFeatures),
-        ("spores", apply_spores, SporesFeatures),
-        ("dreams", apply_dreams, DreamsFeatures),
-        ("shepherd", apply_shepherd, ShepherdFeatures),
-        ("wildfire", apply_wildfire, WildfireFeatures),
-    ],
-)
+@pytest.mark.parametrize("subclass_name,apply_fn,FeatureClass", [
+    ("land", apply_land, LandFeatures),
+    ("moon", apply_moon, MoonFeatures),
+    ("sea", apply_sea, SeaFeatures),
+    ("stars", apply_stars, StarsFeatures),
+    ("spores", apply_spores, SporesFeatures),
+    ("dreams", apply_dreams, DreamsFeatures),
+    ("shepherd", apply_shepherd, ShepherdFeatures),
+    ("wildfire", apply_wildfire, WildfireFeatures),
+])
 def test_apply_class_y_apply_subclass_son_equivalentes(subclass_name, apply_fn, FeatureClass):
     """apply_class(pj, 'druid', subclass_name=...) == apply_druid + apply_<subclass>."""
     from dnd_sim.rules.classes.druid import apply_druid
 
-    random.Random(0)
+    rng = random.Random(0)
     extra_kwargs = _SUBCLASS_KWARGS[subclass_name]
 
     # Vía apply_class
     pj_a = _pj_druid_base(5)
-    apply_class(
-        pj_a,
-        "druid",
-        subclass_name=subclass_name,
-        level=5,
-        skills=("medicine", "nature"),
-        **extra_kwargs,
-    )
+    apply_class(pj_a, "druid", subclass_name=subclass_name, level=5,
+                skills=("medicine", "nature"), **extra_kwargs)
 
     # Vía apply_druid + apply_<subclass>
     pj_b = _pj_druid_base(5)
@@ -96,15 +79,13 @@ def test_apply_class_y_apply_subclass_son_equivalentes(subclass_name, apply_fn, 
     base_a = next(t for t in pj_a.traits if isinstance(t, DruidFeatures))
     base_b = next(t for t in pj_b.traits if isinstance(t, DruidFeatures))
     assert (base_a.name, base_a.level, base_a.wild_shape_uses_max) == (
-        base_b.name,
-        base_b.level,
-        base_b.wild_shape_uses_max,
-    )
+        base_b.name, base_b.level, base_b.wild_shape_uses_max)
 
     # Comparar subclase
     sub_a = next(t for t in pj_a.traits if isinstance(t, FeatureClass))
     sub_b = next(t for t in pj_b.traits if isinstance(t, FeatureClass))
-    assert (sub_a.name, sub_a.level, sub_a.circle) == (sub_b.name, sub_b.level, sub_b.circle)
+    assert (sub_a.name, sub_a.level, sub_a.circle) == (
+        sub_b.name, sub_b.level, sub_b.circle)
 
     # Comparar skills
     assert set(pj_a.skill_proficiencies) == set(pj_b.skill_proficiencies)
@@ -121,39 +102,18 @@ def test_apply_class_druid_subclase_registrada_en_tabla():
 
 def test_apply_class_druid_exige_nivel_minimo_subclase():
     """apply_class falla si nivel < 3 para cualquier subclase."""
-    for subclass_name in [
-        "land",
-        "moon",
-        "sea",
-        "stars",
-        "spores",
-        "dreams",
-        "shepherd",
-        "wildfire",
-    ]:
+    for subclass_name in ["land", "moon", "sea", "stars", "spores", "dreams", "shepherd", "wildfire"]:
         pj = _pj_druid_base(2)
         with pytest.raises(ValueError, match="requiere nivel >= 3"):
-            apply_class(
-                pj,
-                "druid",
-                subclass_name=subclass_name,
-                level=2,
-                skills=("medicine", "nature"),
-                **_SUBCLASS_KWARGS[subclass_name],
-            )
+            apply_class(pj, "druid", subclass_name=subclass_name, level=2,
+                        skills=("medicine", "nature"), **_SUBCLASS_KWARGS[subclass_name])
 
 
 def test_apply_subclass_directamente_exige_clase_base():
     """apply_<subclass> directo falla si no se aplicó la clase base (DruidFeatures)."""
     from dnd_sim import PlayerCharacter as PC
-
-    pj = PC(
-        name="NoDruid",
-        max_hp=10,
-        ac=10,
-        level=5,
-        abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
-    )
+    pj = PC(name="NoDruid", max_hp=10, ac=10, level=5,
+            abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10))
     # apply_land directo (sin apply_druid antes) debe fallar
     with pytest.raises(ValueError, match="requiere DruidFeatures base"):
         apply_land(pj, level=5, lista=[])
@@ -163,10 +123,11 @@ def test_apply_class_druid_aplica_clase_y_subclase():
     """apply_class aplica la clase base Y la subclase en una llamada."""
     from dnd_sim.rules.classes.druid.features import DruidFeatures
     from dnd_sim.rules.classes.druid.subclasses import LandFeatures
-
+    
     pj = _pj_druid_base(5)
-    apply_class(pj, "druid", subclass_name="land", level=5, skills=("medicine", "nature"), lista=[])
-
+    apply_class(pj, "druid", subclass_name="land", level=5,
+                skills=("medicine", "nature"), lista=[])
+    
     # Debe tener ambos traits
     assert any(isinstance(t, DruidFeatures) for t in pj.traits)
     assert any(isinstance(t, LandFeatures) for t in pj.traits)

@@ -5,16 +5,10 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
-
 from __future__ import annotations
 
-from typing import Any
+from ..shared import clamp, channel_divinity_uses, half_caster_prepared_spells, extra_attacks_standard
 
-from ..shared import (
-    channel_divinity_uses,
-    extra_attacks_standard,
-    half_caster_prepared_spells,
-)
 from .third_caster import (
     PALADIN_HALF_CASTER_CANTRIPS,
     PALADIN_HALF_CASTER_PREPARED,
@@ -43,7 +37,6 @@ PALADIN_SKILLS: tuple[str, ...] = (
     "persuasion",
     "religion",
 )
-
 
 #: Hechizos preparados de nivel 1+ por nivel (half caster, nivel 2+).
 def paladin_prepared_spells(level: int) -> int:
@@ -74,7 +67,6 @@ PALADIN_SPELL_SLOTS: dict[int, tuple[int, ...]] = {
     19: (4, 3, 3, 3, 2),
     20: (4, 3, 3, 3, 2),
 }
-
 
 #: Golpes de la acción Atacar del Paladín (1/2/3 en 1/5/11/20).
 def paladin_extra_attacks_for(level: int) -> int:
@@ -116,7 +108,6 @@ PALADIN_STYLES: tuple[str, ...] = (
     "Protection",
     "Two-Weapon Fighting",
 )
-
 
 #: Factory para SpellcastingDef del Paladín (half caster, CHA, lista paladin).
 def make_paladin_spellcasting_def(

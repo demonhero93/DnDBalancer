@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ....model.actions import ActionType, CombatAction, CombatContext
+from ....core.randomness import pick
+from ....model.actions import CombatAction, ActionType, AttackAction
+from ....model.actions import CombatContext
 
 
 class DivineSmiteAction(CombatAction):
@@ -76,4 +78,4 @@ def _paladin_trait(actor: Any) -> Any:
 
 
 # Import tardío para evitar circular
-from .features import PaladinFeatures  # noqa: E402
+from .features import PaladinFeatures

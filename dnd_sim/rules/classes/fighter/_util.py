@@ -4,9 +4,9 @@
 :mod:`dnd_sim.rules.classes.common`; este módulo mantiene sus nombres
 locales para las subclases del Fighter.
 """
-
 from __future__ import annotations
 
 from ..common import _TAMANOS, _de, _orden_tamano
+
 
 __all__ = ["_TAMANOS", "_de", "_orden_tamano"]

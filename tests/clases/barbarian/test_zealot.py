@@ -1,4 +1,4 @@
-"""Features de la subclase Path of the Zealot del bárbaro (PHB 2024).
+﻿"""Features de la subclase Path of the Zealot del bárbaro (PHB 2024).
 
 Cubre la tabla de rasgos, Divine Fury (pago único por turno con
 necrótico/radiante), Warrior of the Gods (reserva 4/5/6/7 y curación),
@@ -9,47 +9,47 @@ forma y Revivification), niveles inferiores, la no regresión de los
 hooks nuevos (consumo de RNG idéntico sin la subclase) y la
 reproducibilidad con semilla fija.
 """
-
 from __future__ import annotations
 
 import random
-from functools import partial
 
 import pytest
+
 from dnd_sim import (
-    RollMode,
-    SaveResult,
-    apply_barbarian,
-    apply_class,
-    attack_modifiers,
-    rage_damage,
-    saving_throw,
+    RollMode, SaveResult, apply_barbarian, apply_class,
+    attack_modifiers, rage_damage, saving_throw,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.rules.classes.barbarian import BARBARIAN_CLASS
 from dnd_sim.rules.classes.barbarian.subclasses import zealot as ze
 from dnd_sim.rules.classes.barbarian.subclasses.zealot import (
-    ZEALOT_FEATURES,
-    WarriorHealAction,
-    ZealotFeatures,
-    ZealousPresenceAction,
-    apply_zealot,
+    ZEALOT_FEATURES, WarriorHealAction, ZealotFeatures,
+    ZealousPresenceAction, apply_zealot,
 )
 from dnd_sim.rules.traits.base import HOOK_NAMES, hooks
-from helpers import aliado as _aliado_factory
-from helpers import barbaro_1 as _barbaro
-from helpers import ctx_turno as _ctx
+
+
+from functools import partial
+
 from helpers import furia_de
-from helpers import mon_1 as _mon
-from helpers import pj_1 as _pj
+from helpers import aliado as _aliado_factory
+from helpers import ctx_turno as _ctx
+from helpers import pj_1 as _pj, mon_1 as _mon, barbaro_1 as _barbaro
+
 
 _aliado = partial(_aliado_factory, perfil="sin_armas")
+
+
+
+
 
 
 def _zeal(pj, level):
     apply_barbarian(pj, level=level)
     return apply_zealot(pj, level=level)
+
+
 
 
 def _trait(pj) -> ZealotFeatures:
@@ -64,27 +64,18 @@ def _decision(valor):
         if tuple(opciones) in (("no", "si"), ("gratis", "furia")):
             return valor
         return list(opciones)[0]
-
     return espia
 
 
 def _guarda_con(total: int, success: bool):
     def stub(target, ability, dc, rng, mode=None, **kw):
-        return SaveResult(
-            ability=ability,
-            dc=dc,
-            rolls=[total],
-            bonus=0,
-            total=total,
-            success=success,
-            mode=RollMode.NORMAL,
-        )
-
+        return SaveResult(ability=ability, dc=dc, rolls=[total], bonus=0,
+                          total=total, success=success,
+                          mode=RollMode.NORMAL)
     return stub
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_zealot_features_por_nivel():
     assert ZEALOT_FEATURES == {
@@ -133,13 +124,11 @@ def test_apply_class_por_clave_aplica_zealot():
 
 # --- Divine Fury (3) ---------------------------------------------------------
 
-
 def _espiar_divine(monkeypatch):
     llamadas = []
-
     def espia(target, amount, damage_type=None, source=None, ctx=None, **kw):
-        llamadas.append({"amount": amount, "tipo": damage_type, "magical": kw.get("magical")})
-
+        llamadas.append({"amount": amount, "tipo": damage_type,
+                         "magical": kw.get("magical")})
     monkeypatch.setattr(ze, "inflict_damage", espia)
     monkeypatch.setattr(ze, "roll_dice", lambda expr, rng, crit=False: 6)
     return llamadas
@@ -151,9 +140,11 @@ def test_divine_fury_paga_1d6_mas_mitad_del_nivel(monkeypatch):
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
     mon = _mon()
-    extra = zeal.extra_attack_damage(pj, mon, AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    extra = zeal.extra_attack_damage(pj, mon, AttackRange.MELEE,
+                                     ctx=ctx, rng=ctx.rng)
     assert extra == 0  # el daño va aparte, no al paquete del golpe
-    assert llamadas == [{"amount": 6 + 5 // 2, "tipo": "necrotic", "magical": False}]
+    assert llamadas == [{"amount": 6 + 5 // 2, "tipo": "necrotic",
+                         "magical": False}]
     assert any("daño divino (necrótico)" in line for line in ctx.log)
 
 
@@ -162,7 +153,8 @@ def test_divine_fury_elige_radiante_con_pick(monkeypatch):
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[-1])
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert llamadas[0]["tipo"] == "radiante"
     assert any("daño divino (radiante)" in line for line in ctx.log)
 
@@ -172,8 +164,10 @@ def test_divine_fury_solo_paga_en_la_primera_criatura_del_turno(monkeypatch):
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
-    extra = zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
+    extra = zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE,
+                                     ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 1
     assert extra == 0
 
@@ -183,19 +177,24 @@ def test_divine_fury_se_repone_al_empezar_el_turno(monkeypatch):
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     zeal.on_turn_start(pj, ctx)
-    zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 2
 
 
 def test_divine_fury_no_paga_sin_furia(monkeypatch):
     llamadas = _espiar_divine(monkeypatch)
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     pj = _pj(5)
     zeal = _zeal(pj, 5)
     ctx = _ctx(pj, [pj])
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert llamadas == []
 
 
@@ -205,7 +204,8 @@ def test_divine_fury_no_paga_en_reacciones(monkeypatch):
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
     ctx.is_reaction = True
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert llamadas == []
 
 
@@ -216,20 +216,25 @@ def test_divine_fury_no_paga_fuera_de_su_turno(monkeypatch):
     zeal, barb, ctx = _furia(pj, 5)
     enemigo = _mon()
     ctx.actor = enemigo  # el turno es de otro
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert llamadas == []
 
 
 def test_divine_fury_no_paga_sin_rng_y_no_se_marca(monkeypatch):
     llamadas = _espiar_divine(monkeypatch)
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=None)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=None)
     assert llamadas == []
     assert zeal.divine_pagado is False  # sin pago no se marca el turno
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 1
 
 
@@ -238,7 +243,8 @@ def test_divine_fury_funciona_a_distancia(monkeypatch):
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon(), AttackRange.RANGED, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon(), AttackRange.RANGED,
+                             ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 1
 
 
@@ -247,10 +253,12 @@ def test_divine_fury_reset_limpia_el_pago(monkeypatch):
     monkeypatch.setattr(ze, "pick", lambda rng, opciones: opciones[0])
     pj = _pj(5)
     zeal, barb, ctx = _furia(pj, 5)
-    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon("A"), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     zeal.reset()
     assert zeal.divine_pagado is False
-    zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    zeal.extra_attack_damage(pj, _mon("B"), AttackRange.MELEE,
+                             ctx=ctx, rng=ctx.rng)
     assert len(llamadas) == 2
 
 
@@ -259,11 +267,9 @@ def test_divine_fury_no_se_paga_en_fallo_de_ataque(monkeypatch):
     zeal, barb, ctx = _furia(pj, 5)
     orco = _mon()
     llamadas = []
-
     def espia(*args, **kwargs):
         llamadas.append(1)
         return 0
-
     monkeypatch.setattr(zeal, "extra_attack_damage", espia)
     orco.ac = 99
     attack_roll(pj, orco, pj.attacks[0], ctx.rng, None, ctx=ctx)
@@ -274,7 +280,6 @@ def test_divine_fury_no_se_paga_en_fallo_de_ataque(monkeypatch):
 
 
 # --- Warrior of the Gods (3) -------------------------------------------------
-
 
 def _accion(pj, clase):
     return next(a for a in pj.actions if isinstance(a, clase))
@@ -338,7 +343,9 @@ def test_warrior_ejecucion_sin_dados_no_gasta_rng(monkeypatch):
     zeal = _zeal(pj, 5)
     zeal.dados_restantes = 0
     ctx = _ctx(pj, [pj])
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     _accion(pj, WarriorHealAction).execute(ctx)
     assert pj.hp == 500
 
@@ -359,18 +366,15 @@ def test_warrior_ejecucion_determinista_con_misma_semilla():
         ctx = _ctx(pj, [pj], seed=9)
         _accion(pj, WarriorHealAction).execute(ctx)
         return pj.hp, zeal.dados_restantes, list(ctx.log)
-
     assert corrida() == corrida()
 
 
 # --- Fanatical Focus (6) -----------------------------------------------------
 
-
 def _fallos(pj, level, seed=0, dc=20):
     zeal, barb, ctx = _furia(pj, level, seed)
-    sr = SaveResult(
-        ability="dex", dc=dc, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    sr = SaveResult(ability="dex", dc=dc, rolls=[1], bonus=0, total=1,
+                    success=False, mode=RollMode.NORMAL)
     return zeal, ctx, sr
 
 
@@ -391,7 +395,6 @@ def test_fanatical_repite_la_salvacion_con_bonificador_de_furia(monkeypatch):
 
 def test_fanatical_el_resultado_nuevo_sustituye_al_original(monkeypatch):
     import dnd_sim.rules.saves as saves_mod
-
     pj = _pj(6)
     zeal, ctx, sr = _fallos(pj, 6)
     monkeypatch.setattr(ze, "pick", _decision("si"))
@@ -408,7 +411,9 @@ def test_fanatical_solo_una_vez_por_furia(monkeypatch):
     monkeypatch.setattr(ze, "pick", _decision("si"))
     monkeypatch.setattr(ze, "saving_throw", _guarda_con(10, False))
     assert zeal.after_failed_save(pj, "dex", sr, ctx) is not None
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     assert zeal.after_failed_save(pj, "dex", sr, ctx) is None
 
 
@@ -427,20 +432,22 @@ def test_fanatical_no_activo_sin_furia(monkeypatch):
     pj = _pj(6)
     zeal = _zeal(pj, 6)
     ctx = _ctx(pj, [pj])
-    sr = SaveResult(
-        ability="con", dc=20, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    sr = SaveResult(ability="con", dc=20, rolls=[1], bonus=0, total=1,
+                    success=False, mode=RollMode.NORMAL)
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     assert zeal.after_failed_save(pj, "con", sr, ctx) is None
 
 
 def test_fanatical_no_se_ofrece_en_salvacion_superada(monkeypatch):
     import dnd_sim.rules.saves as saves_mod
-
     pj = _pj(6)
     zeal, ctx, sr = _fallos(pj, 6)
     sr.success = True
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     salida = saves_mod.registrar_resistencia(ctx, pj, sr)
     assert salida is sr  # el despacho ni se consulta
 
@@ -450,8 +457,8 @@ def test_fanatical_decision_negativa_no_repiten(monkeypatch):
     zeal, ctx, sr = _fallos(pj, 6)
     monkeypatch.setattr(ze, "pick", _decision("no"))
     monkeypatch.setattr(
-        ze, "saving_throw", lambda *a, **k: (_ for _ in ()).throw(AssertionError("guarda"))
-    )
+        ze, "saving_throw",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("guarda")))
     assert zeal.after_failed_save(pj, "dex", sr, ctx) is None
     assert zeal.fanatical_usado is False
 
@@ -460,12 +467,13 @@ def test_fanatical_no_se_ofrece_en_auto_fallo(monkeypatch):
     pj = _pj(6)
     zeal, ctx, sr = _fallos(pj, 6)
     sr.auto_fail = True
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     assert zeal.after_failed_save(pj, "dex", sr, ctx) is None
 
 
 # --- Zealous Presence (10) ---------------------------------------------------
-
 
 def _presencia(level=10, seed=0, aliados=True):
     pj = _pj(level)
@@ -482,18 +490,19 @@ def _presencia(level=10, seed=0, aliados=True):
 def test_presencia_da_ventaja_en_ataques_a_aliados():
     pj, zeal, orco, aliado, ctx = _presencia()
     zeal.presencia_activa = True
-    mods = attack_modifiers(aliado, orco, pj.attacks[0], AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    mods = attack_modifiers(aliado, orco, pj.attacks[0], AttackRange.MELEE,
+                            ctx=ctx, rng=ctx.rng)
     assert "Presencia ferviente" in mods.advantage_sources
 
 
 def test_presencia_no_da_ventaja_al_enemigo_ni_al_barbaro():
     pj, zeal, orco, aliado, ctx = _presencia()
     zeal.presencia_activa = True
-    enemigo = attack_modifiers(
-        orco, aliado or pj, pj.attacks[0], AttackRange.MELEE, ctx=ctx, rng=ctx.rng
-    )
+    enemigo = attack_modifiers(orco, aliado or pj, pj.attacks[0],
+                               AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
     assert "Presencia ferviente" not in enemigo.advantage_sources
-    propio = attack_modifiers(pj, orco, pj.attacks[0], AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    propio = attack_modifiers(pj, orco, pj.attacks[0], AttackRange.MELEE,
+                              ctx=ctx, rng=ctx.rng)
     assert "Presencia ferviente" not in propio.advantage_sources
 
 
@@ -571,12 +580,12 @@ def test_presencia_con_cobertura_uno_no_consume_rng():
     pj, zeal, orco, aliado, ctx = _presencia()
     zeal.presencia_activa = True
     antes = ctx.rng.getstate()
-    attack_modifiers(aliado, orco, pj.attacks[0], AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+    attack_modifiers(aliado, orco, pj.attacks[0], AttackRange.MELEE,
+                     ctx=ctx, rng=ctx.rng)
     assert ctx.rng.getstate() == antes  # cobertura 1.0: ni un draw
 
 
 # --- Rage of the Gods (14) ---------------------------------------------------
-
 
 def _forma(level=14, seed=0):
     pj = _pj(level)
@@ -589,19 +598,18 @@ def _forma(level=14, seed=0):
 
 def test_forma_divina_concede_las_tres_resistencias(monkeypatch):
     from dnd_sim import DamageType
-
     pj, zeal, barb, ctx = _forma()
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)
     assert zeal.forma_activa is True
     assert zeal.forma_usada is True
-    assert pj.resistances == {DamageType.NECROTIC, DamageType.PSYCHIC, DamageType.RADIANT}
+    assert pj.resistances == {DamageType.NECROTIC, DamageType.PSYCHIC,
+                              DamageType.RADIANT}
     assert any("forma divina" in line for line in ctx.log)
 
 
 def test_forma_no_quita_resistencias_de_otro_origen(monkeypatch):
     from dnd_sim import DamageType
-
     pj, zeal, barb, ctx = _forma()
     pj.resistances.add(DamageType.PSYCHIC)  # ya la tenía por otro origen
     monkeypatch.setattr(ze, "pick", _decision("si"))
@@ -617,7 +625,9 @@ def test_forma_una_vez_por_combate(monkeypatch):
     pj, zeal, barb, ctx = _forma()
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
     zeal.rage_expires_round = 0
     zeal.on_rage_start(pj, ctx)
     assert zeal.forma_usada is True
@@ -626,11 +636,9 @@ def test_forma_una_vez_por_combate(monkeypatch):
 def test_forma_se_vuelve_a_ofrecer_si_dice_que_no(monkeypatch):
     pj, zeal, barb, ctx = _forma()
     llamadas = []
-
     def espia(rng, opciones):
         llamadas.append(tuple(opciones))
         return "no"
-
     monkeypatch.setattr(ze, "pick", espia)
     zeal.on_rage_start(pj, ctx)
     assert llamadas == [("no", "si")]
@@ -658,7 +666,8 @@ def test_revivification_gasta_un_uso_de_furia_y_sube_al_nivel(monkeypatch):
     furia = ze._furia_de(pj)
     assert furia.usage.available
     antes = furia.usage.uses_left
-    salida = zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(), crit=False, ctx=ctx, rng=ctx.rng)
+    salida = zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(),
+                                        crit=False, ctx=ctx, rng=ctx.rng)
     assert salida == 14
     assert furia.usage.uses_left == antes - 1  # gastó un uso de Furia
     assert zeal.revivificada is True
@@ -669,8 +678,10 @@ def test_revivification_una_sola_vez_por_forma(monkeypatch):
     pj, zeal, barb, ctx = _forma()
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)
-    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(), ctx=ctx, rng=ctx.rng) == 14
-    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(), ctx=ctx, rng=ctx.rng) is None
+    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(),
+                                      ctx=ctx, rng=ctx.rng) == 14
+    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(),
+                                      ctx=ctx, rng=ctx.rng) is None
 
 
 def test_revivificacion_sin_usos_de_furia_no_activa(monkeypatch):
@@ -680,19 +691,21 @@ def test_revivificacion_sin_usos_de_furia_no_activa(monkeypatch):
     furia = ze._furia_de(pj)
     while furia.usage.available:  # agota todos los usos de Furia
         furia.usage.spend()
-    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(), ctx=ctx, rng=ctx.rng) is None
+    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(),
+                                      ctx=ctx, rng=ctx.rng) is None
     assert zeal.revivificada is False
 
 
 def test_revivificacion_sin_forma_divina_no_activa():
     pj, zeal, barb, ctx = _forma()
     assert zeal.forma_activa is False
-    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(), ctx=ctx, rng=ctx.rng) is None
+    assert zeal.on_reduced_to_zero_hp(pj, 999, "fire", _mon(),
+                                      ctx=ctx, rng=ctx.rng) is None
 
 
-def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(monkeypatch):
+def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(
+        monkeypatch):
     import dnd_sim.rules.classes.barbarian.features as features_mod
-
     pj, zeal, barb, ctx = _forma(level=14)
     monkeypatch.setattr(ze, "pick", _decision("si"))
     zeal.on_rage_start(pj, ctx)
@@ -701,24 +714,19 @@ def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(monkeypatch):
     antes = furia.usage.uses_left
 
     def salva(*a, **k):
-        return SaveResult(
-            ability="con", dc=15, rolls=[20], bonus=0, total=20, success=True, mode=RollMode.NORMAL
-        )
-
+        return SaveResult(ability="con", dc=15, rolls=[20], bonus=0,
+                          total=20, success=True, mode=RollMode.NORMAL)
     monkeypatch.setattr(features_mod, "saving_throw", salva)
     pj.hp = 10
     from dnd_sim import inflict_damage
-
     inflict_damage(pj, 999, "fire", source=orco, ctx=ctx, rng=ctx.rng)
     assert pj.hp == 28  # 2 * nivel
     assert furia.usage.uses_left == antes
     assert zeal.revivificada is False
 
     def falla(*a, **k):
-        return SaveResult(
-            ability="con", dc=15, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-        )
-
+        return SaveResult(ability="con", dc=15, rolls=[1], bonus=0,
+                          total=1, success=False, mode=RollMode.NORMAL)
     monkeypatch.setattr(features_mod, "saving_throw", falla)
     pj.hp = 10
     zeal.revivificada = False
@@ -730,17 +738,17 @@ def test_revivificacion_no_roba_el_gasto_de_furia_inaguantable(monkeypatch):
 
 # --- Niveles inferiores y no regresión --------------------------------------
 
-
 def test_nivel_3_no_recibe_rasgos_superiores(monkeypatch):
     pj = _pj(3)
     zeal = _zeal(pj, 3)
     ctx = _ctx(pj, [pj])
     barb = _barbaro(pj)
     barb.activate(1)
-    monkeypatch.setattr(ze, "pick", lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
-    sr = SaveResult(
-        ability="con", dc=20, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    monkeypatch.setattr(
+        ze, "pick",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("pick")))
+    sr = SaveResult(ability="con", dc=20, rolls=[1], bonus=0, total=1,
+                    success=False, mode=RollMode.NORMAL)
     assert zeal.after_failed_save(pj, "con", sr, ctx) is None
     zeal.on_rage_start(pj, ctx)
     assert zeal.forma_activa is False
@@ -767,30 +775,27 @@ def test_hooks_nuevos_sin_subclase_no_despachan_ni_consumen_rng():
 
 def test_after_failed_save_sin_zealot_devuelve_el_mismo_resultado():
     import dnd_sim.rules.saves as saves_mod
-
     pj = _pj(5)
     apply_barbarian(pj, level=5)
     ctx = _ctx(pj, [pj])
-    sr = SaveResult(
-        ability="con", dc=20, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    sr = SaveResult(ability="con", dc=20, rolls=[1], bonus=0, total=1,
+                    success=False, mode=RollMode.NORMAL)
     salida = saves_mod.registrar_resistencia(ctx, pj, sr)
     assert salida is sr  # identidad intacta: cero cambios sin la subclase
 
 
 def test_determinismo_misma_semilla_mismos_resultados(monkeypatch):
     llamadas = []
-
     def espia(target, amount, damage_type=None, source=None, ctx=None, **kw):
         llamadas.append((amount, damage_type))
-
     monkeypatch.setattr(ze, "inflict_damage", espia)
 
     def corrida():
         llamadas.clear()
         pj = _pj(5)
         zeal, barb, ctx = _furia(pj, 5, seed=11)
-        zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE, ctx=ctx, rng=ctx.rng)
+        zeal.extra_attack_damage(pj, _mon(), AttackRange.MELEE,
+                                 ctx=ctx, rng=ctx.rng)
         return list(llamadas), list(ctx.log)
 
     assert corrida() == corrida()

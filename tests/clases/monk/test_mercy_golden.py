@@ -4,18 +4,14 @@ Nivel 17: Mercy con Implements of Mercy (medicine, herbalism, healer's kit),
 Hand of Healing (ki, cure), Hand of Harm (ki, damage), Physician's Touch (remove conditions),
 Flurry of Healing and Harm (replace Flurry, heal + damage), Hand of Ultimate Mercy (5 ki, revive).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -33,15 +29,8 @@ def _pj_mercy_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=14, int=10, wis=16, cha=14),
         attacks=[
-            Attack(
-                "Golpe sin armas",
-                "1d10",
-                "dex",
-                "melee",
-                damage_type="bludgeoning",
-                properties={"finesse"},
-            ),
-        ],
+            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
+        ]
     )
     apply_class(pj, "monk", "mercy", skills=("insight", "religion"), level=17)
     return pj

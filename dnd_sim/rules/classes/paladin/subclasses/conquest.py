@@ -27,7 +27,6 @@ Decisiones de simulación:
 - Invincible Conqueror: resistencias a todo daño, ventaja ataques, crítico 19-20,
   cheat death (save CON DC 10, 1/turno).
 """
-
 from __future__ import annotations
 
 import random
@@ -35,14 +34,17 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MAX_LEVEL,
     MIN_LEVEL,
+    MAX_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
+from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from ....spells import aplicar_lanzamiento
+from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
 from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -111,11 +113,8 @@ class ConquestFeatures(Trait):
                     if getattr(c, "conditions", None) and c.conditions.has(Condition.FRIGHTENED):
                         antes = c.hp
                         c.hp = max(0, antes - cha_mod)
-                        _log_line(
-                            ctx,
-                            f"{owner.name} Aura of Conquest: {c.name} "
-                            f"{cha_mod} psíquico (HP {c.hp}/{c.max_hp})",
-                        )
+                        _log_line(ctx, f"{owner.name} Aura of Conquest: {c.name} "
+                                       f"{cha_mod} psíquico (HP {c.hp}/{c.max_hp})")
                         if c.hp <= 0 and antes > 0:
                             apply_condition(c, Condition.UNCONSCIOUS, ctx)
 
@@ -136,16 +135,9 @@ class ConquestFeatures(Trait):
                     if ctx_round >= self.conquering_presence_ends:
                         remove_condition(target, Condition.FRIGHTENED, ctx)
                         targets_to_remove.append(target)
-                        _log_line(
-                            ctx,
-                            f"{owner.name} Conquering Presence termina en {target.name} (duración)",
-                        )
+                        _log_line(ctx, f"{owner.name} Conquering Presence termina en {target.name} (duración)")
                     else:
-                        dc = (
-                            8
-                            + owner.proficiency
-                            + getattr(owner.abilities, "mod", lambda x: 0)("cha")
-                        )
+                        dc = 8 + owner.proficiency + getattr(owner.abilities, "mod", lambda x: 0)("cha")
                         save_bonus = getattr(target.abilities, "mod", lambda x: 0)("wis")
                         save_prof = getattr(target, "save_proficiencies", set())
                         if "wis" in save_prof:
@@ -153,21 +145,14 @@ class ConquestFeatures(Trait):
                         rng = getattr(ctx, "rng", None) if ctx else None
                         if rng is None:
                             import random as _r
-
                             rng = _r.Random()
                         roll = rng.randint(1, 20) + save_bonus
                         if roll >= dc:
                             remove_condition(target, Condition.FRIGHTENED, ctx)
                             targets_to_remove.append(target)
-                            _log_line(
-                                ctx,
-                                f"{target.name} sale de Conquering Presence (save {roll} vs DC {dc})",  # noqa: E501
-                            )
+                            _log_line(ctx, f"{target.name} sale de Conquering Presence (save {roll} vs DC {dc})")
                         else:
-                            _log_line(
-                                ctx,
-                                f"{target.name} sigue frightened por Conquering Presence (save {roll} vs DC {dc})",  # noqa: E501
-                            )
+                            _log_line(ctx, f"{target.name} sigue frightened por Conquering Presence (save {roll} vs DC {dc})")
             for t in targets_to_remove:
                 self.conquering_presence_targets.remove(t)
 
@@ -182,7 +167,9 @@ class ConquestFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
+        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
+            return False
+        return True
 
     def activate_conquering_presence(self, ctx: Any, rng: Any) -> None:
         """Ejecuta Conquering Presence: criaturas 30 pies, save SAB frightened 1 min."""
@@ -217,11 +204,8 @@ class ConquestFeatures(Trait):
             ctx_round = getattr(ctx, "round", 1)
             self.conquering_presence_targets.append(c)
             self.conquering_presence_ends = ctx_round + 10 - 1
-            _log_line(
-                ctx,
-                f"{owner.name} Conquering Presence: {c.name} frightened "
-                f"(save {roll} vs DC {dc}, hasta ronda {self.conquering_presence_ends})",
-            )
+            _log_line(ctx, f"{owner.name} Conquering Presence: {c.name} frightened "
+                           f"(save {roll} vs DC {dc}, hasta ronda {self.conquering_presence_ends})")
 
     # --- Guided Strike (Channel Divinity) ---
     def can_guided_strike(self, ctx: Any, rng: Any) -> bool:
@@ -229,7 +213,9 @@ class ConquestFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
+        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
+            return False
+        return True
 
     def activate_guided_strike(self, ctx: Any, rng: Any) -> bool:
         """Activa Guided Strike: +10 al siguiente ataque (tras ver d20)."""
@@ -267,7 +253,9 @@ class ConquestFeatures(Trait):
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is not None and not hostil(target):
             return False
-        return not getattr(target, "dead", False)
+        if getattr(target, "dead", False):
+            return False
+        return True
 
     # --- Scornful Rebuke (15) ---
     def scornful_rebuke_damage(self) -> int:
@@ -286,7 +274,9 @@ class ConquestFeatures(Trait):
             return False
         if self.invincible_conqueror_used:
             return False
-        return not self.invincible_conqueror_active
+        if self.invincible_conqueror_active:
+            return False
+        return True
 
     def activate_invincible_conqueror(self, ctx: Any, rng: Any) -> bool:
         """Activa Invincible Conqueror: acción, 1 min, 1/descanso largo."""
@@ -297,11 +287,8 @@ class ConquestFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.invincible_conqueror_ends = ctx_round + 10 - 1
         owner = self.owner
-        _log_line(
-            ctx,
-            f"{owner.name} activa Invincible Conqueror "
-            f"(hasta ronda {self.invincible_conqueror_ends})",
-        )
+        _log_line(ctx, f"{owner.name} activa Invincible Conqueror "
+                       f"(hasta ronda {self.invincible_conqueror_ends})")
         return True
 
     def invincible_conqueror_resistances(self) -> tuple[str, ...]:
@@ -346,30 +333,18 @@ class ConquestFeatures(Trait):
 
         if roll >= dc:
             owner.hp = 1
-            _log_line(
-                ctx,
-                f"{owner.name} Invincible Conqueror cheat death: "
-                f"save CON {roll} vs DC {dc}, cae a 1 PG",
-            )
+            _log_line(ctx, f"{owner.name} Invincible Conqueror cheat death: "
+                           f"save CON {roll} vs DC {dc}, cae a 1 PG")
             remove_condition(owner, Condition.UNCONSCIOUS, ctx)
             return True
         else:
-            _log_line(
-                ctx,
-                f"{owner.name} Invincible Conqueror cheat death falla: save CON {roll} vs DC {dc}",
-            )
+            _log_line(ctx, f"{owner.name} Invincible Conqueror cheat death falla: "
+                           f"save CON {roll} vs DC {dc}")
             return False
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Guided Strike +10; Invincible Conqueror ventaja + crítico 19-20."""
         owner = self.owner
         if owner is None:
@@ -385,9 +360,9 @@ class ConquestFeatures(Trait):
             mods.advantage = True
             mods.crit_range = min(getattr(mods, "crit_range", 20), 19)
 
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Invincible Conqueror: resistencia a TODO daño; cheat death."""
         owner = self.owner
         if owner is None:
@@ -396,18 +371,16 @@ class ConquestFeatures(Trait):
         # Invincible Conqueror: resistencia a TODO daño
         if self.invincible_conqueror_active and target is owner:
             # Cheat death: si daño reduciría a 0
-            if self.can_cheat_death(amount) and self.apply_cheat_death(
-                ctx, getattr(ctx, "rng", None)
-            ):
-                return 0  # Daño anulado (cae a 1 PG via cheat death)
+            if self.can_cheat_death(amount):
+                if self.apply_cheat_death(ctx, getattr(ctx, "rng", None)):
+                    return 0  # Daño anulado (cae a 1 PG via cheat death)
             return amount // 2  # Resistencia a todo
 
         return None
 
 
-def apply_conquest(
-    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
-) -> ConquestFeatures:
+def apply_conquest(pj: Any, level: int | None = None,
+                   lista: Any = None, rng: Any = None) -> ConquestFeatures:
     """Aplica el Juramento de la Conquista al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -438,15 +411,11 @@ def apply_conquest(
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(
-        rasgo_base,
-        trait,
-        {
-            "modify_attack_modifiers": "accumulate",
-            "modify_incoming_damage": "modify",
-            "on_turn_start": "chain",
-        },
-    )
+    _encadenar_hooks(rasgo_base, trait, {
+        "modify_attack_modifiers": "accumulate",
+        "modify_incoming_damage": "modify",
+        "on_turn_start": "chain",
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

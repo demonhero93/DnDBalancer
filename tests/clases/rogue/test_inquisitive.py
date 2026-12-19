@@ -1,8 +1,8 @@
 """Alta y datos sin efecto de la subclase Inquisitive (XGE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_rogue
 from dnd_sim.core.classes import eye_for_weakness_dice, unerring_eye_uses
 from dnd_sim.rules.classes import apply_class
@@ -11,6 +11,7 @@ from dnd_sim.rules.classes.rogue.subclasses import (
     apply_assassin,
     apply_inquisitive,
 )
+
 from helpers import RngExplota, pj_picaro
 
 

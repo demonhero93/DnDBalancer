@@ -3,23 +3,25 @@
 Cubre: registro, nivel 3 (Touch of Death), nivel 6 (Hour of Reaping),
 nivel 11 (Mastery of Death), nivel 17 (Touch of the Long Death).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import LongDeathFeatures, MonkFeatures, apply_class, apply_monk
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, LongDeathFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.long_death import (
+    TOUCH_OF_DEATH_LEVEL,
+    HOUR_OF_REAPING_LEVEL,
+    MASTERY_OF_DEATH_LEVEL,
+    TOUCH_OF_THE_LONG_DEATH_LEVEL,
     LongDeathFeatures as LdFeatures,
-)
-from dnd_sim.rules.classes.monk.subclasses.long_death import (
     apply_long_death,
 )
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+from tests.helpers import pj_monje, contexto, _RngSi, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.core.enums import AttackRange
+from dnd_sim.core.dice import RollMode
+import random
 
 
 def test_apply_long_death_registro() -> None:
@@ -43,7 +45,6 @@ def test_apply_long_death_equivale_a_apply_class() -> None:
 def test_apply_long_death_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Long Death requiere nivel >= 3"):
@@ -60,7 +61,9 @@ def test_apply_long_death_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Long Death", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Long Death", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_long_death"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_long_death", level=3)
@@ -68,7 +71,7 @@ def test_apply_long_death_clase_incorrecta() -> None:
         assert "fake_long_death" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_long_death"]
 
@@ -111,6 +114,7 @@ def test_touch_of_death_no_se_acumula_pg_temporales() -> None:
     enemigo1 = monstruo_1(name="Enemigo1")
     ctx = contexto(pj, [pj, enemigo1], rng=_RngSi())
     rasgo.on_creature_death(enemigo1, pj, ctx=ctx, rng=ctx.rng)
+    hp_primero = pj.temp_hp
 
     # Segunda muerte con menos PG temporales
     pj.temp_hp = 10  # Simular que ya tenía 10 PG temporales
@@ -163,10 +167,10 @@ def test_hour_of_reaping_es_accion_sin_coste() -> None:
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     apply_long_death(pj, level=6)
-    next(t for t in pj.traits if isinstance(t, LdFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, LdFeatures))
 
     # Verificar que la acción se registra
-    acciones = [a for a in pj.actions if hasattr(a, "name") and "Hora de la Cosecha" in a.name]
+    acciones = [a for a in pj.actions if hasattr(a, 'name') and 'Hora de la Cosecha' in a.name]
     assert len(acciones) == 1
     accion = acciones[0]
     assert accion.action_type.name == "ACTION"
@@ -283,10 +287,10 @@ def test_touch_of_the_long_death_accion_con_pf() -> None:
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_long_death(pj, level=17)
-    next(t for t in pj.traits if isinstance(t, LdFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, LdFeatures))
 
     # Verificar que la acción se registra
-    acciones = [a for a in pj.actions if hasattr(a, "name") and "Toque de la Muerte" in a.name]
+    acciones = [a for a in pj.actions if hasattr(a, 'name') and 'Toque de la Muerte' in a.name]
     assert len(acciones) == 1
     accion = acciones[0]
     assert accion.action_type.name == "ACTION"
@@ -295,15 +299,15 @@ def test_touch_of_the_long_death_accion_con_pf() -> None:
 def test_touch_of_the_long_death_daño_necrotico_2d10_por_pf() -> None:
     """Touch of the Long Death: 2d10 necrótico por PF gastado."""
     from dnd_sim import MonkFeatures
-
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_long_death(pj, level=17)
     rasgo = next(t for t in pj.traits if isinstance(t, LdFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
+    rng = ctx.rng
 
     accion = rasgo.TouchOfTheLongDeathAction()
     assert accion.can_use(ctx, actor=pj) is not False  # Puede devolver True o False según pick
@@ -319,26 +323,21 @@ def test_touch_of_the_long_death_daño_necrotico_2d10_por_pf() -> None:
 def test_touch_of_the_long_death_mitad_si_supera_salvacion() -> None:
     """Touch of the Long Death: mitad de daño si supera la salvación."""
     from dnd_sim import MonkFeatures
-
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_long_death(pj, level=17)
     rasgo = next(t for t in pj.traits if isinstance(t, LdFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     # Crear enemigo con salvación automática exitosa
     class _RngSiempreGana:
-        def randint(self, a, b):
-            return b
-
-        def random(self):
-            return 1.0
-
-        def randrange(self, n):
-            return n - 1
+        def randint(self, a, b): return b
+        def random(self): return 1.0
+        def randrange(self, n): return n - 1
 
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSiempreGana())
+    rng = ctx.rng
 
     accion = rasgo.TouchOfTheLongDeathAction()
     accion.execute(ctx)
@@ -350,20 +349,19 @@ def test_touch_of_the_long_death_mitad_si_supera_salvacion() -> None:
 def test_touch_of_the_long_death_respeta_resistencia_inmunidad() -> None:
     """Touch of the Long Death: respeta resistencia e inmunidad al necrótico."""
     from dnd_sim import MonkFeatures
-
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_long_death(pj, level=17)
     rasgo = next(t for t in pj.traits if isinstance(t, LdFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     enemigo = monstruo_1(name="Enemigo")
     # Dar inmunidad al necrótico
     from dnd_sim.core.enums import DamageType
-
     enemigo.immunities = {DamageType.NECROTIC}
 
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
+    rng = ctx.rng
 
     accion = rasgo.TouchOfTheLongDeathAction()
     accion.execute(ctx)
@@ -374,11 +372,12 @@ def test_touch_of_the_long_death_respeta_resistencia_inmunidad() -> None:
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Long Death", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Long Death", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_long_death"] = fake_sub
 
     assert "fake_long_death" in MONK_CLASS.subclasses
@@ -446,14 +445,12 @@ def test_monk_base_rng_inalterado() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Otras subclases mantienen RNG idéntico."""
-    from dnd_sim import (
-        apply_ascendant_dragon,
-        apply_astral_self,
-        apply_drunken_master,
-        apply_elements,
-        apply_kensei,
-        run_combat,
-    )
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
+    from dnd_sim import ElementsFeatures, apply_elements
+    from dnd_sim import KenseiFeatures, apply_kensei
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),
@@ -493,3 +490,6 @@ def test_otras_subclases_rng_inalterado() -> None:
         assert r1.winner == r2.winner, f"{name}: winner difiere"
         assert r1.rounds == r2.rounds, f"{name}: rounds difiere"
         assert r1.log == r2.log, f"{name}: log difiere"
+
+
+from dnd_sim.core.randomness import pick

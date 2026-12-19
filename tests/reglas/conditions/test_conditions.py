@@ -1,5 +1,4 @@
-"""Condiciones de D&D 5e: reglas de tirada, duración, estado y aplicación."""
-
+﻿"""Condiciones de D&D 5e: reglas de tirada, duración, estado y aplicación."""
 import json
 import random
 import warnings
@@ -7,36 +6,26 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+
 from dnd_sim import (
-    Abilities,
-    Attack,
-    Condition,
-    ConditionTracker,
-    Monster,
-    RollMode,
-    apply_condition,
-    attack_modifiers,
-    load_monster,
+    Abilities, Attack, Condition, ConditionTracker, Monster, RollMode, apply_condition, attack_modifiers, load_monster,
 )
-from dnd_sim.data.condition_parser import parse_range_type
 from dnd_sim.engine.combat import attack_roll, run_combat
-from dnd_sim.engine.stats import simulate
 from dnd_sim.rules.conditions import (
-    EXCLUDED_CONDITIONS,
-    ConditionAction,
-    ConditionInstance,
-    RepeatSave,
-    end_turn,
+    ConditionAction, ConditionInstance, EXCLUDED_CONDITIONS, RepeatSave, end_turn
 )
 from dnd_sim.rules.damage import apply_damage_modifiers
-from dnd_sim.rules.roll_modifiers import AttackRange, resolve_attack_range, save_modifiers
+from dnd_sim.data.condition_parser import parse_range_type
+from dnd_sim.rules.roll_modifiers import (
+    AttackRange, resolve_attack_range, save_modifiers
+)
 from dnd_sim.rules.saves import saving_throw
+from dnd_sim.engine.stats import simulate
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _data(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -53,26 +42,22 @@ def _load(monkeypatch, index: str, data=None):
 
 def _dragon_sintetico(monkeypatch) -> Monster:
     data = _data("adult-red-dragon")
-    data["actions"].append(
-        {
-            "name": "Frightful Presence",
-            "desc": (
-                "Each creature of the dragon's choice that is within 120 ft. "
-                "of the dragon and aware of it must succeed on a DC 19 Wisdom "
-                "saving throw or become frightened for 1 minute. A creature "
-                "can repeat the saving throw at the end of each of its turns, "
-                "ending the effect on itself on a success."
-            ),
-            "dc": {"dc_type": {"index": "wis"}, "dc_value": 19, "success_type": "none"},
-            "damage": [],
-            "actions": [],
-        }
-    )
+    data["actions"].append({
+        "name": "Frightful Presence",
+        "desc": ("Each creature of the dragon's choice that is within 120 ft. "
+                 "of the dragon and aware of it must succeed on a DC 19 Wisdom "
+                 "saving throw or become frightened for 1 minute. A creature "
+                 "can repeat the saving throw at the end of each of its turns, "
+                 "ending the effect on itself on a success."),
+        "dc": {"dc_type": {"index": "wis"}, "dc_value": 19,
+               "success_type": "none"},
+        "damage": [],
+        "actions": [],
+    })
     for accion in data["actions"]:
         if accion.get("name") == "Multiattack":
-            accion["desc"] = (
-                "The dragon can use its Frightful Presence. It then makes three Rend attacks."
-            )
+            accion["desc"] = ("The dragon can use its Frightful Presence. It "
+                              "then makes three Rend attacks.")
             accion.pop("action_options", None)
             accion["actions"] = [
                 {"action_name": "Frightful Presence", "count": 1, "type": "melee"},
@@ -86,16 +71,18 @@ def _ghoul_con_multiataque_de_garras(monkeypatch) -> Monster:
     for accion in data["actions"]:
         if accion.get("name") == "Multiattack":
             accion["desc"] = "The ghoul makes two Claw attacks."
-            accion["actions"] = [{"action_name": "Claw", "count": "2", "type": "melee"}]
+            accion["actions"] = [{"action_name": "Claw", "count": "2",
+                                  "type": "melee"}]
     return _load(monkeypatch, "ghoul", data)
 
 
-from helpers import pj_guerrero500  # noqa: E402
+
+from helpers import pj_guerrero500
 
 _pj = pj_guerrero500
 
 
-from helpers import ctx_5 as _ctx  # noqa: E402
+from helpers import ctx_5 as _ctx
 
 
 def _duelo(ac: int = 11):
@@ -105,7 +92,8 @@ def _duelo(ac: int = 11):
 
 
 def _ataque(rango: AttackRange = AttackRange.MELEE) -> Attack:
-    return Attack("Golpe", "1d6", ability="str", attack_bonus=0, damage_bonus=0, range_type=rango)
+    return Attack("Golpe", "1d6", ability="str", attack_bonus=0, damage_bonus=0,
+                  range_type=rango)
 
 
 def _tasa_de_impacto(attacker, target, atk, n: int = 20000, seed: int = 99) -> float:
@@ -123,7 +111,6 @@ def _tasa_de_impacto(attacker, target, atk, n: int = 20000, seed: int = 99) -> f
 
 # --- Catálogo cerrado ------------------------------------------------------- #
 
-
 def test_el_enum_no_contiene_condiciones_excluidas():
     for clave in EXCLUDED_CONDITIONS:
         with pytest.raises(ValueError):
@@ -138,14 +125,9 @@ def test_condicion_fuera_del_enum_lanza_value_error():
 
 # --- Implicaciones y estado ------------------------------------------------- #
 
-
 def test_implicaciones_de_las_condiciones():
-    for condition in (
-        Condition.STUNNED,
-        Condition.PARALYZED,
-        Condition.PETRIFIED,
-        Condition.UNCONSCIOUS,
-    ):
+    for condition in (Condition.STUNNED, Condition.PARALYZED,
+                      Condition.PETRIFIED, Condition.UNCONSCIOUS):
         tracker = ConditionTracker()
         tracker.add(ConditionInstance(condition))
         assert tracker.has(Condition.INCAPACITATED), condition
@@ -181,7 +163,6 @@ def test_un_combatiente_a_0_hp_no_puede_actuar_ni_reaccionar():
 
 # --- Reglas de tirada de ataque -------------------------------------------- #
 
-
 def test_objetivo_derribado_ventaja_a_cuerpo_a_cuerpo():
     atacante, objetivo = _duelo()
     apply_condition(objetivo, Condition.PRONE, _ctx())
@@ -196,16 +177,9 @@ def test_objetivo_derribado_desventaja_a_distancia():
     assert abs(tasa - 0.25) <= 0.015, tasa
 
 
-@pytest.mark.parametrize(
-    "condition",
-    [
-        Condition.POISONED,
-        Condition.FRIGHTENED,
-        Condition.BLINDED,
-        Condition.PRONE,
-        Condition.RESTRAINED,
-    ],
-)
+@pytest.mark.parametrize("condition", [Condition.POISONED, Condition.FRIGHTENED,
+                                       Condition.BLINDED, Condition.PRONE,
+                                       Condition.RESTRAINED])
 def test_atacante_afectado_tiene_desventaja(condition):
     atacante, objetivo = _duelo()
     apply_condition(atacante, condition, _ctx())
@@ -213,17 +187,9 @@ def test_atacante_afectado_tiene_desventaja(condition):
     assert abs(tasa - 0.25) <= 0.015, f"{condition}: {tasa}"
 
 
-@pytest.mark.parametrize(
-    "condition",
-    [
-        Condition.BLINDED,
-        Condition.RESTRAINED,
-        Condition.STUNNED,
-        Condition.PARALYZED,
-        Condition.UNCONSCIOUS,
-        Condition.PETRIFIED,
-    ],
-)
+@pytest.mark.parametrize("condition", [Condition.BLINDED, Condition.RESTRAINED,
+                                       Condition.STUNNED, Condition.PARALYZED,
+                                       Condition.UNCONSCIOUS, Condition.PETRIFIED])
 def test_objetivo_afectado_da_ventaja(condition):
     atacante, objetivo = _duelo()
     apply_condition(objetivo, condition, _ctx())
@@ -241,8 +207,8 @@ def test_ventaja_y_desventaja_se_anulan():
 
 def test_dos_ventajas_y_una_desventaja_se_anulan():
     atacante, objetivo = _duelo()
-    atacante.attacks_with_advantage = True  # ventaja 1
-    apply_condition(atacante, Condition.POISONED, _ctx())  # desventaja
+    atacante.attacks_with_advantage = True          # ventaja 1
+    apply_condition(atacante, Condition.POISONED, _ctx())   # desventaja
     apply_condition(objetivo, Condition.RESTRAINED, _ctx())  # ventaja 2
     tasa = _tasa_de_impacto(atacante, objetivo, _ataque())
     assert abs(tasa - 0.50) <= 0.015, tasa
@@ -355,11 +321,8 @@ def test_los_indicadores_estaticos_siguen_funcionando_y_se_combinan():
 
 # --- Salvaciones ------------------------------------------------------------ #
 
-
-@pytest.mark.parametrize(
-    "condition",
-    [Condition.STUNNED, Condition.PARALYZED, Condition.UNCONSCIOUS, Condition.PETRIFIED],
-)
+@pytest.mark.parametrize("condition", [Condition.STUNNED, Condition.PARALYZED,
+                                       Condition.UNCONSCIOUS, Condition.PETRIFIED])
 @pytest.mark.parametrize("ability", ["str", "dex"])
 def test_las_condiciones_incapacitantes_fallan_fue_y_des_sin_tirar_dados(condition, ability):
     objetivo = Monster(name="Objetivo", max_hp=100, ac=10, abilities=Abilities(str=30, dex=30))
@@ -391,19 +354,18 @@ def test_inmovilizado_da_desventaja_solo_en_des():
 
 # --- Daño con petrificado --------------------------------------------------- #
 
-
 def test_petrificado_tiene_resistencia_a_todo():
     objetivo = Monster(name="Objetivo", max_hp=100, ac=10, abilities=Abilities())
     apply_condition(objetivo, Condition.PETRIFIED, _ctx())
     assert apply_damage_modifiers(9, "fire", objetivo) == 4
 
-    inmune = Monster(name="Inmune", max_hp=100, ac=10, abilities=Abilities(), immunities={"fire"})
+    inmune = Monster(name="Inmune", max_hp=100, ac=10, abilities=Abilities(),
+                     immunities={"fire"})
     apply_condition(inmune, Condition.PETRIFIED, _ctx())
     assert apply_damage_modifiers(9, "fire", inmune) == 0
 
-    vulnerable = Monster(
-        name="Vulnerable", max_hp=100, ac=10, abilities=Abilities(), vulnerabilities={"fire"}
-    )
+    vulnerable = Monster(name="Vulnerable", max_hp=100, ac=10, abilities=Abilities(),
+                          vulnerabilities={"fire"})
     apply_condition(vulnerable, Condition.PETRIFIED, _ctx())
     assert apply_damage_modifiers(9, "fire", vulnerable) == 8
 
@@ -415,16 +377,15 @@ def test_sin_condiciones_el_dano_no_cambia():
 
 # --- Duración y estado ------------------------------------------------------ #
 
-
 def test_una_condicion_de_2_rondas_termina_al_final_del_segundo_turno():
     pj = _pj()
     ctx = _ctx(actor=pj, combatants=[pj])
     apply_condition(pj, Condition.POISONED, ctx, duration_rounds=2)
     assert pj.conditions.has(Condition.POISONED)
 
-    end_turn(pj, ctx)  # final del primer turno propio
+    end_turn(pj, ctx)          # final del primer turno propio
     assert pj.conditions.has(Condition.POISONED), "no termina antes de tiempo"
-    end_turn(pj, ctx)  # final del segundo turno propio
+    end_turn(pj, ctx)          # final del segundo turno propio
     assert not pj.conditions.has(Condition.POISONED)
 
 
@@ -440,13 +401,8 @@ def test_una_sin_duracion_dura_hasta_el_fin_del_combate():
 def test_repeat_save_con_exito_elimina_la_condicion_al_final_del_turno():
     pj = _pj()
     ctx = _ctx(actor=pj, combatants=[pj])
-    apply_condition(
-        pj,
-        Condition.PARALYZED,
-        ctx,
-        duration_rounds=10,
-        repeat_save=RepeatSave(ability="con", dc=5),
-    )
+    apply_condition(pj, Condition.PARALYZED, ctx, duration_rounds=10,
+                    repeat_save=RepeatSave(ability="con", dc=5))
     pj.save_overrides["con"] = 30
     end_turn(pj, ctx)
     assert not pj.conditions.has(Condition.PARALYZED)
@@ -455,13 +411,8 @@ def test_repeat_save_con_exito_elimina_la_condicion_al_final_del_turno():
 def test_repeat_save_con_fallo_la_condicion_sigue_y_la_duracion_baja():
     pj = _pj()
     ctx = _ctx(actor=pj, combatants=[pj])
-    apply_condition(
-        pj,
-        Condition.PARALYZED,
-        ctx,
-        duration_rounds=10,
-        repeat_save=RepeatSave(ability="con", dc=99),
-    )
+    apply_condition(pj, Condition.PARALYZED, ctx, duration_rounds=10,
+                    repeat_save=RepeatSave(ability="con", dc=99))
     end_turn(pj, ctx)
     assert pj.conditions.has(Condition.PARALYZED)
     assert pj.conditions.instances[0].remaining_rounds == 9
@@ -498,14 +449,12 @@ def test_dos_combates_seguidos_empiezan_sin_condiciones():
 
 # --- Motor: turno perdido, reacciones y política ---------------------------- #
 
-
 def test_un_incapacitado_pierde_el_turno_sin_consumir_rng():
     pj = _pj()
     npc = Monster(name="Ogro", max_hp=100, ac=10, abilities=Abilities())
     apply_condition(pj, Condition.STUNNED, _ctx())
     ctx = _ctx(actor=pj, combatants=[pj, npc], rng=random.Random(4))
     from dnd_sim.rules.usage import begin_turn
-
     rng = ctx.rng
     estado = rng.getstate()
     begin_turn(pj, ctx)
@@ -550,7 +499,6 @@ def test_una_reaccion_no_se_dispara_en_un_combatiente_incapacitado(monkeypatch):
 
 
 # --- Aplicación y loader ---------------------------------------------------- #
-
 
 def test_el_lobo_derriba_al_impactar_como_dice_el_json_2024(monkeypatch):
     lobo = _load(monkeypatch, "wolf")
@@ -624,18 +572,14 @@ def test_la_accion_de_condicion_del_dragon_es_un_condition_action(monkeypatch):
 
 def test_una_condicion_excluida_avisa_y_no_se_aplica(monkeypatch):
     data = _data("ogre")
-    data["actions"].append(
-        {
-            "name": "Mirada",
-            "desc": (
-                "The ogre stares. Each creature must succeed on a DC 12 Wisdom "
-                "saving throw or be deafened for 1 minute."
-            ),
-            "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
-            "damage": [],
-            "actions": [],
-        }
-    )
+    data["actions"].append({
+        "name": "Mirada",
+        "desc": ("The ogre stares. Each creature must succeed on a DC 12 Wisdom "
+                 "saving throw or be deafened for 1 minute."),
+        "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
+        "damage": [],
+        "actions": [],
+    })
     with pytest.warns(UserWarning, match="deafened"):
         monster = _load(monkeypatch, "ogre", data)
     nombres = [getattr(a, "name", "") for a in monster.actions]
@@ -644,18 +588,14 @@ def test_una_condicion_excluida_avisa_y_no_se_aplica(monkeypatch):
 
 def test_el_hechizado_ahora_si_se_aplica(monkeypatch):
     data = _data("ogre")
-    data["actions"].append(
-        {
-            "name": "Mirada",
-            "desc": (
-                "The ogre stares. Each creature must succeed on a DC 12 Wisdom "
-                "saving throw or be charmed for 1 minute."
-            ),
-            "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
-            "damage": [],
-            "actions": [],
-        }
-    )
+    data["actions"].append({
+        "name": "Mirada",
+        "desc": ("The ogre stares. Each creature must succeed on a DC 12 Wisdom "
+                 "saving throw or be charmed for 1 minute."),
+        "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
+        "damage": [],
+        "actions": [],
+    })
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         monster = _load(monkeypatch, "ogre", data)
@@ -668,18 +608,14 @@ def test_el_hechizado_ahora_si_se_aplica(monkeypatch):
 
 def test_una_duracion_no_reconocida_avisa_y_no_se_aplica(monkeypatch):
     data = _data("ogre")
-    data["actions"].append(
-        {
-            "name": "Gruñido",
-            "desc": (
-                "Each creature must succeed on a DC 12 Wisdom saving throw or be "
-                "frightened for a really long while."
-            ),
-            "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
-            "damage": [],
-            "actions": [],
-        }
-    )
+    data["actions"].append({
+        "name": "Gruñido",
+        "desc": ("Each creature must succeed on a DC 12 Wisdom saving throw or be "
+                 "frightened for a really long while."),
+        "dc": {"dc_type": {"index": "wis"}, "dc_value": 12, "success_type": "none"},
+        "damage": [],
+        "actions": [],
+    })
     with pytest.warns(UserWarning, match="Duración no reconocida"):
         monster = _load(monkeypatch, "ogre", data)
     nombres = [getattr(a, "name", "") for a in monster.actions]
@@ -688,28 +624,19 @@ def test_una_duracion_no_reconocida_avisa_y_no_se_aplica(monkeypatch):
 
 def test_el_tipo_de_ataque_coincide_con_el_texto():
     assert parse_range_type("Melee Weapon Attack: +4 to hit", "Ogro", "Golpe") is AttackRange.MELEE
-    assert (
-        parse_range_type("Ranged Weapon Attack: +4 to hit", "Ogro", "Dardo") is AttackRange.RANGED
-    )
-    assert (
-        parse_range_type("Melee or Ranged Weapon Attack: +6 to hit", "Ogro", "Jabalina")
-        is AttackRange.MELEE_OR_RANGED
-    )
+    assert parse_range_type("Ranged Weapon Attack: +4 to hit", "Ogro", "Dardo") is AttackRange.RANGED
+    assert parse_range_type("Melee or Ranged Weapon Attack: +6 to hit", "Ogro", "Jabalina") is AttackRange.MELEE_OR_RANGED
 
 
 def test_cada_fixture_tiene_un_tipo_de_ataque_coherente():
-    for indice, esperado in (
-        ("ogre", {"Greatclub": AttackRange.MELEE, "Javelin": AttackRange.MELEE_OR_RANGED}),
-        ("chimera", {"Bite": AttackRange.MELEE}),
-        ("adult-red-dragon", {"Bite": AttackRange.MELEE}),
-    ):
+    for indice, esperado in (("ogre", {"Greatclub": AttackRange.MELEE,
+                                       "Javelin": AttackRange.MELEE_OR_RANGED}),
+                             ("chimera", {"Bite": AttackRange.MELEE}),
+                             ("adult-red-dragon", {"Bite": AttackRange.MELEE})):
         data = _data(indice)
         for accion in data["actions"]:
             if accion.get("name") in esperado and accion.get("attack_bonus") is not None:
-                assert (
-                    parse_range_type(accion["desc"], indice, accion["name"])
-                    is esperado[accion["name"]]
-                )
+                assert parse_range_type(accion["desc"], indice, accion["name"]) is esperado[accion["name"]]
 
 
 def test_un_condition_action_no_aplica_condiciones_a_aliados(monkeypatch):
@@ -737,7 +664,6 @@ def test_un_condition_action_respeta_el_area_targeting(monkeypatch):
 
 
 # --- Simulación completa ---------------------------------------------------- #
-
 
 def test_simulacion_con_ghoul_informa_de_turnos_perdidos(monkeypatch):
     ghoul = _ghoul_con_multiataque_de_garras(monkeypatch)

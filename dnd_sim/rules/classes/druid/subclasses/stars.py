@@ -7,17 +7,18 @@ Features por nivel:
 - 10: Twinkling Constellations (vuelo 20ft en Starry Form)
 - 14: Full of Stars (resistencia B/P/S, vuelo en Starry Form)
 """
-
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
-from dnd_sim.core.classes import STARS_FLY_SPEED
-from dnd_sim.rules.classes.common import _encadenar_hook
+from dnd_sim.core.classes import STARRY_FORMS, COSMIC_OMEN_DIE, STARS_FLY_SPEED
+from dnd_sim.core.dice import roll_dice
+from dnd_sim.core.log import log_line as _log_line
+from dnd_sim.core.randomness import pick
 from dnd_sim.rules.spells import hechizo_soportado
 from dnd_sim.rules.spells.caster import PJSpellAction
-
+from dnd_sim.rules.classes.common import _encadenar_hook
 from ..features import DruidFeatures as _DruidFeatures
 
 
@@ -60,7 +61,6 @@ def _añadir_stars_spells(pj: Any, caster: Any, nivel: int) -> None:
             domain_indices.update(spells)
 
     from dnd_sim.data.class_spells import load_class_spell_list
-
     lista_clase = load_class_spell_list("druid", nivel_lanzador=nivel)
 
     for spell in lista_clase:
@@ -97,18 +97,10 @@ def apply_stars(pj, level: int | None = None, rng=None) -> StarsFeatures:
     if trait.level >= 3:
         domain.starry_form_active = False
         from .actions import StarryFormAction
-
         pj.actions.append(StarryFormAction())
 
         # Hook: efectos según forma (firma = motor: target, attacker, rango, ctx, atk, damage)
-        def after_dealing_hit(
-            target: Any,
-            attacker: Any,
-            rango: Any = None,
-            ctx: Any = None,
-            atk: Any = None,
-            damage: int | None = None,
-        ) -> None:
+        def after_dealing_hit(target: Any, attacker: Any, rango: Any = None, ctx: Any = None, atk: Any = None, damage: int | None = None) -> None:
             if attacker is not domain.owner:
                 return
             if not domain.starry_form_active:
@@ -133,7 +125,6 @@ def apply_stars(pj, level: int | None = None, rng=None) -> StarsFeatures:
         domain.cosmic_omen_max = max(1, trait.owner.abilities.mod("wis") if trait.owner else 1)
         domain.cosmic_omen_uses = domain.cosmic_omen_max
         from .actions import CosmicOmenAction
-
         pj.actions.append(CosmicOmenAction())
 
         def on_reaction(actor: Any, ctx: Any = None, rng: Any = None) -> None:
@@ -163,16 +154,10 @@ def apply_stars(pj, level: int | None = None, rng=None) -> StarsFeatures:
     if trait.level >= 14:
         domain.full_of_stars = True
 
-        def grant_resistances(
-            mods: Any, target: Any, damage_type: Any, source: Any = None, ctx: Any = None
-        ) -> None:
+        def grant_resistances(mods: Any, target: Any, damage_type: Any, source: Any = None, ctx: Any = None) -> None:
             if target is not domain.owner:
                 return
-            if domain.starry_form_active and damage_type.value in (
-                "bludgeoning",
-                "piercing",
-                "slashing",
-            ):
+            if domain.starry_form_active and damage_type.value in ("bludgeoning", "piercing", "slashing"):
                 mods.resistance = True
 
         # grant_damage_resistance no existe en HOOK_NAMES (motor no lo despacha).

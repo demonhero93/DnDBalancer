@@ -9,7 +9,6 @@ Nivel 7: Defensive Tactics (Escape the Horde, Multiattack Defense, Steel Will)
 Nivel 11: Multiattack (Volley / Whirlwind Attack)
 Nivel 15: Superior Hunter's Defense (Evasion, Stand Against the Tide, Uncanny Dodge)
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,34 +17,34 @@ from typing import Any
 
 from .....core.dice import roll_dice
 from .....core.enums import AttackRange, DamageType
-from .....model.actions import ActionType, CombatAction
 from .....model.attack import Attack
-from .....model.combatant import Combatant
+from ..features import RangerFeatures
+from .....core.proficiency import proficiency_bonus
 from ....traits.base import Trait
+from ....traits.defense import _ve_al_atacante
+from .....model.actions import CombatAction, ActionType
+from .....model.combatant import Combatant
 
 
 class HunterPrey(Enum):
     """Opciones de Prey del Hunter (nivel 3)."""
-
-    HORDE_BREAKER = "horde_breaker"  # Ataque extra vs criatura distinta a 5 pies
-    GIANT_KILLER = "giant_killer"  # Reacción vs Grande/Enorme que te ataca
-    COLOSSUS_SLAYER = "colossus_slayer"  # +1d8 vs criatura bajo máx PG (1/turno)
+    HORDE_BREAKER = "horde_breaker"       # Ataque extra vs criatura distinta a 5 pies
+    GIANT_KILLER = "giant_killer"         # Reacción vs Grande/Enorme que te ataca
+    COLOSSUS_SLAYER = "colossus_slayer"   # +1d8 vs criatura bajo máx PG (1/turno)
 
 
 class DefensiveTactic(Enum):
     """Opciones de Defensive Tactics (nivel 7)."""
-
-    ESCAPE_THE_HORDE = "escape_the_horde"  # Oportunidad sin provocar al salir
+    ESCAPE_THE_HORDE = "escape_the_horde"     # Oportunidad sin provocar al salir
     MULTIATTACK_DEFENSE = "multiattack_defense"  # +4 AC vs 2º+ ataque mismo turno
-    STEEL_WILL = "steel_will"  # Ventaja salv vs miedo
+    STEEL_WILL = "steel_will"                 # Ventaja salv vs miedo
 
 
 class SuperiorDefense(Enum):
     """Opciones de Superior Hunter's Defense (nivel 15)."""
-
-    EVASION = "evasion"  # Éxito = 0 daño, fallo = mitad (Dex)
-    STAND_AGAINST_TIDE = "stand_against_tide"  # Reacción: forzara ataque a otro
-    UNCANNY_DODGE = "uncanny_dodge"  # Reacción: mitad daño un ataque
+    EVASION = "evasion"                       # Éxito = 0 daño, fallo = mitad (Dex)
+    STAND_AGAINST_TIDE = "stand_against_tide" # Reacción: forzara ataque a otro
+    UNCANNY_DODGE = "uncanny_dodge"           # Reacción: mitad daño un ataque
 
 
 @dataclass
@@ -87,23 +86,19 @@ class HunterFeatures(Trait):
         if self.level < 3 or self.prey is None:
             return
 
-        if (
-            self.prey == HunterPrey.COLOSSUS_SLAYER
-            and not self._colossus_slayer_used
-            and target.hp < target.max_hp
-        ):
+        if self.prey == HunterPrey.COLOSSUS_SLAYER:
             # +1d8 si objetivo no está a máx PG, 1/turno
-            extra = roll_dice("1d8", ctx.rng if ctx else None)
-            # Añadir como daño extra al ataque (simplificado: log + daño directo)
-            from .....core.log import log_line as _log_line
-
-            if ctx and hasattr(ctx, "log"):
-                _log_line(ctx, f"  → Colossus Slayer: +{extra} perforante")
-            # El daño extra se aplica manualmente en el motor de combate
-            attack.extra_damage = getattr(attack, "extra_damage", []) + [
-                (extra, DamageType.PIERCING, False)
-            ]
-            self._colossus_slayer_used = True
+            if not self._colossus_slayer_used and target.hp < target.max_hp:
+                extra = roll_dice("1d8", ctx.rng if ctx else None)
+                # Añadir como daño extra al ataque (simplificado: log + daño directo)
+                from .....core.log import log_line as _log_line
+                if ctx and hasattr(ctx, "log"):
+                    _log_line(ctx, f"  → Colossus Slayer: +{extra} perforante")
+                # El daño extra se aplica manualmente en el motor de combate
+                attack.extra_damage = getattr(attack, "extra_damage", []) + [
+                    (extra, DamageType.PIERCING, False)
+                ]
+                self._colossus_slayer_used = True
 
     def can_horde_breaker(self, attacker: Combatant, target: Combatant, ctx: Any) -> bool:
         """Horde Breaker: segundo ataque vs criatura distinta a 5 pies del objetivo original."""
@@ -117,9 +112,7 @@ class HunterFeatures(Trait):
                 return True
         return False
 
-    def horde_breaker_target(
-        self, attacker: Combatant, target: Combatant, ctx: Any
-    ) -> Combatant | None:
+    def horde_breaker_target(self, attacker: Combatant, target: Combatant, ctx: Any) -> Combatant | None:
         """Devuelve un objetivo válido para Horde Breaker."""
         if not self.can_horde_breaker(attacker, target, ctx):
             return None
@@ -143,12 +136,9 @@ class HunterFeatures(Trait):
 
     def multiattack_defense_bonus(self) -> int:
         """Multiattack Defense: +4 AC vs 2º+ ataque del mismo atacante."""
-        if (
-            self.level >= 7
-            and self.defensive_tactic == DefensiveTactic.MULTIATTACK_DEFENSE
-            and self._multiattack_defense_count >= 1
-        ):
-            return 4
+        if self.level >= 7 and self.defensive_tactic == DefensiveTactic.MULTIATTACK_DEFENSE:
+            if self._multiattack_defense_count >= 1:
+                return 4
         return 0
 
     def on_attacked(self, attacker: Combatant, ctx: Any) -> None:
@@ -199,7 +189,6 @@ class HunterFeatures(Trait):
         if self.level >= 15 and self.superior_defense == SuperiorDefense.STAND_AGAINST_TIDE:
             # El atacante debe hacer salv Sab o atacar a otro (simplificado: log)
             from .....core.log import log_line as _log_line
-
             if ctx and hasattr(ctx, "log"):
                 _log_line(ctx, f"  → {self.owner.name} usa Stand Against the Tide!")
             return True
@@ -207,13 +196,10 @@ class HunterFeatures(Trait):
 
     def uncanny_dodge(self, damage: int) -> int:
         """Uncanny Dodge: reacción, mitad daño de un ataque."""
-        if (
-            self.level >= 15
-            and self.superior_defense == SuperiorDefense.UNCANNY_DODGE
-            and not self._uncanny_dodge_used
-        ):
-            self._uncanny_dodge_used = True
-            return damage // 2
+        if self.level >= 15 and self.superior_defense == SuperiorDefense.UNCANNY_DODGE:
+            if not self._uncanny_dodge_used:
+                self._uncanny_dodge_used = True
+                return damage // 2
         return damage
 
 
@@ -263,15 +249,8 @@ class VolleyAction(CombatAction):
             for atk in actor.attacks:
                 if atk.range_type == AttackRange.RANGED:
                     from .....engine.combat import attack_roll
-
-                    attack_roll(
-                        actor,
-                        target,
-                        atk,
-                        getattr(context, "rng", None),
-                        log=getattr(context, "log", None),
-                        ctx=context,
-                    )
+                    attack_roll(actor, target, atk, getattr(context, "rng", None),
+                                log=getattr(context, "log", None), ctx=context)
                     break
 
 
@@ -311,15 +290,8 @@ class WhirlwindAttackAction(CombatAction):
             for atk in actor.attacks:
                 if atk.range_type == AttackRange.MELEE:
                     from .....engine.combat import attack_roll
-
-                    attack_roll(
-                        actor,
-                        target,
-                        atk,
-                        getattr(context, "rng", None),
-                        log=getattr(context, "log", None),
-                        ctx=context,
-                    )
+                    attack_roll(actor, target, atk, getattr(context, "rng", None),
+                                log=getattr(context, "log", None), ctx=context)
                     break
 
 
@@ -345,11 +317,7 @@ class StandAgainstTideAction(CombatAction):
         if actor is None:
             return False
         trait = _get_hunter_trait(actor)
-        return (
-            trait is not None
-            and trait.level >= 15
-            and trait.superior_defense == SuperiorDefense.STAND_AGAINST_TIDE
-        )
+        return trait is not None and trait.level >= 15 and trait.superior_defense == SuperiorDefense.STAND_AGAINST_TIDE
 
     def execute(self, context: Any) -> None:
         actor = context.actor
@@ -376,10 +344,7 @@ def apply_hunter(pj: Any, level: int | None = None) -> HunterFeatures:
 
     # Registrar acciones de combate
     if lvl >= 11:
-        pj.actions = list(getattr(pj, "actions", []) or []) + [
-            VolleyAction(),
-            WhirlwindAttackAction(),
-        ]
+        pj.actions = list(getattr(pj, "actions", []) or []) + [VolleyAction(), WhirlwindAttackAction()]
     if lvl >= 15:
         pj.actions = list(pj.actions) + [StandAgainstTideAction()]
 
@@ -387,6 +352,5 @@ def apply_hunter(pj: Any, level: int | None = None) -> HunterFeatures:
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass  # noqa: E402
-
+from . import register_ranger_subclass
 register_ranger_subclass("hunter", apply_hunter)

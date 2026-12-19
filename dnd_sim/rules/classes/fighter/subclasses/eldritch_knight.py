@@ -31,23 +31,22 @@ Registro: clave ``"eldritch_knight"`` en ``fighter/__init__.py``
 ``TODO.md`` (plan «Eldritch Knight») y las entradas de
 ``PASOS-ANTERIORES.txt``.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from dnd_sim.rules.spells import aplicar_lanzamiento
-
 from .....core.classes import (
-    EK_THIRD_CASTER_CANTRIPS,
-    EK_THIRD_CASTER_PREPARED,
     MAX_LEVEL,
     MIN_LEVEL,
-    ThirdCasterFeatures,
     make_third_caster_def,
+    EK_THIRD_CASTER_PREPARED,
+    EK_THIRD_CASTER_CANTRIPS,
+    ThirdCasterFeatures,
 )
 from .....core.randomness import pick
+from .....core.spellcasting import SpellcastingDef
+from ....spells import aplicar_lanzamiento
 from ....spells.caster import PJSpellAction
 from ....traits.base import Trait
 from .._util import _de
@@ -95,25 +94,20 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
         owner = self.owner
         if owner is None:
             return []
+        from ....spells.caster import PJSpellAction
         acciones = getattr(owner, "actions", None) or []
-        trucos = [
-            a
-            for a in acciones
-            if isinstance(a, PJSpellAction)
-            and int(getattr(a.spell, "level", 0) or 0) == 0
-            and a.can_use(ctx)
-        ]
+        trucos = [a for a in acciones
+                  if isinstance(a, PJSpellAction)
+                  and int(getattr(a.spell, "level", 0) or 0) == 0
+                  and a.can_use(ctx)]
         grupos: list[tuple[str, list, int]] = []
         if trucos:
             grupos.append(("truco", trucos, 1))
         if self.level >= 18 and getattr(ctx, "restantes", 0) >= 2:
-            hechizos = [
-                a
-                for a in acciones
-                if isinstance(a, PJSpellAction)
-                and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
-                and a.can_use(ctx)
-            ]
+            hechizos = [a for a in acciones
+                        if isinstance(a, PJSpellAction)
+                        and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
+                        and a.can_use(ctx)]
             if hechizos:
                 grupos.append(("hechizo", hechizos, 2))
         if not grupos:
@@ -151,9 +145,9 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
         self.strike_marks.pop(nombre, None)
         return False, True, 0
 
-    def after_attack_roll(
-        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None,
+                          rng: Any = None) -> None:
         """Eldritch Strike (10): marca al objetivo con un arma."""
         if not hit or target is None or attacker is not self.owner:
             return
@@ -164,9 +158,8 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
         self.eldritch_strike_mark(target, ctx, rng)
 
     # Hook para MultiattackAction: War Magic / Improved War Magic
-    def modify_multiattack_options(
-        self, actor: Any, chosen: list, ctx: Any, rng: Any
-    ) -> list | None:
+    def modify_multiattack_options(self, actor: Any, chosen: list,
+                                   ctx: Any, rng: Any) -> list | None:
         """War Magic (7) / Improved War Magic (18): modifica opciones de multiataque.
 
         Si el EK está en una acción de ataque y tiene nivel >= 7, puede sustituir
@@ -183,25 +176,20 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
         owner = self.owner
         if owner is None:
             return None
+        from ....spells.caster import PJSpellAction
         acciones = getattr(owner, "actions", None) or []
-        trucos = [
-            a
-            for a in acciones
-            if isinstance(a, PJSpellAction)
-            and int(getattr(a.spell, "level", 0) or 0) == 0
-            and a.can_use(ctx)
-        ]
+        trucos = [a for a in acciones
+                  if isinstance(a, PJSpellAction)
+                  and int(getattr(a.spell, "level", 0) or 0) == 0
+                  and a.can_use(ctx)]
         # Improved War Magic: hechizos nivel 1-2 si nivel >= 18 y hay 2+ ataques
         num_ataques = sum(1 for e in chosen if not getattr(e, "is_action", False))
         hechizos = []
         if self.level >= 18 and num_ataques >= 2:
-            hechizos = [
-                a
-                for a in acciones
-                if isinstance(a, PJSpellAction)
-                and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
-                and a.can_use(ctx)
-            ]
+            hechizos = [a for a in acciones
+                        if isinstance(a, PJSpellAction)
+                        and 1 <= int(getattr(a.spell, "level", 0) or 0) <= 2
+                        and a.can_use(ctx)]
 
         # Para cada entrada en chosen que sea un ataque, ofrecer sustitución
         nuevas_entradas = []
@@ -234,8 +222,8 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
             accion = pick(rng, candidatos)
             # Crear entrada de sustitución
             from dnd_sim.model.actions import AttackEntry
-
-            nuevas_entradas.append(AttackEntry(attack_name=accion.spell.name, count=1))
+            nuevas_entradas.append(AttackEntry(attack_name=accion.spell.name,
+                                                count=1))
             # Consumir entradas adicionales según coste
             i += coste
         return nuevas_entradas
@@ -251,7 +239,6 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
         rng = getattr(ctx, "rng", None)
         if rng is None:
             import random
-
             rng = random.Random(0)
         # war_magic_options usa ctx.restantes; setearlo temporalmente
         old_restantes = getattr(ctx, "restantes", None)
@@ -288,14 +275,12 @@ class EldritchKnightFeatures(Trait, ThirdCasterFeatures):
                 return None
         return None
 
-    def modificar_salvacion(
-        self, habilidad: Any, sujeto: Any, ctx: Any = None
-    ) -> tuple[bool, bool, int]:
+    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
+                            ctx: Any = None) -> tuple[bool, bool, int]:
         """Alias legacy para eldritch_strike_save."""
         rng = getattr(ctx, "rng", None)
         if rng is None:
             import random
-
             rng = random.Random(0)
         return self.eldritch_strike_save(sujeto, ctx, rng)
 
@@ -323,19 +308,19 @@ def apply_eldritch_knight(
     legal). ``rng`` por defecto con semilla 0 (creación reproducible).
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
+        raise ValueError(
+            "Primero aplica la clase guerrero con apply_fighter(pj)."
+        )
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(f"Eldritch Knight requiere nivel >= 3: llegó {lvl}.")
+        raise ValueError(
+            f"Eldritch Knight requiere nivel >= 3: llegó {lvl}."
+        )
     aplicar_lanzamiento(
-        pj,
-        lvl,
-        ELDRITCH_KNIGHT_SPELLS,
+        pj, lvl, ELDRITCH_KNIGHT_SPELLS,
         [] if lista is None else lista,
-        rng=rng,
-        trucos=cantrips,
-        hechizos=spells,
+        rng=rng, trucos=cantrips, hechizos=spells,
     )
     trait = EldritchKnightFeatures(name="Eldritch Knight", level=lvl)
     trait.owner = pj
@@ -343,4 +328,5 @@ def apply_eldritch_knight(
     return trait
 
 
-__all__ = ["ELDRITCH_KNIGHT_SPELLS", "EldritchKnightFeatures", "apply_eldritch_knight"]
+__all__ = ["ELDRITCH_KNIGHT_SPELLS", "EldritchKnightFeatures",
+           "apply_eldritch_knight"]

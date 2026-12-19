@@ -8,34 +8,40 @@ Arcane Trickster (Third).
 Las clases concretas en `core/classes/*.py` (ej. `wizard.py`) definen SOLO
 datos: característica, lista de clase, tablas específicas. La lógica vive aquí.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Any, Literal, ClassVar
 
 from ..shared import (
+    clamp,
+    proficiency_bonus,
+    spell_save_dc,
+    spell_attack_bonus,
     # Full caster
     FULL_CASTER_CANTRIPS_KNOWN,
     FULL_CASTER_PREPARED_SPELLS,
     FULL_CASTER_SPELL_SLOTS,
+    full_caster_cantrips_known,
+    full_caster_prepared_spells,
     # Half caster
     HALF_CASTER_CANTRIPS,
     HALF_CASTER_PREPARED_SPELLS,
     HALF_CASTER_SPELL_SLOTS,
-    full_caster_cantrips_known,
-    full_caster_prepared_spells,
     half_caster_prepared_spells,
-    proficiency_bonus,
 )
-from ..spellcasting import SpellcastingDef, spell_slots_for
 from .third_caster import (
-    CasterClass,
-    CasterProgression,
     third_caster_cantrips_by_class,
     third_caster_prepared_by_class,
+    third_caster_characteristic,
+    third_caster_spell_list,
+    third_caster_min_level,
+    third_caster_progression,
+    CasterClass,
+    CasterProgression,
 )
-from .third_caster import make_third_caster_def as _make_third_caster_def_legacy
+from ..spellcasting import SpellcastingDef, spell_slots_for
+
 
 # =============================================================================
 # Tablas de progresión por tipo (delegadas a shared.py / spellcasting.py)
@@ -70,7 +76,6 @@ _PROGRESSION_TABLES: dict[str, dict] = {
 # =============================================================================
 # Base abstracta
 # =============================================================================
-
 
 @dataclass
 class CasterFeatures:
@@ -209,13 +214,8 @@ class CasterFeatures:
 
         # Aplicar lanzamiento con validaciones
         caster = aplicar_lanzamiento(
-            pj,
-            self.level,
-            def_,
-            spell_list or [],
-            rng=rng,
-            trucos=cantrips,
-            hechizos=spells,
+            pj, self.level, def_, spell_list or [],
+            rng=rng, trucos=cantrips, hechizos=spells,
         )
         return caster
 
@@ -224,7 +224,6 @@ class CasterFeatures:
         if self.progression == "third":
             assert self.caster_class is not None
             from .third_caster import make_partial_caster_def
-
             return make_partial_caster_def(caster_class=self.caster_class)
 
         # Full / Half: usar tablas de shared.py
@@ -235,12 +234,12 @@ class CasterFeatures:
             progresion=self.progression,
             caracteristica=self.characteristic,
             lista_clase=self.spell_list,
-            trucos_conocidos={lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)}
-            if cantrips_table
-            else {},
-            preparados={lvl: prepared_table.get(lvl, 0) for lvl in range(1, 21)}
-            if prepared_table
-            else {},
+            trucos_conocidos={
+                lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)
+            } if cantrips_table else {},
+            preparados={
+                lvl: prepared_table.get(lvl, 0) for lvl in range(1, 21)
+            } if prepared_table else {},
             escuelas=None,
             min_level=self.min_level,
         )
@@ -249,7 +248,6 @@ class CasterFeatures:
 # =============================================================================
 # Full Caster (Bard, Cleric, Druid, Sorcerer, Wizard)
 # =============================================================================
-
 
 class FullCaster(CasterFeatures):
     """Lanzador completo: progresión "full", nivel mínimo 1."""
@@ -263,7 +261,6 @@ class FullCaster(CasterFeatures):
 # Half Caster (Paladin, Ranger)
 # =============================================================================
 
-
 class HalfCaster(CasterFeatures):
     """Semilanzador: progresión "half", nivel mínimo 2, sin trucos (PHB 2024)."""
 
@@ -275,7 +272,6 @@ class HalfCaster(CasterFeatures):
 # =============================================================================
 # Third Caster (Eldritch Knight, Arcane Trickster)
 # =============================================================================
-
 
 class ThirdCaster(CasterFeatures):
     """Lanzador de tercio: progresión "third", nivel mínimo 3.
@@ -338,7 +334,6 @@ class ThirdCaster(CasterFeatures):
 # =============================================================================
 # Factories unificadas para SpellcastingDef (capa core, datos puros)
 # =============================================================================
-
 
 def make_full_caster_def(
     *,
@@ -409,6 +404,11 @@ def make_half_caster_def(
         min_level=max(1, min_level),
     )
 
+
+# Third caster factory: mantener compatibilidad con firma legacy
+# (caracteristica, lista_clase, min_level, preparados_table, cantrips_table)
+from .third_caster import make_third_caster_def as _make_third_caster_def_legacy
+from .third_caster import make_partial_caster_def as make_third_caster_def_new
 
 # Alias legacy para código existente (eldritch_knight.py, arcane_trickster.py)
 make_third_caster_def = _make_third_caster_def_legacy

@@ -8,7 +8,6 @@ Las 18 habilidades del PHB se identifican por su nombre en inglés con
 guiones (``"sleight-of-hand"``), el mismo formato que usa la API de
 dnd5eapi.co (``skill-sleight-of-hand``).
 """
-
 from __future__ import annotations
 
 import unicodedata
@@ -94,4 +93,5 @@ def skill_ability(skill) -> str:
     return SKILL_ABILITIES[normalize_skill(skill)]
 
 
-__all__ = ["DEFAULT_SKILL_BY_ABILITY", "SKILL_ABILITIES", "normalize_skill", "skill_ability"]
+__all__ = ["DEFAULT_SKILL_BY_ABILITY", "SKILL_ABILITIES",
+           "normalize_skill", "skill_ability"]

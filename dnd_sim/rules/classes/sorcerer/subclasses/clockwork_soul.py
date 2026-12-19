@@ -6,18 +6,18 @@ Rasgos:
 - Nivel 6: Bastion of Law: Crea ward 1d8+level temp HP (PB uses)
 - Nivel 14: Clockwork Cavalcade: Espíritus 30ft, cura/fix/end conditions (1/long rest)
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.sorcerer import CLOCKWORK_SOUL_SPELLS
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
+from .....core.classes.sorcerer import CLOCKWORK_SOUL_SPELLS
 
 
 @dataclass
@@ -53,8 +53,7 @@ class ClockworkSoulFeatures(Trait):
         """Recarga usos en descanso largo."""
         if actor is not self.owner:
             return
-        from dnd_sim.core.shared import proficiency_bonus
-
+        from ....core.shared import proficiency_bonus
         pb = proficiency_bonus(self.level)
         self.restore_balance_uses = pb
         self.restore_balance_max = pb
@@ -80,10 +79,7 @@ class ClockworkSoulFeatures(Trait):
         if not self.restore_balance or self.restore_balance_uses <= 0:
             return False
         self.restore_balance_uses -= 1
-        _log_line(
-            ctx,
-            f"{actor.name} usa Restore Balance: anula adv/desadv (usos {self.restore_balance_uses}/{self.restore_balance_max})",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} usa Restore Balance: anula adv/desadv (usos {self.restore_balance_uses}/{self.restore_balance_max})")
         return True
 
     # --- Trance of Order ---
@@ -115,10 +111,7 @@ class ClockworkSoulFeatures(Trait):
         if not hasattr(target, "temp_hp"):
             target.temp_hp = 0
         target.temp_hp = max(getattr(target, "temp_hp", 0), ward)
-        _log_line(
-            ctx,
-            f"{actor.name} crea Bastion of Law en {target.name}: {ward} PG temporales (usos {self.bastion_of_law_uses}/{self.bastion_of_law_max})",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} crea Bastion of Law en {target.name}: {ward} PG temporales (usos {self.bastion_of_law_uses}/{self.bastion_of_law_max})")
         return ward
 
     # --- Clockwork Cavalcade (nivel 14) ---
@@ -128,9 +121,7 @@ class ClockworkSoulFeatures(Trait):
             return {"heal": 0, "conditions": [], "repaired": False}
         self.clockwork_cavalcade_used = True
         heal = roll_dice("2d8", rng) + self.level
-        _log_line(
-            ctx, f"{actor.name} activa Clockwork Cavalcade: cura {heal} 30ft, ends conditions"
-        )
+        _log_line(ctx, f"{actor.name} activa Clockwork Cavalcade: cura {heal} 30ft, ends conditions")
         return {"heal": heal, "conditions": ["all"], "repaired": True}
 
 
@@ -143,6 +134,7 @@ def _rasgo(actor: Any) -> ClockworkSoulFeatures | None:
 
 def apply_clockwork_soul(pj, level=None, rng=None, origin_spells=()) -> ClockworkSoulFeatures:
     """Aplica Clockwork Soul al PJ (requiere nivel >= 3)."""
+    from ..features import SorcererFeatures, _añadir_hechizos_origen
     from .....core.shared import proficiency_bonus
 
     lvl = level if level is not None else getattr(pj, "level", None)
@@ -176,7 +168,6 @@ def apply_clockwork_soul(pj, level=None, rng=None, origin_spells=()) -> Clockwor
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, trait.bonus_spells)
 

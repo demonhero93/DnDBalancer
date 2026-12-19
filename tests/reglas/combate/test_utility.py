@@ -1,40 +1,31 @@
-"""Utilitarias de combate (UTILITY_ACTION_PROBABILITY): Esquivar, Agarrar y Empujar.
+﻿"""Utilitarias de combate (UTILITY_ACTION_PROBABILITY): Esquivar, Agarrar y Empujar.
 
 Cubre la puerta de decisión (disponibilidad primero, probabilidad después),
 el consumo de RNG (ninguno en 0.0 y en 1.0), la frecuencia configurada, el
 efecto de cada utilitaria, su pérdida al incapacitarse y la reproducibilidad.
 """
-
 from __future__ import annotations
 
 import random
-from functools import partial
 from types import SimpleNamespace
 
 from dnd_sim import (
-    Attack,
-    Monster,
-    run_combat,
+    Attack, Monster, run_combat,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules import utility
 from dnd_sim.rules.conditions import (
-    Condition,
-    ConditionInstance,
-    apply_condition,
+    Condition, ConditionInstance, apply_condition,
 )
 from dnd_sim.rules.roll_modifiers import attack_modifiers, save_modifiers
 from dnd_sim.rules.usage import begin_turn
+
+
 from helpers import (
-    abilities_1 as _abilities,
+    abilities_1 as _abilities, ctx_basico as _ctx, pj, stub_salvacion,
 )
-from helpers import (
-    ctx_basico as _ctx,
-)
-from helpers import (
-    pj,
-    stub_salvacion,
-)
+from functools import partial
+
 
 _pj = partial(pj, "thor_reckless")
 
@@ -47,7 +38,6 @@ _siempre_falla = stub_salvacion(False)
 
 
 # --- Puerta de decisión ------------------------------------------------------ #
-
 
 def test_p_cero_no_consume_rng_ni_sustituye_el_ataque(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 0.0)
@@ -91,7 +81,6 @@ def test_actor_no_disponible_no_consulta_la_probabilidad(monkeypatch):
 
 # --- Agarrar / Empujar -------------------------------------------------------- #
 
-
 def test_agarrar_aplica_agarrado_con_escape_de_acción(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
     monkeypatch.setattr(utility, "saving_throw", _siempre_falla)
@@ -100,7 +89,8 @@ def test_agarrar_aplica_agarrado_con_escape_de_acción(monkeypatch):
     apply_condition(mon, Condition.PRONE, None)
     ctx = _ctx(pj, [pj, mon], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
-    instancias = [i for i in mon.conditions.instances if i.condition is Condition.GRAPPLED]
+    instancias = [i for i in mon.conditions.instances
+                  if i.condition is Condition.GRAPPLED]
     assert len(instancias) == 1
     inst = instancias[0]
     assert inst.source is pj
@@ -120,9 +110,11 @@ def test_quien_ya_agarra_no_agarra_de_nuevo_y_empuja(monkeypatch):
     assert utility.ataque_utilitario(pj, ctx, rng) is True
     assert any("intenta empujar" in linea for linea in ctx.log)
     assert Condition.PRONE in mon.conditions.active()
-    instancias = [i for i in mon.conditions.instances if i.condition is Condition.GRAPPLED]
+    instancias = [i for i in mon.conditions.instances
+                  if i.condition is Condition.GRAPPLED]
     assert len(instancias) == 1  # no se aplica una segunda instancia
-    empujado = [i for i in mon.conditions.instances if i.condition is Condition.PRONE][0]
+    empujado = [i for i in mon.conditions.instances
+                if i.condition is Condition.PRONE][0]
     assert empujado.source is pj
     assert empujado.escape.dc == 10
     assert empujado.escape.consumes_action is False
@@ -163,8 +155,9 @@ def test_agarrar_admite_hasta_un_tamano_mayor(monkeypatch):
     apply_condition(ogro, Condition.PRONE, None)
     ctx = _ctx(pj, [pj, ogro], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
-    assert any("intenta agarrar a Ogro" in linea for linea in ctx.log)
-    assert any(i.condition is Condition.GRAPPLED for i in ogro.conditions.instances)
+    assert any("intenta agarrar a Ogro" in l for l in ctx.log)
+    assert any(i.condition is Condition.GRAPPLED
+               for i in ogro.conditions.instances)
 
 
 def test_agarrar_no_alcanza_dos_tamanos_mayores(monkeypatch):
@@ -176,13 +169,13 @@ def test_agarrar_no_alcanza_dos_tamanos_mayores(monkeypatch):
     dragon.size = "huge"
     ctx = _ctx(pj, [pj, dragon], rng)
     assert utility.ataque_utilitario(pj, ctx, rng) is True
-    assert any("intenta empujar a Dragón" in linea for linea in ctx.log)
-    assert not any(i.condition is Condition.GRAPPLED for i in dragon.conditions.instances)
+    assert any("intenta empujar a Dragón" in l for l in ctx.log)
+    assert not any(i.condition is Condition.GRAPPLED
+                   for i in dragon.conditions.instances)
     assert Condition.PRONE in dragon.conditions.active()
 
 
 # --- Esquivar ----------------------------------------------------------------- #
-
 
 def test_esquivar_activa_el_estado_y_bloquea_la_siguiente_utilitaria():
     pj = _pj()
@@ -204,7 +197,8 @@ def test_esquivar_da_desventaja_ataques_y_ventaja_en_destreza():
     apply_condition(objetivo, Condition.INCAPACITATED, None)
     mods2 = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE)
     assert "Esquivar" not in mods2.disadvantage_sources
-    assert "Esquivar" not in save_modifiers(objetivo, "dex").advantage_sources
+    assert "Esquivar" not in save_modifiers(
+        objetivo, "dex").advantage_sources
 
 
 def test_esquiva_se_limpia_al_inicio_del_turno_y_en_reset():
@@ -220,34 +214,35 @@ def test_esquiva_se_limpia_al_inicio_del_turno_y_en_reset():
 
 # --- Regla PHB 2024 de Agarrado ----------------------------------------------- #
 
-
 def test_atacante_agarrado_tiene_desventaja_salvo_contra_su_agarrador():
     atacante = _pj()
     agarrador, otro = _mon("Agarrador"), _mon("Otro")
-    atacante.conditions.add(ConditionInstance(Condition.GRAPPLED, source=agarrador))
+    atacante.conditions.add(
+        ConditionInstance(Condition.GRAPPLED, source=agarrador))
     atk = Attack("Hacha", "1d12", ability="str")
     mods_otro = attack_modifiers(atacante, otro, atk, AttackRange.MELEE)
     assert "atacante agarrado" in mods_otro.disadvantage_sources
-    mods_agarrador = attack_modifiers(atacante, agarrador, atk, AttackRange.MELEE)
+    mods_agarrador = attack_modifiers(
+        atacante, agarrador, atk, AttackRange.MELEE)
     assert "atacante agarrado" not in mods_agarrador.disadvantage_sources
 
 
 # --- Integración -------------------------------------------------------------- #
 
-
 def test_combate_con_p_cero_no_usa_utilitarias(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 0.0)
-    resultado = run_combat([_pj(), _mon()], random.Random(42), verbose=True, max_rounds=5)
+    resultado = run_combat([_pj(), _mon()], random.Random(42),
+                           verbose=True, max_rounds=5)
     assert "Esquivar" not in resultado.action_uses
-    assert not any(
-        "esquiva" in linea or "intenta agarrar" in linea or "intenta empujar" in linea
-        for linea in resultado.log
-    )
+    assert not any("esquiva" in linea or "intenta agarrar" in linea
+                   or "intenta empujar" in linea
+                   for linea in resultado.log)
 
 
 def test_combate_con_p_uno_esquiva_como_accion(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 1.0)
-    resultado = run_combat([_pj(), _mon()], random.Random(42), verbose=True, max_rounds=5)
+    resultado = run_combat([_pj(), _mon()], random.Random(42),
+                           verbose=True, max_rounds=5)
     assert resultado.action_uses.get("Esquivar", 0) > 0
     assert any("esquiva" in linea for linea in resultado.log)
 
@@ -256,7 +251,8 @@ def test_reproducibilidad_con_utilitarias(monkeypatch):
     monkeypatch.setattr(utility, "UTILITY_ACTION_PROBABILITY", 0.3)
 
     def _correr():
-        return run_combat([_pj(), _mon()], random.Random(99), verbose=True, max_rounds=6)
+        return run_combat([_pj(), _mon()], random.Random(99),
+                          verbose=True, max_rounds=6)
 
     a, b = _correr(), _correr()
     assert a.log == b.log

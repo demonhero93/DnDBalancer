@@ -3,18 +3,16 @@
 Regeneration (muere en su propio turno), Relentless y Undead Fortitude
 (resuelven el daﾃｱo que los deja a 0 PV).
 """
-
 from __future__ import annotations
 
-import contextlib
 import re
 from dataclasses import dataclass
 from typing import Any
 
-from ...core.log import log_line as _log_line
+from .base import Trait
 from ..damage import DamageType, parse_damage_type
 from ..usage import ActionUsage
-from .base import Trait
+from ...core.log import log_line as _log_line
 
 
 @dataclass
@@ -48,17 +46,16 @@ class Regeneration(Trait):
     """
 
     amount: int = 0
-    blocked: bool = False  # ácido/fuego recibido desde su turno anterior
-    dead: bool = False  # murió por no poder regenerarse a 0 PV
+    blocked: bool = False   # ácido/fuego recibido desde su turno anterior
+    dead: bool = False      # murió por no poder regenerarse a 0 PV
 
     def __post_init__(self) -> None:
         match = re.search(r"(\d+)\s+hit\s+points", self.desc or "")
         if match:
             self.amount = int(match.group(1))
 
-    def after_damage_taken(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> None:
+    def after_damage_taken(self, target: Any, amount: int, damage_type: Any,
+                           source: Any, ctx: Any = None) -> None:
         if int(amount or 0) <= 0:
             return
         try:
@@ -96,10 +93,8 @@ class Regeneration(Trait):
                     actor.hp = hp + curado
                 except Exception:
                     return
-                _log_line(
-                    ctx,
-                    f"{name} regenera {curado} PV (Regeneration) (HP {max(actor.hp, 0)}/{max_hp})",
-                )
+                _log_line(ctx, f"{name} regenera {curado} PV (Regeneration) "
+                               f"(HP {max(actor.hp, 0)}/{max_hp})")
 
     def _morir(self, actor: Any, ctx: Any, name: Any) -> None:
         """Muere al empezar su turno a 0 PV: a 0 PV no se regenera.
@@ -111,11 +106,16 @@ class Regeneration(Trait):
         self.dead = True
         marca = getattr(actor, "mark_dead", None)
         if callable(marca):
-            with contextlib.suppress(Exception):
+            try:
                 marca()
-        with contextlib.suppress(Exception):
+            except Exception:
+                pass
+        try:
             ctx.skip_turn = True
-        _log_line(ctx, f"{name} empieza su turno con 0 PV y no se regenera: muere")
+        except Exception:
+            pass
+        _log_line(ctx, f"{name} empieza su turno con 0 PV y no se "
+                        f"regenera: muere")
 
     def survives_at_zero_hp(self, owner: Any) -> bool:
         # A 0 PV sigue vivo hasta su próximo turno, donde muere sin
@@ -126,7 +126,6 @@ class Regeneration(Trait):
     def reset(self) -> None:
         self.blocked = False
         self.dead = False
-
 
 @dataclass
 class Relentless(Trait):
@@ -155,27 +154,18 @@ class Relentless(Trait):
         if match:
             self.threshold = int(match.group(1))
 
-    def on_reduced_to_zero_hp(
-        self,
-        owner: Any,
-        amount: int,
-        damage_type: Any = None,
-        source: Any = None,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
+                              damage_type: Any = None, source: Any = None,
+                              crit: bool = False, ctx: Any = None,
+                              rng: Any = None) -> int | None:
         if self.threshold <= 0 or int(amount or 0) > self.threshold:
             return None  # no le llega, o la descripción no es interpretable
         if self.usage is not None:
             if not self.usage.available:
                 return None  # ya gastó su único uso de este combate
             self.usage.spend()
-        _log_line(
-            ctx,
-            f"{getattr(owner, 'name', owner)} se mantiene en pie "
-            f"({self.name or 'Relentless'}): {amount} PV -> 1 PV",
-        )
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} se mantiene en pie "
+                       f"({self.name or 'Relentless'}): {amount} PV -> 1 PV")
         return 1
 
     def reset(self) -> None:
@@ -198,7 +188,6 @@ def _guardar_salvacion(owner: Any, ability: str, dc: int, rng: Any):
     ciclo ``saves`` -> ``traits``.
     """
     from ..saves import saving_throw
-
     return saving_throw(owner, ability, dc, rng)
 
 
@@ -227,16 +216,10 @@ class UndeadFortitude(Trait):
         if match:
             self.dc_base = int(match.group(1))
 
-    def on_reduced_to_zero_hp(
-        self,
-        owner: Any,
-        amount: int,
-        damage_type: Any = None,
-        source: Any = None,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
+                              damage_type: Any = None, source: Any = None,
+                              crit: bool = False, ctx: Any = None,
+                              rng: Any = None) -> int | None:
         if self.dc_base <= 0:
             return None  # descripción no interpretable
         if crit:
@@ -249,10 +232,7 @@ class UndeadFortitude(Trait):
         resultado = _guardar_salvacion(owner, "con", dc, rng)
         if not resultado.success:
             return None
-        _log_line(
-            ctx,
-            f"{getattr(owner, 'name', owner)} supera "
-            f"{self.name or 'Undead Fortitude'} (DC {dc}): "
-            f"queda a 1 PV",
-        )
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} supera "
+                       f"{self.name or 'Undead Fortitude'} (DC {dc}): "
+                       f"queda a 1 PV")
         return 1

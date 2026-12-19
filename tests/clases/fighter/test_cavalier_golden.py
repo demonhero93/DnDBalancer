@@ -3,20 +3,17 @@
 Nivel 18: Cavalier con Bonus Proficiency, Born to the Saddle, Unwavering Mark,
 Warding Maneuver (1d8), Hold the Line, Ferocious Charger, Vigilant Defender.
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
@@ -36,7 +33,7 @@ def _pj_cavalier_18():
             Attack("Lanza", "1d12", "str", "melee", properties={"reach"}),
             Attack("Lanza", "1d12", "str", "melee", properties={"reach"}),
             Attack("Lanza", "1d12", "str", "melee", properties={"reach"}),
-        ],
+        ]
     )
     apply_class(pj, "fighter", "cavalier", skills=("athletics", "animal_handling"), level=18)
     return pj

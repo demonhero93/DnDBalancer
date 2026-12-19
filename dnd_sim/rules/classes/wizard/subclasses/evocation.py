@@ -10,16 +10,19 @@ Rasgos por nivel:
 - **Overchannel** (14): Maximizar daño de evocación nivel 1-5 (1/descanso largo).
   Nivel 2+: 2d12 daño necrótico al mago (ignora resistencia). Nivel 3+: 4d12.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
+from .....core.classes import EVOCATION_SCHOOL_SPELLS
+from ....spells import hechizo_soportado
 from ....traits.base import Trait
-from ..features import WizardFeatures, _añadir_hechizos_escuela
+from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
+from ...common import _de, _es_aliado_vivo
 
 
 @dataclass
@@ -55,11 +58,7 @@ class EvocationFeatures(Trait):
         """Empowered Evocation (nivel 10): +mod INT a daño."""
         if self.level < 10:
             return 0
-        int_mod = (
-            self.owner.abilities.mod("int")
-            if self.owner and hasattr(self.owner, "abilities")
-            else 0
-        )
+        int_mod = self.owner.abilities.mod("int") if self.owner and hasattr(self.owner, "abilities") else 0
         return max(0, int_mod)
 
     def can_overchannel(self, spell_level: int, ctx: Any = None, rng: Any = None) -> bool:
@@ -68,7 +67,9 @@ class EvocationFeatures(Trait):
             return False
         if self.overchannel_used:
             return False
-        return 1 <= spell_level <= 5
+        if not (1 <= spell_level <= 5):
+            return False
+        return True  # rng se valida en apply_overchannel
 
     def apply_overchannel(self, spell_level: int, ctx: Any = None, rng: Any = None) -> int:
         """Aplica Overchannel: daño necrótico al mago, retorna daño maximizado."""
@@ -78,11 +79,13 @@ class EvocationFeatures(Trait):
         self.overchannel_used = True
 
         # Daño necrótico al mago
-        necrotic = roll_dice("2d12", rng) if spell_level <= 2 else roll_dice("4d12", rng)
+        if spell_level <= 2:
+            necrotic = roll_dice("2d12", rng)
+        else:
+            necrotic = roll_dice("4d12", rng)
 
-        from dnd_sim.core.enums import parse_damage_type
-        from dnd_sim.rules.damage import inflict_damage
-
+        from ....core.damage import inflict_damage
+        from ....core.enums import DamageType, parse_damage_type
         dt = parse_damage_type("necrotic")
         # Ignora resistencia/inmunidad
         inflict_damage(self.owner, necrotic, dt, source=self.owner, ctx=ctx, rng=rng, magical=True)

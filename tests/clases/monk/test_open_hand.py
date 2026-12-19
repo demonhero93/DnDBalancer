@@ -3,24 +3,26 @@
 Cubre: registro, nivel 3 (Open Hand Technique: Topple en Flurry), nivel 6
 (Wholeness of Body), nivel 11 (Fleet Step - dato), nivel 17 (Quivering Palm).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import MonkFeatures, OpenHandFeatures, apply_class, apply_monk
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, OpenHandFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.open_hand import (
+    OPEN_HAND_TECHNIQUE_LEVEL,
+    WHOLENESS_OF_BODY_LEVEL,
+    FLEET_STEP_LEVEL,
+    QUIVERING_PALM_LEVEL,
     OpenHandFeatures as OHFeatures,
-)
-from dnd_sim.rules.classes.monk.subclasses.open_hand import (
     apply_open_hand,
+    QUIVERING_PALM_COST,
 )
+from tests.helpers import pj_monje, contexto, _RngSi, _RngNo, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules.conditions import Condition
-from tests.helpers import _RngNo, _RngSi, contexto, monstruo_1, pj_monje
+import random
 
 
 def test_apply_open_hand_registro() -> None:
@@ -44,7 +46,6 @@ def test_apply_open_hand_equivale_a_apply_class() -> None:
 def test_apply_open_hand_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Warrior of the Open Hand requiere nivel >= 3"):
@@ -61,7 +62,9 @@ def test_apply_open_hand_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Open Hand", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Open Hand", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_open_hand"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_open_hand", level=3)
@@ -69,7 +72,7 @@ def test_apply_open_hand_clase_incorrecta() -> None:
         assert "fake_open_hand" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_open_hand"]
 
@@ -91,17 +94,15 @@ def test_open_hand_technique_topple_en_flurry() -> None:
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
     apply_open_hand(pj, level=5)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo = next(t for t in pj.traits if isinstance(t, OHFeatures))
 
     # Usar RNG que haga fallar la salvación (roll bajo)
     class _RngFallaDEX:
         def randrange(self, n: int) -> int:
             return 0  # Siempre saca 1 en d20
-
         def random(self) -> float:
             return 0.0
-
         def randint(self, a: int, b: int) -> int:
             return a
 
@@ -111,20 +112,10 @@ def test_open_hand_technique_topple_en_flurry() -> None:
     ctx.in_flurry = True
 
     # Golpe que impacta
-    rasgo.after_dealing_hit(
-        enemigo,
-        pj,
-        AttackRange.MELEE,
-        ctx=ctx,
-        atk=Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        ),
-        damage=5,
-    )
+    rasgo.after_dealing_hit(enemigo, pj, AttackRange.MELEE, ctx=ctx,
+                            atk=Attack("Golpe sin armas", "1d1", ability="dex",
+                                      damage_type="bludgeoning", properties={"finesse"}),
+                            damage=5)
 
     # El enemigo debería estar Prone (falló la salvación)
     assert enemigo.conditions.has(Condition.PRONE)
@@ -139,27 +130,16 @@ def test_open_hand_technique_no_topple_si_ya_prone() -> None:
 
     enemigo = monstruo_1(name="Enemigo")
     from dnd_sim.rules.conditions import apply_condition
-
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
     ctx.in_flurry = True
     apply_condition(enemigo, Condition.PRONE, ctx, source=pj, duration_rounds=1)
     assert enemigo.conditions.has(Condition.PRONE)
 
     # Intentar Topple: no debería hacer nada
-    rasgo.after_dealing_hit(
-        enemigo,
-        pj,
-        AttackRange.MELEE,
-        ctx=ctx,
-        atk=Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        ),
-        damage=5,
-    )
+    rasgo.after_dealing_hit(enemigo, pj, AttackRange.MELEE, ctx=ctx,
+                            atk=Attack("Golpe sin armas", "1d1", ability="dex",
+                                      damage_type="bludgeoning", properties={"finesse"}),
+                            damage=5)
     # La duración no debería cambiar (no se aplicó otra instancia)
     # Solo verificamos que no hubo error
 
@@ -176,20 +156,10 @@ def test_open_hand_technique_no_topple_si_inmune() -> None:
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
     ctx.in_flurry = True
 
-    rasgo.after_dealing_hit(
-        enemigo,
-        pj,
-        AttackRange.MELEE,
-        ctx=ctx,
-        atk=Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        ),
-        damage=5,
-    )
+    rasgo.after_dealing_hit(enemigo, pj, AttackRange.MELEE, ctx=ctx,
+                            atk=Attack("Golpe sin armas", "1d1", ability="dex",
+                                      damage_type="bludgeoning", properties={"finesse"}),
+                            damage=5)
     assert not enemigo.conditions.has(Condition.PRONE)
 
 
@@ -204,20 +174,10 @@ def test_open_hand_technique_solo_en_flurry() -> None:
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
     # SIN in_flurry = True
 
-    rasgo.after_dealing_hit(
-        enemigo,
-        pj,
-        AttackRange.MELEE,
-        ctx=ctx,
-        atk=Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        ),
-        damage=5,
-    )
+    rasgo.after_dealing_hit(enemigo, pj, AttackRange.MELEE, ctx=ctx,
+                            atk=Attack("Golpe sin armas", "1d1", ability="dex",
+                                      damage_type="bludgeoning", properties={"finesse"}),
+                            damage=5)
     assert not enemigo.conditions.has(Condition.PRONE)
 
 
@@ -233,20 +193,10 @@ def test_open_hand_technique_no_en_ataque_normal() -> None:
     # in_flurry = False (default)
 
     # Simular golpe de acción Atacar
-    rasgo.after_dealing_hit(
-        enemigo,
-        pj,
-        AttackRange.MELEE,
-        ctx=ctx,
-        atk=Attack(
-            "Golpe sin armas",
-            "1d1",
-            ability="dex",
-            damage_type="bludgeoning",
-            properties={"finesse"},
-        ),
-        damage=5,
-    )
+    rasgo.after_dealing_hit(enemigo, pj, AttackRange.MELEE, ctx=ctx,
+                            atk=Attack("Golpe sin armas", "1d1", ability="dex",
+                                      damage_type="bludgeoning", properties={"finesse"}),
+                            damage=5)
     assert not enemigo.conditions.has(Condition.PRONE)
 
 
@@ -267,7 +217,7 @@ def test_wholeness_of_body_cura_dam_mas_sab() -> None:
     apply_monk(pj, level=6)
     apply_open_hand(pj, level=6)
     pj.hp = 30  # PlayerCharacter.__post_init__ sets hp = max_hp
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo = next(t for t in pj.traits if isinstance(t, OHFeatures))
 
     ctx = contexto(pj, [pj], rng=_RngSi())
@@ -324,9 +274,7 @@ def test_fleet_step_dato_sin_efecto() -> None:
 
     assert rasgo.fleet_step is True
     # No hay acción de combate para Fleet Step
-    acciones_fleet = [
-        a for a in pj.actions if "Fleet Step" in a.name or "Paso de la Flota" in a.name
-    ]
+    acciones_fleet = [a for a in pj.actions if "Fleet Step" in a.name or "Paso de la Flota" in a.name]
     assert len(acciones_fleet) == 0
 
 
@@ -350,9 +298,8 @@ def test_quivering_palm_inicio_cuesta_4_pf() -> None:
     monk.focus_points_current = 3  # Insuficiente
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     # No debería iniciar por falta de PF
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=ctx.rng)
@@ -389,9 +336,8 @@ def test_quivering_palm_solo_un_objetivo() -> None:
     enemigo1 = monstruo_1(name="Enemigo1")
     enemigo2 = monstruo_1(name="Enemigo2")
     ctx = contexto(pj, [pj, enemigo1, enemigo2], rng=_RngSi())
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     # Primera criatura
     rasgo.after_dealing_hit_quivering_palm(enemigo1, pj, golpe, ctx=ctx, rng=ctx.rng)
@@ -413,9 +359,8 @@ def test_quivering_palm_fin_sustituye_ataque() -> None:
     monk.focus_points_current = 10
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     # Iniciar vibraciones
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=ctx.rng)
@@ -423,7 +368,7 @@ def test_quivering_palm_fin_sustituye_ataque() -> None:
     pf_antes = monk.focus_points_current
 
     # Terminar vibraciones (simular acción)
-    rasgo.QuiveringPalmAction()
+    accion = rasgo.QuiveringPalmAction()
     # El can_use hace pick, así que forzamos ejecutar directamente
     rasgo._terminar_quivering_palm(pj, ctx, ctx.rng)
 
@@ -443,29 +388,25 @@ def test_quivering_palm_salvacion_con_mitad_si_exito() -> None:
 
     monk.focus_points_current = 10
     enemigo = monstruo_1(name="Enemigo")
-
+    
     # RNG que hace pick="si" pero falla la salvación
     class _RngPickSiSaveFalla:
         def __init__(self):
             self.pick_count = 0
-
         def randrange(self, n: int) -> int:
             if self.pick_count == 0:
                 self.pick_count += 1
                 return 1  # pick "si" (índice 1)
             return 0  # para salvación: roll = 1
-
         def random(self) -> float:
             return 0.0
-
         def randint(self, a: int, b: int) -> int:
             return a
 
     rng = _RngPickSiSaveFalla()
     ctx = contexto(pj, [pj, enemigo], rng=rng)
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=rng)
     assert rasgo.quivering_palm_target is enemigo
@@ -488,13 +429,13 @@ def test_quivering_palm_mitad_si_exito() -> None:
     monk.focus_points_current = 10
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())  # Siempre supera la salvación
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=ctx.rng)
     assert rasgo.quivering_palm_target is enemigo
 
+    hp_antes = enemigo.hp
     rasgo._terminar_quivering_palm(pj, ctx, ctx.rng)
 
     # Con _RngSi, la salvación supera -> mitad de daño
@@ -513,11 +454,11 @@ def test_quivering_palm_respeta_resistencia_fuerza() -> None:
     enemigo = monstruo_1(name="Enemigo")
     enemigo.damage_resistances = {"force"}
     ctx = contexto(pj, [pj, enemigo], rng=_RngNo())
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=ctx.rng)
+    hp_antes = enemigo.hp
     rasgo._terminar_quivering_palm(pj, ctx, ctx.rng)
 
     # Con resistencia, el daño final debería ser la mitad
@@ -541,29 +482,25 @@ def test_quivering_palm_si_objetivo_muere_vibraciones_terminan() -> None:
     monk.focus_points_current = 10
     enemigo = monstruo_1(name="Enemigo")
     enemigo.hp = 1  # monstruo_1 no acepta hp en constructor
-
+    
     # RNG que hace pick="si" pero falla la salvación
     class _RngPickSiSaveFalla:
         def __init__(self):
             self.pick_count = 0
-
         def randrange(self, n: int) -> int:
             if self.pick_count == 0:
                 self.pick_count += 1
                 return 1  # pick "si"
             return 0
-
         def random(self) -> float:
             return 0.0
-
         def randint(self, a: int, b: int) -> int:
             return a
 
     rng = _RngPickSiSaveFalla()
     ctx = contexto(pj, [pj, enemigo], rng=rng)
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=rng)
     assert rasgo.quivering_palm_target is enemigo
@@ -589,9 +526,8 @@ def test_quivering_palm_mismo_turno_inicio_y_fin() -> None:
     monk.focus_points_current = 10
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     # Iniciar en un golpe (podría ser de Flurry o Atacar)
     rasgo.after_dealing_hit_quivering_palm(enemigo, pj, golpe, ctx=ctx, rng=ctx.rng)
@@ -679,16 +615,14 @@ def test_combate_completo_reproducible_nivel_17() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Otras subclases mantienen RNG idéntico."""
-    from dnd_sim import (
-        apply_ascendant_dragon,
-        apply_astral_self,
-        apply_drunken_master,
-        apply_elements,
-        apply_kensei,
-        apply_long_death,
-        apply_mercy,
-        run_combat,
-    )
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
+    from dnd_sim import ElementsFeatures, apply_elements
+    from dnd_sim import KenseiFeatures, apply_kensei
+    from dnd_sim import LongDeathFeatures, apply_long_death
+    from dnd_sim import MercyFeatures, apply_mercy
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),

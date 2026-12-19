@@ -6,7 +6,6 @@ Runic Shield, Cloud). Las acciones bonus viven en :mod:`actions` y el
 montaje del personaje en el ``__init__`` del paquete. El docstring de
 decisiones está en el paquete.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,13 +31,11 @@ from .....traits.base import Trait
 
 #: Resistencias temporales de Hill (patrón Bear: lista de fuente propia,
 #: solo se concede lo que falte y se revoca solo lo concedido).
-_HILL_RESISTENCIAS: frozenset = frozenset(
-    {
-        DamageType.BLUDGEONING,
-        DamageType.PIERCING,
-        DamageType.SLASHING,
-    }
-)
+_HILL_RESISTENCIAS: frozenset = frozenset({
+    DamageType.BLUDGEONING,
+    DamageType.PIERCING,
+    DamageType.SLASHING,
+})
 
 
 @dataclass
@@ -52,9 +49,11 @@ class RuneKnightFeatures(Trait):
     # Nivel del personaje (manda en las tablas de rasgos).
     level: int = MIN_LEVEL
     # Runas conocidas (2/3/4/5 según nivel; pool ``RUNES``).
-    runas: list[str] = field(default_factory=list, repr=False, compare=False)
+    runas: list[str] = field(default_factory=list, repr=False,
+                             compare=False)
     # Usos restantes por runa (1; 2 con Master of Runes, 15+).
-    usos_runa: dict = field(default_factory=dict, repr=False, compare=False)
+    usos_runa: dict = field(default_factory=dict, repr=False,
+                            compare=False)
     # Giant's Might (3): usos por descanso largo + «una vez por turno»
     # del daño extra (flag se reinicia en ``on_turn_start``).
     giants_might_usos: int = 0
@@ -69,7 +68,8 @@ class RuneKnightFeatures(Trait):
     frost_activo: bool = False
     hill_activo: bool = False
     # Resistencias B/P/C que Hill concedió (para revocarlas en reset).
-    hill_concedidas: list = field(default_factory=list, repr=False, compare=False)
+    hill_concedidas: list = field(default_factory=list, repr=False,
+                                  compare=False)
     storm_activo: bool = False
     # Datos sin efecto congelados (decisión del maintainer): pasivos de
     # las runas (salvo la resistencia a veneno de Hill, A7) y Bonus
@@ -107,42 +107,26 @@ class RuneKnightFeatures(Trait):
         """Frost: +2 a pruebas y salvaciones de FUE/CON del dueño."""
         if not self.frost_activo or sujeto is not self.owner:
             return 0
-        if str(habilidad or "").strip().lower() in ("str", "strength", "con", "constitution"):
+        if str(habilidad or "").strip().lower() in (
+                "str", "strength", "con", "constitution"):
             return 2
         return 0
 
-    def modificar_salvacion(
-        self, habilidad: Any, sujeto: Any, ctx: Any = None
-    ) -> tuple[bool, bool, int]:
+    def modificar_salvacion(self, habilidad: Any, sujeto: Any,
+                            ctx: Any = None) -> tuple[bool, bool, int]:
         """Giant's Might (ventaja FUE) + Frost (+2 FUE/CON), consulta A3."""
-        return (
-            self._fue_giants_might(habilidad, sujeto),
-            False,
-            self._bonus_frost(habilidad, sujeto),
-        )
+        return (self._fue_giants_might(habilidad, sujeto), False,
+                self._bonus_frost(habilidad, sujeto))
 
-    def modificar_prueba(
-        self, habilidad: Any, sujeto: Any, ctx: Any = None
-    ) -> tuple[bool, bool, int]:
+    def modificar_prueba(self, habilidad: Any, sujeto: Any,
+                         ctx: Any = None) -> tuple[bool, bool, int]:
         """Giant's Might (ventaja FUE) + Frost (+2 FUE/CON), consulta A3."""
-        return (
-            self._fue_giants_might(habilidad, sujeto),
-            False,
-            self._bonus_frost(habilidad, sujeto),
-        )
+        return (self._fue_giants_might(habilidad, sujeto), False,
+                self._bonus_frost(habilidad, sujeto))
 
-    def repetir_d20(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        *,
-        bonus: int,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-        log: Any = None,
-    ) -> Any:
+    def repetir_d20(self, target: Any, attacker: Any, rango: Any, *,
+                    bonus: int, ctx: Any = None, rng: Any = None,
+                    atk: Any = None, log: Any = None) -> Any:
         """Runic Shield (7): fuerza al atacante a repetir el d20.
 
         Se decide tras acertar y antes del daño (mismo punto que
@@ -188,17 +172,9 @@ class RuneKnightFeatures(Trait):
             )
         return roll, total, crit, fallo_natural
 
-    def redirigir_ataque(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        *,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-        log: Any = None,
-    ) -> Any:
+    def redirigir_ataque(self, target: Any, attacker: Any, rango: Any, *,
+                         ctx: Any = None, rng: Any = None,
+                         atk: Any = None, log: Any = None) -> Any:
         """Cloud Rune: redirige el golpe a otro enemigo del dueño (A11).
 
         Se decide tras impactar y antes del daño (mismo punto que
@@ -249,16 +225,9 @@ class RuneKnightFeatures(Trait):
             )
         return nuevo
 
-    def grant_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
         """Storm Rune (10, reacción): ventaja/desventaja por alianza.
 
         Mientras la runa esté invocada, el espíritu de la tormenta
@@ -273,7 +242,8 @@ class RuneKnightFeatures(Trait):
         posiciones, la alianza no mira distancia (dato sin efecto).
         """
         owner = self.owner
-        if "storm" not in self.runas or not self.storm_activo or owner is None or attacker is None:
+        if ("storm" not in self.runas or not self.storm_activo
+                or owner is None or attacker is None):
             return None
         estado = getattr(owner, "state", None)
         if estado is not None and getattr(estado, "reaction_used", False):
@@ -289,23 +259,17 @@ class RuneKnightFeatures(Trait):
         nombre = getattr(attacker, "name", attacker)
         if owner.is_hostile_to(attacker):
             mods.disadvantage_sources.append("Storm Rune")
-            _log_line(ctx, f"{owner.name} invoca Storm Rune: desventaja para {nombre}")
+            _log_line(ctx, f"{owner.name} invoca Storm Rune: desventaja "
+                           f"para {nombre}")
         else:
             mods.advantage_sources.append("Storm Rune")
-            _log_line(ctx, f"{owner.name} invoca Storm Rune: ventaja para {nombre}")
+            _log_line(ctx, f"{owner.name} invoca Storm Rune: ventaja "
+                           f"para {nombre}")
         return None
 
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            *, crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Giant's Might + Fire Rune al impactar con un arma (A4/A8).
 
         Giant's Might: 1d6 (d8 con 10, d10 con 18) una vez por turno,
@@ -315,16 +279,12 @@ class RuneKnightFeatures(Trait):
         ``rng``, sin ``target`` o sin ataque no se consume nada (no hay
         dados que tirar).
         """
-        if (
-            attacker is not self.owner
-            or target is None
-            or atk is None
-            or rng is None
-            or getattr(atk, "spell_attack", False)
-        ):
+        if (attacker is not self.owner or target is None or atk is None
+                or rng is None or getattr(atk, "spell_attack", False)):
             return 0
         bonus = 0
-        if self.giants_might_activo and not self.giants_might_used_this_turn:
+        if (self.giants_might_activo
+                and not self.giants_might_used_this_turn):
             self.giants_might_used_this_turn = True
             lados = giants_might_die_sides(self.level)
             bonus = int(roll_dice(f"1d{lados}", rng, crit=crit))
@@ -335,18 +295,16 @@ class RuneKnightFeatures(Trait):
     def _otorgar_hill(self, actor: Any, ctx: Any) -> None:
         """Hill: resistencias temporales B/P/C (patrón Bear)."""
         previas = set(getattr(actor, "resistances", None) or set())
-        nuevas = [t for t in sorted(_HILL_RESISTENCIAS, key=lambda t: t.value) if t not in previas]
+        nuevas = [t for t in sorted(_HILL_RESISTENCIAS, key=lambda t: t.value)
+                  if t not in previas]
         if not nuevas:
             return
         actor.resistances = previas | set(nuevas)
         for tipo in nuevas:
             self.hill_concedidas.append((actor, tipo))
-        _log_line(
-            ctx,
-            f"  {getattr(actor, 'name', actor)} gana "
-            f"resistencia a "
-            f"{', '.join(t.value for t in nuevas)} (Hill)",
-        )
+        _log_line(ctx, f"  {getattr(actor, 'name', actor)} gana "
+                       f"resistencia a "
+                       f"{', '.join(t.value for t in nuevas)} (Hill)")
 
     def _revocar_hill(self) -> None:
         """Retira SOLO las resistencias que Hill concedió."""
@@ -363,7 +321,8 @@ class RuneKnightFeatures(Trait):
         mod_con = owner.abilities.mod("con") if owner is not None else 0
         return 8 + proficiency_bonus(self.level) + int(mod_con)
 
-    def _fire_rune(self, target: Any, ctx: Any, rng: Any, *, crit: bool = False) -> None:
+    def _fire_rune(self, target: Any, ctx: Any, rng: Any, *,
+                   crit: bool = False) -> None:
         """Fire Rune: 2d6 de fuego + salvación de FUE al impactar (A8).
 
         Guards sin RNG (runa desconocida, sin usos, dueño
@@ -374,22 +333,18 @@ class RuneKnightFeatures(Trait):
         la runa, no un agarre, así que ninguna prueba lo rompe.
         """
         owner = self.owner
-        if (
-            "fire" not in self.runas
-            or target is None
-            or int(self.usos_runa.get("fire", 0)) <= 0
-            or not getattr(owner, "can_act", True)
-            or rng is None
-        ):
+        if ("fire" not in self.runas or target is None
+                or int(self.usos_runa.get("fire", 0)) <= 0
+                or not getattr(owner, "can_act", True) or rng is None):
             return  # sin elegibilidad: ni consulta ni RNG
         if pick(rng, ("no", "si")) == "no":
             return
         self.usos_runa["fire"] = int(self.usos_runa["fire"]) - 1
         extra = int(roll_dice("2d6", rng, crit=crit))
-        inflict_damage(target, extra, DamageType.FIRE, source=owner, ctx=ctx, rng=rng)
-        _log_line(
-            ctx, f"  {getattr(owner, 'name', owner)} invoca la Fire Rune: {extra} de daño de fuego"
-        )
+        inflict_damage(target, extra, DamageType.FIRE, source=owner,
+                       ctx=ctx, rng=rng)
+        _log_line(ctx, f"  {getattr(owner, 'name', owner)} invoca la "
+                       f"Fire Rune: {extra} de daño de fuego")
         sr = saving_throw(target, "str", self._cd_runa(), rng, ctx=ctx)
         if sr.success:
             return  # la salvación de la invocación no restringe
@@ -404,7 +359,8 @@ class RuneKnightFeatures(Trait):
         estado.fire_runa_hasta = ronda + 100
         if not ya_marcado:
             apply_condition(target, Condition.RESTRAINED, ctx, source=owner)
-        _log_line(ctx, f"  {getattr(target, 'name', target)} queda Restringido (Fire Rune)")
+        _log_line(ctx, f"  {getattr(target, 'name', target)} queda "
+                       f"Restringido (Fire Rune)")
 
     def _limpiar_fire(self, target: Any) -> None:
         """Retira la marca de Fire y la condición del objetivo."""
@@ -412,9 +368,8 @@ class RuneKnightFeatures(Trait):
         if estado is not None:
             estado.fire_runa = None
             estado.fire_runa_hasta = 0
-        if getattr(target, "conditions", None) is not None and target.conditions.has(
-            Condition.RESTRAINED
-        ):
+        if (getattr(target, "conditions", None) is not None
+                and target.conditions.has(Condition.RESTRAINED)):
             remove_condition(target, Condition.RESTRAINED, None)
 
     @staticmethod
@@ -439,7 +394,8 @@ class RuneKnightFeatures(Trait):
         if actor is self.owner:
             for otro in getattr(ctx, "combatants", None) or []:
                 estado = getattr(otro, "state", None)
-                if otro is actor or estado is None or getattr(otro, "alive", True):
+                if (otro is actor or estado is None
+                        or getattr(otro, "alive", True)):
                     continue
                 if getattr(estado, "fire_runa", None) is self.owner:
                     self._limpiar_fire(otro)
@@ -456,30 +412,30 @@ class RuneKnightFeatures(Trait):
     def _fire_al_inicio(self, actor: Any, ctx: Any = None) -> None:
         """Marca de Fire: limpieza y daño de 2d6 al inicio del turno (A8)."""
         estado = getattr(actor, "state", None)
-        if estado is None or getattr(estado, "fire_runa", None) is not self.owner:
+        if (estado is None
+                or getattr(estado, "fire_runa", None) is not self.owner):
             return
         if not getattr(actor, "alive", True) or (
-            ctx is not None and self._fire_vigente(actor, ctx) is None
-        ):
+                ctx is not None and self._fire_vigente(actor, ctx) is None):
             self._limpiar_fire(actor)
             return
         rng = getattr(ctx, "rng", None) if ctx is not None else None
         if rng is None:
             return  # sin RNG no hay dados
         extra = int(roll_dice("2d6", rng))
-        inflict_damage(actor, extra, DamageType.FIRE, source=self.owner, ctx=ctx, rng=rng)
-        _log_line(
-            ctx, f"  {getattr(actor, 'name', actor)} sufre {extra} de daño de fuego (Fire Rune)"
-        )
+        inflict_damage(actor, extra, DamageType.FIRE, source=self.owner,
+                       ctx=ctx, rng=rng)
+        _log_line(ctx, f"  {getattr(actor, 'name', actor)} sufre "
+                       f"{extra} de daño de fuego (Fire Rune)")
 
     def _fire_al_fin(self, actor: Any, ctx: Any = None) -> None:
         """Fire Rune: salvación de FUE al final del turno (A8)."""
         estado = getattr(actor, "state", None)
-        if estado is None or getattr(estado, "fire_runa", None) is not self.owner:
+        if (estado is None
+                or getattr(estado, "fire_runa", None) is not self.owner):
             return
         if not getattr(actor, "alive", True) or (
-            ctx is not None and self._fire_vigente(actor, ctx) is None
-        ):
+                ctx is not None and self._fire_vigente(actor, ctx) is None):
             self._limpiar_fire(actor)
             return
         rng = getattr(ctx, "rng", None) if ctx is not None else None
@@ -488,7 +444,8 @@ class RuneKnightFeatures(Trait):
         sr = saving_throw(actor, "str", self._cd_runa(), rng, ctx=ctx)
         if sr.success:
             self._limpiar_fire(actor)
-            _log_line(ctx, f"  {getattr(actor, 'name', actor)} supera la Fire Rune")
+            _log_line(ctx, f"  {getattr(actor, 'name', actor)} supera la "
+                           f"Fire Rune")
 
     # --- Stone Rune (A9) ---------------------------------------------------
 
@@ -501,10 +458,9 @@ class RuneKnightFeatures(Trait):
         tracker = getattr(target, "conditions", None)
         if tracker is not None:
             for instancia in list(tracker.instances):
-                if (
-                    instancia.condition in (Condition.CHARMED, Condition.INCAPACITATED)
-                    and instancia.source is self.owner
-                ):
+                if (instancia.condition in (Condition.CHARMED,
+                                            Condition.INCAPACITATED)
+                        and instancia.source is self.owner):
                     tracker.remove_instance(instancia)
         estado = getattr(target, "state", None)
         if estado is not None:
@@ -522,14 +478,10 @@ class RuneKnightFeatures(Trait):
         guarda posiciones (decisión documentada en PASOS).
         """
         owner = self.owner
-        if (
-            "stone" not in self.runas
-            or actor is None
-            or actor is owner
-            or not getattr(actor, "alive", True)
-            or int(self.usos_runa.get("stone", 0)) <= 0
-            or not getattr(owner, "can_act", True)
-        ):
+        if ("stone" not in self.runas or actor is None or actor is owner
+                or not getattr(actor, "alive", True)
+                or int(self.usos_runa.get("stone", 0)) <= 0
+                or not getattr(owner, "can_act", True)):
             return  # sin elegibilidad: ni consulta ni RNG
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is None or not hostil(actor):
@@ -553,25 +505,23 @@ class RuneKnightFeatures(Trait):
         estado.stone_pg = int(getattr(actor, "hp", 0) or 0)
         apply_condition(actor, Condition.CHARMED, ctx, source=owner)
         apply_condition(actor, Condition.INCAPACITATED, ctx, source=owner)
-        _log_line(
-            ctx, f"  {getattr(actor, 'name', actor)} queda Hechizado e Incapacitado (Stone Rune)"
-        )
+        _log_line(ctx, f"  {getattr(actor, 'name', actor)} queda Hechizado "
+                       f"e Incapacitado (Stone Rune)")
 
     def _stone_al_inicio(self, actor: Any, ctx: Any = None) -> None:
         """Stone: retirada por daño al empezar el turno del marcado (A9)."""
         estado = getattr(actor, "state", None)
-        if estado is None or getattr(estado, "stone_de", None) is not self.owner:
+        if (estado is None
+                or getattr(estado, "stone_de", None) is not self.owner):
             return
         if not getattr(actor, "alive", True):
             self._limpiar_stone(actor)
             return
-        if int(getattr(actor, "hp", 0) or 0) < int(getattr(estado, "stone_pg", 0) or 0):
+        if (int(getattr(actor, "hp", 0) or 0)
+                < int(getattr(estado, "stone_pg", 0) or 0)):
             self._limpiar_stone(actor)
-            _log_line(
-                ctx,
-                f"  {getattr(actor, 'name', actor)} recupera el "
-                f"control (Stone Rune: ha recibido daño)",
-            )
+            _log_line(ctx, f"  {getattr(actor, 'name', actor)} recupera el "
+                           f"control (Stone Rune: ha recibido daño)")
 
 
 __all__ = ["RuneKnightFeatures"]

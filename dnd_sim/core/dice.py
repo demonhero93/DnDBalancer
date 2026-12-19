@@ -1,5 +1,4 @@
 """Tiradas de dados."""
-
 from __future__ import annotations
 
 import random
@@ -23,7 +22,8 @@ class D20Result:
     mode: RollMode
 
 
-def roll_dice(expr: str, rng: random.Random, crit: bool = False, floor: int | None = None) -> int:
+def roll_dice(expr: str, rng: random.Random, crit: bool = False,
+              floor: int | None = None) -> int:
     """Tira una expresión tipo '2d6+3'. En crítico se duplican los dados (no el bonus).
 
     ``floor`` (opcional): piso por dado — Great Weapon Fighting cuenta
@@ -57,7 +57,8 @@ def doblar_dados(expr: str) -> str:
     cual.
     """
     expr = str(expr or "").strip()
-    return _DICE_DOBLAR_RE.sub(lambda m: f"{int(m.group(1)) * 2}d{m.group(2)}", expr)
+    return _DICE_DOBLAR_RE.sub(
+        lambda m: f"{int(m.group(1)) * 2}d{m.group(2)}", expr)
 
 
 def roll_d20(rng: random.Random, mode: RollMode = RollMode.NORMAL) -> D20Result:
@@ -71,7 +72,10 @@ def roll_d20(rng: random.Random, mode: RollMode = RollMode.NORMAL) -> D20Result:
         return D20Result(value=roll, rolls=[roll], mode=mode)
     first = rng.randint(1, 20)
     second = rng.randint(1, 20)
-    value = max(first, second) if mode == RollMode.ADVANTAGE else min(first, second)
+    if mode == RollMode.ADVANTAGE:
+        value = max(first, second)
+    else:
+        value = min(first, second)
     return D20Result(value=value, rolls=[first, second], mode=mode)
 
 

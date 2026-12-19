@@ -9,7 +9,6 @@ Sus módulos de origen (``damage`` y ``roll_modifiers``) los reexportan, de
 modo que la API pública histórica (``from dnd_sim.rules.damage import
 DamageType``) sigue funcionando sin cambios.
 """
-
 from __future__ import annotations
 
 from enum import Enum

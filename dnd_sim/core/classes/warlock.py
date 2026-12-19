@@ -11,19 +11,18 @@ lanzador "full" con tablas propias de trucos/preparados y una tabla de
 espacios de Pact Magic (pocos espacios, todos del mismo nivel, se
 recuperan en descanso corto).
 """
-
 from __future__ import annotations
 
 from ..shared import (
+    clamp,
+    proficiency_bonus,
+    spell_save_dc,
+    spell_attack_bonus,
     ASI_LEVELS,
     EPIC_BOON_LEVEL,
     FULL_CASTER_CANTRIPS_KNOWN,
-    clamp,
     full_caster_cantrips_known,
-    spell_attack_bonus,
-    spell_save_dc,
 )
-from .base_caster import make_full_caster_def
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -50,7 +49,6 @@ WARLOCK_SKILLS: tuple[str, ...] = (
     "religion",
 )
 
-
 #: Trucos conocidos por nivel (PHB 2024 Brujo: 2 (1-3), 3 (4-9), 4 (10+)).
 #: Usa la tabla estándar de full caster.
 def warlock_cantrips_known(level: int) -> int:
@@ -60,28 +58,12 @@ def warlock_cantrips_known(level: int) -> int:
 
 #: Hechizos conocidos (preparados) de nivel 1+ por nivel (PHB 2024 Brujo).
 WARLOCK_SPELLS_KNOWN: dict[int, int] = {
-    1: 2,
-    2: 3,
-    3: 3,
-    4: 4,
-    5: 4,
-    6: 5,
-    7: 5,
-    8: 6,
-    9: 6,
-    10: 7,
-    11: 7,
-    12: 7,
-    13: 7,
-    14: 8,
-    15: 8,
-    16: 8,
-    17: 8,
-    18: 9,
-    19: 9,
-    20: 9,
+    1: 2, 2: 3, 3: 3, 4: 4, 5: 4,
+    6: 5, 7: 5, 8: 6, 9: 6,
+    10: 7, 11: 7, 12: 7, 13: 7,
+    14: 8, 15: 8, 16: 8, 17: 8,
+    18: 9, 19: 9, 20: 9,
 }
-
 
 def warlock_prepared_spells(level: int) -> int:
     """Hechizos conocidos (preparados) del Brujo según nivel."""
@@ -157,6 +139,7 @@ WARLOCK_FEATURES: dict[int, tuple[str, ...]] = {
 
 #: Definición de lanzamiento del Brujo (PHB 2024): completo, CHA, lista ``warlock``.
 #: Usa progresión "full" con tablas personalizadas del Brujo.
+from .base_caster import make_full_caster_def
 
 WARLOCK_SPELLS = make_full_caster_def(
     characteristic="cha",

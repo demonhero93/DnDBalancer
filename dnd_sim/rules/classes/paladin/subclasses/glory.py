@@ -28,7 +28,6 @@ Decisiones de simulación:
   (ronda + 600 - 1 = 1 hora). Ventaja en checks (dato), re-roll attacks
   (hook modify_attack_modifiers), críticos 19-20, PG temporales al inicio turno.
 """
-
 from __future__ import annotations
 
 import random
@@ -36,14 +35,17 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MAX_LEVEL,
     MIN_LEVEL,
+    MAX_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from ....spells import aplicar_lanzamiento
+from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
+from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -97,9 +99,8 @@ class GloryFeatures(Trait):
         if self.living_legend_active and actor is owner:
             temp_hp = self.level
             owner.temp_hp = max(getattr(owner, "temp_hp", 0), temp_hp)
-            _log_line(
-                ctx, f"{owner.name} Living Legend: {temp_hp} PG temporales (total {owner.temp_hp})"
-            )
+            _log_line(ctx, f"{owner.name} Living Legend: {temp_hp} PG temporales "
+                           f"(total {owner.temp_hp})")
 
             ctx_round = getattr(ctx, "round", 1)
             if ctx_round >= self.living_legend_ends:
@@ -126,7 +127,9 @@ class GloryFeatures(Trait):
         if self.peerless_athlete_active:
             return False
         rasgo_base = _rasgo(self.owner)
-        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
+        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
+            return False
+        return True
 
     def activate_peerless_athlete(self, ctx: Any, rng: Any) -> bool:
         """Activa Peerless Athlete: acción bonus, 1 hora."""
@@ -142,9 +145,8 @@ class GloryFeatures(Trait):
         self.peerless_athlete_active = True
         ctx_round = getattr(ctx, "round", 1)
         self.peerless_athlete_ends = ctx_round + 600 - 1  # 1 hora = 600 rondas
-        _log_line(
-            ctx, f"{owner.name} activa Peerless Athlete (hasta ronda {self.peerless_athlete_ends})"
-        )
+        _log_line(ctx, f"{owner.name} activa Peerless Athlete "
+                       f"(hasta ronda {self.peerless_athlete_ends})")
         return True
 
     # --- Inspiring Smite (Channel Divinity) ---
@@ -153,7 +155,9 @@ class GloryFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
+        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
+            return False
+        return True
 
     def apply_inspiring_smite(self, ctx: Any, rng: Any, target: Any, extra_damage: int) -> None:
         """Ejecuta Inspiring Smite: daño radiante extra + PG temporales a aliados 30 pies."""
@@ -181,11 +185,8 @@ class GloryFeatures(Trait):
             c.temp_hp = max(getattr(c, "temp_hp", 0), temp_hp)
             _log_line(ctx, f"{owner.name} Inspiring Smite: {c.name} gana {temp_hp} PG temporales")
 
-        _log_line(
-            ctx,
-            f"{owner.name} Inspiring Smite: +{radiante} radiante a {target.name}, "
-            f"aliados +{temp_hp} PG temporales",
-        )
+        _log_line(ctx, f"{owner.name} Inspiring Smite: +{radiante} radiante a {target.name}, "
+                       f"aliados +{temp_hp} PG temporales")
 
     # --- Aura of Alacrity (7) ---
     def aura_of_alacrity_bonus_speed(self) -> int:
@@ -210,7 +211,9 @@ class GloryFeatures(Trait):
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is not None and hostil(target):
             return False
-        return not getattr(target, "dead", False)
+        if getattr(target, "dead", False):
+            return False
+        return True
 
     def apply_glorious_defense(self, attacker: Any, target: Any, ctx: Any, rng: Any) -> int:
         """Reacción: +CHA a CA contra este ataque; si falla, aliado contraataca."""
@@ -239,7 +242,9 @@ class GloryFeatures(Trait):
             return False
         if self.living_legend_used:
             return False
-        return not self.living_legend_active
+        if self.living_legend_active:
+            return False
+        return True
 
     def activate_living_legend(self, ctx: Any, rng: Any) -> bool:
         """Activa Living Legend: acción, 1 hora, 1/descanso largo."""
@@ -250,7 +255,8 @@ class GloryFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.living_legend_ends = ctx_round + 600 - 1  # 1 hora = 600 rondas
         owner = self.owner
-        _log_line(ctx, f"{owner.name} activa Living Legend (hasta ronda {self.living_legend_ends})")
+        _log_line(ctx, f"{owner.name} activa Living Legend "
+                       f"(hasta ronda {self.living_legend_ends})")
         return True
 
     def living_legend_attack_advantage(self) -> bool:
@@ -261,16 +267,9 @@ class GloryFeatures(Trait):
         """Críticos en 19-20 (Living Legend)."""
         return 19 if self.living_legend_active else 20
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Hooks combinados: Peerless Athlete, Inspiring Smite, Glorious Defense, Living Legend."""
         owner = self.owner
         if owner is None:
@@ -279,27 +278,17 @@ class GloryFeatures(Trait):
         # Peerless Athlete: ventajas Atletismo/Acrobacia (dato, no implementado en motor)
         # Inspiring Smite: daño extra se maneja en after_dealing_hit
         # Glorious Defense: +CHA a CA si reaccionó
-        if (
-            self.glorious_defense_used
-            and getattr(ctx, "glorious_defense_triggered", False)
-            and target is getattr(ctx, "glorious_defense_ally", None)
-        ):
-            cha_mod = max(0, getattr(owner.abilities, "mod", lambda x: 0)("cha"))
-            mods.ac_bonus = getattr(mods, "ac_bonus", 0) + cha_mod
+        if self.glorious_defense_used and getattr(ctx, "glorious_defense_triggered", False):
+            if target is getattr(ctx, "glorious_defense_ally", None):
+                cha_mod = max(0, getattr(owner.abilities, "mod", lambda x: 0)("cha"))
+                mods.ac_bonus = getattr(mods, "ac_bonus", 0) + cha_mod
 
         # Living Legend: re-roll fallos (dato), críticos 19-20
         if self.living_legend_active and attacker is owner:
             mods.crit_range = min(getattr(mods, "crit_range", 20), 19)
 
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int = 0,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None, damage: int = 0) -> None:
         """Inspiring Smite: daño radiante extra tras impactar."""
         owner = self.owner
         if attacker is not owner:
@@ -312,15 +301,13 @@ class GloryFeatures(Trait):
         _log_line(ctx, f"{owner.name} Inspiring Smite daño extra: {extra} radiante a {target.name}")
         if target.hp <= 0:
             from ....conditions import Condition, apply_condition
-
             apply_condition(target, Condition.UNCONSCIOUS, ctx)
         # Limpiar para que no se aplique dos veces
         ctx.inspiring_smite_damage = 0
 
 
-def apply_glory(
-    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
-) -> GloryFeatures:
+def apply_glory(pj: Any, level: int | None = None,
+                lista: Any = None, rng: Any = None) -> GloryFeatures:
     """Aplica el Juramento de la Gloria al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -351,16 +338,12 @@ def apply_glory(
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(
-        rasgo_base,
-        trait,
-        {
-            "modify_attack_modifiers": "accumulate",
-            "after_dealing_hit": "chain",
-            "on_turn_start": "chain",
-            "on_any_turn_end": "chain",
-        },
-    )
+    _encadenar_hooks(rasgo_base, trait, {
+        "modify_attack_modifiers": "accumulate",
+        "after_dealing_hit": "chain",
+        "on_turn_start": "chain",
+        "on_any_turn_end": "chain",
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

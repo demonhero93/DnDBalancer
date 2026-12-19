@@ -8,23 +8,30 @@ Rasgos:
 - Nivel 14: Creative Crescendo (Performance of Creation mejorada:
   múltiples objetos, permanentes, mayor valor)
 """
-
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.bard import (
-    _proficiency_bonus,
-    animating_performance_statblock,
-)
 from .....core.log import log_line as _log_line
-from .....model.attack import Attack, AttackRange, DamageType
-from .....model.combatant import Combatant
+from .....core.randomness import pick
+from .....core.dice import roll_dice
+from .....model.actions import ActionType
+from .....model.attack import Attack, DamageType, AttackRange
 from .....rules.traits.base import Trait
-from ...common import _de
+from .....model.combatant import Combatant
+from ...common import _de, _es_aliado_vivo
+from .....rules.spells import aplicar_lanzamiento
+from .....core.classes.bard import (
+    bardic_inspiration_die,
+    performance_of_creation_gp_value,
+    animating_performance_statblock,
+    creative_crescendo_max_items,
+    _proficiency_bonus,
+)
+from ..utils import get_bardic_inspiration_die, chain_hook
 from ..features import BardFeatures
-from ..utils import get_bardic_inspiration_die
 
 
 @dataclass
@@ -70,7 +77,7 @@ class CreationFeatures(Trait):
 
     def reset(self) -> None:
         """Un combate nuevo: limpia estado temporal.
-
+        
         Performance of Creation es 1/descanso LARGO, no se recarga en reset.
         """
         # self.performance_of_creation_used = False  # No recargar: es long rest
@@ -93,7 +100,8 @@ class CreationFeatures(Trait):
     # --- Performance of Creation (nivel 3) ---
     def can_performance_of_creation(self) -> bool:
         """¿Puede usar Performance of Creation? (1/descanso largo)."""
-        return self.level >= 3 and not self.performance_of_creation_used
+        return (self.level >= 3
+                and not self.performance_of_creation_used)
 
     def use_performance_of_creation(self) -> None:
         """Marca Performance of Creation como usada."""
@@ -102,12 +110,10 @@ class CreationFeatures(Trait):
     # --- Animating Performance (nivel 6) ---
     def can_animating_performance(self, rasgo_bard: Any) -> bool:
         """¿Puede animar objeto? (nivel 6+, gasta 1 inspiración)."""
-        return (
-            self.level >= 6
-            and self.animating_performance_active is False
-            and rasgo_bard is not None
-            and rasgo_bard.bardic_inspiration_current > 0
-        )
+        return (self.level >= 6
+                and self.animating_performance_active is False
+                and rasgo_bard is not None
+                and rasgo_bard.bardic_inspiration_current > 0)
 
     def spawn_animated_object(self, rasgo_bard: Any, ctx: Any, rng: Any) -> AnimatedObject:
         """Crea y spawnea el objeto animado."""
@@ -136,11 +142,8 @@ class CreationFeatures(Trait):
         self.animated_object = obj
         self.animating_performance_active = True
 
-        _log_line(
-            ctx,
-            f"{rasgo_bard.owner.name} anima un objeto: "
-            f"{hp} PG, CA {ac}, atq +{attack_bonus}, {atk.damage} fuerza",
-        )
+        _log_line(ctx, f"{rasgo_bard.owner.name} anima un objeto: "
+                       f"{hp} PG, CA {ac}, atq +{attack_bonus}, {atk.damage} fuerza")
         return obj
 
     def end_animating_performance(self) -> None:
@@ -161,8 +164,9 @@ def _rasgo(actor: Any) -> CreationFeatures | None:
 
 def apply_creation(pj, level=None, rng=None) -> CreationFeatures:
     """Aplica College of Creation al PJ (requiere nivel >= 3)."""
-    from ..actions import BardicInspirationAction
     from . import CreationFeatures as _CreationFeatures  # noqa: F401
+    from ..features import BardFeatures
+    from ..actions import BardicInspirationAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -184,7 +188,6 @@ def apply_creation(pj, level=None, rng=None) -> CreationFeatures:
             break
 
     if original_bi_execute is not None:
-
         def mote_execute(actor: Any, target: Any, ctx: Any = None) -> None:
             # Ejecutar inspiración normal primero
             original_bi_execute(actor, target, ctx)
@@ -192,15 +195,12 @@ def apply_creation(pj, level=None, rng=None) -> CreationFeatures:
             # Luego aplicar Mote of Potential si corresponde
             rasgo_creation = _de(actor, CreationFeatures)
             rasgo_bard = _de(actor, BardFeatures)
-            if (
-                rasgo_creation is None
-                or rasgo_bard is None
-                or rasgo_creation.level < 3
-                or rasgo_bard.bardic_inspiration_current < 0
-                or ctx is None
-                or target is None
-                or target is actor
-            ):
+            if (rasgo_creation is None or rasgo_bard is None
+                    or rasgo_creation.level < 3
+                    or rasgo_bard.bardic_inspiration_current < 0
+                    or ctx is None
+                    or target is None
+                    or target is actor):
                 return
 
             rng = getattr(ctx, "rng", None)
@@ -220,23 +220,18 @@ def apply_creation(pj, level=None, rng=None) -> CreationFeatures:
                 "die": get_bardic_inspiration_die(rasgo_bard),
                 "used": False,
             }
-            _log_line(
-                ctx,
-                f"{actor.name} otorga Mote of Potential a {target.name} "
-                f"({get_bardic_inspiration_die(rasgo_bard)})",
-            )
+            _log_line(ctx, f"{actor.name} otorga Mote of Potential a {target.name} "
+                           f"({get_bardic_inspiration_die(rasgo_bard)})")
 
         action.execute = mote_execute
 
     # --- Performance of Creation (nivel 3) ---
     from .actions import PerformanceOfCreationAction
-
     if lvl >= 3:
         pj.actions = list(pj.actions) + [PerformanceOfCreationAction()]
 
     # --- Animating Performance (nivel 6) ---
     from .actions import AnimateObjectAction
-
     if lvl >= 6:
         pj.actions = list(pj.actions) + [AnimateObjectAction()]
 

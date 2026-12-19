@@ -1,11 +1,11 @@
 """Ghost Walk (Phantom 13): forma espectral, usos y Desventaja defensiva."""
-
 from __future__ import annotations
 
 from dnd_sim import Monster, apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses import apply_phantom
 from dnd_sim.rules.conditions import Condition, apply_condition
 from dnd_sim.rules.roll_modifiers import attack_modifiers
+
 from helpers import RngExplota, contexto, pj_picaro
 
 
@@ -19,7 +19,8 @@ def _preparar(level=13):
 
 
 def _accion(trait):
-    return next((a for a in trait.owner.actions if type(a).__name__ == "GhostWalkAction"), None)
+    return next((a for a in trait.owner.actions
+                 if type(a).__name__ == "GhostWalkAction"), None)
 
 
 def test_ghost_walk_no_existe_antes_del_nivel_13():
@@ -66,13 +67,15 @@ def test_ghost_walk_gasta_un_trinket_si_no_queda_uso_libre():
 def test_ghost_walk_da_desventaja_a_los_ataques_contra_el_phantom():
     pj, trait, enemigo, ctx = _preparar()
     _accion(trait).execute(ctx)
-    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx, rng=ctx.rng)
+    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx,
+                            rng=ctx.rng)
     assert "Ghost Walk" in mods.disadvantage_sources
 
 
 def test_ghost_walk_no_da_desventaja_sin_activar():
     pj, trait, enemigo, ctx = _preparar()
-    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx, rng=ctx.rng)
+    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx,
+                            rng=ctx.rng)
     assert "Ghost Walk" not in mods.disadvantage_sources
 
 
@@ -80,7 +83,8 @@ def test_ghost_walk_se_cancela_con_ventaja_por_las_reglas_normales():
     pj, trait, enemigo, ctx = _preparar()
     _accion(trait).execute(ctx)
     apply_condition(enemigo, Condition.INVISIBLE, ctx, source=enemigo)
-    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx, rng=ctx.rng)
+    mods = attack_modifiers(enemigo, pj, pj.attacks[0], ctx=ctx,
+                            rng=ctx.rng)
     assert mods.mode.name == "NORMAL"
 
 

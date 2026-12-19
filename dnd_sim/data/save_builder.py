@@ -8,7 +8,6 @@ orqueste. Formato real usado por dnd5eapi.co (SRD 2014):
     "dc": {"dc_type": {"index": "dex"}, "dc_value": 21, "success_type": "none"},
     "damage": [{"damage_type": {"index": "fire"}, "damage_dice": "18d6"}]
 """
-
 from __future__ import annotations
 
 from ..model.actions import ActionType, SaveAction
@@ -143,11 +142,5 @@ def build_condition_action(action: dict, effect, usage=None):
     )
 
 
-__all__ = [
-    "damage_type_of",
-    "damage_dice_of",
-    "damage_options",
-    "build_save_effect",
-    "build_save_action",
-    "build_condition_action",
-]
+__all__ = ["damage_type_of", "damage_dice_of", "damage_options",
+           "build_save_effect", "build_save_action", "build_condition_action"]

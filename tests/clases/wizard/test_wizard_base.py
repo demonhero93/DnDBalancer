@@ -1,16 +1,23 @@
 """Tests para la clase base Wizard (Mago) - PHB 2024."""
-
 from __future__ import annotations
 
 import pytest
-from dnd_sim import apply_class
+
+from dnd_sim import PlayerCharacter, Abilities, apply_class
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
-    _añadir_hechizos_escuela,
     apply_wizard,
+    _añadir_hechizos_escuela,
 )
-from tests.helpers import _firmas
-from tests.helpers import pj as make_pj
+from dnd_sim.rules.classes.wizard.subclasses import (
+    apply_abjuration,
+    apply_divination,
+    apply_evocation,
+    apply_bladesinger,
+    apply_scribes,
+    apply_war,
+)
+from tests.helpers import pj as make_pj, _firmas
 
 
 class TestWizardBase:
@@ -70,7 +77,6 @@ class TestWizardBase:
     def test_apply_wizard_spellcasting_full_int_wizard_list(self):
         """Spellcasting: full, INT, lista wizard."""
         from dnd_sim.rules.classes.wizard import WIZARD_SPELLS
-
         pj = make_pj()
         apply_wizard(pj, level=1)
         caster = pj.spellcasting_pc
@@ -116,7 +122,7 @@ class TestWizardArcaneRecovery:
 
     def test_arcane_recovery_slots_maximos_nivel_6(self):
         """Arcane Recovery recupera slots totales ≤ nivel/2 redondeado arriba (máx nivel 6)."""
-        from dnd_sim.core.classes import arcane_recovery_max_slot_level, arcane_recovery_slots_max
+        from dnd_sim.core.classes import arcane_recovery_slots_max, arcane_recovery_max_slot_level
 
         for lvl, expected_max, expected_slot in [
             (1, 1, 1),
@@ -142,20 +148,13 @@ class TestWizardSpellMastery:
         """Nivel 18+: marca 2 trucos + 1 hechizo nivel 1/2 como mastery."""
         pj = make_pj()
         from dnd_sim.data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("wizard", cache_dir="cache/classes")
         # Usar RNG fijo (seed=4) para selección determinista que incluye ray-of-frost y acid-splash
         import random
-
         rng_fijo = random.Random(4)
-        apply_wizard(
-            pj,
-            level=18,
-            lista=lista,
-            rng=rng_fijo,
-            spell_mastery_cantrips=("ray-of-frost", "acid-splash"),
-            spell_mastery_spells=("magic-missile",),
-        )
+        apply_wizard(pj, level=18, lista=lista, rng=rng_fijo,
+                     spell_mastery_cantrips=("ray-of-frost", "acid-splash"),
+                     spell_mastery_spells=("magic-missile",))
         trait = next(t for t in pj.traits if isinstance(t, WizardFeatures))
         caster = pj.spellcasting_pc
 
@@ -171,15 +170,10 @@ class TestWizardSpellMastery:
         """Spell Mastery solo se configura en nivel 18+."""
         pj = make_pj()
         from dnd_sim.data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("wizard", cache_dir="cache/classes")
-        apply_wizard(
-            pj,
-            level=17,
-            lista=lista,
-            spell_mastery_cantrips=("fire-bolt",),
-            spell_mastery_spells=("magic-missile",),
-        )
+        apply_wizard(pj, level=17, lista=lista,
+                     spell_mastery_cantrips=("fire-bolt",),
+                     spell_mastery_spells=("magic-missile",))
         trait = next(t for t in pj.traits if isinstance(t, WizardFeatures))
         # No debe haber mastery configurado
         assert len(trait.spell_mastery_cantrip_indices) == 0
@@ -193,18 +187,15 @@ class TestWizardSignatureSpells:
         """Nivel 20+: marca 2 hechizos nivel 3 como signature."""
         pj = make_pj()
         from dnd_sim.data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("wizard", cache_dir="cache/classes")
         import random
-
         rng_fijo = random.Random(2)
-        apply_wizard(
-            pj, level=20, lista=lista, rng=rng_fijo, signature_spells=("fireball", "lightning-bolt")
-        )
+        apply_wizard(pj, level=20, lista=lista, rng=rng_fijo,
+                     signature_spells=("fireball", "lightning-bolt"))
         trait = next(t for t in pj.traits if isinstance(t, WizardFeatures))
         caster = pj.spellcasting_pc
 
-        [s for s in caster.preparados if getattr(s, "signature", False)]
+        signature_spells = [s for s in caster.preparados if getattr(s, "signature", False)]
         # Con RNG fijo, verificamos que los índices se guardan aunque no estén preparados
         assert "fireball" in trait.signature_spell_indices
         assert "lightning-bolt" in trait.signature_spell_indices
@@ -213,9 +204,9 @@ class TestWizardSignatureSpells:
         """Signature Spells solo en nivel 20+."""
         pj = make_pj()
         from dnd_sim.data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("wizard", cache_dir="cache/classes")
-        apply_wizard(pj, level=19, lista=lista, signature_spells=("fireball",))
+        apply_wizard(pj, level=19, lista=lista,
+                     signature_spells=("fireball",))
         trait = next(t for t in pj.traits if isinstance(t, WizardFeatures))
         assert len(trait.signature_spell_indices) == 0
 
@@ -285,9 +276,9 @@ class TestWizardHelpers:
 
     def test_anadir_hechizos_escuela_no_duplica(self):
         """_añadir_hechizos_escuela no duplica hechizos ya preparados."""
-        from dnd_sim.data.class_spells import load_class_spell_list
-        from dnd_sim.rules.classes.wizard import WIZARD_SPELLS
         from dnd_sim.rules.spells import aplicar_lanzamiento
+        from dnd_sim.rules.classes.wizard import WIZARD_SPELLS
+        from dnd_sim.data.class_spells import load_class_spell_list
 
         pj = make_pj()
         lista = load_class_spell_list("wizard", cache_dir="cache/classes")

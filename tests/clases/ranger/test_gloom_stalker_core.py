@@ -8,10 +8,12 @@ Valida:
 - Stalker's Flurry (nivel 11: ataque extra tras fallo, 1/turno)
 - Shadowy Dodge (nivel 15: reacción imponer desventaja, 1/turno)
 """
+import pytest
 
-from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
+from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
+from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
@@ -22,25 +24,15 @@ def _make_ranger(level: int, wis: int = 16, dex: int = 14) -> PlayerCharacter:
         ac=14,
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
-        attacks=[
-            Attack(
-                name="Longbow",
-                damage="1d8",
-                ability="dex",
-                proficient=True,
-                attack_bonus=2,
-                range_type=AttackRange.RANGED,
-                damage_type="piercing",
-            )
-        ],
+        attacks=[Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                        attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing")],
     )
 
 
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
     import random
-
-    ctx = type("MockCtx", (), {})()
+    ctx = type('MockCtx', (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     return ctx
@@ -193,7 +185,7 @@ class TestDreadAmbusher:
             assert trait.dread_ambusher_extra_damage() == expected_pb, f"Nivel {level}"
 
     def test_on_turn_start_reset_flags(self):
-        """Al empezar el turno, se resetean los flags de Dread Ambusher, Stalker's Flurry y Shadowy Dodge."""  # noqa: E501
+        """Al empezar el turno, se resetean los flags de Dread Ambusher, Stalker's Flurry y Shadowy Dodge."""
         pj = _make_ranger(15)
         apply_ranger(pj, level=15)
         factory = get_ranger_subclass("gloom_stalker")
@@ -421,19 +413,14 @@ class TestShadowyDodge:
 
         # Mock attacker
         attacker = PlayerCharacter(
-            name="Attacker",
-            max_hp=20,
-            ac=14,
-            level=5,
-            abilities=Abilities(14, 14, 14, 10, 10, 10),
-            attacks=[],
+            name="Attacker", max_hp=20, ac=14, level=5,
+            abilities=Abilities(14, 14, 14, 10, 10, 10), attacks=[]
         )
 
         ctx = _make_mock_ctx()
         # rng con semilla fija: pick([True, False]) -> True con semilla 42
         # Verificar comportamiento con semilla conocida
         import random
-
         ctx.rng = random.Random(1)  # Semilla que da True en pick
 
         result = trait.on_attacked(attacker, ctx, ctx.rng)
@@ -450,12 +437,8 @@ class TestShadowyDodge:
         trait = factory(pj, 14)
 
         attacker = PlayerCharacter(
-            name="Attacker",
-            max_hp=20,
-            ac=14,
-            level=5,
-            abilities=Abilities(14, 14, 14, 10, 10, 10),
-            attacks=[],
+            name="Attacker", max_hp=20, ac=14, level=5,
+            abilities=Abilities(14, 14, 14, 10, 10, 10), attacks=[]
         )
         ctx = _make_mock_ctx()
 

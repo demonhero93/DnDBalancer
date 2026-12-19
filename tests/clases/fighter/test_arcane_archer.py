@@ -1,5 +1,4 @@
-"""Subclase Arcane Archer (Arquero Arcano, XGE): registro, Lore y tablas."""
-
+﻿"""Subclase Arcane Archer (Arquero Arcano, XGE): registro, Lore y tablas."""
 from __future__ import annotations
 
 import random
@@ -7,11 +6,11 @@ from functools import partial
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import Attack, Monster, apply_class
 from dnd_sim.core.classes import arcane_shot_options_known, arcane_shot_uses
 from dnd_sim.core.enums import AttackRange, parse_damage_type
 from dnd_sim.core.proficiency import proficiency_bonus
-from dnd_sim.model.actions import TurnResources
 from dnd_sim.rules.classes import CLASSES, apply_fighter
 from dnd_sim.rules.classes.fighter import (
     ARCANE_SHOTS,
@@ -24,18 +23,16 @@ from dnd_sim.rules.classes.fighter.subclasses.arcane_archer import (
 )
 from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.traits.base import AtaqueSustituido
-from helpers import abilities_3 as _abilities
-from helpers import pj as _pj_factory
+from dnd_sim.model.actions import TurnResources
+
+
+from helpers import abilities_3 as _abilities, pj as _pj_factory
 
 _pj = partial(_pj_factory, "legolas")
 
 
-from helpers import RngExplota as _RngExplota  # noqa: E402
-from helpers import _firmas as _firmas  # noqa: E402
-from helpers import _RngFalla as _RngFalla  # noqa: E402
-from helpers import _RngNo as _RngNo  # noqa: E402
-from helpers import _RngSi as _RngSi  # noqa: E402
-from helpers import ctx_curving as _ctx_curving  # noqa: E402
+from helpers import _firmas as _firmas, _RngSi as _RngSi, _RngNo as _RngNo, _RngFalla as _RngFalla
+from helpers import RngExplota as _RngExplota, ctx_curving as _ctx_curving
 
 
 def _trait(pj) -> ArcaneArcherFeatures:
@@ -47,19 +44,11 @@ def _trait(pj) -> ArcaneArcherFeatures:
 
 # --- Registro y equivalencia --------------------------------------------------
 
-
 def test_registro_arcane_archer_bajo_fighter():
     subclases = CLASSES["fighter"].subclasses
-    assert set(subclases) == {
-        "arcane_archer",
-        "battle_master",
-        "cavalier",
-        "champion",
-        "eldritch_knight",
-        "psi_warrior",
-        "rune_knight",
-        "samurai",
-    }
+    assert set(subclases) == {"arcane_archer", "battle_master",
+                              "cavalier", "champion", "eldritch_knight",
+                              "psi_warrior", "rune_knight", "samurai"}
     sub = subclases["arcane_archer"]
     assert sub.class_name == "fighter"
     assert sub.min_level == 3
@@ -94,9 +83,9 @@ def test_arcane_archer_requiere_nivel_3():
 
 # --- Tablas -------------------------------------------------------------------
 
-
 def test_tabla_de_opciones_conocidas_por_nivel():
-    esperado = {1: 0, 2: 0, 3: 2, 6: 2, 7: 3, 9: 3, 10: 4, 14: 4, 15: 5, 17: 5, 18: 6, 20: 6}
+    esperado = {1: 0, 2: 0, 3: 2, 6: 2, 7: 3, 9: 3, 10: 4, 14: 4,
+                15: 5, 17: 5, 18: 6, 20: 6}
     assert {lvl: arcane_shot_options_known(lvl) for lvl in esperado} == esperado
 
 
@@ -106,7 +95,6 @@ def test_tabla_de_usos_de_arcane_shot_por_nivel():
 
 
 # --- Opciones conocidas -------------------------------------------------------
-
 
 def test_opciones_conocidas_segun_nivel():
     casos = {3: 2, 10: 4, 18: 6}
@@ -131,7 +119,9 @@ def test_kwarg_de_opciones_invalidas_da_value_error():
     pj = _pj(level=3)
     apply_fighter(pj, level=3)
     with pytest.raises(ValueError, match="no es una opción de Arcane Shot"):
-        apply_arcane_archer(pj, level=3, arcane_shots=("Flecha inventada", "Grasping Arrow"))
+        apply_arcane_archer(pj, level=3,
+                            arcane_shots=("Flecha inventada",
+                                          "Grasping Arrow"))
 
 
 def test_kwarg_con_recuento_equivocado_da_value_error():
@@ -142,7 +132,6 @@ def test_kwarg_con_recuento_equivocado_da_value_error():
 
 
 # --- Arcane Archer Lore -------------------------------------------------------
-
 
 def test_arcane_archer_lore_da_competencia():
     pj = _pj(level=3)
@@ -162,6 +151,9 @@ def test_arcane_archer_lore_guarda_el_truco_como_dato():
 # --- Arcane Shot: usos y decisión ---------------------------------------------
 
 
+
+
+
 def _arquero(level: int = 5, **kwargs):
     pj = _pj(level=level)
     apply_fighter(pj, level=level)
@@ -173,16 +165,12 @@ def _disparo(trait, rng, rango=AttackRange.RANGED, target=None, ctx=None):
     if target is None:
         target = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
-    sustituido = trait.sustituir_ataque(trait.owner, target, atk, rango, ctx=ctx, rng=rng)
+    sustituido = trait.sustituir_ataque(
+        trait.owner, target, atk, rango, ctx=ctx, rng=rng)
     if sustituido is not None:
         return sustituido  # Piercing/Seeking: sin daño en el hook
     return trait.extra_attack_damage(
-        trait.owner,
-        target,
-        rango,
-        ctx=ctx,
-        rng=rng,
-        atk=atk,
+        trait.owner, target, rango, ctx=ctx, rng=rng, atk=atk,
     )
 
 
@@ -192,7 +180,8 @@ def test_arcane_shot_crea_usos_por_nivel():
 
 
 def test_arcane_shot_se_gasta_un_uso_al_aplicar():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Shadow Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Shadow Arrow"))
     daño = _disparo(trait, _RngSi())
     assert daño > 0
     assert trait.arcane_shot_usage.uses_left == 1
@@ -200,7 +189,8 @@ def test_arcane_shot_se_gasta_un_uso_al_aplicar():
 
 
 def test_arcane_shot_se_aplica_una_sola_vez_por_turno():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Shadow Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Shadow Arrow"))
     assert _disparo(trait, _RngSi()) > 0
     assert _disparo(trait, _RngSi()) == 0  # ya usado este turno
     assert trait.arcane_shot_usage.uses_left == 1  # solo un gasto
@@ -230,7 +220,8 @@ def test_arcane_shot_sin_rng_no_actua():
 
 
 def test_decision_no_no_gasta_uso():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Shadow Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Shadow Arrow"))
     assert _disparo(trait, _RngNo()) == 0
     assert trait.arcane_shot_usage.uses_left == 2
     assert trait.shot_used_this_turn is False
@@ -246,7 +237,8 @@ def test_daño_de_arcane_shot_es_2d6_antes_del_18(monkeypatch):
         return 12
 
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
-    _, trait = _arquero(level=5, arcane_shots=("Grasping Arrow", "Shadow Arrow"))
+    _, trait = _arquero(level=5, arcane_shots=("Grasping Arrow",
+                                               "Shadow Arrow"))
     assert _disparo(trait, _RngSi()) == 12
     assert vistas == ["2d6"]
 
@@ -263,14 +255,8 @@ def test_daño_de_arcane_shot_es_4d6_desde_el_18(monkeypatch):
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
     _, trait = _arquero(
         level=18,
-        arcane_shots=(
-            "Banishing Arrow",
-            "Beguiling Arrow",
-            "Bursting Arrow",
-            "Enfeebling Arrow",
-            "Grasping Arrow",
-            "Shadow Arrow",
-        ),
+        arcane_shots=("Banishing Arrow", "Beguiling Arrow", "Bursting Arrow",
+                      "Enfeebling Arrow", "Grasping Arrow", "Shadow Arrow"),
     )
     assert _disparo(trait, _RngSi()) == 24
     assert vistas == ["4d6"]
@@ -290,17 +276,18 @@ def test_ever_ready_shot_no_cambia_los_usos_al_empezar_un_combate():
     trait.arcane_shot_usage.spend()
     trait.arcane_shot_usage.spend()
     trait.reset()  # un combate nuevo = un día descansado
-    assert trait.arcane_shot_usage.uses_left == trait.arcane_shot_usage.uses_max
+    assert (trait.arcane_shot_usage.uses_left
+            == trait.arcane_shot_usage.uses_max)
 
 
 # --- Decisión única antes de la tirada ---------------------------------------
-
 
 def test_piercing_y_seeking_estan_en_el_pool():
     assert len(ARCANE_SHOTS) == 8
     assert "Piercing Arrow" in ARCANE_SHOTS
     assert "Seeking Arrow" in ARCANE_SHOTS
-    assert set(ARCANE_SHOTS_SIN_TIRADA) == {"Piercing Arrow", "Seeking Arrow"}
+    assert set(ARCANE_SHOTS_SIN_TIRADA) == {"Piercing Arrow",
+                                            "Seeking Arrow"}
 
 
 def test_todas_las_opciones_del_pool_son_elegibles():
@@ -311,8 +298,8 @@ def test_todas_las_opciones_del_pool_son_elegibles():
         _, trait = _arquero(18, arcane_shots=shots)
         ctx = SimpleNamespace(combatants=[trait.owner, objetivo], round=1)
         res = trait.sustituir_ataque(
-            trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngSi()
-        )
+            trait.owner, objetivo, atk, AttackRange.RANGED,
+            ctx=ctx, rng=_RngSi())
         if opcion in ARCANE_SHOTS_SIN_TIRADA:
             assert isinstance(res, AtaqueSustituido), opcion
             assert res.motivo == opcion
@@ -327,8 +314,7 @@ def test_decision_de_impacto_no_gasta_el_uso_hasta_impactar():
     ctx = SimpleNamespace(combatants=[trait.owner, objetivo], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     res = trait.sustituir_ataque(
-        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngSi()
-    )
+        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngSi())
     assert res is None
     assert trait.opcion_pendiente == "Shadow Arrow"
     assert trait.arcane_shot_usage.uses_left == 2  # sin gastar aún
@@ -341,8 +327,7 @@ def test_piercing_gasta_el_uso_al_sustituir():
     ctx = SimpleNamespace(combatants=[trait.owner, objetivo], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     res = trait.sustituir_ataque(
-        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngSi()
-    )
+        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngSi())
     assert isinstance(res, AtaqueSustituido)
     assert res.motivo == "Piercing Arrow"
     assert trait.arcane_shot_usage.uses_left == 1
@@ -356,8 +341,8 @@ def test_sustitucion_sin_elegibles_no_actua_para_piercing():
     ctx = SimpleNamespace(combatants=[trait.owner], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     res = trait.sustituir_ataque(
-        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngExplota()
-    )
+        trait.owner, objetivo, atk, AttackRange.RANGED,
+        ctx=ctx, rng=_RngExplota())
     assert res is None
     assert trait.arcane_shot_usage.uses_left == 2
 
@@ -376,7 +361,8 @@ def test_sustitucion_hace_un_solo_par_de_picks():
     ctx = SimpleNamespace(combatants=[trait.owner, objetivo], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     rng = _Cuenta()
-    res = trait.sustituir_ataque(trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=rng)
+    res = trait.sustituir_ataque(
+        trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=rng)
     assert res is None
     assert trait.opcion_pendiente == "Shadow Arrow"
     assert rng.n == 2  # «si» + opción: un solo par de picks
@@ -388,26 +374,20 @@ def test_sustitucion_sin_usos_o_melee_cero_rng():
     ctx = SimpleNamespace(combatants=[trait.owner, objetivo], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
     trait.arcane_shot_usage.uses_left = 0
-    assert (
-        trait.sustituir_ataque(
-            trait.owner, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngExplota()
-        )
-        is None
-    )
+    assert trait.sustituir_ataque(
+        trait.owner, objetivo, atk, AttackRange.RANGED,
+        ctx=ctx, rng=_RngExplota()) is None
     trait.arcane_shot_usage.uses_left = 2
-    assert (
-        trait.sustituir_ataque(
-            trait.owner, objetivo, atk, AttackRange.MELEE, ctx=ctx, rng=_RngExplota()
-        )
-        is None
-    )
+    assert trait.sustituir_ataque(
+        trait.owner, objetivo, atk, AttackRange.MELEE,
+        ctx=ctx, rng=_RngExplota()) is None
 
 
 # --- Piercing Arrow (sin tirada de ataque) -----------------------------------
 
-
 def test_piercing_falla_la_salvacion_y_dana_arma_mas_1d6():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     res = _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
@@ -419,7 +399,8 @@ def test_piercing_falla_la_salvacion_y_dana_arma_mas_1d6():
 
 
 def test_piercing_salvacion_exitosa_da_la_mitad():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
@@ -437,16 +418,9 @@ def test_piercing_los_dados_extra_se_tiran_una_sola_vez(monkeypatch):
 
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
     pj, trait = _arquero(
-        18,
-        arcane_shots=(
-            "Banishing Arrow",
-            "Beguiling Arrow",
-            "Bursting Arrow",
-            "Enfeebling Arrow",
-            "Grasping Arrow",
-            "Piercing Arrow",
-        ),
-    )
+        18, arcane_shots=("Banishing Arrow", "Beguiling Arrow",
+                          "Bursting Arrow", "Enfeebling Arrow",
+                          "Grasping Arrow", "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     vecino = Monster("Vecino", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo, vecino], round=1)
@@ -457,6 +431,7 @@ def test_piercing_los_dados_extra_se_tiran_una_sola_vez(monkeypatch):
 
 def test_piercing_k_uniforme_y_atacante_nunca_es_objetivo():
     class _RngK1:
+
         def randrange(self, n: int) -> int:
             return 1 if n == 2 else 0
 
@@ -466,8 +441,10 @@ def test_piercing_k_uniforme_y_atacante_nunca_es_objetivo():
         def random(self) -> float:
             return 1.0
 
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
-    enemigos = [Monster(f"E{i}", max_hp=50, ac=15, abilities=_abilities()) for i in range(3)]
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
+    enemigos = [Monster(f"E{i}", max_hp=50, ac=15, abilities=_abilities())
+                for i in range(3)]
     ctx = SimpleNamespace(combatants=[pj, *enemigos], round=1)
     _disparo(trait, _RngK1(), target=enemigos[0], ctx=ctx)
     danados = [c for c in enemigos if c.hp < c.max_hp]
@@ -476,8 +453,10 @@ def test_piercing_k_uniforme_y_atacante_nunca_es_objetivo():
 
 
 def test_piercing_k_se_limita_a_los_elegibles():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
-    enemigos = [Monster(f"E{i}", max_hp=50, ac=15, abilities=_abilities()) for i in range(2)]
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
+    enemigos = [Monster(f"E{i}", max_hp=50, ac=15, abilities=_abilities())
+                for i in range(2)]
     ctx = SimpleNamespace(combatants=[pj, *enemigos], round=1)
     _disparo(trait, _RngFalla(), target=enemigos[0], ctx=ctx)
     danados = [c for c in enemigos if c.hp < c.max_hp]
@@ -485,11 +464,13 @@ def test_piercing_k_se_limita_a_los_elegibles():
 
 
 def test_piercing_sin_elegibles_no_gasta_uso():
-    _, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
+    _, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                         "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[trait.owner], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
-    hecho = trait._ejecutar_piercing(objetivo, atk, AttackRange.RANGED, ctx, _RngExplota())
+    hecho = trait._ejecutar_piercing(
+        objetivo, atk, AttackRange.RANGED, ctx, _RngExplota())
     assert hecho is False
     assert trait.arcane_shot_usage.uses_left == 2
     assert trait.shot_used_this_turn is False
@@ -502,12 +483,14 @@ def test_las_salvaciones_de_piercing_no_suman_cobertura(monkeypatch):
     original = aa_mod.apply_save_damage
 
     def _espia(source, target, effect, rolled_damage, ctx, on_resolved=None):
-        salida = original(source, target, effect, rolled_damage, ctx, on_resolved)
+        salida = original(source, target, effect, rolled_damage, ctx,
+                          on_resolved)
         capturas.append(salida)
         return salida
 
     monkeypatch.setattr(aa_mod, "apply_save_damage", _espia)
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
@@ -518,20 +501,23 @@ def test_las_salvaciones_de_piercing_no_suman_cobertura(monkeypatch):
 
 
 def test_piercing_respeta_la_resistencia_al_perforante():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Piercing Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Piercing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     objetivo.resistances = {parse_damage_type("piercing")}
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
-    atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged", damage_type="piercing")
-    trait.sustituir_ataque(pj, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngFalla())
+    atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged",
+                 damage_type="piercing")
+    trait.sustituir_ataque(
+        pj, objetivo, atk, AttackRange.RANGED, ctx=ctx, rng=_RngFalla())
     assert objetivo.hp == objetivo.max_hp - 1
 
 
 # --- Seeking Arrow (sin tirada de ataque) ------------------------------------
 
-
 def test_seeking_falla_la_salvacion_y_dana_arma_mas_1d6():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Seeking Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     res = _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx)
@@ -542,7 +528,8 @@ def test_seeking_falla_la_salvacion_y_dana_arma_mas_1d6():
 
 
 def test_seeking_salvacion_exitosa_da_la_mitad():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Seeking Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
@@ -560,16 +547,9 @@ def test_seeking_2d6_de_extra_desde_el_18(monkeypatch):
 
     monkeypatch.setattr(aa_mod, "roll_dice", _dado)
     pj, trait = _arquero(
-        18,
-        arcane_shots=(
-            "Banishing Arrow",
-            "Beguiling Arrow",
-            "Bursting Arrow",
-            "Enfeebling Arrow",
-            "Grasping Arrow",
-            "Seeking Arrow",
-        ),
-    )
+        18, arcane_shots=("Banishing Arrow", "Beguiling Arrow",
+                          "Bursting Arrow", "Enfeebling Arrow",
+                          "Grasping Arrow", "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
     res = _disparo(trait, _RngSi(), target=objetivo, ctx=ctx)
@@ -578,7 +558,8 @@ def test_seeking_2d6_de_extra_desde_el_18(monkeypatch):
 
 
 def test_seeking_respeta_la_resistencia_a_la_fuerza():
-    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Seeking Arrow"))
+    pj, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                          "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     objetivo.resistances = {parse_damage_type("force")}
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=1)
@@ -587,11 +568,13 @@ def test_seeking_respeta_la_resistencia_a_la_fuerza():
 
 
 def test_seeking_sin_elegibles_no_gasta_uso():
-    _, trait = _arquero(3, arcane_shots=("Grasping Arrow", "Seeking Arrow"))
+    _, trait = _arquero(3, arcane_shots=("Grasping Arrow",
+                                         "Seeking Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[trait.owner], round=1)
     atk = Attack("Arco corto", "1d6", ability="dex", range_type="ranged")
-    hecho = trait._ejecutar_seeking(objetivo, atk, AttackRange.RANGED, ctx, _RngExplota())
+    hecho = trait._ejecutar_seeking(
+        objetivo, atk, AttackRange.RANGED, ctx, _RngExplota())
     assert hecho is False
     assert trait.arcane_shot_usage.uses_left == 2
     assert trait.shot_used_this_turn is False
@@ -599,14 +582,15 @@ def test_seeking_sin_elegibles_no_gasta_uso():
 
 # --- Efectos de las opciones (salvaciones y condiciones) ----------------------
 
-
 def test_cd_de_arcane_shot_es_8_mas_pb_mas_int():
     _, trait = _arquero(level=3)
-    assert trait._cd() == (8 + proficiency_bonus(3) + trait.owner.abilities.mod("int"))
+    assert trait._cd() == (8 + proficiency_bonus(3)
+                            + trait.owner.abilities.mod("int"))
 
 
 def test_banishing_arrow_falla_la_salvacion_y_deja_incapacitado():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Banishing Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Banishing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     assert _disparo(trait, _RngFalla(), target=objetivo) > 0
     assert objetivo.conditions.has(Condition.INCAPACITATED)
@@ -614,7 +598,8 @@ def test_banishing_arrow_falla_la_salvacion_y_deja_incapacitado():
 
 
 def test_banishing_arrow_salvacion_exitosa_no_aplica_condicion():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Banishing Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Banishing Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     assert _disparo(trait, _RngSi(), target=objetivo) > 0  # d20 = 20
     assert not objetivo.conditions.has(Condition.INCAPACITATED)
@@ -622,7 +607,8 @@ def test_banishing_arrow_salvacion_exitosa_no_aplica_condicion():
 
 
 def test_beguiling_arrow_hechiza_y_termina_si_el_aliado_ataca():
-    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Beguiling Arrow"))
+    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                                "Beguiling Arrow"))
     aliado = _pj(name="Arwen")
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, aliado, objetivo], round=1)
@@ -630,7 +616,8 @@ def test_beguiling_arrow_hechiza_y_termina_si_el_aliado_ataca():
     assert objetivo.conditions.has(Condition.CHARMED)
     assert trait.beguiling.get(objetivo.name) is aliado
     mods = SimpleNamespace(advantage_sources=[], disadvantage_sources=[])
-    trait.grant_attack_modifiers(mods, aliado, objetivo, AttackRange.RANGED, ctx=ctx)
+    trait.grant_attack_modifiers(mods, aliado, objetivo,
+                                 AttackRange.RANGED, ctx=ctx)
     assert not objetivo.conditions.has(Condition.CHARMED)
     assert trait.beguiling == {}
 
@@ -638,7 +625,8 @@ def test_beguiling_arrow_hechiza_y_termina_si_el_aliado_ataca():
 def test_beguiling_sin_aliados_no_tira_salvacion(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.arcane_archer as aa_mod
 
-    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Beguiling Arrow"))
+    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                                "Beguiling Arrow"))
     enemigo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, enemigo], round=1)
 
@@ -652,7 +640,8 @@ def test_beguiling_sin_aliados_no_tira_salvacion(monkeypatch):
 
 
 def test_enfeebling_arrow_marca_el_dano_mitigado():
-    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Enfeebling Arrow"))
+    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                                "Enfeebling Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=3)
     assert _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx) > 0
@@ -660,7 +649,8 @@ def test_enfeebling_arrow_marca_el_dano_mitigado():
 
 
 def test_enfeebling_salvacion_exitosa_no_marca():
-    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Enfeebling Arrow"))
+    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                                "Enfeebling Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[pj, objetivo], round=3)
     assert _disparo(trait, _RngSi(), target=objetivo, ctx=ctx) > 0
@@ -668,7 +658,8 @@ def test_enfeebling_salvacion_exitosa_no_marca():
 
 
 def test_shadow_arrow_solo_tira_salvacion_sin_condicion():
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Shadow Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Shadow Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     assert _disparo(trait, _RngFalla(), target=objetivo) > 0
     assert objetivo.conditions.instances == []
@@ -676,11 +667,13 @@ def test_shadow_arrow_solo_tira_salvacion_sin_condicion():
 
 
 def test_bursting_arrow_dana_a_los_vecinos_sin_salvacion():
-    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Bursting Arrow"))
+    pj, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                                "Bursting Arrow"))
     aliado = _pj(name="Arwen")
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     vecino = Monster("Vecino", max_hp=50, ac=15, abilities=_abilities())
-    ctx = SimpleNamespace(combatants=[pj, aliado, objetivo, vecino], round=1)
+    ctx = SimpleNamespace(combatants=[pj, aliado, objetivo, vecino],
+                          round=1)
     assert _disparo(trait, _RngFalla(), target=objetivo, ctx=ctx) > 0
     assert vecino.hp == vecino.max_hp - 2
     assert objetivo.conditions.instances == []
@@ -692,7 +685,8 @@ def test_bursting_arrow_dana_a_los_vecinos_sin_salvacion():
 def test_bursting_sin_vecinos_no_tira_dados_extra(monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.arcane_archer as aa_mod
 
-    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow", "Bursting Arrow"))
+    _, trait = _arquero(level=3, arcane_shots=("Grasping Arrow",
+                                               "Bursting Arrow"))
     objetivo = Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())
     ctx = SimpleNamespace(combatants=[_pj(), objetivo], round=1)
     vistas: list[str] = []
@@ -734,28 +728,23 @@ def test_el_motor_mitiga_el_dano_con_la_marca_de_enfeebling(monkeypatch):
 
     atk = Attack("Hacha de batalla", "1d12", ability="str")
     monkeypatch.setattr(
-        atk_mod, "roll_d20", lambda rng, mode: D20Result(value=15, rolls=[15], mode=RollMode.NORMAL)
-    )
+        atk_mod, "roll_d20",
+        lambda rng, mode: D20Result(value=15, rolls=[15],
+                                    mode=RollMode.NORMAL))
     monkeypatch.setattr(atk_mod, "roll_dice", lambda *a, **k: 10)
 
     pj = _pj()
-    sin_marca = Monster("Muñeco", max_hp=100, ac=10, abilities=_abilities(), attacks=[])
-    atk_mod.attack_roll(
-        pj,
-        sin_marca,
-        atk,
-        random.Random(1),
-        ctx=SimpleNamespace(round=1, combatants=[pj, sin_marca]),
-    )
+    sin_marca = Monster("Muñeco", max_hp=100, ac=10, abilities=_abilities(),
+                        attacks=[])
+    atk_mod.attack_roll(pj, sin_marca, atk, random.Random(1),
+                        ctx=SimpleNamespace(round=1,
+                                            combatants=[pj, sin_marca]))
     pj.state.enfeeble_hasta_ronda["Arquero"] = 99
-    con_marca = Monster("Muñeco", max_hp=100, ac=10, abilities=_abilities(), attacks=[])
-    atk_mod.attack_roll(
-        pj,
-        con_marca,
-        atk,
-        random.Random(1),
-        ctx=SimpleNamespace(round=1, combatants=[pj, con_marca]),
-    )
+    con_marca = Monster("Muñeco", max_hp=100, ac=10, abilities=_abilities(),
+                        attacks=[])
+    atk_mod.attack_roll(pj, con_marca, atk, random.Random(1),
+                        ctx=SimpleNamespace(round=1,
+                                            combatants=[pj, con_marca]))
 
     esperado = 10 + pj.abilities.mod("str")  # dado fijo + mod FUE
     assert sin_marca.hp == sin_marca.max_hp - esperado
@@ -764,9 +753,9 @@ def test_el_motor_mitiga_el_dano_con_la_marca_de_enfeebling(monkeypatch):
 
 # --- Magic Arrow y Curving Shot (7) ------------------------------------------
 
-
 def _arco(magical: bool = False, name: str = "Arco corto") -> Attack:
-    atk = Attack(name, "1d6", ability="dex", range_type=AttackRange.RANGED)
+    atk = Attack(name, "1d6", ability="dex",
+                 range_type=AttackRange.RANGED)
     atk.magical = magical
     return atk
 
@@ -784,7 +773,8 @@ def test_magic_arrow_vuelve_magico_el_arco_desde_el_nivel_7():
 
 
 def test_magic_arrow_no_toca_armas_que_no_sean_arcos():
-    pj = _pj(level=7, attacks=[Attack("Hacha de batalla", "1d12", ability="str")])
+    pj = _pj(level=7,
+             attacks=[Attack("Hacha de batalla", "1d12", ability="str")])
     apply_fighter(pj, level=7)
     apply_arcane_archer(pj, level=7)
     assert not pj.attacks[0].magical
@@ -793,9 +783,9 @@ def test_magic_arrow_no_toca_armas_que_no_sean_arcos():
 def test_magic_arrow_solo_desde_el_7_y_acepta_nombres_en_ingles():
     pj5, _ = _arquero(6)
     assert not any(atk.magical for atk in pj5.attacks)
-    pj = _pj(
-        level=7, attacks=[Attack("Longbow", "1d8", ability="dex", range_type=AttackRange.RANGED)]
-    )
+    pj = _pj(level=7, attacks=[
+        Attack("Longbow", "1d8", ability="dex",
+               range_type=AttackRange.RANGED)])
     apply_fighter(pj, level=7)
     apply_arcane_archer(pj, level=7)
     assert pj.attacks[0].magical
@@ -837,12 +827,11 @@ def test_curving_can_use_requiere_bonus_libre():
     pj, trait = _arquero(7)
     trait.curving_atk = _arco(magical=True)
     trait.curving_contra = "Blanco"
-    enemigos = [
-        Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
-        Monster("Otro", max_hp=50, ac=15, abilities=_abilities()),
-    ]
+    enemigos = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
+                Monster("Otro", max_hp=50, ac=15, abilities=_abilities())]
     recursos = TurnResources(bonus_action_used=True)
-    assert not _curving(pj).can_use(recursos, _ctx_curving(pj, _RngExplota(), enemigos))
+    assert not _curving(pj).can_use(
+        recursos, _ctx_curving(pj, _RngExplota(), enemigos))
 
 
 def test_curving_sin_otro_enemigo_cero_rng():
@@ -850,38 +839,36 @@ def test_curving_sin_otro_enemigo_cero_rng():
     trait.curving_atk = _arco(magical=True)
     trait.curving_contra = "Blanco"
     solo = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities())]
-    assert not _curving(pj).can_use(TurnResources(), _ctx_curving(pj, _RngExplota(), solo))
+    assert not _curving(pj).can_use(
+        TurnResources(), _ctx_curving(pj, _RngExplota(), solo))
 
 
 def test_curving_sin_marca_cero_rng():
     pj, _ = _arquero(7)
-    enemigos = [
-        Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
-        Monster("Otro", max_hp=50, ac=15, abilities=_abilities()),
-    ]
-    assert not _curving(pj).can_use(TurnResources(), _ctx_curving(pj, _RngExplota(), enemigos))
+    enemigos = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
+                Monster("Otro", max_hp=50, ac=15, abilities=_abilities())]
+    assert not _curving(pj).can_use(
+        TurnResources(), _ctx_curving(pj, _RngExplota(), enemigos))
 
 
 def test_curving_decision_no_no_re_tira():
     pj, trait = _arquero(7)
     trait.curving_atk = _arco(magical=True)
     trait.curving_contra = "Blanco"
-    enemigos = [
-        Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
-        Monster("Otro", max_hp=50, ac=15, abilities=_abilities()),
-    ]
-    assert not _curving(pj).can_use(TurnResources(), _ctx_curving(pj, _RngNo(), enemigos))
+    enemigos = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
+                Monster("Otro", max_hp=50, ac=15, abilities=_abilities())]
+    assert not _curving(pj).can_use(
+        TurnResources(), _ctx_curving(pj, _RngNo(), enemigos))
 
 
 def test_curving_can_use_si_con_la_decision_si():
     pj, trait = _arquero(7)
     trait.curving_atk = _arco(magical=True)
     trait.curving_contra = "Blanco"
-    enemigos = [
-        Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
-        Monster("Otro", max_hp=50, ac=15, abilities=_abilities()),
-    ]
-    assert _curving(pj).can_use(TurnResources(), _ctx_curving(pj, _RngSi(), enemigos))
+    enemigos = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
+                Monster("Otro", max_hp=50, ac=15, abilities=_abilities())]
+    assert _curving(pj).can_use(
+        TurnResources(), _ctx_curving(pj, _RngSi(), enemigos))
 
 
 def test_curving_re_tira_contra_otro_enemigo(monkeypatch):
@@ -889,10 +876,8 @@ def test_curving_re_tira_contra_otro_enemigo(monkeypatch):
     atk = _arco(magical=True)
     trait.curving_atk = atk
     trait.curving_contra = "Blanco"
-    enemigos = [
-        Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
-        Monster("Otro", max_hp=50, ac=15, abilities=_abilities()),
-    ]
+    enemigos = [Monster("Blanco", max_hp=50, ac=15, abilities=_abilities()),
+                Monster("Otro", max_hp=50, ac=15, abilities=_abilities())]
     registrados = []
     monkeypatch.setattr(
         "dnd_sim.engine.combat.attack_roll",
@@ -932,19 +917,21 @@ def test_reset_borra_la_marca_de_curving():
 
 # --- Integración ---------------------------------------------------------------
 
-
 def test_run_combat_con_arquero_es_reproducible():
     from dnd_sim.engine.combat import run_combat
 
     def _duelo():
         pj, _ = _arquero(7)
-        enemigo = Monster(name="Muñeco", max_hp=150, ac=10, abilities=_abilities(), attacks=[])
+        enemigo = Monster(name="Muñeco", max_hp=150, ac=10,
+                          abilities=_abilities(), attacks=[])
         return pj, enemigo
 
     pj1, enemigo1 = _duelo()
-    res1 = run_combat([pj1, enemigo1], random.Random(4), verbose=True, max_rounds=5)
+    res1 = run_combat([pj1, enemigo1], random.Random(4), verbose=True,
+                      max_rounds=5)
     pj2, enemigo2 = _duelo()
-    res2 = run_combat([pj2, enemigo2], random.Random(4), verbose=True, max_rounds=5)
+    res2 = run_combat([pj2, enemigo2], random.Random(4), verbose=True,
+                      max_rounds=5)
     assert res1.log == res2.log
     assert res1.action_uses == res2.action_uses
     assert enemigo1.hp == enemigo2.hp
@@ -958,14 +945,21 @@ def test_sin_subclase_no_se_ejecuta_codigo_de_arcane_archer(monkeypatch):
     )
 
     def _revienta(*args, **kwargs):
-        raise AssertionError("Arcane Archer no debe ejecutarse sin la subclase")
+        raise AssertionError(
+            "Arcane Archer no debe ejecutarse sin la subclase")
 
-    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures, "extra_attack_damage", _revienta)
-    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures, "sustituir_ataque", _revienta)
-    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures, "after_attack_roll", _revienta)
-    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures, "grant_attack_modifiers", _revienta)
+    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures,
+                        "extra_attack_damage", _revienta)
+    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures,
+                        "sustituir_ataque", _revienta)
+    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures,
+                        "after_attack_roll", _revienta)
+    monkeypatch.setattr(aa_mod.ArcaneArcherFeatures,
+                        "grant_attack_modifiers", _revienta)
     pj = _pj(level=7)
     apply_fighter(pj, level=7)  # SIN subclase: los hooks no existen
-    assert not any(isinstance(a, aa_mod.CurvingShotAction) for a in pj.actions)
-    enemigo = Monster(name="Muñeco", max_hp=150, ac=10, abilities=_abilities(), attacks=[])
+    assert not any(isinstance(a, aa_mod.CurvingShotAction)
+                   for a in pj.actions)
+    enemigo = Monster(name="Muñeco", max_hp=150, ac=10,
+                      abilities=_abilities(), attacks=[])
     run_combat([pj, enemigo], random.Random(1), max_rounds=3)

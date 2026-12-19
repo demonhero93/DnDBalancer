@@ -1,12 +1,13 @@
 """Alta y datos de la subclase Assassin (O19a)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import AssassinFeatures, apply_assassin, apply_class
 from dnd_sim.core.backgrounds import normalize_tool
 from dnd_sim.rules.classes.common import _de
 from dnd_sim.rules.classes.rogue import RogueFeatures, apply_rogue
+
 from helpers import pj_picaro
 
 
@@ -54,11 +55,8 @@ def test_apply_assassin_equivale_a_apply_class():
     apply_class(por_clase, "rogue", "assassin", level=9)
 
     assert _assassin(directo).level == _assassin(por_clase).level == 9
-    assert (
-        _de(directo, RogueFeatures).poisoner_kit
-        is _de(por_clase, RogueFeatures).poisoner_kit
-        is True
-    )
+    assert (_de(directo, RogueFeatures).poisoner_kit
+            is _de(por_clase, RogueFeatures).poisoner_kit is True)
     assert directo.tool_proficiencies == por_clase.tool_proficiencies
 
 

@@ -4,20 +4,19 @@ Rasgos por nivel:
 - Nivel 3: Celestial Spells. Hechizos siempre preparados (no cuentan contra límite).
 - Nivel 3: Healing Light. Pool de d6s (1 + nivel), acción bonus, hasta mod CHA dados.
 - Nivel 6: Radiant Soul. Resistencia a Radiante, +mod CHA a daño Radiante/Fuego 1/turno.
-- Nivel 10: Celestial Resilience. PG temporales al usar Magical Cunning o descanso.  # noqa: E501
-- Nivel 14: Searing Vengeance. Al morir aliado a 60 ft, cura a medio PG, 2d8+CHA radiante 30
-ft + ceguera 1/descanso largo.
+- Nivel 10: Celestial Resilience. PG temporales al usar Magical Cunning o descanso.
+- Nivel 14: Searing Vengeance. Al morir aliado a 60 ft, cura a medio PG, 2d8+CHA radiante 30 ft + ceguera 1/descanso largo.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....conditions import apply_condition
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
+from ....conditions import Condition, apply_condition
 from ...common import _de, _es_aliado_vivo
 from ..features import WarlockFeatures, _rasgo
 
@@ -95,19 +94,12 @@ class CelestialFeatures(Trait):
 
         # PG temporales para hasta 5 aliados: nivel/2 + mod CHA
         temp_allies = self.level // 2 + rasgo.cha_mod
-        allies = [
-            c
-            for c in getattr(ctx, "combatants", [])
-            if _es_aliado_vivo(self.owner, c) and c is not self.owner
-        ]
+        allies = [c for c in getattr(ctx, "combatants", []) if _es_aliado_vivo(self.owner, c) and c is not self.owner]
         # Limitar a 5 aliados
         for ally in allies[:5]:
             ally.temp_hp = max(ally.temp_hp, temp_allies)
         if allies:
-            _log_line(
-                ctx,
-                f"Celestial Resilience: {len(allies[:5])} aliados ganan {temp_allies} PG temporales",  # noqa: E501
-            )
+            _log_line(ctx, f"Celestial Resilience: {len(allies[:5])} aliados ganan {temp_allies} PG temporales")
 
     def healing_light_available(self) -> bool:
         """True si hay dados disponibles en el pool."""
@@ -142,6 +134,7 @@ class CelestialFeatures(Trait):
 
         self.healing_light_used += dice
         # Tirar dados d6
+        from .....core.dice import roll_dice
         heal = roll_dice(f"{dice}d6", rng)
         target.hp = min(target.max_hp, target.hp + heal)
         _log_line(ctx, f"{actor.name} usa Healing Light ({dice}d6): cura {heal} PG a {target.name}")
@@ -190,46 +183,36 @@ class CelestialFeatures(Trait):
         target.hp = max(target.hp, half_max)
         # Quitar condición Prone
         from ....conditions import Condition, remove_condition
-
         remove_condition(target, Condition.PRONE, ctx)
         _log_line(ctx, f"Searing Vengeance: {target.name} recupera {half_max} PG (medio máximo)")
 
         # Daño radiante 2d8 + mod CHA a criaturas a 30 ft
         rasgo = _rasgo(self.owner)
         cha_mod = rasgo.cha_mod if rasgo else 0
-        from dnd_sim.core.dice import roll_dice
+        from ....core.dice import roll_dice
+        dmg = roll_dice(f"2d8", rng) + cha_mod
 
-        dmg = roll_dice("2d8", rng) + cha_mod
-
-        allies_and_enemies = [
-            c
-            for c in getattr(ctx, "combatants", [])
-            if c is not target and getattr(c, "alive", False)
-        ]
+        allies_and_enemies = [c for c in getattr(ctx, "combatants", [])
+                              if c is not target and getattr(c, "alive", False)]
         # Simplificación: todos en combate a 30ft (sin posiciones)
         for c in allies_and_enemies:
             # Daño radiante
-            from dnd_sim.core.enums import DamageType
-            from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
-
+            from ....core.damage import apply_damage_modifiers, inflict_damage
+            from ....core.enums import DamageType, parse_damage_type
             dt = DamageType.RADIANT
             final_dmg = apply_damage_modifiers(dmg, dt, c, magical=True)
             inflict_damage(c, final_dmg, dt, source=actor, ctx=ctx, rng=rng, magical=True)
             # Ceguera
-            from ....conditions import Condition
-
+            from ....conditions import Condition, apply_condition
             apply_condition(c, Condition.BLINDED, ctx, source=actor, duration_rounds=1)
 
-        _log_line(
-            ctx,
-            f"Searing Vengeance: {dmg} daño radiante + ceguera a {len(allies_and_enemies)} criaturas a 30 ft",  # noqa: E501
-        )
+        _log_line(ctx, f"Searing Vengeance: {dmg} daño radiante + ceguera a {len(allies_and_enemies)} criaturas a 30 ft")
         return True
 
 
 def apply_celestial(pj, level=None, rng=None) -> CelestialFeatures:
     """Aplica Celestial al PJ (requiere nivel >= 3)."""
-    from ..features import _añadir_hechizos_origen
+    from ..features import WarlockFeatures, _añadir_hechizos_origen
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -248,7 +231,6 @@ def apply_celestial(pj, level=None, rng=None) -> CelestialFeatures:
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("warlock")
         origin_spells = []
         for spell_level, spells in CELESTIAL_SPELLS.items():

@@ -7,17 +7,18 @@ Rasgos por nivel:
 - Nivel 10: Grasping Tentacles (Evard's Black Tentacles)
 - Nivel 14: Fathomless Plunge
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
-from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
-from ..features import _añadir_hechizos_origen, _rasgo
+from ....conditions import Condition, apply_condition
+from ...common import _de, _es_aliado_vivo
+from ..features import WarlockFeatures, _rasgo, _añadir_hechizos_origen
 
 #: Hechizos expandidos por nivel (siempre preparados, no cuentan contra límite).
 FATHOMLESS_EXPANDED_SPELLS: dict[int, list[str]] = {
@@ -72,10 +73,7 @@ class FathomlessFeatures(Trait):
             return
         self.tentacle_uses_current = self.tentacle_uses_max
         self.grasping_tentacles_used = False
-        _log_line(
-            ctx,
-            f"{self.owner.name} recupera usos de Tentacle of the Deeps y Grasping Tentacles (descanso largo)",  # noqa: E501
-        )
+        _log_line(ctx, f"{self.owner.name} recupera usos de Tentacle of the Deeps y Grasping Tentacles (descanso largo)")
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
         """Recarga Fathomless Plunge en descanso corto."""
@@ -109,13 +107,12 @@ class FathomlessFeatures(Trait):
         # 1d8 frío (2d8 en nivel 10+)
         damage_dice = "2d8" if rasgo.level >= 10 else "1d8"
         damage = roll_dice(damage_dice, rng)
+        dc = rasgo.spell_save_dc
 
         # Aplicar daño frío y reducir velocidad
-        from dnd_sim.core.enums import parse_damage_type
-
+        from ....core.enums import DamageType, parse_damage_type
         dt = parse_damage_type("cold")
-        from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
-
+        from ....rules.damage import apply_damage_modifiers, inflict_damage
         final_damage = apply_damage_modifiers(damage, dt, target, magical=True)
         inflict_damage(target, final_damage, dt, source=actor, ctx=ctx, rng=rng, magical=True)
 
@@ -128,10 +125,7 @@ class FathomlessFeatures(Trait):
             target.tentacle_speed_reduced_by = set()
         target.tentacle_speed_reduced_by.add(self.owner)
 
-        _log_line(
-            ctx,
-            f"{actor.name} invoca Tentacle of the Deeps: {final_damage} frío a {target.name}, velocidad -10 ft",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} invoca Tentacle of the Deeps: {final_damage} frío a {target.name}, velocidad -10 ft")
         return True
 
     def move_tentacle_and_attack(self, actor: Any, target: Any, ctx: Any, rng: Any) -> bool:
@@ -148,8 +142,7 @@ class FathomlessFeatures(Trait):
         damage_dice = "2d8" if rasgo.level >= 10 else "1d8"
         damage = roll_dice(damage_dice, rng)
         dt = parse_damage_type("cold")
-        from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
-
+        from ....rules.damage import apply_damage_modifiers, inflict_damage
         final_damage = apply_damage_modifiers(damage, dt, target, magical=True)
         inflict_damage(target, final_damage, dt, source=actor, ctx=ctx, rng=rng, magical=True)
 
@@ -161,10 +154,7 @@ class FathomlessFeatures(Trait):
             target.tentacle_speed_reduced_by = set()
         target.tentacle_speed_reduced_by.add(self.owner)
 
-        _log_line(
-            ctx,
-            f"{actor.name} mueve Tentacle of the Deeps: {final_damage} frío a {target.name}, velocidad -10 ft",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} mueve Tentacle of the Deeps: {final_damage} frío a {target.name}, velocidad -10 ft")
         return True
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -173,10 +163,7 @@ class FathomlessFeatures(Trait):
             return
         # Restaurar velocidad de criaturas afectadas por nuestro tentáculo
         for c in getattr(ctx, "combatants", []) if ctx else []:
-            if (
-                getattr(c, "tentacle_speed_reduced_by", None)
-                and self.owner in c.tentacle_speed_reduced_by
-            ):
+            if getattr(c, "tentacle_speed_reduced_by", None) and self.owner in c.tentacle_speed_reduced_by:
                 c.speed_reduction = max(0, getattr(c, "speed_reduction", 0) - 10)
                 c.tentacle_speed_reduced_by.discard(self.owner)
 
@@ -185,7 +172,10 @@ class FathomlessFeatures(Trait):
         """True si Guardian Coil puede usarse (nivel 6+, tentáculo activo, objetivo a 10 ft)."""
         if self.level < GUARDIAN_COIL_LEVEL:
             return False
-        return self.tentacle_active
+        if not self.tentacle_active:
+            return False
+        # Simplificado: objetivo a 10 ft del tentáculo = mismo combate
+        return True
 
     def activate_guardian_coil(self, actor: Any, target: Any, ctx: Any, damage: int) -> int:
         """Reacción: reduce daño 1d8 (2d8 en nivel 10+) a objetivo a 10 ft del tentáculo."""
@@ -199,10 +189,7 @@ class FathomlessFeatures(Trait):
         reduction_dice = "2d8" if rasgo.level >= 10 else "1d8"
         reduction = roll_dice(reduction_dice, getattr(ctx, "rng", None))
         reduced = max(0, damage - reduction)
-        _log_line(
-            ctx,
-            f"{actor.name} usa Guardian Coil: reduce daño {damage} -> {reduced} (reduction {reduction})",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} usa Guardian Coil: reduce daño {damage} -> {reduced} (reduction {reduction})")
         return reduced
 
     # --- Grasping Tentacles (nivel 10) ---
@@ -211,7 +198,7 @@ class FathomlessFeatures(Trait):
         return self.level >= GRASPING_TENTACLES_LEVEL and not self.grasping_tentacles_used
 
     def cast_grasping_tentacles(self, actor: Any, ctx: Any, rng: Any) -> bool:
-        """Lanza Evard's Black Tentacles gratis, da PG temporales = nivel, concentración inquebrantable."""  # noqa: E501
+        """Lanza Evard's Black Tentacles gratis, da PG temporales = nivel, concentración inquebrantable."""
         if not self.grasping_tentacles_available():
             return False
 
@@ -229,16 +216,10 @@ class FathomlessFeatures(Trait):
                     # Marcar: concentración inquebrantable, no gasta slot
                     spell.grasping_tentacles_free = True
                     spell.unbreakable_concentration = True
-                    _log_line(
-                        ctx,
-                        f"{actor.name} usa Grasping Tentacles: Evard's Black Tentacles gratis, {temp_hp} PG temporales, concentración inquebrantable",  # noqa: E501
-                    )
+                    _log_line(ctx, f"{actor.name} usa Grasping Tentacles: Evard's Black Tentacles gratis, {temp_hp} PG temporales, concentración inquebrantable")
                     return True
 
-        _log_line(
-            ctx,
-            f"{actor.name} usa Grasping Tentacles: {temp_hp} PG temporales (hechizo no encontrado)",
-        )
+        _log_line(ctx, f"{actor.name} usa Grasping Tentacles: {temp_hp} PG temporales (hechizo no encontrado)")
         return True
 
     # --- Fathomless Plunge (nivel 14) ---
@@ -256,15 +237,21 @@ class FathomlessFeatures(Trait):
         self.fathomless_plunge_used = True
         # En simulación sin mapa: teletransporte exitoso, sin efecto mecánico extra
         names = ", ".join(getattr(t, "name", str(t)) for t in targets)
-        _log_line(
-            ctx,
-            f"{actor.name} usa Fathomless Plunge: teletransporta a {names} a cuerpo de agua conocido (1 milla)",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} usa Fathomless Plunge: teletransporta a {names} a cuerpo de agua conocido (1 milla)")
         return True
+
+
+def _rasgo(actor: Any) -> WarlockFeatures | None:
+    """Primer WarlockFeatures del actor (o None)."""
+    for trait in getattr(actor, "traits", None) or ():
+        if isinstance(trait, WarlockFeatures):
+            return trait
+    return None
 
 
 def apply_fathomless(pj, level=None, rng=None) -> FathomlessFeatures:
     """Aplica Fathomless al PJ (requiere nivel >= 1)."""
+    from ..features import WarlockFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1
@@ -277,9 +264,7 @@ def apply_fathomless(pj, level=None, rng=None) -> FathomlessFeatures:
     trait.owner = pj
 
     # Tentacle uses = proficiency bonus (recuperan en descanso largo)
-    proficiency_bonus = __import__(
-        "dnd_sim.core.shared", fromlist=["proficiency_bonus"]
-    ).proficiency_bonus
+    proficiency_bonus = __import__("dnd_sim.core.shared", fromlist=["proficiency_bonus"]).proficiency_bonus
     trait.tentacle_uses_max = proficiency_bonus(lvl)
     trait.tentacle_uses_current = trait.tentacle_uses_max
 
@@ -292,7 +277,6 @@ def apply_fathomless(pj, level=None, rng=None) -> FathomlessFeatures:
 
     if caster := getattr(pj, "spellcasting_pc", None):
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("warlock")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, expanded_spells)
 
@@ -303,8 +287,7 @@ def apply_fathomless(pj, level=None, rng=None) -> FathomlessFeatures:
 
     # Oceanic Soul (nivel 6): resistencia al frío, comunicación bajo agua
     if lvl >= OCEANIC_SOUL_LEVEL:
-        from dnd_sim.core.enums import DamageType
-
+        from ....core.enums import DamageType
         pj.resistances.add(DamageType.COLD)
         pj.can_communicate_underwater = True
         _log_line(None, f"{pj.name} gana Oceanic Soul: resistencia al frío, comunicación bajo agua")

@@ -1,16 +1,12 @@
-"""Circle of the Wildfire (Círculo del Fuego Salvaje) - TCE p39,
-adaptado a PHB 2024 levels 3, 6, 10, 14.
+"""Circle of the Wildfire (Círculo del Fuego Salvaje) - TCE p39, adaptado a PHB 2024 levels 3, 6, 10, 14.
 
 Features por nivel:
-- 3: Circle Spells (multi-lista: druid/wizard/sorcerer/cleric,
-  patrón light.py) + Summon Wildfire Spirit (Acción, gasta 1
-  uso de Wild Shape)
-- 6: Enhanced Bond (+1d8 a daño de fuego/curación con espíritu
-  invocado)
-- 10: Cauterizing Flames (criatura Small+ muere -> llama
-  espectral; efecto 2d10+SAB; usos = PB, recarga long rest)
-- 14: Blazing Revival (al caer a 0 PV con espíritu invocado ->
-  espíritu a
+- 3: Circle Spells (multi-lista: druid/wizard/sorcerer/cleric, patrón light.py)
+     + Summon Wildfire Spirit (Acción, gasta 1 uso de Wild Shape)
+- 6: Enhanced Bond (+1d8 a daño de fuego/curación con espíritu invocado)
+- 10: Cauterizing Flames (criatura Small+ muere -> llama espectral; efecto
+      2d10+SAB; usos = PB, recarga long rest)
+- 14: Blazing Revival (al caer a 0 PV con espíritu invocado -> espíritu a
       0 PG, recuperas mitad de PV; 1/long rest)
 
 Aproximaciones (el motor no tiene posiciones ni pipeline de invocaciones):
@@ -24,7 +20,6 @@ Aproximaciones (el motor no tiene posiciones ni pipeline de invocaciones):
 - shortcut: sin acción de comando: el espíritu solo hace Dodge tras el
   turno del druida (patrón drakewarden sin command action).
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,13 +27,13 @@ from typing import Any
 
 from dnd_sim.core.abilities import Abilities
 from dnd_sim.core.classes import (
-    CAUTERIZING_FLAME_DAMAGE,
-    ENHANCED_BOND_DIE,
     WILDFIRE_CIRCLE_SPELLS,
     WILDFIRE_SPIRIT_AC,
     WILDFIRE_SPIRIT_BLAST_DAMAGE,
     WILDFIRE_SPIRIT_BLAST_RADIUS,
     WILDFIRE_SPIRIT_DURATION_ROUNDS,
+    ENHANCED_BOND_DIE,
+    CAUTERIZING_FLAME_DAMAGE,
     _proficiency_bonus,
     spell_save_dc,
     wildfire_spirit_attack_bonus,
@@ -49,11 +44,10 @@ from dnd_sim.core.enums import AttackRange, DamageType
 from dnd_sim.core.log import log_line as _log_line
 from dnd_sim.model.attack import Attack
 from dnd_sim.model.combatant import Combatant
-from dnd_sim.rules.classes.common import _encadenar_hook
 from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.spells import hechizo_soportado
 from dnd_sim.rules.spells.caster import PJSpellAction
-
+from dnd_sim.rules.classes.common import _encadenar_hook
 from ..features import DruidFeatures
 
 
@@ -93,11 +87,13 @@ def _añadir_circle_spells(pj: Any, caster: Any, nivel: int, lista=None) -> None
         for spell in spell_list:
             idx = getattr(spell, "index", None)
             if idx in indices and hechizo_soportado(spell):
-                ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
+                ya_preparado = any(getattr(s, "index", None) == idx
+                                   for s in caster.preparados)
                 if not ya_preparado:
                     caster.preparados.append(spell)
                     pj_action = PJSpellAction(spell=spell, caster=caster)
-                    ya_accion = any(getattr(a, "spell", None) is spell for a in pj.actions)
+                    ya_accion = any(getattr(a, "spell", None) is spell
+                                    for a in pj.actions)
                     if not ya_accion:
                         pj.actions.append(pj_action)
 
@@ -126,9 +122,8 @@ class WildfireFeatures(DruidFeatures):
     # ------------------------------------------------------------------
     def _druid_base(self) -> DruidFeatures | None:
         """Trait base del druida (el dominio es subclase, no coincide en type)."""
-        return next(
-            (t for t in getattr(self.owner, "traits", ()) if type(t) is DruidFeatures), None
-        )
+        return next((t for t in getattr(self.owner, "traits", ())
+                     if type(t) is DruidFeatures), None)
 
     def can_summon_spirit(self) -> bool:
         """Nivel 3+ con al menos un uso de Wild Shape disponible."""
@@ -173,11 +168,8 @@ class WildfireFeatures(DruidFeatures):
         spirit.speed = 30
         spirit.damage_immunities = {DamageType.FIRE}
         spirit.condition_immunities = {
-            Condition.CHARMED,
-            Condition.FRIGHTENED,
-            Condition.GRAPPLED,
-            Condition.PRONE,
-            Condition.RESTRAINED,
+            Condition.CHARMED, Condition.FRIGHTENED, Condition.GRAPPLED,
+            Condition.PRONE, Condition.RESTRAINED,
         }
         spirit.save_proficiencies = {"dex"}
         spirit.darkvision = 60
@@ -194,13 +186,11 @@ class WildfireFeatures(DruidFeatures):
         self.spirit_rounds_remaining = WILDFIRE_SPIRIT_DURATION_ROUNDS
         dc = spell_save_dc(self.level, self.owner.abilities.mod("wis"))
         # shortcut: sin posiciones el estallido de 2d6 no se resuelve
-        _log_line(
-            ctx,
-            f"{self.owner.name} invoca Wildfire Spirit "
-            f"(estallido {WILDFIRE_SPIRIT_BLAST_DAMAGE} fuego a "
-            f"{WILDFIRE_SPIRIT_BLAST_RADIUS}ft, CD {dc}; "
-            f"sin posiciones: efecto no resuelto)",
-        )
+        _log_line(ctx,
+                  f"{self.owner.name} invoca Wildfire Spirit "
+                  f"(estallido {WILDFIRE_SPIRIT_BLAST_DAMAGE} fuego a "
+                  f"{WILDFIRE_SPIRIT_BLAST_RADIUS}ft, CD {dc}; "
+                  f"sin posiciones: efecto no resuelto)")
         return True
 
     # ------------------------------------------------------------------
@@ -239,10 +229,10 @@ class WildfireFeatures(DruidFeatures):
         spirit = self.wildfire_spirit
         if spirit is None or not spirit.alive:
             return 0
-        es_fuego = str(getattr(spell, "damage_type", "")).lower() == "fire" and bool(
-            getattr(spell, "damage", "")
-        )
-        es_curacion = str(getattr(spell, "kind", "")) == "heal" or bool(getattr(spell, "heal", ""))
+        es_fuego = (str(getattr(spell, "damage_type", "")).lower() == "fire"
+                    and bool(getattr(spell, "damage", "")))
+        es_curacion = (str(getattr(spell, "kind", "")) == "heal"
+                       or bool(getattr(spell, "heal", "")))
         if not (es_fuego or es_curacion):
             return 0
         return int(roll_dice(ENHANCED_BOND_DIE, rng))
@@ -272,9 +262,8 @@ class WildfireFeatures(DruidFeatures):
                 return c
         return None
 
-    def on_creature_death(
-        self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def on_creature_death(self, muerto: Any, *, source: Any = None,
+                          ctx: Any = None, rng: Any = None) -> None:
         """Muerte del druida/espíritu (patrón drakewarden) + Cauterizing."""
         if muerto is self.owner:
             spirit = self.wildfire_spirit
@@ -284,11 +273,8 @@ class WildfireFeatures(DruidFeatures):
                 _log_line(ctx, f"{spirit.name} desaparece (su druida ha muerto)")
             return
         if muerto is self.wildfire_spirit:
-            _log_line(
-                ctx,
-                f"{getattr(muerto, 'name', 'Wildfire Spirit')} "
-                f"ha sido reducido a 0 PG y desaparece",
-            )
+            _log_line(ctx, f"{getattr(muerto, 'name', 'Wildfire Spirit')} "
+                           f"ha sido reducido a 0 PG y desaparece")
             self.wildfire_spirit = None
             return
 
@@ -301,48 +287,39 @@ class WildfireFeatures(DruidFeatures):
         self.cauterizing_uses -= 1
         # shortcut: sin posiciones la llama no persiste por rondas; se
         # registra como dato y su efecto se aplica en el mismo trigger
-        self.cauterizing_flames.append(
-            {
-                "rounds": 10,
-                "pos": getattr(muerto, "position", (0, 0)),
-            }
-        )
-        _log_line(
-            ctx,
-            f"Llama espectral en el espacio de "
-            f"{getattr(muerto, 'name', muerto)} (Cauterizing Flames, "
-            f"usos restantes: {self.cauterizing_uses})",
-        )
+        self.cauterizing_flames.append({
+            "rounds": 10,
+            "pos": getattr(muerto, "position", (0, 0)),
+        })
+        _log_line(ctx,
+                  f"Llama espectral en el espacio de "
+                  f"{getattr(muerto, 'name', muerto)} (Cauterizing Flames, "
+                  f"usos restantes: {self.cauterizing_uses})")
 
-        amount = int(roll_dice(CAUTERIZING_FLAME_DAMAGE, rng)) + self.owner.abilities.mod("wis")
+        amount = (int(roll_dice(CAUTERIZING_FLAME_DAMAGE, rng))
+                  + self.owner.abilities.mod("wis"))
         aliado = self._aliado_herido(ctx, muerto)
         if aliado is not None:
             cura = min(amount, aliado.max_hp - aliado.hp)
             aliado.hp += cura
-            _log_line(ctx, f"{aliado.name} recupera {cura} PG por Cauterizing Flames")
+            _log_line(ctx, f"{aliado.name} recupera {cura} PG por "
+                           f"Cauterizing Flames")
             return
         enemigo = self._enemigo_vivo(ctx, muerto)
         if enemigo is not None:
             from dnd_sim.rules.damage import inflict_damage
-
-            inflict_damage(
-                enemigo, amount, DamageType.FIRE, source=self.owner, ctx=ctx, rng=rng, magical=True
-            )
-            _log_line(ctx, f"{enemigo.name} recibe {amount} de fuego por Cauterizing Flames")
+            inflict_damage(enemigo, amount, DamageType.FIRE,
+                           source=self.owner, ctx=ctx, rng=rng, magical=True)
+            _log_line(ctx, f"{enemigo.name} recibe {amount} de fuego por "
+                           f"Cauterizing Flames")
 
     # ------------------------------------------------------------------
     # Blazing Revival (nivel 14): hook que decide al instante
     # ------------------------------------------------------------------
-    def on_reduced_to_zero_hp(
-        self,
-        owner: Any,
-        amount: int,
-        damage_type: Any = None,
-        source: Any = None,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
+                              damage_type: Any = None, source: Any = None,
+                              crit: bool = False, ctx: Any = None,
+                              rng: Any = None) -> int | None:
         if owner is not self.owner or self.level < 14:
             return None
         if self.blazing_revival_used:
@@ -354,7 +331,8 @@ class WildfireFeatures(DruidFeatures):
         spirit.hp = 0
         spirit.dead = True
         hp = max(1, int(owner.max_hp) // 2)
-        _log_line(ctx, f"{owner.name} Blazing Revival: el espíritu cae a 0 PG y recupera {hp} PG")
+        _log_line(ctx, f"{owner.name} Blazing Revival: el espíritu cae a 0 PG "
+                       f"y recupera {hp} PG")
         return hp
 
     # ------------------------------------------------------------------
@@ -367,15 +345,15 @@ class WildfireFeatures(DruidFeatures):
             return
         if self.cauterizing_max and self.cauterizing_uses != self.cauterizing_max:
             self.cauterizing_uses = self.cauterizing_max
-            _log_line(
-                ctx, f"{actor.name} recupera usos de Cauterizing Flames ({self.cauterizing_max})"
-            )
+            _log_line(ctx, f"{actor.name} recupera usos de Cauterizing Flames "
+                           f"({self.cauterizing_max})")
         if self.blazing_revival_used:
             self.blazing_revival_used = False
             _log_line(ctx, f"{actor.name} recupera Blazing Revival")
 
 
-def apply_wildfire(pj, level: int | None = None, rng=None, lista=None) -> WildfireFeatures:
+def apply_wildfire(pj, level: int | None = None, rng=None,
+                   lista=None) -> WildfireFeatures:
     """Aplica Circle of the Wildfire al PJ (requiere nivel >= 3)."""
     from ..features import _dominio_druid
 
@@ -394,23 +372,21 @@ def apply_wildfire(pj, level: int | None = None, rng=None, lista=None) -> Wildfi
     # Summon Wildfire Spirit (nivel 3): Acción, gasta 1 uso de Wild Shape
     if trait.level >= 3:
         from .actions import SummonWildfireSpiritAction
-
         pj.actions.append(SummonWildfireSpiritAction())
 
     # Enhanced Bond (nivel 6)
     if trait.level >= 6:
         domain.enhanced_bond = True
-        _log_line(
-            None,
-            f"{pj.name} gana Enhanced Bond (+1d8 a daño de fuego/curación con espíritu invocado)",
-        )
+        _log_line(None, f"{pj.name} gana Enhanced Bond (+1d8 a daño de fuego/"
+                        f"curación con espíritu invocado)")
 
     # Cauterizing Flames (nivel 10): usos = PB, recarga long rest
     if trait.level >= 10:
         pb = _proficiency_bonus(trait.level)
         domain.cauterizing_max = pb
         domain.cauterizing_uses = pb
-        _log_line(None, f"{pj.name} gana Cauterizing Flames ({pb} usos, recarga long rest)")
+        _log_line(None, f"{pj.name} gana Cauterizing Flames ({pb} usos, "
+                        f"recarga long rest)")
 
     # Blazing Revival (nivel 14): 1/long rest
     if trait.level >= 14:

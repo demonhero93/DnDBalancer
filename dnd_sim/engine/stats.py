@@ -1,13 +1,12 @@
 """Simulaciones repetidas y estadísticas."""
-
 import json
 import math
 import random
 import statistics
 
-from ..core.log import LogColor, colorize
-from ..model.combatant import Combatant
 from .combat import run_combat
+from ..model.combatant import Combatant
+from ..core.log import LogColor, colorize
 
 
 def _percentil(valores: list, p: float) -> int | float:
@@ -51,18 +50,9 @@ def _acumular_resultados(results: list) -> tuple:
             legendary_actions[name] = legendary_actions.get(name, 0) + int(count)
         legendary_points += int(getattr(r, "legendary_points_spent", 0) or 0)
         legendary_resistances += int(getattr(r, "legendary_resistances_used", 0) or 0)
-    return (
-        action_uses,
-        area_hits,
-        conditions_applied,
-        turns_lost,
-        escape_attempts,
-        escape_successes,
-        attacks_at_range,
-        legendary_actions,
-        legendary_points,
-        legendary_resistances,
-    )
+    return (action_uses, area_hits, conditions_applied, turns_lost,
+            escape_attempts, escape_successes, attacks_at_range,
+            legendary_actions, legendary_points, legendary_resistances)
 
 
 def _limites_de_acciones(combatants: list[Combatant]) -> dict[str, dict]:
@@ -74,23 +64,21 @@ def _limites_de_acciones(combatants: list[Combatant]) -> dict[str, dict]:
             if usage is None:
                 continue
             name = getattr(action, "name", "") or ""
-            action_limits.setdefault(
-                name,
-                {
-                    "kind": getattr(usage.kind, "value", str(usage.kind)),
-                    "uses_max": usage.uses_max,
-                    "recharge_dice": usage.recharge_dice,
-                    "recharge_min": usage.recharge_min,
-                },
-            )
+            action_limits.setdefault(name, {
+                "kind": getattr(usage.kind, "value", str(usage.kind)),
+                "uses_max": usage.uses_max,
+                "recharge_dice": usage.recharge_dice,
+                "recharge_min": usage.recharge_min,
+            })
     return action_limits
 
 
-def _metricas_de_riesgo(results: list, combatants: list[Combatant], pj_names: list[str]) -> tuple:
+def _metricas_de_riesgo(results: list, combatants: list[Combatant],
+                        pj_names: list[str]) -> tuple:
     """PV mínimos por combate, cola de distribución y PJ caídos."""
     min_frac: dict[str, list[float]] = {c.name: [] for c in combatants}
     grupo_frac: list[float] = []
-    bajos_pj: dict[str, int] = dict.fromkeys(pj_names, 0)
+    bajos_pj: dict[str, int] = {name: 0 for name in pj_names}
     any_downed = 0
     multi_downed = 0
     for r in results:
@@ -111,14 +99,17 @@ def _metricas_de_riesgo(results: list, combatants: list[Combatant], pj_names: li
     return min_frac, grupo_frac, bajos_pj, any_downed, multi_downed
 
 
-def _hp_metrics(results: list, combatants: list[Combatant], hp_max: dict) -> dict:
+def _hp_metrics(results: list, combatants: list[Combatant],
+                hp_max: dict) -> dict:
     """PV medios restantes absolutos y porcentaje del máximo."""
-    media = {c.name: statistics.mean(r.survivors[c.name] for r in results) for c in combatants}
+    media = {c.name: statistics.mean(r.survivors[c.name] for r in results)
+             for c in combatants}
     return {
         "hp_left_avg": media,
         "hp_max": hp_max,
         "hp_left_pct_avg": {
-            c.name: (media[c.name] / c.max_hp * 100) if c.max_hp else 0.0 for c in combatants
+            c.name: (media[c.name] / c.max_hp * 100) if c.max_hp else 0.0
+            for c in combatants
         },
     }
 
@@ -129,22 +120,15 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
     teams = {c.team for c in combatants}
     rounds = [r.rounds for r in results]
     hp_max = {c.name: c.max_hp for c in combatants}
-    (
-        action_uses,
-        area_hits,
-        conditions_applied,
-        turns_lost,
-        escape_attempts,
-        escape_successes,
-        attacks_at_range,
-        legendary_actions,
-        legendary_points,
-        legendary_resistances,
-    ) = _acumular_resultados(results)
+    (action_uses, area_hits, conditions_applied, turns_lost,
+     escape_attempts, escape_successes, attacks_at_range,
+     legendary_actions, legendary_points,
+     legendary_resistances) = _acumular_resultados(results)
     action_limits = _limites_de_acciones(combatants)
     # Daño medio de combate por combatiente.
     damage_dealt_avg = {
-        c.name: statistics.mean(r.damage_dealt.get(c.name, 0) for r in results) for c in combatants
+        c.name: statistics.mean(r.damage_dealt.get(c.name, 0) for r in results)
+        for c in combatants
     }
     damage_received_avg = {
         c.name: statistics.mean(r.damage_received.get(c.name, 0) for r in results)
@@ -153,9 +137,8 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
     # Riesgo real y cola de distribución: PV mínimos por combate (los
     # registra el daño en rules.damage) y percentiles de rondas.
     pj_names = [c.name for c in combatants if c.team == "PJ"]
-    (min_frac, grupo_frac, bajos_pj, any_downed, multi_downed) = _metricas_de_riesgo(
-        results, combatants, pj_names
-    )
+    (min_frac, grupo_frac, bajos_pj, any_downed,
+     multi_downed) = _metricas_de_riesgo(results, combatants, pj_names)
     return {
         "n": n,
         "win_rate": {t: sum(r.winner == t for r in results) / n for t in teams},
@@ -210,19 +193,14 @@ def simulate(combatants: list[Combatant], n: int = 1000, seed: int | None = None
         # Distribuciones para gráficas (opcional, solo si se pide).
         "rounds_dist": rounds,
         "hp_left_dist": {c.name: [r.survivors[c.name] for r in results] for c in combatants},
-        "damage_dealt_dist": {
-            c.name: [r.damage_dealt.get(c.name, 0) for r in results] for c in combatants
-        },
-        "damage_received_dist": {
-            c.name: [r.damage_received.get(c.name, 0) for r in results] for c in combatants
-        },
+        "damage_dealt_dist": {c.name: [r.damage_dealt.get(c.name, 0) for r in results] for c in combatants},
+        "damage_received_dist": {c.name: [r.damage_received.get(c.name, 0) for r in results] for c in combatants},
     }
 
 
 # =============================================================================
 # HELPERS DE COLOR PARA REPORTES
 # =============================================================================
-
 
 def _win_color(team: str, enabled: bool) -> str:
     """Color según equipo ganador."""
@@ -297,7 +275,6 @@ def _fmt_risk(value: float, enabled: bool = True) -> str:
 # PRINT REPORT
 # =============================================================================
 
-
 def print_report(stats: dict, json_output: bool = False, color: bool = True) -> None:
     """Imprime reporte de simulación.
 
@@ -308,7 +285,8 @@ def print_report(stats: dict, json_output: bool = False, color: bool = True) -> 
     """
     if json_output:
         # Filtrar claves serializables (excluir distribuciones grandes si se quiere)
-        serializable = {k: v for k, v in stats.items() if not k.endswith("_dist")}
+        serializable = {k: v for k, v in stats.items()
+                        if not k.endswith("_dist")}
         print(json.dumps(serializable, indent=2, default=str))
         return
 
@@ -321,11 +299,9 @@ def print_report(stats: dict, json_output: bool = False, color: bool = True) -> 
     rounds_avg = stats["rounds_avg"]
     rounds_median = stats["rounds_median"]
     rounds_max = stats["rounds_max"]
-    print(
-        f"Rondas: media {colorize(f'{rounds_avg:.1f}', LogColor.BOLD, color)} "
-        f"| mediana {colorize(str(rounds_median), LogColor.BOLD, color)} "
-        f"| máx {colorize(str(rounds_max), LogColor.BOLD, color)}"
-    )
+    print(f"Rondas: media {colorize(f'{rounds_avg:.1f}', LogColor.BOLD, color)} "
+          f"| mediana {colorize(str(rounds_median), LogColor.BOLD, color)} "
+          f"| máx {colorize(str(rounds_max), LogColor.BOLD, color)}")
 
     for name, hp in stats["hp_left_avg"].items():
         max_hp = (stats.get("hp_max") or {}).get(name, 0)
@@ -352,10 +328,8 @@ def print_report(stats: dict, json_output: bool = False, color: bool = True) -> 
             print(f"    {name}: {inf_str} infligido | {rec_str} recibido")
 
     if stats.get("area_uses_total"):
-        print(
-            f"Áreas por combate: {stats['area_uses_total'] / stats['n']:.2f} "
-            f"| objetivos medios por área: {stats['area_targets_avg']:.2f}"
-        )
+        print(f"Áreas por combate: {stats['area_uses_total'] / stats['n']:.2f} "
+              f"| objetivos medios por área: {stats['area_targets_avg']:.2f}")
 
     condiciones = stats.get("conditions_applied_avg") or {}
     if condiciones:
@@ -375,42 +349,37 @@ def print_report(stats: dict, json_output: bool = False, color: bool = True) -> 
             exitos = (stats.get("escape_successes_avg") or {}).get(name, 0.0)
             print(f"  {name}: {avg:.2f} intentos | {exitos:.2f} exitos")
     if stats.get("attacks_vs_at_range_avg"):
-        avg = stats["attacks_vs_at_range_avg"]
-        print(f"Ataques contra objetivos a distancia: {avg:.2f} por combate")
+        print(f"Ataques contra objetivos a distancia: {stats['attacks_vs_at_range_avg']:.2f} por combate")
 
     acciones_legendarias = stats.get("legendary_actions_used_avg") or {}
     if acciones_legendarias:
         print("Acciones legendarias (media de usos por combate):")
-        for name, avg in sorted(acciones_legendarias.items(), key=lambda kv: (-kv[1], kv[0])):
+        for name, avg in sorted(acciones_legendarias.items(),
+                                key=lambda kv: (-kv[1], kv[0])):
             print(f"  {name}: {colorize(f'{avg:.2f}', LogColor.LEGENDARY, color)}")
-        print(
-            f"Puntos legendarios gastados: {stats.get('legendary_points_spent_avg', 0.0):.2f} "
-            f"por combate"
-        )
-        print(
-            f"Resistencias legendarias gastadas: "
-            f"{stats.get('legendary_resistances_used_avg', 0.0):.2f} por combate"
-        )
+        print(f"Puntos legendarios gastados: {stats.get('legendary_points_spent_avg', 0.0):.2f} "
+              f"por combate")
+        print(f"Resistencias legendarias gastadas: "
+              f"{stats.get('legendary_resistances_used_avg', 0.0):.2f} por combate")
 
     # Métricas clave de dificultad: riesgo, cola de PV mínimos y rondas.
     pj = [name for name, equipo in equipos.items() if equipo == "PJ"]
     if pj:
         print(f"\n=== Dificultad: métricas clave (n={stats['n']}) ===")
         print("Riesgo")
-        any_rate = stats.get("any_pj_downed_rate", 0.0)
-        multi_rate = stats.get("multi_pj_downed_rate", 0.0)
+        any_rate = stats.get('any_pj_downed_rate', 0.0)
+        multi_rate = stats.get('multi_pj_downed_rate', 0.0)
         any_str = _fmt_risk(any_rate, color)
         multi_str = _fmt_risk(multi_rate, color)
         desglose = " | ".join(
             f"{name} {_fmt_risk((stats.get('pj_downed_rate') or {}).get(name, 0.0), color)}"
-            for name in pj
-        )
+            for name in pj)
         print(f"  {'Algún PJ a 0 PV:':<27}{any_str}   ({desglose})")
         print(f"  {'2+ PJ a 0 PV:':<27}{multi_str}")
         print("PV mínimos (fracción del máximo)")
-        p5 = _fmt_frac(stats.get("hp_min_frac_p5", 0.0), color)
-        p10 = _fmt_frac(stats.get("hp_min_frac_p10", 0.0), color)
-        p25 = _fmt_frac(stats.get("hp_min_frac_p25", 0.0), color)
+        p5 = _fmt_frac(stats.get('hp_min_frac_p5', 0.0), color)
+        p10 = _fmt_frac(stats.get('hp_min_frac_p10', 0.0), color)
+        p25 = _fmt_frac(stats.get('hp_min_frac_p25', 0.0), color)
         print(f"  {'Grupo  P5 / P10 / P25:':<27}{p5} / {p10} / {p25}")
         por_nombre = stats.get("hp_min_frac_p10_by_name") or {}
         for name in pj:
@@ -419,10 +388,10 @@ def print_report(stats: dict, json_output: bool = False, color: bool = True) -> 
         print("Rondas")
         avg_str = colorize(f"{stats['rounds_avg']:.1f}", LogColor.BOLD, color)
         std_str = colorize(f"{stats.get('rounds_std', 0.0):.1f}", LogColor.BOLD, color)
-        p10 = colorize(str(stats.get("rounds_p10", 0)), LogColor.BOLD, color)
-        p50 = colorize(str(stats.get("rounds_p50", 0)), LogColor.BOLD, color)
-        p90 = colorize(str(stats.get("rounds_p90", 0)), LogColor.BOLD, color)
-        p99 = colorize(str(stats.get("rounds_p99", 0)), LogColor.BOLD, color)
+        p10 = colorize(str(stats.get('rounds_p10', 0)), LogColor.BOLD, color)
+        p50 = colorize(str(stats.get('rounds_p50', 0)), LogColor.BOLD, color)
+        p90 = colorize(str(stats.get('rounds_p90', 0)), LogColor.BOLD, color)
+        p99 = colorize(str(stats.get('rounds_p99', 0)), LogColor.BOLD, color)
         print(f"  {'media / std:':<27}{avg_str} / {std_str}")
         print(f"  {'P10 / P50 / P90 / P99:':<27}{p10} / {p50} / {p90} / {p99}")
 

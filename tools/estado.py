@@ -1,5 +1,4 @@
 """Imprime el estado cuantitativo actual de módulos y tests del repositorio."""
-
 from __future__ import annotations
 
 import re
@@ -8,6 +7,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "dnd_sim"
 TESTS = ROOT / "tests"
@@ -15,7 +15,10 @@ LAYERS = ("core", "model", "rules", "engine", "data")
 
 
 def _python_files(directory: Path) -> list[Path]:
-    return sorted(path for path in directory.rglob("*.py") if "__pycache__" not in path.parts)
+    return sorted(
+        path for path in directory.rglob("*.py")
+        if "__pycache__" not in path.parts
+    )
 
 
 def _line_count(paths: list[Path]) -> int:
@@ -24,7 +27,8 @@ def _line_count(paths: list[Path]) -> int:
 
 def _collected_tests() -> int:
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
+        [sys.executable, "-m", "pytest", "--collect-only", "-q",
+         "-p", "no:cacheprovider"],
         cwd=ROOT,
         check=False,
         capture_output=True,
@@ -35,7 +39,8 @@ def _collected_tests() -> int:
     output = result.stdout + "\n" + result.stderr
     match = re.search(r"(\d+)\s+tests? collected", output)
     if result.returncode != 0 or match is None:
-        raise RuntimeError("No se pudo obtener la colección de pytest:\n" + output[-4000:])
+        raise RuntimeError(
+            "No se pudo obtener la colección de pytest:\n" + output[-4000:])
     return int(match.group(1))
 
 
@@ -57,14 +62,13 @@ def report() -> str:
     for group in (*LAYERS, "fachada/raíz"):
         files = groups.get(group, [])
         noun = "módulo" if len(files) == 1 else "módulos"
-        lines.append(f"  {group}: {len(files)} {noun} | {_line_count(files)} líneas")
-    lines.extend(
-        [
-            "",
-            f"Tests: {len(test_files)} ficheros Python | "
-            f"{_line_count(test_files)} líneas | {_collected_tests()} recolectados",
-        ]
-    )
+        lines.append(
+            f"  {group}: {len(files)} {noun} | {_line_count(files)} líneas")
+    lines.extend([
+        "",
+        f"Tests: {len(test_files)} ficheros Python | "
+        f"{_line_count(test_files)} líneas | {_collected_tests()} recolectados",
+    ])
     return "\n".join(lines)
 
 

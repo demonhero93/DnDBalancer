@@ -1,5 +1,4 @@
 """Economía de acciones y contexto de combate."""
-
 from __future__ import annotations
 
 import random
@@ -11,11 +10,11 @@ from typing import TYPE_CHECKING, Any
 from ..core.targeting import valid_targets
 
 if TYPE_CHECKING:
+    from .combatant import Combatant
+    from .attack import Attack
     # Solo en anotaciones: traer ``usage`` a nivel de módulo convertiría
     # model -> rules en una dependencia de importación real.
     from ..rules.usage import ActionUsage
-    from .attack import Attack
-    from .combatant import Combatant
 
 
 class ActionType(Enum):
@@ -113,7 +112,7 @@ class TurnResources:
 @dataclass
 class CombatContext:
     rng: random.Random
-    actor: Combatant
+    actor: "Combatant"
     combatants: list = field(default_factory=list)
     round: int = 0
     log: list[str] | None = None
@@ -234,7 +233,7 @@ def _sustituir_ataque_por_hechizo(actor: Any, restantes: int, ctx: Any) -> Any:
 
 @dataclass
 class AttackAction(CombatAction):
-    attack: Attack
+    attack: "Attack"
     action_type: ActionType = ActionType.ACTION
     name: str = ""
     usage: ActionUsage | None = None
@@ -261,7 +260,6 @@ class AttackAction(CombatAction):
         # Utilitaria: Agarrar/Empujar puede sustituir este ataque (el módulo
         # decide solo; import diferido para no crear ciclo model -> rules).
         from ..rules.utility import ataque_utilitario
-
         if ataque_utilitario(actor, context, context.rng, self.attack):
             return
         # Un ataque suelto: objetivo aleatorio.
@@ -284,15 +282,8 @@ class MultiattackAction(CombatAction):
     dice "cuando su aliento está disponible puede usarlo en lugar de X".
     """
 
-    def __init__(
-        self,
-        options,
-        action_type=ActionType.ACTION,
-        name="Multiattack",
-        combatant=None,
-        usage=None,
-        action_entries=None,
-    ):
+    def __init__(self, options, action_type=ActionType.ACTION, name="Multiattack",
+                 combatant=None, usage=None, action_entries=None):
         self.options = options
         self.action_type = action_type
         self.name = name
@@ -335,8 +326,8 @@ class MultiattackAction(CombatAction):
     def execute(self, context: CombatContext) -> None:
         if not actor_is_alive(context):
             return  # el actor ya no está en pie: la habilidad no se lanza
-        from ..core.randomness import pick
         from ..engine.combat import attack_roll
+        from ..core.randomness import pick
 
         actor = context.actor
         attacks_by_name = {getattr(a, "name", ""): a for a in getattr(actor, "attacks", [])}
@@ -344,18 +335,18 @@ class MultiattackAction(CombatAction):
         alternatives = self.options or []
         if not alternatives:
             return
-        viables = [alt for alt in alternatives if all(self._entrada_viable(e, actor) for e in alt)]
+        viables = [alt for alt in alternatives
+                   if all(self._entrada_viable(e, actor) for e in alt)]
         if not viables:
             return
         chosen = pick(context.rng, viables)
         # Hook: permitir a los rasgos modificar la alternativa elegida
         from dnd_sim.rules.traits import hooks
-
         for rasgo in hooks(getattr(actor, "traits", None), "modify_multiattack_options"):
             nuevo = rasgo.modify_multiattack_options(actor, chosen, context, context.rng)
             if nuevo is not None:
                 chosen = nuevo
-        saltar = 0  # ataques que consume una sustitución (coste 2)
+        saltar = 0      # ataques que consume una sustitución (coste 2)
         consumidos = 0  # ataques ya hechos o sustituidos en esta acción
         total_ataques = sum(getattr(e, "count", 1) or 1 for e in chosen)
         loop_executed = False
@@ -384,10 +375,12 @@ class MultiattackAction(CombatAction):
                 continue
             atk = attacks_by_name.get(attack_name)
             if atk is None:
-                raise ValueError(f"El ataque {attack_name!r} no existe en {actor.name!r}.attacks")
+                raise ValueError(
+                    f"El ataque {attack_name!r} no existe en {actor.name!r}.attacks"
+                )
             for _ in range(count):
-                total_ataques - consumidos
-                consumidos += 1  # este ataque se cuenta (hecho o sustituido)
+                restantes = total_ataques - consumidos
+                consumidos += 1   # este ataque se cuenta (hecho o sustituido)
                 if saltar:
                     # Este ataque lo consume una sustitución anterior.
                     saltar -= 1
@@ -398,13 +391,11 @@ class MultiattackAction(CombatAction):
                 if not enemies:
                     return
                 # Si el combate ya terminó (un solo equipo vivo), paramos.
-                combatants = context.combatants or []
-                teams = {getattr(c, "team", None) for c in combatants if getattr(c, "alive", False)}
+                teams = {getattr(c, "team", None) for c in (context.combatants or []) if getattr(c, "alive", False)}
                 if len(teams) <= 1:
                     return
                 # Utilitaria: Agarrar/Empujar puede sustituir este ataque.
                 from ..rules.utility import ataque_utilitario
-
                 if ataque_utilitario(actor, context, context.rng, atk):
                     continue
                 target = pick(context.rng, enemies)
@@ -412,7 +403,7 @@ class MultiattackAction(CombatAction):
                 with _en_accion_de_ataque(context, self.action_type):
                     # Si atk es un CombatAction (tiene método execute), usarlo directamente.
                     # Si es un Attack, usar attack_roll.
-                    if hasattr(atk, "execute") and callable(getattr(atk, "execute", None)):
+                    if hasattr(atk, 'execute') and callable(getattr(atk, 'execute', None)):
                         atk.execute(context)
                     else:
                         attack_roll(actor, target, atk, context.rng, log, ctx=context)
@@ -430,9 +421,9 @@ class WeaponAttackAction(CombatAction):
     def execute(self, context: CombatContext) -> None:
         if not actor_is_alive(context):
             return  # el actor ya no está en pie: la habilidad no se lanza
-        from ..core.randomness import pick
-        from ..engine.combat import attack_roll
         from .attack import Attack  # noqa: F401
+        from ..engine.combat import attack_roll
+        from ..core.randomness import pick
 
         actor = context.actor
         # ``weapons`` (ficha) + ``dynamic_weapons`` (p. ej. el arma natural
@@ -443,11 +434,11 @@ class WeaponAttackAction(CombatAction):
         if not weapons:
             return
         total = 1 + int(getattr(actor, "extra_attacks", 0) or 0)
-        saltar = 0  # ataques que consume una sustitución (coste 2)
+        saltar = 0      # ataques que consume una sustitución (coste 2)
         consumidos = 0  # ataques ya hechos o sustituidos en esta acción
         for _ in range(total):
             restantes = total - consumidos
-            consumidos += 1  # este ataque se cuenta (hecho o sustituido)
+            consumidos += 1   # este ataque se cuenta (hecho o sustituido)
             if saltar:
                 # Este ataque lo consume una sustitución anterior.
                 saltar -= 1
@@ -457,15 +448,15 @@ class WeaponAttackAction(CombatAction):
             enemies = _living_enemies(context)
             if not enemies:
                 return
-            combatants = context.combatants or []
-            teams = {getattr(c, "team", None) for c in combatants if getattr(c, "alive", False)}
+            teams = {getattr(c, "team", None) for c in (context.combatants or []) if getattr(c, "alive", False)}
             if len(teams) <= 1:
                 return
             # War Magic / Improved War Magic (Eldritch Knight): punto de
             # consulta perezoso ANTES de elegir el arma; sin rasgo que lo
             # defina, cero RNG. Va antes que la utilitaria.
             with _en_accion_de_ataque(context, self.action_type):
-                sust = _sustituir_ataque_por_hechizo(actor, restantes, context)
+                sust = _sustituir_ataque_por_hechizo(
+                    actor, restantes, context)
             if sust is not None:
                 accion_sust, coste = sust
                 accion_sust.execute(context)
@@ -475,7 +466,6 @@ class WeaponAttackAction(CombatAction):
             # Utilitaria: Agarrar/Empujar puede sustituir este ataque (con
             # el arma ya elegida: a distancia no se sustituye, sin RNG).
             from ..rules.utility import ataque_utilitario
-
             if ataque_utilitario(actor, context, context.rng, weapon):
                 continue
             target = pick(context.rng, enemies)
@@ -503,8 +493,8 @@ class SaveAction(CombatAction):
     def execute(self, context: CombatContext) -> None:
         if not actor_is_alive(context):
             return  # el actor ya no está en pie: la habilidad no se lanza
+        from ..rules.saves import resolve_save_damage, SaveDamage
         from ..core.randomness import pick as _pick
-        from ..rules.saves import SaveDamage, resolve_save_damage
 
         actor = context.actor
         targets = valid_targets(actor, ctx=context)

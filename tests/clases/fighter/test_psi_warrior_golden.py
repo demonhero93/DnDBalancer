@@ -1,23 +1,17 @@
 """Escenario dorado: subclase_fighter_psi_warrior_18
 
-Nivel 18: Psi Warrior con Psionic Power (6 d8),
-Protective Field (reaction, reduce daño),
-Psionic Strike (1d8 fuerza), Telekinetic Movement (12m, 1 uso/turno),
-Bulwark of Force (media cobertura, 1/ronda),
+Nivel 18: Psi Warrior con Psionic Power (6 d8), Protective Field (reaction, reduce daño),
+Psionic Strike (1d8 fuerza), Telekinetic Movement (12m, 1 uso/turno), Bulwark of Force (media cobertura, 1/ronda),
 Telekinetic Master (telequinesis, 1/descanso largo -> 1/combate).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -39,7 +33,7 @@ def _pj_psi_warrior_18():
             Attack("Espada psiónica", "1d10", "str", "melee"),
             Attack("Espada psiónica", "1d10", "str", "melee"),
             Attack("Espada psiónica", "1d10", "str", "melee"),
-        ],
+        ]
     )
     apply_class(pj, "fighter", "psi_warrior", skills=("athletics", "insight"), level=18)
     return pj

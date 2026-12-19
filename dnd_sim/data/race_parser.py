@@ -15,11 +15,10 @@ hechizos. De cada raza se quedan:
 Los bonos de carácter de la raza no se recogen: se asumen ya aplicados
 en el personaje.
 """
-
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from typing import Iterable
 
 from ..core.races import Race
 from ..core.skills import normalize_skill
@@ -43,7 +42,7 @@ def _skill_name(raw) -> str | None:
         return None
     text = raw.strip()
     if text.lower().startswith("skill-"):
-        text = text[len("skill-") :]
+        text = text[len("skill-"):]
     try:
         return normalize_skill(text)
     except ValueError:

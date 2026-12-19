@@ -44,14 +44,13 @@ Decisiones de simulación documentadas:
   subclase; # TODO en features de la clase), condiciones fuera del
   Enum Condition y efectos regionales.
 """
-
 from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL, rage_damage
+from .....core.classes import MAX_LEVEL, MIN_LEVEL, rage_damage
 from .....core.dice import roll_dice
 from .....core.enums import AttackRange
 from .....core.log import log_line as _log_line
@@ -59,19 +58,21 @@ from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
 from .....model.attack import Attack
 from ....area import AreaTargeting, select_area_targets
-from ....conditions import Condition, RepeatSave, apply_condition, remove_condition
+from ....conditions import (Condition, RepeatSave, apply_condition,
+                            remove_condition)
 from ....saves import registrar_resistencia, saving_throw
+from ....traits.base import Trait
 from ....usage import ActionUsage, UsageKind
-from ...subclass_factory import (
-    SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
-    validate_base_trait,
-    validate_subclass_level,
-)
 from .._util import _de, _furia_de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés como la API).
 BERSERKER_FEATURES: dict[int, tuple[str, ...]] = {
@@ -93,13 +94,15 @@ def _armas_melee_de(criatura: Any) -> list:
         ataques = list(getattr(criatura, "weapons", None) or [])
     ataques += list(getattr(criatura, "dynamic_weapons", None) or [])
     return [
-        a for a in ataques if getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED
+        a for a in ataques
+        if getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED
     ]
 
 
 def _golpe_sin_armas() -> Attack:
     """Golpe sin armas (PHB): 1 + mod FUE, contundente."""
-    return Attack("Golpe sin armas", "1", ability="str", damage_type="bludgeoning")
+    return Attack("Golpe sin armas", "1", ability="str",
+                  damage_type="bludgeoning")
 
 
 @dataclass
@@ -114,8 +117,7 @@ class BerserkerFeatures(SubclassTrait):
     #: en el trait para que ``Combatant.reset`` lo recupere cada combate.
     presence_usage: ActionUsage = field(
         default_factory=lambda: ActionUsage(UsageKind.PER_DAY, 1),
-        repr=False,
-        compare=False,
+        repr=False, compare=False,
     )
 
     @property
@@ -124,16 +126,9 @@ class BerserkerFeatures(SubclassTrait):
         return bool(barb and barb.rage_active)
 
     # --- Frenzy (3) ----------------------------------------------------------
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """d6 extra de Frenzy en la primera acertada que cualifica del turno.
 
         Se evalúa en **cada** acertada hasta que una paga: si el primer
@@ -182,7 +177,8 @@ class BerserkerFeatures(SubclassTrait):
             remove_condition(actor, cond, ctx)
 
     # --- Retaliation (10) ----------------------------------------------------
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
+                        ctx: Any = None) -> None:
         """Reacción: ataque cuerpo a cuerpo contra quien te acierta melee."""
         if self.level < 10 or target is not self.owner or attacker is None:
             return
@@ -209,19 +205,16 @@ class BerserkerFeatures(SubclassTrait):
         arma = pick(rng, pool) if pool else _golpe_sin_armas()
         if estado is not None:
             estado.reaction_used = True
-        _log_line(
-            ctx,
-            f"{getattr(self.owner, 'name', self.owner)} usa su "
-            f"reacción para contraatacar (Retaliation)",
-        )
+        _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} usa su "
+                       f"reacción para contraatacar (Retaliation)")
         # Import perezoso: rules no debe importar engine a nivel de módulo.
         from .....engine.combat import attack_roll
-
         # Copia superficial: marca la llamada como reacción (Ataque
         # Temerario no decide ni recibe ventaja fuera de su turno).
         r_ctx = copy.copy(ctx)
         r_ctx.is_reaction = True
-        attack_roll(self.owner, attacker, arma, rng, log=getattr(ctx, "log", None), ctx=r_ctx)
+        attack_roll(self.owner, attacker, arma, rng,
+                    log=getattr(ctx, "log", None), ctx=r_ctx)
 
     # --- Ciclo de turno ------------------------------------------------------
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -256,7 +249,8 @@ class IntimidatingPresenceAction(CombatAction):
             return True
         # Uso adicional: exige un uso de Furia disponible.
         furia = _furia_de(actor)
-        return bool(furia is not None and furia.usage is not None and furia.usage.available)
+        return bool(furia is not None and furia.usage is not None
+                    and furia.usage.available)
 
     def execute(self, context: Any) -> None:
         actor = getattr(context, "actor", None)
@@ -278,7 +272,8 @@ class IntimidatingPresenceAction(CombatAction):
         if bers.presence_usage.available:
             opciones.append("gratis")
         furia = _furia_de(actor)
-        if furia is not None and furia.usage is not None and furia.usage.available:
+        if (furia is not None and furia.usage is not None
+                and furia.usage.available):
             opciones.append("furia")
         if not opciones:
             return  # can_use ya lo impide: red de seguridad
@@ -288,8 +283,10 @@ class IntimidatingPresenceAction(CombatAction):
         else:
             furia.usage.spend()
             bers.presence_usage.restore()
-        dc = 8 + actor.abilities.mod("str") + int(getattr(actor, "proficiency", 0) or 0)
-        _log_line(context, f"{actor.name} usa {self.name} sobre {len(objetivos)} objetivo(s):")
+        dc = (8 + actor.abilities.mod("str")
+              + int(getattr(actor, "proficiency", 0) or 0))
+        _log_line(context, f"{actor.name} usa {self.name} sobre "
+                           f"{len(objetivos)} objetivo(s):")
         for objetivo in objetivos:
             sr = saving_throw(objetivo, "wis", dc, rng, magical=False)
             registrar_resistencia(context, objetivo, sr)
@@ -297,12 +294,8 @@ class IntimidatingPresenceAction(CombatAction):
                 # 1 minuto ≈ 10 rondas; la repetición al fin de cada
                 # turno suyo es la cláusula estándar de Aterrorizado.
                 apply_condition(
-                    objetivo,
-                    Condition.FRIGHTENED,
-                    context,
-                    source=actor,
-                    duration_rounds=10,
-                    repeat_save=RepeatSave("wis", dc),
+                    objetivo, Condition.FRIGHTENED, context, source=actor,
+                    duration_rounds=10, repeat_save=RepeatSave("wis", dc),
                 )
 
 
@@ -314,7 +307,7 @@ def apply_berserker(pj: Any, level: int | None = None) -> BerserkerFeatures:
     bonus de Presencia intimidante.
     """
     # Usar factory helper para el boilerplate común
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Berserker", pj)
 
     trait = create_subclass_trait(BerserkerFeatures, "Berserker", lvl, pj)
@@ -323,9 +316,5 @@ def apply_berserker(pj: Any, level: int | None = None) -> BerserkerFeatures:
     return trait
 
 
-__all__ = [
-    "BERSERKER_FEATURES",
-    "BerserkerFeatures",
-    "IntimidatingPresenceAction",
-    "apply_berserker",
-]
+__all__ = ["BERSERKER_FEATURES", "BerserkerFeatures",
+           "IntimidatingPresenceAction", "apply_berserker"]

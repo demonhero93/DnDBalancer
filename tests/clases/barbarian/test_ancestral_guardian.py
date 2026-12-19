@@ -1,17 +1,16 @@
-"""Features de la subclase Guardián Ancestral del bárbaro (XGtE).
+﻿"""Features de la subclase Guardián Ancestral del bárbaro (XGtE).
 
 Cubre la marca (desventaja + resistencia), Espíritu Guardián con su
 reacción y Vengeful Ancestors, además de la tabla de features y la
 aplicación de la subclase.
 """
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
-import dnd_sim.engine.combat.attack as attack_mod
 import pytest
+
 from dnd_sim import (
     AncestralGuardianFeatures,
     Attack,
@@ -19,17 +18,21 @@ from dnd_sim import (
     apply_barbarian,
     inflict_damage,
 )
-from dnd_sim.core.dice import roll_dice
 from dnd_sim.engine.combat.attack import attack_roll
 from dnd_sim.rules.classes.barbarian.subclasses.ancestral_guardian import (
     ANCESTRAL_FEATURES,
 )
 from dnd_sim.rules.roll_modifiers import attack_modifiers
-from helpers import aliado_thor as _aliado
-from helpers import barbaro_1 as _barbaro
-from helpers import ctx_simple as _ctx
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+from dnd_sim.core.dice import roll_dice
+
+import dnd_sim.engine.combat.attack as attack_mod
+
+
+from helpers import (aliado_thor as _aliado, ctx_simple as _ctx,
+                     pj_5 as _pj,
+                     monstruo_1 as _monstruo, barbaro_1 as _barbaro)
+
+
 
 
 def _escudo(pj, level):
@@ -37,8 +40,9 @@ def _escudo(pj, level):
     return apply_ancestral_guardian(pj, level=level)
 
 
-# --- Tabla y aplicación ------------------------------------------------------
 
+
+# --- Tabla y aplicación ------------------------------------------------------
 
 def test_ancestral_features_por_nivel():
     assert ANCESTRAL_FEATURES == {
@@ -68,7 +72,6 @@ def test_apply_anade_trait_con_nivel():
 
 
 # --- Ancestral Protectors: la marca -----------------------------------------
-
 
 def test_marca_al_primer_golpe_del_turno():
     pj, enemigo, otro = _pj(), _monstruo(), _aliado(name="Otro")
@@ -113,7 +116,8 @@ def test_marca_limpia_en_inicio_de_turno():
     pj, enemigo = _pj(), _monstruo()
     sub = _escudo(pj, level=5)
     _barbaro(pj).rage_active = True
-    sub.after_dealing_hit(enemigo, pj, None, ctx=SimpleNamespace(round=1, rng=None, log=[]))
+    sub.after_dealing_hit(enemigo, pj, None,
+                          ctx=SimpleNamespace(round=1, rng=None, log=[]))
     sub.on_turn_start(pj, ctx=None)
     assert sub.marked is None
     assert enemigo.state.marked_by is None
@@ -125,7 +129,8 @@ def test_marca_muere_si_la_furia_termina():
     sub = _escudo(pj, level=5)
     barb = _barbaro(pj)
     barb.rage_active = True
-    sub.after_dealing_hit(enemigo, pj, None, ctx=SimpleNamespace(round=1, rng=None, log=[]))
+    sub.after_dealing_hit(enemigo, pj, None,
+                          ctx=SimpleNamespace(round=1, rng=None, log=[]))
 
     sub.on_turn_end(pj, ctx=None)  # Furia sigue: la marca aguanta
     assert sub.marked is enemigo
@@ -140,14 +145,14 @@ def test_reset_limpia_la_marca():
     pj, enemigo = _pj(), _monstruo()
     sub = _escudo(pj, level=5)
     _barbaro(pj).rage_active = True
-    sub.after_dealing_hit(enemigo, pj, None, ctx=SimpleNamespace(round=1, rng=None, log=[]))
+    sub.after_dealing_hit(enemigo, pj, None,
+                          ctx=SimpleNamespace(round=1, rng=None, log=[]))
     pj.reset()
     assert sub.marked is None
     assert enemigo.state.marked_by is None
 
 
 # --- Desventaja y resistencia por marca -------------------------------------
-
 
 def test_desventaja_salvo_contra_el_marcador():
     pj, marcado = _pj(), _monstruo()
@@ -167,10 +172,12 @@ def test_desventaja_salvo_contra_el_marcador():
 
 
 def _ataque_fijo(monkeypatch):
-    monkeypatch.setattr(attack_mod, "roll_dice", lambda expr, rng, crit=False: 100)
+    monkeypatch.setattr(attack_mod, "roll_dice",
+                        lambda expr, rng, crit=False: 100)
 
 
-def _danio_al_aliado(monkeypatch, seed=0, marcado_a=None, ataca_a=None) -> int:
+def _danio_al_aliado(monkeypatch, seed=0, marcado_a=None,
+                     ataca_a=None) -> int:
     _ataque_fijo(monkeypatch)
     monstruo, aliado = _monstruo(), _aliado()
     pj = _pj()
@@ -179,17 +186,18 @@ def _danio_al_aliado(monkeypatch, seed=0, marcado_a=None, ataca_a=None) -> int:
     destino = ataca_a(pj, monstruo, aliado) if ataca_a else aliado
     rng = random.Random(seed)
     log = []
-    ctx = SimpleNamespace(combatants=[pj, monstruo, aliado], round=1, rng=rng, log=log)
+    ctx = SimpleNamespace(combatants=[pj, monstruo, aliado], round=1,
+                          rng=rng, log=log)
     antes = destino.hp
-    attack_roll(monstruo, destino, monstruo.attacks[0], rng, log=log, ctx=ctx)
+    attack_roll(monstruo, destino, monstruo.attacks[0], rng, log=log,
+                ctx=ctx)
     assert log, "el ataque no llegó a registrarse"
     return antes - destino.hp
 
 
 def test_daño_del_marcado_a_terceros_se_resiste(monkeypatch):
     perdida = _danio_al_aliado(
-        monkeypatch,
-        seed=3,
+        monkeypatch, seed=3,
         marcado_a=lambda pj, m, a: pj,
     )
     assert perdida == 50  # 100 // 2
@@ -197,8 +205,7 @@ def test_daño_del_marcado_a_terceros_se_resiste(monkeypatch):
 
 def test_daño_del_marcado_contra_su_marcador_no_se_resiste(monkeypatch):
     perdida = _danio_al_aliado(
-        monkeypatch,
-        seed=3,
+        monkeypatch, seed=3,
         marcado_a=lambda pj, m, a: pj,
         ataca_a=lambda pj, m, a: pj,
     )
@@ -212,9 +219,9 @@ def test_daño_sin_marca_no_cambia(monkeypatch):
 
 # --- Spirit Shield (6) -------------------------------------------------------
 
-
 def _esperado(expr: str, amount: int, seed: int) -> int:
-    return max(0, amount - min(amount, int(roll_dice(expr, random.Random(seed)))))
+    return max(0, amount - min(amount, int(roll_dice(expr,
+                                                     random.Random(seed)))))
 
 
 def test_spirit_shield_reduce_y_gasta_reaccion():
@@ -240,7 +247,8 @@ def test_spirit_shield_condiciones():
     assert sub.reduce_damage_to_allies(aliado, 10, ctx=ctx) is None  # sin Furia
     barb.rage_active = True
     assert sub.reduce_damage_to_allies(pj, 10, ctx=ctx) is None  # a sí mismo
-    assert sub.reduce_damage_to_allies(aliado, 10, ctx=SimpleNamespace(rng=None)) is None
+    assert sub.reduce_damage_to_allies(aliado, 10,
+                                       ctx=SimpleNamespace(rng=None)) is None
     sub.level = 5  # sin Spirit Shield
     assert sub.reduce_damage_to_allies(aliado, 10, ctx=ctx) is None
 
@@ -258,14 +266,14 @@ def test_spirit_shield_escala_con_nivel():
 
 # --- Fase 1b de inflict_damage + Vengeful Ancestors -------------------------
 
-
 def test_inflict_damage_pasa_por_la_fase_1b():
     pj, aliado = _pj(), _aliado()
     _escudo(pj, level=6)
     _barbaro(pj).rage_active = True
     ctx = _ctx([pj, aliado], seed=4)
 
-    assert inflict_damage(aliado, 10, "force", ctx=SimpleNamespace(rng=random.Random(4))) == 10
+    assert inflict_damage(aliado, 10, "force",
+                          ctx=SimpleNamespace(rng=random.Random(4))) == 10
     aliado.hp = 500
 
     restante = inflict_damage(aliado, 10, "force", ctx=ctx)
@@ -280,12 +288,14 @@ def test_vengeful_ancestors_devuelve_lo_evitado_al_atacante():
     _barbaro(pj).rage_active = True
     ctx = _ctx([pj, aliado, enemigo], seed=9)
 
-    restante = inflict_damage(aliado, 10, "bludgeoning", source=enemigo, ctx=ctx)
+    restante = inflict_damage(aliado, 10, "bludgeoning", source=enemigo,
+                              ctx=ctx)
     redicho = 10 - restante  # lo que el escudo acabó de evitar
     assert redicho >= 4  # 4d6 nunca baja de 4 (o de 10 si tiró más)
     assert aliado.hp == 500 - restante
     assert enemigo.hp == 500 - redicho
 
     hp_antes = aliado.hp
-    assert inflict_damage(aliado, 10, "bludgeoning", source=enemigo, ctx=ctx) == 10
+    assert inflict_damage(aliado, 10, "bludgeoning", source=enemigo,
+                          ctx=ctx) == 10
     assert aliado.hp == hp_antes - 10

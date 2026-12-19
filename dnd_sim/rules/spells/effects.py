@@ -3,13 +3,12 @@ su mantenimiento (concentración)."""
 
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass
 from typing import Any
 
+from ..conditions import Condition, apply_condition
 from ...core.dice import roll_dice
 from ...core.log import log_line as _log_line
-from ..conditions import Condition, apply_condition
 
 
 @dataclass
@@ -57,17 +56,16 @@ class HealEffect:
     def _max_amount(self) -> int:
         """Calcula la curación máxima (cada dado al máximo)."""
         import re
-
         # Formato: "NdX + MOD" o "NdX" o "MOD"
         texto = self.heal.replace(" ", "")
         total = 0
         # Buscar NdX
-        for match in re.finditer(r"(\d+)d(\d+)", texto):
+        for match in re.finditer(r'(\d+)d(\d+)', texto):
             num = int(match.group(1))
             sides = int(match.group(2))
             total += num * sides
         # Buscar modificador plano al final (+N o -N)
-        mod_match = re.search(r"([+-]\d+)(?!d)", texto)
+        mod_match = re.search(r'([+-]\d+)(?!d)', texto)
         if mod_match:
             total += int(mod_match.group(1))
         return total
@@ -99,7 +97,8 @@ def _tiene_estado(actor: Any, condition: Any) -> bool:
         return False
 
 
-def apply_concentration(caster: Any, ctx: Any, duration_rounds: int | None = None) -> None:
+def apply_concentration(caster: Any, ctx: Any,
+                        duration_rounds: int | None = None) -> None:
     """Concentra: termina la concentración anterior y aplica la nueva.
 
     Solo se puede mantener una concentración por lanzador (lanzar otro
@@ -114,30 +113,31 @@ def apply_concentration(caster: Any, ctx: Any, duration_rounds: int | None = Non
     # Limpiar aura_of_life_allies al cambiar de concentración
     if hasattr(caster, "aura_of_life_allies"):
         for aliado in caster.aura_of_life_allies:
-            from dnd_sim.core.enums import DamageType
-
+            from ....core.enums import DamageType
             aliado.resistances.discard(DamageType.NECROTIC)
         caster.aura_of_life_allies.clear()
-    # Llamar a ConcentrationTrait.on_lose_concentration si existe (nueva concentración rompe la anterior)  # noqa: E501
+    # Llamar a ConcentrationTrait.on_lose_concentration si existe (nueva concentración rompe la anterior)
     for trait in getattr(caster, "traits", None) or []:
         if hasattr(trait, "on_lose_concentration"):
-            with contextlib.suppress(Exception):
+            try:
                 trait.on_lose_concentration(ctx)
+            except Exception:
+                pass
     try:
         for instance in list(getattr(tracker, "instances", []) or []):
             if instance.condition is Condition.CONCENTRATION:
                 tracker.remove_instance(instance)
     except Exception:
         pass
-    with contextlib.suppress(Exception):
-        apply_condition(
-            caster, Condition.CONCENTRATION, ctx, source=caster, duration_rounds=duration_rounds
-        )
+    try:
+        apply_condition(caster, Condition.CONCENTRATION, ctx, source=caster,
+                        duration_rounds=duration_rounds)
+    except Exception:
+        pass
 
 
-def chequeo_concentracion_al_danio(
-    target: Any, amount: int, ctx: Any, rng: Any, *, magical: bool = False
-) -> bool:
+def chequeo_concentracion_al_danio(target: Any, amount: int, ctx: Any,
+                                   rng: Any, *, magical: bool = False) -> bool:
     """Salvación de Constitución al recibir daño (5e): ¿sigue concentrado?
 
     CD ``max(10, daño // 2)`` con la salvación de CON del objetivo. Si
@@ -151,27 +151,23 @@ def chequeo_concentracion_al_danio(
     tracker = getattr(target, "conditions", None)
     if tracker is None:
         return True
-    activas = [
-        i
-        for i in list(getattr(tracker, "instances", []) or [])
-        if i.condition is Condition.CONCENTRATION
-    ]
+    activas = [i for i in list(getattr(tracker, "instances", []) or [])
+               if i.condition is Condition.CONCENTRATION]
     if not activas or rng is None:
         return True
     dc = max(10, int(amount or 0) // 2)
     from ..saves import saving_throw
-
     sr = saving_throw(target, "con", dc, rng, magical=magical, ctx=ctx)
     if ctx is not None:
         try:
             from ..saves import registrar_resistencia
-
             sr = registrar_resistencia(ctx, target, sr)
         except Exception:
             pass
     nombre = getattr(target, "name", target)
     if sr.success:
-        _log_line(ctx, f"{nombre} mantiene la concentración (CON {sr.total} vs CD {dc})")
+        _log_line(ctx, f"{nombre} mantiene la concentración "
+                       f"(CON {sr.total} vs CD {dc})")
         return True
     for instancia in activas:
         tracker.remove_instance(instancia)
@@ -183,15 +179,17 @@ def chequeo_concentracion_al_danio(
     if hasattr(target, "aura_of_life_allies"):
         for aliado in target.aura_of_life_allies:
             # Quitar resistencia necrótica
-            from dnd_sim.core.enums import DamageType
-
+            from ....core.enums import DamageType
             aliado.resistances.discard(DamageType.NECROTIC)
         target.aura_of_life_allies.clear()
         _log_line(ctx, f"  Aura of Life de {nombre} termina (concentración perdida)")
     # Llamar a ConcentrationTrait.on_lose_concentration si existe
     for trait in getattr(target, "traits", None) or []:
         if hasattr(trait, "on_lose_concentration"):
-            with contextlib.suppress(Exception):
+            try:
                 trait.on_lose_concentration(ctx)
-    _log_line(ctx, f"{nombre} pierde la concentración (CON {sr.total} vs CD {dc})")
+            except Exception:
+                pass
+    _log_line(ctx, f"{nombre} pierde la concentración "
+                   f"(CON {sr.total} vs CD {dc})")
     return False

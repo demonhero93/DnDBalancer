@@ -1,25 +1,23 @@
-"""Ataque Temerario: decisión aleatoria por turno (RECKLESS_USE_PROBABILITY).
+﻿"""Ataque Temerario: decisión aleatoria por turno (RECKLESS_USE_PROBABILITY).
 
 Cubre la frecuencia configurada, el consumo de RNG (uno por turno, ninguno
 en 0.0/1.0), una sola decisión por turno, la exclusión de reacciones y
 turnos ajenos, el efecto sobre las tiradas y la reproducibilidad.
 """
-
 from __future__ import annotations
 
 import random
-from functools import partial
 from types import SimpleNamespace
 
 from dnd_sim import (
-    Attack,
-    AttackModifiers,
-    BarbarianFeatures,
-    RollMode,
+    Attack, AttackModifiers, BarbarianFeatures, RollMode,
 )
 from dnd_sim.core.dice import roll_d20
-from helpers import ctx_reckless as _ctx
-from helpers import pj
+
+
+from functools import partial
+
+from helpers import ctx_reckless as _ctx, pj
 
 _pj = partial(pj, "thor_reckless")
 
@@ -37,12 +35,7 @@ def _trait(level: int = 2, probability: float | None = None):
 def _decide(trait, pj, rng, atk=None):
     mods = AttackModifiers()
     trait.modify_attack_modifiers(
-        mods,
-        pj,
-        _pj(),
-        "melee",
-        ctx=_ctx(pj, rng),
-        rng=rng,
+        mods, pj, _pj(), "melee", ctx=_ctx(pj, rng), rng=rng,
         atk=atk or pj.attacks[0],
     )
     return mods
@@ -53,7 +46,6 @@ def _turno(trait, pj):
 
 
 # --- Frecuencia --------------------------------------------------------------
-
 
 def test_frecuencia_0_5_es_aproximadamente_la_mitad_de_los_turnos():
     trait, pj = _trait(probability=0.5)
@@ -68,7 +60,6 @@ def test_frecuencia_0_5_es_aproximadamente_la_mitad_de_los_turnos():
 
 
 # --- Consumo de RNG ----------------------------------------------------------
-
 
 def test_p_0_y_1_no_consumen_rng():
     for p in (0.0, 1.0):
@@ -99,10 +90,10 @@ def test_una_sola_decision_por_turno_con_extra_attack():
     trait, pj = _trait(probability=0.5)
     rng = random.Random(5)
     _turno(trait, pj)
-    _decide(trait, pj, rng)  # primera tirada de FUE: decide
+    _decide(trait, pj, rng)          # primera tirada de FUE: decide
     estado = rng.getstate()
     primera = trait.reckless_active
-    mods = _decide(trait, pj, rng)  # segunda tirada (Extra Attack)
+    mods = _decide(trait, pj, rng)   # segunda tirada (Extra Attack)
     assert rng.getstate() == estado  # sin nueva tirada de azar
     assert trait.reckless_active is primera
     assert ("Ataque Temerario" in mods.advantage_sources) is primera
@@ -110,19 +101,21 @@ def test_una_sola_decision_por_turno_con_extra_attack():
 
 # --- Exclusiones -------------------------------------------------------------
 
-
 def test_las_reacciones_no_deciden_ni_reciben():
     trait, pj = _trait(probability=1.0)
     rng = random.Random(1)
     mods = AttackModifiers()
-    ctx = SimpleNamespace(actor=pj, round=1, rng=rng, log=[], is_reaction=True)
-    trait.modify_attack_modifiers(mods, pj, _pj(), "melee", ctx=ctx, rng=rng, atk=pj.attacks[0])
+    ctx = SimpleNamespace(actor=pj, round=1, rng=rng, log=[],
+                          is_reaction=True)
+    trait.modify_attack_modifiers(mods, pj, _pj(), "melee", ctx=ctx,
+                                  rng=rng, atk=pj.attacks[0])
     assert trait.reckless_decided is False
     assert trait.reckless_active is False
     assert mods.advantage_sources == []
     trait.reckless_active = True
     mods2 = AttackModifiers()
-    trait.modify_attack_modifiers(mods2, pj, _pj(), "melee", ctx=ctx, rng=rng, atk=pj.attacks[0])
+    trait.modify_attack_modifiers(mods2, pj, _pj(), "melee", ctx=ctx,
+                                  rng=rng, atk=pj.attacks[0])
     assert mods2.advantage_sources == []
 
 
@@ -131,9 +124,9 @@ def test_en_turno_ajeno_no_decide():
     rng = random.Random(1)
     otro = _pj()
     mods = AttackModifiers()
-    trait.modify_attack_modifiers(
-        mods, pj, _pj(), "melee", ctx=_ctx(pj, rng, actor=otro), rng=rng, atk=pj.attacks[0]
-    )
+    trait.modify_attack_modifiers(mods, pj, _pj(), "melee",
+                                  ctx=_ctx(pj, rng, actor=otro), rng=rng,
+                                  atk=pj.attacks[0])
     assert trait.reckless_decided is False
     assert mods.advantage_sources == []
 
@@ -152,21 +145,14 @@ def test_sin_ataques_de_fue_no_decide():
     trait, pj = _trait(probability=1.0)
     rng = random.Random(1)
     mods = AttackModifiers()
-    trait.modify_attack_modifiers(
-        mods,
-        pj,
-        _pj(),
-        "melee",
-        ctx=_ctx(pj, rng),
-        rng=rng,
-        atk=Attack("Daga", "1d4", ability="dex"),
-    )
+    trait.modify_attack_modifiers(mods, pj, _pj(), "melee",
+                                  ctx=_ctx(pj, rng), rng=rng,
+                                  atk=Attack("Daga", "1d4", ability="dex"))
     assert trait.reckless_decided is False
     assert mods.advantage_sources == []
 
 
 # --- Efecto sobre las tiradas ------------------------------------------------
-
 
 def test_tasa_de_acierto_ventaja_75_y_normal_50():
     trait, pj = _trait(probability=1.0)
@@ -174,14 +160,16 @@ def test_tasa_de_acierto_ventaja_75_y_normal_50():
     _turno(trait, pj)
     mods = _decide(trait, pj, rng)
     assert mods.mode is RollMode.ADVANTAGE
-    ventaja = sum(roll_d20(rng, RollMode.ADVANTAGE).value >= 11 for _ in range(4000))
+    ventaja = sum(
+        roll_d20(rng, RollMode.ADVANTAGE).value >= 11 for _ in range(4000))
     assert abs(ventaja / 4000 - 0.75) <= 0.02, ventaja
 
     _turno(trait, pj)
     trait.reckless_probability = 0.0
     mods2 = _decide(trait, pj, rng)
     assert mods2.mode is RollMode.NORMAL
-    normal = sum(roll_d20(rng, RollMode.NORMAL).value >= 11 for _ in range(4000))
+    normal = sum(
+        roll_d20(rng, RollMode.NORMAL).value >= 11 for _ in range(4000))
     assert abs(normal / 4000 - 0.5) <= 0.02, normal
 
 
@@ -200,7 +188,6 @@ def test_los_ataques_contra_el_no_tienen_ventaja_sin_decision():
 
 
 # --- Reproducibilidad --------------------------------------------------------
-
 
 def test_misma_semilla_produce_las_mismas_decisiones():
     def serie(semilla: int) -> list[bool]:

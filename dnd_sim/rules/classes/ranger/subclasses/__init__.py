@@ -1,7 +1,6 @@
 """Registro de subclases de Ranger (PHB 2024)."""
 
-from collections.abc import Callable
-from typing import Any
+from typing import Any, Callable
 
 # Mapa nombre -> factory(pj, level)
 _RANGER_SUBCLASSES: dict[str, Callable[[Any, int], Any]] = {}
@@ -18,15 +17,15 @@ def get_ranger_subclass(name: str) -> Callable[[Any, int], Any] | None:
 
 
 # Re-exportar las funciones apply para uso en ranger/__init__.py
-from .beast_master import apply_beast_master  # noqa: E402
-from .drakewarden import apply_drakewarden  # noqa: E402
-from .fey_wanderer import apply_fey_wanderer  # noqa: E402
-from .gloom_stalker import apply_gloom_stalker  # noqa: E402
-from .hollow_warden import apply_hollow_warden  # noqa: E402
-from .horizon_walker import apply_horizon_walker  # noqa: E402
-from .hunter import apply_hunter  # noqa: E402
-from .monster_slayer import apply_monster_slayer  # noqa: E402
-from .swarmkeeper import apply_swarmkeeper  # noqa: E402
+from .beast_master import apply_beast_master
+from .hunter import apply_hunter
+from .drakewarden import apply_drakewarden
+from .fey_wanderer import apply_fey_wanderer
+from .gloom_stalker import apply_gloom_stalker
+from .hollow_warden import apply_hollow_warden
+from .horizon_walker import apply_horizon_walker
+from .monster_slayer import apply_monster_slayer
+from .swarmkeeper import apply_swarmkeeper
 
 __all__ = [
     "register_ranger_subclass",

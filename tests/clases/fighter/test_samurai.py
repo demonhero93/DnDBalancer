@@ -1,4 +1,4 @@
-"""Tests de la subclase Samurai (XGE, Guerrero).
+﻿"""Tests de la subclase Samurai (XGE, Guerrero).
 
 Solo cubren lo que existe: en A1, las tablas de ``core/classes.py``; en
 A2, el esqueleto, el registro y los datos sin efecto; en A3, Fighting
@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 
 import pytest
+
 from dnd_sim import Abilities, Attack, Monster, PlayerCharacter, apply_class
 from dnd_sim.core.classes import (
     SAMURAI_BONUS_SKILLS,
@@ -31,6 +32,7 @@ from dnd_sim.rules.classes import CLASSES, apply_fighter
 from dnd_sim.rules.classes.fighter import SamuraiFeatures, apply_samurai
 from dnd_sim.rules.conditions import Condition, apply_condition
 from dnd_sim.rules.roll_modifiers import AttackModifiers, attack_modifiers
+
 
 # --- A1: tablas --------------------------------------------------------------
 
@@ -55,7 +57,8 @@ def test_tabla_fighting_spirit_temp_hp_por_nivel():
 
 
 def test_pool_samurai_bonus_skills_son_las_cuatro_de_xge():
-    assert SAMURAI_BONUS_SKILLS == ("history", "insight", "performance", "persuasion")
+    assert SAMURAI_BONUS_SKILLS == (
+        "history", "insight", "performance", "persuasion")
     for skill in SAMURAI_BONUS_SKILLS:
         assert skill in SKILL_ABILITIES
 
@@ -63,10 +66,10 @@ def test_pool_samurai_bonus_skills_son_las_cuatro_de_xge():
 # --- A2: esqueleto, registro y datos sin efecto ------------------------------
 
 
-from helpers import abilities_4 as _abilities  # noqa: E402
-from helpers import ctx_ataque as _ctx_ataque  # noqa: E402
-from helpers import ctx_samurai as _ctx  # noqa: E402
-from helpers import pj_3 as _pj  # noqa: E402
+from helpers import abilities_4 as _abilities, pj_3 as _pj
+from helpers import ctx_samurai as _ctx, ctx_ataque as _ctx_ataque
+
+
 
 
 def test_samurai_registrada_en_la_tabla_de_subclases():
@@ -87,15 +90,12 @@ def test_apply_class_y_apply_samurai_son_equivalentes(monkeypatch):
 
     b = _pj(level=3)
     monkeypatch.setattr(sm_mod, "_RNG_CREACION", random.Random(0))
-    apply_class(b, "fighter", subclass_name="samurai", level=3, fighting_style="Archery")
+    apply_class(b, "fighter", subclass_name="samurai", level=3,
+                fighting_style="Archery")
     t2 = [x for x in b.traits if isinstance(x, SamuraiFeatures)][0]
 
     assert (t1.name, t1.level, t1.competencia, t1.courtier_save) == (
-        t2.name,
-        t2.level,
-        t2.competencia,
-        t2.courtier_save,
-    )
+        t2.name, t2.level, t2.competencia, t2.courtier_save)
     assert set(a.skill_proficiencies) == set(b.skill_proficiencies)
     assert t1.spirit_uses.uses_max == t2.spirit_uses.uses_max == 3
     assert t1.sbd_uses.uses_max == t2.sbd_uses.uses_max == 1
@@ -160,7 +160,8 @@ def test_el_elegant_courtier_elige_int_o_cha_si_ya_tiene_sab():
     pj.save_proficiencies = set(pj.save_proficiencies) | {"wis"}
     trait = apply_samurai(pj, level=7)
     assert trait.courtier_save in ("int", "cha")
-    assert set(pj.save_proficiencies) == {"str", "con", "wis", trait.courtier_save}
+    assert set(pj.save_proficiencies) == {
+        "str", "con", "wis", trait.courtier_save}
 
 
 def test_tireless_spirit_no_recupera_usos_al_tirar_iniciativa():
@@ -219,7 +220,8 @@ def _enemigo() -> Monster:
     return Monster("Orco", max_hp=60, ac=10, abilities=_abilities())
 
 
-def test_la_ventaja_de_fighting_spirit_se_aplica_a_los_ataques_del_mismo_turno(monkeypatch):
+def test_la_ventaja_de_fighting_spirit_se_aplica_a_los_ataques_del_mismo_turno(
+        monkeypatch):
     pj, trait = _samurai(3)
     otro = _enemigo()
     ctx = _ctx(pj, otro)
@@ -247,8 +249,10 @@ def test_fighting_spirit_no_da_ventaja_en_ataques_de_hechizo():
     mods = AttackModifiers()
     hechizo = Attack("Destello", "1d8", ability="int")
     hechizo.spell_attack = True
-    trait.modify_attack_modifiers(mods, pj, otro, AttackRange.MELEE, atk=hechizo)
-    trait.modify_attack_modifiers(mods, pj, otro, AttackRange.MELEE, atk=None)
+    trait.modify_attack_modifiers(
+        mods, pj, otro, AttackRange.MELEE, atk=hechizo)
+    trait.modify_attack_modifiers(
+        mods, pj, otro, AttackRange.MELEE, atk=None)
     assert mods.advantage_sources == []
 
 
@@ -283,7 +287,8 @@ def test_los_pv_temporales_son_5_10_15_segun_nivel_sin_acumulacion(monkeypatch):
     assert pj2.temp_hp == 20
 
 
-def test_fighting_spirit_tiene_tres_usos_y_gasta_la_accion_adicional(monkeypatch):
+def test_fighting_spirit_tiene_tres_usos_y_gasta_la_accion_adicional(
+        monkeypatch):
     pj, trait = _samurai(3)
     _si(monkeypatch)
     ctx = _ctx(pj)
@@ -301,7 +306,6 @@ def test_fighting_spirit_tiene_tres_usos_y_gasta_la_accion_adicional(monkeypatch
         raise AssertionError("sin usos no se consulta el pick")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     trait.on_turn_start(pj, _ctx(pj))
     assert not trait.spirit_activo
@@ -314,7 +318,6 @@ def test_no_se_activa_si_la_accion_adicional_ya_gasto(monkeypatch):
         raise AssertionError("con la acción gastada no hay pick")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     ctx = _ctx(pj)
     ctx.resources.use(ActionType.BONUS_ACTION)
@@ -333,7 +336,6 @@ def test_no_se_reactiva_en_el_mismo_turno(monkeypatch):
         raise AssertionError("ya activo en este turno no hay pick")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     trait.on_turn_start(pj, _ctx(pj))
     assert trait.spirit_uses.uses_left == 2
@@ -370,17 +372,18 @@ def test_en_run_combat_fighting_spirit_se_activa_y_da_ventaja(monkeypatch):
     assert RollMode.ADVANTAGE in capturados
 
 
-def test_sin_la_subclase_los_ataques_no_consumen_rng_de_samurai(monkeypatch):
+def test_sin_la_subclase_los_ataques_no_consumen_rng_de_samurai(
+        monkeypatch):
     def _revienta(rng, seq):
         raise AssertionError("sin la subclase no hay decisiones")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     pj = _pj(level=3)
     apply_class(pj, "fighter", level=3, fighting_style="Archery")
     otro = _enemigo()
-    attack_roll(pj, otro, pj.attacks[0], random.Random(2), ctx=_ctx(pj, otro))
+    attack_roll(pj, otro, pj.attacks[0], random.Random(2),
+                ctx=_ctx(pj, otro))
     assert not any(isinstance(x, SamuraiFeatures) for x in pj.traits)
 
 
@@ -412,7 +415,8 @@ def _contador_pick(monkeypatch):
     return llamadas
 
 
-def test_con_ventaja_puede_renunciar_y_hace_un_ataque_adicional(monkeypatch):
+def test_con_ventaja_puede_renunciar_y_hace_un_ataque_adicional(
+        monkeypatch):
     pj, trait = _samurai(15)
     orco = _enemigo()
     ctx = _ctx_ataque(pj, orco)
@@ -443,16 +447,17 @@ def test_sin_ventaja_neta_no_es_elegible_y_no_consume_rng(monkeypatch):
         raise AssertionError("sin ventaja neta no hay consulta al pick")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     orco = _enemigo()
     capturados = _capturador(monkeypatch)
-    attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=_ctx_ataque(pj, orco))
+    attack_roll(pj, orco, pj.attacks[0], random.Random(2),
+                ctx=_ctx_ataque(pj, orco))
     assert capturados == [RollMode.NORMAL]
     assert not trait.rapid_strike_used
 
 
-def test_rapid_strike_se_usa_una_vez_por_turno_y_el_flag_se_reinicia(monkeypatch):
+def test_rapid_strike_se_usa_una_vez_por_turno_y_el_flag_se_reinicia(
+        monkeypatch):
     pj, trait = _samurai(15)
     orco = _enemigo()
     ctx = _ctx_ataque(pj, orco)
@@ -463,7 +468,8 @@ def test_rapid_strike_se_usa_una_vez_por_turno_y_el_flag_se_reinicia(monkeypatch
     attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=ctx)
     attack_roll(pj, orco, pj.attacks[0], random.Random(3), ctx=ctx)
     assert llamadas == [("no", "sí")]
-    assert capturados == [RollMode.NORMAL, RollMode.ADVANTAGE, RollMode.ADVANTAGE]
+    assert capturados == [RollMode.NORMAL, RollMode.ADVANTAGE,
+                          RollMode.ADVANTAGE]
     trait.on_turn_start(pj, _ctx_ataque(pj, orco))
     attack_roll(pj, orco, pj.attacks[0], random.Random(4), ctx=ctx)
     assert llamadas == [("no", "sí"), ("no", "sí")]
@@ -481,7 +487,6 @@ def test_no_vale_para_ataques_de_reaccion_ni_con_hechizos(monkeypatch):
         raise AssertionError("reacciones y hechizos no consultan el pick")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     capturados = _capturador(monkeypatch)
     attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=ctx_r)
@@ -493,7 +498,8 @@ def test_no_vale_para_ataques_de_reaccion_ni_con_hechizos(monkeypatch):
     assert not trait.rapid_strike_used
 
 
-def test_el_ataque_adicional_no_gasta_los_ataques_de_la_accion(monkeypatch):
+def test_el_ataque_adicional_no_gasta_los_ataques_de_la_accion(
+        monkeypatch):
     pj, trait = _samurai(15)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
@@ -501,11 +507,12 @@ def test_el_ataque_adicional_no_gasta_los_ataques_de_la_accion(monkeypatch):
     trait.on_turn_start(pj, ctx)  # ventaja de Fighting Spirit
 
     import dnd_sim.rules.utility as util_mod
-
-    monkeypatch.setattr(util_mod, "ataque_utilitario", lambda *a, **k: False)
+    monkeypatch.setattr(
+        util_mod, "ataque_utilitario", lambda *a, **k: False)
     llamadas = _contador_pick(monkeypatch)
     capturados = _capturador(monkeypatch)
-    multi = [a for a in pj.actions if isinstance(a, MultiattackAction)][0]
+    multi = [a for a in pj.actions
+             if isinstance(a, MultiattackAction)][0]
     multi.execute(ctx)
     assert len(capturados) == 4
     assert llamadas == [("no", "sí")]
@@ -521,10 +528,10 @@ def test_en_nivel_catorce_no_actua(monkeypatch):
         raise AssertionError("el nivel 14 no tiene Rapid Strike")
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     capturados = _capturador(monkeypatch)
-    attack_roll(pj, orco, pj.attacks[0], random.Random(2), ctx=_ctx_ataque(pj, orco))
+    attack_roll(pj, orco, pj.attacks[0], random.Random(2),
+                ctx=_ctx_ataque(pj, orco))
     assert capturados == [RollMode.ADVANTAGE]
     assert not trait.rapid_strike_used
 
@@ -533,22 +540,20 @@ def test_en_nivel_catorce_no_actua(monkeypatch):
 
 
 def test_el_cuerpo_de_turno_extraido_no_cambia_run_combat():
-    habilidades = Abilities(str=16, dex=14, con=16, int=14, wis=12, cha=10)
-    camila = PlayerCharacter(
-        name="Camila",
-        max_hp=70,
-        ac=15,
-        level=5,
-        abilities=habilidades,
-        attacks=[Attack("Espada larga", "1d8", ability="str")],
-    )
+    habilidades = Abilities(str=16, dex=14, con=16, int=14, wis=12,
+                            cha=10)
+    camila = PlayerCharacter(name="Camila", max_hp=70, ac=15, level=5,
+                             abilities=habilidades,
+                             attacks=[Attack("Espada larga", "1d8",
+                                             ability="str")])
     apply_fighter(camila, level=5, fighting_style="Archery")
     orco = Monster("Orco", max_hp=60, ac=10, abilities=habilidades)
     res = run_combat([camila, orco], random.Random(42))
     assert res.winner == "PJ"
     assert res.rounds == 6
     assert res.survivors == {"Camila": 70, "Orco": 0}
-    assert dict(res.action_uses) == {"Multiattack": 7, "Oleada de Acción": 1}
+    assert dict(res.action_uses) == {"Multiattack": 7,
+                                     "Oleada de Acción": 1}
     assert res.damage_dealt == {"Camila": 61}
     assert res.damage_received == {"Orco": 61}
 
@@ -562,7 +567,8 @@ def test_strength_before_death_encola_un_turno_extra(monkeypatch):
     ctx = _ctx(pj, orco)
     pj.hp = 0  # el drop ya ocurrió (como en _salvar_a_cero)
     _si(monkeypatch)
-    res = trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    res = trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert res is None  # queda a 0 PV (versión diferida)
     assert pj.en_pie_pendiente
     assert pj.state.turnos_extra_pendientes == [pj]
@@ -577,10 +583,10 @@ def test_con_el_pick_no_la_muerte_sigue_normal(monkeypatch):
     ctx = _ctx(pj, orco)
 
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
-
     monkeypatch.setattr(sm_mod, "pick", lambda rng, seq: "no")
     pj.hp = 0  # el drop ya ocurrió
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente
     assert pj.state.turnos_extra_pendientes == []
     assert trait.sbd_uses.uses_left == 1
@@ -588,7 +594,8 @@ def test_con_el_pick_no_la_muerte_sigue_normal(monkeypatch):
     assert not pj.state.reaction_used  # sin elección no gasta reacción
 
 
-def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(monkeypatch):
+def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(
+        monkeypatch):
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
 
     def _revienta(rng, seq):
@@ -602,29 +609,33 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(monkeypatch)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
     monkeypatch.setattr(sm_mod, "pick", _revienta)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente and trait.sbd_uses.uses_left == 1
 
     pj, trait = _crear(18)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     monkeypatch.setattr(sm_mod, "pick", _revienta)
     pj.en_pie_pendiente = False
     pj.state.turnos_extra_pendientes.clear()
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente and trait.sbd_uses.uses_left == 0
 
     for prepara in (
-        lambda p, c: setattr(p.state, "reaction_used", True),
-        lambda p, c: apply_condition(p, Condition.INCAPACITATED, c),
+            lambda p, c: setattr(p.state, "reaction_used", True),
+            lambda p, c: apply_condition(p, Condition.INCAPACITATED, c),
     ):
         pj, trait = _crear(18)
         orco = _enemigo()
         ctx = _ctx(pj, orco)
         prepara(pj, ctx)
         monkeypatch.setattr(sm_mod, "pick", _revienta)
-        trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+        trait.on_reduced_to_zero_hp(
+            pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
         assert not pj.en_pie_pendiente
         assert trait.sbd_uses.uses_left == 1
 
@@ -632,8 +643,10 @@ def test_no_es_elegible_sin_nivel_sin_uso_sin_reaccion_sin_contexto(monkeypatch)
     orco = _enemigo()
     ctx = _ctx(pj, orco)
     monkeypatch.setattr(sm_mod, "pick", _revienta)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=None, rng=ctx.rng)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=None)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=None, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=None)
     assert not pj.en_pie_pendiente
     assert trait.sbd_uses.uses_left == 1
 
@@ -646,9 +659,11 @@ def test_el_dano_adicional_remata_a_un_pendiente(monkeypatch):
     ctx = _ctx(pj, orco)
     pj.hp = 0  # el drop ya ocurrió
     _si(monkeypatch)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     assert pj.en_pie_pendiente
-    inflict_damage(pj, 5, damage_type="bludgeoning", source=orco, ctx=ctx, rng=ctx.rng)
+    inflict_damage(pj, 5, damage_type="bludgeoning", source=orco,
+                   ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente
     assert pj.state.turnos_extra_pendientes == []
     assert pj.dead and not pj.alive
@@ -662,9 +677,11 @@ def test_el_dano_desde_pv_positivos_libera_el_flag_obsoleto(monkeypatch):
     ctx = _ctx(pj, orco)
     pj.hp = 0  # el drop ya ocurrió
     _si(monkeypatch)
-    trait.on_reduced_to_zero_hp(pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
+    trait.on_reduced_to_zero_hp(
+        pj, 10, "slashing", orco, crit=False, ctx=ctx, rng=ctx.rng)
     pj.hp = 20
-    inflict_damage(pj, 3, damage_type="bludgeoning", source=orco, ctx=ctx, rng=ctx.rng)
+    inflict_damage(pj, 3, damage_type="bludgeoning", source=orco,
+                   ctx=ctx, rng=ctx.rng)
     assert not pj.en_pie_pendiente
     assert pj.state.turnos_extra_pendientes == []
     assert not pj.dead and pj.alive and pj.hp == 17
@@ -674,26 +691,17 @@ def test_en_run_combat_strength_before_death_da_un_turno_extra(monkeypatch):
     import dnd_sim.engine.combat.encounter as enc
     import dnd_sim.rules.classes.fighter.subclasses.samurai as sm_mod
 
-    habilidades = Abilities(str=16, dex=14, con=16, int=14, wis=12, cha=10)
+    habilidades = Abilities(str=16, dex=14, con=16, int=14, wis=12,
+                            cha=10)
     camila = PlayerCharacter(
-        name="Camila",
-        max_hp=1,
-        ac=10,
-        level=18,
-        abilities=habilidades,
-        attacks=[Attack("Espada larga", "1d8", ability="str")],
-    )
+        name="Camila", max_hp=1, ac=10, level=18, abilities=habilidades,
+        attacks=[Attack("Espada larga", "1d8", ability="str")])
     apply_fighter(camila, level=18, fighting_style="Archery")
     apply_samurai(camila, level=18)
     for a in camila.attacks:
         a.mastery = ""
-    orco = Monster(
-        "Orco",
-        max_hp=200,
-        ac=10,
-        abilities=habilidades,
-        attacks=[Attack("Hacha", "1d8", ability="str")],
-    )
+    orco = Monster("Orco", max_hp=200, ac=10, abilities=habilidades,
+                   attacks=[Attack("Hacha", "1d8", ability="str")])
     monkeypatch.setattr(sm_mod, "pick", lambda rng, seq: "sí")
 
     def _orden_fijo(cs, rng):

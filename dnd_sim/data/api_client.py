@@ -1,5 +1,4 @@
 """Cliente HTTP para la API de dnd5eapi.co con caché en disco."""
-
 from __future__ import annotations
 
 import json
@@ -87,7 +86,9 @@ def get_monster(
                 f"El monstruo {index!r} no existe en la API ({url})."
             ) from exc
         hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/monsters/{index}.json"
-        raise NetworkError(f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}") from exc
+        raise NetworkError(
+            f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}"
+        ) from exc
     except urllib.error.URLError as exc:
         hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/monsters/{index}.json"
         raise NetworkError(
@@ -148,7 +149,9 @@ def get_spell(
                 f"El hechizo {index!r} no existe en la API ({url})."
             ) from exc
         hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/spells/{index}.json"
-        raise NetworkError(f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}") from exc
+        raise NetworkError(
+            f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}"
+        ) from exc
     except urllib.error.URLError as exc:
         hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/spells/{index}.json"
         raise NetworkError(
@@ -201,7 +204,9 @@ def _get_entry(
             raise MonsterNotFoundError(
                 f"El {label} {index!r} no existe en la API ({url})."
             ) from exc
-        raise NetworkError(f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}") from exc
+        raise NetworkError(
+            f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}"
+        ) from exc
     except urllib.error.URLError as exc:
         raise NetworkError(
             f"Sin red o error de conexión al pedir {url}: {exc.reason}. {hint}"
@@ -300,15 +305,17 @@ def get_background(
             raise MonsterNotFoundError(
                 f"El transfondo {index!r} no existe en la API ({url})."
             ) from exc
-        hint = f"Descarga manual: curl -sS {url} -o cache/backgrounds/{index}.json"
-        raise NetworkError(f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}") from exc
+        hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/backgrounds/{index}.json"
+        raise NetworkError(
+            f"Error HTTP {exc.code} al pedir {url}: {exc.reason}. {hint}"
+        ) from exc
     except urllib.error.URLError as exc:
-        hint = f"Descarga manual: curl -sS {url} -o cache/backgrounds/{index}.json"
+        hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/backgrounds/{index}.json"
         raise NetworkError(
             f"Sin red o error de conexión al pedir {url}: {exc.reason}. {hint}"
         ) from exc
     except TimeoutError as exc:
-        hint = f"Descarga manual: curl -sS {url} -o cache/backgrounds/{index}.json"
+        hint = f"Puedes descargarlo manualmente con: curl -sS {url} -o cache/backgrounds/{index}.json"
         raise NetworkError(f"Timeout al pedir {url}: {exc.reason}. {hint}") from exc
 
     try:

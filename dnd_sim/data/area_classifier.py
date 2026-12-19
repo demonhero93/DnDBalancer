@@ -19,7 +19,6 @@ los 334 monstruos). Los casos reales se reparten así:
 por naturaleza: el texto de la API no describe la geometría de forma
 estructurada.
 """
-
 from __future__ import annotations
 
 import re

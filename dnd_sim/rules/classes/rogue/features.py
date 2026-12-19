@@ -28,7 +28,6 @@ Decisiones de simulación documentadas:
 - **Thieves' Cant** y herramientas de ladrón: dato sin efecto salvo la
   competencia en herramientas (el modelo no tiene idiomas).
 """
-
 from __future__ import annotations
 
 import random
@@ -91,15 +90,18 @@ class RogueFeatures(Trait):
     # Lo leen las subclases (Assassinate) sin recalcular la regla.
     sneak_aplicado: bool = field(default=False, repr=False, compare=False)
     # Objetivos que ya recibieron Sneak Attack en el turno (Sudden Strike).
-    sneak_targets_this_turn: list = field(default_factory=list, repr=False, compare=False)
+    sneak_targets_this_turn: list = field(default_factory=list, repr=False,
+                                          compare=False)
     # Steady Aim (3): ventaja encolada para el siguiente ataque; caduca
     # al empezar el turno propio (patrón Feinting Attack).
     ventaja_pendiente: bool = False
     # Cunning Strike (5): efectos elegidos que se aplican tras el daño
     # del Sneak Attack de este ataque.
-    _cunning_pendiente: tuple[str, ...] = field(default=(), repr=False, compare=False)
+    _cunning_pendiente: tuple[str, ...] = field(
+        default=(), repr=False, compare=False)
     # Daze: objetivos que deben limitar su siguiente turno.
-    _daze_targets: list = field(default_factory=list, repr=False, compare=False)
+    _daze_targets: list = field(default_factory=list, repr=False,
+                                compare=False)
     # Stroke of Luck (20): un uso por combate.
     stroke_used: bool = False
     owner: Any = field(default=None, repr=False, compare=False)
@@ -127,9 +129,8 @@ class RogueFeatures(Trait):
             resources.action_used = True
         if conserva != "bonus":
             resources.bonus_action_used = True
-        _log_line(
-            ctx, f"{getattr(actor, 'name', actor)} está Aturdido por Daze: solo conserva {conserva}"
-        )
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} está Aturdido "
+                       f"por Daze: solo conserva {conserva}")
 
     def reset(self) -> None:
         """Un combate nuevo: el flag por turno vuelve a estar libre."""
@@ -141,33 +142,18 @@ class RogueFeatures(Trait):
         self._daze_targets = []
         self.stroke_used = False
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Steady Aim (3): concede Ventaja al siguiente ataque y la gasta."""
         if attacker is not self.owner or not self.ventaja_pendiente:
             return
         self.ventaja_pendiente = False
         mods.advantage_sources.append("Puntería Firme")
 
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Sneak Attack (1): +Xd6 una vez por turno si se cumple la regla.
 
         Requisitos: ataque con arma Finesse o a distancia, dueño del
@@ -186,19 +172,12 @@ class RogueFeatures(Trait):
             ctx.sneak_en_este_ataque = False
             ctx.sneak_atk = atk
             ctx.sneak_rango = rango
-        if (
-            self.sneak_used_this_turn
-            and target is not None
-            and getattr(ctx, "sudden_strike_attack", False)
-            and target not in self.sneak_targets_this_turn
-        ):
+        if (self.sneak_used_this_turn and target is not None
+                and getattr(ctx, "sudden_strike_attack", False)
+                and target not in self.sneak_targets_this_turn):
             segundo = self._permite_sneak_extra(attacker, target, ctx)
-        if (
-            attacker is not self.owner
-            or rng is None
-            or target is None
-            or (self.sneak_used_this_turn and not segundo)
-        ):
+        if (attacker is not self.owner or rng is None or target is None
+                or (self.sneak_used_this_turn and not segundo)):
             return 0
         self.sneak_aplicado = False
         if not _es_arma_apta(atk, rango):
@@ -209,12 +188,9 @@ class RogueFeatures(Trait):
         desventaja = bool(getattr(ctx, "ataque_con_desventaja", False))
         if desventaja:
             return 0
-        if (
-            not ventaja
-            and not _condicion_posicional(attacker, ctx, rng)
-            and not _marca_permite_sneak(attacker, target, ctx)
-        ):
-            return 0
+        if not ventaja and not _condicion_posicional(attacker, ctx, rng):
+            if not _marca_permite_sneak(attacker, target, ctx):
+                return 0
         self.sneak_aplicado = True
         if ctx is not None:
             ctx.sneak_en_este_ataque = True
@@ -232,20 +208,22 @@ class RogueFeatures(Trait):
         # sacrificables y sumados tras los costes de Cunning Strike.
         return dano + _dano_ojo_debilidad(attacker, target, ctx, rng, crit)
 
-    def _permite_sneak_extra(self, attacker: Any, target: Any, ctx: Any) -> bool:
+    def _permite_sneak_extra(self, attacker: Any, target: Any,
+                             ctx: Any) -> bool:
         """¿Un rasgo autoriza otro Sneak Attack contra este objetivo?
 
         Duck-typing: Sudden Strike (Scout 17) expone
         ``permite_sneak_extra(target, ctx)``. Sin rasgo que lo defina no
         se concede el segundo Sneak Attack.
         """
-        for rasgo in getattr(attacker, "traits", None) or []:
+        for rasgo in (getattr(attacker, "traits", None) or []):
             metodo = getattr(rasgo, "permite_sneak_extra", None)
             if callable(metodo) and metodo(target, ctx):
                 return True
         return False
 
-    def _elegir_cunning_strike(self, target: Any, rng: Any, ctx: Any = None) -> tuple[str, ...]:
+    def _elegir_cunning_strike(self, target: Any, rng: Any,
+                               ctx: Any = None) -> tuple[str, ...]:
         """Elige el efecto (o pareja, nivel 11+) de Cunning Strike.
 
         Opciones elegibles: «sin efecto» más cada efecto cuyo coste quepa
@@ -268,28 +246,24 @@ class RogueFeatures(Trait):
                 continue
             if nombre == "poison" and not self.poisoner_kit:
                 continue
-            if nombre == "trip" and _orden_tamano(target) > _orden_tamano("large"):
+            if (nombre == "trip"
+                    and _orden_tamano(target) > _orden_tamano("large")):
                 continue
             disponibles.append(nombre)
         opciones: list[tuple[str, ...]] = [()]
         opciones += [(nombre,) for nombre in disponibles]
         if cunning_strike_max_effects(self.level) >= 2:
             for i, primero in enumerate(disponibles):
-                for segundo in disponibles[i + 1 :]:
-                    coste = ROGUE_CUNNING_STRIKES[primero] + ROGUE_CUNNING_STRIKES[segundo]
+                for segundo in disponibles[i + 1:]:
+                    coste = (ROGUE_CUNNING_STRIKES[primero]
+                             + ROGUE_CUNNING_STRIKES[segundo])
                     if coste <= dados:
                         opciones.append((primero, segundo))
         return tuple(pick(rng, opciones))
 
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int | None = None,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
         """Cunning Strike: aplica los efectos pagados tras el daño.
 
         Solo si el ataque causó daño y el objetivo sigue en pie; el
@@ -323,29 +297,30 @@ class RogueFeatures(Trait):
         if not self.envenom_weapons or rng is None:
             return
         dados = int(roll_dice("2d6", rng))
-        cantidad = apply_damage_modifiers(dados, "poison", target, ignore_resistance=True)
-        inflict_damage(target, cantidad, "poison", source=self.owner, ctx=ctx, rng=rng)
-        _log_line(ctx, f"{target.name} recibe {cantidad} de veneno extra (Envenom Weapons)")
+        cantidad = apply_damage_modifiers(dados, "poison", target,
+                                          ignore_resistance=True)
+        inflict_damage(target, cantidad, "poison", source=self.owner,
+                       ctx=ctx, rng=rng)
+        _log_line(ctx, f"{target.name} recibe {cantidad} de veneno extra "
+                       f"(Envenom Weapons)")
 
-    def _aplicar_cunning_strike(self, efecto: str, target: Any, ctx: Any, rng: Any) -> None:
+    def _aplicar_cunning_strike(self, efecto: str, target: Any,
+                                ctx: Any, rng: Any) -> None:
         """Resuelve un efecto de Cunning Strike (salvación y estado)."""
         owner = self.owner
-        dc = 8 + int(owner.abilities.mod("dex")) + int(getattr(owner, "proficiency", 2) or 0)
+        dc = 8 + int(owner.abilities.mod("dex")) + int(
+            getattr(owner, "proficiency", 2) or 0)
         if efecto == "poison":
             sr = saving_throw(target, "con", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)
             if sr.success:
                 return
-            apply_condition(
-                target,
-                Condition.POISONED,
-                ctx,
-                source=owner,
-                duration_rounds=10,
-                repeat_save=RepeatSave("con", dc),
-                envenom=self.envenom_weapons,
-            )
-            _log_line(ctx, f"{target.name} queda Envenenado (CD {dc})")
+            apply_condition(target, Condition.POISONED, ctx, source=owner,
+                            duration_rounds=10,
+                            repeat_save=RepeatSave("con", dc),
+                            envenom=self.envenom_weapons)
+            _log_line(ctx, f"{target.name} queda Envenenado "
+                           f"(CD {dc})")
             self._envenom(target, ctx, rng)
         elif efecto == "trip":
             sr = saving_throw(target, "dex", dc, rng, ctx=ctx)
@@ -353,15 +328,12 @@ class RogueFeatures(Trait):
             if sr.success:
                 return
             apply_condition(
-                target,
-                Condition.PRONE,
-                ctx,
-                source=owner,
-                escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-            )
+                target, Condition.PRONE, ctx, source=owner,
+                escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                   consumes_action=False))
             _log_line(ctx, f"{target.name} cae Derribado (CD {dc})")
             # Versatile Trickster (Arcane Trickster 13): segundo objetivo Trip
-            for rasgo in getattr(owner, "traits", None) or []:
+            for rasgo in (getattr(owner, "traits", None) or []):
                 fn = getattr(rasgo, "trip_objetivos_adicionales", None)
                 if not callable(fn):
                     continue
@@ -373,28 +345,26 @@ class RogueFeatures(Trait):
                     if sr2.success:
                         continue
                     apply_condition(
-                        objetivo_extra,
-                        Condition.PRONE,
-                        ctx,
-                        source=owner,
-                        escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-                    )
-                    _log_line(
-                        ctx, f"{objetivo_extra.name} cae Derribado (Versatile Trickster, CD {dc})"
-                    )
+                        objetivo_extra, Condition.PRONE, ctx, source=owner,
+                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                           consumes_action=False))
+                    _log_line(ctx,
+                              f"{objetivo_extra.name} cae Derribado (Versatile Trickster, CD {dc})")
         elif efecto == "daze":
             sr = saving_throw(target, "con", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)
             if sr.success:
                 return
             self._daze_targets.append(target)
-            _log_line(ctx, f"{target.name} queda Aturdido por Daze (CD {dc})")
+            _log_line(ctx, f"{target.name} queda Aturdido por Daze "
+                           f"(CD {dc})")
         elif efecto == "obscure":
             sr = saving_throw(target, "dex", dc, rng, ctx=ctx)
             sr = registrar_resistencia(ctx, target, sr)
             if sr.success:
                 return
-            apply_condition(target, Condition.BLINDED, ctx, source=owner, duration_rounds=1)
+            apply_condition(target, Condition.BLINDED, ctx, source=owner,
+                            duration_rounds=1)
             _log_line(ctx, f"{target.name} queda Cegado (CD {dc})")
         elif efecto == "knock_out":
             sr = saving_throw(target, "con", dc, rng, ctx=ctx)
@@ -402,103 +372,72 @@ class RogueFeatures(Trait):
             if sr.success:
                 return
             apply_condition(
-                target,
-                Condition.UNCONSCIOUS,
-                ctx,
-                source=owner,
-                duration_rounds=10,
-                repeat_save=RepeatSave("con", dc),
-                ends_on_damage=True,
-            )
+                target, Condition.UNCONSCIOUS, ctx, source=owner,
+                duration_rounds=10, repeat_save=RepeatSave("con", dc),
+                ends_on_damage=True)
             _log_line(ctx, f"{target.name} queda Inconsciente (CD {dc})")
 
-    def golpe_de_suerte(
-        self,
-        attacker: Any,
-        target: Any,
-        atk: Any,
-        rango: Any,
-        *,
-        roll: int,
-        total: int,
-        ca: int,
-        hit: bool,
-        ctx: Any = None,
-        rng: Any = None,
-        log: Any = None,
-    ):
+    def golpe_de_suerte(self, attacker: Any, target: Any, atk: Any,
+                        rango: Any, *, roll: int, total: int, ca: int,
+                        hit: bool, ctx: Any = None, rng: Any = None,
+                        log: Any = None):
         """Stroke of Luck (20): convierte un ataque fallido en un 20.
 
         Devuelve ``(hit, total, crit)`` o ``None``. Un ataque convertido
         en 20 es crítico si impacta. Un uso por combate; sin RNG si no
         es elegible.
         """
-        if attacker is not self.owner or hit or self.level < 20 or self.stroke_used or rng is None:
+        if (attacker is not self.owner or hit or self.level < 20
+                or self.stroke_used or rng is None):
             return None
         if pick(rng, ("no", "si")) == "no":
             return None
         self.stroke_used = True
         nuevo_total = int(total) - int(roll) + 20
         nuevo_hit = nuevo_total >= int(ca)
-        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} usa Golpe de Suerte: 20 natural")
+        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} usa Golpe "
+                       f"de Suerte: 20 natural")
         return (nuevo_hit, nuevo_total, bool(nuevo_hit))
 
-    def after_failed_check(self, target: Any, ability: Any, result: Any, ctx: Any = None):
+    def after_failed_check(self, target: Any, ability: Any, result: Any,
+                           ctx: Any = None):
         """Stroke of Luck (20): convierte una prueba fallida en un 20."""
-        if target is not self.owner or self.level < 20 or self.stroke_used or ctx is None:
+        if (target is not self.owner or self.level < 20
+                or self.stroke_used or ctx is None):
             return None
         rng = getattr(ctx, "rng", None)
         if rng is None or pick(rng, ("no", "si")) == "no":
             return None
         self.stroke_used = True
         total = 20 + int(result.bonus)
-        _log_line(
-            ctx, f"{getattr(target, 'name', target)} usa Golpe de Suerte en una prueba: 20 natural"
-        )
+        _log_line(ctx, f"{getattr(target, 'name', target)} usa Golpe de "
+                       f"Suerte en una prueba: 20 natural")
         return type(result)(
-            ability=result.ability,
-            dc=result.dc,
-            rolls=[20],
-            bonus=result.bonus,
-            total=total,
-            success=total >= result.dc,
-            mode=result.mode,
-            skill=getattr(result, "skill", None),
-        )
+            ability=result.ability, dc=result.dc, rolls=[20],
+            bonus=result.bonus, total=total, success=total >= result.dc,
+            mode=result.mode, skill=getattr(result, "skill", None))
 
-    def after_failed_save(self, target: Any, ability: Any, result: Any, ctx: Any = None):
+    def after_failed_save(self, target: Any, ability: Any, result: Any,
+                          ctx: Any = None):
         """Stroke of Luck (20): convierte una salvación fallida en un 20."""
-        if target is not self.owner or self.level < 20 or self.stroke_used or ctx is None:
+        if (target is not self.owner or self.level < 20
+                or self.stroke_used or ctx is None):
             return None
         rng = getattr(ctx, "rng", None)
         if rng is None or pick(rng, ("no", "si")) == "no":
             return None
         self.stroke_used = True
         total = 20 + int(result.bonus)
-        _log_line(
-            ctx,
-            f"{getattr(target, 'name', target)} usa Golpe de Suerte en una salvación: 20 natural",
-        )
+        _log_line(ctx, f"{getattr(target, 'name', target)} usa Golpe de "
+                       f"Suerte en una salvación: 20 natural")
         return type(result)(
-            ability=result.ability,
-            dc=result.dc,
-            rolls=[20],
-            bonus=result.bonus,
-            total=total,
-            success=total >= result.dc,
-            mode=result.mode,
-        )
+            ability=result.ability, dc=result.dc, rolls=[20],
+            bonus=result.bonus, total=total, success=total >= result.dc,
+            mode=result.mode)
 
-    def reducir_dano_recibido(
-        self,
-        attacker: Any,
-        rango: Any,
-        dmg: int,
-        *,
-        ctx: Any = None,
-        rng: Any = None,
-        log: Any = None,
-    ) -> int:
+    def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
+                              *, ctx: Any = None, rng: Any = None,
+                              log: Any = None) -> int:
         """Uncanny Dodge (5): reacción para reducir a la mitad el daño.
 
         Requiere reacción libre, ver al atacante y daño > 0; la decisión
@@ -507,7 +446,8 @@ class RogueFeatures(Trait):
         hacia abajo.
         """
         owner = self.owner
-        if self.level < 5 or owner is None or attacker is owner or int(dmg) <= 0 or rng is None:
+        if (self.level < 5 or owner is None or attacker is owner
+                or int(dmg) <= 0 or rng is None):
             return int(dmg)
         estado = getattr(owner, "state", None)
         if estado is None or bool(getattr(estado, "reaction_used", False)):
@@ -518,7 +458,8 @@ class RogueFeatures(Trait):
             return int(dmg)
         estado.reaction_used = True
         reducido = int(dmg) // 2
-        _log_line(ctx, f"{owner.name} usa Esquiva Asombrosa: {int(dmg)} -> {reducido} daño")
+        _log_line(ctx, f"{owner.name} usa Esquiva Asombrosa: "
+                       f"{int(dmg)} -> {reducido} daño")
         return reducido
 
     def evasion(self, ability: Any, on_success: Any) -> bool:
@@ -549,26 +490,21 @@ class RogueFeatures(Trait):
             pass
         return True
 
-    def modify_check_modifiers(
-        self,
-        mods: CheckModifiers,
-        target: Any,
-        ability: str,
-        skill: str | None = None,
-        **kwargs: Any,
-    ) -> None:
+    def modify_check_modifiers(self, mods: CheckModifiers, target: Any,
+                               ability: str, skill: str | None = None,
+                               **kwargs: Any) -> None:
         """Reliable Talent (7): d20 mínimo 10 en habilidades competentes.
 
         Solo pruebas de habilidad (``skill`` no nulo) del propio dueño y
         con competencia o Expertise; se aplica como suelo del total, que
         es matemáticamente ``max(d20, 10) + bono`` sin tocar el RNG.
         """
-        if self.level < 7 or target is not self.owner or skill is None:
+        if (self.level < 7 or target is not self.owner
+                or skill is None):
             return
         nombre = normalize_skill(skill)
-        competentes = set(getattr(target, "skill_proficiencies", None) or ()) | set(
-            getattr(target, "skill_expertise", None) or ()
-        )
+        competentes = (set(getattr(target, "skill_proficiencies", None) or ())
+                       | set(getattr(target, "skill_expertise", None) or ()))
         if nombre not in competentes:
             return
         suelo = 10 + int(target.skill_bonus(nombre))
@@ -624,7 +560,8 @@ def _resolver_stealth_attack(attacker: Any, ctx: Any, rng: Any) -> None:
             return
 
 
-def _dano_ojo_debilidad(attacker: Any, target: Any, ctx: Any, rng: Any, crit: bool) -> int:
+def _dano_ojo_debilidad(attacker: Any, target: Any, ctx: Any, rng: Any,
+                        crit: bool) -> int:
     """Daño extra de subclase al Sneak Attack (Eye for Weakness).
 
     Duck-typing: el primer método ``dano_ojo_debilidad(target, ctx, rng,
@@ -643,7 +580,8 @@ def _es_arma_apta(atk: Any, rango: Any) -> bool:
     """¿El ataque usa arma Finesse o es a distancia? (Sneak Attack)."""
     if atk is None or bool(getattr(atk, "spell_attack", False)):
         return False
-    props = {str(p).strip().lower() for p in (getattr(atk, "properties", None) or ())}
+    props = {str(p).strip().lower()
+             for p in (getattr(atk, "properties", None) or ())}
     return "finesse" in props or rango == AttackRange.RANGED
 
 
@@ -669,20 +607,22 @@ def _elegir_expertise(pj, lvl: int, expertise, rng) -> list[str]:
         for habilidad in expertise:
             nombre = normalize_skill(habilidad)
             if nombre not in competentes:
-                raise ValueError(f"Expertise requiere competencia previa en {nombre!r}.")
+                raise ValueError(
+                    f"Expertise requiere competencia previa en {nombre!r}."
+                )
             if nombre not in elegidas:
                 elegidas.append(nombre)
         if len(elegidas) > cupo:
             raise ValueError(
-                f"Expertise permite {cupo} habilidades en nivel {lvl}: {len(elegidas)} indicadas."
+                f"Expertise permite {cupo} habilidades en nivel {lvl}: "
+                f"{len(elegidas)} indicadas."
             )
         return elegidas
     return [str(x) for x in sample(rng, sorted(competentes), cupo)]
 
 
-def apply_rogue(
-    pj, skills=(), level=None, rng=None, expertise=(), poisoner_kit=False
-) -> RogueFeatures:
+def apply_rogue(pj, skills=(), level=None, rng=None, expertise=(),
+                poisoner_kit=False) -> RogueFeatures:
     """Aplica la clase Pícaro a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Destreza e Inteligencia, herramientas
@@ -693,21 +633,31 @@ def apply_rogue(
     """
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(20, int(lvl))) if lvl is not None else MIN_LEVEL
-    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(ROGUE_SAVES)
+    pj.save_proficiencies = (
+        set(pj.save_proficiencies or set()) | set(ROGUE_SAVES)
+    )
     if lvl >= 15:  # Slippery Mind.
         pj.save_proficiencies |= {"wis", "cha"}
-    pj.tool_proficiencies = set(pj.tool_proficiencies or set()) | {normalize_tool("Thieves' Tools")}
+    pj.tool_proficiencies = (
+        set(pj.tool_proficiencies or set())
+        | {normalize_tool("Thieves' Tools")}
+    )
     nuevas = _validar_habilidades(skills)
-    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | nuevas
+    pj.skill_proficiencies = (
+        set(pj.skill_proficiencies or set()) | nuevas
+    )
     azar = rng if rng is not None else _RNG_CREACION
-    trait = RogueFeatures(name="Pícaro", level=lvl, poisoner_kit=bool(poisoner_kit))
+    trait = RogueFeatures(name="Pícaro", level=lvl,
+                          poisoner_kit=bool(poisoner_kit))
     trait.owner = pj
     trait.expertise = _elegir_expertise(pj, lvl, expertise, azar)
-    pj.skill_expertise = set(pj.skill_expertise or set()) | set(trait.expertise)
-    trait.maestrias = asignar_maestrias(pj, azar, rogue_weapon_mastery_count(lvl))
+    pj.skill_expertise = (
+        set(pj.skill_expertise or set()) | set(trait.expertise)
+    )
+    trait.maestrias = asignar_maestrias(
+        pj, azar, rogue_weapon_mastery_count(lvl))
     # Import diferido: actions.py importa este módulo en su nivel.
     from .actions import CunningHideAction, SteadyAimAction
-
     acciones = []
     if lvl >= 2:  # Cunning Action.
         acciones.append(CunningHideAction())

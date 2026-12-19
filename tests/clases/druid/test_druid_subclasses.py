@@ -1,19 +1,20 @@
 """Tests de subclases del Druida (Circle of the Land/Moon/Sea/Stars/Spores)."""
-
 from __future__ import annotations
 
 import random
 
 import pytest
-from dnd_sim import Abilities, Attack, Combatant, PlayerCharacter
+
+from dnd_sim import PlayerCharacter, Abilities, Attack, Combatant, CombatContext
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules.classes.druid import apply_druid
 from dnd_sim.rules.classes.druid.features import DruidFeatures
-from dnd_sim.rules.classes.druid.subclasses.land import LandFeatures, apply_land
-from dnd_sim.rules.classes.druid.subclasses.moon import MoonFeatures, apply_moon
-from dnd_sim.rules.classes.druid.subclasses.sea import SeaFeatures, apply_sea
-from dnd_sim.rules.classes.druid.subclasses.spores import SporesFeatures, apply_spores
-from dnd_sim.rules.classes.druid.subclasses.stars import StarsFeatures, apply_stars
+from dnd_sim.rules.classes.druid.subclasses.land import apply_land, LandFeatures
+from dnd_sim.rules.classes.druid.subclasses.moon import apply_moon, MoonFeatures
+from dnd_sim.rules.classes.druid.subclasses.sea import apply_sea, SeaFeatures
+from dnd_sim.rules.classes.druid.subclasses.stars import apply_stars, StarsFeatures
+from dnd_sim.rules.classes.druid.subclasses.spores import apply_spores, SporesFeatures
+from dnd_sim.data.class_spells import load_class_spell_list
 from tests.helpers import contexto
 
 
@@ -36,7 +37,6 @@ def _pj_druid(level: int = 5):
 # CIRCLE OF THE LAND
 # =============================================================================
 
-
 def test_apply_land_requiere_nivel_3():
     """apply_land falla si nivel < 3."""
     pj = _pj_druid(2)
@@ -54,45 +54,16 @@ def test_apply_requiere_nivel_3(apply_fn):
 
 def test_apply_land_circle_spells_siempre_preparados():
     """Circle Spells se añaden a preparados y no cuentan contra límite."""
-    from dnd_sim.model.actions import ActionType
     from dnd_sim.rules.spells import Spell
-
+    from dnd_sim.model.actions import ActionType
     pj = _pj_druid(5)
 
-    # Crear lista mock con hechizos de Circle of the Land (temperate) - índices válidos de la API druid  # noqa: E501
+    # Crear lista mock con hechizos de Circle of the Land (temperate) - índices válidos de la API druid
     mock_land_spells = [
-        Spell(
-            name="Wind Wall",
-            index="wind-wall",
-            level=3,
-            school="evocation",
-            kind="attack",
-            action_type=ActionType.ACTION,
-        ),
-        Spell(
-            name="Plant Growth",
-            index="plant-growth",
-            level=3,
-            school="transmutation",
-            kind="attack",
-            action_type=ActionType.ACTION,
-        ),
-        Spell(
-            name="Spike Growth",
-            index="spike-growth",
-            level=2,
-            school="transmutation",
-            kind="attack",
-            action_type=ActionType.ACTION,
-        ),
-        Spell(
-            name="Conjure Animals",
-            index="conjure-animals",
-            level=3,
-            school="conjuration",
-            kind="attack",
-            action_type=ActionType.ACTION,
-        ),
+        Spell(name="Wind Wall", index="wind-wall", level=3, school="evocation", kind="attack", action_type=ActionType.ACTION),
+        Spell(name="Plant Growth", index="plant-growth", level=3, school="transmutation", kind="attack", action_type=ActionType.ACTION),
+        Spell(name="Spike Growth", index="spike-growth", level=2, school="transmutation", kind="attack", action_type=ActionType.ACTION),
+        Spell(name="Conjure Animals", index="conjure-animals", level=3, school="conjuration", kind="attack", action_type=ActionType.ACTION),
     ]
     apply_land(pj, land_type="temperate", lista=mock_land_spells)
 
@@ -101,10 +72,7 @@ def test_apply_land_circle_spells_siempre_preparados():
 
     # Circle Spells nivel 3 (temperate): wind-wall, plant-growth, spike-growth, conjure-animals
     # Al menos uno debe estar preparado
-    assert any(
-        idx in prepared_indices
-        for idx in ["wind-wall", "plant-growth", "spike-growth", "conjure-animals"]
-    )
+    assert any(idx in prepared_indices for idx in ["wind-wall", "plant-growth", "spike-growth", "conjure-animals"])
 
     # Truco extra: shortcut, contador sin modelar (no se añade un4º truco real)
     assert caster.trucos_conocidos == len(caster.trucos) + 1
@@ -122,14 +90,12 @@ def test_apply_land_natural_recovery_short_rest():
 
     from dnd_sim.rules.classes.druid.features import DruidFeatures
     from dnd_sim.rules.classes.druid.subclasses.land import LandFeatures
-
-    next(t for t in pj.traits if isinstance(t, LandFeatures))
+    land_trait = next(t for t in pj.traits if isinstance(t, LandFeatures))
     base_trait = next(t for t in pj.traits if isinstance(t, DruidFeatures))
 
     # Simular short rest con ctx que tiene log
     class MockCtx:
         log = []
-
     ctx = MockCtx()
 
     # Llamar al hook on_short_rest del trait base (que tiene encadenado natural_recovery)
@@ -170,7 +136,6 @@ def test_apply_land_natures_sanctuary_nivel_14():
 # =============================================================================
 # CIRCLE OF THE MOON
 # =============================================================================
-
 
 def test_apply_moon_circle_forms_cr():
     """Circle Forms: CR superior según tabla Moon."""
@@ -213,7 +178,6 @@ def test_apply_moon_thousand_forms_nivel_14():
 # CIRCLE OF THE SEA
 # =============================================================================
 
-
 def test_apply_sea_wrath_of_the_sea_nivel_3():
     """Wrath of the Sea (nivel 3): Bonus action, aura 10ft, cold/thunder, push 15ft Con save."""
     pj = _pj_druid(5)
@@ -233,7 +197,7 @@ def test_apply_sea_seas_gift_nivel_6():
     apply_sea(pj)
 
     sea_trait = next(t for t in pj.traits if isinstance(t, SeaFeatures))
-    assert not sea_trait.seas_gift_active  # se activa con acción
+    assert sea_trait.seas_gift_active == False  # se activa con acción
 
     action_names = [a.name for a in pj.actions]
     assert "Sea's Gift" in action_names
@@ -252,14 +216,13 @@ def test_apply_sea_gift_of_the_sea_nivel_14():
 # CIRCLE OF THE STARS
 # =============================================================================
 
-
 def test_apply_stars_starry_form_nivel_3():
     """Starry Form (nivel 3): Bonus action, pick archer/chalice/dragon."""
     pj = _pj_druid(5)
     apply_stars(pj)
 
     stars_trait = next(t for t in pj.traits if isinstance(t, StarsFeatures))
-    assert not stars_trait.starry_form_active  # se activa con acción
+    assert stars_trait.starry_form_active == False  # se activa con acción
 
     action_names = [a.name for a in pj.actions]
     assert "Starry Form" in action_names
@@ -300,7 +263,6 @@ def test_apply_stars_full_of_stars_nivel_14():
 # CIRCLE OF SPORES
 # =============================================================================
 
-
 def test_apply_spores_halo_of_spores_nivel_3():
     """Halo of Spores (nivel 3): reacción, necrotic 10ft."""
     pj = _pj_druid(5)
@@ -320,7 +282,7 @@ def test_apply_spores_symbiotic_entity_nivel_3():
     apply_spores(pj)
 
     spores_trait = next(t for t in pj.traits if isinstance(t, SporesFeatures))
-    assert not spores_trait.symbiotic_active
+    assert spores_trait.symbiotic_active == False
 
     action_names = [a.name for a in pj.actions]
     assert "Symbiotic Entity" in action_names
@@ -341,7 +303,7 @@ def test_apply_spores_spreading_spores_nivel_10():
     apply_spores(pj)
 
     spores_trait = next(t for t in pj.traits if isinstance(t, SporesFeatures))
-    assert not spores_trait.spreading_active
+    assert spores_trait.spreading_active == False
 
 
 def test_apply_spores_fungal_body_nivel_14():
@@ -357,15 +319,10 @@ def test_apply_spores_fungal_body_nivel_14():
 # Comportamiento de hooks (Item 7 del plan de optimización)
 # =============================================================================
 
-
 def _ctx_con_rng(seed=1, level=5):
     """Crea contexto de prueba con rng para ejecutar hooks de rasgo."""
     pj = PlayerCharacter(
-        name="HookTest",
-        max_hp=45,
-        ac=14,
-        level=level,
-        proficiency=2 + (level - 1) // 4,
+        name="HookTest", max_hp=45, ac=14, level=level, proficiency=2 + (level - 1) // 4,
         abilities=Abilities(str=12, dex=12, con=14, int=10, wis=16, cha=10),
         attacks=[Attack("Bastón", "1d6", "str", "melee")],
     )
@@ -377,9 +334,7 @@ def _ctx_con_rng(seed=1, level=5):
 def _objetivo(hp: int = 50) -> Combatant:
     """Crea un objetivo NPC con hp actual ajustable."""
     c = Combatant(
-        name="Objetivo",
-        max_hp=hp,
-        ac=13,
+        name="Objetivo", max_hp=hp, ac=13,
         abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
         attacks=[Attack("Garra", "1d4", "str", "melee")],
     )
@@ -392,7 +347,7 @@ def test_sea_wrath_after_dealing_hit_aplica_dano_extra():
     pj, ctx = _ctx_con_rng()
     apply_sea(pj, level=14)
     sea_trait = next(t for t in pj.traits if isinstance(t, SeaFeatures))
-    next(t for t in pj.traits if isinstance(t, DruidFeatures))
+    base_trait = next(t for t in pj.traits if isinstance(t, DruidFeatures))
 
     # Activar Wrath
     sea_trait.wrath_active = True
@@ -412,9 +367,7 @@ def test_sea_wrath_after_dealing_hit_no_owner_no_efecto():
 
     objetivo = _objetivo()
     otro = Combatant(
-        name="Otro",
-        max_hp=20,
-        ac=13,
+        name="Otro", max_hp=20, ac=13,
         abilities=Abilities(str=10, dex=10, con=10, int=10, wis=10, cha=10),
     )
     otro.hp = 20

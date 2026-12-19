@@ -1,36 +1,32 @@
-"""Features de la subclase Path of the Storm Herald del bárbaro (XGE).
+﻿"""Features de la subclase Path of the Storm Herald del bárbaro (XGE).
 
 Cubre la tabla de features, los tres entornos (desierto/mar/tundra) con
 sus escalados, activación por Furia y por acción adicional, Storm Soul
 permanente, Shielding Storm con marca de fuente, Raging Storm con
 reacción, niveles inferiores y reproducibilidad con semilla fija.
 """
-
 from __future__ import annotations
 
+
 import pytest
+
 from dnd_sim import (
-    Monster,
-    RollMode,
-    StormAuraAction,
-    StormHeraldFeatures,
-    apply_barbarian,
-    apply_class,
-    apply_storm_herald,
+    Monster, RollMode, StormAuraAction, StormHeraldFeatures, apply_barbarian,
+    apply_class, apply_storm_herald,
 )
 from dnd_sim.core.enums import AttackRange, parse_damage_type
+from dnd_sim.rules.classes.base import CLASSES
 from dnd_sim.rules.classes.barbarian.subclasses.storm_herald import (
     STORM_HERALD_FEATURES,
 )
-from dnd_sim.rules.classes.base import CLASSES
 from dnd_sim.rules.conditions import Condition
 from dnd_sim.rules.saves import SaveResult
-from helpers import abilities_1 as _abilities
-from helpers import aliado as _aliado
-from helpers import barbaro_1 as _barbaro
-from helpers import ctx_1 as _ctx
-from helpers import furia_con_entorno
-from helpers import pj_1 as _pj
+
+
+from helpers import abilities_1 as _abilities, barbaro_1 as _barbaro, ctx_1 as _ctx
+
+
+from helpers import aliado as _aliado, furia_con_entorno, pj_1 as _pj
 
 
 def _mon(name: str = "Orco", **kw) -> Monster:
@@ -42,22 +38,20 @@ def _herald(pj, level, entorno="desert") -> StormHeraldFeatures:
     return apply_storm_herald(pj, level=level, entorno=entorno)
 
 
+
+
+
+
 _furia = furia_con_entorno(_herald, metodo="activar_aura")
 
 
 def _fijar_salvacion(monkeypatch, exito: bool) -> None:
     import dnd_sim.rules.saves as saves_mod
 
-    def espia(target, ability, dc, rng, mode=None, *, kind=None, magical=False, **kw):
-        return SaveResult(
-            ability=ability,
-            dc=dc,
-            rolls=[10],
-            bonus=0,
-            total=10,
-            success=exito,
-            mode=RollMode.NORMAL,
-        )
+    def espia(target, ability, dc, rng, mode=None, *, kind=None,
+              magical=False, **kw):
+        return SaveResult(ability=ability, dc=dc, rolls=[10], bonus=0,
+                          total=10, success=exito, mode=RollMode.NORMAL)
 
     monkeypatch.setattr(saves_mod, "saving_throw", espia)
 
@@ -65,17 +59,16 @@ def _fijar_salvacion(monkeypatch, exito: bool) -> None:
 def _fijar_fallo_reaccion(monkeypatch) -> None:
     import dnd_sim.rules.classes.barbarian.subclasses.storm_herald as sh
 
-    def falla(target, ability, dc, rng, mode=None, *, kind=None, magical=False):
-        return SaveResult(
-            ability=ability, dc=dc, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-        )
+    def falla(target, ability, dc, rng, mode=None, *, kind=None,
+              magical=False):
+        return SaveResult(ability=ability, dc=dc, rolls=[1], bonus=0,
+                          total=1, success=False, mode=RollMode.NORMAL)
 
     monkeypatch.setattr(sh, "saving_throw", falla)
     monkeypatch.setattr(sh, "pick", lambda rng, opts: opts[-1])
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_storm_herald_features_por_nivel():
     assert STORM_HERALD_FEATURES == {
@@ -112,9 +105,8 @@ def test_apply_anade_trait_y_accion():
 
 
 def test_apply_class_registra_los_tres_entornos():
-    assert {"storm_herald_desert", "storm_herald_sea", "storm_herald_tundra"} <= set(
-        CLASSES["barbarian"].subclasses
-    )
+    assert {"storm_herald_desert", "storm_herald_sea",
+            "storm_herald_tundra"} <= set(CLASSES["barbarian"].subclasses)
     pj = _pj(level=5)
     apply_class(pj, "barbarian", "storm_herald_tundra")
     trait = next(t for t in pj.traits if isinstance(t, StormHeraldFeatures))
@@ -124,7 +116,6 @@ def test_apply_class_registra_los_tres_entornos():
 
 
 # --- Storm Aura: desert ------------------------------------------------------
-
 
 def test_el_aura_del_desierto_hace_dano_de_fuego_al_activarse():
     pj = _pj(level=3)
@@ -156,10 +147,8 @@ def test_el_dano_del_aura_es_magico_y_ignora_nonmagical_resistances():
 
 # --- Storm Aura: sea ---------------------------------------------------------
 
-
 def test_el_aura_del_mar_tira_salvacion_de_des_con_mitad(monkeypatch):
     import dnd_sim.rules.classes.barbarian.subclasses.storm_herald as sh
-
     monkeypatch.setattr(sh, "roll_dice", lambda expr, rng, crit=False: 6)
     _fijar_salvacion(monkeypatch, exito=False)
     pj = _pj(level=3)
@@ -175,7 +164,6 @@ def test_el_aura_del_mar_tira_salvacion_de_des_con_mitad(monkeypatch):
 
 def test_el_dado_del_mar_sube_con_el_nivel(monkeypatch):
     import dnd_sim.rules.classes.barbarian.subclasses.storm_herald as sh
-
     llamadas = []
 
     def fijo(expr, rng, crit=False):
@@ -184,14 +172,14 @@ def test_el_dado_del_mar_sube_con_el_nivel(monkeypatch):
 
     monkeypatch.setattr(sh, "roll_dice", fijo)
     _fijar_salvacion(monkeypatch, exito=False)
-    for nivel, _esperado in ((3, "1d6"), (10, "2d6"), (15, "3d6"), (20, "4d6")):
+    for nivel, esperado in ((3, "1d6"), (10, "2d6"), (15, "3d6"),
+                            (20, "4d6")):
         pj = _pj(level=nivel)
         _furia(pj, nivel, "sea", seed=5, combatants=[pj, _mon()])
     assert llamadas == ["1d6", "2d6", "3d6", "4d6"]
 
 
 # --- Storm Aura: tundra ------------------------------------------------------
-
 
 def test_el_aura_de_la_tundra_da_pv_temporales_al_barbaro_y_aliados():
     pj = _pj(level=3)
@@ -212,7 +200,6 @@ def test_los_pv_temporales_de_la_tundra_no_se_acumulan():
 
 
 # --- Activación: Furia y acción adicional ------------------------------------
-
 
 def test_el_aura_se_reactiva_con_la_accion_adicional():
     pj = _pj(level=3)
@@ -252,7 +239,6 @@ def test_la_accion_de_aura_no_esta_disponible_sin_enemigos():
 
 # --- Storm Soul (6) ----------------------------------------------------------
 
-
 def test_storm_soul_es_permanente_aunque_no_haya_furia():
     pj = _pj(level=6)
     _herald(pj, 6, "desert")
@@ -270,7 +256,6 @@ def test_storm_soul_da_la_resistencia_de_su_entorno():
 
 # --- Shielding Storm (10) ----------------------------------------------------
 
-
 def test_shielding_storm_otorga_la_resistencia_a_los_aliados():
     pj = _pj(level=10)
     aliado = _aliado()
@@ -284,7 +269,9 @@ def test_shielding_storm_no_quita_resistencias_ajenas():
     con_fuego = _aliado(name="Con fuego")
     con_fuego.resistances = {parse_damage_type("fire")}  # ya la tenía
     sin_fuego = _aliado(name="Sin fuego")
-    herald, _barb, ctx = _furia(pj, 10, "desert", seed=12, combatants=[pj, con_fuego, sin_fuego])
+    herald, _barb, ctx = _furia(
+        pj, 10, "desert", seed=12,
+        combatants=[pj, con_fuego, sin_fuego])
     assert "fire" in {t.value for t in sin_fuego.resistances}
     herald.on_rage_end(pj, ctx)
     assert "fire" not in {t.value for t in sin_fuego.resistances}
@@ -302,12 +289,12 @@ def test_las_resistencias_concedidas_tambien_se_retiran_en_reset():
 
 # --- Raging Storm (14) -------------------------------------------------------
 
-
 def test_raging_storm_del_desierto_usa_la_reaccion_y_mata_con_mitad(monkeypatch):
     _fijar_fallo_reaccion(monkeypatch)
     pj = _pj(level=14)
     enemigo = _mon()
-    herald, _barb, ctx = _furia(pj, 14, "desert", seed=14, combatants=[pj, enemigo])
+    herald, _barb, ctx = _furia(pj, 14, "desert", seed=14,
+                                combatants=[pj, enemigo])
     hp_aura = enemigo.hp  # el aura del desierto ya le ha quitado PV
     herald.after_being_hit(pj, enemigo, AttackRange.MELEE, ctx)
     assert enemigo.hp == hp_aura - (14 // 2)  # mitad del nivel, hacia abajo
@@ -320,7 +307,8 @@ def test_raging_storm_del_mar_derriba_al_fallar(monkeypatch):
     _fijar_fallo_reaccion(monkeypatch)
     pj = _pj(level=14)
     enemigo = _mon()
-    herald, _barb, ctx = _furia(pj, 14, "sea", seed=15, combatants=[pj, enemigo])
+    herald, _barb, ctx = _furia(pj, 14, "sea", seed=15,
+                                combatants=[pj, enemigo])
     hp_aura = enemigo.hp  # la salvación del aura marina ya le ha tirado
     herald.after_being_hit(pj, enemigo, AttackRange.MELEE, ctx)
     assert Condition.PRONE in enemigo.conditions.active()
@@ -342,7 +330,8 @@ def test_raging_storm_tundra_registra_la_velocidad_cero_como_dato(monkeypatch):
     _fijar_fallo_reaccion(monkeypatch)
     pj = _pj(level=14)
     enemigo = _mon()
-    herald, _barb, ctx = _furia(pj, 14, "tundra", seed=17, combatants=[pj, enemigo])
+    herald, _barb, ctx = _furia(pj, 14, "tundra", seed=17,
+                                combatants=[pj, enemigo])
     assert herald.velocidad_cero is enemigo
     assert any("velocidad 0" in linea for linea in ctx.log)
     herald.on_turn_start(pj, ctx)  # hasta el inicio del siguiente turno
@@ -351,12 +340,12 @@ def test_raging_storm_tundra_registra_la_velocidad_cero_como_dato(monkeypatch):
 
 # --- Niveles inferiores ------------------------------------------------------
 
-
 def test_nivel_3_no_recibe_storm_soul_ni_shielding_ni_raging():
     pj = _pj(level=3)
     aliado = _aliado()
     enemigo = _mon()
-    herald, _barb, ctx = _furia(pj, 3, "desert", seed=18, combatants=[pj, aliado, enemigo])
+    herald, _barb, ctx = _furia(pj, 3, "desert", seed=18,
+                                combatants=[pj, aliado, enemigo])
     assert not pj.resistances  # Storm Soul es nivel 6
     assert not aliado.resistances  # Shielding Storm es nivel 10
     hp_aura = enemigo.hp  # el aura del desierto sí le ha quitado PV
@@ -368,7 +357,8 @@ def test_nivel_6_no_recibe_shielding_ni_raging():
     pj = _pj(level=6)
     aliado = _aliado()
     enemigo = _mon()
-    herald, _barb, ctx = _furia(pj, 6, "desert", seed=19, combatants=[pj, aliado, enemigo])
+    herald, _barb, ctx = _furia(pj, 6, "desert", seed=19,
+                                combatants=[pj, aliado, enemigo])
     assert pj.resistances  # Storm Soul sí
     assert not aliado.resistances  # Shielding no
     hp_aura = enemigo.hp
@@ -379,12 +369,12 @@ def test_nivel_6_no_recibe_shielding_ni_raging():
 def test_nivel_10_no_recibe_raging_storm_tundra():
     pj = _pj(level=10)
     enemigo = _mon()
-    herald, _barb, _ctx_ = _furia(pj, 10, "tundra", seed=20, combatants=[pj, enemigo])
+    herald, _barb, _ctx_ = _furia(pj, 10, "tundra", seed=20,
+                                  combatants=[pj, enemigo])
     assert herald.velocidad_cero is None  # Raging Storm es nivel 14
 
 
 # --- Determinismo ------------------------------------------------------------
-
 
 def test_la_misma_semilla_produce_el_mismo_resultado_en_el_mar():
     pj1 = _pj(level=3)

@@ -36,17 +36,22 @@ from typing import Any
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
-    FORGE_DOMAIN_SPELLS,
     MAX_LEVEL,
     MIN_LEVEL,
+    FORGE_DOMAIN_SPELLS,
+    spell_save_dc,
 )
-from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from ....spells import hechizo_soportado, parse_spell
+from .....core.dice import roll_dice
+from .....core.log import log_line as _log_line
+from ....spells import aplicar_lanzamiento, hechizo_soportado
+from ..features import ClericFeatures, _rasgo, _encadenar_hooks
 from ....spells.caster import PCSpellcasting
-from ....spells.casting import Spellcasting
+from ....conditions import Condition, apply_condition
 from ....traits.base import Trait
-from ..features import _encadenar_hooks, _rasgo
+from ...common import _es_aliado_vivo, _cobertura
+from ....damage import apply_damage_modifiers, inflict_damage
+from .....core.enums import DamageType, parse_damage_type
 
 _RNG_CREACION = random.Random(0)
 
@@ -56,14 +61,8 @@ _FORGE_ELEMENTAL_TYPES: tuple[str, ...] = ("acid", "cold", "fire", "lightning", 
 
 # Armaduras metálicas para Heat Metal (simplificado)
 _METAL_ARMORS: set[str] = {
-    "ring mail",
-    "chain shirt",
-    "scale mail",
-    "breastplate",
-    "half plate",
-    "plate",
-    "splint",
-    "chain mail",
+    "ring mail", "chain shirt", "scale mail", "breastplate",
+    "half plate", "plate", "splint", "chain mail",
 }
 
 
@@ -92,7 +91,7 @@ class ForgeFeatures(Trait):
     # Blessing of the Forge (3): estado por combate
     _blessing_active: bool = False
     _blessing_type: str | None = None  # "armor" | "weapon"
-    _blessed_weapon: Any = None  # arma bendecida (si aplica)
+    _blessed_weapon: Any = None        # arma bendecida (si aplica)
 
     # Soul of the Forge (6): resistencia a fuego + CA si armadura pesada
     # Se aplica en apply_forge al construir el PJ (nivel >= 6)
@@ -150,16 +149,10 @@ class ForgeFeatures(Trait):
         # El modelo distingue armas en owner.weapons y owner.dynamic_weapons
         armas_no_magicas = []
         for atk in getattr(owner, "weapons", []) or []:
-            if (
-                not getattr(atk, "magical", False)
-                and getattr(atk, "range_type", "melee") == "melee"
-            ):
+            if not getattr(atk, "magical", False) and getattr(atk, "range_type", "melee") == "melee":
                 armas_no_magicas.append(atk)
         for atk in getattr(owner, "dynamic_weapons", []) or []:
-            if (
-                not getattr(atk, "magical", False)
-                and getattr(atk, "range_type", "melee") == "melee"
-            ):
+            if not getattr(atk, "magical", False) and getattr(atk, "range_type", "melee") == "melee":
                 armas_no_magicas.append(atk)
 
         if armas_no_magicas:
@@ -178,31 +171,18 @@ class ForgeFeatures(Trait):
         elif eleccion == "weapon":
             self._blessing_type = "weapon"
             # Si hay varias armas, elegir una al azar
-            arma_elegida = (
-                armas_no_magicas[0]
-                if len(armas_no_magicas) == 1
-                else pick(ctx.rng, armas_no_magicas)
-            )
+            arma_elegida = armas_no_magicas[0] if len(armas_no_magicas) == 1 else pick(ctx.rng, armas_no_magicas)
             self._blessed_weapon = arma_elegida
             # La arma se vuelve mágica
             arma_elegida.magical = True
             # Añadimos bonificador +1 a ataque y daño via trait
             # Usamos el patrón de Magic Weapon: grant_attack_modifiers
             from ....traits.base import Trait
-
             class _BlessingWeaponTrait(Trait):
                 name: str = "Blessing of the Forge (arma)"
-
-                def grant_attack_modifiers(
-                    self,
-                    mods: Any,
-                    attacker: Any,
-                    target: Any,
-                    rango: Any,
-                    ctx: Any = None,
-                    rng: Any = None,
-                    atk: Any = None,
-                ) -> None:
+                def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                           rango: Any, ctx: Any = None, rng: Any = None,
+                                           atk: Any = None) -> None:
                     if atk is self.owner._blessed_weapon:
                         mods.attack_bonus = getattr(mods, "attack_bonus", 0) + 1
                         mods.damage_bonus = getattr(mods, "damage_bonus", 0) + 1
@@ -210,10 +190,7 @@ class ForgeFeatures(Trait):
             weapon_trait = _BlessingWeaponTrait()
             weapon_trait.owner = owner
             owner.traits = list(getattr(owner, "traits", None) or []) + [weapon_trait]
-            _log_line(
-                ctx,
-                f"{owner.name} Blessing of the Forge: arma {arma_elegida.name} +1 ataque/daño (mágica)",  # noqa: E501
-            )
+            _log_line(ctx, f"{owner.name} Blessing of the Forge: arma {arma_elegida.name} +1 ataque/daño (mágica)")
 
         self._blessing_active = True
 
@@ -232,13 +209,8 @@ class ForgeFeatures(Trait):
         self._blessed_weapon = None
 
 
-def apply_forge(
-    pj: Any,
-    level: int | None = None,
-    rng: Any = None,
-    lista: Any = None,
-    armadura_pesada: bool = True,
-) -> ForgeFeatures:
+def apply_forge(pj: Any, level: int | None = None, rng: Any = None,
+              lista: Any = None, armadura_pesada: bool = True) -> ForgeFeatures:
     """Aplica el Dominio de la Forja al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -271,13 +243,12 @@ def apply_forge(
     trait = ForgeFeatures(name="Forge Domain", level=lvl)
     trait.owner = pj
     # Registrar datos sin efecto
-    trait.artisan_blessing_data = lvl >= 3
-    trait.divine_strike_data = lvl >= 8
+    trait.artisan_blessing_data = (lvl >= 3)
+    trait.divine_strike_data = (lvl >= 8)
 
     # Soul of the Forge (nivel 6): resistencia a fuego + CA si armadura pesada
     if lvl >= 6:
         from .....core.enums import DamageType
-
         pj.resistances.add(DamageType.FIRE)
         if armadura_pesada:
             pj.ac += 1
@@ -286,7 +257,6 @@ def apply_forge(
     # + resistencia a B/P/S no mágica si armadura pesada
     if lvl >= 17:
         from .....core.enums import DamageType
-
         # Quitar resistencia a fuego y añadir inmunidad
         pj.resistances.discard(DamageType.FIRE)
         pj.immunities.add(DamageType.FIRE)
@@ -296,19 +266,16 @@ def apply_forge(
             pj.nonmagical_resistances.add(DamageType.SLASHING)
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(
-        rasgo_base,
-        trait,
-        {
-            "on_turn_start": "chain",  # Blessing of the Forge duration
-        },
-    )
+    _encadenar_hooks(rasgo_base, trait, {
+        "on_turn_start": "chain",  # Blessing of the Forge duration
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait
 
 
-def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista_clase: Any) -> None:
+def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int,
+                           lista_clase: Any) -> None:
     """Añade hechizos de Forge Domain a preparados (si están en pool legal y soportados).
 
     Los domain spells no cuentan contra el límite de preparados.
@@ -319,9 +286,10 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista
     Los hechizos que no están en la API 2024 (searing-smite, elemental-weapon)
     se crean desde fixtures o definiciones hardcoded.
     """
-    from .....data.class_spells import load_class_spell_list
-    from .....rules.spells.casting import Spellcasting
     from ....spells.caster import PJSpellAction
+    from .....data.class_spells import load_class_spell_list
+    from .....data.spell_parser import parse_spell
+    from .....rules.spells.casting import Spellcasting
 
     # Recolectar índices de domain spells para niveles <= nivel del PJ
     domain_indices = set()
@@ -365,9 +333,7 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista
             continue
         for spell in spell_list:
             idx = getattr(spell, "index", None)
-            if idx in domain_indices and (
-                hechizo_soportado(spell) or idx in _FORGE_DOMAIN_SUPPORTED
-            ):
+            if idx in domain_indices and (hechizo_soportado(spell) or idx in _FORGE_DOMAIN_SUPPORTED):
                 # Verificar que no esté ya preparado
                 ya_preparado = any(getattr(s, "index", None) == idx for s in caster.preparados)
                 if not ya_preparado:
@@ -381,26 +347,19 @@ def _añadir_hechizos_dominio(pj: Any, caster: PCSpellcasting, nivel: int, lista
 
 def _crear_hechizos_forge_faltantes(domain_indices: set[str], sc: Spellcasting) -> list:
     """Crea hechizos de Forge Domain que no están en la API 2024.
-
+    
     Busca en fixtures (tests) o usa definiciones hardcoded (producción).
     """
     hechizos = []
     # Hechizos que faltan en la API 2024 pero están en Forge Domain
     indices_faltantes = {"searing-smite", "elemental-weapon"} & domain_indices
-
+    
     for idx in indices_faltantes:
         # Intentar cargar desde fixture (tests)
         try:
             import json
             from pathlib import Path
-
-            fixture_path = (
-                Path(__file__).resolve().parents[5]
-                / "tests"
-                / "fixtures"
-                / "spells"
-                / f"{idx}.json"
-            )
+            fixture_path = Path(__file__).resolve().parents[5] / "tests" / "fixtures" / "spells" / f"{idx}.json"
             if fixture_path.exists():
                 raw = json.loads(fixture_path.read_text(encoding="utf-8"))
                 spell = parse_spell(raw, "", sc)
@@ -409,7 +368,7 @@ def _crear_hechizos_forge_faltantes(domain_indices: set[str], sc: Spellcasting) 
                     continue
         except Exception:
             pass
-
+        
         # Fallback: definiciones hardcoded para producción
         if idx == "searing-smite":
             spell = _crear_searing_smite_hardcoded(sc)
@@ -419,14 +378,13 @@ def _crear_hechizos_forge_faltantes(domain_indices: set[str], sc: Spellcasting) 
             spell = _crear_elemental_weapon_hardcoded(sc)
             if spell:
                 hechizos.append(spell)
-
+    
     return hechizos
 
 
 def _crear_searing_smite_hardcoded(sc: Spellcasting):
     """Crea Searing Smite hardcoded para producción."""
-    from .....rules.spells.casting import ActionType, Spell
-
+    from .....rules.spells.casting import Spell, ActionType
     spell = Spell(
         name="Searing Smite",
         index="searing-smite",
@@ -440,17 +398,7 @@ def _crear_searing_smite_hardcoded(sc: Spellcasting):
         kind="state",
         action_type=ActionType.BONUS_ACTION,
         damage_type="fire",
-        damage_table={
-            "1": "1d6",
-            "2": "2d6",
-            "3": "3d6",
-            "4": "4d6",
-            "5": "5d6",
-            "6": "6d6",
-            "7": "7d6",
-            "8": "8d6",
-            "9": "9d6",
-        },
+        damage_table={"1": "1d6", "2": "2d6", "3": "3d6", "4": "4d6", "5": "5d6", "6": "6d6", "7": "7d6", "8": "8d6", "9": "9d6"},
         damage="1d6",
         dc_ability="con",
         dc_success="none",
@@ -460,8 +408,7 @@ def _crear_searing_smite_hardcoded(sc: Spellcasting):
 
 def _crear_elemental_weapon_hardcoded(sc: Spellcasting):
     """Crea Elemental Weapon hardcoded para producción."""
-    from .....rules.spells.casting import ActionType, Spell
-
+    from .....rules.spells.casting import Spell, ActionType
     spell = Spell(
         name="Elemental Weapon",
         index="elemental-weapon",
@@ -475,15 +422,7 @@ def _crear_elemental_weapon_hardcoded(sc: Spellcasting):
         kind="state",
         action_type=ActionType.ACTION,
         damage_type="fire",  # default, se elige al lanzar
-        damage_table={
-            "3": "1d4",
-            "4": "1d4",
-            "5": "2d4",
-            "6": "2d4",
-            "7": "2d4",
-            "8": "2d4",
-            "9": "2d4",
-        },
+        damage_table={"3": "1d4", "4": "1d4", "5": "2d4", "6": "2d4", "7": "2d4", "8": "2d4", "9": "2d4"},
         damage="1d4",
         dc_ability="con",
         dc_success="none",

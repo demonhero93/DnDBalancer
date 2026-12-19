@@ -1,5 +1,4 @@
 """Reacciones del bando defensor (Warding, Runic Shield, Cloud Rune)."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -28,17 +27,9 @@ def _bando_del(target: Any, ctx: Any) -> list:
     return candidatos
 
 
-def _repetir_d20_del_bando(
-    target: Any,
-    attacker: Any,
-    rango: Any,
-    *,
-    bonus: int,
-    ctx: Any,
-    rng: Any,
-    atk: Any = None,
-    log: Any = None,
-) -> Any:
+def _repetir_d20_del_bando(target: Any, attacker: Any, rango: Any, *,
+                           bonus: int, ctx: Any, rng: Any,
+                           atk: Any = None, log: Any = None) -> Any:
     """Primera repetición de d20 que el bando del defensor fuerza.
 
     Runic Shield (Rune Knight): duck-typing SIN entrada en
@@ -56,15 +47,16 @@ def _repetir_d20_del_bando(
             fn = getattr(rasgo, "repetir_d20", None)
             if not callable(fn):
                 continue
-            resultado = fn(target, attacker, rango, bonus=bonus, ctx=ctx, rng=rng, atk=atk, log=log)
+            resultado = fn(target, attacker, rango, bonus=bonus,
+                           ctx=ctx, rng=rng, atk=atk, log=log)
             if resultado is not None:
                 return resultado
     return None
 
 
-def _redirigir_del_bando(
-    target: Any, attacker: Any, rango: Any, *, ctx: Any, rng: Any, atk: Any = None, log: Any = None
-) -> Any:
+def _redirigir_del_bando(target: Any, attacker: Any, rango: Any, *,
+                         ctx: Any, rng: Any, atk: Any = None,
+                         log: Any = None) -> Any:
     """Redirección Cloud Rune: el bando del defensor cambia el objetivo.
 
     Duck-typing SIN entrada en ``HOOK_NAMES`` (patrón
@@ -81,7 +73,8 @@ def _redirigir_del_bando(
             fn = getattr(rasgo, "redirigir_ataque", None)
             if not callable(fn):
                 continue
-            nuevo = fn(target, attacker, rango, ctx=ctx, rng=rng, atk=atk, log=log)
+            nuevo = fn(target, attacker, rango, ctx=ctx, rng=rng,
+                       atk=atk, log=log)
             if nuevo is not None:
                 return nuevo
     return None

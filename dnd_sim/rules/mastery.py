@@ -20,7 +20,6 @@ Sin efecto (dato con ``# TODO``): Push y Slow (el sim no modela movimiento
 ni posiciones). Pendientes en TODO.md: Cleave (segundo objetivo adyacente)
 y Nick (ataque ligero extra).
 """
-
 from __future__ import annotations
 
 from typing import Any
@@ -34,86 +33,48 @@ from .saves import registrar_resistencia, saving_throw
 #: Claves EN del PHB + alias en español de los PJs del simulador.
 MAESTRIAS: dict[str, str] = {
     # Simples cuerpo a cuerpo
-    "club": "slow",
-    "garrote": "slow",
-    "dagger": "nick",
-    "daga": "nick",
-    "greatclub": "push",
-    "porra": "push",
-    "handaxe": "vex",
-    "hacha de mano": "vex",
-    "javelin": "slow",
-    "jabalina": "slow",
-    "light hammer": "nick",
-    "martillo ligero": "nick",
-    "mace": "sap",
-    "maza": "sap",
-    "quarterstaff": "topple",
-    "bastón": "topple",
-    "sickle": "nick",
-    "hoz": "nick",
-    "spear": "sap",
-    "lanza": "sap",
+    "club": "slow", "garrote": "slow",
+    "dagger": "nick", "daga": "nick",
+    "greatclub": "push", "porra": "push",
+    "handaxe": "vex", "hacha de mano": "vex",
+    "javelin": "slow", "jabalina": "slow",
+    "light hammer": "nick", "martillo ligero": "nick",
+    "mace": "sap", "maza": "sap",
+    "quarterstaff": "topple", "bastón": "topple",
+    "sickle": "nick", "hoz": "nick",
+    "spear": "sap", "lanza": "sap",
     # Simples a distancia
-    "dart": "vex",
-    "dardo": "vex",
-    "light crossbow": "slow",
-    "ballesta ligera": "slow",
-    "shortbow": "vex",
-    "arco corto": "vex",
-    "sling": "slow",
-    "honda": "slow",
+    "dart": "vex", "dardo": "vex",
+    "light crossbow": "slow", "ballesta ligera": "slow",
+    "shortbow": "vex", "arco corto": "vex",
+    "sling": "slow", "honda": "slow",
     # Marciales cuerpo a cuerpo
-    "battleaxe": "topple",
-    "hacha de batalla": "topple",
-    "flail": "sap",
-    "maza de guarnición": "sap",
-    "glaive": "graze",
-    "guadaña": "graze",
-    "greataxe": "cleave",
-    "hacha gigante": "cleave",
-    "greatsword": "graze",
-    "mandoble": "graze",
-    "halberd": "cleave",
-    "alabarda": "cleave",
-    "lance": "topple",
-    "lanza larga": "topple",
-    "longsword": "sap",
-    "espada larga": "sap",
-    "maul": "topple",
-    "martillo de guerra": "topple",
+    "battleaxe": "topple", "hacha de batalla": "topple",
+    "flail": "sap", "maza de guarnición": "sap",
+    "glaive": "graze", "guadaña": "graze",
+    "greataxe": "cleave", "hacha gigante": "cleave",
+    "greatsword": "graze", "mandoble": "graze",
+    "halberd": "cleave", "alabarda": "cleave",
+    "lance": "topple", "lanza larga": "topple",
+    "longsword": "sap", "espada larga": "sap",
+    "maul": "topple", "martillo de guerra": "topple",
     "maza pesada": "topple",
-    "morningstar": "sap",
-    "estrella de alba": "sap",
-    "pike": "push",
-    "pica": "push",
-    "rapier": "vex",
-    "estoque": "vex",
-    "scimitar": "nick",
-    "sable": "nick",
-    "guadaña corta": "nick",
-    "shortsword": "vex",
-    "espada corta": "vex",
-    "trident": "topple",
-    "tridente": "topple",
+    "morningstar": "sap", "estrella de alba": "sap",
+    "pike": "push", "pica": "push",
+    "rapier": "vex", "estoque": "vex",
+    "scimitar": "nick", "sable": "nick", "guadaña corta": "nick",
+    "shortsword": "vex", "espada corta": "vex",
+    "trident": "topple", "tridente": "topple",
     "warhammer": "push",
-    "war pick": "sap",
-    "pico de guerra": "sap",
-    "whip": "slow",
-    "látigo": "slow",
+    "war pick": "sap", "pico de guerra": "sap",
+    "whip": "slow", "látigo": "slow",
     # Marciales a distancia
-    "blowgun": "vex",
-    "cerbatana": "vex",
-    "hand crossbow": "vex",
-    "ballesta de mano": "vex",
-    "heavy crossbow": "push",
-    "ballesta pesada": "push",
-    "longbow": "slow",
-    "arco largo": "slow",
-    "musket": "slow",
-    "mosquete": "slow",
-    "pistol": "vex",
-    "pistola": "vex",
+    "blowgun": "vex", "cerbatana": "vex",
+    "hand crossbow": "vex", "ballesta de mano": "vex",
+    "heavy crossbow": "push", "ballesta pesada": "push",
+    "longbow": "slow", "arco largo": "slow",
+    "musket": "slow", "mosquete": "slow",
+    "pistol": "vex", "pistola": "vex",
 }
 
 #: Efectos registrados por clave (los que el modelo NO puede aplicar están
@@ -169,17 +130,9 @@ def _nombre(x: Any) -> str:
     return str(getattr(x, "name", x) or "")
 
 
-def al_acertar(
-    attacker: Any,
-    target: Any,
-    attack: Any,
-    *,
-    damage: int = 0,
-    rango: Any = None,
-    ctx: Any = None,
-    rng: Any = None,
-    log: Any = None,
-) -> None:
+def al_acertar(attacker: Any, target: Any, attack: Any, *,
+               damage: int = 0, rango: Any = None, ctx: Any = None,
+               rng: Any = None, log: Any = None) -> None:
     """Efectos de maestría al ACERTAR el ataque (Topple, Vex, Sap).
 
     Solo se invoca desde ``attack_roll`` si el ataque trae ``mastery``.
@@ -198,14 +151,11 @@ def al_acertar(
         registrar_resistencia(ctx, target, sr)
         if sr.success:
             return
-        apply_condition(
-            target,
-            Condition.PRONE,
-            ctx,
-            source=attacker,
-            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-        )
-        _log(log, f"  {_nombre(target)} cae derribado (Maestría Topple de {_nombre(attacker)})")
+        apply_condition(target, Condition.PRONE, ctx, source=attacker,
+                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                           consumes_action=False))
+        _log(log, f"  {_nombre(target)} cae derribado "
+                  f"(Maestría Topple de {_nombre(attacker)})")
         return
     if ctx is None or target is None:
         return  # sin contexto no hay ronda ni nombres que marcar
@@ -220,7 +170,8 @@ def al_acertar(
         if estado is None or not nombre:
             return
         estado.maestria_ventaja[nombre] = ronda + 2
-        _log(log, f"  {_nombre(attacker)} studia a {_nombre(target)} (Maestría Vex)")
+        _log(log, f"  {_nombre(attacker)} studia a {_nombre(target)} "
+                  f"(Maestría Vex)")
     elif maestria == "sap":
         # shortcut: caduca en la ronda siguiente («hasta el inicio de tu
         # siguiente turno»); la desventaja vive en el SUJETO afectado.
@@ -229,19 +180,13 @@ def al_acertar(
         if estado is None or not nombre:
             return
         estado.maestria_desventaja[nombre] = ronda + 1
-        _log(log, f"  {_nombre(target)} queda observado por {_nombre(attacker)} (Maestría Sap)")
+        _log(log, f"  {_nombre(target)} queda observado por {_nombre(attacker)} "
+                  f"(Maestría Sap)")
 
 
-def al_fallar(
-    attacker: Any,
-    target: Any,
-    attack: Any,
-    *,
-    rango: Any = None,
-    ctx: Any = None,
-    rng: Any = None,
-    log: Any = None,
-) -> None:
+def al_fallar(attacker: Any, target: Any, attack: Any, *,
+              rango: Any = None, ctx: Any = None, rng: Any = None,
+              log: Any = None) -> None:
     """Efectos de maestría al FALLAR el ataque (Graze).
 
     Push/Slow no tienen efecto (sin movimiento) y Cleave/Nick no llegan
@@ -263,16 +208,15 @@ def al_fallar(
     dmg = apply_damage_modifiers(bruto, tipo, target)
     if dmg <= 0:
         return  # inmunidad total: nada que aplicar
-    inflict_damage(target, dmg, tipo, source=attacker, ctx=ctx, crit=False, rng=rng)
-    _log(
-        log,
-        f"  {_nombre(attacker)} roza a {_nombre(target)} con "
-        f"{_nombre(attack)} (Maestría Graze: {dmg} "
-        f"{getattr(tipo, 'value', tipo)})",
-    )
+    inflict_damage(target, dmg, tipo, source=attacker, ctx=ctx,
+                   crit=False, rng=rng)
+    _log(log, f"  {_nombre(attacker)} roza a {_nombre(target)} con "
+              f"{_nombre(attack)} (Maestría Graze: {dmg} "
+              f"{getattr(tipo, 'value', tipo)})")
 
 
-def consumir_marcas(mods: Any, attacker: Any, target: Any, ctx: Any = None) -> None:
+def consumir_marcas(mods: Any, attacker: Any, target: Any,
+                    ctx: Any = None) -> None:
     """Consume las marcas pendientes en esta tirada.
 
     Se llama desde :func:`dnd_sim.rules.roll_modifiers.attack_modifiers`
@@ -329,8 +273,10 @@ def consumir_marcas(mods: Any, attacker: Any, target: Any, ctx: Any = None) -> N
     marcas_cav = getattr(estado, "marca_cavalier", None)
     if marcas_cav:
         for marcador, valor in list(marcas_cav.items()):
-            caduca, ref = valor if isinstance(valor, tuple) else (valor, None)
-            vigente = getattr(ref, "alive", True) and getattr(ref, "can_act", True)
+            caduca, ref = (valor if isinstance(valor, tuple)
+                           else (valor, None))
+            vigente = (getattr(ref, "alive", True)
+                       and getattr(ref, "can_act", True))
             if caduca <= ronda or not vigente:
                 del marcas_cav[marcador]
             elif nombre_obj != marcador:
@@ -340,20 +286,13 @@ def consumir_marcas(mods: Any, attacker: Any, target: Any, ctx: Any = None) -> N
     marcas_pan = getattr(estado, "panache", None)
     if marcas_pan:
         for marcador, valor in list(marcas_pan.items()):
-            caduca, ref = valor if isinstance(valor, tuple) else (valor, None)
+            caduca, ref = (valor if isinstance(valor, tuple)
+                           else (valor, None))
             if caduca <= ronda or not getattr(ref, "alive", True):
                 del marcas_pan[marcador]
             elif nombre_obj != marcador:
                 mods.disadvantage_sources.append("Panache")
 
 
-__all__ = [
-    "EFECTOS",
-    "EFECTOS_SIN_EFECTO",
-    "MAESTRIAS",
-    "al_acertar",
-    "al_fallar",
-    "consumir_marcas",
-    "maestria_de",
-    "resolver_maestria",
-]
+__all__ = ["EFECTOS", "EFECTOS_SIN_EFECTO", "MAESTRIAS", "al_acertar",
+           "al_fallar", "consumir_marcas", "maestria_de", "resolver_maestria"]

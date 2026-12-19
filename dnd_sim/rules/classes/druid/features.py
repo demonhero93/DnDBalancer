@@ -36,7 +36,6 @@ Decisiones de simulación documentadas:
   ignora componentes verbales/somáticos en hechizos de druida, ventaja
   en salvaciones vs hechizos.
 """
-
 from __future__ import annotations
 
 import random
@@ -44,23 +43,34 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from dnd_sim.core.classes import (
+    MIN_LEVEL,
+    MAX_LEVEL,
     DRUID_ASI_LEVELS,
     DRUID_EPIC_BOON_LEVEL,
     DRUID_SAVES,
     DRUID_SKILLS,
-    MAX_LEVEL,
-    MIN_LEVEL,
-    WILD_SHAPE_FLY_FORMS,
-    WILD_SHAPE_SWIM_FORMS,
+    DRUID_SUBCLASS_LEVEL,
+    DRUID_SUBCLASS_FEATURE_LEVELS,
+    druid_cantrips_known,
+    druid_prepared_spells,
+    wild_shape_uses,
     wild_shape_max_cr,
     wild_shape_swim_fly,
-    wild_shape_uses,
+    spell_save_dc,
+    spell_attack_bonus,
+    WILD_SHAPE_FORMS_BY_CR,
+    WILD_SHAPE_SWIM_FORMS,
+    WILD_SHAPE_FLY_FORMS,
 )
+from dnd_sim.core.dice import roll_dice
 from dnd_sim.core.log import log_line as _log_line
-from dnd_sim.core.randomness import sample
+from dnd_sim.core.randomness import pick, sample
+from dnd_sim.core.spellcasting import SpellcastingDef
 from dnd_sim.core.skills import normalize_skill
-from dnd_sim.rules.classes.common import _de, asignar_maestrias
+from dnd_sim.rules.spells import aplicar_lanzamiento, hechizo_soportado
+from dnd_sim.rules.spells.caster import PJSpellAction
 from dnd_sim.rules.traits.base import Trait
+from dnd_sim.rules.classes.common import _de, _es_aliado_vivo, asignar_maestrias
 
 _RNG_CREACION = random.Random(0)
 
@@ -155,8 +165,8 @@ class DruidFeatures(Trait):
 
     def _get_beast_statblock(self, form: str, rng: Any) -> dict[str, Any] | None:
         """Carga el stat block de una bestia desde la API (con caché simple)."""
-        from ....data.api_client import MonsterNotFoundError, NetworkError
         from ....data.loader import load_monster
+        from ....data.api_client import MonsterNotFoundError, NetworkError
 
         try:
             monster = load_monster(form)
@@ -180,7 +190,7 @@ class DruidFeatures(Trait):
             return False
 
         # Validar CR según nivel
-        wild_shape_max_cr(self.level)
+        max_cr = wild_shape_max_cr(self.level)
         # TODO: verificar CR de la bestia contra max_cr (requiere load_monster)
 
         # Validar nado/vuelo
@@ -347,15 +357,10 @@ def _elegir_habilidades(pj, skills, rng) -> list[str]:
     return elegidas
 
 
-def apply_druid(
-    pj,
-    skills=(),
-    level=None,
-    rng=None,
-    wild_companion: bool = False,
-    circle: str | None = None,
-    lista=None,
-) -> DruidFeatures:
+def apply_druid(pj, skills=(), level=None, rng=None,
+              wild_companion: bool = False,
+              circle: str | None = None,
+              lista=None) -> DruidFeatures:
     """Aplica la clase Druida a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Inteligencia y Sabiduría, las 2 habilidades
@@ -368,17 +373,21 @@ def apply_druid(
       Se aplica en apply_* de la subclase; aquí solo se guarda.
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
+    from .actions import WildShapeAction, WildCompanionAction
     from ...spells import aplicar_lanzamiento
     from . import DRUID_SPELLS
-    from .actions import WildCompanionAction, WildShapeAction
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(DRUID_SAVES)
+    pj.save_proficiencies = (
+        set(pj.save_proficiencies or set()) | set(DRUID_SAVES)
+    )
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
+    pj.skill_proficiencies = (
+        set(pj.skill_proficiencies or set()) | set(elegidas)
+    )
 
     trait = DruidFeatures(name="Druida", level=lvl)
     trait.owner = pj
@@ -396,12 +405,12 @@ def apply_druid(
         trait.archdruid = True
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
-    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(
+        pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Spellcasting (nivel 1): lanzador completo con SAB, lista druid.
     if lista is None:
         from ....data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("druid", nivel_lanzador=lvl)
     aplicar_lanzamiento(pj, lvl, DRUID_SPELLS, lista, rng=rng)
 

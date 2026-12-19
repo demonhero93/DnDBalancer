@@ -5,10 +5,8 @@ Magic Device son datos sin efecto en el simulador (no hay cerraduras,
 trampas, movimiento, objetos mágicos ni pergaminos). Supreme Sneak y
 Thief's Reflexes se añaden en pasos posteriores.
 """
-
 from __future__ import annotations
 
-import contextlib
 import random
 from dataclasses import dataclass, field
 from typing import Any
@@ -16,10 +14,10 @@ from typing import Any
 from .....core.classes.rogue import MAX_LEVEL, MIN_LEVEL, ROGUE_SUBCLASS_LEVEL
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from ....conditions import Condition
-from ....traits.base import Trait
 from ...common import _de
 from ..features import RogueFeatures
+from ....conditions import Condition
+from ....traits.base import Trait
 
 #: Niveles de activación de los rasgos.
 FAST_HANDS_LEVEL = 3
@@ -63,12 +61,11 @@ class ThiefFeatures(Trait):
         """Instancia de Invisible creada por la acción Esconderse."""
         if self.owner is None:
             return None
-        instancias = getattr(getattr(self.owner, "conditions", None), "instances", None) or ()
+        instancias = getattr(getattr(self.owner, "conditions", None),
+                             "instances", None) or ()
         for instancia in instancias:
-            if (
-                getattr(instancia, "condition", None) is Condition.INVISIBLE
-                and getattr(instancia, "origen", None) == "hide"
-            ):
+            if (getattr(instancia, "condition", None) is Condition.INVISIBLE
+                    and getattr(instancia, "origen", None) == "hide"):
                 return instancia
         return None
 
@@ -87,24 +84,20 @@ class ThiefFeatures(Trait):
             return False
         cobertura = pick(rng, ["con cobertura", "sin cobertura"])
         if cobertura == "con cobertura":
-            _log_line(
-                ctx,
-                f"{self.owner.name} sigue invisible tras el ataque (Stealth Attack, con cobertura)",
-            )
+            _log_line(ctx, f"{self.owner.name} sigue invisible tras el "
+                           f"ataque (Stealth Attack, con cobertura)")
             return True
-        with contextlib.suppress(Exception):
+        try:
             self.owner.conditions.remove_instance(instancia)
-        _log_line(
-            ctx,
-            f"{self.owner.name} deja de estar invisible tras el "
-            f"ataque (Stealth Attack, sin cobertura)",
-        )
+        except Exception:
+            pass
+        _log_line(ctx, f"{self.owner.name} deja de estar invisible tras el "
+                       f"ataque (Stealth Attack, sin cobertura)")
         return True
 
 
-def apply_thief(
-    pj: Any, level: int | None = None, rng: random.Random | None = None
-) -> ThiefFeatures:
+def apply_thief(pj: Any, level: int | None = None,
+                rng: random.Random | None = None) -> ThiefFeatures:
     """Aplica Thief a un Pícaro de nivel >= 3."""
     _ = rng
     rogue = _de(pj, RogueFeatures)
@@ -113,7 +106,9 @@ def apply_thief(
     lvl = rogue.level if level is None else int(level)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(f"Thief requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Thief requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}."
+        )
     rasgo = ThiefFeatures(name="Thief", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)

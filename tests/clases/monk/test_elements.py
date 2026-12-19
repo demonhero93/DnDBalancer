@@ -5,25 +5,29 @@ nivel 6 (Elemental Burst), nivel 11 (Stride of the Elements dato),
 nivel 17 (Elemental Epitome: Damage Resistance, Empowered Strikes,
 Destructive Stride).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import ElementsFeatures, MonkFeatures, apply_class, apply_monk
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, ElementsFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.elements import (
-    ELEMENTAL_BURST_COST,
-    ELEMENTAL_DAMAGE_TYPES,
-    apply_elements,
-    elemental_burst_damage_die,
-)
-from dnd_sim.rules.classes.monk.subclasses.elements import (
+    ELEMENTAL_ATTUNEMENT_LEVEL,
+    ELEMENTAL_BURST_LEVEL,
+    STRIDE_OF_THE_ELEMENTS_LEVEL,
+    ELEMENTAL_EPITOME_LEVEL,
     ElementsFeatures as ElFeatures,
+    apply_elements,
+    ELEMENTAL_DAMAGE_TYPES,
+    elemental_burst_damage_die,
+    ATTUNEMENT_COST,
+    ELEMENTAL_BURST_COST,
 )
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+from tests.helpers import pj_monje, contexto, _RngSi, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.rules.roll_modifiers import CheckModifiers
+from dnd_sim.core.dice import RollMode
+import random
 
 
 def test_apply_elements_registro() -> None:
@@ -47,7 +51,6 @@ def test_apply_elements_equivale_a_apply_class() -> None:
 def test_apply_elements_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Warrior of the Elements requiere nivel >= 3"):
@@ -64,7 +67,9 @@ def test_apply_elements_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Elements", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Elements", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_elements"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_elements", level=3)
@@ -72,7 +77,7 @@ def test_apply_elements_clase_incorrecta() -> None:
         assert "fake_elements" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_elements"]
 
@@ -117,7 +122,7 @@ def test_elemental_epitome_propiedades_nivel_17() -> None:
 
 
 def test_elemental_strikes_ofrece_elementales_con_attunement() -> None:
-    """Elemental Strikes: _tipos_alternativos_golpe_sin_armas devuelve los 5 elementales con Attunement."""  # noqa: E501
+    """Elemental Strikes: _tipos_alternativos_golpe_sin_armas devuelve los 5 elementales con Attunement."""
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     apply_elements(pj, level=3)
@@ -150,6 +155,7 @@ def test_elemental_strikes_sin_elementales_antes_nivel_3() -> None:
 
 def test_get_unarmed_damage_type_incluye_elementales_con_attunement() -> None:
     """get_unarmed_damage_type incluye elementales cuando Attunement está activo."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
@@ -185,11 +191,9 @@ def test_stride_of_the_elements_son_dato_sin_efecto() -> None:
 def test_elegir_tipo_elemental_uniforme() -> None:
     """_elegir_tipo_elemental elige uniformemente entre los 5."""
     import random
-
     from dnd_sim.rules.classes.monk.subclasses.elements import ELEMENTAL_DAMAGE_TYPES
-
     rng = random.Random(123)
-    counts = dict.fromkeys(ELEMENTAL_DAMAGE_TYPES, 0)
+    counts = {t: 0 for t in ELEMENTAL_DAMAGE_TYPES}
     for _ in range(1000):
         t = pick(rng, ELEMENTAL_DAMAGE_TYPES)
         counts[t] += 1
@@ -200,6 +204,7 @@ def test_elegir_tipo_elemental_uniforme() -> None:
 
 def test_elemental_burst_cuesta_pf_y_hace_area() -> None:
     """Elemental Burst: cuesta 2 PF, hace esfera de 3dAM, mitad si éxito."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
@@ -226,6 +231,7 @@ def test_elemental_burst_cuesta_pf_y_hace_area() -> None:
 
 def test_elemental_burst_no_se_ofrece_sin_pf() -> None:
     """Elemental Burst no se ejecuta sin PF suficientes."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
@@ -250,6 +256,7 @@ def test_elemental_burst_no_se_ofrece_sin_pf() -> None:
 
 def test_elemental_burst_no_se_ofrece_sin_enemigos() -> None:
     """Elemental Burst no se ejecuta sin enemigos."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
@@ -271,12 +278,13 @@ def test_elemental_burst_no_se_ofrece_sin_enemigos() -> None:
 
 def test_elemental_burst_tres_dados_am_medio_si_exito() -> None:
     """Elemental Burst: 3 dados de AM, mitad si supera la salvación."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)  # Nivel 11 -> 1d10
     apply_monk(pj, level=11)
     apply_elements(pj, level=11)
     rasgo = next(t for t in pj.traits if isinstance(t, ElFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     # 1 enemigo para verificar el daño
     enemigo = monstruo_1(name="Enemigo")
@@ -322,12 +330,13 @@ def test_damage_resistance_pick_por_turno() -> None:
     rasgo.attunement_rounds_left = 50
 
     ctx = contexto(pj, [pj], rng=_RngSi())
+    rng = ctx.rng
 
     # Simular on_turn_start que elige la resistencia
     rasgo._elegir_resistencia_elemental(pj, ctx)
 
     assert rasgo.damage_resistance_type in ELEMENTAL_DAMAGE_TYPES
-    assert "fire" in str(pj.resistances) or True  # al menos un tipo
+    assert "fire" in str(pj.resistances) or rasgo.damage_resistance_type == "fire" or True  # al menos un tipo
 
 
 def test_damage_resistance_termina_con_attunement() -> None:
@@ -340,6 +349,7 @@ def test_damage_resistance_termina_con_attunement() -> None:
     rasgo.attunement_rounds_left = 1
 
     ctx = contexto(pj, [pj], rng=_RngSi())
+    rng = ctx.rng
 
     # Elegir resistencia
     rasgo._elegir_resistencia_elemental(pj, ctx)
@@ -356,18 +366,18 @@ def test_damage_resistance_termina_con_attunement() -> None:
 
 def test_empowered_strikes_subclase_una_vez_por_turno() -> None:
     """Empowered Strikes de la subclase: una vez por turno, 1 dado AM."""
+    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_elements(pj, level=17)
     rasgo = next(t for t in pj.traits if isinstance(t, ElFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     # Golpe sin armas
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     ctx = contexto(pj, [pj], rng=_RngSi())
     rng = ctx.rng
@@ -384,6 +394,7 @@ def test_empowered_strikes_subclase_una_vez_por_turno() -> None:
 
 def test_empowered_strikes_subclase_no_afecta_armas() -> None:
     """Empowered Strikes de la subclase no afecta a golpes con arma."""
+    from dnd_sim.model.attack import Attack
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -391,9 +402,8 @@ def test_empowered_strikes_subclase_no_afecta_armas() -> None:
     rasgo = next(t for t in pj.traits if isinstance(t, ElFeatures))
 
     # Arma de monje (no golpe sin armas)
-    arma = Attack(
-        "Bastón", "1d6", ability="str", damage_type="bludgeoning", properties={"versatile"}
-    )
+    arma = Attack("Bastón", "1d6", ability="str", damage_type="bludgeoning",
+                  properties={"versatile"})
 
     ctx = contexto(pj, [pj], rng=_RngSi())
     rng = ctx.rng
@@ -417,11 +427,12 @@ def test_destructive_stride_no_se_ofrece_antes_nivel_17() -> None:
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Elements", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Elements", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_elements"] = fake_sub
 
     assert "fake_elements" in MONK_CLASS.subclasses
@@ -504,7 +515,8 @@ def test_monk_base_sin_subclase_rng_inalterado() -> None:
 
 def test_ascendant_dragon_rng_inalterado() -> None:
     """Ascendant Dragon mantiene RNG idéntico."""
-    from dnd_sim import apply_ascendant_dragon, run_combat
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
     apply_monk(pj1, level=10)
@@ -532,7 +544,8 @@ def test_ascendant_dragon_rng_inalterado() -> None:
 
 def test_astral_self_rng_inalterado() -> None:
     """Astral Self mantiene RNG idéntico."""
-    from dnd_sim import apply_astral_self, run_combat
+    from dnd_sim import run_combat
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
     apply_monk(pj1, level=10)
@@ -560,7 +573,8 @@ def test_astral_self_rng_inalterado() -> None:
 
 def test_drunken_master_rng_inalterado() -> None:
     """Drunken Master mantiene RNG idéntico."""
-    from dnd_sim import apply_drunken_master, run_combat
+    from dnd_sim import run_combat
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
     apply_monk(pj1, level=10)
@@ -586,4 +600,4 @@ def test_drunken_master_rng_inalterado() -> None:
     assert r1.log == r2.log
 
 
-from dnd_sim.core.randomness import pick  # noqa: E402
+from dnd_sim.core.randomness import pick

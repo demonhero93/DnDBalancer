@@ -7,22 +7,17 @@ Escenario completo que ejercita todos los rasgos del Peace Domain:
 - Sanctuary, Warding Bond, Beacon of Hope, Aura of Purity
 - Potent Spellcasting (dato)
 """
-
 from __future__ import annotations
 
 import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    Combatant,
-    CombatContext,
-    PeaceFeatures,
-    PlayerCharacter,
-    TurnResources,
-    apply_cleric,
-    apply_peace,
+    PeaceFeatures, apply_peace, apply_cleric,
+    PlayerCharacter, Combatant, Attack, Abilities,
+    CombatContext, TurnResources,
 )
+from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.core.dice import roll_dice
 from dnd_sim.engine.combat import run_combat
 
 
@@ -38,16 +33,9 @@ def _pj_peace_17():
         attacks=[Attack("Maza", "1d6", "str", "melee", attack_bonus=9, damage_bonus=3)],
     )
     from dnd_sim.data.class_spells import load_class_spell_list
-
     lista_clerigo = load_class_spell_list("cleric", nivel_lanzador=17)
-    apply_cleric(
-        pj,
-        skills=("medicine", "insight"),
-        divine_order="protector",
-        blessed_strikes="potent_spellcasting",
-        level=17,
-        lista=lista_clerigo,
-    )
+    apply_cleric(pj, skills=("medicine", "insight"), divine_order="protector",
+                 blessed_strikes="potent_spellcasting", level=17, lista=lista_clerigo)
     apply_peace(pj, level=17, lista=lista_clerigo)
     return pj
 
@@ -61,9 +49,7 @@ def _enemigo_guerrero(nombre: str, hp: int = 90, ac: int = 14):
         abilities=Abilities(str=16, dex=12, con=14, int=10, wis=10, cha=10),
         attacks=[
             Attack("Espada larga", "1d10", "str", "melee", attack_bonus=7, damage_bonus=3),
-            Attack(
-                "Espada larga", "1d10", "str", "melee", attack_bonus=7, damage_bonus=3
-            ),  # Extra Attack
+            Attack("Espada larga", "1d10", "str", "melee", attack_bonus=7, damage_bonus=3),  # Extra Attack
         ],
         combatant_type="NPC",
     )
@@ -159,7 +145,6 @@ def test_peace_domain_nivel_17_escenario_completo():
     # 6. Aura of Purity (action, concentración) - reemplaza Beacon
     # Nota: solo una concentración a la vez; apply_concentration maneja esto
     from dnd_sim.rules.spells import apply_concentration
-
     apply_concentration(pj, ctx, 10)  # Aura of Purity
     rasgo.apply_aura_of_purity(ctx, rng)
     assert rasgo._aura_of_purity_active is True
@@ -169,14 +154,9 @@ def test_peace_domain_nivel_17_escenario_completo():
 
     # Emboldening Bond: 1d4 a ataques
     mods = SimpleNamespace(attack_bonus_sources=[], dice_bonus=None)
-
     class MockRng:
-        def randrange(self, n):
-            return n - 1
-
-        def randint(self, a, b):
-            return b
-
+        def randrange(self, n): return n - 1
+        def randint(self, a, b): return b
     rng_mock = MockRng()
     rasgo.grant_attack_modifiers_emboldening(mods, aliado1, enemigos[0], ctx, rng_mock)
     assert "Emboldening Bond" in mods.attack_bonus_sources

@@ -12,7 +12,6 @@ Tres mecánicas con una misma puerta de decisión:
   **Agarrar/Empujar** sustituyen un ataque dentro del bucle de ataques
   (:mod:`dnd_sim.model.actions`).
 """
-
 from __future__ import annotations
 
 from typing import Any
@@ -66,7 +65,9 @@ def hay_utilitaria_accion(actor: Any) -> bool:
     if not getattr(actor, "can_act", True):
         return False
     state = getattr(actor, "state", None)
-    return not (state is not None and getattr(state, "dodging", False))
+    if state is not None and getattr(state, "dodging", False):
+        return False
+    return True
 
 
 class DodgeAction(CombatAction):
@@ -140,7 +141,8 @@ def ataque_utilitario(actor: Any, ctx: Any, rng: Any, atk: Any = None) -> bool:
         return False
     if not hay_utilitaria_accion(actor):
         return False
-    if atk is not None and getattr(atk, "range_type", AttackRange.MELEE) is AttackRange.RANGED:
+    if (atk is not None
+            and getattr(atk, "range_type", AttackRange.MELEE) is AttackRange.RANGED):
         return False
     combatants = getattr(ctx, "combatants", None) or []
     objetivos = valid_targets(actor, ctx=ctx)
@@ -164,30 +166,27 @@ def ataque_utilitario(actor: Any, ctx: Any, rng: Any, atk: Any = None) -> bool:
 
     dc = 8 + actor.abilities.mod("str") + int(getattr(actor, "proficiency", 2))
     nombre = getattr(actor, "name", actor)
-    log_line(ctx, f"{nombre} intenta {tipo} a {getattr(objetivo, 'name', objetivo)}")
+    log_line(ctx, f"{nombre} intenta {tipo} a "
+                  f"{getattr(objetivo, 'name', objetivo)}")
     habilidad = pick(rng, ["str", "dex"])
     sr = saving_throw(objetivo, habilidad, dc, rng, magical=False, ctx=ctx)
     sr = registrar_resistencia(ctx, objetivo, sr)
     if sr.success:
-        log_line(ctx, f"  salvación {habilidad.upper()} {sr.total} vs CD {dc}: sin efecto")
+        log_line(ctx, f"  salvación {habilidad.upper()} {sr.total} vs CD {dc}: "
+                      f"sin efecto")
         return True
-    log_line(ctx, f"  falla la salvación {habilidad.upper()} ({sr.total} vs CD {dc})")
+    log_line(ctx, f"  falla la salvación {habilidad.upper()} "
+                  f"({sr.total} vs CD {dc})")
     if tipo == "agarrar":
         apply_condition(
-            objetivo,
-            Condition.GRAPPLED,
-            ctx,
-            source=actor,
-            escape=EscapeCheck(abilities=("str", "dex"), dc=dc, consumes_action=True),
-        )
+            objetivo, Condition.GRAPPLED, ctx, source=actor,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=dc,
+                               consumes_action=True))
     else:
         # Sin sistema de movimiento: ponerse en pie se modela como prueba
         # automática de FUE/DES CD 10 al inicio del turno (attempt_escapes).
         apply_condition(
-            objetivo,
-            Condition.PRONE,
-            ctx,
-            source=actor,
-            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-        )
+            objetivo, Condition.PRONE, ctx, source=actor,
+            escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                               consumes_action=False))
     return True

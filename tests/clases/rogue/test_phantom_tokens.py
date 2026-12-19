@@ -1,16 +1,17 @@
 """Tokens of the Departed (Phantom 9): trinkets y ventaja en CON."""
-
 from __future__ import annotations
 
 from unittest.mock import patch
 
-import dnd_sim.rules.classes.rogue.subclasses.phantom as phantom_mod
 from dnd_sim import Monster, apply_rogue
 from dnd_sim.core.classes.rogue import tokens_of_the_departed_max
 from dnd_sim.core.enums import DamageType
 from dnd_sim.rules.classes.rogue.subclasses import apply_phantom
 from dnd_sim.rules.damage import inflict_damage
 from dnd_sim.rules.roll_modifiers import save_modifiers
+
+import dnd_sim.rules.classes.rogue.subclasses.phantom as phantom_mod
+
 from helpers import RngExplota, RngMax, contexto, pj_picaro
 
 
@@ -18,7 +19,8 @@ def _preparar(level=9, enemigos=2):
     pj = pj_picaro(level=level)
     apply_rogue(pj, level=level)
     trait = apply_phantom(pj, level=level)
-    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12) for i in range(enemigos)]
+    rivales = [Monster(name=f"Rival{i}", max_hp=100, ac=12)
+               for i in range(enemigos)]
     ctx = contexto(pj, [pj, *rivales], seed=7)
     return pj, trait, rivales, ctx
 
@@ -73,7 +75,8 @@ def test_tokens_se_crea_al_morir_otra_criatura_por_dano():
     pj, trait, rivales, ctx = _preparar()
     caido = rivales[0]
     with patch.object(phantom_mod, "pick", lambda rng, opciones: "si"):
-        inflict_damage(caido, caido.hp, DamageType.SLASHING, source=pj, ctx=ctx, rng=ctx.rng)
+        inflict_damage(caido, caido.hp, DamageType.SLASHING,
+                       source=pj, ctx=ctx, rng=ctx.rng)
     assert caido.alive is False
     assert trait.trinkets == 1
 
@@ -95,9 +98,11 @@ def test_tokens_da_ventaja_en_salvaciones_de_constitucion():
 def test_tokens_no_da_ventaja_en_otras_salvaciones_ni_sin_trinket():
     pj, trait, _, ctx = _preparar()
     trait.trinkets = 1
-    assert "Tokens of the Departed" not in save_modifiers(pj, "dex", ctx=ctx).advantage_sources
+    assert "Tokens of the Departed" not in save_modifiers(
+        pj, "dex", ctx=ctx).advantage_sources
     trait.trinkets = 0
-    assert "Tokens of the Departed" not in save_modifiers(pj, "con", ctx=ctx).advantage_sources
+    assert "Tokens of the Departed" not in save_modifiers(
+        pj, "con", ctx=ctx).advantage_sources
 
 
 def test_tokens_ventaja_en_salvaciones_de_muerte_es_dato_sin_efecto():

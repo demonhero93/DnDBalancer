@@ -22,16 +22,16 @@ Duraciones reales encontradas: "for 1 minute" (51), "for 1 hour" (8),
 # TODO: el parser es frágil por naturaleza (texto libre). Si algún monstruo
 se clasifica mal, hay que añadir una excepción aquí.
 """
-
 from __future__ import annotations
 
 import re
 import warnings
 
-from ..rules.conditions import EXCLUDED_CONDITIONS, Condition, ConditionEffect
+from ..rules.conditions import Condition, ConditionEffect, EXCLUDED_CONDITIONS
 from ..rules.roll_modifiers import AttackRange
 from ..rules.saves import normalize_ability
 from .escape_parser import parse_escape
+
 
 # Condiciones del Enum y la palabra que las delata en el texto.
 CONDITION_KEYWORDS: dict[str, Condition] = {
@@ -192,7 +192,8 @@ def parse_range_type(desc: str, monster_name: str = "", action_name: str = "") -
     return AttackRange.MELEE
 
 
-def _warn_excluded_conditions(low: str, nombre: str, monster_name: str) -> None:
+def _warn_excluded_conditions(low: str, nombre: str,
+                              monster_name: str) -> None:
     """Avisa de las condiciones excluidas mencionadas (no se aplican)."""
     for clave, motivo in EXCLUDED_CONDITIONS.items():
         if re.search(rf"\b{re.escape(clave)}\b", low):
@@ -204,7 +205,8 @@ def _warn_excluded_conditions(low: str, nombre: str, monster_name: str) -> None:
             )
 
 
-def _warn_unknown_duration(condicion: Condition, nombre: str, monster_name: str) -> None:
+def _warn_unknown_duration(condicion: Condition, nombre: str,
+                           monster_name: str) -> None:
     warnings.warn(
         f"Duración no reconocida en la condición {condicion.value!r} de la "
         f"acción {nombre!r} de {monster_name!r}: no se aplica. "
@@ -213,15 +215,10 @@ def _warn_unknown_duration(condicion: Condition, nombre: str, monster_name: str)
     )
 
 
-def _save_condition_effects(
-    desc: str,
-    nombre: str,
-    monster_name: str,
-    dc_info: dict | None,
-    escape,
-    allow_extra_patterns: bool,
-    aplicadas: set[Condition],
-) -> list[ConditionEffect]:
+def _save_condition_effects(desc: str, nombre: str, monster_name: str,
+                            dc_info: dict | None, escape,
+                            allow_extra_patterns: bool,
+                            aplicadas: set[Condition]) -> list[ConditionEffect]:
     """(a) Condiciones ligadas a un fallo de salvación."""
     efectos: list[ConditionEffect] = []
     patrones = [SAVE_OR_CONDITION_RE]
@@ -255,28 +252,21 @@ def _save_condition_effects(
                 _warn_unknown_duration(condicion, nombre, monster_name)
                 continue
 
-            efectos.append(
-                ConditionEffect(
-                    condition=condicion,
-                    save_ability=ability,
-                    dc=dc,
-                    duration_rounds=rondas,
-                    repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
-                    escape=escape,
-                )
-            )
+            efectos.append(ConditionEffect(
+                condition=condicion,
+                save_ability=ability,
+                dc=dc,
+                duration_rounds=rondas,
+                repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
+                escape=escape,
+            ))
             aplicadas.add(condicion)
     return efectos
 
 
-def _failure_condition_effects(
-    desc: str,
-    nombre: str,
-    monster_name: str,
-    dc_info: dict | None,
-    escape,
-    aplicadas: set[Condition],
-) -> list[ConditionEffect]:
+def _failure_condition_effects(desc: str, nombre: str, monster_name: str,
+                               dc_info: dict | None, escape,
+                               aplicadas: set[Condition]) -> list[ConditionEffect]:
     """(a2) Texto 2024: condición tras «Failure:», con CD en la frase o campo."""
     efectos: list[ConditionEffect] = []
     for match in FAILURE_CONDITION_RE.finditer(desc):
@@ -298,23 +288,20 @@ def _failure_condition_effects(
         if not reconocida:
             _warn_unknown_duration(condicion, nombre, monster_name)
             continue
-        efectos.append(
-            ConditionEffect(
-                condition=condicion,
-                save_ability=ability,
-                dc=dc,
-                duration_rounds=rondas,
-                repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
-                escape=escape,
-            )
-        )
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=ability,
+            dc=dc,
+            duration_rounds=rondas,
+            repeat_save=bool(REPEAT_SAVE_RE.search(desc)),
+            escape=escape,
+        ))
         aplicadas.add(condicion)
     return efectos
 
 
-def _escape_condition_effects(
-    low: str, desc: str, escape, aplicadas: set[Condition]
-) -> list[ConditionEffect]:
+def _escape_condition_effects(low: str, desc: str, escape,
+                              aplicadas: set[Condition]) -> list[ConditionEffect]:
     """(b) Condiciones sin salvación pero con prueba de escape."""
     efectos: list[ConditionEffect] = []
     if escape is None:
@@ -329,21 +316,20 @@ def _escape_condition_effects(
         # Duración: si el texto no la da, el estado dura hasta que se
         # libere (o hasta el fin del combate).
         rondas, _ = _duration_rounds(desc)
-        efectos.append(
-            ConditionEffect(
-                condition=condicion,
-                save_ability=None,
-                dc=0,
-                duration_rounds=rondas,
-                repeat_save=False,
-                escape=escape,
-            )
-        )
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=None,
+            dc=0,
+            duration_rounds=rondas,
+            repeat_save=False,
+            escape=escape,
+        ))
         aplicadas.add(condicion)
     return efectos
 
 
-def _auto_condition_effects(desc: str, escape, aplicadas: set[Condition]) -> list[ConditionEffect]:
+def _auto_condition_effects(desc: str, escape,
+                            aplicadas: set[Condition]) -> list[ConditionEffect]:
     """(b2) Texto 2024: «it has the <cond> condition» sin salvación."""
     efectos: list[ConditionEffect] = []
     for match in AUTO_CONDITION_RE.finditer(desc):
@@ -353,23 +339,20 @@ def _auto_condition_effects(desc: str, escape, aplicadas: set[Condition]) -> lis
             continue
         if keyword in EXCLUDED_CONDITIONS:
             continue  # ya avisado en el paso 1
-        efectos.append(
-            ConditionEffect(
-                condition=condicion,
-                save_ability=None,
-                dc=0,
-                duration_rounds=KNOCKED_PRONE_ROUNDS,
-                repeat_save=False,
-                escape=escape,
-            )
-        )
+        efectos.append(ConditionEffect(
+            condition=condicion,
+            save_ability=None,
+            dc=0,
+            duration_rounds=KNOCKED_PRONE_ROUNDS,
+            repeat_save=False,
+            escape=escape,
+        ))
         aplicadas.add(condicion)
     return efectos
 
 
-def _warn_unmodelled_conditions(
-    low: str, nombre: str, monster_name: str, aplicadas: set[Condition]
-) -> None:
+def _warn_unmodelled_conditions(low: str, nombre: str, monster_name: str,
+                                aplicadas: set[Condition]) -> None:
     """(c) Condiciones mencionadas sin salida posible: aviso y no se aplican."""
     for clave, condicion in CONDITION_KEYWORDS.items():
         if condicion in aplicadas:
@@ -386,12 +369,9 @@ def _warn_unmodelled_conditions(
         )
 
 
-def parse_condition_effects(
-    action: dict,
-    monster_name: str = "",
-    dc_info: dict | None = None,
-    allow_extra_patterns: bool = False,
-) -> list[ConditionEffect]:
+def parse_condition_effects(action: dict, monster_name: str = "",
+                            dc_info: dict | None = None,
+                            allow_extra_patterns: bool = False) -> list[ConditionEffect]:
     """Efectos de condición de una acción de la API.
 
     Dos casos:
@@ -430,14 +410,15 @@ def parse_condition_effects(
 
     # (a) Condiciones ligadas a un fallo de salvación.
     efectos += _save_condition_effects(
-        desc, nombre, monster_name, dc_info, escape, allow_extra_patterns, aplicadas
-    )
+        desc, nombre, monster_name, dc_info, escape, allow_extra_patterns,
+        aplicadas)
 
     # (a2) Texto 2024: «Constitution Saving Throw: DC 10. Failure: The
     # target has the Paralyzed condition ...» (ghoul Claw, giant-spider
     # Web). La CD sale del campo `dc` o de la frase; la condición, de la
     # cláusula «Failure:».
-    efectos += _failure_condition_effects(desc, nombre, monster_name, dc_info, escape, aplicadas)
+    efectos += _failure_condition_effects(
+        desc, nombre, monster_name, dc_info, escape, aplicadas)
 
     # (b) Condiciones sin salvación pero con prueba de escape.
     efectos += _escape_condition_effects(low, desc, escape, aplicadas)
@@ -455,12 +436,11 @@ def parse_condition_effects(
 def has_condition_text(action: dict) -> bool:
     """¿El texto de la acción menciona alguna condición del Enum?"""
     low = str(action.get("desc") or "").lower()
-    return any(re.search(rf"\b{re.escape(clave)}\b", low) for clave in CONDITION_KEYWORDS)
+    return any(re.search(rf"\b{re.escape(clave)}\b", low)
+               for clave in CONDITION_KEYWORDS)
 
 
 __all__ = [
-    "CONDITION_KEYWORDS",
-    "parse_condition_effects",
-    "parse_range_type",
+    "CONDITION_KEYWORDS", "parse_condition_effects", "parse_range_type",
     "has_condition_text",
 ]

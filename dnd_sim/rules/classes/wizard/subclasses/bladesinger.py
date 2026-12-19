@@ -17,16 +17,22 @@ Diferencias TCE vs PHB 2024:
 - Extra Attack + cantrip: TCE dice "in place of one of those attacks"; PHB 2024
   War Magic EK permite sustituir ataque por truco (similar).
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
+from .....core.classes import ABJURATION_SCHOOL_SPELLS  # reuso tabla genérica
+from ....spells import hechizo_soportado
 from ....spells.caster import SpellSlots
 from ....traits.base import Trait
-from ..features import WizardFeatures, _encadenar_hook
+from ....conditions import Condition, apply_condition
+from ..features import WizardFeatures, _añadir_hechizos_escuela, _encadenar_hook
+from ...common import _de, _es_aliado_vivo
+
 
 # Bladesong se trackea manualmente en el trait (no usa ConditionTracker)
 # porque no es una condición estándar de D&D 5e.
@@ -85,7 +91,11 @@ class BladesingerFeatures(Trait):
             return False
         if actor is not self.owner:
             return False
-        return rng is not None
+        if rng is None:
+            return False
+        # Condiciones de fin: armadura media/pesada, escudo, dos manos
+        # Opción 3: no modelamos armadura/escudo en combatiente → skip
+        return True
 
     def start_bladesong(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
         """Inicia Bladesong: activa buffs por 10 rounds."""
@@ -99,12 +109,9 @@ class BladesingerFeatures(Trait):
         int_mod = actor.abilities.mod("int") if hasattr(actor, "abilities") else 0
         bonus = max(1, int_mod)
 
-        _log_line(
-            ctx,
-            f"{actor.name} inicia Bladesong (+{bonus} AC, +10 ft, "
-            f"adv Acrobatics, +{bonus} Con saves concentración, "
-            f"usos {self.bladesong_uses_current}/{self.bladesong_uses_max})",
-        )
+        _log_line(ctx, f"{actor.name} inicia Bladesong (+{bonus} AC, +10 ft, "
+                       f"adv Acrobatics, +{bonus} Con saves concentración, "
+                       f"usos {self.bladesong_uses_current}/{self.bladesong_uses_max})")
         return True
 
     def end_bladesong(self, actor: Any, ctx: Any = None) -> None:
@@ -122,11 +129,7 @@ class BladesingerFeatures(Trait):
         """Bonus a AC = INT mod (mín +1)."""
         if not self.bladesong_active:
             return 0
-        int_mod = (
-            self.owner.abilities.mod("int")
-            if self.owner and hasattr(self.owner, "abilities")
-            else 0
-        )
+        int_mod = self.owner.abilities.mod("int") if self.owner and hasattr(self.owner, "abilities") else 0
         return max(1, int_mod)
 
     def get_bladesong_speed_bonus(self) -> int:
@@ -144,7 +147,9 @@ class BladesingerFeatures(Trait):
             return False
         # Acrobatics = Dex check → advantage
         # Concentration = Con save → advantage (manejado en chequeo_concentracion_al_danio)
-        return bool(save_type == "dex" or save_type == "con")
+        if save_type == "dex" or save_type == "con":
+            return True
+        return False
 
     def grant_ability_check_bonus(self, actor: Any, ability: str, ctx: Any = None) -> int:
         """Hook: Bladesong advantage en Acrobatics (Dex)."""
@@ -158,9 +163,10 @@ class BladesingerFeatures(Trait):
 
     def can_extra_attack_cantrip(self, actor: Any, ctx: Any = None, rng: Any = None) -> bool:
         """True si puede usar Extra Attack con truco (nivel 6+)."""
-        return (
-            self.level >= 6 and actor is self.owner and rng is not None and self.bladesong_active
-        )  # Requiere Bladesong activo por flavour
+        return (self.level >= 6
+                and actor is self.owner
+                and rng is not None
+                and self.bladesong_active)  # Requiere Bladesong activo por flavour
 
     # --- Song of Defense (nivel 10) ---
 
@@ -181,11 +187,12 @@ class BladesingerFeatures(Trait):
         if not caster:
             return False
         slots: SpellSlots = caster.slots
-        return any(current > 0 for i, current in enumerate(slots.actuales))
+        for i, current in enumerate(slots.actuales):
+            if current > 0:
+                return True
+        return False
 
-    def apply_song_of_defense(
-        self, target: Any, damage: int, ctx: Any = None, rng: Any = None
-    ) -> int:
+    def apply_song_of_defense(self, target: Any, damage: int, ctx: Any = None, rng: Any = None) -> int:
         """Reduce daño 5×nivel slot gastado. Retorna daño reducido."""
         if not self.can_song_of_defense(target, ctx, rng):
             return damage
@@ -203,18 +210,14 @@ class BladesingerFeatures(Trait):
                 reduction = 5 * slot_level
                 reduced = max(0, damage - reduction)
                 self.song_of_defense_used_this_turn = True
-                _log_line(
-                    ctx,
-                    f"{self.owner.name} Song of Defense: gasta slot nivel {slot_level}, "
-                    f"reduce daño {damage}→{reduced} (-{reduction})",
-                )
+                _log_line(ctx, f"{self.owner.name} Song of Defense: gasta slot nivel {slot_level}, "
+                               f"reduce daño {damage}→{reduced} (-{reduction})")
                 return reduced
 
         return damage
 
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any,
+                               source: Any, ctx: Any = None) -> int | None:
         """Hook: Song of Defense reduce daño."""
         if self.level >= 10 and self.bladesong_active:
             reduced = self.apply_song_of_defense(target, amount, ctx, getattr(ctx, "rng", None))
@@ -228,22 +231,12 @@ class BladesingerFeatures(Trait):
         """Song of Victory: +INT mod (mín +1) a daño arma cuerpo a cuerpo."""
         if self.level < 14 or not self.bladesong_active:
             return 0
-        int_mod = (
-            self.owner.abilities.mod("int")
-            if self.owner and hasattr(self.owner, "abilities")
-            else 0
-        )
+        int_mod = self.owner.abilities.mod("int") if self.owner and hasattr(self.owner, "abilities") else 0
         return max(1, int_mod)
 
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int | None = None,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
         """Song of Victory: añade daño a ataques de arma cuerpo a cuerpo."""
         if self.level < 14 or not self.bladesong_active:
             return
@@ -259,15 +252,12 @@ class BladesingerFeatures(Trait):
         bonus = self.get_song_of_victory_bonus()
         if bonus > 0:
             # Añadir daño extra del mismo tipo
-            from dnd_sim.core.enums import parse_damage_type
-            from dnd_sim.rules.damage import inflict_damage
-
+            from ...damage import inflict_damage
+            from ....core.enums import DamageType, parse_damage_type
             dt = getattr(atk, "damage_type", "slashing")
             if isinstance(dt, str):
                 dt = parse_damage_type(dt)
-            inflict_damage(
-                target, bonus, dt, source=attacker, ctx=ctx, rng=getattr(ctx, "rng", None)
-            )
+            inflict_damage(target, bonus, dt, source=attacker, ctx=ctx, rng=getattr(ctx, "rng", None))
             _log_line(ctx, f"{attacker.name} Song of Victory: +{bonus} daño (INT)")
 
 
@@ -277,6 +267,8 @@ def apply_bladesinger(pj, level=None, lista=None, performance: bool = False) -> 
     Parámetros:
     - ``performance``: si True, concede proficiencia en Performance (validada).
     """
+    from ..features import WIZARD_SKILLS
+    from ....spells import aplicar_lanzamiento
     from . import BladesingerFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
@@ -301,14 +293,12 @@ def apply_bladesinger(pj, level=None, lista=None, performance: bool = False) -> 
     if performance:
         # Validar y añadir Performance
         from dnd_sim.core.skills import normalize_skill
-
         perf = normalize_skill("performance")
         pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | {perf}
         _log_line(None, f"{pj.name} Bladesinger: gana proficiencia en Performance")
 
     # Bladesong uses = PB
     from dnd_sim.core.shared import proficiency_bonus
-
     domain.bladesong_uses_max = proficiency_bonus(lvl)
     domain.bladesong_uses_current = domain.bladesong_uses_max
 

@@ -1,42 +1,30 @@
-"""Tests de la clase bárbaro (PHB 2024, sin subclases)."""
-
+﻿"""Tests de la clase bárbaro (PHB 2024, sin subclases)."""
 from __future__ import annotations
 
 import json
 import random
-from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
+from functools import partial
+
 from dnd_sim import (
-    Attack,
-    AttackModifiers,
-    BarbarianFeatures,
-    CheckModifiers,
-    ExtendRageAction,
-    RageAction,
-    RollMode,
-    SaveModifiers,
-    ability_check,
-    apply_barbarian,
-    rage_damage,
-    rage_uses,
-    saving_throw,
+    Attack, AttackModifiers, BarbarianFeatures, CheckModifiers,
+    ExtendRageAction, RageAction, RollMode, SaveModifiers,
+    ability_check, apply_barbarian, rage_damage, rage_uses, saving_throw,
     skill_check,
 )
 from dnd_sim.core.classes import (
-    BARBARIAN_FEATURES,
-    extra_attacks_for,
+    BARBARIAN_FEATURES, extra_attacks_for,
 )
 from dnd_sim.rules.classes.barbarian import features as barb_mod
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
-from helpers import abilities_2 as _abilities  # noqa: E402
-from helpers import ctx_min as _ctx  # noqa: E402
-from helpers import pj  # noqa: E402
+from helpers import abilities_2 as _abilities, ctx_min as _ctx, pj
 
 _pj = partial(pj, "thor80_neutro", level=None)
 
@@ -50,9 +38,9 @@ def _trait(pj, level: int) -> BarbarianFeatures:
 
 # --- Tablas de clase ---------------------------------------------------------
 
-
 def test_rage_uses_tabla_phb():
-    casos = {1: 2, 2: 2, 3: 3, 5: 3, 6: 4, 11: 4, 12: 5, 16: 5, 17: 6, 20: 6}
+    casos = {1: 2, 2: 2, 3: 3, 5: 3, 6: 4, 11: 4, 12: 5, 16: 5,
+             17: 6, 20: 6}
     for nivel, esperado in casos.items():
         assert rage_uses(nivel) == esperado
 
@@ -71,7 +59,9 @@ def test_extra_attacks_desde_nivel_5():
 
 
 def test_features_de_clase_coinciden_con_la_api():
-    datos = json.loads((FIXTURES / "barbarian_levels.json").read_text(encoding="utf-8-sig"))
+    datos = json.loads(
+        (FIXTURES / "barbarian_levels.json").read_text(encoding="utf-8-sig")
+    )
     for entrada in datos:
         nivel = int(entrada["level"])
         esperadas = tuple(f["name"] for f in entrada["features"])
@@ -79,7 +69,6 @@ def test_features_de_clase_coinciden_con_la_api():
 
 
 # --- apply_barbarian ---------------------------------------------------------
-
 
 def test_apply_salvaciones_y_habilidades():
     pj = _pj(level=5)
@@ -117,7 +106,6 @@ def test_apply_sin_level_usa_nivel_1():
 
 def test_apply_extra_attack_sustituye_ataques_por_multiataque():
     from dnd_sim import AttackAction, MultiattackAction
-
     pj = _pj(level=5)
     assert any(isinstance(a, AttackAction) for a in pj.actions)
     apply_barbarian(pj)
@@ -131,7 +119,6 @@ def test_apply_extra_attack_sin_ataques_no_explota():
     pj = _pj(level=5, attacks=[])
     apply_barbarian(pj)  # no lanza
     from dnd_sim import MultiattackAction
-
     assert not any(isinstance(a, MultiattackAction) for a in pj.actions)
 
 
@@ -154,7 +141,6 @@ def test_apply_anade_acciones_de_furia():
 
 # --- Maestría con Armas -------------------------------------------------------
 
-
 def test_maestria_del_bárbaro_elige_tres_armas():
     armas = [Attack(f"Arma {i}", "1d8", ability="str") for i in range(6)]
     pj = _pj(attacks=armas)
@@ -172,7 +158,8 @@ def test_maestria_del_bárbaro_marca_atk_mastery():
 
 
 def test_maestria_del_bárbaro_pool_pequeño_elige_todas():
-    armas = [Attack("Daga", "1d4", ability="str"), Attack("Maza", "1d6", ability="str")]
+    armas = [Attack("Daga", "1d4", ability="str"),
+             Attack("Maza", "1d6", ability="str")]
     pj = _pj(attacks=armas)
     trait = apply_barbarian(pj)
     assert sorted(trait.maestrias) == ["Daga", "Maza"]
@@ -187,7 +174,6 @@ def test_maestria_del_bárbaro_sin_armas_es_lista_vacía():
 
 
 # --- Furia: activación y usos ------------------------------------------------
-
 
 def test_rage_action_gasta_usos():
     pj = _pj(level=5)
@@ -239,10 +225,8 @@ def test_extend_rage_action_no_disponible_si_ya_se_extendio_sola():
 
 # --- Furia: efectos ----------------------------------------------------------
 
-
 def test_furia_resistencia_bps_y_no_fuego():
     from dnd_sim import inflict_damage
-
     pj = _pj(level=1)
     trait = _trait(pj, 1)
     trait.activate(round_=1)
@@ -255,7 +239,6 @@ def test_furia_resistencia_bps_y_no_fuego():
 
 def test_furia_sin_activa_no_resiste():
     from dnd_sim import inflict_damage
-
     pj = _pj(level=1)
     _trait(pj, 1)
     pj.hp = pj.max_hp
@@ -294,7 +277,6 @@ def test_furia_ventaja_en_pruebas_y_salvaciones_de_fue():
 
 # --- Duración y extensión ----------------------------------------------------
 
-
 def test_furia_termina_si_no_se_extendio():
     pj = _pj(level=1)
     trait = _trait(pj, 1)
@@ -329,11 +311,9 @@ def test_furia_se_extiende_sola_si_forzo_salvacion():
 
 
 def test_furia_termina_con_incapacitado():
-    actor = SimpleNamespace(
-        can_act=False,
-        name="Thor",
-        state=SimpleNamespace(attacked_this_turn=False, forced_save_this_turn=False),
-    )
+    actor = SimpleNamespace(can_act=False, name="Thor",
+                            state=SimpleNamespace(attacked_this_turn=False,
+                                                  forced_save_this_turn=False))
     pj = _pj(level=1)
     trait = _trait(pj, 1)
     trait.rage_active = True
@@ -363,22 +343,21 @@ def test_furia_persistente_termina_con_unconscious():
         def has(self, cond):
             return str(getattr(cond, "value", cond)) == "unconscious"
 
-    actor = SimpleNamespace(can_act=True, name="Thor", conditions=_Tracker(), state=pj.state)
+    actor = SimpleNamespace(can_act=True, name="Thor", conditions=_Tracker(),
+                            state=pj.state)
     trait.on_turn_start(actor)
     assert trait.rage_active is False
 
 
 # --- Reckless Attack ---------------------------------------------------------
 
-
 def test_reckless_da_ventaja_y_expone_al_bárbaro():
     pj = _pj(level=2, abilities=_abilities(str=16))
     trait = _trait(pj, 2)
     trait.reckless_probability = 1.0  # decisión forzada (sin azar)
     mods = AttackModifiers()
-    trait.modify_attack_modifiers(
-        mods, pj, _pj(), "melee", atk=Attack("Hacha", "1d12", ability="str")
-    )
+    trait.modify_attack_modifiers(mods, pj, _pj(), "melee",
+                                  atk=Attack("Hacha", "1d12", ability="str"))
     assert mods.mode == RollMode.ADVANTAGE
     assert trait.reckless_active is True
     assert pj.grants_advantage_to_attackers is True
@@ -389,7 +368,6 @@ def test_reckless_da_ventaja_y_expone_al_bárbaro():
 
 
 # --- Danger Sense -----------------------------------------------------------
-
 
 def test_danger_sense_da_ventaja_en_salvaciones_de_des():
     pj = _pj(level=2)
@@ -421,7 +399,6 @@ def test_danger_sense_no_funciona_incapacitado():
 
 # --- Relentless Rage (11) ----------------------------------------------------
 
-
 def _resultado(success: bool):
     return SimpleNamespace(success=success)
 
@@ -450,16 +427,17 @@ def test_relentless_rage_fallo_y_sin_furia(monkeypatch):
     trait = _trait(pj, 11)
     monkeypatch.setattr(barb_mod, "saving_throw", lambda *a, **k: _resultado(False))
     trait.rage_active = True
-    assert trait.on_reduced_to_zero_hp(pj, 80, ctx=_ctx(pj), rng=random.Random(1)) is None
+    assert trait.on_reduced_to_zero_hp(pj, 80, ctx=_ctx(pj),
+                                       rng=random.Random(1)) is None
     trait.rage_active = False
-    assert trait.on_reduced_to_zero_hp(pj, 80, ctx=_ctx(pj), rng=random.Random(1)) is None
+    assert trait.on_reduced_to_zero_hp(pj, 80, ctx=_ctx(pj),
+                                       rng=random.Random(1)) is None
     trait2 = _trait(_pj(level=10), 10)
     trait2.rage_active = True
     assert trait2.on_reduced_to_zero_hp(pj, 80, rng=random.Random(1)) is None
 
 
 # --- Brutal Strike (9) -------------------------------------------------------
-
 
 def test_brutal_strike_renuncia_a_la_ventaja_y_paga_1d10():
     pj = _pj(level=9, abilities=_abilities(str=16))
@@ -471,7 +449,8 @@ def test_brutal_strike_renuncia_a_la_ventaja_y_paga_1d10():
     assert mods.advantage_sources == []
     assert mods.mode == RollMode.NORMAL
     assert trait.brutal_pending is True
-    dmg = trait.extra_attack_damage(pj, _pj(), "melee", atk=atk, rng=random.Random(1))
+    dmg = trait.extra_attack_damage(pj, _pj(), "melee", atk=atk,
+                                    rng=random.Random(1))
     assert 1 <= dmg <= 10
     assert trait.brutal_pending is False
     mods2 = AttackModifiers()
@@ -487,7 +466,8 @@ def test_brutal_strike_2d10_desde_nivel_17():
     atk = Attack("Hacha", "1d12", ability="str")
     mods = AttackModifiers()
     trait.modify_attack_modifiers(mods, pj, _pj(), "melee", atk=atk)
-    dmg = trait.extra_attack_damage(pj, _pj(), "melee", atk=atk, rng=random.Random(1))
+    dmg = trait.extra_attack_damage(pj, _pj(), "melee", atk=atk,
+                                    rng=random.Random(1))
     assert 2 <= dmg <= 20
 
 
@@ -495,16 +475,14 @@ def test_brutal_strike_sin_fue_no_aplica():
     pj = _pj(level=9, abilities=_abilities(str=16, dex=16))
     trait = _trait(pj, 9)
     mods = AttackModifiers()
-    trait.modify_attack_modifiers(
-        mods, pj, _pj(), "melee", atk=Attack("Daga", "1d4", ability="dex")
-    )
+    trait.modify_attack_modifiers(mods, pj, _pj(), "melee",
+                                  atk=Attack("Daga", "1d4", ability="dex"))
     assert mods.advantage_sources == []
     assert trait.brutal_pending is False
     assert trait.reckless_active is False
 
 
 # --- Indomitable Might (18) ---------------------------------------------------
-
 
 def test_indomitable_might_usa_el_valor_de_fue():
     pj = _pj(level=18, abilities=_abilities(str=20))
@@ -524,7 +502,6 @@ def test_indomitable_might_usa_el_valor_de_fue():
 
 
 # --- Primal Knowledge (3) -----------------------------------------------------
-
 
 def test_primal_knowledge_tira_intimidacion_como_fue():
     pj = _pj(level=5, abilities=_abilities(str=16, cha=8))
@@ -554,7 +531,6 @@ def test_primal_knowledge_no_activa_sin_furia():
 
 
 # --- Reinicio -----------------------------------------------------------------
-
 
 def test_reset_limpia_el_estado():
     pj = _pj(level=5)

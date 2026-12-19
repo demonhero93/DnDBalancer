@@ -90,13 +90,14 @@ from .....core.classes.monk import monk_save_dc
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, apply_condition
-from ....damage import apply_damage_modifiers
 from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 TOUCH_OF_DEATH_LEVEL = 3
@@ -152,7 +153,8 @@ class LongDeathFeatures(Trait):
         return self.level >= TOUCH_OF_THE_LONG_DEATH_LEVEL
 
     # --- Touch of Death (nivel 3): PG temporales al matar cuerpo a cuerpo ---
-    def on_creature_death(self, victim: Any, source: Any, ctx: Any = None, rng: Any = None) -> None:
+    def on_creature_death(self, victim: Any, source: Any, ctx: Any = None,
+                          rng: Any = None) -> None:
         """Touch of Death: PG temporales al reducir a 0 PG a criatura a ≤5 ft.
 
         Se llama cuando una criatura cae a 0 PG (hook `on_creature_death`).
@@ -197,10 +199,8 @@ class LongDeathFeatures(Trait):
         new_temp = max(current_temp, temp_hp)
         self.owner.temp_hp = new_temp
 
-        _log_line(
-            ctx,
-            f"{self.owner.name} Touch of Death: gana {temp_hp} PG temporales (total: {new_temp})",
-        )
+        _log_line(ctx, f"{self.owner.name} Touch of Death: gana {temp_hp} "
+                       f"PG temporales (total: {new_temp})")
 
     # --- Hour of Reaping (nivel 6): acción, área 30 ft, salvación SAB, Frightened ---
     class HourOfReapingAction(CombatAction):
@@ -232,17 +232,14 @@ class LongDeathFeatures(Trait):
             if ctx is None:
                 return False
             from .....core.targeting import valid_targets
-
+            from ....conditions import Condition
             enemigos = valid_targets(actor, ctx=ctx)
-            elegibles = [
-                e
-                for e in enemigos
-                if getattr(e, "alive", True)
-                and not getattr(e, "blinded", False)
-                and not e.conditions.has(Condition.BLINDED)
-                and not e.conditions.has(Condition.FRIGHTENED)
-                and getattr(e, "frightened_by", None) != actor
-            ]
+            elegibles = [e for e in enemigos
+                         if getattr(e, "alive", True)
+                         and not getattr(e, "blinded", False)
+                         and not e.conditions.has(Condition.BLINDED)
+                         and not e.conditions.has(Condition.FRIGHTENED)
+                         and not getattr(e, "frightened_by", None) == actor]
             # El Monje no cuenta; los aliados no cuentan para ofrecer
             if not elegibles:
                 return False
@@ -266,7 +263,9 @@ class LongDeathFeatures(Trait):
                 return
 
             from .....core.targeting import valid_targets
+            from ....conditions import Condition
             from ....saves import registrar_resistencia, saving_throw
+            from ....area import AreaTargeting, select_area_targets
 
             rasgo.hour_of_reaping_used_this_turn = True
             dc = monk_save_dc(rasgo.level, actor.abilities.mod("wis"))
@@ -292,16 +291,12 @@ class LongDeathFeatures(Trait):
                     continue
                 pool.append(c)
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Hour of Reaping: {len(pool)} "
-                f"criaturas en área, salvación SAB CD {dc}",
-            )
+            _log_line(ctx, f"{actor.name} usa Hour of Reaping: {len(pool)} "
+                           f"criaturas en área, salvación SAB CD {dc}")
 
             for objetivo in pool:
-                if getattr(objetivo, "conditions", None) and objetivo.conditions.has(
-                    Condition.FRIGHTENED
-                ):
+                if getattr(objetivo, "conditions", None) and \
+                   objetivo.conditions.has(Condition.FRIGHTENED):
                     # Verificar si ya está asustado por ESTE dueño
                     # (simplificación: si ya está asustado, no se repite)
                     # Pero según reglas, si ya está asustado, el efecto no
@@ -313,11 +308,10 @@ class LongDeathFeatures(Trait):
                 # Inmunidad a Frightened (hook blocks_condition)
                 inmune = False
                 for rasgo_objetivo in getattr(objetivo, "traits", None) or []:
-                    if hasattr(
-                        rasgo_objetivo, "blocks_condition"
-                    ) and rasgo_objetivo.blocks_condition(Condition.FRIGHTENED, ctx):
-                        inmune = True
-                        break
+                    if hasattr(rasgo_objetivo, "blocks_condition"):
+                        if rasgo_objetivo.blocks_condition(Condition.FRIGHTENED, ctx):
+                            inmune = True
+                            break
                 if inmune:
                     _log_line(ctx, f"  {objetivo.name} inmune a Frightened")
                     continue
@@ -326,18 +320,17 @@ class LongDeathFeatures(Trait):
                 sr = registrar_resistencia(ctx, objetivo, sr)
                 if not sr.success:
                     apply_condition(
-                        objetivo,
-                        Condition.FRIGHTENED,
-                        ctx,
-                        source=actor,
-                        duration_rounds=1,  # hasta final del siguiente turno del dueño
+                        objetivo, Condition.FRIGHTENED, ctx, source=actor,
+                        duration_rounds=1  # hasta final del siguiente turno del dueño
                     )
-                    _log_line(ctx, f"  {objetivo.name} queda Aterrorizado (Hour of Reaping)")
+                    _log_line(ctx, f"  {objetivo.name} queda Aterrorizado "
+                                   f"(Hour of Reaping)")
                 else:
                     _log_line(ctx, f"  {objetivo.name} resiste el miedo")
 
     # --- Mastery of Death (nivel 11): 1 PF para quedarse a 1 PG ---
-    def survives_at_zero_hp(self, target: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def survives_at_zero_hp(self, target: Any, ctx: Any = None,
+                            rng: Any = None) -> bool:
         """Mastery of Death: al caer a 0 PG, gasta 1 PF para quedarse a 1 PG.
 
         Hook `survives_at_zero_hp` (patrón Relentless Rage, Undying Sentinel).
@@ -359,12 +352,9 @@ class LongDeathFeatures(Trait):
 
         self.mastery_of_death_used_this_turn = True
         monk.focus_points_current -= MASTERY_OF_DEATH_COST
-        _log_line(
-            ctx,
-            f"{self.owner.name} Mastery of Death: gasta 1 PF "
-            f"(PF restantes: {monk.focus_points_current}), "
-            f"queda a 1 PG",
-        )
+        _log_line(ctx, f"{self.owner.name} Mastery of Death: gasta 1 PF "
+                       f"(PF restantes: {monk.focus_points_current}), "
+                       f"queda a 1 PG")
         return True  # el motor deja al combatiente a 1 PG
 
     # --- Touch of the Long Death (nivel 17): acción, 1-10 PF, 2d10/PF necrótico ---
@@ -397,7 +387,6 @@ class LongDeathFeatures(Trait):
                 return False
             # Al menos un enemigo a ≤5 ft
             from .....core.targeting import valid_targets
-
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return False
@@ -424,7 +413,6 @@ class LongDeathFeatures(Trait):
                 return
 
             from .....core.targeting import valid_targets
-
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return
@@ -433,17 +421,17 @@ class LongDeathFeatures(Trait):
 
             # PF a gastar: 1 a min(10, PF disponibles)
             max_pf = min(TOUCH_OF_LONG_DEATH_MAX_PF, monk.focus_points_current)
-            pf_gastados = 1 if max_pf == 1 else pick(rng, range(1, max_pf + 1))
+            if max_pf == 1:
+                pf_gastados = 1
+            else:
+                pf_gastados = pick(rng, range(1, max_pf + 1))
 
             monk.focus_points_current -= pf_gastados
             rasgo.touch_of_long_death_used_this_turn = True
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Touch of the Long Death en "
-                f"{objetivo.name}: gasta {pf_gastados} PF "
-                f"(PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{actor.name} usa Touch of the Long Death en "
+                           f"{objetivo.name}: gasta {pf_gastados} PF "
+                           f"(PF restantes: {monk.focus_points_current})")
 
             dc = monk_save_dc(rasgo.level, actor.abilities.mod("wis"))
             # 2d10 por PF gastado
@@ -452,8 +440,10 @@ class LongDeathFeatures(Trait):
                 daño_total += int(roll_dice("2d10", rng))
 
             dc = monk_save_dc(rasgo.level, actor.abilities.mod("wis"))
-            _log_line(ctx, f"  Salvación CON CD {dc} ({daño_total} necrótico, mitad si éxito)")
+            _log_line(ctx, f"  Salvación CON CD {dc} ({daño_total} necrótico, "
+                           f"mitad si éxito)")
 
+            from ....saves import registrar_resistencia, saving_throw
             sr = saving_throw(objetivo, "con", dc, rng)
             sr = registrar_resistencia(ctx, objetivo, sr)
 
@@ -465,18 +455,14 @@ class LongDeathFeatures(Trait):
                 tag = "fallo"
 
             from .....core.enums import parse_damage_type
-
             dt = parse_damage_type("necrotic")
             daño_final = apply_damage_modifiers(daño_final, dt, objetivo)
 
-            _log_line(
-                ctx,
-                f"  {objetivo.name} {tag}: daño {daño_total} -> {daño_final} (tras resistencias)",
-            )
+            _log_line(ctx, f"  {objetivo.name} {tag}: daño {daño_total} "
+                           f"-> {daño_final} (tras resistencias)")
 
             if daño_final > 0:
                 from ....damage import inflict_damage
-
                 inflict_damage(objetivo, daño_final, dt, source=actor, ctx=ctx, rng=rng)
 
             # Si el objetivo cae a 0 PG, Touch of Death se activa (regla b)
@@ -490,7 +476,8 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_long_death(pj: Any, level: int | None = None, rng: Any = None) -> LongDeathFeatures:
+def apply_long_death(pj: Any, level: int | None = None,
+                     rng: Any = None) -> LongDeathFeatures:
     """Aplica Way of the Long Death a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -504,7 +491,10 @@ def apply_long_death(pj: Any, level: int | None = None, rng: Any = None) -> Long
     lvl = monk.level if level is None else int(level)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < TOUCH_OF_DEATH_LEVEL:
-        raise ValueError(f"Long Death requiere nivel >= {TOUCH_OF_DEATH_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Long Death requiere nivel >= {TOUCH_OF_DEATH_LEVEL}: "
+            f"llegó {lvl}."
+        )
     rasgo = LongDeathFeatures(name="Long Death", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)

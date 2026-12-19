@@ -7,19 +7,19 @@ Rasgos:
 - Nivel 14: Controlled Chaos: Roll 2d20 en surge, elige
 - Nivel 18: Spell Bombardment: Re-roll max damage die, suma
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.sorcerer import WILD_MAGIC_SURGE_D100
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
+from ....conditions import Condition, apply_condition
 from ...common import _de
-from ..features import SorcererFeatures
+from ..features import SorcererFeatures, _añadir_hechizos_origen
+from .....core.classes.sorcerer import WILD_MAGIC_SURGE_D100, WILD_MAGIC_SURGE_TABLE
 
 
 @dataclass
@@ -76,10 +76,7 @@ class WildMagicFeatures(Trait):
             # Elegir el "mejor" (heurística: evitar efectos negativos graves)
             # Para simplicidad, elegimos al azar entre los dos
             surge_roll = pick(rng, (roll1, roll2))
-            _log_line(
-                ctx,
-                f"{actor.name} Wild Magic Surge (Controlled Chaos): {roll1}/{roll2} -> elige {surge_roll}",  # noqa: E501
-            )
+            _log_line(ctx, f"{actor.name} Wild Magic Surge (Controlled Chaos): {roll1}/{roll2} -> elige {surge_roll}")
         else:
             surge_roll = roll_dice("1d100", rng)
 
@@ -96,7 +93,7 @@ class WildMagicFeatures(Trait):
 
     def apply_surge_effect(self, actor: Any, ctx: Any, rng: Any, surge_result: dict) -> None:
         """Aplica el efecto del surge (simplificado: logging + efectos básicos)."""
-        surge_result["effect"]
+        effect = surge_result["effect"]
         # Aquí se implementarían los efectos reales
         # Para efectos complejos (fireball, confusion, etc.) se delegaría al spell system
         # Esta versión solo loggea; efectos completos requieren integración con spellcasting
@@ -113,9 +110,7 @@ class WildMagicFeatures(Trait):
         return True
 
     # --- Bend Luck (nivel 6) ---
-    def use_bend_luck(
-        self, actor: Any, target: Any, ctx: Any, rng: Any, roll_type: str
-    ) -> int | None:
+    def use_bend_luck(self, actor: Any, target: Any, ctx: Any, rng: Any, roll_type: str) -> int | None:
         """Gasta 1 pt hechicería → 1d4 bonus/penalty a attack/check/save."""
         rasgo = _de(actor, SorcererFeatures)
         if rasgo is None or rasgo.sorcery_points_current < 1:
@@ -130,9 +125,7 @@ class WildMagicFeatures(Trait):
         return None
 
     # --- Spell Bombardment (nivel 18) ---
-    def spell_bombardment_reroll(
-        self, actor: Any, damage_dice: list[str], ctx: Any, rng: Any
-    ) -> list[str]:
+    def spell_bombardment_reroll(self, actor: Any, damage_dice: list[str], ctx: Any, rng: Any) -> list[str]:
         """Re-roll max damage die una vez, suma."""
         if not self.spell_bombardment:
             return damage_dice
@@ -157,7 +150,7 @@ def _rasgo(actor: Any) -> WildMagicFeatures | None:
 
 def apply_wild_magic(pj, level=None, rng=None, origin_spells=()) -> WildMagicFeatures:
     """Aplica Wild Magic al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures
+    from ..features import SorcererFeatures, _añadir_hechizos_origen
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3

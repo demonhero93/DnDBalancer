@@ -13,31 +13,32 @@ Cubre:
 from __future__ import annotations
 
 import pytest
-from dnd_sim.core.abilities import Abilities
+
 from dnd_sim.core.classes import TWILIGHT_DOMAIN_SPELLS
-from dnd_sim.model.attack import Attack
-from dnd_sim.model.combatant import Combatant
-from dnd_sim.rules.classes.cleric.actions import ChannelDivinityAction
 from dnd_sim.rules.classes.cleric.subclasses.twilight import (
     TwilightFeatures,
     apply_twilight,
 )
+from dnd_sim.rules.classes.cleric.features import apply_cleric
+from dnd_sim.model.combatant import Combatant
+from dnd_sim.core.abilities import Abilities
+from dnd_sim.core.dice import roll_dice
+from dnd_sim.model.attack import Attack
+from dnd_sim.rules.classes.cleric.actions import ChannelDivinityAction
 from tests.helpers import contexto, pj_clerigo
+
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
-
 def _pj_twilight(level: int = 3, **kwargs):
     """Crea un PJ Clérigo con Twilight Domain."""
     from dnd_sim.data.class_spells import load_class_spell_list
-
     pj = pj_clerigo(level=level)
     lista_clerigo = load_class_spell_list("cleric", nivel_lanzador=level)
     # Añadir hechizos de dominio que no están en la lista de clérigo
     from dnd_sim.core.classes import TWILIGHT_DOMAIN_SPELLS
-
     domain_indices = set()
     for clvl, spells in TWILIGHT_DOMAIN_SPELLS.items():
         if clvl <= level:
@@ -46,7 +47,6 @@ def _pj_twilight(level: int = 3, **kwargs):
     from dnd_sim.data.class_spells import load_class_spell_list as load_spell
     from dnd_sim.data.spell_parser import parse_spell
     from dnd_sim.rules.spells import Spellcasting
-
     sc = Spellcasting(ability="wis", save_dc=13, attack_bonus=5, level=level)
     for idx in domain_indices:
         try:
@@ -97,23 +97,19 @@ def _get_twilight_trait(pj):
 
 def _get_cleric_features(pj):
     """Obtiene el rasgo ClericFeatures del PJ."""
-    return next(t for t in pj.traits if t.__class__.__name__ == "ClericFeatures")
+    return next(t for t in pj.traits if t.__class__.__name__ == 'ClericFeatures')
 
 
 # ---------------------------------------------------------------------------
 # 1) Tabla TWILIGHT_DOMAIN_SPELLS
 # ---------------------------------------------------------------------------
 
-
-@pytest.mark.parametrize(
-    "level,esperado",
-    [
-        (3, ["faerie-fire", "sleep"]),
-        (5, ["moonbeam", "see-invisibility"]),
-        (7, ["aura-of-vitality", "leomunds-tiny-hut"]),
-        (9, ["aura-of-life", "greater-invisibility"]),
-    ],
-)
+@pytest.mark.parametrize("level,esperado", [
+    (3, ["faerie-fire", "sleep"]),
+    (5, ["moonbeam", "see-invisibility"]),
+    (7, ["aura-of-vitality", "leomunds-tiny-hut"]),
+    (9, ["aura-of-life", "greater-invisibility"]),
+])
 def test_twilight_domain_spells_tabla(level, esperado):
     """La tabla de hechizos de dominio coincide con TCoE 2021."""
     assert TWILIGHT_DOMAIN_SPELLS[level] == esperado
@@ -122,7 +118,6 @@ def test_twilight_domain_spells_tabla(level, esperado):
 # ---------------------------------------------------------------------------
 # 2) Twilight Sanctuary (Canalizar Divinidad, nivel 2)
 # ---------------------------------------------------------------------------
-
 
 def test_twilight_sanctuary_sin_usos_cd_no_se_ofrece():
     """Sin usos de Canalizar Divinidad, Twilight Sanctuary no se ofrece."""
@@ -173,6 +168,7 @@ def test_twilight_sanctuary_pg_temporales_no_se_acumulan():
     ctx = contexto(pj, [pj])
     # Primera activación
     rasgo.apply_twilight_sanctuary(ctx, ctx.rng)
+    primer_valor = pj.temp_hp
 
     # Simular segunda activación (forzando un valor menor)
     pj.temp_hp = 1
@@ -264,7 +260,6 @@ def test_twilight_sanctuary_solo_nivel_2_o_superior():
 # 3) Improved Twilight Sanctuary (nivel 17): 2d6 en lugar de 1d6
 # ---------------------------------------------------------------------------
 
-
 def test_improved_twilight_sanctuary_nivel_17_usa_2d6():
     """Nivel 17+: Improved Twilight Sanctuary usa 2d6 + nivel."""
     pj = _pj_twilight(17)
@@ -285,7 +280,6 @@ def test_improved_twilight_sanctuary_nivel_16_no_tiene_mejora():
 # ---------------------------------------------------------------------------
 # 4) Steps of Night (nivel 6)
 # ---------------------------------------------------------------------------
-
 
 def test_steps_of_night_nivel_5_no_disponible():
     """Nivel 5: Steps of Night no disponible."""
@@ -395,7 +389,6 @@ def test_steps_of_night_gasta_uso_y_recarga_en_reset():
 # 5) Twilight Shroud (nivel 8): Ventaja en salvaciones en Sanctuary
 # ---------------------------------------------------------------------------
 
-
 def test_twilight_shroud_nivel_7_no_disponible():
     """Nivel 7: Twilight Shroud no disponible."""
     pj = _pj_twilight(7)
@@ -425,7 +418,6 @@ def test_twilight_shroud_da_ventaja_en_salvaciones():
 
     # Mock de mods
     from types import SimpleNamespace
-
     mods = SimpleNamespace(advantage_sources=[])
 
     # Verificar hook grant_save_modifiers_shroud
@@ -443,7 +435,6 @@ def test_twilight_shroud_solo_si_sanctuary_activo():
     # Sanctuary NO activo
     ctx = contexto(pj, [pj, aliado])
     from types import SimpleNamespace
-
     mods = SimpleNamespace(advantage_sources=[])
 
     rasgo.grant_save_modifiers_shroud(mods, aliado, "dex", None, ctx)
@@ -461,7 +452,6 @@ def test_twilight_shroud_no_afecta_enemigos():
     rasgo.apply_twilight_sanctuary(ctx, ctx.rng)
 
     from types import SimpleNamespace
-
     mods = SimpleNamespace(advantage_sources=[])
 
     rasgo.grant_save_modifiers_shroud(mods, enemigo, "dex", None, ctx)
@@ -472,7 +462,6 @@ def test_twilight_shroud_no_afecta_enemigos():
 # ---------------------------------------------------------------------------
 # 6) Divine Strike (nivel 8): 1d8 radiante una vez por turno
 # ---------------------------------------------------------------------------
-
 
 def test_divine_strike_nivel_7_no_disponible():
     """Nivel 7: Divine Strike no disponible."""
@@ -497,31 +486,24 @@ def test_divine_strike_anade_1d8_radiante():
     enemigo = _enemigo("Enemigo", 30, 12)
     rasgo = _get_twilight_trait(pj)
 
-    from dnd_sim.core.enums import parse_damage_type
+    from dnd_sim.core.enums import DamageType, parse_damage_type
     from dnd_sim.rules.damage import inflict_damage
 
     ctx = contexto(pj, [pj, enemigo])
-
     # Usar RNG controlado que siempre dice "si" a Divine Strike
     class MockRNG:
-        def choice(self, x):
-            return "si"
-
-        def randrange(self, n):
-            return 1 if n == 2 else 0
-
-        def randint(self, a, b):
-            return b  # max value for damage dice
-
+        def choice(self, x): return 'si'
+        def randrange(self, n): return 1 if n == 2 else 0
+        def randint(self, a, b): return b  # max value for damage dice
     rng_si = MockRNG()
 
     # Aplicar daño base primero (simulando que el ataque ya impactó)
+    hp_antes = enemigo.hp
     inflict_damage(enemigo, 10, parse_damage_type("slashing"), source=pj, ctx=ctx, rng=rng_si)
 
     # Luego el hook after_dealing_hit añade el daño extra de Divine Strike
-    rasgo.after_dealing_hit(
-        pj, enemigo, 10, parse_damage_type("slashing"), attack_type="melee", ctx=ctx, rng=rng_si
-    )
+    rasgo.after_dealing_hit(pj, enemigo, 10, parse_damage_type("slashing"),
+                           attack_type="melee", ctx=ctx, rng=rng_si)
 
     # Debe haber recibido daño base (10) + radiante extra (8 max) = 18 total
     # HP final < 30 - 18 = 12
@@ -534,36 +516,27 @@ def test_divine_strike_una_vez_por_turno():
     enemigo = _enemigo("Enemigo", 50, 12)
     rasgo = _get_twilight_trait(pj)
 
-    from dnd_sim.core.enums import parse_damage_type
+    from dnd_sim.core.enums import DamageType, parse_damage_type
     from dnd_sim.rules.damage import inflict_damage
 
     ctx = contexto(pj, [pj, enemigo])
-
     class MockRNG:
-        def choice(self, x):
-            return "si"
-
-        def randrange(self, n):
-            return 1 if n == 2 else 0
-
-        def randint(self, a, b):
-            return b
-
+        def choice(self, x): return 'si'
+        def randrange(self, n): return 1 if n == 2 else 0
+        def randint(self, a, b): return b
     rng_si = MockRNG()
 
     # Primera vez: aplica daño base + Divine Strike
     hp_antes = enemigo.hp
     inflict_damage(enemigo, 10, parse_damage_type("slashing"), source=pj, ctx=ctx, rng=rng_si)
-    rasgo.after_dealing_hit(
-        pj, enemigo, 10, parse_damage_type("slashing"), attack_type="melee", ctx=ctx, rng=rng_si
-    )
+    rasgo.after_dealing_hit(pj, enemigo, 10, parse_damage_type("slashing"),
+                           attack_type="melee", ctx=ctx, rng=rng_si)
     hp_despues_1 = enemigo.hp
 
     # Segunda vez en mismo turno: solo daño base (Divine Strike ya usado)
     inflict_damage(enemigo, 10, parse_damage_type("slashing"), source=pj, ctx=ctx, rng=rng_si)
-    rasgo.after_dealing_hit(
-        pj, enemigo, 10, parse_damage_type("slashing"), attack_type="melee", ctx=ctx, rng=rng_si
-    )
+    rasgo.after_dealing_hit(pj, enemigo, 10, parse_damage_type("slashing"),
+                           attack_type="melee", ctx=ctx, rng=rng_si)
     hp_despues_2 = enemigo.hp
 
     # Primera vez: 10 + 8 = 18 daño, segunda: solo 10
@@ -577,28 +550,20 @@ def test_divine_strike_se_resetea_en_on_turn_start():
     enemigo = _enemigo("Enemigo", 50, 12)
     rasgo = _get_twilight_trait(pj)
 
-    from dnd_sim.core.enums import parse_damage_type
+    from dnd_sim.core.enums import DamageType, parse_damage_type
     from dnd_sim.rules.damage import inflict_damage
 
     ctx = contexto(pj, [pj, enemigo])
-
     class MockRNG:
-        def choice(self, x):
-            return "si"
-
-        def randrange(self, n):
-            return 1 if n == 2 else 0
-
-        def randint(self, a, b):
-            return b
-
+        def choice(self, x): return 'si'
+        def randrange(self, n): return 1 if n == 2 else 0
+        def randint(self, a, b): return b
     rng_si = MockRNG()
 
     # Primera vez: aplica
     inflict_damage(enemigo, 10, parse_damage_type("slashing"), source=pj, ctx=ctx, rng=rng_si)
-    rasgo.after_dealing_hit(
-        pj, enemigo, 10, parse_damage_type("slashing"), attack_type="melee", ctx=ctx, rng=rng_si
-    )
+    rasgo.after_dealing_hit(pj, enemigo, 10, parse_damage_type("slashing"),
+                           attack_type="melee", ctx=ctx, rng=rng_si)
     assert rasgo._divine_strike_used_this_turn is True
 
     # Inicio de turno: se resetea
@@ -612,29 +577,21 @@ def test_divine_strike_solo_ataques_con_arma():
     enemigo = _enemigo("Enemigo", 30, 12)
     rasgo = _get_twilight_trait(pj)
 
-    from dnd_sim.core.enums import parse_damage_type
+    from dnd_sim.core.enums import DamageType, parse_damage_type
     from dnd_sim.rules.damage import inflict_damage
 
     ctx = contexto(pj, [pj, enemigo])
-
     class MockRNG:
-        def choice(self, x):
-            return "si"
-
-        def randrange(self, n):
-            return 1 if n == 2 else 0
-
-        def randint(self, a, b):
-            return b
-
+        def choice(self, x): return 'si'
+        def randrange(self, n): return 1 if n == 2 else 0
+        def randint(self, a, b): return b
     rng_si = MockRNG()
 
     # Ataque de hechizo (spell) - NO debe aplicar Divine Strike
     hp_antes = enemigo.hp
     inflict_damage(enemigo, 10, parse_damage_type("fire"), source=pj, ctx=ctx, rng=rng_si)
-    rasgo.after_dealing_hit(
-        pj, enemigo, 10, parse_damage_type("fire"), attack_type="spell", ctx=ctx, rng=rng_si
-    )
+    rasgo.after_dealing_hit(pj, enemigo, 10, parse_damage_type("fire"),
+                           attack_type="spell", ctx=ctx, rng=rng_si)
 
     # Solo daño base (10), sin Divine Strike
     assert enemigo.hp == hp_antes - 10
@@ -643,7 +600,6 @@ def test_divine_strike_solo_ataques_con_arma():
 # ---------------------------------------------------------------------------
 # 7) Channel Divinity: Twilight Sanctuary se ofrece en la acción
 # ---------------------------------------------------------------------------
-
 
 def test_channel_divinity_ofrece_twilight_sanctuary():
     """ChannelDivinityAction ofrece 'twilight_sanctuary' como opción."""
@@ -672,12 +628,11 @@ def test_channel_divinity_twilight_sanctuary_sin_aliados_no_se_ofrece():
 # 8) Hechizos de dominio se añaden al caster
 # ---------------------------------------------------------------------------
 
-
 def test_twilight_domain_spells_se_anaden_al_caster():
     """Hechizos de Twilight Domain que son hechizos de clérigo se añaden a preparados.
-
-    Nota: Solo aura-of-life está en la lista de hechizos de clérigo.
-    Los demás hechizos de dominio (faerie-fire, sleep, moonbeam, etc.)
+    
+    Nota: Solo aura-of-life está en la lista de hechizos de clérigo. 
+    Los demás hechizos de dominio (faerie-fire, sleep, moonbeam, etc.) 
     no están en la lista de clérigo y requieren carga separada (limitación actual).
     """
     pj = _pj_twilight(9)  # Nivel 9 para aura-of-life
@@ -714,7 +669,6 @@ def test_twilight_domain_spells_no_cuentan_contra_limite():
 # 9) Reset limpia estado
 # ---------------------------------------------------------------------------
 
-
 def test_twilight_reset_limpia_estado():
     """Reset limpia todo el estado temporal."""
     pj = _pj_twilight(8)
@@ -743,7 +697,6 @@ def test_twilight_reset_limpia_estado():
 # 10) Integración con ChannelDivinityAction (execute)
 # ---------------------------------------------------------------------------
 
-
 def test_twilight_sanctuary_via_channel_divinity_action():
     """Ejecutar ChannelDivinityAction con Twilight Sanctuary activa el trait."""
     pj = _pj_twilight(3)
@@ -767,9 +720,8 @@ def test_twilight_sanctuary_via_channel_divinity_action():
 # 11) Hechizos filtrados (Sleep, Leomund's Tiny Hut, Greater Invisibility)
 # ---------------------------------------------------------------------------
 
-
 def test_sleep_filtrado_no_soportado():
-    """Sleep está en la tabla pero no se añade (hechizo_soportado = False y no es hechizo de clérigo)."""  # noqa: E501
+    """Sleep está en la tabla pero no se añade (hechizo_soportado = False y no es hechizo de clérigo)."""
     pj = _pj_twilight(3)
     caster = pj.spellcasting_pc
 
@@ -779,7 +731,7 @@ def test_sleep_filtrado_no_soportado():
 
 
 def test_leomunds_tiny_hut_filtrado():
-    """Leomund's Tiny Hut (nivel 7) filtrado - utilidad sin efecto combate y no es hechizo de clérigo."""  # noqa: E501
+    """Leomund's Tiny Hut (nivel 7) filtrado - utilidad sin efecto combate y no es hechizo de clérigo."""
     pj = _pj_twilight(7)
     caster = pj.spellcasting_pc
 
@@ -788,7 +740,7 @@ def test_leomunds_tiny_hut_filtrado():
 
 
 def test_greater_invisibility_filtrado():
-    """Greater Invisibility (nivel 9) filtrado - utilidad sin efecto combate y no es hechizo de clérigo."""  # noqa: E501
+    """Greater Invisibility (nivel 9) filtrado - utilidad sin efecto combate y no es hechizo de clérigo."""
     pj = _pj_twilight(9)
     caster = pj.spellcasting_pc
 
@@ -799,7 +751,6 @@ def test_greater_invisibility_filtrado():
 # ---------------------------------------------------------------------------
 # 12) Eyes of Night (dato, nivel 1) - no test funcional, solo flag
 # ---------------------------------------------------------------------------
-
 
 def test_eyes_of_night_data_flag():
     """Eyes of Night flag presente (dato, sin efecto en combate)."""

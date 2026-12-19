@@ -55,14 +55,12 @@ Decisiones de simulación documentadas:
     ``on_rage_end``/``reset`` (# TODO).
   # TODO: alcance real del aura (10 ft) y «que vea» no modelados.
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL
+from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.dice import roll_dice
 from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
@@ -71,17 +69,19 @@ from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....conditions import Condition, apply_condition
 from ....damage import inflict_damage
-from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
-from ...subclass_factory import (
-    SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
-    validate_base_trait,
-    validate_subclass_level,
-)
+from ....saves import (SaveDamage, apply_save_damage, registrar_resistencia,
+                       saving_throw)
+from ....traits.base import Trait
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (XGE 2014; nombres en inglés).
 STORM_HERALD_FEATURES: dict[int, tuple[str, ...]] = {
@@ -106,10 +106,7 @@ _ESCALADO_AURA: dict[int, int] = {3: 2, 5: 3, 10: 4, 15: 5, 20: 6}
 
 #: Dados de rayo del aura del mar por nivel (mayor primero).
 _DADOS_MAR: tuple[tuple[int, str], ...] = (
-    (20, "4d6"),
-    (15, "3d6"),
-    (10, "2d6"),
-    (3, "1d6"),
+    (20, "4d6"), (15, "3d6"), (10, "2d6"), (3, "1d6"),
 )
 
 #: Probabilidad por criatura de estar dentro del aura (sin posiciones).
@@ -136,8 +133,10 @@ def _dado_mar(level: int) -> str:
 def _cd(actor: Any) -> int:
     """CD de las salvaciones del aura: 8 + competencia + mod CON."""
     con = 0
-    with contextlib.suppress(Exception):
+    try:
         con = actor.abilities.mod("con")
+    except Exception:
+        pass
     return 8 + int(getattr(actor, "proficiency", 0) or 0) + int(con)
 
 
@@ -159,7 +158,8 @@ def _enemigos_en_aura(actor: Any, ctx: Any) -> list:
     return [c for c in valid_targets(actor, ctx) if _en_aura(rng)]
 
 
-def _aliados_en_aura(actor: Any, ctx: Any, *, incluye_actor: bool = False) -> list:
+def _aliados_en_aura(actor: Any, ctx: Any, *,
+                     incluye_actor: bool = False) -> list:
     """Aliados vivos dentro del aura (sin posiciones: todos)."""
     rng = getattr(ctx, "rng", None)
     pool: list = []
@@ -188,7 +188,8 @@ class StormHeraldFeatures(SubclassTrait):
     #: Resistencias concedidas por Shielding Storm: solo las que ESTE
     #: rasgo añadió (si el aliado ya la tenía, no se registra ni se
     #: retira al terminar la Furia).
-    _concedidas: list = field(default_factory=list, repr=False, compare=False)
+    _concedidas: list = field(default_factory=list, repr=False,
+                              compare=False)
     #: Raging Storm tundra: criatura con velocidad 0 (dato; sin
     #: sistema de movimiento no tiene efecto mecánico).
     velocidad_cero: Any = field(default=None, repr=False, compare=False)
@@ -214,17 +215,15 @@ class StormHeraldFeatures(SubclassTrait):
         if self.level < 3 or ctx is None or not self._furiosa:
             return
         rng = getattr(ctx, "rng", None)
-        _log_line(
-            ctx, f"{getattr(actor, 'name', actor)} activa su Aura de Tormenta ({self.entorno})"
-        )
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} activa su Aura "
+                       f"de Tormenta ({self.entorno})")
         if self.entorno == "desert":
             cantidad = _escalado(self.level)
             for objetivo in _enemigos_en_aura(actor, ctx):
-                _log_line(
-                    ctx,
-                    f"  {getattr(objetivo, 'name', objetivo)}: {cantidad} de daño de fuego (aura)",
-                )
-                inflict_damage(objetivo, cantidad, "fire", source=actor, ctx=ctx, magical=True)
+                _log_line(ctx, f"  {getattr(objetivo, 'name', objetivo)}: "
+                               f"{cantidad} de daño de fuego (aura)")
+                inflict_damage(objetivo, cantidad, "fire", source=actor,
+                               ctx=ctx, magical=True)
         elif self.entorno == "sea":
             pool = _enemigos_en_aura(actor, ctx)
             if pool and rng is not None:
@@ -232,29 +231,23 @@ class StormHeraldFeatures(SubclassTrait):
                 dado = _dado_mar(self.level)
                 bruto = roll_dice(dado, rng)
                 efecto = SaveDamage(
-                    ability="dex",
-                    dc=_cd(actor),
-                    damage=dado,
-                    damage_type="lightning",
-                    on_success="half",
+                    ability="dex", dc=_cd(actor), damage=dado,
+                    damage_type="lightning", on_success="half",
                     magical=True,
                 )
                 r = apply_save_damage(actor, objetivo, efecto, bruto, ctx)
-                _log_line(
-                    ctx,
-                    f"  {getattr(objetivo, 'name', objetivo)}: "
-                    f"{r.final_damage} de daño de rayo (aura, "
-                    f"{'éxito' if r.save.success else 'fallo'} "
-                    f"de salvación)",
-                )
+                _log_line(ctx, f"  {getattr(objetivo, 'name', objetivo)}: "
+                               f"{r.final_damage} de daño de rayo (aura, "
+                               f"{'éxito' if r.save.success else 'fallo'} "
+                               f"de salvación)")
         else:  # tundra
             cantidad = _escalado(self.level)
-            for objetivo in _aliados_en_aura(actor, ctx, incluye_actor=True):
+            for objetivo in _aliados_en_aura(actor, ctx,
+                                             incluye_actor=True):
                 actual = int(getattr(objetivo, "temp_hp", 0) or 0)
                 objetivo.temp_hp = max(actual, cantidad)  # no se acumula
-                _log_line(
-                    ctx, f"  {getattr(objetivo, 'name', objetivo)}: {cantidad} PV temporales (aura)"
-                )
+                _log_line(ctx, f"  {getattr(objetivo, 'name', objetivo)}: "
+                               f"{cantidad} PV temporales (aura)")
         # Shielding Storm (10) y Raging Storm tundra (14).
         if self.level >= 10:
             self._otorgar_resistencia(actor, ctx)
@@ -274,11 +267,8 @@ class StormHeraldFeatures(SubclassTrait):
                 continue  # ya la tiene por otro origen: no se toca
             aliado.resistances = set(aliado.resistances or set()) | {tipo}
             self._concedidas.append((aliado, tipo))
-            _log_line(
-                ctx,
-                f"  {getattr(aliado, 'name', aliado)} gana "
-                f"resistencia a {tipo.value} (Shielding Storm)",
-            )
+            _log_line(ctx, f"  {getattr(aliado, 'name', aliado)} gana "
+                           f"resistencia a {tipo.value} (Shielding Storm)")
 
     def _revocar(self) -> None:
         """Retira SOLO las resistencias que este rasgo concedió."""
@@ -289,7 +279,8 @@ class StormHeraldFeatures(SubclassTrait):
         self._concedidas.clear()
 
     # --- Raging Storm (14) ---------------------------------------------------
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
+                        ctx: Any = None) -> None:
         """Reacción tras recibir un impacto de un atacante en el aura."""
         if self.level < 14 or target is not self.owner or attacker is None:
             return
@@ -319,24 +310,24 @@ class StormHeraldFeatures(SubclassTrait):
         if estado is not None:
             estado.reaction_used = True
         dc = _cd(self.owner)
-        _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} usa su reacción (Raging Storm)")
+        _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} usa su "
+                       f"reacción (Raging Storm)")
         if self.entorno == "desert":
             sr = saving_throw(attacker, "dex", dc, rng, magical=True)
             registrar_resistencia(ctx, attacker, sr)
             if not sr.success:
                 cantidad = int(self.level) // 2
-                _log_line(
-                    ctx,
-                    f"  {getattr(attacker, 'name', attacker)}: "
-                    f"{cantidad} de daño de fuego (fallo de "
-                    f"salvación)",
-                )
-                inflict_damage(attacker, cantidad, "fire", source=self.owner, ctx=ctx, magical=True)
+                _log_line(ctx, f"  {getattr(attacker, 'name', attacker)}: "
+                               f"{cantidad} de daño de fuego (fallo de "
+                               f"salvación)")
+                inflict_damage(attacker, cantidad, "fire",
+                               source=self.owner, ctx=ctx, magical=True)
         else:  # sea
             sr = saving_throw(attacker, "str", dc, rng, magical=True)
             registrar_resistencia(ctx, attacker, sr)
             if not sr.success:
-                apply_condition(attacker, Condition.PRONE, ctx, source=self.owner, magical=True)
+                apply_condition(attacker, Condition.PRONE, ctx,
+                                source=self.owner, magical=True)
 
     def _elegir_velocidad_cero(self, actor: Any, ctx: Any) -> None:
         """Raging Storm tundra: UNA criatura, salvación de FUE, dato."""
@@ -351,13 +342,10 @@ class StormHeraldFeatures(SubclassTrait):
         registrar_resistencia(ctx, objetivo, sr)
         if not sr.success:
             self.velocidad_cero = objetivo
-            _log_line(
-                ctx,
-                f"  {getattr(objetivo, 'name', objetivo)}: "
-                f"velocidad 0 hasta el próximo turno del "
-                f"bárbaro (Raging Storm; dato, sin sistema "
-                f"de movimiento)",
-            )
+            _log_line(ctx, f"  {getattr(objetivo, 'name', objetivo)}: "
+                           f"velocidad 0 hasta el próximo turno del "
+                           f"bárbaro (Raging Storm; dato, sin sistema "
+                           f"de movimiento)")
 
     # --- Ciclo de turno ------------------------------------------------------
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -413,9 +401,8 @@ class StormAuraAction(CombatAction):
         herald.activar_aura(actor, context)
 
 
-def apply_storm_herald(
-    pj: Any, level: int | None = None, entorno: str = "desert"
-) -> StormHeraldFeatures:
+def apply_storm_herald(pj: Any, level: int | None = None,
+                       entorno: str = "desert") -> StormHeraldFeatures:
     """Aplica la subclase Path of the Storm Herald a un PJ bárbaro.
 
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
@@ -424,11 +411,13 @@ def apply_storm_herald(
     Storm Soul se añade ya (es permanente: sobrevive a ``reset``).
     """
     # Usar factory helper para el boilerplate común
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Storm Herald", pj)
-
+    
     if entorno not in ENTORNOS:
-        raise ValueError(f"Entorno desconocido {entorno!r}: válidos {list(ENTORNOS)}.")
+        raise ValueError(
+            f"Entorno desconocido {entorno!r}: válidos {list(ENTORNOS)}."
+        )
 
     trait = create_subclass_trait(StormHeraldFeatures, "Storm Herald", lvl, pj, entorno=entorno)
     attach_trait(pj, trait)
@@ -440,10 +429,5 @@ def apply_storm_herald(
     return trait
 
 
-__all__ = [
-    "ENTORNOS",
-    "STORM_HERALD_FEATURES",
-    "StormAuraAction",
-    "StormHeraldFeatures",
-    "apply_storm_herald",
-]
+__all__ = ["ENTORNOS", "STORM_HERALD_FEATURES", "StormAuraAction",
+           "StormHeraldFeatures", "apply_storm_herald"]

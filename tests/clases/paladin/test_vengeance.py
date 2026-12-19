@@ -1,20 +1,19 @@
 """Tests de la subclase Oath of Vengeance (PHB 2024)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
     VengeanceFeatures,
     apply_paladin,
     apply_vengeance,
 )
 from dnd_sim.rules.classes.paladin.subclasses.vengeance import VENGEANCE_OATH_SPELLS
-from helpers import abilities
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -23,7 +22,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_vengeance_features_por_nivel():
     assert VENGEANCE_OATH_SPELLS == {
@@ -51,7 +49,6 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Vow of Enmity (Channel Divinity) ----------------------------------------
 
-
 def test_vow_of_enmity_ventaja():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -68,7 +65,6 @@ def test_vow_of_enmity_ventaja():
 
 # --- Abjure Enemy (Channel Divinity) -----------------------------------------
 
-
 def test_abjure_enemy_frightened():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -83,7 +79,6 @@ def test_abjure_enemy_frightened():
 
 # --- Relentless Avenger (7) --------------------------------------------------
 
-
 def test_relentless_avenger_contraataca():
     pj = _pj(level=7)
     apply_paladin(pj, level=7)
@@ -93,14 +88,17 @@ def test_relentless_avenger_contraataca():
     # last_attack debe tener range="melee" para que Relentless Avenger funcione
     last_attack = SimpleNamespace(range="melee")
     ctx = SimpleNamespace(
-        round=1, rng=random.Random(0), log=[], last_attack=last_attack, combatants=[pj, enemigo]
+        round=1,
+        rng=random.Random(0),
+        log=[],
+        last_attack=last_attack,
+        combatants=[pj, enemigo]
     )
     # Verificar que puede contraatacar
     assert sub.can_relentless_avenger(enemigo, ctx) is True
 
 
 # --- Soul of Vengeance (15) --------------------------------------------------
-
 
 def test_soul_of_vengeance_contraataca_si_falla():
     pj = _pj(level=15)
@@ -110,13 +108,16 @@ def test_soul_of_vengeance_contraataca_si_falla():
     enemigo = _monstruo()
     sub.vow_of_enmity_target = enemigo
     ctx = SimpleNamespace(
-        round=1, rng=random.Random(0), log=[], last_attack_hit=False, combatants=[pj, enemigo]
+        round=1,
+        rng=random.Random(0),
+        log=[],
+        last_attack_hit=False,
+        combatants=[pj, enemigo]
     )
     assert sub.can_soul_of_vengeance(enemigo, ctx) is True
 
 
 # --- Avenging Angel (20) -----------------------------------------------------
-
 
 def test_avenging_angel_aura_miedo():
     pj = _pj(level=20, abilities=abilities(cha=16))
@@ -124,7 +125,10 @@ def test_avenging_angel_aura_miedo():
     sub = apply_vengeance(pj, level=20)
     sub.owner = pj
     ctx = SimpleNamespace(
-        combatants=[pj, _monstruo(name="Enemigo")], round=1, rng=random.Random(0), log=[]
+        combatants=[pj, _monstruo(name="Enemigo")],
+        round=1,
+        rng=random.Random(0),
+        log=[]
     )
     assert sub.can_avenging_angel(ctx, ctx.rng) is True
     assert sub.activate_avenging_angel(ctx, ctx.rng) is True
@@ -142,7 +146,6 @@ def test_avenging_angel_alcance_mas_10():
 
 # --- Reset -------------------------------------------------------------------
 
-
 def test_reset_limpia_estado():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -158,3 +161,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

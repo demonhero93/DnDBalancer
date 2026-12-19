@@ -1,19 +1,20 @@
 """Tests de la subclase Oath of the Crown (PHB 2024 / SCAG)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
     CrownFeatures,
-    apply_crown,
     apply_paladin,
+    apply_crown,
+    Condition,
 )
 from dnd_sim.rules.classes.paladin.subclasses.crown import CROWN_OATH_SPELLS
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -22,7 +23,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_crown_features_por_nivel():
     assert CROWN_OATH_SPELLS == {
@@ -50,7 +50,6 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Champion Challenge (Channel Divinity) -----------------------------------
 
-
 def test_champion_challenge_compelled_duel():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -70,7 +69,6 @@ def test_champion_challenge_desventaja_ataques_a_otros():
     sub.owner = pj
     enemigo = _monstruo()
     from dnd_sim import CombatantType
-
     tercer = SimpleNamespace(combatant_type=CombatantType.NPC)
     sub.champion_challenge_target = enemigo
     # El marcante ataca a tercero -> desventaja
@@ -78,16 +76,10 @@ def test_champion_challenge_desventaja_ataques_a_otros():
     # El marcante ataca al Paladín -> sin desventaja
     assert sub.champion_challenge_attack_disadvantage(pj, enemigo) is False
     # Tercero ataca a otro -> sin desventaja
-    assert (
-        sub.champion_challenge_attack_disadvantage(
-            tercer, SimpleNamespace(combatant_type=CombatantType.NPC)
-        )
-        is False
-    )
+    assert sub.champion_challenge_attack_disadvantage(tercer, SimpleNamespace(combatant_type=CombatantType.NPC)) is False
 
 
 # --- Turn the Tide (Channel Divinity) ----------------------------------------
-
 
 def test_turn_the_tide_cura_bloodied():
     pj = _pj(level=5)
@@ -96,18 +88,19 @@ def test_turn_the_tide_cura_bloodied():
     sub = apply_crown(pj)
     sub.owner = pj
     from dnd_sim import CombatantType
-
-    aliado = SimpleNamespace(
-        name="Aliado", hp=5, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER
+    aliado = SimpleNamespace(name="Aliado", hp=5, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER)
+    ctx = SimpleNamespace(
+        combatants=[pj, aliado],
+        round=1,
+        rng=random.Random(0),
+        log=[]
     )
-    ctx = SimpleNamespace(combatants=[pj, aliado], round=1, rng=random.Random(0), log=[])
     assert sub.can_turn_the_tide(ctx, ctx.rng) is True
     sub.apply_turn_the_tide(ctx, ctx.rng)
     # Verifica que curó al aliado bloodied
 
 
 # --- Divine Allegiance (7) ---------------------------------------------------
-
 
 def test_divine_allegiance_intercepta_dano():
     pj = _pj(level=7)
@@ -116,10 +109,7 @@ def test_divine_allegiance_intercepta_dano():
     sub = apply_crown(pj, level=7)
     sub.owner = pj
     from dnd_sim import CombatantType
-
-    aliado = SimpleNamespace(
-        name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER
-    )
+    aliado = SimpleNamespace(name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER)
     ctx = SimpleNamespace(log=[], rng=random.Random(0))
     assert sub.can_divine_allegiance(aliado, 10, ctx) is True
     tomado = sub.apply_divine_allegiance(aliado, 10, "slashing", ctx)
@@ -128,12 +118,12 @@ def test_divine_allegiance_intercepta_dano():
 
 # --- Unyielding Spirit (15) --------------------------------------------------
 
-
 def test_unyielding_spirit_ventaja_paralizado_aturdido():
     pj = _pj(level=15)
     apply_paladin(pj, level=15)
     sub = apply_crown(pj, level=15)
     sub.owner = pj
+    from dnd_sim.rules.roll_modifiers import SaveModifiers
     mods = SimpleNamespace(advantage=False)
     # Save vs paralizado
     ctx = SimpleNamespace(source=SimpleNamespace(condition="paralyzed"))
@@ -142,7 +132,6 @@ def test_unyielding_spirit_ventaja_paralizado_aturdido():
 
 
 # --- Exalted Champion (20) ---------------------------------------------------
-
 
 def test_exalted_champion_resistencias():
     pj = _pj(level=20)
@@ -162,8 +151,8 @@ def test_exalted_champion_aliados_ventaja_saves():
     sub = apply_crown(pj, level=20)
     sub.owner = pj
     sub.exalted_champion_active = True
+    from dnd_sim.rules.roll_modifiers import SaveModifiers
     from dnd_sim import CombatantType
-
     mods = SimpleNamespace(advantage=False)
     aliado = SimpleNamespace(name="Aliado", dead=False, combatant_type=CombatantType.PLAYER)
     sub.grant_save_modifiers(mods, None, aliado, None, ctx=None, rng=random.Random(0), atk=None)
@@ -171,7 +160,6 @@ def test_exalted_champion_aliados_ventaja_saves():
 
 
 # --- Reset -------------------------------------------------------------------
-
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -186,3 +174,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

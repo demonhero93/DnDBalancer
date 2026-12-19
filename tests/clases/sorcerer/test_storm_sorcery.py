@@ -1,10 +1,10 @@
 """Tests para Storm Sorcery (Hechicería de la Tormenta) - XGE/SCAG."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import apply_storm_sorcery
+from dnd_sim.rules.classes.sorcerer.subclasses import StormSorceryFeatures, apply_storm_sorcery
 from tests.helpers import pj as make_pj
 
 
@@ -42,10 +42,10 @@ class TestStormSorcery:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_storm_sorcery(pj, level=5)
         trait.owner = pj
-
+        
         trait.trigger_tempestuous_magic(pj, None, spell_level=1)
         assert trait.tempestuous_magic_ready is True
-
+        
         ok = trait.use_tempestuous_magic_movement(pj, None)
         assert ok
         assert trait.tempestuous_magic_ready is False

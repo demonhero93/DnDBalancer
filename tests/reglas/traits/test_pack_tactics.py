@@ -1,4 +1,4 @@
-"""Pack Tactics del lobo (rasgo con condición de posición).
+﻿"""Pack Tactics del lobo (rasgo con condición de posición).
 
 La ficha pide «aliado no incapacitado a menos de 5 pies del objetivo», y el
 motor no modela la posición: **si el atacante tiene aliados capaces** se
@@ -6,23 +6,21 @@ sortea al azar si se cumple (50 %), y **si no tiene ninguno nunca aplica**.
 Además, sin contexto (o sin RNG) el rasgo no decide nada, así que una
 llamada directa a ``attack_modifiers`` no altera ninguna tirada.
 """
-
 import json
 import random
 from pathlib import Path
 
-from dnd_sim.core.dice import RollMode
-from dnd_sim.data.loader import load_monster
-from dnd_sim.engine.combat import run_combat
 from dnd_sim.model.attack import Attack
+from dnd_sim.engine.combat import run_combat
 from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.data.loader import load_monster
+from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.roll_modifiers import AttackRange, attack_modifiers
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -38,11 +36,9 @@ def _mordisco(lobo) -> Attack:
     return next(a for a in lobo.attacks if a.name == "Bite")
 
 
-from functools import partial  # noqa: E402
-
-from helpers import aliado_monstruo as _aliado  # noqa: E402
-from helpers import ctx_6 as _ctx  # noqa: E402
-from helpers import pj_guerrero_sin_armas  # noqa: E402
+from functools import partial
+from helpers import (aliado_monstruo as _aliado, ctx_6 as _ctx,
+                     pj_guerrero_sin_armas)
 
 _pj = partial(pj_guerrero_sin_armas, hp=40)
 
@@ -51,12 +47,12 @@ def _mods_con_estado(lobo, objetivo, aliados, semilla: int = 1):
     ctx = _ctx(lobo, [lobo, *aliados, objetivo], semilla)
     rng = ctx.rng
     antes = rng.getstate()
-    mods = attack_modifiers(lobo, objetivo, _mordisco(lobo), AttackRange.MELEE, ctx=ctx, rng=rng)
+    mods = attack_modifiers(lobo, objetivo, _mordisco(lobo), AttackRange.MELEE,
+                            ctx=ctx, rng=rng)
     return mods, rng.getstate() != antes
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
-
 
 def test_el_lobo_carga_su_pack_tactics(monkeypatch):
     lobo = _lobo(monkeypatch)
@@ -66,7 +62,6 @@ def test_el_lobo_carga_su_pack_tactics(monkeypatch):
 
 
 # --- Reglas ----------------------------------------------------------------- #
-
 
 def test_con_aliados_la_ventaja_se_sortea(monkeypatch):
     lobo = _lobo(monkeypatch)
@@ -103,7 +98,8 @@ def test_un_aliado_incapacitado_no_cuenta(monkeypatch):
     apply_condition(aliado, Condition.INCAPACITATED, ctx)
     rng = ctx.rng
     antes = rng.getstate()
-    mods = attack_modifiers(lobo, objetivo, _mordisco(lobo), AttackRange.MELEE, ctx=ctx, rng=rng)
+    mods = attack_modifiers(lobo, objetivo, _mordisco(lobo), AttackRange.MELEE,
+                            ctx=ctx, rng=rng)
     assert mods.mode is RollMode.NORMAL
     assert rng.getstate() == antes
 
@@ -121,7 +117,7 @@ def test_un_aliado_muerto_no_cuenta(monkeypatch):
 def test_sin_contexto_el_rasgo_no_decide_nada(monkeypatch):
     lobo = _lobo(monkeypatch)
     objetivo = _pj()
-    objetivo.hp = 20  # herido: si hubiera otros rasgos, veríamos
+    objetivo.hp = 20                 # herido: si hubiera otros rasgos, veríamos
     mods = attack_modifiers(lobo, objetivo, _mordisco(lobo), AttackRange.MELEE)
     assert mods.mode is RollMode.NORMAL
     assert mods.advantage_sources == []
@@ -129,12 +125,11 @@ def test_sin_contexto_el_rasgo_no_decide_nada(monkeypatch):
 
 # --- Integración con el motor ----------------------------------------------- #
 
-
 def test_pack_tactics_actua_en_un_combate_completo(monkeypatch):
     lobo = _lobo(monkeypatch)
     lobo2 = _lobo(monkeypatch)
     objetivo = _pj(hp=200)
-    res = run_combat([lobo, lobo2, objetivo], random.Random(4), verbose=True, max_rounds=6)
-    assert any("Pack Tactics" in linea for linea in res.log), (
+    res = run_combat([lobo, lobo2, objetivo], random.Random(4), verbose=True,
+                     max_rounds=6)
+    assert any("Pack Tactics" in linea for linea in res.log), \
         "con dos lobos, alguno de sus ataques debe ser con ventaja"
-    )

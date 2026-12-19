@@ -1,15 +1,17 @@
 """Tests de Rend Mind (Soulknife 17)."""
-
 from __future__ import annotations
 
-import dnd_sim.rules.classes.rogue.features as rogue_features
-import dnd_sim.rules.classes.rogue.subclasses.soulknife as soul_mod
 import pytest
+
 from dnd_sim import Condition, Monster
 from dnd_sim.model.attack import Attack
 from dnd_sim.rules.classes.rogue import apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses.soulknife import apply_soulknife, hoja_psiquica
-from helpers import contexto, pj_picaro, stub_salvacion
+import dnd_sim.rules.classes.rogue.features as rogue_features
+import dnd_sim.rules.classes.rogue.subclasses.soulknife as soul_mod
+from dnd_sim.rules.classes.rogue.subclasses.soulknife import (
+    apply_soulknife, hoja_psiquica)
+
+from helpers import RngExplota, contexto, pj_picaro, stub_salvacion
 
 
 def _preparar(level=17):
@@ -23,11 +25,13 @@ def _preparar(level=17):
 
 
 def _golpe(trait, pj, objetivo, ctx, *, atk=None, damage=10):
-    trait.after_dealing_hit(objetivo, pj, None, ctx=ctx, atk=atk or hoja_psiquica(), damage=damage)
+    trait.after_dealing_hit(objetivo, pj, None, ctx=ctx,
+                            atk=atk or hoja_psiquica(), damage=damage)
 
 
 def _instancia(objetivo):
-    return next(i for i in objetivo.conditions.instances if i.condition is Condition.STUNNED)
+    return next(i for i in objetivo.conditions.instances
+                if i.condition is Condition.STUNNED)
 
 
 def _opciones(monkeypatch, elegida):
@@ -140,7 +144,8 @@ def test_rend_mind_no_actua_si_el_objetivo_ha_caido(monkeypatch):
     assert not objetivo.conditions.has(Condition.STUNNED)
 
 
-def test_rend_mind_gasta_el_recurso_aunque_la_salvacion_lo_evite(monkeypatch):
+def test_rend_mind_gasta_el_recurso_aunque_la_salvacion_lo_evite(
+        monkeypatch):
     pj, trait, objetivo, ctx = _preparar()
     _opciones(monkeypatch, "gratis")
     monkeypatch.setattr(soul_mod, "saving_throw", stub_salvacion(True))
@@ -155,20 +160,24 @@ def test_rend_mind_respeta_la_salvacion_de_sabiduria_y_su_cd(monkeypatch):
     pj, trait, objetivo, ctx = _preparar()
     llamadas = []
     _opciones(monkeypatch, "gratis")
-    monkeypatch.setattr(soul_mod, "saving_throw", stub_salvacion(False, llamadas))
+    monkeypatch.setattr(soul_mod, "saving_throw",
+                        stub_salvacion(False, llamadas))
 
     _golpe(trait, pj, objetivo, ctx)
 
-    assert llamadas == [("wis", 8 + pj.abilities.mod("dex") + pj.proficiency)]
+    assert llamadas == [("wis", 8 + pj.abilities.mod("dex")
+                         + pj.proficiency)]
 
 
 def test_rend_mind_se_resuelve_despues_de_cunning_strike(monkeypatch):
     pj, trait, objetivo, ctx = _preparar()
-    rogue = next(t for t in pj.traits if isinstance(t, rogue_features.RogueFeatures))
+    rogue = next(t for t in pj.traits
+                 if isinstance(t, rogue_features.RogueFeatures))
     rogue._cunning_pendiente = ("trip",)
     ctx.ataque_con_ventaja = True
     monkeypatch.setattr(rogue_features, "pick", lambda rng, opciones: "trip")
-    monkeypatch.setattr(rogue_features, "saving_throw", stub_salvacion(False))
+    monkeypatch.setattr(rogue_features, "saving_throw",
+                        stub_salvacion(False))
     _opciones(monkeypatch, "gratis")
     monkeypatch.setattr(soul_mod, "saving_throw", stub_salvacion(False))
 
@@ -197,5 +206,6 @@ def test_los_hooks_ordenan_cunning_strike_antes_que_rend_mind():
     pj, _, _, _ = _preparar()
     from dnd_sim.rules.traits import hooks
 
-    orden = [type(t).__name__ for t in hooks(pj.traits, "after_dealing_hit")]
+    orden = [type(t).__name__
+             for t in hooks(pj.traits, "after_dealing_hit")]
     assert orden == ["RogueFeatures", "SoulknifeFeatures"]

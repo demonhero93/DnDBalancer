@@ -1,13 +1,14 @@
 """Acciones del Brujo (PHB 2024): Pact Magic, Eldritch Master, etc."""
-
 from __future__ import annotations
 
 from typing import Any
 
 from ....core.log import log_line as _log_line
-from ....model.actions import ActionType, CombatAction
+from ....core.randomness import pick
+from ....model.actions import ActionType, CombatAction, CombatContext, TurnResources
 from ...spells.caster import SpellSlots
-from .features import WarlockFeatures, _rasgo
+from ..common import _de
+from .features import WarlockFeatures, _rasgo, ELDRITCH_INVOCATIONS
 
 
 class PactMagicAction(CombatAction):
@@ -35,14 +36,12 @@ class PactMagicAction(CombatAction):
 
         slots: SpellSlots = caster.slots
         # Verificar si hay espacios gastados
-        for _i, (current, max_slots) in enumerate(zip(slots.actuales, slots.maximos, strict=False)):
+        for i, (current, max_slots) in enumerate(zip(slots.actuales, slots.maximos)):
             if current < max_slots:
-                return [
-                    {
-                        "name": "Pact Magic Recovery",
-                        "description": "Espacios recuperados en descanso corto (automático)",
-                    }
-                ]
+                return [{
+                    "name": "Pact Magic Recovery",
+                    "description": "Espacios recuperados en descanso corto (automático)",
+                }]
         return []
 
     def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
@@ -73,14 +72,12 @@ class EldritchMasterAction(CombatAction):
 
         slots: SpellSlots = caster.slots
         # Verificar si hay espacios gastados
-        for _i, (current, max_slots) in enumerate(zip(slots.actuales, slots.maximos, strict=False)):
+        for i, (current, max_slots) in enumerate(zip(slots.actuales, slots.maximos)):
             if current < max_slots:
-                return [
-                    {
-                        "name": "Eldritch Master",
-                        "description": "Recupera todos los espacios de Pact Magic",
-                    }
-                ]
+                return [{
+                    "name": "Eldritch Master",
+                    "description": "Recupera todos los espacios de Pact Magic",
+                }]
         return []
 
     def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
@@ -95,9 +92,7 @@ class EldritchMasterAction(CombatAction):
         slots: SpellSlots = caster.slots
         slots.actuales = list(slots.maximos)
 
-        _log_line(
-            ctx, f"{actor.name} usa Eldritch Master: recupera todos los espacios de Pact Magic"
-        )
+        _log_line(ctx, f"{actor.name} usa Eldritch Master: recupera todos los espacios de Pact Magic")
         return True
 
 
@@ -138,13 +133,11 @@ class MysticArcanumAction(CombatAction):
         if spell is None:
             return []
 
-        return [
-            {
-                "name": f"Mystic Arcanum: {self.spell_name}",
-                "spell_index": self.spell_index,
-                "spell": spell,
-            }
-        ]
+        return [{
+            "name": f"Mystic Arcanum: {self.spell_name}",
+            "spell_index": self.spell_index,
+            "spell": spell,
+        }]
 
     def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:
         rasgo = _rasgo(actor)
@@ -161,7 +154,6 @@ class MysticArcanumAction(CombatAction):
 
         # Lanzar sin gastar espacio
         from ...spells.caster import spell_action
-
         interno = spell_action(spell, caster.sc, slot_level=spell.level)
         if interno is None:
             return False
@@ -209,26 +201,20 @@ class PactBoonAction(CombatAction):
 
         candidates = []
         if rasgo.pact_boon == "chain" and rasgo.familiar:
-            candidates.append(
-                {
-                    "name": "Pact of the Chain: Familiar",
-                    "type": "familiar",
-                }
-            )
+            candidates.append({
+                "name": "Pact of the Chain: Familiar",
+                "type": "familiar",
+            })
         elif rasgo.pact_boon == "blade":
-            candidates.append(
-                {
-                    "name": "Pact of the Blade: Manifest Weapon",
-                    "type": "weapon",
-                }
-            )
+            candidates.append({
+                "name": "Pact of the Blade: Manifest Weapon",
+                "type": "weapon",
+            })
         elif rasgo.pact_boon == "tome":
-            candidates.append(
-                {
-                    "name": "Pact of the Tome: Rituals",
-                    "type": "ritual",
-                }
-            )
+            candidates.append({
+                "name": "Pact of the Tome: Rituals",
+                "type": "ritual",
+            })
         return candidates
 
     def execute(self, actor: Any, candidate: dict = None, ctx: Any = None, rng: Any = None) -> bool:

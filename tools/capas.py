@@ -10,7 +10,6 @@ import que mire hacia una capa superior.
 Las capas y su orden son los de ``ARCHITECTURE.md``; el mismo criterio lo
 congela ``tests/arquitectura/test_arquitectura.py``.
 """
-
 from __future__ import annotations
 
 import ast
@@ -43,13 +42,14 @@ def resolver(ruta: pathlib.Path, nodo: ast.ImportFrom) -> str:
 
 def capa_de(modulo: str) -> int:
     if modulo == "dnd_sim":
-        return 99  # fachada
+        return 99                                  # fachada
     partes = modulo.split(".")
     return CAPAS.get(partes[1], 99)
 
 
 def main() -> None:
-    ficheros = sorted(p for p in PAQUETE.rglob("*.py") if "__pycache__" not in p.parts)
+    ficheros = sorted(p for p in PAQUETE.rglob("*.py")
+                      if "__pycache__" not in p.parts)
     mods = {modulo_de(f) for f in ficheros}
     top: dict[str, set[str]] = defaultdict(set)
     lazy: dict[str, set[str]] = defaultdict(set)
@@ -61,15 +61,15 @@ def main() -> None:
         class Visita(ast.NodeVisitor):
             """_nivel > 0 = el import está diferido (función / TYPE_CHECKING)."""
 
-            def visit_ImportFrom(self, nodo: ast.ImportFrom, _origen=origen, _f=f) -> None:
+            def visit_ImportFrom(self, nodo: ast.ImportFrom) -> None:
                 if nodo.level:
-                    destino = resolver(_f, nodo)
+                    destino = resolver(f, nodo)
                 elif (nodo.module or "").startswith("dnd_sim"):
                     destino = nodo.module
                 else:
                     destino = ""
-                if destino in mods and destino != _origen:
-                    (top if self._nivel == 0 else lazy)[_origen].add(destino)
+                if destino in mods and destino != origen:
+                    (top if self._nivel == 0 else lazy)[origen].add(destino)
                 self.generic_visit(nodo)
 
             def visit_FunctionDef(self, nodo) -> None:
@@ -81,7 +81,8 @@ def main() -> None:
 
             def visit_If(self, nodo) -> None:
                 # `if TYPE_CHECKING:` cuenta como diferido
-                nivel = self._nivel + (1 if "TYPE_CHECKING" in ast.dump(nodo.test) else 0)
+                nivel = self._nivel + (1 if "TYPE_CHECKING" in
+                                       ast.dump(nodo.test) else 0)
                 for s in nodo.body + nodo.orelse:
                     guardado = self._nivel
                     self._nivel = nivel
@@ -100,12 +101,13 @@ def main() -> None:
         print(f"{m:34s} -> {', '.join(sorted(lazy[m]))}")
 
     print("\n=== VIOLACIONES DE CAPA (import de nivel superior hacia arriba) ===")
-    violaciones = [(m, d) for m in sorted(top) for d in sorted(top[m]) if capa_de(d) > capa_de(m)]
+    violaciones = [(m, d) for m in sorted(top)
+                   for d in sorted(top[m])
+                   if capa_de(d) > capa_de(m)]
     for m, d in violaciones:
         print(f"  {m} (capa {capa_de(m)}) -> {d} (capa {capa_de(d)})")
-    print(
-        f"total: {len(violaciones)} (la excepción conocida es model.combatant -> rules.conditions)"
-    )
+    print(f"total: {len(violaciones)} "
+          "(la excepción conocida es model.combatant -> rules.conditions)")
     return None
 
 

@@ -53,14 +53,12 @@ Decisiones de simulación documentadas:
   del Storm Herald): 1.0/0.0 no consumen RNG; en medio, UNA tirada por
   criatura (# TODO).
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL, rage_damage
+from .....core.classes import MAX_LEVEL, MIN_LEVEL, rage_damage
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
@@ -68,16 +66,16 @@ from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....damage import inflict_damage
 from ....saves import registrar_resistencia, saving_throw
-from ...subclass_factory import (
-    SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
-    validate_base_trait,
-    validate_subclass_level,
-)
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ...subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (TCE 2020; nombres en inglés).
 WILD_MAGIC_FEATURES: dict[int, tuple[str, ...]] = {
@@ -101,8 +99,10 @@ _RETRIBUCION = "Retribution"
 def _cd(actor: Any) -> int:
     """CD de las salvaciones de la subclase: 8 + competencia + mod CON."""
     con = 0
-    with contextlib.suppress(Exception):
+    try:
         con = actor.abilities.mod("con")
+    except Exception:
+        pass
     return 8 + int(getattr(actor, "proficiency", 0) or 0) + int(con)
 
 
@@ -126,7 +126,6 @@ def _enemigos(actor: Any, ctx: Any) -> list:
 
 # --- Efectos de la tabla Wild Surge ------------------------------------------
 
-
 def _sombra(trait: Any, actor: Any, ctx: Any) -> None:
     """Shadowy Tendrils: salvación CON o 1d12 necrótico; 1d12 PV temp."""
     rng = getattr(ctx, "rng", None)
@@ -138,16 +137,15 @@ def _sombra(trait: Any, actor: Any, ctx: Any) -> None:
         registrar_resistencia(ctx, objetivo, sr)
         if not sr.success:
             bruto = roll_dice("1d12", rng)
-            _log_line(
-                ctx,
-                f"  {getattr(objetivo, 'name', objetivo)}: "
-                f"{bruto} de daño necrótico (fallo de salvación)",
-            )
-            inflict_damage(objetivo, bruto, "necrotic", source=actor, ctx=ctx, magical=True)
+            _log_line(ctx, f"  {getattr(objetivo, 'name', objetivo)}: "
+                           f"{bruto} de daño necrótico (fallo de salvación)")
+            inflict_damage(objetivo, bruto, "necrotic", source=actor,
+                           ctx=ctx, magical=True)
     curados = roll_dice("1d12", rng)
     actual = int(getattr(actor, "temp_hp", 0) or 0)
     actor.temp_hp = max(actual, curados)  # no se acumula
-    _log_line(ctx, f"  {getattr(actor, 'name', actor)}: {curados} PV temporales (Shadowy Tendrils)")
+    _log_line(ctx, f"  {getattr(actor, 'name', actor)}: {curados} PV "
+                   f"temporales (Shadowy Tendrils)")
 
 
 def _teletransporte(trait: Any, actor: Any, ctx: Any) -> None:
@@ -157,15 +155,14 @@ def _teletransporte(trait: Any, actor: Any, ctx: Any) -> None:
 
 def _espiritu(trait: Any, actor: Any, ctx: Any) -> None:
     """Intangible Spirit: el efecto queda activo para la bonus action."""
-    _log_line(ctx, "  Espíritu intangible: usa la acción adicional para detonarlo")
+    _log_line(ctx, "  Espíritu intangible: usa la acción adicional para "
+                   "detonarlo")
 
 
 def _infusion(trait: Any, actor: Any, ctx: Any) -> None:
     """Magic Infusion: las armas del bárbaro son mágicas (temporal)."""
-    previas = [
-        (atk, bool(getattr(atk, "magical", False)))
-        for atk in (getattr(actor, "attacks", None) or [])
-    ]
+    previas = [(atk, bool(getattr(atk, "magical", False)))
+               for atk in (getattr(actor, "attacks", None) or [])]
     trait._armas_previas = previas
     for atk, _ in previas:
         atk.magical = True
@@ -179,12 +176,14 @@ def _retribucion(trait: Any, actor: Any, ctx: Any) -> None:
 
 def _bolstering(trait: Any, actor: Any, ctx: Any) -> None:
     """Bolstering Magic: sin bono plano a la tirada, sin efecto."""
-    _log_line(ctx, "  Bolstering Magic: sin efecto (1d3 a ataques no modelado)")
+    _log_line(ctx, "  Bolstering Magic: sin efecto (1d3 a ataques no "
+                   "modelado)")
 
 
 def _flores(trait: Any, actor: Any, ctx: Any) -> None:
     """Flowers and Vines: terreno difícil sin posiciones, sin efecto."""
-    _log_line(ctx, "  Flowers and Vines: terreno difícil sin efecto (sin posiciones)")
+    _log_line(ctx, "  Flowers and Vines: terreno difícil sin efecto "
+                   "(sin posiciones)")
 
 
 def _pendiente(trait: Any, actor: Any, ctx: Any) -> None:
@@ -214,7 +213,8 @@ class WildMagicFeatures(SubclassTrait):
     #: Efecto activo de Wild Surge de la Furia actual (o None).
     efecto: str | None = None
     #: ``(arma, magical_previo)`` de Magic Infusion: para restaurar.
-    _armas_previas: list = field(default_factory=list, repr=False, compare=False)
+    _armas_previas: list = field(default_factory=list, repr=False,
+                                 compare=False)
     owner: Any = field(default=None, repr=False, compare=False)
 
     @property
@@ -243,7 +243,8 @@ class WildMagicFeatures(SubclassTrait):
         self._revocar()  # el efecto anterior termina (los instantáneos no)
         nombre, funcion = entradas[0]
         self.efecto = nombre
-        _log_line(ctx, f"{getattr(actor, 'name', actor)} tira en Wild Surge: {nombre}")
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} tira en Wild "
+                       f"Surge: {nombre}")
         funcion(self, actor, ctx)
 
     def _revocar(self) -> None:
@@ -254,7 +255,8 @@ class WildMagicFeatures(SubclassTrait):
         self.efecto = None
 
     # --- Retribution (5) + Unstable Backlash (10) -----------------------------
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
+                        ctx: Any = None) -> None:
         """Retribution al impactar y Unstable Backlash como reacción."""
         if self.level < 3 or target is not self.owner or attacker is None:
             return
@@ -274,18 +276,18 @@ class WildMagicFeatures(SubclassTrait):
         if rng is None:
             return  # sin RNG el rasgo se abstiene
         # Retribution: daño de fuerza = daño de Furia, sin reacción.
-        if self.efecto == _RETRIBUCION and pick(rng, ("no", "si")) != "no":
-            cantidad = rage_damage(self.level)
-            _log_line(
-                ctx,
-                f"  {getattr(attacker, 'name', attacker)}: "
-                f"{cantidad} de daño de fuerza (Retribution)",
-            )
-            inflict_damage(attacker, cantidad, "force", source=owner, ctx=ctx, magical=True)
+        if self.efecto == _RETRIBUCION:
+            if pick(rng, ("no", "si")) != "no":
+                cantidad = rage_damage(self.level)
+                _log_line(ctx, f"  {getattr(attacker, 'name', attacker)}: "
+                               f"{cantidad} de daño de fuerza (Retribution)")
+                inflict_damage(attacker, cantidad, "force", source=owner,
+                               ctx=ctx, magical=True)
         # Unstable Backlash (10): reacción, una por ronda.
         self._backlash(ctx, rng)
 
-    def after_failed_save(self, target: Any, ability: str, result: Any, ctx: Any = None) -> None:
+    def after_failed_save(self, target: Any, ability: str, result: Any,
+                          ctx: Any = None) -> None:
         """Unstable Backlash también tras fallar una salvación."""
         if self.level < 10 or target is not self.owner or ctx is None:
             return
@@ -310,7 +312,8 @@ class WildMagicFeatures(SubclassTrait):
             return  # decisión aleatoria de usar la reacción
         if estado is not None:
             estado.reaction_used = True
-        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa su reacción (Unstable Backlash)")
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa su reacción "
+                       f"(Unstable Backlash)")
         self._tirar_surge(owner, ctx)
 
     # --- Ciclo de vida --------------------------------------------------------
@@ -367,18 +370,14 @@ class WildSurgeAction(CombatAction):
         sr = saving_throw(objetivo, "dex", _cd(actor), rng, magical=True)
         registrar_resistencia(context, objetivo, sr)
         if sr.success:
-            _log_line(
-                context,
-                f"  {getattr(objetivo, 'name', objetivo)}: salvación DES exitosa (espíritu)",
-            )
+            _log_line(context, f"  {getattr(objetivo, 'name', objetivo)}: "
+                               f"salvación DES exitosa (espíritu)")
             return
         bruto = roll_dice("1d6", rng)
-        _log_line(
-            context,
-            f"  {getattr(objetivo, 'name', objetivo)}: "
-            f"{bruto} de daño de fuerza (fallo de salvación)",
-        )
-        inflict_damage(objetivo, bruto, "force", source=actor, ctx=context, magical=True)
+        _log_line(context, f"  {getattr(objetivo, 'name', objetivo)}: "
+                           f"{bruto} de daño de fuerza (fallo de salvación)")
+        inflict_damage(objetivo, bruto, "force", source=actor,
+                       ctx=context, magical=True)
 
 
 def apply_wild_magic(pj: Any, level: int | None = None) -> WildMagicFeatures:
@@ -389,7 +388,7 @@ def apply_wild_magic(pj: Any, level: int | None = None) -> WildMagicFeatures:
     bonus de Espíritu intangible.
     """
     # Usar factory helper para el boilerplate común
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Wild Magic", pj)
 
     trait = create_subclass_trait(WildMagicFeatures, "Wild Magic", lvl, pj)
@@ -398,11 +397,6 @@ def apply_wild_magic(pj: Any, level: int | None = None) -> WildMagicFeatures:
     return trait
 
 
-__all__ = [
-    "WILD_MAGIC_COVERAGE_PROBABILITY",
-    "WILD_MAGIC_FEATURES",
-    "WILD_SURGE_TABLE",
-    "WildMagicFeatures",
-    "WildSurgeAction",
-    "apply_wild_magic",
-]
+__all__ = ["WILD_MAGIC_COVERAGE_PROBABILITY", "WILD_MAGIC_FEATURES",
+           "WILD_SURGE_TABLE", "WildMagicFeatures", "WildSurgeAction",
+           "apply_wild_magic"]

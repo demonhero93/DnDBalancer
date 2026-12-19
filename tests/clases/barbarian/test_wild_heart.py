@@ -1,23 +1,18 @@
-"""Tests de la subclase Path of the Wild Heart del bárbaro (PHB 2024).
+﻿"""Tests de la subclase Path of the Wild Heart del bárbaro (PHB 2024).
 
 Cubre el hook ``grant_attack_modifiers`` (no regresión), la tabla de
 rasgos, Bear/Eagle/Wolf (Rage of the Wilds), Lion/Ram (Power of the
 Wilds), la renovación de opciones por activación, los niveles
 inferiores y la reproducibilidad.
 """
-
 from __future__ import annotations
 
 import random
 
 import pytest
+
 from dnd_sim import (
-    Attack,
-    D20Result,
-    PlayerCharacter,
-    RollMode,
-    apply_barbarian,
-    apply_class,
+    Attack, D20Result, PlayerCharacter, RollMode, apply_barbarian, apply_class,
     parse_damage_type,
 )
 from dnd_sim.core.enums import AttackRange
@@ -25,10 +20,7 @@ from dnd_sim.engine.combat import attack_roll
 from dnd_sim.rules.classes.barbarian import BARBARIAN_CLASS
 from dnd_sim.rules.classes.barbarian.subclasses import wild_heart as wh
 from dnd_sim.rules.classes.barbarian.subclasses.wild_heart import (
-    POWER_OPTIONS,
-    RAGE_OPTIONS,
-    WILD_HEART_FEATURES,
-    WildHeartFeatures,
+    POWER_OPTIONS, RAGE_OPTIONS, WILD_HEART_FEATURES, WildHeartFeatures,
     apply_wild_heart,
 )
 from dnd_sim.rules.conditions import Condition
@@ -39,18 +31,19 @@ _LOBO = "Lobo (Corazón Salvaje)"
 _LEON = "León (Corazón Salvaje)"
 
 
-from helpers import abilities_1 as _abilities  # noqa: E402
-from helpers import aliado_espada as _aliado  # noqa: E402
-from helpers import barbaro_1 as _barbaro  # noqa: E402
-from helpers import ctx_1 as _ctx  # noqa: E402
-from helpers import furia_de  # noqa: E402
-from helpers import mon_1 as _mon  # noqa: E402
-from helpers import pj_1 as _pj  # noqa: E402
+from helpers import abilities_1 as _abilities, ctx_1 as _ctx, barbaro_1 as _barbaro
+
+
+from helpers import aliado_espada as _aliado, furia_de, pj_1 as _pj, mon_1 as _mon
+
+
 
 
 def _wild(pj, level):
     apply_barbarian(pj, level=level)
     return apply_wild_heart(pj, level=level)
+
+
 
 
 _furia = furia_de(_wild)
@@ -66,12 +59,10 @@ def _pick_fijo(rage="bear", power="ram", decision="si"):
         if any(o in POWER_OPTIONS for o in ops):
             return power
         return ops[0]
-
     return espia
 
 
 # --- No regresión del hook grant_attack_modifiers ----------------------------
-
 
 def test_el_motor_reconoce_el_hook_grant_attack_modifiers():
     pj = _pj()
@@ -85,16 +76,17 @@ def test_sin_subclase_los_ataques_no_consumen_rng_ni_cambian_el_modo():
     objetivo = _mon()
     atk = atacante.attacks[0]
     ctx = _ctx(atacante, [atacante, objetivo])
-    modo_directo = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE).mode
+    modo_directo = attack_modifiers(atacante, objetivo, atk,
+                                    AttackRange.MELEE).mode
     rng = random.Random(7)
     esperado = random.Random(7)
-    mods = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE, ctx=ctx, rng=rng)
+    mods = attack_modifiers(atacante, objetivo, atk, AttackRange.MELEE,
+                            ctx=ctx, rng=rng)
     assert mods.mode is modo_directo
     assert rng.random() == esperado.random()
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_tabla_de_rasgos_por_nivel():
     assert WILD_HEART_FEATURES == {
@@ -142,8 +134,8 @@ def test_apply_acepta_el_aspecto_de_nivel_6():
 
 # --- Bear: Rage of the Wilds (3) --------------------------------------------
 
-
-def test_bear_concede_las_resistencias_elementales_durante_la_furia(monkeypatch):
+def test_bear_concede_las_resistencias_elementales_durante_la_furia(
+        monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear"))
     pj = _pj(level=3)
     _furia(pj, 3, seed=1)
@@ -192,7 +184,6 @@ def test_bear_revoca_tambien_en_reset(monkeypatch):
 
 # --- Eagle: sin efecto mecánico ---------------------------------------------
 
-
 def test_eagle_no_tiene_efecto_mecanico(monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="eagle"))
     pj = _pj(level=3)
@@ -204,14 +195,15 @@ def test_eagle_no_tiene_efecto_mecanico(monkeypatch):
 
 # --- Wolf: ventaja a los aliados (3) ----------------------------------------
 
-
 def _mods(atacante, objetivo, ctx, rango=AttackRange.MELEE):
     ataques = list(getattr(atacante, "attacks", None) or [])
     atk = ataques[0] if ataques else Attack("Golpe", "1d6", ability="str")
-    return attack_modifiers(atacante, objetivo, atk, rango, ctx=ctx, rng=ctx.rng)
+    return attack_modifiers(atacante, objetivo, atk, rango,
+                            ctx=ctx, rng=ctx.rng)
 
 
-def test_wolf_da_ventaja_a_los_aliados_contra_enemigos_cercanos(monkeypatch):
+def test_wolf_da_ventaja_a_los_aliados_contra_enemigos_cercanos(
+        monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="wolf"))
     pj = _pj(level=3)
     _furia(pj, 3, seed=2)
@@ -265,8 +257,8 @@ def test_wolf_sin_enemigo_en_rango_no_da_ventaja(monkeypatch):
 
 # --- Lion: desventaja de los enemigos (14) ----------------------------------
 
-
-def test_leon_da_desventaja_a_los_enemigos_contra_otros_objetivos(monkeypatch):
+def test_leon_da_desventaja_a_los_enemigos_contra_otros_objetivos(
+        monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear", power="lion"))
     pj = _pj(level=14)
     _furia(pj, 14, seed=3)
@@ -287,18 +279,14 @@ def test_leon_no_da_desventaja_contra_el_propio_barbaro(monkeypatch):
     assert _LEON not in mods.disadvantage_sources
 
 
-def test_leon_no_da_desventaja_contra_otro_con_el_mismo_beneficio(monkeypatch):
+def test_leon_no_da_desventaja_contra_otro_con_el_mismo_beneficio(
+        monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear", power="lion"))
     pj = _pj(level=14)
     _furia(pj, 14, seed=3)
-    otro = PlayerCharacter(
-        name="Thor 2",
-        max_hp=500,
-        ac=15,
-        level=14,
-        abilities=_abilities(),
-        attacks=[Attack("Hacha", "1d12", ability="str")],
-    )
+    otro = PlayerCharacter(name="Thor 2", max_hp=500, ac=15, level=14,
+                           abilities=_abilities(),
+                           attacks=[Attack("Hacha", "1d12", ability="str")])
     trait_otro = _wild(otro, 14)
     _barbaro(otro).activate(1)
     ctx_otro = _ctx(otro, [otro], seed=9)
@@ -315,13 +303,13 @@ def test_leon_no_da_desventaja_contra_otro_con_el_mismo_beneficio(monkeypatch):
 
 # --- Ram: derribar al acertar (14) ------------------------------------------
 
-
 def test_ram_derriba_al_acertar_en_cuerpo_a_cuerpo(monkeypatch):
     monkeypatch.setattr(wh, "pick", _pick_fijo(rage="bear", power="ram"))
     pj = _pj(level=14)
     trait, _barb, ctx = _furia(pj, 14, seed=4)
     objetivo = _mon()
-    bonus = trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng)
+    bonus = trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
+                                      False, ctx, ctx.rng)
     assert bonus == 0  # no añade daño: el efecto es la condición
     assert Condition.PRONE in objetivo.conditions.active()
 
@@ -332,7 +320,8 @@ def test_ram_no_derriba_a_criaturas_de_tamano_huge(monkeypatch):
     trait, _barb, ctx = _furia(pj, 14, seed=4)
     objetivo = _mon()
     objetivo.size = "huge"
-    assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng) == 0
+    assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
+                                     False, ctx, ctx.rng) == 0
     assert Condition.PRONE not in objetivo.conditions.active()
 
 
@@ -341,7 +330,8 @@ def test_ram_no_derriba_en_ataques_a_distancia(monkeypatch):
     pj = _pj(level=14)
     trait, _barb, ctx = _furia(pj, 14, seed=4)
     objetivo = _mon()
-    assert trait.extra_attack_damage(pj, objetivo, AttackRange.RANGED, False, ctx, ctx.rng) == 0
+    assert trait.extra_attack_damage(pj, objetivo, AttackRange.RANGED,
+                                     False, ctx, ctx.rng) == 0
     assert Condition.PRONE not in objetivo.conditions.active()
 
 
@@ -351,7 +341,8 @@ def test_ram_no_derriba_sin_furia(monkeypatch):
     trait, barb, ctx = _furia(pj, 14, seed=4)
     barb.rage_active = False
     objetivo = _mon()
-    assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng) == 0
+    assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
+                                     False, ctx, ctx.rng) == 0
     assert Condition.PRONE not in objetivo.conditions.active()
 
 
@@ -363,7 +354,6 @@ def test_ram_no_derriba_si_el_ataque_falla(monkeypatch):
     def fijar(valor):
         def espia(rng, mode=RollMode.NORMAL, **kw):
             return D20Result(value=valor, rolls=[valor, valor], mode=mode)
-
         monkeypatch.setattr(combat_mod, "roll_d20", espia)
 
     pj = _pj(level=14)
@@ -371,17 +361,19 @@ def test_ram_no_derriba_si_el_ataque_falla(monkeypatch):
     objetivo = _mon()
     ctx = _ctx(pj, [pj, objetivo], seed=4)
     fijar(1)
-    attack_roll(pj, objetivo, pj.attacks[0], random.Random(5), log=[], ctx=ctx)
+    attack_roll(pj, objetivo, pj.attacks[0], random.Random(5),
+                log=[], ctx=ctx)
     assert Condition.PRONE not in objetivo.conditions.active()
     fijar(20)
-    attack_roll(pj, objetivo, pj.attacks[0], random.Random(5), log=[], ctx=ctx)
+    attack_roll(pj, objetivo, pj.attacks[0], random.Random(5),
+                log=[], ctx=ctx)
     assert Condition.PRONE in objetivo.conditions.active()
 
 
 # --- Ciclo de vida de las opciones ------------------------------------------
 
-
-def test_las_opciones_se_eligen_de_nuevo_en_cada_activacion(monkeypatch):
+def test_las_opciones_se_eligen_de_nuevo_en_cada_activacion(
+        monkeypatch):
     secuencia = iter(["wolf", "bear"])
 
     def espia(rng, opciones):
@@ -411,7 +403,8 @@ def test_los_niveles_inferiores_no_reciben_power_of_the_wilds(monkeypatch):
         trait, _barb, ctx = _furia(pj, nivel, seed=6)
         assert trait.opcion_power is None  # Power es nivel 14
         objetivo = _mon()
-        assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng) == 0
+        assert trait.extra_attack_damage(pj, objetivo, AttackRange.MELEE,
+                                         False, ctx, ctx.rng) == 0
         assert Condition.PRONE not in objetivo.conditions.active()
 
 
@@ -423,8 +416,10 @@ def test_la_misma_semilla_elige_las_mismas_opciones():
     assert trait1.opcion_rage == trait2.opcion_rage
     assert trait1.opcion_power == trait2.opcion_power
     obj1, obj2 = _mon(), _mon()
-    trait1.extra_attack_damage(pj1, obj1, AttackRange.MELEE, False, ctx1, random.Random(9))
-    trait2.extra_attack_damage(pj2, obj2, AttackRange.MELEE, False, ctx2, random.Random(9))
+    trait1.extra_attack_damage(pj1, obj1, AttackRange.MELEE, False,
+                               ctx1, random.Random(9))
+    trait2.extra_attack_damage(pj2, obj2, AttackRange.MELEE, False,
+                               ctx2, random.Random(9))
     derribado1 = Condition.PRONE in obj1.conditions.active()
     derribado2 = Condition.PRONE in obj2.conditions.active()
     assert derribado1 == derribado2

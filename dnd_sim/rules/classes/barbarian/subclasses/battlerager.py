@@ -28,29 +28,28 @@ Decisiones de simulación documentadas:
   (``after_being_hit``, patrón Heated Body). «Wearing spiked armor» se
   da por supuesto (no hay sistema de armaduras).
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL
+from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.enums import AttackRange
 from .....core.log import log_line as _log_line
 from .....model.actions import ActionType, AttackAction
 from .....model.attack import Attack
-from ....classes.subclass_factory import (
-    SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
-    validate_base_trait,
-    validate_subclass_level,
-)
 from ....damage import apply_damage_modifiers, inflict_damage
+from ....traits.base import Trait
 from .._util import _de
 from ..features import BarbarianFeatures, _contexto
+from ....classes.subclass_factory import (
+    SubclassTrait,
+    validate_base_trait,
+    validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
+)
 
 #: Features de subclase por nivel (SCAG; nombres en inglés como la API).
 BATTLERAGER_FEATURES: dict[int, tuple[str, ...]] = {
@@ -63,7 +62,8 @@ BATTLERAGER_FEATURES: dict[int, tuple[str, ...]] = {
 
 def _nuevo_ataque() -> Attack:
     """Ataque con las púas de la armadura (1d4 perforante de FUE)."""
-    return Attack("Armadura con púas", "1d4", ability="str", damage_type="piercing")
+    return Attack("Armadura con púas", "1d4", ability="str",
+                  damage_type="piercing")
 
 
 @dataclass
@@ -86,21 +86,16 @@ class BattleragerFeatures(SubclassTrait):
             return
         barb = _de(self.owner, BarbarianFeatures)
         if barb is None or not barb.rage_active:
-            with contextlib.suppress(Exception):
+            try:
                 self.owner.temp_hp = 0
+            except Exception:
+                pass
             self.abandono_temp = False
 
     # --- Reckless Abandon (6) -------------------------------------------------
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any,
+                                target: Any, rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Cada ataque de FUE con Furia concede PV temporales (CON, mín. 1)."""
         if self.level < 6 or self.owner is None or attacker is not self.owner:
             return
@@ -140,7 +135,8 @@ class BattleragerFeatures(SubclassTrait):
         self.abandono_temp = False
 
     # --- Spiked Retribution (14) ---------------------------------------------
-    def after_being_hit(self, target: Any, attacker: Any, rango: Any, ctx: Any = None) -> None:
+    def after_being_hit(self, target: Any, attacker: Any, rango: Any,
+                        ctx: Any = None) -> None:
         """3 perforante fijos al atacante cuerpo a cuerpo, con Furia."""
         if self.level < 14 or target is not self.owner or attacker is None:
             return
@@ -149,7 +145,8 @@ class BattleragerFeatures(SubclassTrait):
         if not self._furiosa:
             return
         cantidad = apply_damage_modifiers(3, "piercing", attacker)
-        inflict_damage(attacker, cantidad, "piercing", source=self.owner, ctx=ctx)
+        inflict_damage(attacker, cantidad, "piercing",
+                       source=self.owner, ctx=ctx)
         _log_line(
             ctx,
             f"{getattr(target, 'name', target)} clava sus púas a "
@@ -185,7 +182,7 @@ def apply_battlerager(pj: Any, level: int | None = None) -> BattleragerFeatures:
     (:func:`apply_barbarian`). Añade el trait de subclase y la acción
     bonus de la armadura con púas.
     """
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Battlerager", pj)
 
     trait = create_subclass_trait(BattleragerFeatures, "Battlerager", lvl, pj)
@@ -194,4 +191,5 @@ def apply_battlerager(pj: Any, level: int | None = None) -> BattleragerFeatures:
     return trait
 
 
-__all__ = ["BATTLERAGER_FEATURES", "BattleragerFeatures", "SpikedArmorAction", "apply_battlerager"]
+__all__ = ["BATTLERAGER_FEATURES", "BattleragerFeatures",
+           "SpikedArmorAction", "apply_battlerager"]

@@ -1,11 +1,11 @@
 """Tests para Wild Magic (Magia Salvaje) - PHB 2024."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer import WILD_MAGIC_SURGE_D100, WILD_MAGIC_SURGE_TABLE
-from dnd_sim.rules.classes.sorcerer.subclasses import apply_wild_magic
+from dnd_sim.rules.classes.sorcerer.subclasses import WildMagicFeatures, apply_wild_magic
+from dnd_sim.rules.classes.sorcerer import WILD_MAGIC_SURGE_TABLE, WILD_MAGIC_SURGE_D100
 from tests.helpers import pj as make_pj
 
 
@@ -37,12 +37,12 @@ class TestWildMagic:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_wild_magic(pj, level=5)
         trait.owner = pj
-
+        
         # rng que devuelve 1 para d20 y 1 para d100
         class MockRNG:
             def randint(self, a, b):
                 return 1
-
+        
         surge_result = trait.check_wild_magic_surge(pj, None, MockRNG())
         assert surge_result is not None
         assert "effect" in surge_result
@@ -53,14 +53,14 @@ class TestWildMagic:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_wild_magic(pj, level=5)
         trait.owner = pj
-
+        
         # rng que devuelve 2 para d20 y 50 para d100
         class MockRNG:
             def randint(self, a, b):
                 if b == 20:
                     return 2
                 return 50
-
+        
         surge_result = trait.check_wild_magic_surge(pj, None, MockRNG())
         assert surge_result is None
 
@@ -69,7 +69,7 @@ class TestWildMagic:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_wild_magic(pj, level=5)
         trait.owner = pj
-
+        
         assert trait.tides_of_chaos_available is True
         assert trait.use_tides_of_chaos(pj, None, None) is True
 
@@ -86,12 +86,11 @@ class TestWildMagic:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_wild_magic(pj, level=6)
         trait.owner = pj
-
+        
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 5
-
+        
         import random
-
         rng = random.Random(42)
         bonus = trait.use_bend_luck(pj, pj, None, rng, "attack")
         assert bonus is not None
@@ -116,7 +115,7 @@ class TestWildMagic:
         trait.owner = pj
         trait.use_tides_of_chaos(pj, None, None)
         assert trait.tides_of_chaos_available is False
-
+        
         trait.reset()
         assert trait.tides_of_chaos_available is True
 

@@ -27,7 +27,6 @@ Decisiones de simulación:
 - Supreme Healing: se activa comprobando flag ``supreme_healing`` en el
   rasgo del lanzador; ``HealEffect.amount`` usa ``max_roll`` si está activo.
 """
-
 from __future__ import annotations
 
 import random
@@ -36,16 +35,21 @@ from typing import Any
 
 from .....core.classes import (
     CLERIC_SUBCLASS_LEVEL,
-    LIFE_DOMAIN_SPELLS,
     MAX_LEVEL,
     MIN_LEVEL,
+    LIFE_DOMAIN_SPELLS,
     preserve_life_split,
+    spell_save_dc,
 )
+from .....core.randomness import pick, sample
+from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....conditions import Condition, remove_condition
+from ....spells import aplicar_lanzamiento, hechizo_soportado
+from ..features import ClericFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
+from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ...common import _es_aliado_vivo
-from ..features import ClericFeatures, _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
+from ...common import _es_aliado_vivo, _cobertura
+
 
 _RNG_CREACION = random.Random(0)
 
@@ -82,6 +86,7 @@ class LifeFeatures(Trait):
         if self.level < 3 or rng is None:
             return False
         # Verificar usos de Canalizar Divinidad en el rasgo base
+        from ..features import ClericFeatures
         rasgo_base = None
         for trait in getattr(self.owner, "traits", None) or ():
             if isinstance(trait, ClericFeatures):
@@ -109,7 +114,7 @@ class LifeFeatures(Trait):
         cantidades = preserve_life_split(pool, topes)
 
         # Aplicar curación
-        for c, curar in zip(candidatos, cantidades, strict=False):
+        for c, curar in zip(candidatos, cantidades):
             if curar <= 0:
                 continue
             antes = c.hp
@@ -118,13 +123,13 @@ class LifeFeatures(Trait):
             if antes <= 0:
                 remove_condition(c, Condition.UNCONSCIOUS, ctx)
                 # PRONE e INCAPACITATED se quitan al quitar UNCONSCIOUS (implicadas)
-            _log_line(
-                ctx, f"{owner.name} Preserve Life en {c.name}: +{curar} PG (HP {c.hp}/{c.max_hp})"
-            )
+            _log_line(ctx, f"{owner.name} Preserve Life en {c.name}: "
+                           f"+{curar} PG (HP {c.hp}/{c.max_hp})")
 
         self._preserve_life_targets = candidatos
 
-    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int, ctx: Any = None) -> None:
+    def after_spell_cast(self, actor: Any, spell: Any, slot_level: int,
+                         ctx: Any = None) -> None:
         """Hook: Disciple of Life (3) y Blessed Healer (6)."""
         if actor is not self.owner:
             return
@@ -146,9 +151,9 @@ class LifeFeatures(Trait):
             # Fallback: buscar aliados que acaben de ser curados (hp subió)
             targets = []
             for c in getattr(ctx, "combatants", []) or []:
-                if c is self.owner:
+                if c is owner:
                     continue
-                if not _es_aliado_vivo(self.owner, c):
+                if not _es_aliado_vivo(owner, c):
                     continue
                 # Heurística: si hp > 0 y no estaba a tope antes del hechizo
                 # No tenemos estado previo, así que asumimos que el hechizo
@@ -160,23 +165,18 @@ class LifeFeatures(Trait):
             for t in targets:
                 antes = t.hp
                 t.hp = min(t.max_hp, antes + bonus)
-                _log_line(
-                    ctx,
-                    f"{self.owner.name} Disciple of Life en {t.name}: "
-                    f"+{bonus} PG (HP {t.hp}/{t.max_hp})",
-                )
+                _log_line(ctx, f"{owner.name} Disciple of Life en {t.name}: "
+                               f"+{bonus} PG (HP {t.hp}/{t.max_hp})")
 
         # Blessed Healer (6): autocuración al lanzador si curó a OTRA criatura
         if self.level >= 6:
             # Comprobar si al menos un objetivo curado no es el lanzador
-            curó_a_otro = any(t is not self.owner for t in targets) if targets else False
+            curó_a_otro = any(t is not owner for t in targets) if targets else False
             if curó_a_otro:
-                antes = self.owner.hp
-                self.owner.hp = min(self.owner.max_hp, antes + bonus)
-                _log_line(
-                    ctx,
-                    f"{self.owner.name} Blessed Healer: +{bonus} PG (HP {self.owner.hp}/{self.owner.max_hp})",  # noqa: E501
-                )
+                antes = owner.hp
+                owner.hp = min(owner.max_hp, antes + bonus)
+                _log_line(ctx, f"{owner.name} Blessed Healer: +{bonus} PG "
+                               f"(HP {owner.hp}/{owner.max_hp})")
 
 
 def _aliados_para_preservar(owner: Any, ctx: Any) -> list[Any]:
@@ -207,9 +207,8 @@ def _aliados_para_preservar(owner: Any, ctx: Any) -> list[Any]:
     return res
 
 
-def apply_life(
-    pj: Any, level: int | None = None, rng: Any = None, lista: Any = None
-) -> LifeFeatures:
+def apply_life(pj: Any, level: int | None = None, rng: Any = None,
+               lista: Any = None) -> LifeFeatures:
     """Aplica el Dominio de la Vida al PJ (requiere Clérigo base ya aplicado).
 
     - Añade hechizos de dominio a ``caster.preparados`` (no cuentan contra el límite).
@@ -238,19 +237,15 @@ def apply_life(
     # Crear rasgo de dominio
     trait = LifeFeatures(name="Life Domain", level=lvl)
     trait.owner = pj
-    trait.supreme_healing = lvl >= 17
+    trait.supreme_healing = (lvl >= 17)
 
     # Life Domain: Divine Strike solo radiante
     rasgo_base.divine_strike_damage_types = (("radiant", "radiante"),)
 
     # Encadenar hooks del dominio (declarativo)
-    _encadenar_hooks(
-        rasgo_base,
-        trait,
-        {
-            "after_spell_cast": "chain",
-        },
-    )
+    _encadenar_hooks(rasgo_base, trait, {
+        "after_spell_cast": "chain",
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

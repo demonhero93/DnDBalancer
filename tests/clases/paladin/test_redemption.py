@@ -1,20 +1,20 @@
 """Tests de la subclase Oath of Redemption (XGTE)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
     RedemptionFeatures,
     apply_paladin,
     apply_redemption,
+    Condition,
 )
 from dnd_sim.rules.classes.paladin.subclasses.redemption import REDEMPTION_OATH_SPELLS
-from helpers import abilities
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -23,7 +23,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_redemption_features_por_nivel():
     assert REDEMPTION_OATH_SPELLS == {
@@ -51,7 +50,6 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Emissary of Peace (Channel Divinity) ------------------------------------
 
-
 def test_emissary_of_peace_protege():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -73,14 +71,12 @@ def test_emissary_of_peace_enemigos_no_atacan():
     pj.is_hostile_to = lambda x: x is enemigo
     assert sub.emissary_of_peace_protects(enemigo) is True
     from dnd_sim import CombatantType
-
     aliado = SimpleNamespace(dead=False, combatant_type=CombatantType.PLAYER)
     pj.is_hostile_to = lambda x: False
     assert sub.emissary_of_peace_protects(aliado) is False
 
 
 # --- Rebuke the Violent (Channel Divinity) -----------------------------------
-
 
 def test_rebuke_the_violent_refleja_dano():
     pj = _pj(level=5)
@@ -97,7 +93,6 @@ def test_rebuke_the_violent_refleja_dano():
 
 # --- Aura of the Guardian (7) ------------------------------------------------
 
-
 def test_aura_of_guardian_intercepta_dano():
     pj = _pj(level=7)
     pj.max_hp = 20
@@ -105,10 +100,7 @@ def test_aura_of_guardian_intercepta_dano():
     sub = apply_redemption(pj, level=7)
     sub.owner = pj
     from dnd_sim import CombatantType
-
-    aliado = SimpleNamespace(
-        name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER
-    )
+    aliado = SimpleNamespace(name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER)
     ctx = SimpleNamespace(log=[], rng=random.Random(0))
     assert sub.can_aura_of_the_guardian(aliado, 10, ctx) is True
     tomado = sub.apply_aura_of_the_guardian(aliado, 10, "slashing", ctx)
@@ -117,24 +109,24 @@ def test_aura_of_guardian_intercepta_dano():
 
 # --- Protective Spirit (15) --------------------------------------------------
 
-
 def test_protective_spirit_cura_bloodied():
     pj = _pj(level=15, abilities=abilities(cha=16))
     apply_paladin(pj, level=15)
     sub = apply_redemption(pj, level=15)
     sub.owner = pj
     from dnd_sim import CombatantType
-
-    aliado = SimpleNamespace(
-        name="Aliado", hp=5, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER
+    aliado = SimpleNamespace(name="Aliado", hp=5, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER)
+    ctx = SimpleNamespace(
+        combatants=[pj, aliado],
+        round=1,
+        rng=random.Random(0),
+        log=[]
     )
-    ctx = SimpleNamespace(combatants=[pj, aliado], round=1, rng=random.Random(0), log=[])
     sub.on_turn_start(pj, ctx)
     # Aliado bloodied (5 <= 10) -> cura 1d6 + 3
 
 
 # --- Emissary of Redemption (20) ---------------------------------------------
-
 
 def test_emissary_of_redemption_resistencias():
     pj = _pj(level=20)
@@ -156,12 +148,11 @@ def test_emissary_of_redemption_reflejo_melee():
     sub.emissary_of_redemption_active = True
     enemigo = _monstruo()
     ctx = SimpleNamespace(round=1, rng=random.Random(0), log=[])
-    sub.emissary_of_redemption_reflect(enemigo, 20, ctx, ctx.rng)
+    reflected = sub.emissary_of_redemption_reflect(enemigo, 20, ctx, ctx.rng)
     # Si falla save, refleja 20 radiante
 
 
 # --- Reset -------------------------------------------------------------------
-
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -178,3 +169,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

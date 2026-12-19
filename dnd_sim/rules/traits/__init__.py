@@ -83,8 +83,7 @@ Catálogo de hooks (un único punto de despacho: :func:`hooks`)
 Hook                          Dónde se dispara
 ============================  ======================================================
 ``modify_attack_modifiers``   :func:`dnd_sim.rules.roll_modifiers.attack_modifiers`
-``grant_attack_modifiers``   :func:`dnd_sim.rules.roll_modifiers.attack_modifiers`
-  (rasgos de otros combatientes)
+``grant_attack_modifiers``   :func:`dnd_sim.rules.roll_modifiers.attack_modifiers` (rasgos de otros combatientes)
 ``modify_save_modifiers``     :func:`dnd_sim.rules.roll_modifiers.save_modifiers`
 ``modify_check_modifiers``    :func:`dnd_sim.rules.roll_modifiers.check_modifiers`
 ``modify_incoming_damage``    :func:`dnd_sim.rules.damage.inflict_damage` (fase 1)
@@ -202,10 +201,13 @@ Cómo añadir un rasgo nuevo (p. ej. Web Sense):
 from __future__ import annotations
 
 from .base import HOOK_NAMES, Trait, hooks
-from .defense import DamageTransfer, HeatedBody, Parry, TurnResistance
-from .offense import BloodFrenzy, MartialAdvantage, PackTactics, aliados_capaces
+from .defense import (DamageTransfer, HeatedBody, Parry,
+                      TurnResistance)
+from .offense import (BloodFrenzy, MartialAdvantage, PackTactics,
+                      aliados_capaces)
 from .stealth import SuperiorInvisibility
 from .survival import Regeneration, Relentless, UndeadFortitude
+
 
 #: Registro de rasgos modelables: nombre en minúsculas -> clase.
 TRAIT_CLASSES: dict[str, type[Trait]] = {
@@ -222,21 +224,8 @@ TRAIT_CLASSES: dict[str, type[Trait]] = {
     "undead fortitude": UndeadFortitude,
 }
 
-__all__ = [
-    "Trait",
-    "BloodFrenzy",
-    "DamageTransfer",
-    "HeatedBody",
-    "MartialAdvantage",
-    "PackTactics",
-    "Parry",
-    "Regeneration",
-    "Relentless",
-    "SuperiorInvisibility",
-    "TurnResistance",
-    "UndeadFortitude",
-    "TRAIT_CLASSES",
-    "HOOK_NAMES",
-    "hooks",
-    "aliados_capaces",
-]
+__all__ = ["Trait", "BloodFrenzy", "DamageTransfer", "HeatedBody",
+           "MartialAdvantage", "PackTactics", "Parry", "Regeneration",
+           "Relentless", "SuperiorInvisibility", "TurnResistance",
+           "UndeadFortitude", "TRAIT_CLASSES", "HOOK_NAMES", "hooks",
+           "aliados_capaces"]

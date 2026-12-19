@@ -1,5 +1,4 @@
 """Utilidades de aleatoriedad reproducible (elección uniforme)."""
-
 from __future__ import annotations
 
 import random

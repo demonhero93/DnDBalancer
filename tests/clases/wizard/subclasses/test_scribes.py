@@ -1,20 +1,18 @@
 """Tests para la subclase Order of Scribes (TCE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
     apply_wizard,
 )
 from dnd_sim.rules.classes.wizard.subclasses import (
-    ScribesFeatures,
-    apply_scribes,
+    ScribesFeatures, apply_scribes,
 )
-from tests.helpers import _firmas
-from tests.helpers import pj as make_pj
+from dnd_sim.data.class_spells import load_class_spell_list
+from tests.helpers import pj as make_pj, _firmas
 
 
 # Fixture compartida: lista de hechizos wizard
@@ -60,15 +58,13 @@ class TestScribesRegistration:
 
         apply_scribes(pj, level=5, lista=wizard_lista)
 
-        assert (
-            hasattr(base, "modify_incoming_damage")
-            or hasattr(base, "grant_ability_check_bonus")
-            or hasattr(base, "grant_save_advantage")
-            or hasattr(base, "grant_ac_modifiers")
-            or hasattr(base, "grant_save_bonus")
-            or hasattr(base, "after_spell_cast")
-            or hasattr(base, "after_dealing_hit")
-        )
+        assert hasattr(base, "modify_incoming_damage") or \
+               hasattr(base, "grant_ability_check_bonus") or \
+               hasattr(base, "grant_save_advantage") or \
+               hasattr(base, "grant_ac_modifiers") or \
+               hasattr(base, "grant_save_bonus") or \
+               hasattr(base, "after_spell_cast") or \
+               hasattr(base, "after_dealing_hit")
 
 
 class TestScribes:
@@ -118,10 +114,10 @@ class TestApplyClassScribes:
         """apply_class('wizard', 'scribes') == apply_wizard + apply_scribes."""
         a = make_pj()
         b = make_pj()
-        apply_class(
-            a, "wizard", "scribes", level=5, lista=wizard_lista, skills=("arcana", "history")
-        )
-        apply_wizard(b, level=5, lista=wizard_lista, skills=("arcana", "history"))
+        apply_class(a, "wizard", "scribes", level=5, lista=wizard_lista,
+                    skills=("arcana", "history"))
+        apply_wizard(b, level=5, lista=wizard_lista,
+                     skills=("arcana", "history"))
         apply_scribes(b, level=5, lista=wizard_lista)
 
         assert _firmas(a) == _firmas(b)

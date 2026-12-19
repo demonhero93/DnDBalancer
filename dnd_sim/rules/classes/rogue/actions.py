@@ -4,7 +4,6 @@ Separadas de :mod:`features` para no engordar el módulo de la clase.
 La elegibilidad no consume RNG salvo el ``pick`` «no»/«sí» de uso
 opcional (patrón Feinting Attack); sin datos, sin consulta ni azar.
 """
-
 from __future__ import annotations
 
 from typing import Any
@@ -59,21 +58,18 @@ class CunningHideAction(CombatAction):
             return
         resultado = skill_check(actor, "stealth", 15, rng, ctx=context)
         if not resultado.success:
-            _log_line(context, f"{actor.name} falla Esconderse ({resultado.total} vs CD 15)")
+            _log_line(context, f"{actor.name} falla Esconderse "
+                               f"({resultado.total} vs CD 15)")
             return
         instancia = apply_condition(
-            actor,
-            Condition.INVISIBLE,
-            context,
-            source=actor,
-            duration_rounds=None,
-            break_on_attack=False,
-        )
+            actor, Condition.INVISIBLE, context, source=actor,
+            duration_rounds=None, break_on_attack=False)
         # Marca de origen: Supreme Sneak (Thief) distingue este Invisible
         # del de otros efectos (Psychic Veil, hechizos).
         if instancia is not None:
             instancia.origen = "hide"
-        _log_line(context, f"{actor.name} se esconde ({resultado.total} vs CD 15)")
+        _log_line(context, f"{actor.name} se esconde "
+                           f"({resultado.total} vs CD 15)")
 
 
 class SteadyAimAction(CombatAction):

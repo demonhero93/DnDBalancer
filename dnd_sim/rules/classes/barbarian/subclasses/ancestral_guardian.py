@@ -24,25 +24,23 @@ Decisiones de simulación documentadas:
 - **Vengeful Ancestors** (14): el atacante recibe como daño de fuerza
   lo que el escudo acaba de evitar.
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL
+from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.dice import roll_dice
 from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
+from ..features import BarbarianFeatures
 from ....classes.subclass_factory import (
     SubclassTrait,
-    attach_trait,
-    create_subclass_trait,
     validate_base_trait,
     validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
 )
-from ..features import BarbarianFeatures
 
 #: Features de subclase por nivel (XGtE; nombres en inglés como la API).
 ANCESTRAL_FEATURES: dict[int, tuple[str, ...]] = {
@@ -74,19 +72,15 @@ class AncestralGuardianFeatures(SubclassTrait):
         self.marked = None
         if marcado is None:
             return
-        with contextlib.suppress(Exception):
+        try:
             marcado.state.marked_by = None
+        except Exception:
+            pass
 
     # --- Ancestral Protectors (3) -------------------------------------------
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int | None = None,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
         """Marca a la primera criatura golpeada en el turno, con Furia."""
         if self.level < 3:
             return
@@ -102,11 +96,8 @@ class AncestralGuardianFeatures(SubclassTrait):
         estado = getattr(target, "state", None)
         if estado is not None:
             estado.marked_by = attacker
-        _log_line(
-            ctx,
-            f"{getattr(attacker, 'name', attacker)} marca con "
-            f"los espíritus a {getattr(target, 'name', target)}",
-        )
+        _log_line(ctx, f"{getattr(attacker, 'name', attacker)} marca con "
+                       f"los espíritus a {getattr(target, 'name', target)}")
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """La marca dura hasta el inicio del siguiente turno del bárbaro."""
@@ -119,9 +110,10 @@ class AncestralGuardianFeatures(SubclassTrait):
             self._limpiar_marca()
 
     # --- Spirit Shield (6) + Vengeful Ancestors (14) -------------------------
-    def reduce_damage_to_allies(
-        self, target: Any, amount: int, damage_type: Any = None, source: Any = None, ctx: Any = None
-    ) -> int | None:
+    def reduce_damage_to_allies(self, target: Any, amount: int,
+                                damage_type: Any = None,
+                                source: Any = None,
+                                ctx: Any = None) -> int | None:
         """Reacción: reduce el daño que recibe otro combatiente."""
         if self.level < 6 or self.owner is None:
             return None
@@ -135,27 +127,23 @@ class AncestralGuardianFeatures(SubclassTrait):
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return None  # sin generador no se tira: se abstiene
-        dados = "2d6" if self.level < 10 else ("3d6" if self.level < 14 else "4d6")
+        dados = "2d6" if self.level < 10 else ("3d6" if self.level < 14
+                                               else "4d6")
         reducido = min(int(amount), int(roll_dice(dados, rng)))
         if reducido <= 0:
             return None
         if estado is not None:
             estado.reaction_used = True
-        _log_line(
-            ctx,
-            f"Espíritu Guardián de "
-            f"{getattr(self.owner, 'name', self.owner)} reduce "
-            f"{reducido} de daño a {getattr(target, 'name', target)}",
-        )
+        _log_line(ctx, f"Espíritu Guardián de "
+                       f"{getattr(self.owner, 'name', self.owner)} reduce "
+                       f"{reducido} de daño a {getattr(target, 'name', target)}")
         if self.level >= 14 and source is not None:
             # Vengeful Ancestors: lo evitado vuelve al atacante como
             # fuerza. La reacción ya está gastada, así que este daño no
             # vuelve a entrar por esta misma vía.
             from ....damage import inflict_damage
-
-            inflict_damage(
-                source, reducido, parse_damage_type("force"), source=self.owner, ctx=ctx, rng=rng
-            )
+            inflict_damage(source, reducido, parse_damage_type("force"),
+                           source=self.owner, ctx=ctx, rng=rng)
         return max(0, int(amount) - reducido)
 
     def reset(self) -> None:
@@ -164,10 +152,8 @@ class AncestralGuardianFeatures(SubclassTrait):
         self.mark_hit_round = -1
 
 
-def apply_ancestral_guardian(
-    pj: Any,
-    level: int | None = None,
-) -> AncestralGuardianFeatures:
+def apply_ancestral_guardian(pj: Any, level: int | None = None,
+                             ) -> AncestralGuardianFeatures:
     """Añade la subclase Guardián Ancestral a un PJ bárbaro.
 
     Requiere :func:`dnd_sim.rules.classes.barbarian.apply_barbarian` ya
@@ -175,7 +161,7 @@ def apply_ancestral_guardian(
     por defecto es el del PJ (o 1, como en la clase); por debajo de 3 la
     marca no se aplica, igual que en la mesa.
     """
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Guardian Ancestral", pj)
 
     trait = create_subclass_trait(AncestralGuardianFeatures, "Guardian Ancestral", lvl, pj)
@@ -183,4 +169,5 @@ def apply_ancestral_guardian(
     return trait
 
 
-__all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures", "apply_ancestral_guardian"]
+__all__ = ["ANCESTRAL_FEATURES", "AncestralGuardianFeatures",
+           "apply_ancestral_guardian"]

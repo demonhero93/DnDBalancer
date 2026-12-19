@@ -4,20 +4,17 @@ Nivel 18: Arcane Archer con Arcane Shot (4 usos, 8 opciones), Magic Arrow (+2),
 Curving Shot (redirige fallo), Ever-Ready Shot (recarga 1 uso).
 Arcane Shots: Banishing, Beguiling, Bursting, Enfeebling, Grasping, Piercing, Seeking, Shadow.
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
@@ -36,23 +33,10 @@ def _pj_arcane_archer_18():
             Attack("Arco largo", "1d8", "dex", "ranged", properties={"ammunition", "two_handed"}),
             Attack("Arco largo", "1d8", "dex", "ranged", properties={"ammunition", "two_handed"}),
             Attack("Arco largo", "1d8", "dex", "ranged", properties={"ammunition", "two_handed"}),
-        ],
+        ]
     )
-    apply_class(
-        pj,
-        "fighter",
-        "arcane_archer",
-        skills=("athletics", "acrobatics"),
-        level=18,
-        arcane_shots=(
-            "Banishing Arrow",
-            "Bursting Arrow",
-            "Enfeebling Arrow",
-            "Seeking Arrow",
-            "Grasping Arrow",
-            "Piercing Arrow",
-        ),
-    )
+    apply_class(pj, "fighter", "arcane_archer", skills=("athletics", "acrobatics"), level=18,
+                arcane_shots=("Banishing Arrow", "Bursting Arrow", "Enfeebling Arrow", "Seeking Arrow", "Grasping Arrow", "Piercing Arrow"))
     return pj
 
 

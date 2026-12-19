@@ -5,20 +5,19 @@ Solo datos y funciones puras: la simulación de los rasgos vive en
 tabla oficial y sirve de paridad con la API; el motor consulta el
 ``level`` directo.
 """
-
 from __future__ import annotations
 
 from ..shared import (
-    ASI_LEVELS,
-    EPIC_BOON_LEVEL,
-    SUBCLASS_FEATURE_LEVELS_COMMON,
-    SUBCLASS_LEVEL,
     clamp,
     proficiency_bonus,
-    spell_attack_bonus,
     spell_save_dc,
+    spell_attack_bonus,
+    ASI_LEVELS,
+    EPIC_BOON_LEVEL,
+    SUBCLASS_LEVEL,
+    SUBCLASS_FEATURE_LEVELS_COMMON,
 )
-from .base_caster import make_full_caster_def
+from .base_caster import FullCaster, make_full_caster_def
 
 MIN_LEVEL = 1
 MAX_LEVEL = 20
@@ -44,12 +43,10 @@ WIZARD_SKILLS: tuple[str, ...] = (
     "religion",
 )
 
-
 #: Trucos conocidos por nivel (full caster: 2/3/4).
 def wizard_cantrips_known(level: int) -> int:
     """Trucos conocidos: 2 (1-3), 3 (4-9), 4 (10+)."""
     from ..shared import full_caster_cantrips_known
-
     return full_caster_cantrips_known(level)
 
 
@@ -57,7 +54,6 @@ def wizard_cantrips_known(level: int) -> int:
 def wizard_prepared_spells(level: int) -> int:
     """Hechizos preparados según tabla PHB 2024 (full caster)."""
     from ..shared import full_caster_prepared_spells
-
     return full_caster_prepared_spells(level)
 
 

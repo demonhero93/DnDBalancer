@@ -16,13 +16,11 @@ también son ``_``): ``"Ancestral Guardian"`` → ``"ancestral_guardian"``.
 El registro se completa al importar el paquete de la clase (vía
 ``dnd_sim.rules.classes``), que es quien declara sus subclases.
 """
-
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 from ...core.classes import MIN_LEVEL
 from ...core.spellcasting import SpellcastingDef
@@ -65,7 +63,9 @@ def register_class(class_def: ClassDef) -> ClassDef:
     """Registra ``class_def`` (normalizando su nombre y el de sus subclases)."""
     key = normalize_class_name(class_def.name)
     class_def.name = key
-    class_def.subclasses = {normalize_class_name(k): v for k, v in class_def.subclasses.items()}
+    class_def.subclasses = {
+        normalize_class_name(k): v for k, v in class_def.subclasses.items()
+    }
     CLASSES[key] = class_def
     return class_def
 
@@ -78,7 +78,8 @@ def _params_de(func: Any) -> set[str]:
         return set()
 
 
-def apply_class(pj: Any, class_name: str, subclass_name: str | None = None, **kwargs: Any) -> Any:
+def apply_class(pj: Any, class_name: str, subclass_name: str | None = None,
+                **kwargs: Any) -> Any:
     """Aplica la clase ``class_name`` a ``pj`` y, si se indica, su subclase.
 
     Valida **antes** de tocar al personaje: que la clase exista, que la
@@ -95,7 +96,9 @@ def apply_class(pj: Any, class_name: str, subclass_name: str | None = None, **kw
     key = normalize_class_name(class_name)
     clase = CLASSES.get(key)
     if clase is None:
-        raise ValueError(f"Clase desconocida {class_name!r}: válidas {sorted(CLASSES)}.")
+        raise ValueError(
+            f"Clase desconocida {class_name!r}: válidas {sorted(CLASSES)}."
+        )
     sub: SubclassDef | None = None
     if subclass_name is not None:
         skey = normalize_class_name(subclass_name)
@@ -118,20 +121,16 @@ def apply_class(pj: Any, class_name: str, subclass_name: str | None = None, **kw
     p_sub = _params_de(sub.apply) if sub is not None else set()
     # Claves que solo la subclase declara: fuera del apply de la clase
     # (si no, TypeError por parámetro desconocido en la firma de clase).
-    solo_sub = {k for k in kwargs if k in p_sub and k not in p_clase and k not in ("pj", "level")}
+    solo_sub = {k for k in kwargs
+                if k in p_sub and k not in p_clase and k not in ("pj", "level")}
     kwargs_clase = {k: v for k, v in kwargs.items() if k not in solo_sub}
     trait = clase.apply(pj, **kwargs_clase)
     if sub is not None:
-        extra = {k: v for k, v in kwargs.items() if k in p_sub and k not in ("pj", "level")}
+        extra = {k: v for k, v in kwargs.items()
+                 if k in p_sub and k not in ("pj", "level")}
         sub.apply(pj, level=kwargs.get("level"), **extra)
     return trait
 
 
-__all__ = [
-    "CLASSES",
-    "ClassDef",
-    "SubclassDef",
-    "apply_class",
-    "normalize_class_name",
-    "register_class",
-]
+__all__ = ["CLASSES", "ClassDef", "SubclassDef", "apply_class",
+           "normalize_class_name", "register_class"]

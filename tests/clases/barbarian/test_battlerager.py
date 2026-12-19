@@ -1,10 +1,9 @@
-"""Tests de la subclase Battlerager del bárbaro (SCAG)."""
-
+﻿"""Tests de la subclase Battlerager del bárbaro (SCAG)."""
 from __future__ import annotations
 
-from functools import partial
 
 import pytest
+
 from dnd_sim import (
     Attack,
     Monster,
@@ -20,8 +19,11 @@ from dnd_sim.rules.classes.barbarian.subclasses.battlerager import (
 )
 from dnd_sim.rules.damage import inflict_damage
 from dnd_sim.rules.roll_modifiers import AttackModifiers
-from helpers import abilities_2 as _abilities
-from helpers import pj as _pj_factory
+
+
+from functools import partial
+
+from helpers import abilities_2 as _abilities, pj as _pj_factory
 
 _pj = partial(_pj_factory, "thor300")
 
@@ -44,8 +46,7 @@ def _bj(pj):
     return next(t for t in pj.traits if isinstance(t, BattleragerFeatures))
 
 
-from helpers import barbaro_1 as _barb  # noqa: E402
-from helpers import ctx_turno as _ctx  # noqa: E402
+from helpers import ctx_turno as _ctx, barbaro_1 as _barb
 
 
 def _ataque(ability="str"):
@@ -53,7 +54,6 @@ def _ataque(ability="str"):
 
 
 # --- Tabla y aplicación -------------------------------------------------------
-
 
 def test_tabla_features():
     assert BATTLERAGER_FEATURES == {
@@ -91,7 +91,6 @@ def test_apply_nivel_explicito_manda():
 
 # --- PV temporales (sistema nuevo) -------------------------------------------
 
-
 def test_temp_hp_por_defecto_y_reset():
     pj = _pj()
     assert pj.temp_hp == 0
@@ -104,16 +103,16 @@ def test_inflict_damage_absorbe_antes_que_los_pv():
     pj = _pj()
     pj.temp_hp = 5
     inflict_damage(pj, 10, "bludgeoning")
-    assert pj.hp == 295  # solo 5 bajan de los PV
-    assert pj.temp_hp == 0  # los temporales quedan gastados
+    assert pj.hp == 295          # solo 5 bajan de los PV
+    assert pj.temp_hp == 0       # los temporales quedan gastados
 
 
 def test_inflict_damage_temporales_de_reposo():
     pj = _pj()
     pj.temp_hp = 10
     inflict_damage(pj, 4, "bludgeoning")
-    assert pj.hp == 300  # nada baja de los PV
-    assert pj.temp_hp == 6  # sobran 6
+    assert pj.hp == 300          # nada baja de los PV
+    assert pj.temp_hp == 6       # sobran 6
 
 
 def test_temporales_no_dejan_a_cero():
@@ -126,13 +125,14 @@ def test_temporales_no_dejan_a_cero():
 
 # --- Reckless Abandon (6) -----------------------------------------------------
 
-
 def test_reckless_abandon_concede_pv_temporales():
-    pj = _pj()  # CON 16 → +3
+    pj = _pj()                   # CON 16 → +3
     _barrer(pj, level=6)
     barb = _barb(pj)
     barb.rage_active = True
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj.temp_hp == 3
     assert _bj(pj).abandono_temp
 
@@ -141,19 +141,25 @@ def test_reckless_abandon_minimo_uno():
     pj = _pj(abilities=_abilities(str=16, con=10))
     _barrer(pj, level=6)
     _barb(pj).rage_active = True
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj.temp_hp == 1
 
 
 def test_reckless_abandon_condiciones():
     pj = _pj()
     _barrer(pj, level=6)
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj.temp_hp == 0
     pj2 = _pj()
     _barrer(pj2, level=5)
     _barb(pj2).rage_active = True
-    _bj(pj2).modify_attack_modifiers(AttackModifiers(), pj2, None, AttackRange.MELEE, atk=_ataque())
+    _bj(pj2).modify_attack_modifiers(
+        AttackModifiers(), pj2, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj2.temp_hp == 0
     pj3 = _pj()
     _barrer(pj3, level=6)
@@ -165,11 +171,13 @@ def test_reckless_abandon_condiciones():
 
 
 def test_reckless_abandon_no_apila():
-    pj = _pj()  # concesión +3
+    pj = _pj()                   # concesión +3
     _barrer(pj, level=6)
     _barb(pj).rage_active = True
-    pj.temp_hp = 9  # más que la concesión → se queda el mayor
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
+    pj.temp_hp = 9               # más que la concesión → se queda el mayor
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj.temp_hp == 9
     assert not _bj(pj).abandono_temp
 
@@ -179,7 +187,9 @@ def test_temporales_desaparecen_al_terminar_furia():
     _barrer(pj, level=6)
     barb = _barb(pj)
     barb.rage_active = True
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
     assert pj.temp_hp == 3
     _bj(pj).on_turn_end(pj, None)
     assert pj.temp_hp == 3
@@ -194,14 +204,15 @@ def test_temporales_desaparecen_en_el_siguiente_inicio():
     _barrer(pj, level=6)
     barb = _barb(pj)
     barb.rage_active = True
-    _bj(pj).modify_attack_modifiers(AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque())
-    barb.rage_active = False  # p. ej. terminó por Incapacitado
+    _bj(pj).modify_attack_modifiers(
+        AttackModifiers(), pj, None, AttackRange.MELEE, atk=_ataque()
+    )
+    barb.rage_active = False     # p. ej. terminó por Incapacitado
     _bj(pj).on_turn_start(pj, None)
     assert pj.temp_hp == 0
 
 
 # --- Battlerager Armor (3) ----------------------------------------------------
-
 
 def _accion_puas(pj):
     return next(a for a in pj.actions if isinstance(a, SpikedArmorAction))
@@ -213,11 +224,11 @@ def test_spike_action_can_use_solo_con_furia():
     accion = _accion_puas(pj)
     ctx = _ctx(pj, [])
     recursos = TurnResources()
-    assert not accion.can_use(recursos, ctx)  # sin Furia
+    assert not accion.can_use(recursos, ctx)      # sin Furia
     _barb(pj).rage_active = True
     assert accion.can_use(recursos, ctx)
     recursos.bonus_action_used = True
-    assert not accion.can_use(recursos, ctx)  # acción bonus gastada
+    assert not accion.can_use(recursos, ctx)      # acción bonus gastada
 
 
 def test_spike_action_can_use_requiere_nivel_3():
@@ -248,7 +259,6 @@ def test_sin_furia_la_accion_no_se_ofrece():
 
 
 # --- Spiked Retribution (14) --------------------------------------------------
-
 
 def test_retribucion_melee_devuelve_tres():
     pj = _pj()
@@ -297,4 +307,4 @@ def test_retribucion_respeta_resistencia_a_perforante():
     _barb(pj).rage_active = True
     antes = orco.hp
     _bj(pj).after_being_hit(pj, orco, AttackRange.MELEE, _ctx(pj))
-    assert antes - orco.hp == 1  # 3 → resistencia → 1
+    assert antes - orco.hp == 1    # 3 → resistencia → 1

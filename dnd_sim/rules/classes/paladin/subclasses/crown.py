@@ -28,7 +28,6 @@ Decisiones de simulación:
   (ronda + 600 - 1 = 1 hora). Resistencias bludgeoning/piercing/slashing no mágico,
   ventaja en todos los saves, críticos 19-20 (dato), aliados ventaja saves.
 """
-
 from __future__ import annotations
 
 import random
@@ -36,14 +35,17 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import (
-    MAX_LEVEL,
     MIN_LEVEL,
+    MAX_LEVEL,
     PALADIN_SUBCLASS_LEVEL,
 )
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from ....spells import aplicar_lanzamiento
+from ..features import PaladinFeatures, _rasgo, _añadir_hechizos_dominio_genérico, _encadenar_hooks
+from ....conditions import Condition, apply_condition, remove_condition
 from ....traits.base import Trait
-from ..features import _añadir_hechizos_dominio_genérico, _encadenar_hooks, _rasgo
 
 _RNG_CREACION = random.Random(0)
 
@@ -105,12 +107,11 @@ class CrownFeatures(Trait):
                 if ctx_round >= self.champion_challenge_ends:
                     # Duración agotada - quitar compelled duel (marca personalizada)
                     self.champion_challenge_target = None
-                    _log_line(
-                        ctx, f"{owner.name} Champion Challenge termina en {target.name} (duración)"
-                    )
+                    _log_line(ctx, f"{owner.name} Champion Challenge termina en {target.name} (duración)")
                 else:
                     # Repetir save SAB
                     dc = 8 + owner.proficiency + getattr(owner.abilities, "mod", lambda x: 0)("cha")
+                    from ....checks import skill_check
                     save_bonus = getattr(target.abilities, "mod", lambda x: 0)("wis")
                     save_prof = getattr(target, "save_proficiencies", set())
                     if "wis" in save_prof:
@@ -118,20 +119,13 @@ class CrownFeatures(Trait):
                     rng = getattr(ctx, "rng", None) if ctx else None
                     if rng is None:
                         import random as _r
-
                         rng = _r.Random()
                     roll = rng.randint(1, 20) + save_bonus
                     if roll >= dc:
                         self.champion_challenge_target = None
-                        _log_line(
-                            ctx,
-                            f"{target.name} sale de Champion Challenge (save {roll} vs DC {dc})",
-                        )
+                        _log_line(ctx, f"{target.name} sale de Champion Challenge (save {roll} vs DC {dc})")
                     else:
-                        _log_line(
-                            ctx,
-                            f"{target.name} sigue compelled por Champion Challenge (save {roll} vs DC {dc})",  # noqa: E501
-                        )
+                        _log_line(ctx, f"{target.name} sigue compelled por Champion Challenge (save {roll} vs DC {dc})")
 
     def on_any_turn_end(self, actor: Any, ctx: Any = None) -> None:
         """Final de cualquier turno: sin efectos por turno en Crown base."""
@@ -143,7 +137,9 @@ class CrownFeatures(Trait):
         if self.level < 3:
             return False
         rasgo_base = _rasgo(self.owner)
-        return not (rasgo_base is None or rasgo_base.channel_divinity_current <= 0)
+        if rasgo_base is None or rasgo_base.channel_divinity_current <= 0:
+            return False
+        return True
 
     def activate_champion_challenge(self, ctx: Any, rng: Any, target: Any) -> bool:
         """Activa Champion Challenge: acción, objetivo 30 pies, save SAB compelled duel."""
@@ -168,21 +164,15 @@ class CrownFeatures(Trait):
         rasgo_base.channel_divinity_used += 1
 
         if roll >= dc:
-            _log_line(
-                ctx,
-                f"{owner.name} Champion Challenge: {target.name} save exitoso ({roll} vs DC {dc})",
-            )
+            _log_line(ctx, f"{owner.name} Champion Challenge: {target.name} save exitoso ({roll} vs DC {dc})")
             return True
 
         # Falló: compelled duel 1 minuto (10 rondas)
         ctx_round = getattr(ctx, "round", 1)
         self.champion_challenge_target = target
         self.champion_challenge_ends = ctx_round + 10 - 1
-        _log_line(
-            ctx,
-            f"{owner.name} Champion Challenge: {target.name} compelled "
-            f"(save {roll} vs DC {dc}, hasta ronda {self.champion_challenge_ends})",
-        )
+        _log_line(ctx, f"{owner.name} Champion Challenge: {target.name} compelled "
+                       f"(save {roll} vs DC {dc}, hasta ronda {self.champion_challenge_ends})")
         return True
 
     def champion_challenge_attack_disadvantage(self, attacker: Any, target: Any) -> bool:
@@ -191,7 +181,9 @@ class CrownFeatures(Trait):
             return False
         if target is not self.champion_challenge_target:
             return False
-        return attacker is not self.owner
+        if attacker is self.owner:
+            return False
+        return True
 
     # --- Turn the Tide (Channel Divinity) ---
     def can_turn_the_tide(self, ctx: Any, rng: Any) -> bool:
@@ -219,11 +211,8 @@ class CrownFeatures(Trait):
         for target in aliados:
             antes = target.hp
             target.hp = min(target.max_hp, antes + heal)
-            _log_line(
-                ctx,
-                f"{owner.name} Turn the Tide en {target.name}: "
-                f"+{heal} PG (HP {target.hp}/{target.max_hp})",
-            )
+            _log_line(ctx, f"{owner.name} Turn the Tide en {target.name}: "
+                           f"+{heal} PG (HP {target.hp}/{target.max_hp})")
 
     # --- Divine Allegiance (7) ---
     def can_divine_allegiance(self, target: Any, damage: int, ctx: Any) -> bool:
@@ -241,7 +230,9 @@ class CrownFeatures(Trait):
         hostil = getattr(owner, "is_hostile_to", None)
         if hostil is not None and hostil(target):
             return False
-        return not getattr(target, "dead", False)
+        if getattr(target, "dead", False):
+            return False
+        return True
 
     def apply_divine_allegiance(self, target: Any, damage: int, damage_type: Any, ctx: Any) -> int:
         """Intercepta daño: el Paladín lo toma en su lugar. Retorna daño tomado."""
@@ -252,16 +243,9 @@ class CrownFeatures(Trait):
         return damage
 
     # --- Unyielding Spirit (15) ---
-    def modify_save_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_save_modifiers(self, mods: Any, attacker: Any, target: Any,
+                              rango: Any, ctx: Any = None,
+                              rng: Any = None, atk: Any = None) -> None:
         """Ventaja en saves vs paralizado y aturdido (Unyielding Spirit)."""
         if target is not self.owner:
             return
@@ -290,7 +274,9 @@ class CrownFeatures(Trait):
             return False
         if self.exalted_champion_used:
             return False
-        return not self.exalted_champion_active
+        if self.exalted_champion_active:
+            return False
+        return True
 
     def activate_exalted_champion(self, ctx: Any, rng: Any) -> bool:
         """Activa Exalted Champion: acción, 1 hora, 1/descanso largo."""
@@ -301,9 +287,8 @@ class CrownFeatures(Trait):
         ctx_round = getattr(ctx, "round", 1)
         self.exalted_champion_ends = ctx_round + 600 - 1  # 1 hora = 600 rondas
         owner = self.owner
-        _log_line(
-            ctx, f"{owner.name} activa Exalted Champion (hasta ronda {self.exalted_champion_ends})"
-        )
+        _log_line(ctx, f"{owner.name} activa Exalted Champion "
+                       f"(hasta ronda {self.exalted_champion_ends})")
         return True
 
     def exalted_champion_resistances(self) -> tuple[str, ...]:
@@ -312,38 +297,35 @@ class CrownFeatures(Trait):
             return ()
         return ("bludgeoning", "piercing", "slashing")
 
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Resistencia a daño no mágico B/P/S (Exalted Champion) + Divine Allegiance."""
         owner = self.owner
         if owner is None:
             return None
 
         # Divine Allegiance: interceptar daño a aliado
-        if (
-            target is not owner
-            and self.level >= 7
-            and self.can_divine_allegiance(target, amount, ctx)
-        ):
-            # El Paladín toma el daño en su lugar
-            # Aplicar resistencias del Paladín
-            taken = self.apply_divine_allegiance(target, amount, damage_type, ctx)
-            # Verificar resistencias del Paladín (Exalted Champion)
-            if self.exalted_champion_active:
-                dt = str(damage_type).lower()
-                if dt in ("bludgeoning", "piercing", "slashing"):
-                    # Verificar si es mágico (heurística: source tiene .is_magical o .spell)
-                    es_magico = False
-                    if hasattr(source, "is_magical") and source.is_magical:
-                        es_magico = True
-                    if hasattr(source, "spell") and source.spell:
-                        es_magico = True
-                    if not es_magico:
-                        return taken // 2
-            # El daño original al objetivo se anula (retornar None = no aplicar a target)
-            # El daño al Paladín se aplica por separado en el hook
-            return 0  # Indica que el daño original no se aplica al target
+        if target is not owner and self.level >= 7:
+            if self.can_divine_allegiance(target, amount, ctx):
+                # El Paladín toma el daño en su lugar
+                # Aplicar resistencias del Paladín
+                taken = self.apply_divine_allegiance(target, amount, damage_type, ctx)
+                # Verificar resistencias del Paladín (Exalted Champion)
+                if self.exalted_champion_active:
+                    dt = str(damage_type).lower()
+                    if dt in ("bludgeoning", "piercing", "slashing"):
+                        # Verificar si es mágico (heurística: source tiene .is_magical o .spell)
+                        es_magico = False
+                        if hasattr(source, "is_magical") and source.is_magical:
+                            es_magico = True
+                        if hasattr(source, "spell") and source.spell:
+                            es_magico = True
+                        if not es_magico:
+                            return taken // 2
+                # El daño original al objetivo se anula (retornar None = no aplicar a target)
+                # El daño al Paladín se aplica por separado en el hook
+                return 0  # Indica que el daño original no se aplica al target
 
         # Exalted Champion: resistencias del propio Paladín
         if target is owner and self.exalted_champion_active:
@@ -358,16 +340,9 @@ class CrownFeatures(Trait):
                     return amount // 2
         return None
 
-    def grant_save_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def grant_save_modifiers(self, mods: Any, attacker: Any, target: Any,
+                             rango: Any, ctx: Any = None,
+                             rng: Any = None, atk: Any = None) -> None:
         """Aliados 30 pies tienen ventaja en saves (Exalted Champion)."""
         if not self.exalted_champion_active:
             return
@@ -404,9 +379,8 @@ def _aliados_bloodied(owner: Any, ctx: Any) -> list[Any]:
     return res
 
 
-def apply_crown(
-    pj: Any, level: int | None = None, lista: Any = None, rng: Any = None
-) -> CrownFeatures:
+def apply_crown(pj: Any, level: int | None = None,
+                lista: Any = None, rng: Any = None) -> CrownFeatures:
     """Aplica el Juramento de la Corona al PJ (requiere Paladín base ya aplicado).
 
     - Añade hechizos de juramento a ``caster.preparados`` (no cuentan contra el límite).
@@ -437,17 +411,13 @@ def apply_crown(
     trait.owner = pj
 
     # Encadenar hooks del juramento (declarativo)
-    _encadenar_hooks(
-        rasgo_base,
-        trait,
-        {
-            "modify_attack_modifiers": "accumulate",  # Champion Challenge desventaja
-            "modify_incoming_damage": "modify",  # Divine Allegiance + Exalted Champion
-            "modify_save_modifiers": "accumulate",  # Unyielding Spirit + Exalted Champion aliados
-            "on_turn_start": "chain",  # Exalted Champion + Champion Challenge
-            "grant_save_modifiers": "accumulate",  # Exalted Champion aliados
-        },
-    )
+    _encadenar_hooks(rasgo_base, trait, {
+        "modify_attack_modifiers": "accumulate",   # Champion Challenge desventaja
+        "modify_incoming_damage": "modify",        # Divine Allegiance + Exalted Champion
+        "modify_save_modifiers": "accumulate",     # Unyielding Spirit + Exalted Champion aliados
+        "on_turn_start": "chain",                  # Exalted Champion + Champion Challenge
+        "grant_save_modifiers": "accumulate",      # Exalted Champion aliados
+    })
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

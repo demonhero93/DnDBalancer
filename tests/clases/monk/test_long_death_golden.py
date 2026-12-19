@@ -3,18 +3,14 @@
 Nivel 17: Long Death con Touch of Death (reap souls, temp HP), Hour of Reaping (frighten 30ft),
 Mastery of Death (evade death, 5 ki), Touch of the Long Death (3 ki, 10d10 necrotic).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -32,15 +28,8 @@ def _pj_long_death_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=14, int=10, wis=16, cha=14),
         attacks=[
-            Attack(
-                "Golpe sin armas",
-                "1d10",
-                "dex",
-                "melee",
-                damage_type="bludgeoning",
-                properties={"finesse"},
-            ),
-        ],
+            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
+        ]
     )
     apply_class(pj, "monk", "long_death", skills=("acrobatics", "insight"), level=17)
     return pj

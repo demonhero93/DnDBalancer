@@ -1,15 +1,14 @@
 """Tests del alta y los datos del Swashbuckler (Pícaro, XGE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim.core.classes.rogue import swashbuckler_initiative_bonus
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.rogue import apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses.swashbuckler import (
-    SwashbucklerFeatures,
-    apply_swashbuckler,
-)
+    SwashbucklerFeatures, apply_swashbuckler)
+
 from helpers import RngExplota, pj_picaro
 
 

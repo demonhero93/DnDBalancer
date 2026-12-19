@@ -21,7 +21,6 @@ Las características FUE/DES se traducen a su habilidad (Atletismo /
 Acrobacias): la tirada usa la competencia del que escapa si la tiene.
 Vocabulario cerrado (con #: TODO de fragilidad: es texto libre).
 """
-
 from __future__ import annotations
 
 import re
@@ -29,6 +28,7 @@ import re
 from ..core.skills import DEFAULT_SKILL_BY_ABILITY
 from ..rules.conditions import EscapeCheck
 from ..rules.saves import normalize_ability
+
 
 # "DC 12 Strength check" (prueba explícita con característica).
 CHECK_RE = re.compile(r"DC\s*(\d+)\s+(\w+)\s+check", re.IGNORECASE)
@@ -55,7 +55,8 @@ def _skills_for(abilities) -> tuple[str, ...]:
     return tuple(skills)
 
 
-def parse_escape(desc: str, monster_name: str = "", action_name: str = "") -> EscapeCheck | None:
+def parse_escape(desc: str, monster_name: str = "",
+                 action_name: str = "") -> EscapeCheck | None:
     """Prueba de escape de una acción (o None si no hay ninguna).
 
     Si el texto menciona una CD de escape que no se reconoce, avisa (monstruo
@@ -97,4 +98,5 @@ def has_escape_text(desc: str) -> bool:
     return bool(CHECK_RE.search(text) or ESCAPE_DC_RE.search(text))
 
 
-__all__ = ["parse_escape", "has_escape_text", "DEFAULT_ESCAPE_ABILITIES", "DEFAULT_ESCAPE_SKILLS"]
+__all__ = ["parse_escape", "has_escape_text", "DEFAULT_ESCAPE_ABILITIES",
+           "DEFAULT_ESCAPE_SKILLS"]

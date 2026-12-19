@@ -124,16 +124,18 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from dnd_sim.core.classes import MAX_LEVEL, MIN_LEVEL
-from dnd_sim.core.classes.monk import martial_arts_die, monk_save_dc
+from dnd_sim.core.classes.monk import monk_save_dc, martial_arts_die
 from dnd_sim.core.dice import roll_dice
 from dnd_sim.core.log import log_line as _log_line
 from dnd_sim.core.randomness import pick
-from dnd_sim.core.targeting import valid_targets
 from dnd_sim.model.actions import ActionType, CombatAction
-from dnd_sim.rules.classes.monk.features import _rasgo
-from dnd_sim.rules.damage import apply_damage_modifiers
+from dnd_sim.rules.conditions import Condition, apply_condition
 from dnd_sim.rules.saves import registrar_resistencia, saving_throw
 from dnd_sim.rules.traits.base import Trait
+from dnd_sim.core.targeting import valid_targets
+from dnd_sim.rules.classes.monk.features import MonkFeatures, _rasgo
+from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
+from dnd_sim.rules.classes.common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 RADIANT_SUN_BOLT_LEVEL = 3
@@ -146,7 +148,6 @@ RADIANT_SUN_BOLT_BONUS_COST = 1
 SEARING_ARC_STRIKE_MIN_COST = 2
 SEARING_SUNBURST_MAX_EXTRA_PF = 3
 SUN_SHIELD_COST = 0  # No coste de PF
-
 
 #: Límite de PF para Searing Arc Strike (mitad del nivel, redondeo abajo).
 def searing_arc_strike_max_pf(level: int) -> int:
@@ -208,9 +209,8 @@ class SunSoulFeatures(Trait):
     def _crear_radiant_sun_bolt(self, rng: Any) -> Any:
         """Crea un ataque de Radiant Sun Bolt."""
         from dnd_sim.model.attack import Attack
-
         die_str = martial_arts_die(self.level)
-        die_sides = int(die_str.split("d")[-1])
+        die_sides = int(die_str.split('d')[-1])
         # El bono de ataque = competencia + mod Des
         # El motor ya suma competencia si proficient=True
         return Attack(
@@ -227,9 +227,8 @@ class SunSoulFeatures(Trait):
     def _crear_radiant_sun_bolt_bonus(self, rng: Any) -> Any:
         """Crea un ataque de Radiant Sun Bolt para la acción adicional (dos ataques)."""
         from dnd_sim.model.attack import Attack
-
         die_str = martial_arts_die(self.level)
-        die_sides = int(die_str.split("d")[-1])
+        die_sides = int(die_str.split('d')[-1])
         return Attack(
             name="Rayo Solar Radiante (bonus)",
             damage=f"1d{die_sides}",
@@ -246,11 +245,11 @@ class SunSoulFeatures(Trait):
     # No necesitamos modificar nada aquí, el ataque ya tiene spell_attack=True
 
     # --- Hook: after_attack_roll para rastrear uso de Radiant Sun Bolt ---
-    def after_attack_roll(
-        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None, rng: Any = None) -> None:
         """Rastrea si se usó Radiant Sun Bolt en la acción Atacar."""
-        if not self.radiant_sun_bolt or attacker is not self.owner or atk is None:
+        if (not self.radiant_sun_bolt or attacker is not self.owner
+                or atk is None):
             return
         if getattr(atk, "name", "").startswith("Rayo Solar Radiante"):
             self.radiant_sun_bolt_used_this_turn = True
@@ -308,16 +307,13 @@ class SunSoulFeatures(Trait):
 
             monk.focus_points_current -= RADIANT_SUN_BOLT_BONUS_COST
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Radiant Sun Bolt (bonus, 1 PF): "
-                f"dos ataques (PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{actor.name} usa Radiant Sun Bolt (bonus, 1 PF): "
+                            f"dos ataques (PF restantes: {monk.focus_points_current})")
 
             # Dos ataques
-            for _i in range(2):
+            for i in range(2):
+                from dnd_sim.core.targeting import valid_targets
                 from dnd_sim.engine.combat import attack_roll
-
                 enemies = valid_targets(actor, ctx=context)
                 if not enemies:
                     break
@@ -328,12 +324,12 @@ class SunSoulFeatures(Trait):
     # --- Searing Arc Strike (6): Burning Hands como acción adicional ---
     def _cargar_burning_hands_data(self) -> dict:
         """Carga los datos de Burning Hands desde la fixture."""
+        import json
         from pathlib import Path
-
         fixtures = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "spells"
         path = fixtures / "burning-hands.json"
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             # Fallback si no hay fixture
@@ -355,8 +351,8 @@ class SunSoulFeatures(Trait):
                 extra = slot - 1
                 base = f"{3 + extra}d6"
         die_str = base
-        die_sides = int(die_str.split("d")[-1])
-        num_dice = int(die_str.split("d")[0])
+        die_sides = int(die_str.split('d')[-1])
+        num_dice = int(die_str.split('d')[0])
         # Tirar todos los dados
         total = 0
         for _ in range(num_dice):
@@ -392,6 +388,7 @@ class SunSoulFeatures(Trait):
             if monk is None or monk.focus_points_current < SEARING_ARC_STRIKE_MIN_COST:
                 return False
             # Al menos un enemigo
+            from dnd_sim.core.targeting import valid_targets
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return False
@@ -431,25 +428,21 @@ class SunSoulFeatures(Trait):
             slot_level = pf_gastados  # 2 PF = nivel 1, 3 PF = nivel 2, etc.
             monk.focus_points_current -= pf_gastados
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Searing Arc Strike ({pf_gastados} PF): "
-                f"Burning Hands nivel {slot_level} "
-                f"(PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{actor.name} usa Searing Arc Strike ({pf_gastados} PF): "
+                            f"Burning Hands nivel {slot_level} "
+                            f"(PF restantes: {monk.focus_points_current})")
 
             # Calcular daño
             daño_total, damage_type = rasgo._calcular_dano_burning_hands(slot_level, rng)
             dc = monk_save_dc(rasgo.level, actor.abilities.mod("wis"))
 
-            _log_line(
-                ctx,
-                f"  Burning Hands (Cono, {daño_total} {damage_type}): "
-                f"salvación DES CD {dc}, mitad si éxito",
-            )
+            _log_line(ctx, f"  Burning Hands (Cono, {daño_total} {damage_type}): "
+                            f"salvación DES CD {dc}, mitad si éxito")
 
-            from dnd_sim.core.enums import parse_damage_type
+            from dnd_sim.core.targeting import valid_targets
             from dnd_sim.rules.area import AreaTargeting, select_area_targets
+            from dnd_sim.rules.saves import registrar_resistencia, saving_throw
+            from dnd_sim.core.enums import parse_damage_type
 
             # Objetivos en el cono (solo enemigos, area.py)
             # Usamos area.py con targeting apropiado
@@ -461,7 +454,7 @@ class SunSoulFeatures(Trait):
             objetivos = [o for o in objetivos if o in pool]
 
             if not objetivos:
-                _log_line(ctx, "  Sin objetivos en el cono")
+                _log_line(ctx, f"  Sin objetivos en el cono")
                 return
 
             # Daño se tira UNA vez
@@ -480,18 +473,15 @@ class SunSoulFeatures(Trait):
 
                 daño_final = apply_damage_modifiers(daño_final, dt, objetivo)
 
-                _log_line(
-                    ctx,
-                    f"  {objetivo.name} {tag}: daño {raw_damage} "
-                    f"-> {daño_final} (tras resistencias)",
-                )
+                _log_line(ctx, f"  {objetivo.name} {tag}: daño {raw_damage} "
+                                f"-> {daño_final} (tras resistencias)")
 
                 if daño_final > 0:
                     from dnd_sim.rules.damage import inflict_damage
-
                     inflict_damage(objetivo, daño_final, dt, source=actor, ctx=ctx, rng=rng)
 
-    # --- Searing Sunburst (11): esfera de luz radiante ---
+
+# --- Searing Sunburst (11): esfera de luz radiante ---
     class SearingSunburstAction(CombatAction):
         """Searing Sunburst: acción, esfera 20 ft, salvación CON, 2d6 + 2d6/PF extra."""
 
@@ -515,6 +505,7 @@ class SunSoulFeatures(Trait):
             if rasgo is None or not rasgo.searing_sunburst:
                 return False
             # Al menos un enemigo
+            from dnd_sim.core.targeting import valid_targets
             enemigos = valid_targets(actor, ctx=ctx)
             if not enemigos:
                 return False
@@ -542,7 +533,10 @@ class SunSoulFeatures(Trait):
             if monk is None:
                 return
             max_extra = min(SEARING_SUNBURST_MAX_EXTRA_PF, monk.focus_points_current)
-            pf_extra = 0 if max_extra == 0 else pick(rng, range(0, max_extra + 1))
+            if max_extra == 0:
+                pf_extra = 0
+            else:
+                pf_extra = pick(rng, range(0, max_extra + 1))
 
             if pf_extra > 0:
                 monk.focus_points_current -= pf_extra
@@ -555,15 +549,14 @@ class SunSoulFeatures(Trait):
 
             dc = monk_save_dc(rasgo.level, actor.abilities.mod("wis"))
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Searing Sunburst "
-                f"({pf_extra} PF extra, {num_dados}d6={daño_total} radiante, "
-                f"PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{actor.name} usa Searing Sunburst "
+                            f"({pf_extra} PF extra, {num_dados}d6={daño_total} radiante, "
+                            f"PF restantes: {monk.focus_points_current})")
 
-            from dnd_sim.core.enums import parse_damage_type
+            from dnd_sim.core.targeting import valid_targets
             from dnd_sim.rules.area import AreaTargeting, select_area_targets
+            from dnd_sim.rules.saves import registrar_resistencia, saving_throw
+            from dnd_sim.core.enums import parse_damage_type
 
             pool = valid_targets(actor, ctx=context)
             targeting = AreaTargeting(min_targets=0, max_targets=None)
@@ -571,7 +564,7 @@ class SunSoulFeatures(Trait):
             objetivos = [o for o in objetivos if o in pool]
 
             if not objetivos:
-                _log_line(ctx, "  Sin objetivos en la esfera")
+                _log_line(ctx, f"  Sin objetivos en la esfera")
                 return
 
             raw_damage = daño_total
@@ -586,18 +579,15 @@ class SunSoulFeatures(Trait):
 
                 daño_final = apply_damage_modifiers(raw_damage, dt, objetivo)
 
-                _log_line(
-                    ctx,
-                    f"  {objetivo.name} falla: daño {raw_damage} "
-                    f"-> {daño_final} (tras resistencias)",
-                )
+                _log_line(ctx, f"  {objetivo.name} falla: daño {raw_damage} "
+                                f"-> {daño_final} (tras resistencias)")
 
                 if daño_final > 0:
                     from dnd_sim.rules.damage import inflict_damage
-
                     inflict_damage(objetivo, daño_final, dt, source=actor, ctx=ctx, rng=rng)
 
-    # --- Sun Shield (17): reacción de daño radiante ---
+
+# --- Sun Shield (17): reacción de daño radiante ---
     class SunShieldReaction(CombatAction):
         """Sun Shield: reacción tras ataque melee, 5 + Sab radiante al atacante."""
 
@@ -652,12 +642,10 @@ class SunSoulFeatures(Trait):
 
             # Daño: 5 + mod Sab
             daño = 5 + actor.abilities.mod("wis")
-            _log_line(
-                ctx, f"{actor.name} usa Sun Shield (reacción): {daño} radiante a {attacker.name}"
-            )
+            _log_line(ctx, f"{actor.name} usa Sun Shield (reacción): "
+                            f"{daño} radiante a {attacker.name}")
 
             from dnd_sim.core.enums import parse_damage_type
-
             dt = parse_damage_type("radiant")
             daño_final = apply_damage_modifiers(daño, dt, attacker)
 
@@ -665,13 +653,12 @@ class SunSoulFeatures(Trait):
 
             if daño_final > 0:
                 from dnd_sim.rules.damage import inflict_damage
-
                 inflict_damage(attacker, daño_final, dt, source=actor, ctx=ctx, rng=rng)
 
 
 # --- Hook: modify_attack_modifiers para Sun Shield (reacción) ---
-# El patrón de reacción se maneja en el motor via hook defensa_ante_ataque
-# O en rules/spells/reactions. Aquí solo definimos la acción de reacción.
+    # El patrón de reacción se maneja en el motor via hook defensa_ante_ataque
+    # O en rules/spells/reactions. Aquí solo definimos la acción de reacción.
 
 
 def _contexto(args, kwargs):
@@ -681,7 +668,8 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_sun_soul(pj: Any, level: int | None = None, rng: Any = None) -> SunSoulFeatures:
+def apply_sun_soul(pj: Any, level: int | None = None,
+                   rng: Any = None) -> SunSoulFeatures:
     """Aplica Way of the Sun Soul a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -696,7 +684,8 @@ def apply_sun_soul(pj: Any, level: int | None = None, rng: Any = None) -> SunSou
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < RADIANT_SUN_BOLT_LEVEL:
         raise ValueError(
-            f"Way of the Sun Soul requiere nivel >= {RADIANT_SUN_BOLT_LEVEL}: llegó {lvl}."
+            f"Way of the Sun Soul requiere nivel >= {RADIANT_SUN_BOLT_LEVEL}: "
+            f"llegó {lvl}."
         )
     rasgo = SunSoulFeatures(name="Sun Soul", level=lvl)
     rasgo.owner = pj
@@ -704,6 +693,7 @@ def apply_sun_soul(pj: Any, level: int | None = None, rng: Any = None) -> SunSou
 
     # Añadir Radiant Sun Bolt como opción de ataque
     if lvl >= RADIANT_SUN_BOLT_LEVEL:
+        from dnd_sim.model.attack import Attack
         golpe = rasgo._crear_radiant_sun_bolt(None)
         pj.attacks.append(golpe)
 
@@ -720,7 +710,9 @@ def apply_sun_soul(pj: Any, level: int | None = None, rng: Any = None) -> SunSou
     return rasgo
 
 
-import json  # noqa: E402
+from pathlib import Path
+import json
+
 
 __all__ = [
     "RADIANT_SUN_BOLT_LEVEL",

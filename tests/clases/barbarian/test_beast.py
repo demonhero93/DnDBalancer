@@ -1,37 +1,29 @@
-"""Path of the Beast: forma, mordisco, garras, cola, alma bestial,
+﻿"""Path of the Beast: forma, mordisco, garras, cola, alma bestial,
 fiereza infecciosa y Call the Hunt (Tasha's sobre reglas 2024)."""
-
 from __future__ import annotations
 
 import random
-from functools import partial
 from types import SimpleNamespace
 
 import pytest
-from dnd_sim import (
-    Attack,
-    AttackRange,
-    BarbarianFeatures,
-    BeastFeatures,
-    Condition,
-    FormOfTheBeast,
-    Monster,
-    apply_barbarian,
-    apply_beast,
-    apply_class,
-    apply_condition,
-    load_monster,
-    run_combat,
-)
+
+from dnd_sim import (Attack, AttackRange, BarbarianFeatures,
+                     BeastFeatures, FormOfTheBeast, Monster,
+                     apply_barbarian, apply_beast,
+                     apply_class, apply_condition, load_monster,
+                     run_combat, Condition)
 from dnd_sim.engine.combat import attack as attack_mod
 from dnd_sim.engine.combat import attack_roll
 from dnd_sim.model.actions import AttackAction, TurnResources, WeaponAttackAction
 from dnd_sim.rules.classes.barbarian import features as barb_mod
 from dnd_sim.rules.classes.barbarian.subclasses import beast as beast_mod
 from dnd_sim.rules.roll_modifiers import AttackModifiers
-from helpers import abilities
-from helpers import ctx_turno as _ctx
-from helpers import pj as _pj_factory
+
+
+from functools import partial
+
+from helpers import (abilities, ctx_turno as _ctx, pj as _pj_factory)
+
 
 _abilities = partial(abilities, str=16, dex=14, con=16)
 _pj = partial(_pj_factory, "thor300")
@@ -39,18 +31,16 @@ _pj = partial(_pj_factory, "thor300")
 
 def _monstruo(**kwargs) -> Monster:
     bonus = kwargs.pop("attack_bonus", None)
-    defaults = {
-        "name": "Orco",
-        "max_hp": 10_000_000,
-        "ac": 10,
-        "abilities": _abilities(str=14, dex=12, con=14, int=8, wis=8, cha=8),
-        "attacks": [Attack("Hacha orca", "1d6", ability="str", attack_bonus=30)],
-    }
+    defaults = dict(
+        name="Orco", max_hp=10_000_000, ac=10,
+        abilities=_abilities(str=14, dex=12, con=14, int=8, wis=8, cha=8),
+        attacks=[Attack("Hacha orca", "1d6", ability="str", attack_bonus=30)],
+    )
     defaults.update(kwargs)
     if bonus is not None:
         from dataclasses import replace
-
-        defaults["attacks"] = [replace(a, attack_bonus=bonus) for a in defaults["attacks"]]
+        defaults["attacks"] = [replace(a, attack_bonus=bonus)
+                               for a in defaults["attacks"]]
     return Monster(**defaults)
 
 
@@ -87,19 +77,19 @@ def _espiar_attack_roll(monkeypatch):
     llamadas = []
     original = attack_mod.attack_roll
 
-    def spy(attacker, target, atk, rng, log=None, verbose=False, ctx=None, allow_friendly=False):
+    def spy(attacker, target, atk, rng, log=None, verbose=False, ctx=None,
+            allow_friendly=False):
         llamadas.append((attacker, target, atk, allow_friendly))
-        return original(attacker, target, atk, rng, log, verbose, ctx, allow_friendly)
+        return original(attacker, target, atk, rng, log, verbose, ctx,
+                        allow_friendly)
 
     monkeypatch.setattr(attack_mod, "attack_roll", spy)
     import dnd_sim.engine.combat as _combat_pkg
-
     monkeypatch.setattr(_combat_pkg, "attack_roll", spy)
     return llamadas
 
 
 # --- Gating y aplicación -----------------------------------------------------
-
 
 def test_apply_beast_sin_clase_da_value_error():
     with pytest.raises(ValueError, match="apply_barbarian"):
@@ -144,7 +134,8 @@ def test_nivel_9_no_usa_fiereza_infecciosa():
     objetivo = _monstruo()
     trait = _trait(pj)
     antes = trait.infectious_uses
-    trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, _ctx(pj), arma, 7)
+    trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, _ctx(pj),
+                            arma, 7)
     assert trait.infectious_uses == antes  # gate de nivel 10
 
 
@@ -159,14 +150,13 @@ def test_aplica_crea_armas_y_accion_de_atacar():
 
 # --- Forma de la Bestia ------------------------------------------------------
 
-
 def test_forma_uniforme_un_tercio():
     pj = _pj()
     _beast(pj)
     trait = _trait(pj)
     _barb(pj).activate(1)
     ctx = _ctx(pj, seed=42)
-    cuenta = dict.fromkeys(FormOfTheBeast, 0)
+    cuenta = {f: 0 for f in FormOfTheBeast}
     for _ in range(10_000):
         trait.on_rage_start(pj, ctx)
         cuenta[trait.form] += 1
@@ -252,7 +242,6 @@ def test_reproibilidad_misma_seed_misma_forma():
         ctx = _ctx(pj, seed=seed)
         _trait(pj).on_rage_start(pj, ctx)
         return _trait(pj).form
-
     assert forma_con_semilla(77) == forma_con_semilla(77)
 
 
@@ -260,13 +249,11 @@ def test_sin_subclase_no_hay_hooks_de_furia():
     pj = _pj()
     apply_barbarian(pj)
     from dnd_sim.rules.traits import hooks
-
     assert hooks(pj.traits, "on_rage_start") == []
     assert hooks(pj.traits, "on_rage_end") == []
 
 
 # --- Mordisco ----------------------------------------------------------------
-
 
 def test_mordisco_dano_y_curacion_bajo_mitad():
     pj = _pj()
@@ -306,7 +293,8 @@ def test_mordisco_no_sobrepasa_el_maximo():
     ctx = _en_furia(pj)
     arma = _forma(pj, FormOfTheBeast.BITE)
     pj.max_hp, pj.hp = 4, 1  # 1*2 < 4: cura, y la cura toca el tope
-    _trait(pj).after_dealing_hit(_monstruo(), pj, AttackRange.MELEE, ctx, arma, 5)
+    _trait(pj).after_dealing_hit(_monstruo(), pj, AttackRange.MELEE, ctx,
+                                 arma, 5)
     assert pj.hp == 4
 
 
@@ -315,12 +303,12 @@ def test_mordisco_solo_con_furia():
     _beast(pj)
     arma = _forma(pj, FormOfTheBeast.BITE)
     pj.hp = 100  # < mitad
-    _trait(pj).after_dealing_hit(_monstruo(), pj, AttackRange.MELEE, _ctx(pj), arma, 5)
+    _trait(pj).after_dealing_hit(_monstruo(), pj, AttackRange.MELEE,
+                                 _ctx(pj), arma, 5)
     assert pj.hp == 100  # sin Furia no cura
 
 
 # --- Garras ------------------------------------------------------------------
-
 
 def _pj_con_garras(**kwargs):
     pj = _pj(**kwargs)
@@ -362,7 +350,6 @@ def test_garras_no_extra_con_accion_bonus(monkeypatch):
     ctx = _ctx(pj, [pj, objetivo], round_=1, seed=5)
     llamadas = _espiar_attack_roll(monkeypatch)
     from dnd_sim.model.actions import ActionType
-
     bonus = AttackAction(attack=garras, action_type=ActionType.BONUS_ACTION)
     bonus.execute(ctx)
     assert len(llamadas) == 1  # sin ataque extra: no es la acción de Atacar
@@ -399,7 +386,6 @@ def test_garras_no_extra_sin_furia(monkeypatch):
 
 # --- Cola --------------------------------------------------------------------
 
-
 def _pj_con_cola(**kwargs):
     pj = _pj(**kwargs)
     _beast(pj)
@@ -413,33 +399,26 @@ def test_cola_reacciona_gasta_y_sube_la_ca(monkeypatch):
     enemigo = _monstruo()
     ctx = _ctx(pj, [pj, enemigo])
     vistos = []
-    monkeypatch.setattr(
-        beast_mod, "roll_dice", lambda expr, rng, crit=False: (vistos.append(expr), 8)[1]
-    )
+    monkeypatch.setattr(beast_mod, "roll_dice",
+                        lambda expr, rng, crit=False: (vistos.append(expr), 8)[1])
     bonus = _trait(pj).defensive_ac_bonus(
-        pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx, rng=ctx.rng
-    )
+        pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx, rng=ctx.rng)
     assert bonus == 8 and vistos == ["1d8"]
     assert pj.state.reaction_used  # gasta la reacción
-    assert (
-        _trait(pj).defensive_ac_bonus(
-            pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx, rng=ctx.rng
-        )
-        == 0
-    )
+    assert _trait(pj).defensive_ac_bonus(
+        pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx,
+        rng=ctx.rng) == 0
 
 
 def test_cola_no_gasta_si_ni_con_8_compensa(monkeypatch):
     pj, _ = _pj_con_cola()
     ctx = _ctx(pj)
-    monkeypatch.setattr(
-        beast_mod,
-        "roll_dice",
-        lambda *a, **k: (_ for _ in ()).throw(AssertionError("no debe tirar")),
-    )
+    monkeypatch.setattr(beast_mod, "roll_dice",
+                        lambda *a, **k: (_ for _ in ()).throw(
+                            AssertionError("no debe tirar")))
     bonus = _trait(pj).defensive_ac_bonus(
-        pj, _monstruo(), AttackRange.MELEE, total=24, ca=15, ctx=ctx, rng=ctx.rng
-    )
+        pj, _monstruo(), AttackRange.MELEE, total=24, ca=15, ctx=ctx,
+        rng=ctx.rng)
     assert bonus == 0
     assert not pj.state.reaction_used
 
@@ -449,20 +428,14 @@ def test_cola_no_reacciona_a_distancia_ni_incapacitada():
     enemigo = _monstruo()
     ctx = _ctx(pj, [pj, enemigo])
     trait = _trait(pj)
-    assert (
-        trait.defensive_ac_bonus(
-            pj, enemigo, AttackRange.RANGED, total=20, ca=15, ctx=ctx, rng=ctx.rng
-        )
-        == 0
-    )  # la cola solo ante cuerpo a cuerpo
+    assert trait.defensive_ac_bonus(
+        pj, enemigo, AttackRange.RANGED, total=20, ca=15, ctx=ctx,
+        rng=ctx.rng) == 0  # la cola solo ante cuerpo a cuerpo
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     pj.state.reaction_used = False
-    assert (
-        trait.defensive_ac_bonus(
-            pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx, rng=ctx.rng
-        )
-        == 0
-    )  # incapacitado no reacciona
+    assert trait.defensive_ac_bonus(
+        pj, enemigo, AttackRange.MELEE, total=20, ca=15, ctx=ctx,
+        rng=ctx.rng) == 0  # incapacitado no reacciona
 
 
 def test_cola_no_se_pregunta_si_el_ataque_ya_fallaba(monkeypatch):
@@ -470,9 +443,8 @@ def test_cola_no_se_pregunta_si_el_ataque_ya_fallaba(monkeypatch):
     atacante = _monstruo(attack_bonus=-15)
     ctx = _ctx(atacante, [atacante, pj])
     tiradas = []
-    monkeypatch.setattr(
-        beast_mod, "roll_dice", lambda expr, rng, crit=False: tiradas.append(expr) or 1
-    )
+    monkeypatch.setattr(beast_mod, "roll_dice",
+                        lambda expr, rng, crit=False: tiradas.append(expr) or 1)
     attack_roll(atacante, pj, atacante.attacks[0], ctx.rng, None, ctx=ctx)
     assert tiradas == []  # la cola no se activa ante un golpe que ya falla
 
@@ -481,28 +453,23 @@ def test_cola_baja_la_tasa_efectiva():
     pj, _ = _pj_con_cola(ac=17)
 
     def simular(con_cola, semilla, n=5000):
-        atacante = _monstruo(attacks=[Attack("Filo", "1d4", ability="str", attack_bonus=6)])
+        atacante = _monstruo(attacks=[
+            Attack("Filo", "1d4", ability="str", attack_bonus=6)])
         diana = pj if con_cola else _pj(ac=17)
-        ctx = SimpleNamespace(
-            actor=atacante,
-            combatants=[atacante, diana],
-            round=1,
-            rng=random.Random(semilla),
-            log=[],
-            resources=TurnResources(),
-            verbose=False,
-        )
+        ctx = SimpleNamespace(actor=atacante, combatants=[atacante, diana],
+                              round=1, rng=random.Random(semilla), log=[],
+                              resources=TurnResources(), verbose=False)
         hits = 0
         for _ in range(n):
             diana.hp = diana.max_hp  # la diana no debe morir a mitad del muestreo
             if con_cola:
                 diana.state.reaction_used = False  # una reacción por turno
             hp_antes = diana.hp
-            attack_roll(atacante, diana, atacante.attacks[0], ctx.rng, None, ctx=ctx)
+            attack_roll(atacante, diana, atacante.attacks[0], ctx.rng, None,
+                        ctx=ctx)
             if diana.hp < hp_antes:
                 hits += 1
         return hits / n
-
     tasa_crudo = simular(con_cola=False, semilla=11)
     tasa_cola = simular(con_cola=True, semilla=11)
     assert abs(tasa_crudo - 0.5) <= 0.05  # línea base ~50%
@@ -512,13 +479,11 @@ def test_cola_baja_la_tasa_efectiva():
 
 # --- Alma bestial ------------------------------------------------------------
 
-
 def test_alma_bestial_flag_magical_existe():
     assert Attack("Garras", "1d6").magical is False
 
 
 # --- Fiereza infecciosa ------------------------------------------------------
-
 
 def _pj_fiereza(**kwargs):
     kwargs.setdefault("level", 10)  # Fiereza infecciosa es de nivel 10
@@ -527,7 +492,7 @@ def _pj_fiereza(**kwargs):
     arma = _forma(pj, FormOfTheBeast.CLAWS)
     _barb(pj).activate(1)
     trait = _trait(pj)
-    trait.infectious_uses = 10**9  # para los tests de muestreo
+    trait.infectious_uses = 10 ** 9  # para los tests de muestreo
     return pj, arma
 
 
@@ -565,9 +530,8 @@ def test_fiereza_solo_en_furia_y_con_arma_natural():
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
     assert trait.infectious_uses == 5  # sin Furia no gasta
     _barb(pj).rage_active = True
-    trait.after_dealing_hit(
-        objetivo, pj, AttackRange.MELEE, ctx, _pj().attacks[0], 7
-    )  # arma no natural
+    trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx,
+                            _pj().attacks[0], 7)  # arma no natural
     assert trait.infectious_uses == 5
 
 
@@ -575,9 +539,11 @@ def test_fiereza_resistencia_legendaria_anula(monkeypatch):
     pj, arma = _pj_fiereza()
     objetivo = _monstruo()
     ctx = _ctx(pj, [pj, objetivo])
-    monkeypatch.setattr(beast_mod, "saving_throw", lambda *a, **k: SimpleNamespace(success=True))
+    monkeypatch.setattr(beast_mod, "saving_throw",
+                        lambda *a, **k: SimpleNamespace(success=True))
     infringido = []
-    monkeypatch.setattr(beast_mod, "inflict_damage", lambda *a, **k: infringido.append(a))
+    monkeypatch.setattr(beast_mod, "inflict_damage",
+                        lambda *a, **k: infringido.append(a))
     trait = _trait(pj)
     trait.infectious_uses = 5
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
@@ -589,11 +555,11 @@ def test_fiereza_psiquico_resistido_y_sin_duplicar_critico(monkeypatch):
     pj, arma = _pj_fiereza()
     objetivo = _monstruo(resistances={"psychic"})
     ctx = _ctx(pj, [pj, objetivo])
-    monkeypatch.setattr(beast_mod, "saving_throw", lambda *a, **k: SimpleNamespace(success=False))
+    monkeypatch.setattr(beast_mod, "saving_throw",
+                        lambda *a, **k: SimpleNamespace(success=False))
     dados = []
-    monkeypatch.setattr(
-        beast_mod, "roll_dice", lambda expr, rng, crit=False: (dados.append((expr, crit)), 12)[1]
-    )
+    monkeypatch.setattr(beast_mod, "roll_dice",
+                        lambda expr, rng, crit=False: (dados.append((expr, crit)), 12)[1])
     trait = _trait(pj)
     hp_antes = objetivo.hp
     trait.after_dealing_hit(objetivo, pj, AttackRange.MELEE, ctx, arma, 7)
@@ -606,7 +572,8 @@ def test_fiereza_efectos_uniformes_con_aliado(monkeypatch):
     victima = _monstruo()
     aliado_victima = _monstruo(name="Aliado del orco")
     ctx = _ctx(pj, [pj, victima, aliado_victima])
-    monkeypatch.setattr(beast_mod, "saving_throw", lambda *a, **k: SimpleNamespace(success=False))
+    monkeypatch.setattr(beast_mod, "saving_throw",
+                        lambda *a, **k: SimpleNamespace(success=False))
     n_dano = [0]
     infr = beast_mod.inflict_damage
 
@@ -617,10 +584,10 @@ def test_fiereza_efectos_uniformes_con_aliado(monkeypatch):
     monkeypatch.setattr(beast_mod, "inflict_damage", cuenta_dano)
     llamadas = _espiar_attack_roll(monkeypatch)
     trait = _trait(pj)
-    for _i in range(10_000):
+    for i in range(10_000):
         victima.state.reaction_used = False
         trait.after_dealing_hit(victima, pj, AttackRange.MELEE, ctx, arma, 7)
-    n_reaccion = sum(1 for *_, friendly in llamadas if friendly)
+    n_reaccion = sum(1 for *_ , friendly in llamadas if friendly)
     assert n_dano[0] + n_reaccion == 10_000
     assert abs(n_dano[0] - 5000) <= 300
     assert abs(n_reaccion - 5000) <= 300
@@ -628,7 +595,8 @@ def test_fiereza_efectos_uniformes_con_aliado(monkeypatch):
 
 def test_fiereza_sin_aliados_o_sin_reaccion_siempre_dano(monkeypatch):
     pj, arma = _pj_fiereza()
-    monkeypatch.setattr(beast_mod, "saving_throw", lambda *a, **k: SimpleNamespace(success=False))
+    monkeypatch.setattr(beast_mod, "saving_throw",
+                        lambda *a, **k: SimpleNamespace(success=False))
     infr = beast_mod.inflict_damage
     cont = [0]
 
@@ -650,7 +618,7 @@ def test_fiereza_sin_aliados_o_sin_reaccion_siempre_dano(monkeypatch):
     for _ in range(50):
         trait.after_dealing_hit(victima, pj, AttackRange.MELEE, ctx2, arma, 7)
     assert cont[0] == 100  # siempre daño
-    assert not any(friendly for *_, friendly in llamadas)
+    assert not any(friendly for *_ , friendly in llamadas)
 
 
 def test_fiereza_victima_contraataca_a_un_aliado_suyo(monkeypatch):
@@ -658,7 +626,8 @@ def test_fiereza_victima_contraataca_a_un_aliado_suyo(monkeypatch):
     victima = _monstruo()
     aliado = _monstruo(name="Aliado del orco")
     ctx = _ctx(pj, [pj, victima, aliado])
-    monkeypatch.setattr(beast_mod, "saving_throw", lambda *a, **k: SimpleNamespace(success=False))
+    monkeypatch.setattr(beast_mod, "saving_throw",
+                        lambda *a, **k: SimpleNamespace(success=False))
     monkeypatch.setattr(beast_mod, "pick", lambda rng, options: options[-1])
     llamadas = _espiar_attack_roll(monkeypatch)
     _trait(pj).after_dealing_hit(victima, pj, AttackRange.MELEE, ctx, arma, 7)
@@ -676,7 +645,6 @@ def test_fuego_amigo_sigue_protegido():
 
 
 # --- Call the Hunt -----------------------------------------------------------
-
 
 def test_call_the_hunt_k_temporales_y_no_apilar():
     pj = _pj(level=14, abilities=_abilities(con=16))  # mod 3
@@ -719,18 +687,19 @@ def test_call_the_hunt_bonus_una_vez_por_turno(monkeypatch):
     trait = _trait(pj)
     trait.on_rage_start(pj, ctx)
     bonus = next(t for t in aliado.traits if t.__class__.__name__ == "CallTheHuntBonus")
-    monkeypatch.setattr(beast_mod, "roll_dice", lambda expr, rng, crit=False: 6)
+    monkeypatch.setattr(beast_mod, "roll_dice",
+                        lambda expr, rng, crit=False: 6)
     objetivo = _monstruo()
-    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE, False, ctx, ctx.rng) == 6
-    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE, False, ctx, ctx.rng) == 0
+    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
+                                     False, ctx, ctx.rng) == 6
+    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
+                                     False, ctx, ctx.rng) == 0
     ctx2 = _ctx(pj, [pj, aliado], round_=2)
-    assert (
-        bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE, False, ctx2, ctx2.rng) == 6
-    )
+    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
+                                     False, ctx2, ctx2.rng) == 6
     _barb(pj).rage_active = False
-    assert (
-        bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE, False, ctx2, ctx2.rng) == 0
-    )
+    assert bonus.extra_attack_damage(aliado, objetivo, AttackRange.MELEE,
+                                     False, ctx2, ctx2.rng) == 0
 
 
 def test_call_the_hunt_termina_con_la_furia_y_en_reset():
@@ -741,14 +710,17 @@ def test_call_the_hunt_termina_con_la_furia_y_en_reset():
     _barb(pj).activate(1)
     trait = _trait(pj)
     trait.on_rage_start(pj, ctx)
-    assert any(t.__class__.__name__ == "CallTheHuntBonus" for t in aliado.traits)
+    assert any(t.__class__.__name__ == "CallTheHuntBonus"
+               for t in aliado.traits)
     trait.on_rage_end(pj, ctx)
-    assert not any(t.__class__.__name__ == "CallTheHuntBonus" for t in aliado.traits)
+    assert not any(t.__class__.__name__ == "CallTheHuntBonus"
+                   for t in aliado.traits)
     assert pj.temp_hp == 0
     trait.on_rage_start(pj, ctx)  # vuelve a elegir aliado
     trait.reset()
     assert trait.hunt_uses == trait.hunt_uses_max
-    assert not any(t.__class__.__name__ == "CallTheHuntBonus" for t in aliado.traits)
+    assert not any(t.__class__.__name__ == "CallTheHuntBonus"
+                   for t in aliado.traits)
 
 
 def test_call_the_hunt_no_se_apila():
@@ -761,7 +733,8 @@ def test_call_the_hunt_no_se_apila():
     trait.on_rage_start(pj, ctx)
     trait.hunt_uses = 1  # allow a second call
     trait.on_rage_start(pj, ctx)  # sin limpiar (a mano): no debe duplicar
-    bonuses = [t for t in aliado.traits if t.__class__.__name__ == "CallTheHuntBonus"]
+    bonuses = [t for t in aliado.traits
+               if t.__class__.__name__ == "CallTheHuntBonus"]
     assert len(bonuses) == 1
 
 
@@ -801,12 +774,11 @@ def test_call_the_hunt_ordern_de_rng_forma_luego_aliados(monkeypatch):
     ctx = _ctx(pj, [pj, aliado], seed=1)
     _barb(pj).activate(1)
     _trait(pj).on_rage_start(pj, ctx)
-    assert orden[0] == "pick"  # forma
-    assert orden[1] == "sample"  # aliados de Call the Hunt
+    assert orden[0] == "pick"       # forma
+    assert orden[1] == "sample"     # aliados de Call the Hunt
 
 
 # --- Interacción con el base y salidas ---------------------------------------
-
 
 def test_ataque_natural_recibe_brutal_strike_como_cualquier_arma():
     pj = _pj()
@@ -818,13 +790,13 @@ def test_ataque_natural_recibe_brutal_strike_como_cualquier_arma():
     barb = _barb(pj)
     barb.reckless_probability = 1.0  # decisión forzada (sin azar)
     mods = AttackModifiers()
-    barb.modify_attack_modifiers(mods, pj, objetivo, AttackRange.MELEE, ctx, ctx.rng, atk=garras)
+    barb.modify_attack_modifiers(mods, pj, objetivo, AttackRange.MELEE,
+                                 ctx, ctx.rng, atk=garras)
     assert barb.brutal_pending
     assert "Ataque Temerario" not in mods.advantage_sources
-    assert (
-        barb.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng, atk=garras)
-        >= 0
-    )
+    assert barb.extra_attack_damage(
+        pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng, atk=garras
+    ) >= 0
     assert not barb.brutal_pending  # pagado y limpiado
 
 
@@ -836,11 +808,11 @@ def test_brutal_strike_da_el_d10_en_arma_natural(monkeypatch):
     objetivo = _monstruo()
     ctx = _ctx(pj, [pj, objetivo])
     barb = _barb(pj)
-    monkeypatch.setattr(barb_mod, "roll_dice", lambda expr, rng, crit=False: 7)
+    monkeypatch.setattr(barb_mod, "roll_dice",
+                        lambda expr, rng, crit=False: 7)
     barb.brutal_pending = True
-    extra = barb.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, False, ctx, ctx.rng, atk=garras
-    )
+    extra = barb.extra_attack_damage(pj, objetivo, AttackRange.MELEE, False,
+                                     ctx, ctx.rng, atk=garras)
     assert extra == 3 + 7
 
 
@@ -864,10 +836,8 @@ def test_integracion_grupo_de_tres_pjs():
 
 
 def test_plantilla_barbaro_con_beast(monkeypatch):
-    from party_templates import PARTY_TEMPLATES
-
     import main
-
+    from party_templates import PARTY_TEMPLATES
     plantillas = list(PARTY_TEMPLATES)
     # Buscar la plantilla de bárbaro por nombre (más robusto que índice fijo)
     plantilla = next(t for t in plantillas if t.get("class_name") == "barbarian")

@@ -1,39 +1,36 @@
-"""Acciones legendarias y resistencia legendaria (D&D 5e).
+﻿"""Acciones legendarias y resistencia legendaria (D&D 5e).
 
 Los monstruos salen siempre de la API (fixtures reales + ``load_monster``);
 los únicos objetos definidos a mano son los PJ de prueba.
 """
-
 import json
 import random
 import warnings
 from pathlib import Path
 
 import pytest
+
 from dnd_sim import Abilities, Condition, Monster
-from dnd_sim.data.legendary_parser import COST_PATTERN, TEXT_SAVE_PATTERN, parse_legendary
-from dnd_sim.data.loader import load_monster
-from dnd_sim.engine.combat import run_combat
-from dnd_sim.engine.stats import simulate
 from dnd_sim.model.actions import CombatContext, TurnResources
 from dnd_sim.rules.area import AreaSaveAction
+from dnd_sim.engine.combat import run_combat
 from dnd_sim.rules.conditions import ConditionAction, apply_condition
+from dnd_sim.data.legendary_parser import COST_PATTERN, TEXT_SAVE_PATTERN, parse_legendary
+from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.legendary import (
-    DEFAULT_LEGENDARY_POINTS,
-    LEGENDARY_LAIR_BONUS,
-    LegendaryAction,
-    LegendaryState,
-    legendary_phase,
+    DEFAULT_LEGENDARY_POINTS, LEGENDARY_LAIR_BONUS, LegendaryAction,
+    LegendaryState, legendary_phase
 )
 from dnd_sim.rules.saves import SaveDamage, saving_throw
+from dnd_sim.engine.stats import simulate
 from dnd_sim.rules.usage import begin_turn
+
 from helpers import pj_legendary as _pj
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _data(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -47,18 +44,16 @@ def _load(monkeypatch, index: str, data=None):
 
 def _dragon_con_ala_legendaria() -> dict:
     data = _data("adult-red-dragon")
-    data["legendary_actions"].append(
-        {
-            "name": "Wing Attack (Costs 2 Actions)",
-            "desc": (
-                "Each creature within 10 feet must make a DC 22 Dexterity "
-                "saving throw or take 15 (2d6 + 8) bludgeoning damage and "
-                "be knocked prone."
-            ),
-            "dc": {"dc_type": {"index": "dex"}, "dc_value": 22, "success_type": "none"},
-            "damage": [{"damage_type": {"index": "bludgeoning"}, "damage_dice": "2d6+8"}],
-        }
-    )
+    data["legendary_actions"].append({
+        "name": "Wing Attack (Costs 2 Actions)",
+        "desc": ("Each creature within 10 feet must make a DC 22 Dexterity "
+                 "saving throw or take 15 (2d6 + 8) bludgeoning damage and "
+                 "be knocked prone."),
+        "dc": {"dc_type": {"index": "dex"}, "dc_value": 22,
+               "success_type": "none"},
+        "damage": [{"damage_type": {"index": "bludgeoning"},
+                    "damage_dice": "2d6+8"}],
+    })
     return data
 
 
@@ -66,9 +61,8 @@ def _legendaria(nombre: str, coste: int, accion) -> LegendaryAction:
     return LegendaryAction(name=nombre, cost=coste, action=accion)
 
 
-def _estado(
-    acciones=None, puntos=DEFAULT_LEGENDARY_POINTS, resistencia=0, use_p=1.0, res_p=1.0
-) -> LegendaryState:
+def _estado(acciones=None, puntos=DEFAULT_LEGENDARY_POINTS,
+            resistencia=0, use_p=1.0, res_p=1.0) -> LegendaryState:
     state = LegendaryState(
         actions=list(acciones or []),
         points_max=puntos,
@@ -87,19 +81,13 @@ def _turno_del_dueno(dueno, ctx) -> None:
 
 def _contexto(actor, combatants, rng=None, log=None, stats=None) -> CombatContext:
     return CombatContext(
-        rng=rng or random.Random(1),
-        actor=actor,
-        combatants=list(combatants),
-        round=1,
-        log=log if log is not None else [],
-        verbose=True,
-        resources=TurnResources(),
-        legendary_stats=stats,
+        rng=rng or random.Random(1), actor=actor, combatants=list(combatants),
+        round=1, log=log if log is not None else [], verbose=True,
+        resources=TurnResources(), legendary_stats=stats,
     )
 
 
 # --- Estado ---------------------------------------------------------------- #
-
 
 def test_el_estado_legendario_rellena_gasta_y_reinicia():
     state = _estado(puntos=3)
@@ -134,7 +122,6 @@ def test_sin_estado_legendario_no_se_toca_nada():
 
 # --- Puntos, coste y disparo ---------------------------------------------- #
 
-
 def test_los_puntos_se_rellenan_al_inicio_del_turno_y_no_se_acumulan(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
     dragon.legendary.points_left = 1
@@ -160,7 +147,10 @@ def test_los_puntos_se_rellenan_evenco_el_dueno_est_a_incapacitado(monkeypatch):
 def test_con_un_punto_solo_son_asequibles_las_de_coste_uno(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon", _dragon_con_ala_legendaria())
     dragon.legendary.points_left = 1
-    affordable = [la for la in dragon.legendary.actions if la.cost <= dragon.legendary.points_left]
+    affordable = [
+        la for la in dragon.legendary.actions
+        if la.cost <= dragon.legendary.points_left
+    ]
     assert [la.name for la in affordable] == ["Pounce"]
     dragon.legendary.points_left = 3
     affordable = [la for la in dragon.legendary.actions if la.cost <= 3]
@@ -187,7 +177,7 @@ def test_una_sola_accion_legendaria_por_disparo_y_por_dueno(monkeypatch):
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     _turno_del_dueno(dragon, ctx)
     legendary_phase(jugador, ctx)
-    legendarias = [linea for linea in log if linea.startswith("[Legendaria]")]
+    legendarias = [l for l in log if l.startswith("[Legendaria]")]
     assert len(legendarias) == 1
 
 
@@ -197,14 +187,14 @@ def test_no_se_dispara_en_el_turno_del_propio_dueno(monkeypatch):
     log = []
     ctx = _contexto(dragon, [jugador, dragon], log=log)
     legendary_phase(dragon, ctx)
-    assert not [linea for linea in log if linea.startswith("[Legendaria]")]
+    assert not [l for l in log if l.startswith("[Legendaria]")]
 
 
 def test_si_dispara_tras_el_turno_de_cada_pj(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
     pjs = [_pj("Guerrero"), _pj("Pícaro"), _pj("Monje")]
     res = run_combat(pjs + [dragon], random.Random(5), verbose=True, max_rounds=10)
-    legendarias = [linea for linea in res.log if linea.startswith("[Legendaria]")]
+    legendarias = [l for l in res.log if l.startswith("[Legendaria]")]
     assert legendarias
     for linea in legendarias:
         assert "tras el turno de" in linea
@@ -221,7 +211,7 @@ def test_si_dispara_tras_un_turno_saltado_por_incapacitacion(monkeypatch):
     begin_turn(jugador, ctx)
     assert ctx.skip_turn is True
     legendary_phase(jugador, ctx)
-    assert any(linea.startswith("[Legendaria]") for linea in ctx.log)
+    assert any(l.startswith("[Legendaria]") for l in ctx.log)
 
 
 def test_no_actua_si_el_dueno_tiene_0_hp(monkeypatch):
@@ -231,7 +221,7 @@ def test_no_actua_si_el_dueno_tiene_0_hp(monkeypatch):
     log = []
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     legendary_phase(jugador, ctx)
-    assert not [linea for linea in log if linea.startswith("[Legendaria]")]
+    assert not [l for l in log if l.startswith("[Legendaria]")]
 
 
 def test_no_actua_si_el_dueno_esta_incapacitado(monkeypatch):
@@ -241,7 +231,7 @@ def test_no_actua_si_el_dueno_esta_incapacitado(monkeypatch):
     log = []
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     legendary_phase(jugador, ctx)
-    assert not [linea for linea in log if linea.startswith("[Legendaria]")]
+    assert not [l for l in log if l.startswith("[Legendaria]")]
 
 
 def test_no_actua_si_el_combate_ya_terminado(monkeypatch):
@@ -251,7 +241,7 @@ def test_no_actua_si_el_combate_ya_terminado(monkeypatch):
     log = []
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     legendary_phase(jugador, ctx)
-    assert not [linea for linea in log if linea.startswith("[Legendaria]")]
+    assert not [l for l in log if l.startswith("[Legendaria]")]
 
 
 def test_el_combate_termina_en_medio_de_la_fase(monkeypatch):
@@ -259,18 +249,17 @@ def test_el_combate_termina_en_medio_de_la_fase(monkeypatch):
     dragon_b = _load(monkeypatch, "adult-red-dragon", _dragon_con_ala_legendaria())
     dragon_b.name = "Adult Red Dragon 2"
     for dragon in (dragon_a, dragon_b):
-        dragon.legendary.actions = [
-            la for la in dragon.legendary.actions if la.name == "Wing Attack"
-        ]
+        dragon.legendary.actions = [la for la in dragon.legendary.actions
+                                     if la.name == "Wing Attack"]
     jugador = _pj(hp=1)
-    jugador.save_overrides["dex"] = -30  # falla la CD 22 seguro
+    jugador.save_overrides["dex"] = -30   # falla la CD 22 seguro
     log = []
     ctx = _contexto(jugador, [jugador, dragon_a, dragon_b], log=log)
     _turno_del_dueno(dragon_a, ctx)
     _turno_del_dueno(dragon_b, ctx)
     legendary_phase(jugador, ctx)
     assert jugador.hp <= 0
-    legendarias = [linea for linea in log if linea.startswith("[Legendaria]")]
+    legendarias = [l for l in log if l.startswith("[Legendaria]")]
     assert len(legendarias) == 1
     assert "Adult Red Dragon 2" not in legendarias[0]
 
@@ -322,7 +311,8 @@ def test_sin_acciones_asequibles_no_se_consume_rng(monkeypatch):
 
 def test_con_una_sola_accion_asequible_pick_no_consume_rng(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
-    dragon.legendary.actions = [la for la in dragon.legendary.actions if la.name == "Pounce"]
+    dragon.legendary.actions = [la for la in dragon.legendary.actions
+                                 if la.name == "Pounce"]
     jugador = _pj()
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(9))
     _turno_del_dueno(dragon, ctx)
@@ -339,13 +329,14 @@ def test_use_probability_cero_nunca_actua(monkeypatch):
     log = []
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     legendary_phase(jugador, ctx)
-    assert not [linea for linea in log if linea.startswith("[Legendaria]")]
+    assert not [l for l in log if l.startswith("[Legendaria]")]
 
 
 def test_use_probability_uno_no_hace_tirada_extra(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
     dragon.legendary.use_probability = 1.0
-    dragon.legendary.actions = [la for la in dragon.legendary.actions if la.name == "Pounce"]
+    dragon.legendary.actions = [la for la in dragon.legendary.actions
+                                 if la.name == "Pounce"]
     jugador = _pj()
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(9))
     _turno_del_dueno(dragon, ctx)
@@ -378,9 +369,9 @@ def test_dos_duenos_legendarios_actuan_cada_uno_una_vez(monkeypatch):
     _turno_del_dueno(dragon_a, ctx)
     _turno_del_dueno(dragon_b, ctx)
     legendary_phase(jugador, ctx)
-    legendarias = [linea for linea in log if linea.startswith("[Legendaria]")]
+    legendarias = [l for l in log if l.startswith("[Legendaria]")]
     assert len(legendarias) == 2
-    assert any("Adult Red Dragon 2" in linea for linea in legendarias)
+    assert any("Adult Red Dragon 2" in l for l in legendarias)
 
 
 def test_la_fase_ocurre_despues_del_end_turn(monkeypatch):
@@ -389,15 +380,13 @@ def test_la_fase_ocurre_despues_del_end_turn(monkeypatch):
     log = []
     ctx = _contexto(jugador, [jugador, dragon], log=log)
     from dnd_sim.rules.conditions import end_turn
-
     _turno_del_dueno(dragon, ctx)
     end_turn(jugador, ctx)
     legendary_phase(jugador, ctx)
-    assert any(linea.startswith("[Legendaria]") for linea in log)
+    assert any(l.startswith("[Legendaria]") for l in log)
 
 
 # --- Loader ---------------------------------------------------------------- #
-
 
 def test_el_dragon_carga_sus_acciones_legendarias(monkeypatch):
     data = _dragon_con_ala_legendaria()
@@ -406,7 +395,8 @@ def test_el_dragon_carga_sus_acciones_legendarias(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon", data)
     state = dragon.legendary
     assert state is not None
-    assert state.points_max == (DEFAULT_LEGENDARY_POINTS + LEGENDARY_LAIR_BONUS)
+    assert state.points_max == (
+        DEFAULT_LEGENDARY_POINTS + LEGENDARY_LAIR_BONUS)
 
     nombres = {la.name: la for la in state.actions}
     assert set(nombres) == {"Pounce", "Wing Attack"}
@@ -449,24 +439,24 @@ def test_el_lich_carga_sus_acciones_legendarias(monkeypatch):
     disrupt = nombres["Disrupt Life"]
     assert disrupt.cost == 1
     assert isinstance(disrupt.action, AreaSaveAction)
-    bruto = next(a for a in _data("lich")["legendary_actions"] if a["name"] == "Disrupt Life")
+    bruto = next(a for a in _data("lich")["legendary_actions"]
+                 if a["name"] == "Disrupt Life")
     assert disrupt.action.effect.dc == bruto["dc"]["dc_value"]
     assert disrupt.action.effect.ability == bruto["dc"]["dc_type"]["index"]
     assert disrupt.action.effect.damage == bruto["damage"][0]["damage_dice"]
-    assert disrupt.action.effect.damage_type.value == bruto["damage"][0]["damage_type"]["index"]
+    assert (disrupt.action.effect.damage_type.value
+            == bruto["damage"][0]["damage_type"]["index"])
 
     assert "Cantrip" not in nombres
 
 
 def test_el_cantrip_del_lich_se_omite_con_aviso(monkeypatch):
     data = _data("lich")
-    data["legendary_actions"].append(
-        {
-            "name": "Cantrip",
-            "desc": "The lich casts a cantrip at one creature within range.",
-            "damage": [],
-        }
-    )
+    data["legendary_actions"].append({
+        "name": "Cantrip",
+        "desc": "The lich casts a cantrip at one creature within range.",
+        "damage": [],
+    })
     with pytest.warns(UserWarning, match="Cantrip"):
         _load(monkeypatch, "lich", data)
 
@@ -474,17 +464,10 @@ def test_el_cantrip_del_lich_se_omite_con_aviso(monkeypatch):
 def test_el_coste_por_defecto_es_uno_y_el_nombre_queda_limpio():
     from dnd_sim.model.actions import AttackAction
     from dnd_sim.model.attack import Attack
-
     acciones = [AttackAction(Attack("Golpe", "1d6"))]
-    state = parse_legendary(
-        {
-            "name": "Mago",
-            "legendary_actions": [
-                {"name": "Ataque", "desc": "The mage makes a Golpe attack.", "damage": []},
-            ],
-        },
-        acciones,
-    )
+    state = parse_legendary({"name": "Mago", "legendary_actions": [
+        {"name": "Ataque", "desc": "The mage makes a Golpe attack.", "damage": []},
+    ]}, acciones)
     assert state is not None
     assert len(state.actions) == 1
     assert state.actions[0].cost == 1
@@ -499,13 +482,11 @@ def test_el_sufijo_de_coste_se_parsea():
 
 def test_una_entrada_que_referencia_una_accion_con_uso_se_omite(monkeypatch):
     data = _data("adult-red-dragon")
-    data["legendary_actions"].append(
-        {
-            "name": "Aliento (Costs 2 Actions)",
-            "desc": "The dragon uses its Fire Breath.",
-            "damage": [],
-        }
-    )
+    data["legendary_actions"].append({
+        "name": "Aliento (Costs 2 Actions)",
+        "desc": "The dragon uses its Fire Breath.",
+        "damage": [],
+    })
     with pytest.warns(UserWarning, match="uso limitado"):
         dragon = _load(monkeypatch, "adult-red-dragon", data)
     assert "Aliento" not in {la.name for la in dragon.legendary.actions}
@@ -531,19 +512,16 @@ def test_cada_accion_omitida_avisa_con_monstruo_accion_y_motivo(monkeypatch):
 
 def test_la_resistencia_legendaria_usa_el_uso_del_fixture(monkeypatch):
     data = _data("adult-red-dragon")
-    bruto = next(
-        s for s in data["special_abilities"] if s["name"].lower().startswith("legendary resistance")
-    )
+    bruto = next(s for s in data["special_abilities"]
+                 if s["name"].lower().startswith("legendary resistance"))
     dragon = _load(monkeypatch, "adult-red-dragon")
     assert dragon.legendary.resistance_max == bruto["usage"]["times"]
 
 
 def test_el_patron_de_texto_libre_esta_validado_contra_los_fixtures():
-    desc = (
-        "The dragon makes a tail attack. Each creature within 5 feet "
-        "must make a DC 22 Dexterity saving throw or take 15 (2d6 + 8) "
-        "bludgeoning damage."
-    )
+    desc = ("The dragon makes a tail attack. Each creature within 5 feet "
+            "must make a DC 22 Dexterity saving throw or take 15 (2d6 + 8) "
+            "bludgeoning damage.")
     match = TEXT_SAVE_PATTERN.search(desc)
     assert match is not None
     assert match.group(1) == "22"
@@ -553,7 +531,6 @@ def test_el_patron_de_texto_libre_esta_validado_contra_los_fixtures():
 
 
 # --- Resistencia legendaria ------------------------------------------------ #
-
 
 def test_un_fallo_consume_la_resistencia_y_pasa_a_exito(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
@@ -594,61 +571,57 @@ def test_la_resistencia_convierte_fallos_automaticos(monkeypatch):
 
 
 def test_la_resistencia_funciona_en_todas_las_rutas(monkeypatch):
-    from dnd_sim.engine.combat import attack_roll
     from dnd_sim.model.actions import SaveAction
     from dnd_sim.model.attack import Attack
+    from dnd_sim.engine.combat import attack_roll
     from dnd_sim.rules.conditions import ConditionEffect, end_turn
 
     dragon = _load(monkeypatch, "adult-red-dragon")
-    dragon.save_overrides["dex"] = -30  # falla cualquier CD de DES
+    dragon.save_overrides["dex"] = -30   # falla cualquier CD de DES
     jugador = _pj()
     dragon.legendary.resistance_left = 99
 
     atk = Attack(
-        "Golpe",
-        "1d6",
-        ability="str",
-        attack_bonus=10,
-        damage_bonus=0,
-        condition_riders=[
-            ConditionEffect(condition=Condition.PRONE, save_ability="dex", dc=30, duration_rounds=1)
-        ],
+        "Golpe", "1d6", ability="str", attack_bonus=10, damage_bonus=0,
+        condition_riders=[ConditionEffect(condition=Condition.PRONE,
+                                          save_ability="dex", dc=30,
+                                          duration_rounds=1)],
     )
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     attack_roll(jugador, dragon, atk, ctx.rng, ctx.log, ctx=ctx)
     usos = dragon.legendary.resistance_left
     assert usos == 98, "el ataque con rider gasta la resistencia"
 
-    accion = SaveAction(name="Ataque", effect=SaveDamage(ability="dex", dc=30, damage="1d6"))
+    accion = SaveAction(name="Ataque", effect=SaveDamage(ability="dex", dc=30,
+                                                          damage="1d6"))
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     accion.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 1
 
-    area = AreaSaveAction(name="Area", effect=SaveDamage(ability="dex", dc=30, damage="1d6"))
+    area = AreaSaveAction(name="Area", effect=SaveDamage(ability="dex", dc=30,
+                                                          damage="1d6"))
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     area.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 2
 
     accion_condicion = ConditionAction(
-        name="Cond",
-        effect=ConditionEffect(
-            condition=Condition.PRONE, save_ability="dex", dc=30, duration_rounds=1
-        ),
+        name="Cond", effect=ConditionEffect(condition=Condition.PRONE,
+                                            save_ability="dex", dc=30,
+                                            duration_rounds=1),
     )
     ctx = _contexto(jugador, [jugador, dragon], rng=random.Random(7))
     accion_condicion.execute(ctx)
     assert dragon.legendary.resistance_left == usos - 3
 
     from dnd_sim.rules.conditions import RepeatSave
-
-    apply_condition(dragon, Condition.PARALYZED, ctx, repeat_save=RepeatSave(ability="dex", dc=30))
+    apply_condition(dragon, Condition.PARALYZED, ctx,
+                    repeat_save=RepeatSave(ability="dex", dc=30))
     end_turn(dragon, ctx)
     assert dragon.legendary.resistance_left == usos - 4
 
 
 def test_la_resistencia_no_afecta_a_las_pruebas_de_caracteristica(monkeypatch):
     from dnd_sim.rules.checks import ability_check
-
     dragon = _load(monkeypatch, "adult-red-dragon")
     dragon.abilities = Abilities(str=1)
     usos = dragon.legendary.resistance_left
@@ -658,9 +631,8 @@ def test_la_resistencia_no_afecta_a_las_pruebas_de_caracteristica(monkeypatch):
 
 
 def test_la_resistencia_no_afecta_a_las_tiradas_de_ataque(monkeypatch):
-    from dnd_sim.engine.combat import attack_roll
     from dnd_sim.model.attack import Attack
-
+    from dnd_sim.engine.combat import attack_roll
     dragon = _load(monkeypatch, "adult-red-dragon")
     jugador = _pj(ac=100)
     usos = dragon.legendary.resistance_left
@@ -693,9 +665,8 @@ def test_resistance_probability_medio_convierte_about_50_por_ciento(monkeypatch)
     disparos = 20000
     convertidos = 0
     for _ in range(disparos):
-        state = LegendaryState(
-            resistance_max=10**6, resistance_left=10**6, resistance_probability=0.5
-        )
+        state = LegendaryState(resistance_max=10 ** 6, resistance_left=10 ** 6,
+                               resistance_probability=0.5)
         objetivo = Monster(name="X", max_hp=10, ac=10)
         objetivo.legendary = state
         resultado = saving_throw(objetivo, "dex", 30, rng)
@@ -704,25 +675,21 @@ def test_resistance_probability_medio_convierte_about_50_por_ciento(monkeypatch)
     assert abs(convertidos / disparos - 0.5) <= 0.015
 
 
-def test_un_pj_con_ataque_con_rider_no_aplica_la_condicion_mientras_queden_usos(monkeypatch):
+def test_un_pj_con_ataque_con_rider_no_aplica_la_condicion_mientras_queden_usos(
+        monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
     dragon.legendary.resistance_left = 1
     dragon.legendary.resistance_max = 1
     dragon.save_overrides["dex"] = -30
     jugador = _pj()
-    from dnd_sim.engine.combat import attack_roll
     from dnd_sim.model.attack import Attack
+    from dnd_sim.engine.combat import attack_roll
     from dnd_sim.rules.conditions import ConditionEffect
-
     atk = Attack(
-        "Golpe",
-        "1d6",
-        ability="str",
-        attack_bonus=10,
-        damage_bonus=0,
-        condition_riders=[
-            ConditionEffect(condition=Condition.PRONE, save_ability="dex", dc=30, duration_rounds=1)
-        ],
+        "Golpe", "1d6", ability="str", attack_bonus=10, damage_bonus=0,
+        condition_riders=[ConditionEffect(condition=Condition.PRONE,
+                                          save_ability="dex", dc=30,
+                                          duration_rounds=1)],
     )
     attack_roll(jugador, dragon, atk, random.Random(11), [])
     assert not dragon.conditions.has(Condition.PRONE)
@@ -733,7 +700,6 @@ def test_un_pj_con_ataque_con_rider_no_aplica_la_condicion_mientras_queden_usos(
 
 
 # --- Simulación ------------------------------------------------------------ #
-
 
 def test_el_dragon_contra_un_grupo_usa_acciones_legendarias(monkeypatch):
     dragon = _load(monkeypatch, "adult-red-dragon")
@@ -746,7 +712,6 @@ def test_el_dragon_contra_un_grupo_usa_acciones_legendarias(monkeypatch):
 
 def test_los_puntos_gastados_por_ronda_nunca_superan_el_maximo(monkeypatch):
     import re
-
     dragon = _load(monkeypatch, "adult-red-dragon")
     pjs = [_pj(f"PJ{i}", hp=4000) for i in range(4)]
     maximo = dragon.legendary.points_max
@@ -778,7 +743,8 @@ def test_con_use_probability_uno_el_danio_es_mayor_que_con_cero(monkeypatch):
     b = simulate(pjs + [dragon_b], n=40, seed=11)
     assert sum(a["legendary_actions_used_avg"].values()) > 0
     assert sum(b["legendary_actions_used_avg"].values()) == 0
-    assert a["damage_dealt_avg"]["Adult Red Dragon"] > b["damage_dealt_avg"]["Adult Red Dragon"]
+    assert (a["damage_dealt_avg"]["Adult Red Dragon"]
+            > b["damage_dealt_avg"]["Adult Red Dragon"])
 
 
 def test_reproducibilidad_con_leyendas_y_resistencia(monkeypatch):
@@ -796,7 +762,6 @@ def test_reproducibilidad_con_leyendas_y_resistencia(monkeypatch):
 
 # --- CLI ------------------------------------------------------------------- #
 
-
 def test_el_cli_tiene_las_opciones_legendarias():
     import importlib.util
     import pathlib
@@ -810,9 +775,8 @@ def test_el_cli_tiene_las_opciones_legendarias():
     spec.loader.exec_module(module)
 
     parser = module.build_parser()
-    args = parser.parse_args(
-        ["--monster", "adult-red-dragon", "--legendary-p", "0.5", "--resistance-p", "0.25"]
-    )
+    args = parser.parse_args(["--monster", "adult-red-dragon",
+                              "--legendary-p", "0.5", "--resistance-p", "0.25"])
     assert args.legendary_p == 0.5
     assert args.resistance_p == 0.25
     por_defecto = parser.parse_args([])

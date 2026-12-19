@@ -8,7 +8,6 @@ Rasgos:
 - Nivel 14: Peerless Skill (gasta inspiración para sumar a skill
   check/attack roll propio)
 """
-
 from __future__ import annotations
 
 import random
@@ -18,9 +17,12 @@ from typing import Any
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from ....traits.base import Trait
+from ....conditions import Condition
 from ...common import _de
+from ....saves import saving_throw
+from ....roll_modifiers import CheckModifiers
+from ..utils import get_bardic_inspiration_die, chain_hook
 from ..features import BardFeatures
-from ..utils import chain_hook, get_bardic_inspiration_die
 
 
 @dataclass
@@ -42,9 +44,8 @@ class LoreFeatures(Trait):
         pass
 
     # --- Cutting Words (nivel 3) ---
-    def cutting_words_reduce(
-        self, attacker: Any, target: Any, roll: int, ctx: Any, rng: Any, roll_type: str
-    ) -> int | None:
+    def cutting_words_reduce(self, attacker: Any, target: Any, roll: int,
+                              ctx: Any, rng: Any, roll_type: str) -> int | None:
         """Intenta reducir un d20 enemigo (ataque, daño, skill check) gastando inspiración.
 
         Args:
@@ -71,24 +72,19 @@ class LoreFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo)
         from .....core.dice import roll_dice
-
         reduccion = roll_dice(die, rng)
         nuevo_roll = roll - reduccion
         rasgo.bardic_inspiration_current -= 1
-        _log_line(
-            ctx,
-            f"{self.owner.name} usa Cutting Words ({roll_type}): "
-            f"{roll} -> {nuevo_roll} (gasta inspiración, -{reduccion})",
-        )
+        _log_line(ctx, f"{self.owner.name} usa Cutting Words ({roll_type}): "
+                       f"{roll} -> {nuevo_roll} (gasta inspiración, -{reduccion})")
         return nuevo_roll
 
     # --- Additional Magical Secrets (nivel 6) ---
     # Se resuelve en apply_lore añadiendo hechizos al caster
 
     # --- Peerless Skill (nivel 14) ---
-    def peerless_skill_boost(
-        self, actor: Any, roll: int, ctx: Any, rng: Any, roll_type: str
-    ) -> int | None:
+    def peerless_skill_boost(self, actor: Any, roll: int, ctx: Any,
+                              rng: Any, roll_type: str) -> int | None:
         """Suma inspiración a tirada propia (skill check o attack roll).
 
         Args:
@@ -114,15 +110,11 @@ class LoreFeatures(Trait):
 
         die = get_bardic_inspiration_die(rasgo)
         from .....core.dice import roll_dice
-
         bonus = roll_dice(die, rng)
         nuevo_roll = roll + bonus
         rasgo.bardic_inspiration_current -= 1
-        _log_line(
-            ctx,
-            f"{self.owner.name} usa Peerless Skill ({roll_type}): "
-            f"{roll} -> {nuevo_roll} (gasta inspiración, +{bonus})",
-        )
+        _log_line(ctx, f"{self.owner.name} usa Peerless Skill ({roll_type}): "
+                       f"{roll} -> {nuevo_roll} (gasta inspiración, +{bonus})")
         return nuevo_roll
 
 
@@ -133,7 +125,8 @@ def _rasgo(actor: Any) -> LoreFeatures | None:
     return None
 
 
-def apply_lore(pj, level=None, rng=None, bonus_skills=(), additional_secrets=()) -> LoreFeatures:
+def apply_lore(pj, level=None, rng=None, bonus_skills=(),
+               additional_secrets=()) -> LoreFeatures:
     """Aplica College of Lore al PJ (requiere nivel >= 3)."""
     from ..features import BardFeatures
 
@@ -146,7 +139,6 @@ def apply_lore(pj, level=None, rng=None, bonus_skills=(), additional_secrets=())
 
     # Validar bonus_skills (3 skills cualesquiera)
     from .....core.skills import normalize_skill
-
     habilidades = set()
     for s in bonus_skills:
         nombre = normalize_skill(s)
@@ -158,7 +150,6 @@ def apply_lore(pj, level=None, rng=None, bonus_skills=(), additional_secrets=())
     # Rellenar al azar si faltan
     from .....core.classes.bard import BARD_SKILLS
     from .....core.randomness import sample
-
     azar = rng if rng is not None else random.Random(0)
     if len(habilidades) < 3:
         restantes = [s for s in BARD_SKILLS if s not in habilidades]
@@ -167,7 +158,9 @@ def apply_lore(pj, level=None, rng=None, bonus_skills=(), additional_secrets=())
     trait = LoreFeatures(name="Colegio del Conocimiento", level=lvl)
     trait.owner = pj
     trait.bonus_skills = list(habilidades)
-    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | habilidades
+    pj.skill_proficiencies = (
+        set(pj.skill_proficiencies or set()) | habilidades
+    )
     trait.additional_secrets = list(additional_secrets) if additional_secrets else []
     trait.peerless_skill = lvl >= 14
 

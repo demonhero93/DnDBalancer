@@ -1,18 +1,20 @@
 """Tests de Rakish Audacity (Swashbuckler 3)."""
-
 from __future__ import annotations
 
 import random
 
-import dnd_sim.rules.classes.rogue.features as rogue_features
-import dnd_sim.rules.classes.rogue.subclasses.swashbuckler as swash_mod
 import pytest
+
 from dnd_sim import Monster
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.engine.combat.encounter import roll_initiative
 from dnd_sim.model.attack import Attack
 from dnd_sim.rules.classes.rogue import apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses.swashbuckler import apply_swashbuckler
+import dnd_sim.rules.classes.rogue.features as rogue_features
+import dnd_sim.rules.classes.rogue.subclasses.swashbuckler as swash_mod
+from dnd_sim.rules.classes.rogue.subclasses.swashbuckler import (
+    apply_swashbuckler)
+
 from helpers import RngExplota, abilities, aliado, contexto, pj_picaro
 
 
@@ -128,8 +130,8 @@ def test_rakish_activa_sneak_a_solas_en_el_ataque():
     pj, rogue, trait, objetivo, ctx = _preparar(level=5)
 
     dano = rogue.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0), atk=pj.attacks[0]
-    )
+        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0),
+        atk=pj.attacks[0])
 
     assert dano > 0
     assert ctx.sneak_en_este_ataque
@@ -139,23 +141,27 @@ def test_rakish_activa_sneak_a_solas_en_el_ataque():
 def test_con_ventaja_no_se_evalua_rakish(monkeypatch):
     pj, rogue, trait, objetivo, ctx = _preparar(level=5)
     ctx.ataque_con_ventaja = True
-    monkeypatch.setattr(trait, "marca_permite_sneak", lambda *a: pytest.fail("no debe consultarse"))
+    monkeypatch.setattr(trait, "marca_permite_sneak",
+                        lambda *a: pytest.fail("no debe consultarse"))
 
     dano = rogue.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0), atk=pj.attacks[0]
-    )
+        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0),
+        atk=pj.attacks[0])
 
     assert dano > 0
 
 
 def test_con_aliado_capaz_no_se_evalua_rakish(monkeypatch):
-    pj, rogue, trait, objetivo, ctx = _preparar(level=5, extra=[aliado("Aliado")])
-    monkeypatch.setattr(rogue_features, "_condicion_posicional", lambda *a: True)
-    monkeypatch.setattr(trait, "marca_permite_sneak", lambda *a: pytest.fail("no debe consultarse"))
+    pj, rogue, trait, objetivo, ctx = _preparar(
+        level=5, extra=[aliado("Aliado")])
+    monkeypatch.setattr(rogue_features, "_condicion_posicional",
+                        lambda *a: True)
+    monkeypatch.setattr(trait, "marca_permite_sneak",
+                        lambda *a: pytest.fail("no debe consultarse"))
 
     dano = rogue.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0), atk=pj.attacks[0]
-    )
+        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=random.Random(0),
+        atk=pj.attacks[0])
 
     assert dano > 0
 
@@ -165,8 +171,8 @@ def test_rakish_no_da_sneak_a_distancia():
     daga = _daga()
 
     dano = rogue.extra_attack_damage(
-        pj, objetivo, AttackRange.RANGED, ctx=ctx, rng=RngExplota(), atk=daga
-    )
+        pj, objetivo, AttackRange.RANGED, ctx=ctx, rng=RngExplota(),
+        atk=daga)
 
     assert dano == 0
 
@@ -181,7 +187,7 @@ def test_un_picaro_sin_swashbuckler_no_recibe_el_sneak_a_solas():
     ctx.ataque_con_desventaja = False
 
     dano = rogue.extra_attack_damage(
-        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=RngExplota(), atk=pj.attacks[0]
-    )
+        pj, objetivo, AttackRange.MELEE, ctx=ctx, rng=RngExplota(),
+        atk=pj.attacks[0])
 
     assert dano == 0

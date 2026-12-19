@@ -1,12 +1,11 @@
 """Rasgos de sigilo: Superior Invisibility (pixie)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 
-from ..conditions import Condition
 from .base import Trait
+from ..conditions import Condition
 
 
 @dataclass
@@ -37,15 +36,9 @@ class SuperiorInvisibility(Trait):
 
     def extra_actions(self, owner: Any) -> list:
         from ..spells import SpellStateAction, StateEffect
-
-        return [
-            SpellStateAction(
-                effect=StateEffect(
-                    condition=Condition.INVISIBLE,
-                    duration_rounds=None,
-                    target="self",
-                    break_on_attack=False,
-                ),
-                name=self.name or "Superior Invisibility",
-            )
-        ]
+        return [SpellStateAction(
+            effect=StateEffect(condition=Condition.INVISIBLE,
+                               duration_rounds=None, target="self",
+                               break_on_attack=False),
+            name=self.name or "Superior Invisibility",
+        )]

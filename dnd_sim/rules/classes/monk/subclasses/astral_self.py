@@ -95,10 +95,9 @@ Decisiones de simulación documentadas:
 Tipos de daño: solo Fuerza (Force) para los brazos y explosión.
 Duración "10 minutos" = 100 rondas.
 """
-
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
@@ -106,12 +105,15 @@ from .....core.classes.monk import monk_save_dc
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
 from ....area import AreaTargeting, select_area_targets
-from ....saves import SaveDamage, apply_save_damage
+from ....conditions import Condition, apply_condition
+from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 ARMS_LEVEL = 3
@@ -128,7 +130,9 @@ VISAGE_COST = 1
 AWAKENED_COST = 5
 
 #: Tipos de daño para Deflect Energy de la subclase (Body).
-ASTRAL_DEFLECT_TYPES: tuple[str, ...] = ("acid", "cold", "fire", "force", "lightning", "thunder")
+ASTRAL_DEFLECT_TYPES: tuple[str, ...] = (
+    "acid", "cold", "fire", "force", "lightning", "thunder"
+)
 
 
 @dataclass
@@ -200,11 +204,8 @@ class AstralSelfFeatures(Trait):
         dc = monk_save_dc(self.level, actor.abilities.mod("wis"))
         damage_die = f"2d{self._martial_arts_die_sides(actor)}"
 
-        _log_line(
-            ctx,
-            f"{actor.name} invoca Arms of the Astral Self "
-            f"(1 PF, PF restantes: {monk.focus_points_current})",
-        )
+        _log_line(ctx, f"{actor.name} invoca Arms of the Astral Self "
+                       f"(1 PF, PF restantes: {monk.focus_points_current})")
 
         effect = SaveDamage(
             ability="dex",
@@ -220,39 +221,33 @@ class AstralSelfFeatures(Trait):
         pool = valid_targets(actor, ctx)
         targets = select_area_targets(actor, ctx, targeting)
 
-        _log_line(
-            ctx,
-            f"  Explosión astral ({damage_die} fuerza): {len(targets)} de {len(pool)} objetivos",
-        )
+        _log_line(ctx, f"  Explosión astral ({damage_die} fuerza): "
+                       f"{len(targets)} de {len(pool)} objetivos")
 
         for target in targets:
             outcome = apply_save_damage(actor, target, effect, raw_damage, ctx)
             sr = outcome.save
             roll_value = sr.total - sr.bonus
             from ....saves import _outcome_tag
-
             tag = _outcome_tag(sr, effect.on_success)
             mode_str = ""
             if sr.mode.value == "advantage":
                 mode_str = f" (ventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
             elif sr.mode.value == "disadvantage":
                 mode_str = f" (desventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
-            _log_line(
-                ctx,
-                f"  {target.name}: salvación DEX {roll_value}{mode_str}"
-                f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
-                f"{'éxito' if sr.success else 'fallo'}, "
-                f"daño base {outcome.rolled_damage} -> "
-                f"{outcome.damage_after_save} ({tag}), "
-                f"daño final {outcome.final_damage}",
-            )
+            _log_line(ctx,
+                      f"  {target.name}: salvación DEX {roll_value}{mode_str}"
+                      f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
+                      f"{'éxito' if sr.success else 'fallo'}, "
+                      f"daño base {outcome.rolled_damage} -> "
+                      f"{outcome.damage_after_save} ({tag}), "
+                      f"daño final {outcome.final_damage}")
 
     def _martial_arts_die_sides(self, actor: Any) -> int:
         """Obtiene las caras del dado de Artes Marciales (d6/d8/d10/d12)."""
         from .....core.classes.monk import martial_arts_die
-
         die_str = martial_arts_die(self.level)
-        return int(die_str.split("d")[-1])
+        return int(die_str.split('d')[-1])
 
     # --- Visage of the Astral Self (nivel 6) ---
     def activar_rostro(self, actor: Any, ctx: Any, rng: Any) -> None:
@@ -266,11 +261,8 @@ class AstralSelfFeatures(Trait):
         monk.focus_points_current -= VISAGE_COST
         self.visage_active = True
         self.visage_rounds_left = ASTRAL_DURATION_ROUNDS
-        _log_line(
-            ctx,
-            f"{actor.name} invoca Visage of the Astral Self "
-            f"(1 PF, PF restantes: {monk.focus_points_current})",
-        )
+        _log_line(ctx, f"{actor.name} invoca Visage of the Astral Self "
+                       f"(1 PF, PF restantes: {monk.focus_points_current})")
 
     # --- Awakened Astral Self (nivel 17) ---
     def activar_despertar(self, actor: Any, ctx: Any, rng: Any) -> None:
@@ -289,11 +281,8 @@ class AstralSelfFeatures(Trait):
         self.visage_rounds_left = ASTRAL_DURATION_ROUNDS
         self.awakened_active = True
         self.awakened_rounds_left = ASTRAL_DURATION_ROUNDS
-        _log_line(
-            ctx,
-            f"{actor.name} invoca Awakened Astral Self "
-            f"(5 PF, PF restantes: {monk.focus_points_current})",
-        )
+        _log_line(ctx, f"{actor.name} invoca Awakened Astral Self "
+                       f"(5 PF, PF restantes: {monk.focus_points_current})")
 
     # --- Hooks de turno ---
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
@@ -339,9 +328,8 @@ class AstralSelfFeatures(Trait):
             self.awakened_rounds_left = 0
 
     # --- Sabiduría en salvaciones/pruebas de Fuerza (Arms) ---
-    def modify_save_modifiers(
-        self, mods: Any, target: Any, ability: str, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def modify_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              ctx: Any = None, rng: Any = None) -> None:
         """Arms: usa Sab en lugar de Fue en salvaciones de Fuerza si es mayor."""
         if not self.arms_active or target is not self.owner:
             return
@@ -354,9 +342,8 @@ class AstralSelfFeatures(Trait):
             # Forzar uso de Sabiduría (similar a cómo Finesse usa DEX > FUE)
             mods.ability = "wis"
 
-    def modify_check_modifiers(
-        self, mods: Any, actor: Any, skill: str, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def modify_check_modifiers(self, mods: Any, actor: Any, skill: str,
+                               ctx: Any = None, rng: Any = None) -> None:
         """Arms: usa Sab en lugar de Fue en pruebas de Fuerza si es mayor."""
         if not self.arms_active or actor is not self.owner:
             return
@@ -379,18 +366,13 @@ class AstralSelfFeatures(Trait):
         if atk is None:
             return False
         # Golpe sin armas (lo creamos en apply_monk)
-        return getattr(atk, "name", "") == "Golpe sin armas"
+        if getattr(atk, "name", "") == "Golpe sin armas":
+            return True
+        return False
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Arms: usa Sab (mayor de Fue/Des/Sab) para ataque y daño con los brazos."""
         if attacker is not self.owner or atk is None:
             return
@@ -421,16 +403,17 @@ class AstralSelfFeatures(Trait):
             return []  # Fuerza fijo, sin RNG extra
         return []
 
-    def get_unarmed_damage_type_override(self, rng: Any = None, target: Any = None) -> str | None:
+    def get_unarmed_damage_type_override(self, rng: Any = None,
+                                         target: Any = None) -> str | None:
         """Override del tipo de daño para brazos: siempre 'force' si activos."""
         if self.arms_active and self.level >= ARMS_LEVEL:
             return "force"
         return None
 
     # --- Body of the Astral Self (nivel 11): Deflect Energy ---
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Body (nivel 11): Deflect Energy de la subclase.
 
         Reduce daño de tipos específicos (ácido, frío, fuego, fuerza,
@@ -454,17 +437,13 @@ class AstralSelfFeatures(Trait):
         has_deflect = monk is not None and monk.level >= 3
         dmg_type_for_deflect = dmg_type
         # Deflect Attacks: B/P/S antes de 13, todos desde 13
-        if (
-            has_deflect
-            and monk.level < 13
-            and dmg_type_for_deflect not in ("bludgeoning", "piercing", "slashing")
-        ):
-            has_deflect = False
+        if has_deflect and monk.level < 13:
+            if dmg_type_for_deflect not in ("bludgeoning", "piercing", "slashing"):
+                has_deflect = False
 
         if has_deflect:
             # Ambos aplican: pick entre deflect_attacks, deflect_energy, ninguno
             from .....core.randomness import pick
-
             rng = getattr(ctx, "rng", None) if ctx is not None else None
             if rng is not None:
                 opciones = ["deflect_attacks", "deflect_energy", "ninguno"]
@@ -481,7 +460,6 @@ class AstralSelfFeatures(Trait):
 
         # Reducción: 1d10 + mod Sab (mín 1)
         from .....core.dice import roll_dice
-
         rng = getattr(ctx, "rng", None) if ctx is not None else None
         if rng is None:
             return None  # Sin RNG no reduce
@@ -489,26 +467,15 @@ class AstralSelfFeatures(Trait):
         reduction = int(roll_dice("1d10", rng)) + target.abilities.mod("wis")
         reduction = max(1, reduction)
         remaining = max(0, amount - reduction)
-        _log_line(
-            ctx,
-            f"{target.name} usa Astral Deflect Energy "
-            f"({dmg_type}): reduce {amount} en {reduction} "
-            f"(queda {remaining})",
-        )
+        _log_line(ctx, f"{target.name} usa Astral Deflect Energy "
+                       f"({dmg_type}): reduce {amount} en {reduction} "
+                       f"(queda {remaining})")
         return remaining
 
     # --- Empowered Arms (nivel 11): 1 dado AM extra 1/turno ---
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Body (nivel 11): Empowered Arms.
 
         Una vez por turno propio, al impactar con los brazos, 1 dado AM
@@ -527,29 +494,21 @@ class AstralSelfFeatures(Trait):
 
         self.empowered_arms_used_this_turn = True
         from .....core.classes.monk import martial_arts_die
-
         die_str = martial_arts_die(self.level)
         return int(roll_dice(die_str, rng, crit=crit))
 
     # --- Awakened (nivel 17): +2 CA ---
-    def defensive_ac_bonus(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        *,
-        total: int = 0,
-        ca: int = 0,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int:
+    def defensive_ac_bonus(self, target: Any, attacker: Any, rango: Any,
+                           *, total: int = 0, ca: int = 0, ctx: Any = None,
+                           rng: Any = None) -> int:
         """Awakened (nivel 17): Armor of the Spirit +2 CA."""
         if self.awakened_active and target is self.owner:
             return 2
         return 0
 
     # --- Awakened (nivel 17): Astral Barrage (3 ataques vs 2) ---
-    def decide_astral_barrage(self, attacker: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def decide_astral_barrage(self, attacker: Any, ctx: Any = None,
+                              rng: Any = None) -> bool:
         """Awakened: al empezar acción Atacar, pick entre 3 golpes (barrage)
         o 2 normales. Solo si despierto activo y acción Atacar.
         """
@@ -560,9 +519,8 @@ class AstralSelfFeatures(Trait):
         return pick(rng, ("normal", "barrage")) == "barrage"
 
     # --- Hook para Astral Barrage (nivel 17) ---
-    def modify_multiattack_options(
-        self, actor: Any, chosen: list, ctx: Any = None, rng: Any = None
-    ) -> list | None:
+    def modify_multiattack_options(self, actor: Any, chosen: list,
+                                   ctx: Any = None, rng: Any = None) -> list | None:
         """Astral Barrage (nivel 17): si despierto activo y elige barrage,
         cambia el count del golpe sin armas de 2 a 3.
         """
@@ -579,7 +537,6 @@ class AstralSelfFeatures(Trait):
             if getattr(entry, "attack_name", "") == "Golpe sin armas":
                 # Crear copia con count=3
                 from dataclasses import replace
-
                 nuevo.append(replace(entry, count=3))
             else:
                 nuevo.append(entry)
@@ -657,12 +614,9 @@ class VisageBodyAction(CombatAction):
             rasgo.activar_brazos(actor, context, rng)
         if not rasgo.visage_active:
             rasgo.activar_rostro(actor, context, rng)
-        _log_line(
-            context,
-            f"{actor.name} invoca Visage/Body "
-            f"(gasta {pf_necesarios} PF, "
-            f"PF restantes: {monk.focus_points_current})",
-        )
+        _log_line(context, f"{actor.name} invoca Visage/Body "
+                           f"(gasta {pf_necesarios} PF, "
+                           f"PF restantes: {monk.focus_points_current})")
 
 
 class AwakenedAstralSelfAction(CombatAction):
@@ -730,7 +684,8 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_astral_self(pj: Any, level: int | None = None, rng: Any = None) -> AstralSelfFeatures:
+def apply_astral_self(pj: Any, level: int | None = None,
+                      rng: Any = None) -> AstralSelfFeatures:
     """Aplica Way of the Astral Self a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -744,7 +699,9 @@ def apply_astral_self(pj: Any, level: int | None = None, rng: Any = None) -> Ast
     lvl = monk.level if level is None else int(level)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < ARMS_LEVEL:
-        raise ValueError(f"Astral Self requiere nivel >= {ARMS_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Astral Self requiere nivel >= {ARMS_LEVEL}: llegó {lvl}."
+        )
     rasgo = AstralSelfFeatures(name="Astral Self", level=lvl)
     rasgo.owner = pj
     pj.traits.append(rasgo)

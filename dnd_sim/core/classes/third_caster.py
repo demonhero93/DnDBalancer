@@ -11,18 +11,17 @@ NOTA: EK y AT tienen tablas de preparados DIFERENTES (PHB 2024).
 
 Clase base mixin: ThirdCasterFeatures para lógica común.
 """
-
 from __future__ import annotations
 
-import contextlib
 import random
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal
+from typing import Any, Literal
 
 from ..spellcasting import SpellcastingDef
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    pass
+    from ...rules.traits.base import Trait
 
 # Import perezoso para evitar importaciones circulares
 _SpellcastingDef = None
@@ -32,7 +31,6 @@ def _get_SpellcastingDef():
     global _SpellcastingDef
     if _SpellcastingDef is None:
         from dnd_sim.core.spellcasting import SpellcastingDef
-
         _SpellcastingDef = SpellcastingDef
     return _SpellcastingDef
 
@@ -46,50 +44,22 @@ _RNG_CREACION = random.Random(0)
 
 # Trucos conocidos por nivel: EK (progresión guerrero)
 EK_THIRD_CASTER_CANTRIPS: dict[int, int] = {
-    1: 0,
-    2: 0,
-    3: 2,
-    4: 2,
-    5: 2,
-    6: 2,
-    7: 2,
-    8: 2,
-    9: 2,
-    10: 3,
-    11: 3,
-    12: 3,
-    13: 3,
-    14: 3,
-    15: 3,
-    16: 3,
-    17: 3,
-    18: 3,
-    19: 3,
-    20: 3,
+    1: 0, 2: 0,
+    3: 2, 4: 2, 5: 2, 6: 2,
+    7: 2, 8: 2, 9: 2, 10: 3,
+    11: 3, 12: 3, 13: 3, 14: 3,
+    15: 3, 16: 3, 17: 3, 18: 3,
+    19: 3, 20: 3,
 }
 
 # Trucos conocidos por nivel: AT (progresión pícaro)
 AT_THIRD_CASTER_CANTRIPS: dict[int, int] = {
-    1: 0,
-    2: 0,
-    3: 3,
-    4: 3,
-    5: 3,
-    6: 3,
-    7: 3,
-    8: 3,
-    9: 3,
-    10: 4,
-    11: 4,
-    12: 4,
-    13: 4,
-    14: 4,
-    15: 4,
-    16: 4,
-    17: 4,
-    18: 4,
-    19: 4,
-    20: 4,
+    1: 0, 2: 0,
+    3: 3, 4: 3, 5: 3, 6: 3,
+    7: 3, 8: 3, 9: 3, 10: 4,
+    11: 4, 12: 4, 13: 4, 14: 4,
+    15: 4, 16: 4, 17: 4, 18: 4,
+    19: 4, 20: 4,
 }
 
 # Alias genérico: usa la tabla EK (para compatibilidad hacia atrás)
@@ -97,50 +67,22 @@ THIRD_CASTER_CANTRIPS = EK_THIRD_CASTER_CANTRIPS
 
 # Hechizos preparados: EK (progresión guerrero)
 EK_THIRD_CASTER_PREPARED: dict[int, int] = {
-    1: 0,
-    2: 0,
-    3: 3,
-    4: 4,
-    5: 4,
-    6: 4,
-    7: 5,
-    8: 6,
-    9: 6,
-    10: 7,
-    11: 8,
-    12: 8,
-    13: 9,
-    14: 10,
-    15: 10,
-    16: 11,
-    17: 11,
-    18: 11,
-    19: 12,
-    20: 13,
+    1: 0, 2: 0,
+    3: 3, 4: 4, 5: 4, 6: 4,
+    7: 5, 8: 6, 9: 6, 10: 7,
+    11: 8, 12: 8, 13: 9, 14: 10,
+    15: 10, 16: 11, 17: 11, 18: 11,
+    19: 12, 20: 13,
 }
 
 # Hechizos preparados: AT (progresión pícaro)
 AT_THIRD_CASTER_PREPARED: dict[int, int] = {
-    1: 0,
-    2: 0,
-    3: 3,
-    4: 4,
-    5: 4,
-    6: 4,
-    7: 5,
-    8: 6,
-    9: 6,
-    10: 7,
-    11: 8,
-    12: 8,
-    13: 9,
-    14: 10,
-    15: 10,
-    16: 11,
-    17: 11,
-    18: 11,
-    19: 12,
-    20: 13,
+    1: 0, 2: 0,
+    3: 3, 4: 4, 5: 4, 6: 4,
+    7: 5, 8: 6, 9: 6, 10: 7,
+    11: 8, 12: 8, 13: 9, 14: 10,
+    15: 10, 16: 11, 17: 11, 18: 11,
+    19: 12, 20: 13,
 }
 
 # Alias genérico: usa la tabla AT (para compatibilidad hacia atrás)
@@ -149,57 +91,25 @@ THIRD_CASTER_PREPARED = AT_THIRD_CASTER_PREPARED
 
 # --- Half Caster (1/2) ---
 # Paladin (Paladin 2+)
-PALADIN_HALF_CASTER_CANTRIPS: dict[int, int] = dict.fromkeys(range(1, 21), 0)
-# Paladins no tienen trucos en PHB 2024
+PALADIN_HALF_CASTER_CANTRIPS: dict[int, int] = {i: 0 for i in range(1, 21)}  # Paladins no tienen trucos en PHB 2024
 
 PALADIN_HALF_CASTER_PREPARED: dict[int, int] = {
-    1: 0,
-    2: 2,
-    3: 3,
-    4: 3,
-    5: 4,
-    6: 4,
-    7: 5,
-    8: 5,
-    9: 6,
-    10: 6,
-    11: 7,
-    12: 7,
-    13: 8,
-    14: 8,
-    15: 9,
-    16: 9,
-    17: 10,
-    18: 10,
-    19: 11,
-    20: 11,
+    1: 0, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4,
+    7: 5, 8: 5, 9: 6, 10: 6,
+    11: 7, 12: 7, 13: 8, 14: 8,
+    15: 9, 16: 9, 17: 10, 18: 10,
+    19: 11, 20: 11,
 }
 
 # Ranger (Ranger 2+)
-RANGER_HALF_CASTER_CANTRIPS: dict[int, int] = dict.fromkeys(range(1, 21), 0)
-# Rangers no tienen trucos en PHB 2024
+RANGER_HALF_CASTER_CANTRIPS: dict[int, int] = {i: 0 for i in range(1, 21)}  # Rangers no tienen trucos en PHB 2024
 
 RANGER_HALF_CASTER_PREPARED: dict[int, int] = {
-    1: 0,
-    2: 2,
-    3: 3,
-    4: 3,
-    5: 4,
-    6: 4,
-    7: 5,
-    8: 5,
-    9: 6,
-    10: 6,
-    11: 7,
-    12: 7,
-    13: 8,
-    14: 8,
-    15: 9,
-    16: 9,
-    17: 10,
-    18: 10,
-    19: 11,
-    20: 11,
+    1: 0, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4,
+    7: 5, 8: 5, 9: 6, 10: 6,
+    11: 7, 12: 7, 13: 8, 14: 8,
+    15: 9, 16: 9, 17: 10, 18: 10,
+    19: 11, 20: 11,
 }
 
 
@@ -298,7 +208,6 @@ def third_caster_progression(class_name: CasterClass) -> CasterProgression:
 # ---------------------------------------------------------------------------
 # Trait mixin base para terceros/medios lanzadores
 # ---------------------------------------------------------------------------
-
 
 @dataclass
 class ThirdCasterFeatures:
@@ -428,7 +337,7 @@ class ThirdCasterFeatures:
         Returns:
             El caster (spellcasting_pc) con trucos y preparados configurados.
         """
-        from dnd_sim.rules.spells import aplicar_lanzamiento
+        from ....spells import aplicar_lanzamiento
 
         caster_class = self.caster_class
         level = self.level
@@ -445,21 +354,20 @@ class ThirdCasterFeatures:
             progresion=progression,
             caracteristica=characteristic,
             lista_clase=spell_list,
-            trucos_conocidos={lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)},
-            preparados={lvl: preparados_table.get(lvl, 0) for lvl in range(1, 21)},
+            trucos_conocidos={
+                lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)
+            },
+            preparados={
+                lvl: preparados_table.get(lvl, 0) for lvl in range(1, 21)
+            },
             escuelas=None,
             min_level=self.min_level,
         )
 
         # Aplicar lanzamiento con validaciones específicas por subclase
         caster = aplicar_lanzamiento(
-            pj,
-            level,
-            def_,
-            lista or [],
-            rng=rng,
-            trucos=cantrips,
-            hechizos=spells,
+            pj, level, def_, lista or [],
+            rng=rng, trucos=cantrips, hechizos=spells,
         )
         return caster
 
@@ -467,7 +375,6 @@ class ThirdCasterFeatures:
 # ---------------------------------------------------------------------------
 # Factory para SpellcastingDef (progresión third o half)
 # ---------------------------------------------------------------------------
-
 
 def make_partial_caster_def(
     *,
@@ -496,8 +403,12 @@ def make_partial_caster_def(
         progresion=prog,
         caracteristica=third_caster_characteristic(caster_class),
         lista_clase=third_caster_spell_list(caster_class),
-        trucos_conocidos={lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)},
-        preparados={lvl: preparados_table.get(lvl, 0) for lvl in range(1, 21)},
+        trucos_conocidos={
+            lvl: cantrips_table.get(lvl, 0) for lvl in range(1, 21)
+        },
+        preparados={
+            lvl: preparados_table.get(lvl, 0) for lvl in range(1, 21)
+        },
         escuelas=None,
         min_level=third_caster_min_level(caster_class),
     )
@@ -535,26 +446,20 @@ def make_third_caster_def(
 # Funciones legacy (compatibilidad)
 # ---------------------------------------------------------------------------
 
-
 def ek_third_caster_cantrips(level: int) -> int:
     return EK_THIRD_CASTER_CANTRIPS.get(level, 0)
-
 
 def at_third_caster_cantrips(level: int) -> int:
     return AT_THIRD_CASTER_CANTRIPS.get(level, 0)
 
-
 def third_caster_cantrips(level: int) -> int:
     return EK_THIRD_CASTER_CANTRIPS.get(level, 0)
-
 
 def ek_third_caster_prepared(level: int) -> int:
     return EK_THIRD_CASTER_PREPARED.get(level, 0)
 
-
 def at_third_caster_prepared(level: int) -> int:
     return AT_THIRD_CASTER_PREPARED.get(level, 0)
-
 
 def third_caster_prepared(level: int) -> int:
     return AT_THIRD_CASTER_PREPARED.get(level, 0)
@@ -564,7 +469,6 @@ def third_caster_prepared(level: int) -> int:
 # ConcentrationTrait mixin: limpieza automática al perder concentración
 # ---------------------------------------------------------------------------
 
-
 class ConcentrationTrait:
     """Mixin para casters que necesitan limpiar efectos en objetivos
     cuando pierden la concentración.
@@ -572,7 +476,6 @@ class ConcentrationTrait:
     Uso: heredar en el rasgo del caster (ej. ThirdCasterFeatures, ClericFeatures, etc.)
     y llamar a `on_lose_concentration(ctx)` cuando se pierda la concentración.
     """
-
     # Lista de efectos activos en objetivos que dependen de la concentración.
     # Cada entrada es una tupla (target, cleanup_callable) donde cleanup_callable(target, ctx)
     # remueve el efecto específico.
@@ -594,8 +497,10 @@ class ConcentrationTrait:
         cuando se confirma que la concentración se rompe.
         """
         for target, cleanup_fn in self._concentration_effects:
-            with contextlib.suppress(Exception):
+            try:
                 cleanup_fn(target, ctx)
+            except Exception:
+                pass
         self._concentration_effects.clear()
 
 

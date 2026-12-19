@@ -1,30 +1,30 @@
 """Swarmkeeper (Ranger, Tasha's Cauldron of Everything / PHB 2024) – Subclase de enjambre.
 
-Nivel 3: Swarmkeeper Magic (conjuros extra siempre preparados)  # noqa: E501
-Nivel 3: Gathered Swarm (1/turno al impactar: mover objetivo 15 ft, moverse 5 ft sin provocar,
-o 1d6 fuerza)
-Nivel 3: Writhing Tide (concentración, 1 min: velocidad de vuelo 10 ft, puede flotar)  # noqa: E501
-Nivel 7: Swarmkeeper's Defense (reacción al ser golpeado: atacante salvación Des o 1d6 fuerza
-+ empuje 15 ft;
-  O reacción al fallar salvación: repetir con ventaja)  # noqa: E501
-Nivel 11: Writhing Tide mejorado (velocidad de vuelo 30 ft, puede flotar, mueve a través de
-espacios)
-Nivel 15: Swarmkeeper's Counter (reacción al recibir daño: teletransportarse 30 ft + atacante
-salvación Des o 2d6 fuerza)
+Nivel 3: Swarmkeeper Magic (conjuros extra siempre preparados)
+Nivel 3: Gathered Swarm (1/turno al impactar: mover objetivo 15 ft, moverse 5 ft sin provocar, o 1d6 fuerza)
+Nivel 3: Writhing Tide (concentración, 1 min: velocidad de vuelo 10 ft, puede flotar)
+Nivel 7: Swarmkeeper's Defense (reacción al ser golpeado: atacante salvación Des o 1d6 fuerza + empuje 15 ft;
+  O reacción al fallar salvación: repetir con ventaja)
+Nivel 11: Writhing Tide mejorado (velocidad de vuelo 30 ft, puede flotar, mueve a través de espacios)
+Nivel 15: Swarmkeeper's Counter (reacción al recibir daño: teletransportarse 30 ft + atacante salvación Des o 2d6 fuerza)
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.ranger import proficiency_bonus
 from .....core.dice import roll_dice
-from .....core.enums import DamageType
 from .....core.randomness import pick
-from .....model.actions import ActionType, CombatAction
 from .....model.combatant import Combatant
+from .....model.attack import Attack
+from .....core.enums import DamageType
+from ....conditions import Condition
+from ..features import RangerFeatures
 from ....traits.base import Trait
+from .....core.classes.ranger import proficiency_bonus
+from .....model.actions import CombatAction, ActionType
+from .....core.abilities import Abilities
+
 
 #: Conjuros extra del Swarmkeeper por nivel (siempre preparados, no cuentan contra límite)
 SWARMKEEPER_SPELLS: dict[int, tuple[str, ...]] = {
@@ -85,64 +85,61 @@ class SwarmkeeperFeatures(Trait):
         """Verifica si Gathered Swarm puede usarse (1/turno al impactar)."""
         if self.level < 3:
             return False
-        return not self._gathered_swarm_used
+        if self._gathered_swarm_used:
+            return False
+        return True
 
     def gathered_swarm_damage(self) -> str:
         """Daño de fuerza de Gathered Swarm: 1d6."""
         return "1d6"
 
-    def apply_gathered_swarm(
-        self, target: Combatant, option: str, ctx: Any = None, rng: Any = None
-    ) -> bool:
+    def apply_gathered_swarm(self, target: Combatant, option: str, ctx: Any = None, rng: Any = None) -> bool:
         """Aplica el efecto de Gathered Swarm.
-
+        
         Opciones:
         - "push": mover objetivo 15 ft (simplificado: log)
         - "move": moverse 5 ft sin provocar (simplificado: log)
         - "damage": 1d6 fuerza al objetivo
-
+        
         Devuelve True si se aplicó.
         """
         if not self.can_gathered_swarm():
             return False
-
+        
         self._gathered_swarm_used = True
-
+        
         if option == "damage":
             dmg = roll_dice(self.gathered_swarm_damage(), rng)
             from ....damage import inflict_damage
-
             inflict_damage(target, dmg, DamageType.FORCE, source=self.owner, ctx=ctx, magical=True)
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
                 _log_line(ctx, f"  → Gathered Swarm: {target.name} recibe {dmg} fuerza")
         elif option == "push":
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
                 _log_line(ctx, f"  → Gathered Swarm: {target.name} empujado 15 ft")
-        elif option == "move" and ctx and hasattr(ctx, "log"):
-            from .....core.log import log_line as _log_line
-
-            _log_line(ctx, f"  → Gathered Swarm: {self.owner.name} se mueve 5 ft sin provocar")
-
+        elif option == "move":
+            if ctx and hasattr(ctx, "log"):
+                from .....core.log import log_line as _log_line
+                _log_line(ctx, f"  → Gathered Swarm: {self.owner.name} se mueve 5 ft sin provocar")
+        
         return True
 
     def on_weapon_hit(self, target: Combatant, ctx: Any = None, rng: Any = None) -> None:
         """Hook: se llama cuando el Ranger impacta con un ataque con arma.
-
+        
         Elige aleatoriamente una opción de Gathered Swarm (pick uniforme entre opciones válidas).
         """
         if not self.can_gathered_swarm():
             return
-
+        
         # Elegir opción: push, move, o damage
         options = ["push", "move", "damage"]
         # Si no hay enemigos vivos además del objetivo, push es menos útil
         if not (hasattr(self.owner, "enemies_alive") and self.owner.enemies_alive):
             options = ["move", "damage"]
-
+        
         choice = pick(rng, options)
         self.apply_gathered_swarm(target, choice, ctx, rng)
 
@@ -161,31 +158,29 @@ class SwarmkeeperFeatures(Trait):
         """Verifica si puede activar Writhing Tide (bonus action, concentración, 1 min)."""
         if self.level < 3:
             return False
-        return not self._writhing_tide_active
+        if self._writhing_tide_active:
+            return False
+        return True
 
     def activate_writhing_tide(self, ctx: Any = None) -> bool:
         """Activa Writhing Tide: gana velocidad de vuelo, puede flotar.
-
+        
         Devuelve True si se activó.
         """
         if not self.can_activate_writhing_tide():
             return False
-
+        
         self._writhing_tide_active = True
-
+        
         # Aplicar velocidad de vuelo al Ranger
         if self.owner:
             self.owner.fly_speed = self.writhing_tide_fly_speed()
             self.owner.can_hover = True
-
+        
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
-            _log_line(
-                ctx,
-                f"  → {self.owner.name} activa Writhing Tide (vuelo {self.writhing_tide_fly_speed()} ft, flotar)",  # noqa: E501
-            )
-
+            _log_line(ctx, f"  → {self.owner.name} activa Writhing Tide (vuelo {self.writhing_tide_fly_speed()} ft, flotar)")
+        
         return True
 
     def end_writhing_tide(self) -> None:
@@ -211,7 +206,9 @@ class SwarmkeeperFeatures(Trait):
         """Verifica si puede usar Swarmkeeper's Defense al ser golpeado (reacción, 1/turno)."""
         if self.level < 7:
             return False
-        return not self._swarmkeeper_defense_used
+        if self._swarmkeeper_defense_used:
+            return False
+        return True
 
     def swarmkeeper_defense_dc(self) -> int:
         """CD de Destreza para Swarmkeeper's Defense: 8 + PB + mod SAB."""
@@ -221,86 +218,72 @@ class SwarmkeeperFeatures(Trait):
         wis_mod = self.owner.abilities.mod("wis")
         return 8 + pb + wis_mod
 
-    def use_swarmkeeper_defense_when_hit(
-        self, attacker: Combatant, ctx: Any = None, rng: Any = None
-    ) -> bool:  # noqa: E501
-        """Usa Swarmkeeper's Defense al ser golpeado: atacante hace salvación Des o 1d6 fuerza
-        + empuje 15 ft.
-
+    def use_swarmkeeper_defense_when_hit(self, attacker: Combatant, ctx: Any = None, rng: Any = None) -> bool:
+        """Usa Swarmkeeper's Defense al ser golpeado: atacante hace salvación Des o 1d6 fuerza + empuje 15 ft.
+        
         Devuelve True si se usó la reacción.
         """
         if not self.can_swarmkeeper_defense_when_hit():
             return False
-
+        
         self._swarmkeeper_defense_used = True
-
+        
         dc = self.swarmkeeper_defense_dc()
-
+        
         from ....saves import saving_throw
-
         success = saving_throw(attacker, "dex", dc, rng, ctx=ctx, magical=True)
-
+        
         if not success:
             dmg = roll_dice("1d6", rng)
             from ....damage import inflict_damage
-
-            inflict_damage(
-                attacker, dmg, DamageType.FORCE, source=self.owner, ctx=ctx, magical=True
-            )
+            inflict_damage(attacker, dmg, DamageType.FORCE, source=self.owner, ctx=ctx, magical=True)
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(
-                    ctx,
-                    f"  → Swarmkeeper's Defense: {attacker.name} falla CD {dc} Des, recibe {dmg} fuerza y es empujado 15 ft",  # noqa: E501
-                )
+                _log_line(ctx, f"  → Swarmkeeper's Defense: {attacker.name} falla CD {dc} Des, recibe {dmg} fuerza y es empujado 15 ft")
         else:
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
                 _log_line(ctx, f"  → Swarmkeeper's Defense: {attacker.name} supera CD {dc} Des")
-
+        
         return True
 
     def can_swarmkeeper_defense_reroll_save(self) -> bool:
-        """Verifica si puede usar Swarmkeeper's Defense para repetir salvación fallida (reacción, 1/turno)."""  # noqa: E501
+        """Verifica si puede usar Swarmkeeper's Defense para repetir salvación fallida (reacción, 1/turno)."""
         if self.level < 7:
             return False
-        return not self._swarmkeeper_defense_used
+        if self._swarmkeeper_defense_used:
+            return False
+        return True
 
     def use_swarmkeeper_defense_reroll_save(self, ctx: Any = None) -> bool:
         """Usa Swarmkeeper's Defense para repetir una salvación fallida con ventaja.
-
+        
         Devuelve True si se usó la reacción.
         """
         if not self.can_swarmkeeper_defense_reroll_save():
             return False
-
+        
         self._swarmkeeper_defense_used = True
-
+        
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
-            _log_line(
-                ctx,
-                f"  → {self.owner.name} usa Swarmkeeper's Defense (repite salvación con ventaja)",
-            )
-
+            _log_line(ctx, f"  → {self.owner.name} usa Swarmkeeper's Defense (repite salvación con ventaja)")
+        
         return True
 
     def on_failed_save(self, ctx: Any = None, rng: Any = None) -> bool:
         """Hook: se llama cuando el Ranger falla una salvación.
-
+        
         Puede usar Swarmkeeper's Defense para repetir con ventaja.
         Decide aleatoriamente (pick uniforme).
         """
         if not self.can_swarmkeeper_defense_reroll_save():
             return False
-
+        
         # Decidir con pick uniforme si usar la reacción
         if not pick(rng, [True, False]):
             return False
-
+        
         return self.use_swarmkeeper_defense_reroll_save(ctx)
 
     # ---------------------------------------------------------------------
@@ -310,7 +293,9 @@ class SwarmkeeperFeatures(Trait):
         """Verifica si puede usar Swarmkeeper's Counter (reacción al recibir daño, 1/turno)."""
         if self.level < 15:
             return False
-        return not self._swarmkeeper_counter_used
+        if self._swarmkeeper_counter_used:
+            return False
+        return True
 
     def swarmkeeper_counter_dc(self) -> int:
         """CD de Destreza para Swarmkeeper's Counter: 8 + PB + mod SAB."""
@@ -320,65 +305,48 @@ class SwarmkeeperFeatures(Trait):
         wis_mod = self.owner.abilities.mod("wis")
         return 8 + pb + wis_mod
 
-    def use_swarmkeeper_counter(
-        self, attacker: Combatant, ctx: Any = None, rng: Any = None
-    ) -> bool:  # noqa: E501
-        """Usa Swarmkeeper's Counter: teletransportarse hasta 30 ft + atacante salvación Des o
-        2d6 fuerza.
-
+    def use_swarmkeeper_counter(self, attacker: Combatant, ctx: Any = None, rng: Any = None) -> bool:
+        """Usa Swarmkeeper's Counter: teletransportarse hasta 30 ft + atacante salvación Des o 2d6 fuerza.
+        
         Devuelve True si se usó la reacción.
         """
         if not self.can_swarmkeeper_counter():
             return False
-
+        
         self._swarmkeeper_counter_used = True
-
+        
         dc = self.swarmkeeper_counter_dc()
-
+        
         from ....saves import saving_throw
-
         success = saving_throw(attacker, "dex", dc, rng, ctx=ctx, magical=True)
-
+        
         if not success:
             dmg = roll_dice("2d6", rng)
             from ....damage import inflict_damage
-
-            inflict_damage(
-                attacker, dmg, DamageType.FORCE, source=self.owner, ctx=ctx, magical=True
-            )
+            inflict_damage(attacker, dmg, DamageType.FORCE, source=self.owner, ctx=ctx, magical=True)
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(
-                    ctx,
-                    f"  → Swarmkeeper's Counter: {self.owner.name} se teletransporta 30 ft, {attacker.name} falla CD {dc} Des, recibe {dmg} fuerza",  # noqa: E501
-                )
+                _log_line(ctx, f"  → Swarmkeeper's Counter: {self.owner.name} se teletransporta 30 ft, {attacker.name} falla CD {dc} Des, recibe {dmg} fuerza")
         else:
             if ctx and hasattr(ctx, "log"):
                 from .....core.log import log_line as _log_line
-
-                _log_line(
-                    ctx,
-                    f"  → Swarmkeeper's Counter: {self.owner.name} se teletransporta 30 ft, {attacker.name} supera CD {dc} Des",  # noqa: E501
-                )
-
+                _log_line(ctx, f"  → Swarmkeeper's Counter: {self.owner.name} se teletransporta 30 ft, {attacker.name} supera CD {dc} Des")
+        
         return True
 
-    def on_take_damage(
-        self, attacker: Combatant, damage: int, ctx: Any = None, rng: Any = None
-    ) -> bool:
+    def on_take_damage(self, attacker: Combatant, damage: int, ctx: Any = None, rng: Any = None) -> bool:
         """Hook: se llama cuando el Ranger recibe daño.
-
+        
         Puede usar Swarmkeeper's Counter.
         Decide aleatoriamente (pick uniforme).
         """
         if not self.can_swarmkeeper_counter():
             return False
-
+        
         # Decidir con pick uniforme si usar la reacción
         if not pick(rng, [True, False]):
             return False
-
+        
         return self.use_swarmkeeper_counter(attacker, ctx, rng)
 
 
@@ -423,7 +391,7 @@ class WrithingTideAction(CombatAction):
 
 
 class SwarmkeepersDefenseAction(CombatAction):
-    """Swarmkeeper's Defense (Reaction): al ser golpeado, forzar salvación Des al atacante (1d6 fuerza + empuje 15 ft)."""  # noqa: E501
+    """Swarmkeeper's Defense (Reaction): al ser golpeado, forzar salvación Des al atacante (1d6 fuerza + empuje 15 ft)."""
 
     def __init__(self) -> None:
         self.name = "Swarmkeeper's Defense"
@@ -457,7 +425,7 @@ class SwarmkeepersDefenseAction(CombatAction):
 
 
 class SwarmkeepersCounterAction(CombatAction):
-    """Swarmkeeper's Counter (Reaction): al recibir daño, teletransportarse 30 ft + atacante salvación Des o 2d6 fuerza."""  # noqa: E501
+    """Swarmkeeper's Counter (Reaction): al recibir daño, teletransportarse 30 ft + atacante salvación Des o 2d6 fuerza."""
 
     def __init__(self) -> None:
         self.name = "Swarmkeeper's Counter"
@@ -515,6 +483,5 @@ def apply_swarmkeeper(pj: Any, level: int | None = None) -> SwarmkeeperFeatures:
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass  # noqa: E402
-
+from . import register_ranger_subclass
 register_ranger_subclass("swarmkeeper", apply_swarmkeeper)

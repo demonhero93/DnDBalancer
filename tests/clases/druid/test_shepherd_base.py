@@ -1,8 +1,8 @@
 """Tests de implementación para Circle of the Shepherd (XGE, adaptado PHB 2024)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import Abilities, Attack, PlayerCharacter
 from dnd_sim.rules.classes.druid import apply_druid
 from dnd_sim.rules.classes.druid.subclasses import ShepherdFeatures, apply_shepherd
@@ -69,17 +69,14 @@ class TestShepherdBase:
     def test_spirit_totem_nivel_3_action_exists(self):
         pj = self._make_druid(3)
         from dnd_sim.model.actions import ActionType
-
         totem_actions = [a for a in pj.actions if a.name == "Spirit Totem"]
         assert len(totem_actions) == 1
         assert totem_actions[0].type == ActionType.BONUS_ACTION
 
     def test_spirit_totem_usable_nivel_3(self):
         pj = self._make_druid(3)
-        import random
-
         from dnd_sim.model.actions import CombatContext
-
+        import random
         ctx = CombatContext(actor=pj, rng=random.Random(42))
         totem_action = next(a for a in pj.actions if a.name == "Spirit Totem")
         assert totem_action.is_usable(pj, ctx) is True
@@ -87,10 +84,8 @@ class TestShepherdBase:
     def test_spirit_totem_not_usable_sin_usos(self):
         pj = self._make_druid(3)
         self._shepherd(pj).spirit_totem_uses = 0
-        import random
-
         from dnd_sim.model.actions import CombatContext
-
+        import random
         ctx = CombatContext(actor=pj, rng=random.Random(42))
         totem_action = next(a for a in pj.actions if a.name == "Spirit Totem")
         assert totem_action.is_usable(pj, ctx) is False
@@ -98,20 +93,16 @@ class TestShepherdBase:
     def test_spirit_totem_not_usable_ya_activo(self):
         pj = self._make_druid(3)
         self._shepherd(pj).spirit_totem_active = True
-        import random
-
         from dnd_sim.model.actions import CombatContext
-
+        import random
         ctx = CombatContext(actor=pj, rng=random.Random(42))
         totem_action = next(a for a in pj.actions if a.name == "Spirit Totem")
         assert totem_action.is_usable(pj, ctx) is False
 
     def test_spirit_totem_execute_activa_totem(self):
         pj = self._make_druid(3)
-        import random
-
         from dnd_sim.model.actions import CombatContext
-
+        import random
         ctx = CombatContext(actor=pj, rng=random.Random(42))
         totem_action = next(a for a in pj.actions if a.name == "Spirit Totem")
         totem_action.execute(ctx)
@@ -234,14 +225,16 @@ class TestShepherdBase:
         """on_reduced_to_zero_hp gasta el uso y devuelve None (el PJ muere)."""
         pj = self._make_druid(14)
         shepherd = self._shepherd(pj)
-        resultado = shepherd.on_reduced_to_zero_hp(pj, 12, "fire", None, False, ctx=None, rng=None)
+        resultado = shepherd.on_reduced_to_zero_hp(
+            pj, 12, "fire", None, False, ctx=None, rng=None)
         assert resultado is None
         assert shepherd.faithful_summons_used is True
 
     def test_faithful_summons_no_trigger_nivel_13(self):
         pj = self._make_druid(13)
         shepherd = self._shepherd(pj)
-        shepherd.on_reduced_to_zero_hp(pj, 12, "fire", None, False, ctx=None, rng=None)
+        shepherd.on_reduced_to_zero_hp(
+            pj, 12, "fire", None, False, ctx=None, rng=None)
         assert shepherd.faithful_summons_used is False
 
     def test_faithful_summons_solo_una_vez(self):
@@ -258,7 +251,6 @@ class TestShepherdBase:
 
     def test_shepherd_registrado_en_druid_class(self):
         from dnd_sim.rules.classes.druid import DRUID_CLASS
-
         assert "shepherd" in DRUID_CLASS.subclasses
         sub = DRUID_CLASS.subclasses["shepherd"]
         assert sub.name == "Circle of the Shepherd"

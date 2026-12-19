@@ -1,21 +1,20 @@
 """Tests de la subclase Oath of Conquest (XGTE)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
-    Condition,
     ConquestFeatures,
-    apply_conquest,
     apply_paladin,
+    apply_conquest,
+    Condition,
 )
 from dnd_sim.rules.classes.paladin.subclasses.conquest import CONQUEST_OATH_SPELLS
-from helpers import abilities
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -24,7 +23,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_conquest_features_por_nivel():
     assert CONQUEST_OATH_SPELLS == {
@@ -51,7 +49,6 @@ def test_apply_anade_trait_con_nivel():
 
 
 # --- Conquering Presence (Channel Divinity) ----------------------------------
-
 
 def test_conquering_presence_frightens():
     pj = _pj(level=5)
@@ -81,7 +78,6 @@ def test_conquering_presence_save_repeticion():
 
 # --- Guided Strike (Channel Divinity) ----------------------------------------
 
-
 def test_guided_strike_bonus_10():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -98,10 +94,8 @@ def test_guided_strike_bonus_10():
 
 # --- Aura of Conquest (7) ----------------------------------------------------
 
-
 def test_aura_of_conquest_frighten_y_dano():
     from dnd_sim import apply_condition
-
     pj = _pj(level=7, abilities=abilities(cha=16))
     apply_paladin(pj, level=7)
     sub = apply_conquest(pj, level=7)
@@ -115,7 +109,6 @@ def test_aura_of_conquest_frighten_y_dano():
 
 # --- Scornful Rebuke (15) ----------------------------------------------------
 
-
 def test_scornful_rebuke_damage():
     pj = _pj(level=15, abilities=abilities(cha=16))
     apply_paladin(pj, level=15)
@@ -124,7 +117,6 @@ def test_scornful_rebuke_damage():
 
 
 # --- Invincible Conqueror (20) -----------------------------------------------
-
 
 def test_invincible_conqueror_resistencias_todo():
     pj = _pj(level=20)
@@ -158,6 +150,7 @@ def test_invincible_conqueror_ventaja_ataques_y_crit_19():
     sub = apply_conquest(pj, level=20)
     sub.owner = pj
     sub.invincible_conqueror_active = True
+    from dnd_sim.rules.roll_modifiers import AttackModifiers
     mods = SimpleNamespace(advantage=False, attack_bonus=0, crit_range=20)
     sub.modify_attack_modifiers(mods, pj, _monstruo(), "melee", ctx=None, rng=None, atk=None)
     assert mods.advantage is True
@@ -165,7 +158,6 @@ def test_invincible_conqueror_ventaja_ataques_y_crit_19():
 
 
 # --- Reset -------------------------------------------------------------------
-
 
 def test_reset_limpia_estado():
     pj = _pj(level=5)
@@ -184,3 +176,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

@@ -4,25 +4,27 @@ Cubre: registro, nivel 3 (Bonus Proficiencies, Drunken Technique),
 nivel 6 (Leap to Your Feet dato, Redirect Attack), nivel 11
 (Drunkard's Luck), nivel 17 (Intoxicated Frenzy).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import DrunkenMasterFeatures, MonkFeatures, apply_class, apply_monk
-from dnd_sim.core.dice import RollMode
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, DrunkenMasterFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.drunken_master import (
-    DRUNKARDS_LUCK_COST,
-    REDIRECT_ATTACK_COST,
-    apply_drunken_master,
-)
-from dnd_sim.rules.classes.monk.subclasses.drunken_master import (
+    BONUS_PROFICIENCIES_LEVEL,
+    REDIRECT_ATTACK_LEVEL,
+    DRUNKARDS_LUCK_LEVEL,
+    INTOXICATED_FRENZY_LEVEL,
     DrunkenMasterFeatures as DmFeatures,
+    apply_drunken_master,
+    REDIRECT_ATTACK_COST,
+    DRUNKARDS_LUCK_COST,
 )
+from tests.helpers import pj_monje, contexto, _RngSi, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
 from dnd_sim.rules.roll_modifiers import CheckModifiers
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+from dnd_sim.core.dice import RollMode
+import random
 
 
 def test_apply_drunken_master_registro() -> None:
@@ -46,7 +48,6 @@ def test_apply_drunken_master_equivale_a_apply_class() -> None:
 def test_apply_drunken_master_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Drunken Master requiere nivel >= 3"):
@@ -63,7 +64,9 @@ def test_apply_drunken_master_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Drunken", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Drunken", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_drunken"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_drunken", level=3)
@@ -71,7 +74,7 @@ def test_apply_drunken_master_clase_incorrecta() -> None:
         assert "fake_drunken" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_drunken"]
 
@@ -220,7 +223,6 @@ def test_redirect_attack_solo_melee() -> None:
 
     # Ataque a distancia
     from dnd_sim.core.enums import AttackRange
-
     rasgo.reaccionar_al_fallo(atacante, AttackRange.RANGED, ctx=ctx, rng=rng, log=ctx.log)
 
     assert monk.focus_points_current == pf_antes
@@ -474,11 +476,12 @@ def test_flurry_variant_max_6_golpes() -> None:
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Drunken", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Drunken", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_drunken"] = fake_sub
 
     assert "fake_drunken" in MONK_CLASS.subclasses
@@ -498,6 +501,7 @@ def test_registro_subclase_falsa_limpio() -> None:
 
 def test_combate_completo_drunken_master_reproducible() -> None:
     """Un combate completo del Monk con Drunken Master es reproducible."""
+    import random
     from dnd_sim import run_combat
 
     # Monje nivel 17 con Drunken Master
@@ -535,6 +539,7 @@ def test_combate_completo_drunken_master_reproducible() -> None:
 
 def test_monk_base_sin_subclase_rng_inalterado() -> None:
     """Monk base sin subclase mantiene RNG idéntico."""
+    import random
     from dnd_sim import run_combat
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
@@ -561,7 +566,9 @@ def test_monk_base_sin_subclase_rng_inalterado() -> None:
 
 def test_ascendant_dragon_rng_inalterado() -> None:
     """Ascendant Dragon mantiene RNG idéntico."""
-    from dnd_sim import apply_ascendant_dragon, run_combat
+    import random
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
     apply_monk(pj1, level=10)
@@ -589,7 +596,9 @@ def test_ascendant_dragon_rng_inalterado() -> None:
 
 def test_astral_self_rng_inalterado() -> None:
     """Astral Self mantiene RNG idéntico."""
-    from dnd_sim import apply_astral_self, run_combat
+    import random
+    from dnd_sim import run_combat
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
 
     pj1 = pj_monje(level=10, hp=80, ac=15)
     apply_monk(pj1, level=10)
@@ -615,4 +624,4 @@ def test_astral_self_rng_inalterado() -> None:
     assert r1.log == r2.log
 
 
-from dnd_sim.core.enums import AttackRange  # noqa: E402
+from dnd_sim.core.enums import AttackRange

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ....model.actions import ActionType, CombatAction
+from ....core.randomness import pick
+from ....model.actions import CombatAction, ActionType, AttackAction
+from ....model.combatant import CombatContext
 
 
 class HuntersMarkAction(CombatAction):
@@ -33,4 +35,4 @@ def _ranger_trait(actor: Any) -> Any:
 
 
 # Import tardío para evitar circular
-from .features import RangerFeatures  # noqa: E402
+from .features import RangerFeatures

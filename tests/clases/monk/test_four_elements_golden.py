@@ -4,18 +4,14 @@ Nivel 17: Four Elements con Disciple of the Elements (ki spells: elemental disci
 Fangs of the Fire Snake (reach +10ft, fire), Fist of Unbroken Air (push 20ft),
 Water Whip (pull 25ft + prone), Rush of the Gale Spirits (disengage + move).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -33,15 +29,8 @@ def _pj_four_elements_17():
         proficiency=6,
         abilities=Abilities(str=16, dex=18, con=14, int=10, wis=16, cha=10),
         attacks=[
-            Attack(
-                "Golpe sin armas",
-                "1d10",
-                "dex",
-                "melee",
-                damage_type="bludgeoning",
-                properties={"finesse"},
-            ),
-        ],
+            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
+        ]
     )
     apply_class(pj, "monk", "elements", skills=("acrobatics", "insight"), level=17)
     return pj

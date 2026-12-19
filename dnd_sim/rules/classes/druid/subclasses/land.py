@@ -9,10 +9,9 @@ Features por nivel:
 - 14: Nature's Ward (inmunidad veneno/enfermedad, ventaja vs charm/frighten)
 - 14: Nature's Sanctuary (action: sanctuary effect, Wis save)
 """
-
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from dnd_sim.core.classes import (
@@ -21,11 +20,12 @@ from dnd_sim.core.classes import (
     TEMPERATE_LAND_SPELLS,
     TROPICAL_LAND_SPELLS,
 )
+from dnd_sim.core.dice import roll_dice
 from dnd_sim.core.log import log_line as _log_line
-from dnd_sim.rules.classes.common import _encadenar_hook
+from dnd_sim.core.randomness import pick
 from dnd_sim.rules.spells import hechizo_soportado
 from dnd_sim.rules.spells.caster import PJSpellAction
-
+from dnd_sim.rules.classes.common import _encadenar_hook
 from ..features import DruidFeatures
 
 
@@ -72,7 +72,6 @@ def _añadir_circle_spells(pj: Any, caster: Any, nivel: int, land_type: str, lis
     # Usar lista pasada o cargar de la API
     if lista is None:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         lista = load_class_spell_list("druid", nivel_lanzador=nivel)
 
     for spell in lista:
@@ -87,13 +86,12 @@ def _añadir_circle_spells(pj: Any, caster: Any, nivel: int, land_type: str, lis
                     pj.actions.append(pj_action)
 
 
-def apply_land(
-    pj, level: int | None = None, rng=None, land_type: str = "temperate", lista=None
-) -> LandFeatures:
+def apply_land(pj, level: int | None = None, rng=None, land_type: str = "temperate", lista=None) -> LandFeatures:
     """Aplica Circle of the Land al PJ (requiere nivel >= 3).
 
     Parámetros ordenados como el resto de subclases: pj, level, rng, kwargs específicos.
     """
+    from dnd_sim.rules.spells import aplicar_lanzamiento
     from ..features import _dominio_druid
 
     trait = _dominio_druid(pj, "land")
@@ -132,7 +130,6 @@ def apply_land(
         slots = caster.slots
         # Recupera slots hasta nivel 3, total niveles = PB (redondeado arriba)
         from dnd_sim.core.classes import _proficiency_bonus
-
         pb = _proficiency_bonus(self.level)
         max_slot_level = min(3, (self.level + 1) // 2)  # max slot level for full caster
 
@@ -145,10 +142,7 @@ def apply_land(
                 recover = min(slots.maximos[idx] - slots.actuales[idx], pb)
                 slots.actuales[idx] += recover
                 pb -= recover
-                _log_line(
-                    ctx,
-                    f"{actor.name} Natural Recovery: recupera {recover} slot(s) nivel {slot_level}",
-                )
+                _log_line(ctx, f"{actor.name} Natural Recovery: recupera {recover} slot(s) nivel {slot_level}")
 
         self.natural_recovery_used = True
 
@@ -171,7 +165,6 @@ def apply_land(
         domain.natures_sanctuary_used = False
 
         from .actions import NatureSanctuaryAction
-
         pj.actions.append(NatureSanctuaryAction())
 
     pj.traits.append(domain)

@@ -4,24 +4,29 @@ Cubre: registro, nivel 3 (Implements of Mercy, Hand of Harm, Hand of Healing,
 variante de Flurry), nivel 6 (Physician's Touch), nivel 11 (Flurry of Healing
 and Harm), nivel 17 (Hand of Ultimate Mercy - dato sin efecto).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import MercyFeatures, MonkFeatures, apply_class, apply_monk
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, MercyFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.mercy import (
+    IMPLEMENTS_OF_MERCY_LEVEL,
+    HAND_OF_HARM_LEVEL,
+    HAND_OF_HEALING_LEVEL,
+    PHYSICIANS_TOUCH_LEVEL,
+    FLURRY_OF_HEALING_AND_HARM_LEVEL,
+    HAND_OF_ULTIMATE_MERCY_LEVEL,
     MercyFeatures as MFeatures,
-)
-from dnd_sim.rules.classes.monk.subclasses.mercy import (
     apply_mercy,
+    HAND_OF_HARM_COST,
+    HAND_OF_HEALING_COST,
 )
+from tests.helpers import pj_monje, contexto, _RngSi, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules.conditions import Condition
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+import random
 
 
 def test_apply_mercy_registro() -> None:
@@ -45,7 +50,6 @@ def test_apply_mercy_equivale_a_apply_class() -> None:
 def test_apply_mercy_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Warrior of Mercy requiere nivel >= 3"):
@@ -62,7 +66,9 @@ def test_apply_mercy_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Mercy", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Mercy", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_mercy"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_mercy", level=3)
@@ -70,7 +76,7 @@ def test_apply_mercy_clase_incorrecta() -> None:
         assert "fake_mercy" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_mercy"]
 
@@ -105,7 +111,7 @@ def test_hand_of_harm_cuesta_1_pf() -> None:
     apply_monk(pj, level=3)
     apply_mercy(pj, level=3)
     monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
-    next(t for t in pj.traits if isinstance(t, MFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, MFeatures))
 
     pf_antes = monk.focus_points_current
     assert pf_antes >= 1
@@ -115,10 +121,8 @@ def test_hand_of_harm_cuesta_1_pf() -> None:
 
     # Simular un golpe sin armas que hace daño
     from dnd_sim.engine.combat import attack_roll
-
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
     attack_roll(pj, enemigo, golpe, ctx.rng, ctx.log, ctx=ctx)
 
     # Verificar que se gastó PF (si se decidió usar)
@@ -132,19 +136,21 @@ def test_hand_of_harm_solo_golpe_sin_armas() -> None:
     """Hand of Harm solo se activa con golpe sin armas, no con arma."""
     pj = pj_monje(level=3)
     # Darle un arma al monje
-    pj.attacks = [Attack("Espada", "1d8", ability="dex", range_type=AttackRange.MELEE)]
+    pj.attacks = [Attack("Espada", "1d8", ability="dex",
+                         range_type=AttackRange.MELEE)]
     apply_monk(pj, level=3)
     apply_mercy(pj, level=3)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
-    next(t for t in pj.traits if isinstance(t, MFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, MFeatures))
 
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
 
     from dnd_sim.engine.combat import attack_roll
-
     # Ataque con arma (no golpe sin armas)
-    golpe_arma = Attack("Espada", "1d8", ability="dex", range_type=AttackRange.MELEE)
+    golpe_arma = Attack("Espada", "1d8", ability="dex",
+                        range_type=AttackRange.MELEE)
+    pf_antes = monk.focus_points_current
     attack_roll(pj, enemigo, golpe_arma, ctx.rng, ctx.log, ctx=ctx)
 
     # Hand of Harm NO debería activarse con arma
@@ -159,16 +165,14 @@ def test_hand_of_harm_una_vez_por_turno() -> None:
     apply_monk(pj, level=3)
     apply_mercy(pj, level=3)
     monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
-    next(t for t in pj.traits if isinstance(t, MFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, MFeatures))
 
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
 
     from dnd_sim.engine.combat import attack_roll
-
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
 
     # Primer golpe: usa Hand of Harm
     attack_roll(pj, enemigo, golpe, ctx.rng, ctx.log, ctx=ctx)
@@ -189,7 +193,7 @@ def test_hand_of_harm_daño_necrotico() -> None:
     apply_monk(pj, level=5)
     apply_mercy(pj, level=5)
     monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
-    next(t for t in pj.traits if isinstance(t, MFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, MFeatures))
 
     # Enemigo con resistencia a necrótico para verificar tipo
     enemigo = monstruo_1(name="Enemigo")
@@ -199,10 +203,8 @@ def test_hand_of_harm_daño_necrotico() -> None:
     ctx = contexto(pj, [pj, enemigo], rng=rng)
 
     from dnd_sim.engine.combat import attack_roll
-
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
     pf_antes = monk.focus_points_current
     attack_roll(pj, enemigo, golpe, ctx.rng, ctx.log, ctx=ctx)
 
@@ -226,18 +228,16 @@ def test_hand_of_healing_es_magic_action() -> None:
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     apply_mercy(pj, level=3)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     # Aliado herido (hp=30, max_hp=50)
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=30)
     apply_monk(aliado, level=3)
     enemigo = monstruo_1(name="Enemigo")
-    contexto(pj, [pj, aliado, enemigo], rng=_RngSi())
+    ctx = contexto(pj, [pj, aliado, enemigo], rng=_RngSi())
 
     # Verificar que la acción existe y es de tipo ACTION
-    acciones_mercy = [
-        a for a in pj.actions if "Mano Curativa" in a.name or "Hand of Healing" in a.name
-    ]
+    acciones_mercy = [a for a in pj.actions if "Mano Curativa" in a.name or "Hand of Healing" in a.name]
     assert len(acciones_mercy) == 1
     accion = acciones_mercy[0]
     assert accion.action_type.name == "ACTION"
@@ -258,7 +258,6 @@ def test_hand_of_healing_cura_sin_pasar_max_hp() -> None:
 
     # Ejecutar la acción directamente
     from dnd_sim.rules.classes.monk.subclasses.mercy import MercyFeatures
-
     rasgo = next(t for t in pj.traits if isinstance(t, MercyFeatures))
 
     hp_antes = aliado.hp
@@ -278,7 +277,7 @@ def test_hand_of_healing_objetivos_monje_y_aliados() -> None:
     apply_monk(pj, level=3)
     pj.hp = 20  # apply_monk doesn't change hp, but PlayerCharacter.__post_init__ sets hp=max_hp
     apply_mercy(pj, level=3)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=10)
     apply_monk(aliado, level=3)
@@ -336,7 +335,7 @@ def test_hand_of_healing_no_se_ofrece_sin_objetivo() -> None:
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     apply_mercy(pj, level=3)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=50)  # Aliado sano
     apply_monk(aliado, level=3)
@@ -353,7 +352,7 @@ def test_variante_flurry_un_golpe_sustituible_nivel_3_10() -> None:
     pj = pj_monje(level=5)  # Flurry = 2 golpes
     apply_monk(pj, level=5)
     apply_mercy(pj, level=5)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo = next(t for t in pj.traits if isinstance(t, MercyFeatures))
 
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=10)
@@ -400,17 +399,15 @@ def test_physicians_touch_hand_of_harm_poisoned() -> None:
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     apply_mercy(pj, level=6)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
-    next(t for t in pj.traits if isinstance(t, MercyFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, MercyFeatures))
 
     enemigo = monstruo_1(name="Enemigo")
     ctx = contexto(pj, [pj, enemigo], rng=_RngSi())
 
     from dnd_sim.engine.combat import attack_roll
-
-    golpe = Attack(
-        "Golpe sin armas", "1d1", ability="dex", damage_type="bludgeoning", properties={"finesse"}
-    )
+    golpe = Attack("Golpe sin armas", "1d1", ability="dex",
+                   damage_type="bludgeoning", properties={"finesse"})
     attack_roll(pj, enemigo, golpe, ctx.rng, ctx.log, ctx=ctx)
 
     # Verificar que el enemigo tiene Poisoned
@@ -427,14 +424,13 @@ def test_physicians_touch_hand_of_healing_termina_condicion() -> None:
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     apply_mercy(pj, level=6)
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     rasgo = next(t for t in pj.traits if isinstance(t, MercyFeatures))
 
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=10)
     apply_monk(aliado, level=6)
     # Darle una condición terminable
     from dnd_sim.rules.conditions import apply_condition
-
     ctx = contexto(pj, [pj, aliado], rng=_RngSi())
     apply_condition(aliado, Condition.POISONED, ctx, source=pj, duration_rounds=10)
     assert aliado.conditions.has(Condition.POISONED)
@@ -457,7 +453,6 @@ def test_physicians_touch_elegible_con_condicion_y_hp_maximos() -> None:
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=50)  # PG máximos
     apply_monk(aliado, level=6)
     from dnd_sim.rules.conditions import apply_condition
-
     ctx = contexto(pj, [pj, aliado], rng=_RngSi())
     apply_condition(aliado, Condition.BLINDED, ctx, source=pj, duration_rounds=10)
     assert aliado.conditions.has(Condition.BLINDED)
@@ -476,7 +471,6 @@ def test_physicians_touch_pick_entre_varias_condiciones() -> None:
     aliado = pj_monje(name="Aliado", max_hp=50, current_hp=10)
     apply_monk(aliado, level=6)
     from dnd_sim.rules.conditions import apply_condition
-
     ctx = contexto(pj, [pj, aliado], rng=_RngSi())
     apply_condition(aliado, Condition.POISONED, ctx, source=pj, duration_rounds=10)
     apply_condition(aliado, Condition.BLINDED, ctx, source=pj, duration_rounds=10)
@@ -597,9 +591,7 @@ def test_hand_of_ultimate_mercy_dato_sin_efecto() -> None:
 
     assert rasgo.hand_of_ultimate_mercy is True
     # No hay acción de combate para Hand of Ultimate Mercy
-    acciones_mercy = [
-        a for a in pj.actions if "Ultimate Mercy" in a.name or "Misericordia" in a.name
-    ]
+    acciones_mercy = [a for a in pj.actions if "Ultimate Mercy" in a.name or "Misericordia" in a.name]
     assert len(acciones_mercy) == 0
 
 
@@ -680,15 +672,13 @@ def test_combate_completo_reproducible_nivel_11() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Otras subclases mantienen RNG idéntico."""
-    from dnd_sim import (
-        apply_ascendant_dragon,
-        apply_astral_self,
-        apply_drunken_master,
-        apply_elements,
-        apply_kensei,
-        apply_long_death,
-        run_combat,
-    )
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
+    from dnd_sim import ElementsFeatures, apply_elements
+    from dnd_sim import KenseiFeatures, apply_kensei
+    from dnd_sim import LongDeathFeatures, apply_long_death
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),

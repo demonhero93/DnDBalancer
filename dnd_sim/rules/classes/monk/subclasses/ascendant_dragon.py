@@ -40,7 +40,6 @@ Tipos de daño elementales de la subclase: ácido, frío, fuego, rayo y veneno.
 Se elige con `pick` uniforme cada vez que hay que elegir. Duración "1 minuto" = 10
 rondas.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -48,22 +47,29 @@ from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.classes.monk import (
-    breath_augmented_damage_die,
-    breath_damage_die,
     breath_uses_per_combat,
+    breath_damage_die,
+    breath_cone_size,
+    breath_line_size,
     monk_save_dc,
+    breath_augmented_cone_size,
+    breath_augmented_line_size,
+    breath_augmented_damage_die,
 )
 from .....core.dice import roll_dice
+from .....core.enums import parse_damage_type
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
-from .....core.targeting import valid_targets
 from .....model.actions import ActionType, CombatAction
-from ....area import AreaTargeting, select_area_targets
-from ....conditions import Condition, RepeatSave, apply_condition
-from ....damage import apply_damage_modifiers, inflict_damage
+from ....area import AreaSaveAction, AreaTargeting, select_area_targets
+from ....conditions import Condition, RepeatSave, apply_condition, remove_condition
 from ....saves import SaveDamage, apply_save_damage, registrar_resistencia, saving_throw
-from ....traits.base import AtaqueSustituido, Trait
-from ..features import _rasgo
+from ....traits.base import Trait
+from ....traits.base import AtaqueSustituido
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 DRACONIC_DISCIPLE_LEVEL = 3
@@ -135,9 +141,9 @@ class AscendantDragonFeatures(Trait):
         return []
 
     # --- Breath of the Dragon (nivel 3): sustituye un ataque ---
-    def sustituir_ataque(
-        self, attacker: Any, target: Any, atk: Any, rango: Any, *, ctx: Any = None, rng: Any = None
-    ) -> Any:
+    def sustituir_ataque(self, attacker: Any, target: Any, atk: Any,
+                         rango: Any, *, ctx: Any = None,
+                         rng: Any = None) -> Any:
         """Breath of the Dragon: sustituye un ataque por un aliento.
 
         Lo llama el motor en el paso 2b de ``attack_roll`` (duck-typing),
@@ -150,13 +156,8 @@ class AscendantDragonFeatures(Trait):
         Devuelve ``AtaqueSustituido``: el ataque del dueño no se tira.
         """
         owner = self.owner
-        if (
-            self.level < BREATH_OF_THE_DRAGON_LEVEL
-            or owner is None
-            or attacker is not owner
-            or ctx is None
-            or rng is None
-        ):
+        if (self.level < BREATH_OF_THE_DRAGON_LEVEL or owner is None
+                or attacker is not owner or ctx is None or rng is None):
             return None
         # Solo durante la acción Atacar (no reacción, no acción bonus)
         if getattr(ctx, "is_reaction", False):
@@ -184,45 +185,33 @@ class AscendantDragonFeatures(Trait):
         # Augment Breath (nivel 17): decidir si ampliar (cono 60ft / linea 90ft, 4dAM)
         # Cuesta 1 PF EXTRA (además del coste normal: uso o 2 PF)
         augmentado = False
-        if (
-            self.level >= ASCENDANT_ASPECT_LEVEL
-            and self._pf_disponibles_para_aliento() >= 1
-            and pick(rng, ("normal", "ampliar")) == "ampliar"
-        ):
-            augmentado = True
-            monk.focus_points_current -= 1
-            _log_line(
-                ctx,
-                f"{owner.name} amplía Breath of the Dragon "
-                f"(Augment Breath, gasta 1 PF extra, "
-                f"PF restantes: {monk.focus_points_current})",
-            )
+        if (self.level >= ASCENDANT_ASPECT_LEVEL
+                and self._pf_disponibles_para_aliento() >= 1):
+            if pick(rng, ("normal", "ampliar")) == "ampliar":
+                augmentado = True
+                monk.focus_points_current -= 1
+                _log_line(ctx, f"{owner.name} amplía Breath of the Dragon "
+                               f"(Augment Breath, gasta 1 PF extra, "
+                               f"PF restantes: {monk.focus_points_current})")
+
         # Pagar coste base
         if self.breath_uses_current > 0:
             self.breath_uses_current -= 1
-            _log_line(
-                ctx,
-                f"{owner.name} usa Breath of the Dragon "
-                f"({forma}{' ampliado' if augmentado else ''}, "
-                f"{damage_type}, usos restantes: "
-                f"{self.breath_uses_current})",
-            )
+            _log_line(ctx, f"{owner.name} usa Breath of the Dragon "
+                           f"({forma}{' ampliado' if augmentado else ''}, "
+                           f"{damage_type}, usos restantes: "
+                           f"{self.breath_uses_current})")
         else:
             # Gastar 2 PF
             monk.focus_points_current -= 2
-            _log_line(
-                ctx,
-                f"{owner.name} usa Breath of the Dragon "
-                f"({forma}{' ampliado' if augmentado else ''}, "
-                f"{damage_type}, gasta 2 PF, "
-                f"PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{owner.name} usa Breath of the Dragon "
+                           f"({forma}{' ampliado' if augmentado else ''}, "
+                           f"{damage_type}, gasta 2 PF, "
+                           f"PF restantes: {monk.focus_points_current})")
 
         # Ejecutar el aliento como acción de área
         self._ejecutar_aliento(owner, ctx, rng, damage_type, forma, augmentado)
-        return AtaqueSustituido(
-            motivo=f"Breath of the Dragon ({forma}{' ampliado' if augmentado else ''}, {damage_type})"  # noqa: E501
-        )
+        return AtaqueSustituido(motivo=f"Breath of the Dragon ({forma}{' ampliado' if augmentado else ''}, {damage_type})")
 
     def _pf_disponibles_para_aliento(self) -> int:
         """PF disponibles del monje para gastar en aliento."""
@@ -231,10 +220,10 @@ class AscendantDragonFeatures(Trait):
             return 0
         return monk.focus_points_current
 
-    def _ejecutar_aliento(
-        self, actor: Any, ctx: Any, rng: Any, damage_type: str, forma: str, augmentado: bool = False
-    ) -> None:
+    def _ejecutar_aliento(self, actor: Any, ctx: Any, rng: Any,
+                          damage_type: str, forma: str, augmentado: bool = False) -> None:
         """Ejecuta el aliento usando AreaSaveAction."""
+        from ....damage import inflict_damage
 
         dc = monk_save_dc(self.level, actor.abilities.mod("wis"))
         if augmentado:
@@ -267,11 +256,8 @@ class AscendantDragonFeatures(Trait):
         pool = valid_targets(actor, ctx)
         targets = select_area_targets(actor, ctx, targeting)
 
-        _log_line(
-            ctx,
-            f"{actor.name} exhala {damage_type} en {forma_str} "
-            f"({damage_die}): {len(targets)} de {len(pool)} objetivos",
-        )
+        _log_line(ctx, f"{actor.name} exhala {damage_type} en {forma_str} "
+                       f"({damage_die}): {len(targets)} de {len(pool)} objetivos")
 
         for target in targets:
             # Aplicar salvación y daño
@@ -279,22 +265,19 @@ class AscendantDragonFeatures(Trait):
             sr = outcome.save
             roll_value = sr.total - sr.bonus
             from ....saves import _outcome_tag
-
             tag = _outcome_tag(sr, effect.on_success)
             mode_str = ""
             if sr.mode.value == "advantage":
                 mode_str = f" (ventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
             elif sr.mode.value == "disadvantage":
                 mode_str = f" (desventaja: {sr.rolls[0]}, {sr.rolls[1]} -> {roll_value})"
-            _log_line(
-                ctx,
-                f"  {target.name}: salvación DEX {roll_value}{mode_str}"
-                f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
-                f"{'éxito' if sr.success else 'fallo'}, "
-                f"daño base {outcome.rolled_damage} -> "
-                f"{outcome.damage_after_save} ({tag}), "
-                f"daño final {outcome.final_damage}",
-            )
+            _log_line(ctx,
+                      f"  {target.name}: salvación DEX {roll_value}{mode_str}"
+                      f"+{sr.bonus}={sr.total} vs CD {sr.dc}, "
+                      f"{'éxito' if sr.success else 'fallo'}, "
+                      f"daño base {outcome.rolled_damage} -> "
+                      f"{outcome.damage_after_save} ({tag}), "
+                      f"daño final {outcome.final_damage}")
 
     # --- CD de PF del Monje (helper) ---
     def _cd_pf(self, actor: Any) -> int:
@@ -302,9 +285,10 @@ class AscendantDragonFeatures(Trait):
         return 8 + actor.abilities.mod("wis") + (2 + (self.level - 1) // 4)
 
     # --- Aspect of the Wyrm (nivel 11): aura ---
-    def _aliados_en_aura(self, actor: Any, ctx: Any, *, incluye_actor: bool = True) -> list:
+    def _aliados_en_aura(self, actor: Any, ctx: Any, *,
+                         incluye_actor: bool = True) -> list:
         """Aliados vivos dentro del aura (sin posiciones: todos los aliados)."""
-        getattr(ctx, "rng", None)
+        rng = getattr(ctx, "rng", None)
         pool: list = []
         for c in getattr(ctx, "combatants", None) or []:
             if c is actor:
@@ -323,7 +307,8 @@ class AscendantDragonFeatures(Trait):
         """Enemigos vivos dentro del aura (sin posiciones: todos los hostiles)."""
         return valid_targets(actor, ctx)
 
-    def activar_aura(self, actor: Any, ctx: Any, modo: str, damage_type: str | None = None) -> None:
+    def activar_aura(self, actor: Any, ctx: Any, modo: str,
+                     damage_type: str | None = None) -> None:
         """Activa el aura del Aspect of the Wyrm.
 
         modo: "frightful" o "resistance"
@@ -338,22 +323,16 @@ class AscendantDragonFeatures(Trait):
         # Pagar coste: 1 uso gratis o 3 PF
         if self.aspect_uses_free > 0:
             self.aspect_uses_free -= 1
-            _log_line(
-                ctx,
-                f"{actor.name} activa Aspect of the Wyrm "
-                f"({modo}, uso gratis restante: {self.aspect_uses_free})",
-            )
+            _log_line(ctx, f"{actor.name} activa Aspect of the Wyrm "
+                           f"({modo}, uso gratis restante: {self.aspect_uses_free})")
         else:
             monk = _rasgo(actor)
             if monk is None or monk.focus_points_current < 3:
                 return
             monk.focus_points_current -= 3
-            _log_line(
-                ctx,
-                f"{actor.name} activa Aspect of the Wyrm "
-                f"({modo}, gasta 3 PF, PF restantes: "
-                f"{monk.focus_points_current})",
-            )
+            _log_line(ctx, f"{actor.name} activa Aspect of the Wyrm "
+                           f"({modo}, gasta 3 PF, PF restantes: "
+                           f"{monk.focus_points_current})")
 
         # Configurar aura
         self.aspect_active = True
@@ -382,38 +361,35 @@ class AscendantDragonFeatures(Trait):
             return
         objetivo = pick(rng, enemigos)
         dc = self._cd_pf(actor)
-        _log_line(ctx, f"  {actor.name} intenta asustar a {objetivo.name}: salvación SAB CD {dc}")
+        _log_line(ctx, f"  {actor.name} intenta asustar a {objetivo.name}: "
+                       f"salvación SAB CD {dc}")
         sr = saving_throw(objetivo, "wis", dc, rng, magical=False)
         sr = registrar_resistencia(ctx, objetivo, sr)
         if not sr.success:
             apply_condition(
-                objetivo,
-                Condition.FRIGHTENED,
-                ctx,
-                source=actor,
-                duration_rounds=10,
-                repeat_save=RepeatSave("wis", dc),
+                objetivo, Condition.FRIGHTENED, ctx, source=actor,
+                duration_rounds=10, repeat_save=RepeatSave("wis", dc)
             )
             _log_line(ctx, f"    {objetivo.name} queda Aterrorizado (Frightful Presence)")
         else:
             _log_line(ctx, f"    {objetivo.name} resiste el miedo")
 
-    def _otorgar_resistencia_aura(self, actor: Any, ctx: Any, damage_type: str) -> None:
+    def _otorgar_resistencia_aura(self, actor: Any, ctx: Any,
+                                   damage_type: str) -> None:
         """Resistance: concede resistencia al tipo a monje y aliados."""
         from ....damage import parse_damage_type
-
         tipo = parse_damage_type(damage_type)
         # El propio monje
         actor.resistances = set(actor.resistances or set()) | {tipo}
         # Aliados
         for aliado in self._aliados_en_aura(actor, ctx, incluye_actor=False):
             aliado.resistances = set(aliado.resistances or set()) | {tipo}
-        _log_line(ctx, f"  Aura de resistencia a {damage_type} activa para {actor.name} y aliados")
+        _log_line(ctx, f"  Aura de resistencia a {damage_type} activa "
+                       f"para {actor.name} y aliados")
 
     def _revocar_resistencia_aura(self, actor: Any, ctx: Any) -> None:
         """Revoca la resistencia concedida por el aura."""
         from ....damage import parse_damage_type
-
         if self.aspect_damage_type is None:
             return
         tipo = parse_damage_type(self.aspect_damage_type)
@@ -428,7 +404,8 @@ class AscendantDragonFeatures(Trait):
         elige cualquier número de criaturas en el aura; cada una hace
         salvación DEX CD de PF o recibe 3d10 de un tipo elemental a elección.
         Solo afecta a enemigos (todos los que devuelve la política de área)."""
-        from dnd_sim.core.enums import parse_damage_type
+        from ....damage import inflict_damage
+        from ....core.enums import parse_damage_type
 
         enemigos = self._enemigos_en_aura(actor, ctx)
         if not enemigos:
@@ -436,11 +413,8 @@ class AscendantDragonFeatures(Trait):
         # Elegir tipo elemental para la explosión
         damage_type = _elegir_tipo_elemental(rng)
         dc = self._cd_pf(actor)
-        _log_line(
-            ctx,
-            f"  {actor.name} Explosive Fury ({damage_type}): "
-            f"{len(enemigos)} objetivo(s), salvación DEX CD {dc}",
-        )
+        _log_line(ctx, f"  {actor.name} Explosive Fury ({damage_type}): "
+                       f"{len(enemigos)} objetivo(s), salvación DEX CD {dc}")
 
         for objetivo in enemigos:
             sr = saving_throw(objetivo, "dex", dc, rng, magical=False)
@@ -486,27 +460,19 @@ class AscendantDragonFeatures(Trait):
         _log_line(ctx, f"{actor.name} Aspect of the Wyrm termina")
 
     # --- Hook para resistencia (fase 1) ---
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int,
+                               damage_type: Any, source: Any,
+                               ctx: Any = None) -> int | None:
         """Aspect of the Wyrm (modo resistance): resistencia al tipo elegido."""
-        if (
-            self.aspect_active
-            and self.aspect_mode == "resistance"
-            and self.aspect_damage_type is not None
-            and amount > 0
-        ):
-            from dnd_sim.core.enums import parse_damage_type
-
-            if parse_damage_type(str(damage_type).lower()) == parse_damage_type(
-                self.aspect_damage_type
-            ):
+        if (self.aspect_active and self.aspect_mode == "resistance"
+                and self.aspect_damage_type is not None
+                and amount > 0):
+            from ....core.enums import parse_damage_type
+            if parse_damage_type(str(damage_type).lower()) == \
+               parse_damage_type(self.aspect_damage_type):
                 reducido = amount // 2
-                _log_line(
-                    ctx,
-                    f"{self.owner.name} aura de resistencia "
-                    f"({self.aspect_damage_type}): {amount} -> {reducido}",
-                )
+                _log_line(ctx, f"{self.owner.name} aura de resistencia "
+                               f"({self.aspect_damage_type}): {amount} -> {reducido}")
                 return reducido
         return None
 
@@ -532,7 +498,6 @@ class AspectOfTheWyrmAction(CombatAction):
         if actor is None:
             return False
         from ..features import _rasgo
-
         rasgo = _rasgo(actor)
         if rasgo is None:
             return False
@@ -591,9 +556,8 @@ def _elegir_tipo_elemental(rng: Any) -> str:
     return pick(rng, ELEMENTAL_DAMAGE_TYPES)
 
 
-def apply_ascendant_dragon(
-    pj: Any, level: int | None = None, rng: Any = None
-) -> AscendantDragonFeatures:
+def apply_ascendant_dragon(pj: Any, level: int | None = None,
+                           rng: Any = None) -> AscendantDragonFeatures:
     """Aplica Way of the Ascendant Dragon a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -608,7 +572,8 @@ def apply_ascendant_dragon(
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < DRACONIC_DISCIPLE_LEVEL:
         raise ValueError(
-            f"Ascendant Dragon requiere nivel >= {DRACONIC_DISCIPLE_LEVEL}: llegó {lvl}."
+            f"Ascendant Dragon requiere nivel >= {DRACONIC_DISCIPLE_LEVEL}: "
+            f"llegó {lvl}."
         )
     rasgo = AscendantDragonFeatures(name="Ascendant Dragon", level=lvl)
     rasgo.owner = pj

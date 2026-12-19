@@ -1,22 +1,17 @@
 """Escenario dorado: subclase_monk_shadow_17
-  # noqa: E501
-Nivel 17: Shadow con Shadow Arts (ki spells: minor_illusion, darkness, darkvision,
-pass_without_trace, silence),
+
+Nivel 17: Shadow con Shadow Arts (ki spells: minor_illusion, darkness, darkvision, pass_without_trace, silence),
 Shadow Step (teleport 60ft dim light, ventaja), Cloak of Shadows (invisible dim light, 1/turno),
 Opportunist (reaction attack vs hit by ally).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -34,15 +29,8 @@ def _pj_shadow_17():
         proficiency=6,
         abilities=Abilities(str=14, dex=18, con=14, int=10, wis=16, cha=14),
         attacks=[
-            Attack(
-                "Golpe sin armas",
-                "1d10",
-                "dex",
-                "melee",
-                damage_type="bludgeoning",
-                properties={"finesse"},
-            ),
-        ],
+            Attack("Golpe sin armas", "1d10", "dex", "melee", damage_type="bludgeoning", properties={"finesse"}),
+        ]
     )
     apply_class(pj, "monk", "shadow", skills=("acrobatics", "stealth"), level=17)
     return pj

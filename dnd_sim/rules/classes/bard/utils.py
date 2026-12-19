@@ -3,12 +3,10 @@
 Centraliza patrones repetidos: encadenamiento de hooks, acceso a BardFeatures,
 cálculo de dados de inspiración, etc.
 """
-
 from __future__ import annotations
 
-from collections.abc import Callable
+from typing import Any, Callable, TypeVar, ParamSpec, TYPE_CHECKING
 from functools import wraps
-from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
 if TYPE_CHECKING:
     from .features import BardFeatures
@@ -17,18 +15,17 @@ P = ParamSpec("P")
 R = TypeVar("R")
 
 
-def get_bard_features(actor: Any) -> BardFeatures | None:
+def get_bard_features(actor: Any) -> "BardFeatures | None":
     """Obtiene el rasgo BardFeatures del actor (o None)."""
     # Import local para evitar importación circular
     from .features import BardFeatures as _BardFeatures
-
     for trait in getattr(actor, "traits", None) or ():
         if isinstance(trait, _BardFeatures):
             return trait
     return None
 
 
-def get_bardic_inspiration_die(bard_features: BardFeatures | None) -> str:
+def get_bardic_inspiration_die(bard_features: "BardFeatures | None") -> str:
     """Obtiene el dado de inspiración barda desde BardFeatures.
 
     BardFeatures siempre tiene el método bardic_inspiration_die() desde level 1.
@@ -60,7 +57,6 @@ def chain_hook(
         return
 
     if first_wins:
-
         @wraps(original)
         def chained(*args: P.args, **kwargs: P.kwargs) -> R | None:
             res = original(*args, **kwargs)
@@ -68,7 +64,6 @@ def chain_hook(
                 return res
             return new_fn(*args, **kwargs)
     else:
-
         @wraps(new_fn)
         def chained(*args: P.args, **kwargs: P.kwargs) -> R | None:
             res = new_fn(*args, **kwargs)

@@ -8,7 +8,6 @@ Formatos reales verificados en la SRD 2014 (334 monstruos):
 
 Cualquier otro tipo se avisa con ``warnings.warn`` y la acción se omite.
 """
-
 from __future__ import annotations
 
 import warnings

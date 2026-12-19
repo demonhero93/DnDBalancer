@@ -1,10 +1,10 @@
 """Tests para Shadow Magic (Magia de las Sombras) - XGE."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import apply_shadow_magic
+from dnd_sim.rules.classes.sorcerer.subclasses import ShadowMagicFeatures, apply_shadow_magic
 from tests.helpers import pj as make_pj
 
 
@@ -35,12 +35,11 @@ class TestShadowMagic:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_shadow_magic(pj, level=5)
         trait.owner = pj
-
+        
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 5
-
+        
         import random
-
         rng = random.Random(42)
         ok = trait.activate_darkness(pj, None, rng)
         assert ok

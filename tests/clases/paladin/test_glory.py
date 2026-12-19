@@ -1,20 +1,19 @@
 """Tests de la subclase Oath of Glory (PHB 2024 / TCE)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
     GloryFeatures,
-    apply_glory,
     apply_paladin,
+    apply_glory,
 )
 from dnd_sim.rules.classes.paladin.subclasses.glory import GLORY_OATH_SPELLS
-from helpers import abilities
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -23,7 +22,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_glory_features_por_nivel():
     assert GLORY_OATH_SPELLS == {
@@ -51,7 +49,6 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Peerless Athlete (Channel Divinity) -------------------------------------
 
-
 def test_peerless_athlete_activa():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -65,7 +62,6 @@ def test_peerless_athlete_activa():
 
 # --- Inspiring Smite (Channel Divinity) --------------------------------------
 
-
 def test_inspiring_smite_dano_y_temp_hp():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -73,18 +69,19 @@ def test_inspiring_smite_dano_y_temp_hp():
     sub.owner = pj
     enemigo = _monstruo()
     from dnd_sim import CombatantType
-
-    aliado = SimpleNamespace(
-        name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER
+    aliado = SimpleNamespace(name="Aliado", hp=10, max_hp=20, dead=False, combatant_type=CombatantType.PLAYER)
+    ctx = SimpleNamespace(
+        combatants=[pj, enemigo, aliado],
+        round=1,
+        rng=random.Random(0),
+        log=[]
     )
-    ctx = SimpleNamespace(combatants=[pj, enemigo, aliado], round=1, rng=random.Random(0), log=[])
     assert sub.can_inspiring_smite(ctx, ctx.rng) is True
     sub.apply_inspiring_smite(ctx, ctx.rng, enemigo, 10)
     # Verifica daño radiante extra y PG temporales a aliados
 
 
 # --- Aura of Alacrity (7) ----------------------------------------------------
-
 
 def test_aura_of_alacrity_bonus_velocidad():
     pj = _pj(level=7)
@@ -95,14 +92,12 @@ def test_aura_of_alacrity_bonus_velocidad():
 
 # --- Glorious Defense (15) ---------------------------------------------------
 
-
 def test_glorious_defense_bonus_ca():
     pj = _pj(level=15, abilities=abilities(cha=16))
     apply_paladin(pj, level=15)
     sub = apply_glory(pj, level=15)
     sub.owner = pj
     from dnd_sim import CombatantType
-
     aliado = SimpleNamespace(name="Aliado", dead=False, combatant_type=CombatantType.PLAYER)
     ctx = SimpleNamespace(log=[], rng=random.Random(0))
     assert sub.can_glorious_defense(_monstruo(), aliado, ctx) is True
@@ -111,7 +106,6 @@ def test_glorious_defense_bonus_ca():
 
 
 # --- Living Legend (20) ------------------------------------------------------
-
 
 def test_living_legend_temp_hp_y_crit():
     pj = _pj(level=20)
@@ -142,7 +136,6 @@ def test_living_legend_temp_hp_inicio_turno():
 
 # --- Reset -------------------------------------------------------------------
 
-
 def test_reset_limpia_estado():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -158,3 +151,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

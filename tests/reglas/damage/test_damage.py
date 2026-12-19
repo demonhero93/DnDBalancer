@@ -1,21 +1,14 @@
-import json
+﻿import json
 import random
 import re
 from pathlib import Path
 
 import pytest
-from dnd_sim import (
-    Abilities,
-    Attack,
-    Combatant,
-    DamageType,
-    Monster,
-    PlayerCharacter,
-    apply_damage_modifiers,
-    simulate,
-)
-from dnd_sim.data.loader import load_monster
+
+from dnd_sim import Abilities, Attack, Combatant, DamageType, apply_damage_modifiers, simulate
+from dnd_sim import Monster, PlayerCharacter
 from dnd_sim.engine.combat import run_combat
+from dnd_sim.data.loader import load_monster
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "frozen" / "ogre.json"
 
@@ -73,16 +66,12 @@ def test_invalid_damage_type_raises():
 def test_immune_target_takes_zero_damage(monkeypatch):
     atk = Attack("Espada", "1d6", ability="str", damage_type="slashing")
     attacker = PlayerCharacter(
-        name="Atacante",
-        max_hp=20,
-        ac=10,
+        name="Atacante", max_hp=20, ac=10,
         abilities=Abilities(str=16),
         attacks=[atk],
     )
     target = Monster(
-        name="Inmune",
-        max_hp=20,
-        ac=5,
+        name="Inmune", max_hp=20, ac=5,
         immunities={"slashing"},
     )
     stats = simulate([attacker, target], n=20, seed=1)
@@ -95,10 +84,7 @@ def test_regression_guerrero_vs_ogro(monkeypatch):
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
 
     guerrero = PlayerCharacter(
-        name="Guerrero",
-        max_hp=28,
-        ac=18,
-        proficiency=2,
+        name="Guerrero", max_hp=28, ac=18, proficiency=2,
         abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
         attacks=[Attack("Espada larga", "1d8", ability="str")],
     )
@@ -114,18 +100,12 @@ def test_regression_guerrero_vs_ogro(monkeypatch):
 
 def test_regression_guerrero_vs_owlbear(monkeypatch):
     monkeypatch.setattr("dnd_sim.rules.utility.UTILITY_ACTION_PROBABILITY", 0.0)
-    data = json.loads(
-        (Path(__file__).parents[2] / "fixtures" / "frozen" / "owlbear.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    data = json.loads((Path(__file__).parents[2] / "fixtures" / "frozen"
+                       / "owlbear.json").read_text(encoding="utf-8"))
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
 
     guerrero = PlayerCharacter(
-        name="Guerrero",
-        max_hp=28,
-        ac=18,
-        proficiency=2,
+        name="Guerrero", max_hp=28, ac=18, proficiency=2,
         abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
         attacks=[Attack("Espada larga", "1d8", ability="str")],
     )
@@ -141,11 +121,8 @@ def test_regression_guerrero_vs_owlbear(monkeypatch):
 
 def test_attack_roll_log_modifier(monkeypatch, capsys):
     a = PlayerCharacter(
-        name="A",
-        max_hp=10,
-        ac=5,
-        abilities=Abilities(str=16),
-        attacks=[Attack("Golpe", "1d8", ability="str", damage_type="fire")],
+        name="A", max_hp=10, ac=5,
+        abilities=Abilities(str=16), attacks=[Attack("Golpe", "1d8", ability="str", damage_type="fire")],
     )
     b = Monster(name="B", max_hp=20, ac=5, vulnerabilities={"fire"})
     res = run_combat([a, b], random.Random(1), verbose=True)
@@ -155,15 +132,14 @@ def test_attack_roll_log_modifier(monkeypatch, capsys):
 def test_etiqueta_de_modificadores_se_deriva_del_dano_final():
     from dnd_sim.engine.combat import _tag_modificadores
 
-    assert (
-        _tag_modificadores(7, 3, "bludgeoning", _target(resistances={"bludgeoning"}))
+    assert _tag_modificadores(7, 3, "bludgeoning",
+                              _target(resistances={"bludgeoning"})) \
         == " (resistencia: 7 -> 3)"
-    )
-    assert (
-        _tag_modificadores(5, 10, "fire", _target(vulnerabilities={"fire"}))
+    assert _tag_modificadores(5, 10, "fire",
+                              _target(vulnerabilities={"fire"})) \
         == " (vulnerable: 5 -> 10)"
-    )
-    assert _tag_modificadores(7, 0, "poison", _target(immunities={"poison"})) == " (inmune)"
+    assert _tag_modificadores(7, 0, "poison", _target(immunities={"poison"})) \
+        == " (inmune)"
     assert _tag_modificadores(7, 7, "fire", _target(vulnerabilities={"fire"})) == ""
     assert _tag_modificadores(0, 0, "fire", _target(immunities={"fire"})) == ""
 
@@ -173,34 +149,29 @@ def test_un_petrificado_resiste_y_el_log_lo_dice():
     from dnd_sim.rules.conditions import Condition, apply_condition
 
     atacante = PlayerCharacter(
-        name="A",
-        max_hp=10,
-        ac=5,
-        abilities=Abilities(str=16),
-        attacks=[Attack("Golpe", "1d8", ability="str", damage_type="slashing", attack_bonus=30)],
+        name="A", max_hp=10, ac=5, abilities=Abilities(str=16),
+        attacks=[Attack("Golpe", "1d8", ability="str",
+                        damage_type="slashing", attack_bonus=30)],
     )
     petrificado = Monster(name="B", max_hp=30, ac=5)
     apply_condition(petrificado, Condition.PETRIFIED, None)
     log: list = []
 
-    attack_roll(atacante, petrificado, atacante.attacks[0], random.Random(7), log, verbose=True)
+    attack_roll(atacante, petrificado, atacante.attacks[0], random.Random(7),
+                log, verbose=True)
 
-    etiqueta = next((linea for linea in log if "(resistencia:" in linea), "")
+    etiqueta = next((l for l in log if "(resistencia:" in l), "")
     assert etiqueta, f"el log debe decir que resiste: {log}"
     perdido = int(re.search(r"\(resistencia: \d+ -> (\d+)\)", etiqueta).group(1))
-    assert perdido > 0 and petrificado.hp == 30 - perdido, (
+    assert perdido > 0 and petrificado.hp == 30 - perdido, \
         "el daño que resta PV debe ser exactamente el que indica el log"
-    )
 
 
 def _guerrero_y_ogro(monkeypatch):
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     guerrero = PlayerCharacter(
-        name="Guerrero",
-        max_hp=28,
-        ac=18,
-        proficiency=2,
+        name="Guerrero", max_hp=28, ac=18, proficiency=2,
         abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
         attacks=[Attack("Espada larga", "1d8", ability="str")],
     )
@@ -219,8 +190,7 @@ def test_danio_medio_por_combatiente_y_equipo(monkeypatch):
     assert stats["damage_received_avg"]["Ogre"] > 0
 
     assert stats["damage_dealt_avg"]["Ogre"] == pytest.approx(
-        stats["damage_received_avg"]["Guerrero"], rel=1e-9
-    )
+        stats["damage_received_avg"]["Guerrero"], rel=1e-9)
 
 
 def test_informe_final_con_apartados_de_pj_y_monstruros(monkeypatch, capsys):

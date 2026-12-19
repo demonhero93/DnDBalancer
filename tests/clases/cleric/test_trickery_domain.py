@@ -8,24 +8,25 @@ Cubre:
 - Improved Duplicity (nivel 17)
 - Domain spells (mirror image, blink - efecto de combate; resto filtrados)
 """
-
 from __future__ import annotations
 
-import random
-
 import pytest
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.model.combatant import PlayerCharacter
+
 from dnd_sim.rules.classes.cleric.subclasses.trickery import (
     TrickeryFeatures,
     apply_trickery,
 )
-from tests.helpers import aliado, ctx_simple, pj_clerigo
+from dnd_sim.rules.classes.cleric.features import apply_cleric
+from dnd_sim.model.combatant import PlayerCharacter
+from dnd_sim.core.abilities import Abilities
+from dnd_sim.model.actions import CombatContext
+from tests.helpers import pj_clerigo, ctx_simple, aliado
+import random
+
 
 # ---------------------------------------------------------------------------
 # Helper: crea PJ Clérigo con Trickery Domain
 # ---------------------------------------------------------------------------
-
 
 def _pj_trickery(level: int = 3, **kwargs) -> PlayerCharacter:
     """Crea un PJ Clérigo con Trickery Domain."""
@@ -47,7 +48,6 @@ def _rasgo_trickery(pj: PlayerCharacter) -> TrickeryFeatures:
 # 1) Blessing of the Trickster (nivel 1): dato sin efecto
 # ---------------------------------------------------------------------------
 
-
 def test_blessing_of_the_trickster_es_dato_sin_efecto():
     """Blessing of the Trickster es dato sin efecto (ventaja en Sigilo fuera de combate)."""
     pj = _pj_trickery(3)
@@ -66,7 +66,6 @@ def test_blessing_of_the_trickster_nivel_3_tiene_flag():
 # ---------------------------------------------------------------------------
 # 2) Invoke Duplicity (nivel 2, Channel Divinity)
 # ---------------------------------------------------------------------------
-
 
 def test_invoke_duplicity_se_ofrece_nivel_3_con_cd():
     """Invoke Duplicity se ofrece en nivel 3+ con usos de Canalizar Divinidad."""
@@ -145,7 +144,6 @@ def test_invoke_duplicity_decrementa_en_on_any_turn_end():
 def test_invoke_duplicity_grant_attack_modifiers_ventaja():
     """Invoke Duplicity añade fuentes de Ventaja en grant_attack_modifiers."""
     from types import SimpleNamespace
-
     pj = _pj_trickery(3)
     rasgo = _rasgo_trickery(pj)
 
@@ -164,7 +162,6 @@ def test_invoke_duplicity_grant_attack_modifiers_ventaja():
     # Create a mock spell attack
     class MockAttack:
         spell_attack = True
-
     mock_atk = MockAttack()
 
     rasgo.grant_attack_modifiers(mods, pj, enemigo, None, ctx, ctx.rng, mock_atk)
@@ -177,7 +174,6 @@ def test_invoke_duplicity_grant_attack_modifiers_ventaja():
 def test_invoke_duplicity_nivel_17_grant_attack_modifiers_4_ventajas():
     """Nivel 17: 4 fuentes de Ventaja."""
     from types import SimpleNamespace
-
     pj = _pj_trickery(17)
     rasgo = _rasgo_trickery(pj)
 
@@ -192,7 +188,6 @@ def test_invoke_duplicity_nivel_17_grant_attack_modifiers_4_ventajas():
     # New signature: (mods, attacker, target, rango, ctx, rng, atk)
     class MockAttack:
         spell_attack = True
-
     mock_atk = MockAttack()
 
     rasgo.grant_attack_modifiers(mods, pj, enemigo, None, ctx, ctx.rng, mock_atk)
@@ -203,7 +198,6 @@ def test_invoke_duplicity_nivel_17_grant_attack_modifiers_4_ventajas():
 # ---------------------------------------------------------------------------
 # 3) Cloak of Shadows (nivel 6, Channel Divinity)
 # ---------------------------------------------------------------------------
-
 
 def test_cloak_of_shadows_se_ofrece_nivel_6_con_cd():
     """Cloak of Shadows se ofrece en nivel 6+ con usos de CD."""
@@ -236,8 +230,7 @@ def test_cloak_of_shadows_aplica_invisible_2_rondas():
 
     # Verificar condición Invisible aplicada
     invisible_instances = [
-        inst
-        for inst in pj.conditions.instances
+        inst for inst in pj.conditions.instances
         if inst.condition.value == "invisible" and inst.source == "Cloak of Shadows"
     ]
     assert len(invisible_instances) == 1
@@ -306,11 +299,10 @@ def test_cloak_of_shadows_dura_hasta_final_proximo_turno():
 # 4) Divine Strike (nivel 8): psíquico/radiante pick
 # ---------------------------------------------------------------------------
 
-
 def test_divine_strike_psiquico_radiante_pick():
     """Divine Strike en Trickery usa pick radiante/psíquico (no necrótico)."""
     pj = _pj_trickery(8)
-    _rasgo_trickery(pj)
+    rasgo = _rasgo_trickery(pj)
 
     # Verificar que divine_strike_damage_types está configurado correctamente
     rasgo_base = next(t for t in pj.traits if t.__class__.__name__ == "ClericFeatures")
@@ -323,7 +315,6 @@ def test_divine_strike_psiquico_radiante_pick():
 # ---------------------------------------------------------------------------
 # 5) Improved Duplicity (nivel 17): 4 duplicados
 # ---------------------------------------------------------------------------
-
 
 def test_improved_duplicity_nivel_17_cuatro_duplicados():
     """Nivel 17: invoke_duplicity_count = 4."""
@@ -340,16 +331,12 @@ def test_improved_duplicity_nivel_17_cuatro_duplicados():
 # 6) Domain spells: mirror image y blink tienen efecto; resto filtrados
 # ---------------------------------------------------------------------------
 
-
 def test_trickery_domain_spells_tabla_completa():
     """TRICKERY_DOMAIN_SPELLS tiene todas las entradas de la tabla PHB."""
     from dnd_sim.core.classes import TRICKERY_DOMAIN_SPELLS
 
     assert TRICKERY_DOMAIN_SPELLS[3] == [
-        "charm-person",
-        "disguise-self",
-        "mirror-image",
-        "pass-without-trace",
+        "charm-person", "disguise-self", "mirror-image", "pass-without-trace"
     ]
     assert TRICKERY_DOMAIN_SPELLS[5] == ["blink", "dispel-magic"]
     assert TRICKERY_DOMAIN_SPELLS[7] == ["dimension-door", "polymorph"]
@@ -378,8 +365,8 @@ def test_trickery_domain_spells_tabla_indices_correctos():
 
 def test_trickery_domain_parser_functions_existen():
     """Las funciones de parser para mirror image y blink existen."""
-    from dnd_sim import Spell
     from dnd_sim.data.spell_parser import _parse_trickery_domain_spells
+    from dnd_sim import Spell
     from dnd_sim.model.actions import ActionType
 
     # Mirror Image
@@ -400,7 +387,6 @@ def test_trickery_domain_parser_functions_existen():
 # ---------------------------------------------------------------------------
 # 7) Reset limpia estado
 # ---------------------------------------------------------------------------
-
 
 def test_reset_limpia_estado_completo():
     """reset() limpia todo el estado temporal."""
@@ -434,11 +420,10 @@ def test_reset_limpia_estado_completo():
 # 8) Channel Divinity options en actions.py
 # ---------------------------------------------------------------------------
 
-
 def test_channel_divinity_incluye_invoke_duplicity_y_cloak():
     """_opciones_elegibles incluye invoke_duplicity y cloak_of_shadows."""
     pj = _pj_trickery(6)
-    _rasgo_trickery(pj)
+    rasgo = _rasgo_trickery(pj)
 
     from dnd_sim.rules.classes.cleric.actions import _opciones_elegibles
 
@@ -452,7 +437,6 @@ def test_channel_divinity_incluye_invoke_duplicity_y_cloak():
 # ---------------------------------------------------------------------------
 # 9) Mirror Image y Blink hooks (defensa_ante_ataque)
 # ---------------------------------------------------------------------------
-
 
 def test_mirror_image_75_miss_chance():
     """Mirror Image: 75% miss chance en ataques."""
@@ -469,6 +453,7 @@ def test_mirror_image_75_miss_chance():
     pj.is_hostile_to = lambda c: c.combatant_type == "MONSTER"
 
     # Probar múltiples veces con RNG controlado
+    from types import SimpleNamespace
     rng = random.Random(42)
     misses = 0
     for _ in range(100):
@@ -494,6 +479,7 @@ def test_blink_50_miss_chance_mas_etereo():
     enemigo.combatant_type = "MONSTER"
     pj.is_hostile_to = lambda c: c.combatant_type == "MONSTER"
 
+    from types import SimpleNamespace
     rng = random.Random(42)
     misses = 0
 
@@ -517,7 +503,6 @@ def test_blink_50_miss_chance_mas_etereo():
 # 10) Errores de validación
 # ---------------------------------------------------------------------------
 
-
 def test_apply_trickery_requiere_nivel_3():
     """apply_trickery requiere nivel >= 3."""
     pj = pj_clerigo(level=2)
@@ -528,15 +513,8 @@ def test_apply_trickery_requiere_nivel_3():
 def test_apply_trickery_requiere_cleric_base():
     """apply_trickery requiere Clérigo base aplicado."""
     from dnd_sim.model.combatant import PlayerCharacter
-
-    pj = PlayerCharacter(
-        name="Test",
-        max_hp=30,
-        ac=14,
-        level=3,
-        proficiency=2,
-        abilities=Abilities(str=10, dex=14, con=14, int=10, wis=16, cha=10),
-    )
+    pj = PlayerCharacter(name="Test", max_hp=30, ac=14, level=3, proficiency=2,
+                         abilities=Abilities(str=10, dex=14, con=14, int=10, wis=16, cha=10))
 
     with pytest.raises(ValueError, match="Primero aplica la clase Clérigo"):
         apply_trickery(pj, level=3, lista=[])

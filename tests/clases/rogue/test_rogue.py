@@ -1,8 +1,8 @@
 """Clase Rogue (Pícaro): registro, apply y tablas de nivel."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
 from dnd_sim.core.classes import (
     ROGUE_ASI_LEVELS,
@@ -19,6 +19,7 @@ from dnd_sim.core.classes import (
 )
 from dnd_sim.rules.classes import CLASSES, apply_rogue
 from dnd_sim.rules.classes.rogue import ROGUE_CLASS, RogueFeatures
+
 from helpers import _firmas, pj_picaro
 
 
@@ -26,19 +27,12 @@ def test_clase_rogue_esta_registrada_con_sus_ocho_subclases():
     assert "rogue" in CLASSES
     assert CLASSES["rogue"] is ROGUE_CLASS
     assert set(CLASSES["rogue"].subclasses) == {
-        "assassin",
-        "inquisitive",
-        "mastermind",
-        "phantom",
-        "scout",
-        "soulknife",
-        "swashbuckler",
-        "thief",
-        "arcane_trickster",
-    }
+        "assassin", "inquisitive", "mastermind", "phantom", "scout",
+        "soulknife", "swashbuckler", "thief", "arcane_trickster"}
 
 
-def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(monkeypatch):
+def test_apply_class_rogue_sin_subclase_equivalente_a_apply_rogue(
+        monkeypatch):
     import random
 
     import dnd_sim.rules.classes.rogue.features as rogue_mod
@@ -94,7 +88,8 @@ def test_subclase_de_rogue_inexistente_da_value_error():
 
 
 def test_sneak_attack_dados_por_nivel():
-    assert [sneak_attack_dice(n) for n in (1, 2, 3, 4, 5, 20)] == [1, 1, 2, 2, 3, 10]
+    assert [sneak_attack_dice(n) for n in (1, 2, 3, 4, 5, 20)] == [
+        1, 1, 2, 2, 3, 10]
 
 
 def test_expertise_cuenta_por_nivel():
@@ -129,7 +124,6 @@ def test_tablas_de_nivel_del_rogue():
 
 # --- O18b: competencias y datos -------------------------------------------
 
-
 def test_apply_rogue_elige_dos_expertise_al_azar_entre_las_competentes():
     pj = pj_picaro(level=5)
     trait = apply_rogue(pj, skills=("stealth", "perception", "insight"))
@@ -141,25 +135,22 @@ def test_apply_rogue_elige_dos_expertise_al_azar_entre_las_competentes():
 def test_apply_rogue_desde_nivel_6_permite_cuatro_expertise():
     pj = pj_picaro(level=6)
     trait = apply_rogue(
-        pj,
-        skills=("stealth", "perception", "insight", "deception"),
-        expertise=("stealth", "perception", "insight", "deception"),
-    )
+        pj, skills=("stealth", "perception", "insight", "deception"),
+        expertise=("stealth", "perception", "insight", "deception"))
     assert len(trait.expertise) == 4
 
 
 def test_apply_rogue_rechaza_expertise_sin_competencia_previa():
     with pytest.raises(ValueError, match="requiere competencia previa"):
-        apply_rogue(pj_picaro(), skills=("stealth",), expertise=("perception",))
+        apply_rogue(pj_picaro(), skills=("stealth",),
+                    expertise=("perception",))
 
 
 def test_apply_rogue_rechaza_expertise_por_encima_del_cupo():
     with pytest.raises(ValueError, match="Expertise permite 2"):
-        apply_rogue(
-            pj_picaro(level=5),
-            skills=("stealth", "perception", "insight"),
-            expertise=("stealth", "perception", "insight"),
-        )
+        apply_rogue(pj_picaro(level=5),
+                    skills=("stealth", "perception", "insight"),
+                    expertise=("stealth", "perception", "insight"))
 
 
 def test_apply_rogue_asigna_maestria_a_dos_armas_o_menos():

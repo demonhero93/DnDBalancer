@@ -1,20 +1,20 @@
 """Tests de la subclase Oath of Devotion (PHB 2024)."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 import pytest
+
 from dnd_sim import (
     DevotionFeatures,
-    apply_devotion,
     apply_paladin,
+    apply_devotion,
+    Condition,
 )
 from dnd_sim.rules.classes.paladin.subclasses.devotion import DEVOTION_OATH_SPELLS
-from helpers import abilities
-from helpers import monstruo_1 as _monstruo
-from helpers import pj_5 as _pj
+
+from helpers import abilities, ctx_min as _ctx, pj_5 as _pj, monstruo_1 as _monstruo, aliado_thor as _aliado
 
 
 def _escudo(pj, level=5):
@@ -23,7 +23,6 @@ def _escudo(pj, level=5):
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_devotion_features_por_nivel():
     assert DEVOTION_OATH_SPELLS == {
@@ -51,7 +50,6 @@ def test_apply_anade_trait_con_nivel():
 
 # --- Sacred Weapon (Channel Divinity) ----------------------------------------
 
-
 def test_sacred_weapon_bonus_cha():
     pj = _pj(level=5, abilities=abilities(str=16, cha=16))
     apply_paladin(pj, level=5)
@@ -77,7 +75,6 @@ def test_sacred_weapon_dura_10_rondas():
 
 # --- Turn the Unholy (Channel Divinity) --------------------------------------
 
-
 def test_turn_unholy_frightens_undead_fiends():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -90,7 +87,10 @@ def test_turn_unholy_frightens_undead_fiends():
     humano = _monstruo(name="Humano")
     humano.creature_type = "humanoid"
     ctx = SimpleNamespace(
-        combatants=[pj, undead, fiend, humano], round=1, rng=random.Random(0), log=[]
+        combatants=[pj, undead, fiend, humano],
+        round=1,
+        rng=random.Random(0),
+        log=[]
     )
     sub.apply_turn_unholy(ctx, ctx.rng)
     # Solo undead y fiend deberían estar frightened
@@ -99,14 +99,12 @@ def test_turn_unholy_frightens_undead_fiends():
 
 # --- Aura of Devotion (7) ----------------------------------------------------
 
-
 def test_aura_of_devotion_inmunidad_encantado():
     pj = _pj(level=7)
     apply_paladin(pj, level=7)
     sub = apply_devotion(pj, level=7)
     sub.owner = pj
     from dnd_sim import CombatantType
-
     aliado = SimpleNamespace(dead=False, combatant_type=CombatantType.PLAYER)
     assert sub.aura_of_devotion_immunity(aliado) is True
     assert sub.aura_of_devotion_immunity(pj) is True
@@ -116,7 +114,6 @@ def test_aura_of_devotion_inmunidad_encantado():
 
 
 # --- Purity of Spirit (15) ---------------------------------------------------
-
 
 def test_purity_of_spirit_resistencias():
     pj = _pj(level=15)
@@ -130,6 +127,7 @@ def test_purity_of_spirit_ventaja_saves_vs_hechizos():
     apply_paladin(pj, level=15)
     sub = apply_devotion(pj, level=15)
     sub.owner = pj
+    from dnd_sim.rules.roll_modifiers import SaveModifiers
     mods = SimpleNamespace(advantage=False)
     atk = SimpleNamespace(spell=True)
     sub.modify_save_modifiers(mods, None, pj, None, ctx=None, rng=None, atk=atk)
@@ -138,7 +136,6 @@ def test_purity_of_spirit_ventaja_saves_vs_hechizos():
 
 # --- Holy Nimbus (20) --------------------------------------------------------
 
-
 def test_holy_nimbus_activa_y_daña():
     pj = _pj(level=20, abilities=abilities(cha=16))
     apply_paladin(pj, level=20)
@@ -146,7 +143,12 @@ def test_holy_nimbus_activa_y_daña():
     sub.owner = pj
     enemigo = _monstruo(name="Enemigo")
     enemigo.hp = 20
-    ctx = SimpleNamespace(combatants=[pj, enemigo], round=1, rng=random.Random(0), log=[])
+    ctx = SimpleNamespace(
+        combatants=[pj, enemigo],
+        round=1,
+        rng=random.Random(0),
+        log=[]
+    )
     assert sub.can_holy_nimbus(ctx, None) is True
     assert sub.activate_holy_nimbus(ctx, None) is True
     assert sub.holy_nimbus_active is True
@@ -166,7 +168,6 @@ def test_holy_nimbus_una_vez_por_descanso():
 
 # --- Reset -------------------------------------------------------------------
 
-
 def test_reset_limpia_estado():
     pj = _pj(level=5)
     apply_paladin(pj, level=5)
@@ -180,3 +181,5 @@ def test_reset_limpia_estado():
 
 
 # --- Helpers -----------------------------------------------------------------
+
+from types import SimpleNamespace

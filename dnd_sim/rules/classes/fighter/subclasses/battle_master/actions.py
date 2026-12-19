@@ -3,7 +3,6 @@
 Módulo interno del paquete ``battle_master``: la elegibilidad decide
 con ``pick``; el dado de superioridad lo gasta ``trait._tirar_dado``.
 """
-
 from __future__ import annotations
 
 from typing import Any
@@ -14,7 +13,6 @@ from ......model.actions import ActionType, CombatAction
 from ..._util import _de
 from ...features import _contexto
 from .features import BattleMasterFeatures, _aliados
-
 
 class FeintingAttackAction(CombatAction):
     """Ataque de Engaño (acción bonus): ventaja en el siguiente ataque.
@@ -41,26 +39,28 @@ class FeintingAttackAction(CombatAction):
         if actor is None:
             return False
         trait = _de(actor, BattleMasterFeatures)
-        if (
-            trait is None
-            or trait.feinting_pendiente
-            or trait.maniobra_pendiente is not None
-            or trait.dados_restantes <= 0
-        ):
+        if (trait is None
+                or trait.feinting_pendiente
+                or trait.maniobra_pendiente is not None
+                or trait.dados_restantes <= 0):
             return False  # sin datos o ya encolado: cero RNG
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return False  # sin RNG el rasgo se abstiene
-        return pick(rng, ("no", "si")) != "no"
+        if pick(rng, ("no", "si")) == "no":
+            return False  # decisión aleatoria de usar la acción bonus
+        return True
 
     def execute(self, context: Any) -> None:
         actor = context.actor
         trait = _de(actor, BattleMasterFeatures)
         rng = getattr(context, "rng", None)
-        if trait is None or rng is None or trait.feinting_pendiente or trait.dados_restantes <= 0:
+        if (trait is None or rng is None or trait.feinting_pendiente
+                or trait.dados_restantes <= 0):
             return
         trait.feinting_pendiente = True
-        _log_line(context, f"{getattr(actor, 'name', actor)} se prepara para un Ataque de Engaño")
+        _log_line(context, f"{getattr(actor, 'name', actor)} se prepara "
+                           f"para un Ataque de Engaño")
 
 
 class BattleMasterRallyAction(CombatAction):
@@ -89,28 +89,24 @@ class BattleMasterRallyAction(CombatAction):
         if actor is None:
             return False
         trait = _de(actor, BattleMasterFeatures)
-        if (
-            trait is None
-            or "Rally" not in trait.maneuvers
-            or trait.dados_restantes <= 0
-            or not _aliados(actor, ctx)
-        ):
+        if (trait is None
+                or "Rally" not in trait.maneuvers
+                or trait.dados_restantes <= 0
+                or not _aliados(actor, ctx)):
             return False  # sin maniobra/datos/aliados: cero RNG
         rng = getattr(ctx, "rng", None)
         if rng is None:
             return False  # sin RNG el rasgo se abstiene
-        return pick(rng, ("no", "si")) != "no"
+        if pick(rng, ("no", "si")) == "no":
+            return False  # decisión aleatoria de usar la acción bonus
+        return True
 
     def execute(self, context: Any) -> None:
         actor = context.actor
         trait = _de(actor, BattleMasterFeatures)
         rng = getattr(context, "rng", None)
-        if (
-            trait is None
-            or rng is None
-            or "Rally" not in trait.maneuvers
-            or trait.dados_restantes <= 0
-        ):
+        if (trait is None or rng is None or "Rally" not in trait.maneuvers
+                or trait.dados_restantes <= 0):
             return
         aliados = _aliados(actor, context)
         if not aliados:
@@ -120,9 +116,8 @@ class BattleMasterRallyAction(CombatAction):
         cantidad = max(1, valor + int(actor.abilities.mod("cha")))
         actual = int(getattr(aliado, "temp_hp", 0) or 0)
         aliado.temp_hp = max(actual, cantidad)  # no se acumula
-        _log_line(
-            context, f"Rally: {getattr(aliado, 'name', aliado)} recibe {cantidad} PV temporales"
-        )
+        _log_line(context, f"Rally: {getattr(aliado, 'name', aliado)} "
+                           f"recibe {cantidad} PV temporales")
 
 
 __all__ = ["BattleMasterRallyAction", "FeintingAttackAction"]

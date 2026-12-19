@@ -1,21 +1,19 @@
 """Tests para la subclase War Magic (XGE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
     apply_wizard,
 )
 from dnd_sim.rules.classes.wizard.subclasses import (
-    WarMagicFeatures,
-    apply_war,
+    WarMagicFeatures, apply_war,
 )
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.conditions import Condition, ConditionInstance
-from tests.helpers import _firmas
-from tests.helpers import pj as make_pj
+from tests.helpers import pj as make_pj, _firmas
 
 
 # Fixture compartida: lista de hechizos wizard
@@ -61,15 +59,13 @@ class TestWarMagicRegistration:
 
         apply_war(pj, level=5, lista=wizard_lista)
 
-        assert (
-            hasattr(base, "modify_incoming_damage")
-            or hasattr(base, "grant_ability_check_bonus")
-            or hasattr(base, "grant_save_advantage")
-            or hasattr(base, "grant_ac_modifiers")
-            or hasattr(base, "grant_save_bonus")
-            or hasattr(base, "after_spell_cast")
-            or hasattr(base, "after_dealing_hit")
-        )
+        assert hasattr(base, "modify_incoming_damage") or \
+               hasattr(base, "grant_ability_check_bonus") or \
+               hasattr(base, "grant_save_advantage") or \
+               hasattr(base, "grant_ac_modifiers") or \
+               hasattr(base, "grant_save_bonus") or \
+               hasattr(base, "after_spell_cast") or \
+               hasattr(base, "after_dealing_hit")
 
 
 class TestWarMagic:
@@ -113,6 +109,7 @@ class TestWarMagic:
 
     def test_durable_magic_nivel_10(self, wizard_lista):
         """Nivel 10: concentrando -> +2 AC y +2 a todos los saves."""
+        from dnd_sim.rules.conditions import Condition, ConditionInstance
         pj = make_pj(level=10)
         apply_wizard(pj, level=10, lista=wizard_lista)
         domain = apply_war(pj, level=10, lista=wizard_lista)
@@ -122,9 +119,7 @@ class TestWarMagic:
         assert domain.get_durable_magic_save_bonus() == 0
 
         # Con concentración - aplicar condición CONCENTRATION
-        pj.conditions.add(
-            ConditionInstance(condition=Condition.CONCENTRATION, source=pj, remaining_rounds=10)
-        )
+        pj.conditions.add(ConditionInstance(condition=Condition.CONCENTRATION, source=pj, remaining_rounds=10))
         assert domain.get_durable_magic_ac_bonus() == 2
         assert domain.get_durable_magic_save_bonus() == 2
 
@@ -137,7 +132,7 @@ class TestWarMagic:
         # Simular uso de Arcane Deflection
         class MockCtx:
             rng = None
-            deflecting_shroud_targets = []  # necesario para que apply_deflecting_shroud configure damage  # noqa: E501
+            deflecting_shroud_targets = []  # necesario para que apply_deflecting_shroud configure damage
 
         ctx = MockCtx()
         domain.use_arcane_deflection(pj, "ac", ctx, None)
@@ -153,8 +148,10 @@ class TestApplyClassWarMagic:
         """apply_class('wizard', 'war') == apply_wizard + apply_war."""
         a = make_pj()
         b = make_pj()
-        apply_class(a, "wizard", "war", level=5, lista=wizard_lista, skills=("arcana", "history"))
-        apply_wizard(b, level=5, lista=wizard_lista, skills=("arcana", "history"))
+        apply_class(a, "wizard", "war", level=5, lista=wizard_lista,
+                    skills=("arcana", "history"))
+        apply_wizard(b, level=5, lista=wizard_lista,
+                     skills=("arcana", "history"))
         apply_war(b, level=5, lista=wizard_lista)
 
         assert _firmas(a) == _firmas(b)

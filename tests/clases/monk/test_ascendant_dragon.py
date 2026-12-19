@@ -3,21 +3,19 @@
 Cubre: registro, nivel 3 (Draconic Disciple), nivel 6 (Wings Unfurled dato),
 nivel 11 (Aspect of the Wyrm), nivel 17 (Ascendant Aspect).
 """
-
 from __future__ import annotations
 
-from dnd_sim import AscendantDragonFeatures, apply_class, apply_monk
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, AscendantDragonFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.ascendant_dragon import (
+    DRACONIC_DISCIPLE_LEVEL,
     ELEMENTAL_DAMAGE_TYPES,
-    _elegir_tipo_elemental,
-    apply_ascendant_dragon,
-)
-from dnd_sim.rules.classes.monk.subclasses.ascendant_dragon import (
     AscendantDragonFeatures as AdFeatures,
+    apply_ascendant_dragon,
+    _elegir_tipo_elemental,
 )
-from tests.helpers import pj_monje
+from tests.helpers import pj_monje, ctx_turno
 
 
 def test_apply_ascendant_dragon_registro() -> None:
@@ -41,7 +39,6 @@ def test_apply_ascendant_dragon_equivale_a_apply_class() -> None:
 def test_apply_ascendant_dragon_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Ascendant Dragon requiere nivel >= 3"):
@@ -58,7 +55,9 @@ def test_apply_ascendant_dragon_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Ascendant", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Ascendant", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_ascendant"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_ascendant", level=3)
@@ -66,7 +65,7 @@ def test_apply_ascendant_dragon_clase_incorrecta() -> None:
         assert "fake_ascendant" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_ascendant"]
 
@@ -117,7 +116,6 @@ def test_draconic_strike_sin_elementales_antes_nivel_3() -> None:
 def test_get_unarmed_damage_type_incluye_elementales() -> None:
     """get_unarmed_damage_type incluye elementales cuando la subclase está activa."""
     import random
-
     from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=6)
@@ -162,9 +160,8 @@ def test_wings_unfurled_son_dato_sin_efecto() -> None:
 def test_elegir_tipo_elemental_uniforme() -> None:
     """_elegir_tipo_elemental elige uniformemente entre los 5."""
     import random
-
     rng = random.Random(123)
-    counts = dict.fromkeys(ELEMENTAL_DAMAGE_TYPES, 0)
+    counts = {t: 0 for t in ELEMENTAL_DAMAGE_TYPES}
     for _ in range(1000):
         t = _elegir_tipo_elemental(rng)
         counts[t] += 1
@@ -175,11 +172,12 @@ def test_elegir_tipo_elemental_uniforme() -> None:
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Ascendant", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Ascendant", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_ascendant"] = fake_sub
 
     assert "fake_ascendant" in MONK_CLASS.subclasses
@@ -201,7 +199,6 @@ def test_registro_subclase_falsa_limpio() -> None:
 # Breath of the Dragon (nivel 3) - tests extendidos
 # =============================================================================
 
-
 def test_breath_of_the_dragon_usa_bonus_competencia() -> None:
     """Usos por combate = bonus de competencia (nivel 3-16: 2, nivel 17+: 3)."""
     from dnd_sim.core.classes.monk import breath_uses_per_combat
@@ -220,7 +217,7 @@ def test_breath_of_the_dragon_recarga_en_reset() -> None:
     apply_monk(pj, level=5)
     apply_ascendant_dragon(pj, level=5)
     rasgo = next(t for t in pj.traits if isinstance(t, AdFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     max_uses = rasgo.breath_uses_max
     rasgo.breath_uses_current = 0
@@ -250,10 +247,8 @@ def test_breath_damage_die_es_correcta() -> None:
 def test_breath_cono_y_linea_tamanos() -> None:
     """Tamaños base: cono (20,5) ft, linea (30,5) ft. Augment: cono (60,5), linea (90,5)."""
     from dnd_sim.core.classes.monk import (
-        breath_augmented_cone_size,
-        breath_augmented_line_size,
-        breath_cone_size,
-        breath_line_size,
+        breath_cone_size, breath_line_size,
+        breath_augmented_cone_size, breath_augmented_line_size,
     )
 
     # Base sizes
@@ -268,50 +263,37 @@ def test_breath_cono_y_linea_tamanos() -> None:
 def test_breath_area_targeting_incluye_todos_hostiles() -> None:
     """Sin posiciones: select_area_targets elige solo hostiles vivos (1 a todos)."""
     import random
-
     from dnd_sim.model.attack import Attack
     from dnd_sim.model.combatant import Combatant, CombatantType
-    from dnd_sim.rules.area import AreaTargeting, select_area_targets
+    from dnd_sim.rules.area import select_area_targets, AreaTargeting
 
     attacker = Combatant(
-        name="Monje",
-        max_hp=50,
-        ac=15,
-        proficiency=3,
+        name="Monje", max_hp=50, ac=15, proficiency=3,
         abilities={"str": 10, "dex": 14, "con": 14, "int": 10, "wis": 14, "cha": 10},
         attacks=[Attack("Golpe", "1d6", "dex", "melee")],
         combatant_type=CombatantType.PLAYER,
     )
     enemigo1 = Combatant(
-        name="Enemigo1",
-        max_hp=50,
-        ac=12,
-        proficiency=2,
+        name="Enemigo1", max_hp=50, ac=12, proficiency=2,
         abilities={"str": 12, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10},
         attacks=[Attack("Garra", "1d6", "str", "melee")],
         combatant_type=CombatantType.NPC,
     )
     enemigo2 = Combatant(
-        name="Enemigo2",
-        max_hp=50,
-        ac=12,
-        proficiency=2,
+        name="Enemigo2", max_hp=50, ac=12, proficiency=2,
         abilities={"str": 12, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10},
         attacks=[Attack("Garra", "1d6", "str", "melee")],
         combatant_type=CombatantType.NPC,
     )
     aliado = Combatant(
-        name="Aliado",
-        max_hp=50,
-        ac=14,
-        proficiency=3,
+        name="Aliado", max_hp=50, ac=14, proficiency=3,
         abilities={"str": 10, "dex": 14, "con": 14, "int": 10, "wis": 14, "cha": 10},
         attacks=[Attack("Espada", "1d8", "str", "melee")],
         combatant_type=CombatantType.PLAYER,
     )
 
     combatants = [attacker, enemigo1, enemigo2, aliado]
-    ctx = type("ctx", (), {"rng": random.Random(1), "combatants": combatants})()
+    ctx = type('ctx', (), {'rng': random.Random(1), 'combatants': combatants})()
 
     # Cono - elige 1 a 2 hostiles (max_targets=None = todos)
     targeting = AreaTargeting(min_targets=1, max_targets=None)
@@ -352,7 +334,6 @@ def test_breath_sin_usos_gasta_2_pf() -> None:
 # Aspect of the Wyrm (nivel 11)
 # =============================================================================
 
-
 def test_aspect_of_the_wyrm_nivel_11() -> None:
     """Aspect of the Wyrm se activa en nivel 11."""
     pj = pj_monje(level=11)
@@ -366,6 +347,7 @@ def test_aspect_of_the_wyrm_nivel_11() -> None:
 
 def test_aspect_of_the_wyrm_un_uso_gratis_por_combate() -> None:
     """aspect_uses_free = 1 al reset, se gasta al activar."""
+    from dnd_sim import MonkFeatures
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
@@ -383,7 +365,7 @@ def test_aspect_frightful_presence_salvacion_sab() -> None:
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
     apply_ascendant_dragon(pj, level=11)
-    next(t for t in pj.traits if isinstance(t, AdFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, AdFeatures))
 
     # Verificar que monk_save_dc coincide con la CD del Monje
     # Function takes (level, wis_mod) as separate params
@@ -395,11 +377,12 @@ def test_aspect_frightful_presence_salvacion_sab() -> None:
 
 def test_aspect_resistance_da_resistencia_tipo_elegido() -> None:
     """Modo Resistance: Resistencia a tipo elemental elegido."""
+    from dnd_sim.rules.classes.monk.subclasses.ascendant_dragon import ELEMENTAL_DAMAGE_TYPES
 
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
     apply_ascendant_dragon(pj, level=11)
-    next(t for t in pj.traits if isinstance(t, AdFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, AdFeatures))
 
     # aspect_damage_type debe ser uno de los 5 elementales al activar modo resistance
     # (el test de activación completa se hace en test_aspect_activacion)
@@ -409,16 +392,15 @@ def test_aspect_resistance_da_resistencia_tipo_elegido() -> None:
 # Ascendant Aspect (nivel 17) - Augment Breath
 # =============================================================================
 
-
 def test_ascendant_aspect_nivel_17() -> None:
     """Ascendant Aspect: Augment Breath (cono 60ft, linea 90ft, 4dAM).
-
+    
     En nivel 17, el dado de Artes Marciales es d12, así que Augment Breath = 4d12.
     """
     from dnd_sim.core.classes.monk import (
         breath_augmented_cone_size,
-        breath_augmented_damage_die,
         breath_augmented_line_size,
+        breath_augmented_damage_die,
     )
 
     assert breath_augmented_cone_size() == (60, 5)
@@ -454,7 +436,6 @@ def test_augment_breath_cuesta_1_pf_extra() -> None:
 # Integration / Golden tests
 # =============================================================================
 
-
 def test_ascendant_dragon_escenario_completo_nivel_17() -> None:
     """Escenario dorado: Monje Ascendant Dragon 17 usa todas las features."""
     from dnd_sim import MonkFeatures
@@ -463,7 +444,7 @@ def test_ascendant_dragon_escenario_completo_nivel_17() -> None:
     apply_monk(pj, level=17)
     apply_ascendant_dragon(pj, level=17)
     rasgo = next(t for t in pj.traits if isinstance(t, AdFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     rasgo.reset()
 
@@ -486,7 +467,6 @@ def test_ascendant_dragon_escenario_completo_nivel_17() -> None:
 
     # Verificar que get_unarmed_damage_type incluye elementales
     import random
-
     monk_rasgo = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     tipo = monk_rasgo.get_unarmed_damage_type(random.Random(42))
     assert tipo in ("bludgeoning", "force") or tipo in ELEMENTAL_DAMAGE_TYPES

@@ -1,16 +1,13 @@
 """Tests de Psychic Veil (Soulknife 13)."""
-
 from __future__ import annotations
 
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.rogue import apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses.soulknife import (
-    PSYCHIC_VEIL_ROUNDS,
-    PsychicVeilAction,
-    SoulknifeFeatures,
-    apply_soulknife,
-)
+    PSYCHIC_VEIL_ROUNDS, PsychicVeilAction, SoulknifeFeatures,
+    apply_soulknife)
 from dnd_sim.rules.conditions import Condition, apply_condition
+
 from helpers import Monster, RngExplota, contexto, pj_picaro
 
 
@@ -40,9 +37,8 @@ def test_velo_psiquico_es_accion_principal_al_nivel_13():
 
 def test_velo_psiquico_no_se_ofrece_si_ya_esta_invisible():
     pj, _trait, _rival, ctx = _preparar()
-    apply_condition(
-        pj, Condition.INVISIBLE, ctx, source=pj, duration_rounds=10, break_on_attack=False
-    )
+    apply_condition(pj, Condition.INVISIBLE, ctx, source=pj,
+                    duration_rounds=10, break_on_attack=False)
     assert not _accion(pj).can_use(ctx)
 
 
@@ -74,7 +70,8 @@ def test_velo_psiquico_sin_uso_ni_dados_no_se_ofrece():
 def test_velo_psiquico_dura_600_rondas_y_es_dato_sin_efecto_en_combate():
     pj, _trait, _rival, ctx = _preparar()
     _accion(pj).execute(ctx)
-    instancia = next(i for i in pj.conditions.instances if i.condition is Condition.INVISIBLE)
+    instancia = next(i for i in pj.conditions.instances
+                     if i.condition is Condition.INVISIBLE)
     assert instancia.remaining_rounds == PSYCHIC_VEIL_ROUNDS == 600
 
 
@@ -88,9 +85,8 @@ def test_velo_psiquico_termina_al_infligir_dano():
 
 def test_velo_psiquico_no_quita_la_invisibilidad_de_esconderse():
     pj, trait, rival, ctx = _preparar()
-    apply_condition(
-        pj, Condition.INVISIBLE, ctx, source=pj, duration_rounds=None, break_on_attack=False
-    )
+    apply_condition(pj, Condition.INVISIBLE, ctx, source=pj,
+                    duration_rounds=None, break_on_attack=False)
     trait.after_dealing_hit(rival, pj, pj.attacks[0], ctx=ctx, damage=5)
     assert pj.conditions.has(Condition.INVISIBLE)
 

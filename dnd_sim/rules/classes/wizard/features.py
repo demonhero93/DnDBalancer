@@ -33,7 +33,6 @@ Decisiones de simulación documentadas:
   (no cuentan contra límite) en niveles 2, 6, 10, 14. Se añaden en
   ``apply_<school>`` vía ``_añadir_hechizos_escuela``.
 """
-
 from __future__ import annotations
 
 import random
@@ -42,21 +41,35 @@ from functools import cached_property
 from typing import Any
 
 from ....core.classes import (
-    MAX_LEVEL,
     MIN_LEVEL,
-    SCHOOL_SPELLS_MAP,
+    MAX_LEVEL,
     WIZARD_ASI_LEVELS,
     WIZARD_EPIC_BOON_LEVEL,
     WIZARD_SAVES,
     WIZARD_SKILLS,
+    WIZARD_SUBCLASS_LEVEL,
+    WIZARD_SUBCLASS_FEATURE_LEVELS,
+    wizard_cantrips_known,
+    wizard_prepared_spells,
+    arcane_recovery_slots_max,
+    arcane_recovery_max_slot_level,
+    SPELL_MASTERY_CANTRIPS_COUNT,
+    SPELL_MASTERY_SPELLS_COUNT,
+    SPELL_MASTERY_MAX_SPELL_LEVEL,
+    SIGNATURE_SPELLS_COUNT,
+    SIGNATURE_SPELLS_LEVEL,
+    SCHOOL_SPELLS_MAP,
 )
-from ....core.randomness import sample
+from ....core.dice import roll_dice
+from ....core.log import log_line as _log_line
+from ....core.randomness import pick, sample
 from ....core.shared import proficiency_bonus
+from ....core.spellcasting import SpellcastingDef
 from ....core.skills import normalize_skill
 from ...spells import aplicar_lanzamiento, hechizo_soportado
 from ...spells.caster import PJSpellAction
 from ...traits.base import Trait
-from ..common import asignar_maestrias
+from ..common import _de, _es_aliado_vivo, _cobertura, asignar_maestrias
 
 # RNG por defecto para creación; apply_wizard acepta rng override
 _RNG_CREACION = random.Random(0)
@@ -176,16 +189,11 @@ def _elegir_habilidades(pj, skills, rng) -> list[str]:
     return elegidas
 
 
-def apply_wizard(
-    pj,
-    skills=(),
-    level=None,
-    rng=None,
-    lista=None,
-    spell_mastery_cantrips=(),
-    spell_mastery_spells=(),
-    signature_spells=(),
-) -> WizardFeatures:
+def apply_wizard(pj, skills=(), level=None, rng=None,
+                 lista=None,
+                 spell_mastery_cantrips=(),
+                 spell_mastery_spells=(),
+                 signature_spells=()) -> WizardFeatures:
     """Aplica la clase Mago a ``pj`` (niveles 1-20, sin subclase).
 
     Competencias: salvaciones de Inteligencia y Sabiduría, las 2 habilidades
@@ -199,16 +207,21 @@ def apply_wizard(
     - ``lista``: lista de hechizos de la clase (opcional, la carga apply_class).
     """
     # Import diferido para evitar ciclo: actions.py importa features.py
-    from . import WIZARD_SPELLS
     from .actions import ArcaneRecoveryAction
+    from ...spells import aplicar_lanzamiento
+    from . import WIZARD_SPELLS
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, int(lvl))) if lvl is not None else MIN_LEVEL
 
-    pj.save_proficiencies = set(pj.save_proficiencies or set()) | set(WIZARD_SAVES)
+    pj.save_proficiencies = (
+        set(pj.save_proficiencies or set()) | set(WIZARD_SAVES)
+    )
 
     elegidas = _elegir_habilidades(pj, skills, rng if rng is not None else _RNG_CREACION)
-    pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | set(elegidas)
+    pj.skill_proficiencies = (
+        set(pj.skill_proficiencies or set()) | set(elegidas)
+    )
 
     trait = WizardFeatures(name="Mago", level=lvl)
     trait.owner = pj
@@ -216,7 +229,8 @@ def apply_wizard(
 
     # Maestría con armas (PHB 2024: 2 armas sencillas, no escala).
     # El Mago elige de sus armas sencillas.
-    trait.maestrias = asignar_maestrias(pj, rng if rng is not None else _RNG_CREACION, 2)
+    trait.maestrias = asignar_maestrias(
+        pj, rng if rng is not None else _RNG_CREACION, 2)
 
     # Spellcasting (nivel 1): lanzador completo con INT, lista wizard.
     # La lista de clase se carga en data/ y se pasa vía apply_class(..., lista=...).
@@ -228,12 +242,8 @@ def apply_wizard(
         caster = getattr(pj, "spellcasting_pc", None)
         if caster is not None:
             # Construir mapas índice -> spell para O(1) lookup
-            cantrip_map = {
-                getattr(s, "index", None): s for s in caster.trucos if getattr(s, "index", None)
-            }
-            prepared_map = {
-                getattr(s, "index", None): s for s in caster.preparados if getattr(s, "index", None)
-            }
+            cantrip_map = {getattr(s, "index", None): s for s in caster.trucos if getattr(s, "index", None)}
+            prepared_map = {getattr(s, "index", None): s for s in caster.preparados if getattr(s, "index", None)}
 
             # Marcar trucos como mastery (no gastan slot al lanzarse a nivel base)
             for idx in spell_mastery_cantrips:
@@ -252,9 +262,7 @@ def apply_wizard(
     if lvl >= 20:
         caster = getattr(pj, "spellcasting_pc", None)
         if caster is not None:
-            prepared_map = {
-                getattr(s, "index", None): s for s in caster.preparados if getattr(s, "index", None)
-            }
+            prepared_map = {getattr(s, "index", None): s for s in caster.preparados if getattr(s, "index", None)}
             for idx in signature_spells:
                 spell = prepared_map.get(idx)
                 if spell:
@@ -290,6 +298,7 @@ def _añadir_hechizos_escuela(
         lista_clase: Lista de hechizos de la clase Mago (puede ser None)
         school_name: Nombre de la escuela (clave en SCHOOL_SPELLS_MAP)
     """
+    from ....core.classes import SCHOOL_SPELLS_MAP
 
     if lista_clase is None:
         return
@@ -306,14 +315,14 @@ def _añadir_hechizos_escuela(
 
     # Construir mapa índice -> spell para O(1) lookup (local, no muta la lista)
     spell_map = {
-        getattr(s, "index", None): s for s in lista_clase if getattr(s, "index", None) is not None
+        getattr(s, "index", None): s
+        for s in lista_clase
+        if getattr(s, "index", None) is not None
     }
 
     # Índices ya preparados para O(1) check
     prepared_indices = {getattr(s, "index", None) for s in caster.preparados}
-    action_spell_indices = {
-        getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)
-    }
+    action_spell_indices = {getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)}
 
     for idx in school_indices:
         if idx in prepared_indices:
@@ -343,10 +352,4 @@ def _encadenar_hook(base: Any, domain: Any, hook_name: str) -> None:
     setattr(base, hook_name, encadenado)
 
 
-__all__ = [
-    "WizardFeatures",
-    "apply_wizard",
-    "_añadir_hechizos_escuela",
-    "_encadenar_hook",
-    "WIZARD_SKILLS",
-]
+__all__ = ["WizardFeatures", "apply_wizard", "_añadir_hechizos_escuela", "_encadenar_hook", "WIZARD_SKILLS"]

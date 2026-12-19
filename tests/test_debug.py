@@ -24,7 +24,8 @@ def test_ek_hook_modify_multiattack_options_sustituye_por_truco():
     # _ek convierte índices ("fire-bolt") a objetos Spell; pasar strings
     # a apply_eldritch_knight no está en el pool legal y lanza ValueError.
     ek = _ek(7, cantrips=["fire-bolt"], spells=["magic-missile"])
-    victima = Monster(name="Orco", max_hp=100, ac=12, abilities=Abilities(), attacks=[])
+    victima = Monster(name="Orco", max_hp=100, ac=12,
+                      abilities=Abilities(), attacks=[])
 
     # La acción de multiataque existe (chequeo original del script).
     multi = next(a for a in ek.actions if isinstance(a, MultiattackAction))

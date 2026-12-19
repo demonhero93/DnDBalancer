@@ -7,18 +7,19 @@ Rasgos:
 - Nivel 14: Storm Guide: Control weather local, stop rain/wind
 - Nivel 18: Storm's Fury: Reaction lightning/thunder damage a atacantes melee
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.sorcerer import STORM_SORCERY_SPELLS
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
+from ....conditions import Condition, apply_condition
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
+from .....core.classes.sorcerer import STORM_SORCERY_SPELLS
 
 
 @dataclass
@@ -82,9 +83,7 @@ class StormSorceryFeatures(Trait):
         if not self.heart_of_the_storm:
             return {}
         damage = roll_dice("1d6", rng)
-        _log_line(
-            ctx, f"{actor.name} Heart of the Storm: {damage} lightning/thunder a {attacker.name}"
-        )
+        _log_line(ctx, f"{actor.name} Heart of the Storm: {damage} lightning/thunder a {attacker.name}")
         return {"damage": damage, "damage_type": "lightning"}  # o thunder
 
     # --- Storm Guide (nivel 14) ---
@@ -98,7 +97,7 @@ class StormSorceryFeatures(Trait):
     # --- Storm's Fury (nivel 18) ---
     def storms_fury_reaction(self, actor: Any, attacker: Any, ctx: Any, rng: Any) -> dict:
         """Reaction: lightning/thunder damage a atacante melee.
-
+        
         Damage = CHA mod + level (PHB 2024: 2d6 + level? verificar)
         """
         if not self.storms_fury:
@@ -108,10 +107,7 @@ class StormSorceryFeatures(Trait):
             damage = rasgo.casting_mod + self.level
             # O 2d6 + level según PHB 2024
             damage = roll_dice("2d6", rng) + self.level
-            _log_line(
-                ctx,
-                f"{actor.name} Storm's Fury: {damage} lightning/thunder a {attacker.name} (melee)",
-            )
+            _log_line(ctx, f"{actor.name} Storm's Fury: {damage} lightning/thunder a {attacker.name} (melee)")
             return {"damage": damage, "damage_type": "lightning"}
         return {}
 
@@ -125,7 +121,7 @@ def _rasgo(actor: Any) -> StormSorceryFeatures | None:
 
 def apply_storm_sorcery(pj, level=None, rng=None, origin_spells=()) -> StormSorceryFeatures:
     """Aplica Storm Sorcery al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures
+    from ..features import SorcererFeatures, _añadir_hechizos_origen
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -152,7 +148,6 @@ def apply_storm_sorcery(pj, level=None, rng=None, origin_spells=()) -> StormSorc
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, trait.bonus_spells)
 

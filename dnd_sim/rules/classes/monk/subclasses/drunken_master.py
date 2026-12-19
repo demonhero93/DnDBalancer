@@ -101,11 +101,15 @@ from typing import Any
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from .....core.randomness import pick
-from .....core.targeting import valid_targets
-from ....damage import apply_damage_modifiers, inflict_damage
+from .....core.randomness import pick, sample
+from .....model.actions import ActionType, CombatAction
+from ....conditions import Condition
+from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 BONUS_PROFICIENCIES_LEVEL = 3
@@ -179,9 +183,9 @@ class DrunkenMasterFeatures(Trait):
     # Movimiento sin efecto.
 
     # --- Redirect Attack (nivel 6): reacción a un fallo cuerpo a cuerpo ---
-    def reaccionar_al_fallo(
-        self, attacker: Any, rango: Any, *, ctx: Any = None, rng: Any = None, log: Any = None
-    ) -> None:
+    def reaccionar_al_fallo(self, attacker: Any, rango: Any, *,
+                            ctx: Any = None, rng: Any = None,
+                            log: Any = None) -> None:
         """Redirect Attack: reacción cuando un ataque cuerpo a cuerpo FALLA contra el Monje.
 
         Lo llama el motor (duck-typing ``_reaccionar_al_fallo``) tras la
@@ -203,14 +207,9 @@ class DrunkenMasterFeatures(Trait):
         - Gasta 1 PF y la reacción.
         """
         owner = self.owner
-        if (
-            self.level < REDIRECT_ATTACK_LEVEL
-            or owner is None
-            or attacker is None
-            or ctx is None
-            or rng is None
-            or log is None
-        ):
+        if (self.level < REDIRECT_ATTACK_LEVEL or owner is None
+                or attacker is None or ctx is None or rng is None
+                or log is None):
             return
         if not getattr(owner, "alive", True) or not getattr(owner, "can_act", True):
             return
@@ -218,7 +217,6 @@ class DrunkenMasterFeatures(Trait):
             return
         # Solo ataques cuerpo a cuerpo
         from .....core.enums import AttackRange
-
         if rango is not AttackRange.MELEE:
             return
         # Reacción disponible
@@ -240,6 +238,7 @@ class DrunkenMasterFeatures(Trait):
 
         # Verificar si Deflect Attacks también aplica (mismo fallo)
         # Deflect Attacks: nivel 3+, daño B/P/S (o cualquier tipo desde 13)
+        has_deflect = False
         if monk is not None and monk.level >= 3:
             # El tipo de daño del ataque que falló: no está en log aquí.
             # Simplificación: si el Monje tiene Deflect Attacks, asumimos
@@ -270,11 +269,8 @@ class DrunkenMasterFeatures(Trait):
         estado.reaction_used = True
         self.redirect_used_this_round = True
 
-        _log_line(
-            ctx,
-            f"{owner.name} usa Redirect Attack (1 PF) contra "
-            f"{attacker.name}: redirige a {objetivo.name}",
-        )
+        _log_line(ctx, f"{owner.name} usa Redirect Attack (1 PF) contra "
+                       f"{attacker.name}: redirige a {objetivo.name}")
 
         # El ataque original tenía un daño asociado. Como el ataque FALLÓ,
         # no se tiró daño. En las reglas, el ataque redirigido "hace su
@@ -299,40 +295,29 @@ class DrunkenMasterFeatures(Trait):
 
         if atk_original is None:
             # Fallback: dado genérico
-            atk_original = type(
-                "Attack",
-                (),
-                {
-                    "name": "Ataque redirigido",
-                    "damage": "1d6",
-                    "damage_type": "bludgeoning",
-                },
-            )()
+            atk_original = type('Attack', (), {
+                'name': 'Ataque redirigido',
+                'damage': '1d6',
+                'damage_type': 'bludgeoning',
+            })()
 
         # Tirar daño (sin crítico, impacto automático)
         raw_damage = int(roll_dice(atk_original.damage, rng, crit=False))
         damage_type = getattr(atk_original, "damage_type", "bludgeoning")
 
-        _log_line(
-            ctx,
-            f"  Ataque redirigido impacta automáticamente a "
-            f"{objetivo.name} (no crítico): daño base {raw_damage} {damage_type}",
-        )
+        _log_line(ctx, f"  Ataque redirigido impacta automáticamente a "
+                       f"{objetivo.name} (no crítico): daño base {raw_damage} {damage_type}")
 
         # Aplicar modificadores de daño (resistencias, inmunidades, vulnerabilidades)
         from .....core.enums import parse_damage_type
-
         dt = parse_damage_type(damage_type)
         final_damage = apply_damage_modifiers(raw_damage, dt, objetivo)
 
         # Infligir daño
         inflict_damage(objetivo, final_damage, dt, source=attacker, ctx=ctx, rng=rng)
 
-        _log_line(
-            ctx,
-            f"  {objetivo.name} recibe {final_damage} {damage_type} "
-            f"(tras resistencias/inmunidades)",
-        )
+        _log_line(ctx, f"  {objetivo.name} recibe {final_damage} {damage_type} "
+                       f"(tras resistencias/inmunidades)")
 
         # NO se aplican efectos al impactar (veneno, agarrar, etc.) —
         # el motor no los separa de forma reutilizable sin cambiar RNG.
@@ -385,31 +370,23 @@ class DrunkenMasterFeatures(Trait):
 
         # Log según el tipo de tirada
         if "attacker" in kwargs:
-            _log_line(
-                ctx,
-                f"{self.owner.name} usa Drunkard's Luck (2 PF, "
-                f"PF restantes: {monk.focus_points_current}): "
-                f"cancela desventaja en ataque",
-            )
+            _log_line(ctx, f"{self.owner.name} usa Drunkard's Luck (2 PF, "
+                           f"PF restantes: {monk.focus_points_current}): "
+                           f"cancela desventaja en ataque")
         elif "ability" in kwargs and "kind" in kwargs:
             ability = kwargs["ability"]
-            _log_line(
-                ctx,
-                f"{self.owner.name} usa Drunkard's Luck (2 PF, "
-                f"PF restantes: {monk.focus_points_current}): "
-                f"cancela desventaja en salvación de {ability.upper()}",
-            )
+            _log_line(ctx, f"{self.owner.name} usa Drunkard's Luck (2 PF, "
+                           f"PF restantes: {monk.focus_points_current}): "
+                           f"cancela desventaja en salvación de {ability.upper()}")
         elif "skill" in kwargs:
             skill = kwargs["skill"]
-            _log_line(
-                ctx,
-                f"{self.owner.name} usa Drunkard's Luck (2 PF, "
-                f"PF restantes: {monk.focus_points_current}): "
-                f"cancela desventaja en prueba de {skill}",
-            )
+            _log_line(ctx, f"{self.owner.name} usa Drunkard's Luck (2 PF, "
+                           f"PF restantes: {monk.focus_points_current}): "
+                           f"cancela desventaja en prueba de {skill}")
 
     # --- Intoxicated Frenzy (nivel 17): variante de Flurry ---
-    def get_flurry_variant(self, actor: Any, ctx: Any = None, rng: Any = None) -> dict | None:
+    def get_flurry_variant(self, actor: Any, ctx: Any = None,
+                           rng: Any = None) -> dict | None:
         """Punto de extensión: variantes de Flurry of Blows.
 
         Devuelve un dict con:
@@ -461,9 +438,8 @@ class DrunkenMasterFeatures(Trait):
         }
 
 
-def apply_drunken_master(
-    pj: Any, level: int | None = None, rng: Any = None
-) -> DrunkenMasterFeatures:
+def apply_drunken_master(pj: Any, level: int | None = None,
+                         rng: Any = None) -> DrunkenMasterFeatures:
     """Aplica Way of the Drunken Master a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -478,7 +454,8 @@ def apply_drunken_master(
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < BONUS_PROFICIENCIES_LEVEL:
         raise ValueError(
-            f"Drunken Master requiere nivel >= {BONUS_PROFICIENCIES_LEVEL}: llegó {lvl}."
+            f"Drunken Master requiere nivel >= {BONUS_PROFICIENCIES_LEVEL}: "
+            f"llegó {lvl}."
         )
     rasgo = DrunkenMasterFeatures(name="Drunken Master", level=lvl)
     rasgo.owner = pj
@@ -487,9 +464,10 @@ def apply_drunken_master(
     # Bonus Proficiencies (nivel 3): Performance
     if lvl >= BONUS_PROFICIENCIES_LEVEL:
         from .....core.skills import normalize_skill
-
         skill = normalize_skill("performance")
-        pj.skill_proficiencies = set(pj.skill_proficiencies or set()) | {skill}
+        pj.skill_proficiencies = (
+            set(pj.skill_proficiencies or set()) | {skill}
+        )
         # Suministros de cervecero: dato sin efecto (no hay modelo de herramientas)
 
     return rasgo

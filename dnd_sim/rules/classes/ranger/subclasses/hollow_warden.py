@@ -1,15 +1,11 @@
 """Hollow Warden (Ranger, Homebrew – Ravenloft/Horror Theme) – Subclase de guardián del vacío.
 
 Nivel 3: Hollow Magic (conjuros extra siempre preparados)
-# noqa: E501
 Nivel 3: Warden's Gaze (ventaja Percepción/Investigación, detecta invisibles/etéreos 30 ft)
-Nivel 3: Spectral Armor (CA = 13 + DES, resistencia necrótica, puede gastar slot para
-resistencia fuerza)
+Nivel 3: Spectral Armor (CA = 13 + DES, resistencia necrótica, puede gastar slot para resistencia fuerza)
 Nivel 7: Echoes of the Void (ataque extra hace daño necrótico, teletransporte 15 ft tras atacar)
-# noqa: E501
 Nivel 11: Hollow Stride (moverse a través criaturas/objetos, no provoca OA, daño a quien atraviesa)
-Nivel 15: Void Warden (aura 10 ft: enemigos desventaja salvaciones, aliados ventaja vs
-miedo/encanto)
+Nivel 15: Void Warden (aura 10 ft: enemigos desventaja salvaciones, aliados ventaja vs miedo/encanto)
 """
 
 from __future__ import annotations
@@ -17,9 +13,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.ranger import proficiency_bonus
-from .....core.enums import DamageType
+from .....core.randomness import pick
+from .....model.combatant import Combatant
+from .....model.attack import Attack
+from .....core.enums import AttackRange, DamageType
+from ....conditions import Condition
+from ..features import RangerFeatures
 from ....traits.base import Trait
+from .....core.classes.ranger import proficiency_bonus
+from .....model.actions import CombatAction, ActionType
+from .....core.abilities import Abilities
+
 
 #: Conjuros extra del Hollow Warden por nivel (siempre preparados, no cuentan contra límite)
 HOLLOW_WARDEN_SPELLS: dict[int, tuple[str, ...]] = {
@@ -100,7 +104,7 @@ class HollowWardenFeatures(Trait):
         return self._spectral_armor_active
 
     def activate_spectral_armor(self, use_force: bool = False) -> None:
-        """Activa Spectral Armor. Si use_force=True, gasta slot nivel 1+ para resistencia a fuerza."""  # noqa: E501
+        """Activa Spectral Armor. Si use_force=True, gasta slot nivel 1+ para resistencia a fuerza."""
         self._spectral_armor_active = True
         self._spectral_armor_force = use_force
 
@@ -136,11 +140,13 @@ class HollowWardenFeatures(Trait):
         """Verifica si Echoes of the Void puede usarse (una vez por turno)."""
         if self.level < 7:
             return False
-        return not self._echoes_used
+        if self._echoes_used:
+            return False
+        return True
 
     def on_attack_hit(self, ctx: Any = None, rng: Any = None) -> dict[str, Any] | None:
         """Hook: se llama cuando el Ranger impacta un ataque.
-
+        
         Si Echoes of the Void está disponible, añade daño necrótico y permite teletransporte.
         Devuelve dict con extra_damage y teleport_distance si se activó.
         """
@@ -149,13 +155,9 @@ class HollowWardenFeatures(Trait):
         self._echoes_used = True
         if ctx and hasattr(ctx, "log"):
             from .....core.log import log_line as _log_line
-
-            _log_line(
-                ctx,
-                f"  → {self.owner.name} usa Echoes of the Void (+1d6 necrótico, teletransporte 15 ft)",  # noqa: E501
-            )
+            _log_line(ctx, f"  → {self.owner.name} usa Echoes of the Void (+1d6 necrótico, teletransporte 15 ft)")
         return {
-            "extra_damage": "1d6",
+            "extra_damage": f"1d6",
             "damage_type": DamageType.NECROTIC,
             "teleport_distance": self.echoes_teleport_distance(),
         }
@@ -228,6 +230,5 @@ def apply_hollow_warden(pj: Any, level: int | None = None) -> HollowWardenFeatur
 
 
 # Registro en el registro de subclases de Ranger
-from . import register_ranger_subclass  # noqa: E402
-
+from . import register_ranger_subclass
 register_ranger_subclass("hollow_warden", apply_hollow_warden)

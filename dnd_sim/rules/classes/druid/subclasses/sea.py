@@ -7,22 +7,23 @@ Features por nivel:
 - 10: Oceanic Gift (comparte Sea's Gift con PB aliados)
 - 14: Gift of the Sea (resistencia cold/lightning/thunder)
 """
-
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from dnd_sim.core.classes import (
-    SEA_RESISTANCES,
     SEA_WRATH_DAMAGE,
+    SEA_SWIM_SPEED,
+    SEA_FLY_SPEED,
+    SEA_WATER_BREATHING,
+    SEA_RESISTANCES,
     spell_save_dc,
 )
 from dnd_sim.core.log import log_line as _log_line
-from dnd_sim.rules.classes.common import _encadenar_hook
 from dnd_sim.rules.spells import hechizo_soportado
 from dnd_sim.rules.spells.caster import PJSpellAction
-
+from dnd_sim.rules.classes.common import _encadenar_hook
 from ..features import DruidFeatures as _DruidFeatures
 
 
@@ -66,7 +67,6 @@ def _añadir_sea_spells(pj: Any, caster: Any, nivel: int) -> None:
             domain_indices.update(spells)
 
     from dnd_sim.data.class_spells import load_class_spell_list
-
     lista_clase = load_class_spell_list("druid", nivel_lanzador=nivel)
 
     for spell in lista_clase:
@@ -104,18 +104,10 @@ def apply_sea(pj, level: int | None = None, rng=None) -> SeaFeatures:
         domain.wrath_damage = SEA_WRATH_DAMAGE.get(trait.level, "1d6")
 
         from .actions import WrathOfTheSeaAction
-
         pj.actions.append(WrathOfTheSeaAction())
 
         # Hook: al impactar con ataque cuerpo a cuerpo en aura -> damage + push
-        def after_dealing_hit(
-            target: Any,
-            attacker: Any,
-            rango: Any,
-            ctx: Any = None,
-            atk: Any = None,
-            damage: int | None = None,
-        ) -> None:
+        def after_dealing_hit(target: Any, attacker: Any, rango: Any, ctx: Any = None, atk: Any = None, damage: int | None = None) -> None:
             if attacker is not domain.owner:
                 return
             if not domain.wrath_active:
@@ -125,8 +117,8 @@ def apply_sea(pj, level: int | None = None, rng=None) -> SeaFeatures:
                 return
             # Aplicar daño extra cold/thunder
             from dnd_sim.core.dice import roll_dice
-            from dnd_sim.core.enums import DamageType
             from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
+            from dnd_sim.core.enums import DamageType, parse_damage_type
 
             extra = roll_dice(domain.wrath_damage, ctx.rng)
             # Split cold/thunder 50/50
@@ -137,19 +129,10 @@ def apply_sea(pj, level: int | None = None, rng=None) -> SeaFeatures:
 
             # Push 15ft: Con save DC spell_save_dc
             from dnd_sim.rules.saves import saving_throw
-
-            save = saving_throw(
-                target,
-                "con",
-                spell_save_dc(domain.level, domain.owner.abilities.mod("wis")),
-                ctx.rng,
-                ctx=ctx,
-            )
+            save = saving_throw(target, "con", spell_save_dc(domain.level, domain.owner.abilities.mod("wis")), ctx.rng, ctx=ctx)
             if save != "success":
                 # Push 15ft away (dato sin posiciones: log only)
-                _log_line(
-                    ctx, f"  Wrath of the Sea push: {target.name} falla Con save, pushed 15ft"
-                )
+                _log_line(ctx, f"  Wrath of the Sea push: {target.name} falla Con save, pushed 15ft")
 
         domain.after_dealing_hit = after_dealing_hit
         _encadenar_hook(trait, domain, "after_dealing_hit")
@@ -158,26 +141,21 @@ def apply_sea(pj, level: int | None = None, rng=None) -> SeaFeatures:
     if trait.level >= 6:
         domain.seas_gift_active = False
         from .actions import SeasGiftAction
-
         pj.actions.append(SeasGiftAction())
 
     # Oceanic Gift (nivel 10): comparte Sea's Gift con PB aliados
     if trait.level >= 10:
         domain.oceanic_gift_active = False
         from .actions import OceanicGiftAction
-
         pj.actions.append(OceanicGiftAction())
 
     # Gift of the Sea (nivel 14): resistencia cold/lightning/thunder
     if trait.level >= 14:
         domain.gift_of_the_sea = True
         from .actions import GiftOfTheSeaAction
-
         pj.actions.append(GiftOfTheSeaAction())
 
-        def grant_resistances(
-            mods: Any, target: Any, damage_type: Any, source: Any = None, ctx: Any = None
-        ) -> None:
+        def grant_resistances(mods: Any, target: Any, damage_type: Any, source: Any = None, ctx: Any = None) -> None:
             if target is not domain.owner:
                 return
             if damage_type.value in SEA_RESISTANCES:

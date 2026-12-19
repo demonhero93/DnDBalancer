@@ -58,7 +58,6 @@ Decisiones de simulación documentadas:
   Surge, Indomitable...) se toman con ``core.randomness.pick`` uniforme
   y no consumen RNG cuando solo hay una opción.
 """
-
 from __future__ import annotations
 
 import random
@@ -86,11 +85,12 @@ from ....model.actions import (
     AttackEntry,
     MultiattackAction,
 )
+from ..common import asignar_maestrias
 from ...checks import CheckResult
 from ...saves import SaveResult, saving_throw
 from ...traits.base import Trait
 from ...usage import ActionUsage, UsageKind
-from ..common import _cobertura, _contexto, _de, _es_aliado_vivo, asignar_maestrias  # noqa: F401  (reexport)
+from ..common import _cobertura, _contexto, _de, _es_aliado_vivo  # noqa: F401  (reexport)
 
 #: RNG con semilla fija para elegir el Estilo de Combate cuando el
 #: llamante no pasa ``rng``: crea el personaje siempre igual (reproducible).
@@ -132,26 +132,32 @@ class FighterFeatures(Trait):
     estilo: str | None = None
     # Estilos adicionales (Additional Fighting Style, Champion 7):
     # vacío por defecto; los hooks consultan la propiedad ``estilos``.
-    estilos_extra: list[str] = field(default_factory=list, repr=False, compare=False)
+    estilos_extra: list[str] = field(default_factory=list, repr=False,
+                                     compare=False)
     # ¿Lleva escudo? (dato: el modelo no guarda equipo; quien construye
     # el PJ lo activa. Protection lo exige; Interception escudo o arma.)
     tiene_escudo: bool = False
     # Usos de Tomar Aliento (se crea en ``apply_fighter`` con la tabla).
-    second_wind_usage: ActionUsage | None = field(default=None, repr=False, compare=False)
+    second_wind_usage: ActionUsage | None = field(
+        default=None, repr=False, compare=False)
     # Usos de Oleada de Acción (nivel 2+; None en nivel 1).
-    action_surge_usage: ActionUsage | None = field(default=None, repr=False, compare=False)
+    action_surge_usage: ActionUsage | None = field(
+        default=None, repr=False, compare=False)
     # ¿Ya se usó Oleada en el turno actual? (máximo 1 por turno).
     surge_used_this_turn: bool = False
     # Usos de Indomitable (nivel 9+; None por debajo).
-    indomitable_usage: ActionUsage | None = field(default=None, repr=False, compare=False)
+    indomitable_usage: ActionUsage | None = field(
+        default=None, repr=False, compare=False)
     # Ataques Estudiados (13): nombre del objetivo → turno en que caduca.
-    ataques_estudiados: dict[str, int] = field(default_factory=dict, repr=False, compare=False)
+    ataques_estudiados: dict[str, int] = field(
+        default_factory=dict, repr=False, compare=False)
     # Contador de turnos propios (para la caducidad de la línea anterior).
     turno_guerrero: int = 0
     # Maestría con Armas (1): N armas elegidas (nombres); ``apply_fighter``
     # marca ``atk.mastery`` de cada ataque elegido con la propiedad de la
     # tabla. No es estado de combate: no se limpia en ``reset``.
-    maestrias: list[str] = field(default_factory=list, repr=False, compare=False)
+    maestrias: list[str] = field(
+        default_factory=list, repr=False, compare=False)
     # Dueño (para que ``reset`` pueda apagar los flags en el combatiente).
     owner: Any = field(default=None, repr=False, compare=False)
 
@@ -173,64 +179,46 @@ class FighterFeatures(Trait):
         # Ataques Estudiados: la marca vive hasta el fin del siguiente
         # turno propio (se marca en el turno N → caduca en N+2).
         self.turno_guerrero += 1
-        for nombre in [
-            n for n, caduca in self.ataques_estudiados.items() if caduca <= self.turno_guerrero
-        ]:
+        for nombre in [n for n, caduca in self.ataques_estudiados.items()
+                       if caduca <= self.turno_guerrero]:
             del self.ataques_estudiados[nombre]
 
     # --- Estilos de combate (1) ----------------------------------------------
-    def damage_dice_upgrades(
-        self, attacker: Any, atk: Any, rango: Any = None, ctx: Any = None, rng: Any = None
-    ) -> int:
+    def damage_dice_upgrades(self, attacker: Any, atk: Any,
+                             rango: Any = None, ctx: Any = None,
+                             rng: Any = None) -> int:
         """Great Weapon Fighting: los dados de 1 o 2 del golpe cuentan como 3.
 
         Solo armas con la propiedad ``two-handed`` a cuerpo a cuerpo: el
         motor no guarda si una arma ``versatile`` se empuña a dos manos,
         así que ese caso queda sin modelar (decisión documentada).
         """
-        if (
-            "Great Weapon Fighting" not in self.estilos
-            or attacker is not self.owner
-            or atk is None
-            or rango is not AttackRange.MELEE
-        ):
+        if ("Great Weapon Fighting" not in self.estilos
+                or attacker is not self.owner or atk is None
+                or rango is not AttackRange.MELEE):
             return 0
         props = set(getattr(atk, "properties", None) or set())
         if "two-handed" not in props:
             return 0
         return 3
 
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            *, crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Dueling (+2 cuerpo a cuerpo a una mano) y Thrown (+2 arrojadizo)."""
         if attacker is not self.owner or atk is None:
             return 0
         props = set(getattr(atk, "properties", None) or set())
         if "Thrown Weapon Fighting" in self.estilos and "thrown" in props:
             return 2
-        if "Dueling" in self.estilos and rango is AttackRange.MELEE and "two-handed" not in props:
+        if ("Dueling" in self.estilos and rango is AttackRange.MELEE
+                and "two-handed" not in props):
             return 2
         return 0
 
-    def grant_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
         """Protection (reacción): desventaja al atacante contra un aliado.
 
         Requiere escudo (dato ``tiene_escudo``), aliado vivo del
@@ -258,16 +246,14 @@ class FighterFeatures(Trait):
         if estado is not None:
             estado.reaction_used = True
         mods.disadvantage_sources.append("Protección")
-        _log_line(
-            ctx,
-            f"{getattr(owner, 'name', owner)} usa Protección "
-            f"contra {getattr(attacker, 'name', attacker)}",
-        )
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Protección "
+                       f"contra {getattr(attacker, 'name', attacker)}")
         return None
 
-    def reduce_damage_to_allies(
-        self, target: Any, amount: int, damage_type: Any = None, source: Any = None, ctx: Any = None
-    ) -> int | None:
+    def reduce_damage_to_allies(self, target: Any, amount: int,
+                                damage_type: Any = None,
+                                source: Any = None,
+                                ctx: Any = None) -> int | None:
         """Interception (reacción): reduce el daño a un aliado con 1d10+PB.
 
         Requiere escudo o arma en mano (dato ``tiene_escudo`` o ataques
@@ -283,9 +269,8 @@ class FighterFeatures(Trait):
             return None
         if not _es_aliado(owner, target):
             return None
-        if not (
-            self.tiene_escudo or getattr(owner, "attacks", None) or getattr(owner, "weapons", None)
-        ):
+        if not (self.tiene_escudo or getattr(owner, "attacks", None)
+                or getattr(owner, "weapons", None)):
             return None  # sin escudo ni arma no hay con qué interceptar
         estado = getattr(owner, "state", None)
         if estado is not None and getattr(estado, "reaction_used", False):
@@ -297,23 +282,21 @@ class FighterFeatures(Trait):
             return None
         if pick(rng, ("no", "si")) == "no":
             return None  # decisión aleatoria de gastar la reacción
-        reducido = min(int(amount), int(roll_dice("1d10", rng)) + proficiency_bonus(self.level))
+        reducido = min(int(amount),
+                       int(roll_dice("1d10", rng)) + proficiency_bonus(self.level))
         if reducido <= 0:
             return None
         if estado is not None:
             estado.reaction_used = True
-        _log_line(
-            ctx,
-            f"{getattr(owner, 'name', owner)} usa Intercepción: "
-            f"reduce {reducido} de daño a "
-            f"{getattr(target, 'name', target)}",
-        )
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} usa Intercepción: "
+                       f"reduce {reducido} de daño a "
+                       f"{getattr(target, 'name', target)}")
         return max(0, int(amount) - reducido)
 
     # --- Ataques Estudiados (13) ----------------------------------------------
-    def after_attack_roll(
-        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None,
+                          rng: Any = None) -> None:
         """Un fallo contra ``target`` da ventaja en el siguiente ataque."""
         if self.level < 13 or hit or attacker is not self.owner:
             return None
@@ -323,16 +306,9 @@ class FighterFeatures(Trait):
         self.ataques_estudiados[nombre] = self.turno_guerrero + 2
         return None
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Archery: +2 a distancia. Ataques Estudiados: ventaja marcada."""
         if attacker is not self.owner:
             return None
@@ -351,7 +327,8 @@ class FighterFeatures(Trait):
         return None
 
     # --- Indomitable (9) -----------------------------------------------------
-    def after_failed_save(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
+    def after_failed_save(self, target: Any, ability: str, result: Any,
+                          ctx: Any = None) -> Any:
         """Repite la salvación fallida con bonificador = nivel (usos 1/2/3).
 
         La tirada nueva SUSTITUYE a la original (patrón Fanatical Focus):
@@ -361,7 +338,8 @@ class FighterFeatures(Trait):
         """
         if self.level < 9 or target is not self.owner or result is None:
             return None
-        if self.indomitable_usage is None or not self.indomitable_usage.available:
+        if (self.indomitable_usage is None
+                or not self.indomitable_usage.available):
             return None
         if getattr(result, "auto_fail", False):
             return None  # el fallo automático no se repite
@@ -384,16 +362,14 @@ class FighterFeatures(Trait):
             success=total >= dc,
             mode=nuevo.mode,
         )
-        _log_line(
-            ctx,
-            f"{getattr(target, 'name', target)} repite la "
-            f"salvación {str(result.ability).upper()} con "
-            f"Indomitable ({total} vs CD {dc})",
-        )
+        _log_line(ctx, f"{getattr(target, 'name', target)} repite la "
+                       f"salvación {str(result.ability).upper()} con "
+                       f"Indomitable ({total} vs CD {dc})")
         return salida
 
     # --- Tactical Mind (2) ---------------------------------------------------
-    def after_failed_check(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
+    def after_failed_check(self, target: Any, ability: str, result: Any,
+                           ctx: Any = None) -> Any:
         """Tactical Mind: gasta un uso de Tomar Aliento para sumar +1d10.
 
         Solo pruebas de característica falladas (el hook no se dispara en
@@ -406,7 +382,8 @@ class FighterFeatures(Trait):
             return None
         if getattr(result, "success", False):
             return None
-        if self.second_wind_usage is None or not self.second_wind_usage.available:
+        if (self.second_wind_usage is None
+                or not self.second_wind_usage.available):
             return None
         rng = getattr(ctx, "rng", None) if ctx is not None else None
         if rng is None:
@@ -429,15 +406,11 @@ class FighterFeatures(Trait):
         nombre = getattr(target, "name", target)
         if salida.success:
             self.second_wind_usage.spend()
-            _log_line(
-                ctx,
-                f"{nombre} usa Tactical Mind y gasta un uso de "
-                f"Tomar Aliento (+{d10} → {total} vs CD {dc})",
-            )
+            _log_line(ctx, f"{nombre} usa Tactical Mind y gasta un uso de "
+                           f"Tomar Aliento (+{d10} → {total} vs CD {dc})")
         else:
-            _log_line(
-                ctx, f"{nombre} usa Tactical Mind (+{d10} → {total} vs CD {dc}): el uso no se gasta"
-            )
+            _log_line(ctx, f"{nombre} usa Tactical Mind (+{d10} → {total} "
+                           f"vs CD {dc}): el uso no se gasta")
         return salida
 
     # --- Tactical Master (9) -------------------------------------------------
@@ -473,22 +446,17 @@ class FighterFeatures(Trait):
 
 # --- Utilidades de acciones ---------------------------------------------------
 
-
 def _rasgo(actor: Any) -> FighterFeatures | None:
     return _de(actor, FighterFeatures)
 
 
 # --- Aplicación de la clase a un PJ ------------------------------------------
 
-
-def apply_fighter(
-    pj: Any,
-    skills: tuple[str, ...] = (),
-    level: int | None = None,
-    rng: random.Random | None = None,
-    fighting_style: str | None = None,
-    tiene_escudo: bool = False,
-) -> FighterFeatures:
+def apply_fighter(pj: Any, skills: tuple[str, ...] = (),
+                  level: int | None = None,
+                  rng: random.Random | None = None,
+                  fighting_style: str | None = None,
+                  tiene_escudo: bool = False) -> FighterFeatures:
     """Aplica la clase Fighter (Guerrero) a ``pj`` según su nivel.
 
     - Salvaciones: FUE y CON.
@@ -540,7 +508,8 @@ def apply_fighter(
                 f"Guerrero: opciones {sorted(FIGHTER_STYLES)}."
             )
     else:
-        estilo = pick(rng if rng is not None else _RNG_CREACION, FIGHTER_STYLES)
+        estilo = pick(rng if rng is not None else _RNG_CREACION,
+                      FIGHTER_STYLES)
 
     # Extra Attack (5/11/20): 2/3/4 golpes con la acción Atacar
     # (mismo patrón que el bárbaro: atributo extra_attacks si el PJ
@@ -551,42 +520,45 @@ def apply_fighter(
             pj.extra_attacks = max(int(pj.extra_attacks), golpes - 1)
         else:
             from ....model.actions import AttackAction
-
-            ataques = [
-                a for a in pj.attacks if not getattr(a, "only_in_multiattack", False)
-            ] or list(pj.attacks)
+            ataques = [a for a in pj.attacks
+                       if not getattr(a, "only_in_multiattack", False)] or list(pj.attacks)
             if ataques:
                 entradas = [
-                    AttackEntry(ataques[i % len(ataques)].name, count=1) for i in range(golpes)
+                    AttackEntry(ataques[i % len(ataques)].name, count=1)
+                    for i in range(golpes)
                 ]
                 multi = MultiattackAction([entradas])
-                restantes = [a for a in pj.actions if not isinstance(a, AttackAction)]
+                restantes = [a for a in pj.actions
+                             if not isinstance(a, AttackAction)]
                 restantes.append(multi)
                 pj.actions = restantes
 
-    trait = FighterFeatures(name="Guerrero", level=lvl, estilo=estilo, tiene_escudo=tiene_escudo)
+    trait = FighterFeatures(name="Guerrero", level=lvl, estilo=estilo,
+                            tiene_escudo=tiene_escudo)
     trait.owner = pj
     # Maestría con Armas (1): selección de N armas y marca de SU clave
     # de la tabla en el objeto Attack (mutación in-place: las acciones
     # guardan el mismo objeto). Pool de ``weapons`` o, si el PJ no los
     # usa, de sus ataques; sin ninguno, lista vacía.
     trait.maestrias = asignar_maestrias(
-        pj, rng if rng is not None else _RNG_CREACION, weapon_mastery_count(lvl)
-    )
+        pj, rng if rng is not None else _RNG_CREACION,
+        weapon_mastery_count(lvl))
     if estilo == "Defense":
         # Defense (+1 CA): el modelo no guarda armadura equipada, se da
         # por supuesta (mismo criterio que Battlerager con su armadura).
         pj.ac += 1
-    trait.second_wind_usage = ActionUsage(UsageKind.PER_DAY, uses_max=second_wind_uses(lvl))
+    trait.second_wind_usage = ActionUsage(
+        UsageKind.PER_DAY, uses_max=second_wind_uses(lvl))
     # Import diferido: actions.py importa este módulo en su nivel.
     from .actions import ActionSurgeAction, SecondWindAction
-
     acciones = [SecondWindAction()]
     if lvl >= 2:  # Oleada de Acción es del nivel 2.
-        trait.action_surge_usage = ActionUsage(UsageKind.PER_DAY, uses_max=action_surge_uses(lvl))
+        trait.action_surge_usage = ActionUsage(
+            UsageKind.PER_DAY, uses_max=action_surge_uses(lvl))
         acciones.append(ActionSurgeAction())
     if lvl >= 9:  # Indomitable es del nivel 9 (sin acción propia).
-        trait.indomitable_usage = ActionUsage(UsageKind.PER_DAY, uses_max=indomitable_uses(lvl))
+        trait.indomitable_usage = ActionUsage(
+            UsageKind.PER_DAY, uses_max=indomitable_uses(lvl))
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     pj.actions = list(pj.actions) + acciones
     return trait

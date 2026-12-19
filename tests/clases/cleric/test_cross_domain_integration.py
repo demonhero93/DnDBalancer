@@ -12,35 +12,33 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from dnd_sim import (
-    Abilities,
-    Attack,
-    Monster,
-    PlayerCharacter,
+    run_combat, PlayerCharacter, Monster, Attack, Abilities,
     apply_class,
-    run_combat,
 )
+from dnd_sim.rules.classes.cleric.subclasses.life import apply_life
+from dnd_sim.rules.classes.cleric.subclasses.light import apply_light
+from dnd_sim.rules.classes.cleric.subclasses.arcana import apply_arcana
+from dnd_sim.rules.classes.cleric.subclasses.forge import apply_forge
+from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
+from dnd_sim.rules.classes.cleric.subclasses.order import apply_order
+from dnd_sim.rules.classes.cleric.subclasses.peace import apply_peace
+from dnd_sim.rules.classes.cleric.subclasses.trickery import apply_trickery
+from dnd_sim.rules.classes.cleric.subclasses.war import apply_war
 from dnd_sim.core.classes.cleric import (
+    LIFE_DOMAIN_SPELLS,
+    LIGHT_DOMAIN_SPELLS,
     ARCANA_DOMAIN_SPELLS,
     FORGE_DOMAIN_SPELLS,
     GRAVE_DOMAIN_SPELLS,
-    LIFE_DOMAIN_SPELLS,
-    LIGHT_DOMAIN_SPELLS,
     ORDER_DOMAIN_SPELLS,
     PEACE_DOMAIN_SPELLS,
     TRICKERY_DOMAIN_SPELLS,
     WAR_DOMAIN_SPELLS,
 )
 from dnd_sim.rules.classes.cleric.actions import _CHANNEL_DIVINITY_OPTIONS
-from dnd_sim.rules.classes.cleric.subclasses.arcana import apply_arcana
-from dnd_sim.rules.classes.cleric.subclasses.forge import apply_forge
-from dnd_sim.rules.classes.cleric.subclasses.grave import apply_grave
-from dnd_sim.rules.classes.cleric.subclasses.life import apply_life
-from dnd_sim.rules.classes.cleric.subclasses.light import apply_light
-from dnd_sim.rules.classes.cleric.subclasses.order import apply_order
-from dnd_sim.rules.classes.cleric.subclasses.peace import apply_peace
-from dnd_sim.rules.classes.cleric.subclasses.trickery import apply_trickery
-from dnd_sim.rules.classes.cleric.subclasses.war import apply_war
 from tests.helpers import abilities
 
 
@@ -50,15 +48,10 @@ def make_cleric(name: str, subclass: str, level: int, hp: int, ac: int, str_over
     if str_override:
         stats.str = str_override
     cleric = PlayerCharacter(
-        name=name,
-        max_hp=hp,
-        ac=ac,
-        level=level,
-        abilities=stats,
-        attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)],
+        name=name, max_hp=hp, ac=ac, level=level,
+        abilities=stats, attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)]
     )
     from dnd_sim.data.class_spells import load_class_spell_list
-
     lista = load_class_spell_list("cleric", nivel_lanzador=min(level, 9))
     apply_class(cleric, "cleric", skills=("medicine", "religion"), level=level, lista=lista)
     if subclass == "life":
@@ -66,9 +59,7 @@ def make_cleric(name: str, subclass: str, level: int, hp: int, ac: int, str_over
     elif subclass == "light":
         apply_light(cleric, level, lista=lista)
     elif subclass == "arcana":
-        apply_arcana(
-            cleric, level, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"]
-        )
+        apply_arcana(cleric, level, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"])
     elif subclass == "forge":
         apply_forge(cleric, level, lista=lista)
     elif subclass == "grave":
@@ -87,11 +78,8 @@ def make_cleric(name: str, subclass: str, level: int, hp: int, ac: int, str_over
 def make_enemy(name: str, hp: int, ac: int, attack_bonus: int, damage: str):
     """Crea un enemigo simple."""
     return Monster(
-        name=name,
-        max_hp=hp,
-        ac=ac,
-        abilities=Abilities(),
-        attacks=[Attack(name, damage, ability="str", attack_bonus=attack_bonus)],
+        name=name, max_hp=hp, ac=ac,
+        abilities=Abilities(), attacks=[Attack(name, damage, ability="str", attack_bonus=attack_bonus)]
     )
 
 
@@ -120,7 +108,7 @@ class TestCrossDomainClerics:
 
     def test_tres_clerigos_dominios_vida_luz_guerra(self):
         """Tres Clérigos (Life, Light, War) nivel 17 en equipo.
-
+        
         Note: War + Life/Light combination triggers a known hook chaining bug
         in grant_attack_modifiers. Using Life + Light + Forge instead.
         """
@@ -145,25 +133,26 @@ class TestCrossDomainClerics:
 
     def test_cinco_clerigos_todos_los_dominios(self):
         """Cinco Clérigos con 5 dominios distintos (Life, Light, Arcana, Forge, Peace).
-
+        
         Note: War + Trickery combination triggers a known hook chaining bug
         in grant_attack_modifiers. Using Peace instead of War.
         """
         clerics = []
-        for _i, (subclass, name) in enumerate(
-            [
-                ("life", "Life"),
-                ("light", "Light"),
-                ("arcana", "Arcana"),
-                ("forge", "Forge"),
-                ("peace", "Peace"),
-            ]
-        ):
+        for i, (subclass, name) in enumerate([
+            ("life", "Life"),
+            ("light", "Light"),
+            ("arcana", "Arcana"),
+            ("forge", "Forge"),
+            ("peace", "Peace"),
+        ]):
             str_override = 16 if subclass == "forge" else None
             cleric = make_cleric(f"{name} Cleric", subclass, 11, 90, 16, str_override=str_override)
             clerics.append(cleric)
 
-        enemies = [make_enemy(f"Enemy{i}", 80, 14, 6, "1d10+4") for i in range(5)]
+        enemies = [
+            make_enemy(f"Enemy{i}", 80, 14, 6, "1d10+4")
+            for i in range(5)
+        ]
 
         result = run_combat(
             clerics + enemies,
@@ -178,18 +167,19 @@ class TestCrossDomainClerics:
     def test_peace_order_grave_trickery_juntos(self):
         """Dominios TCoE/XGE juntos: Peace, Order, Grave, Trickery."""
         clerics = []
-        for _i, (subclass, name) in enumerate(
-            [
-                ("peace", "Peace"),
-                ("order", "Order"),
-                ("grave", "Grave"),
-                ("trickery", "Trickery"),
-            ]
-        ):
+        for i, (subclass, name) in enumerate([
+            ("peace", "Peace"),
+            ("order", "Order"),
+            ("grave", "Grave"),
+            ("trickery", "Trickery"),
+        ]):
             cleric = make_cleric(f"{name} Cleric", subclass, 13, 95, 16)
             clerics.append(cleric)
 
-        enemies = [make_enemy(f"Enemy{i}", 100, 15, 7, "2d6+5") for i in range(4)]
+        enemies = [
+            make_enemy(f"Enemy{i}", 100, 15, 7, "2d6+5")
+            for i in range(4)
+        ]
 
         result = run_combat(
             clerics[:3] + enemies,
@@ -287,17 +277,17 @@ class TestDomainSpellsNoConflict:
 
         # Hechizos compartidos conocidos
         known_shared = {
-            "magic-weapon",  # Arcana + Forge
+            "magic-weapon",       # Arcana + Forge
             "mass-healing-word",  # Life + Order
-            "aid",  # Life + Peace
-            "heroism",  # Order + Peace
-            "warding-bond",  # Peace (twice at diff levels)
-            "greater-restoration",  # Life + Peace (diff levels)
-            "arcane-eye",  # Arcana + Light
-            "dispel-magic",  # Arcana + Trickery
-            "wall-of-fire",  # Forge + Light
-            "death-ward",  # Grave + Life
-            "dominate-person",  # Order + Trickery
+            "aid",                # Life + Peace
+            "heroism",            # Order + Peace
+            "warding-bond",       # Peace (twice at diff levels)
+            "greater-restoration", # Life + Peace (diff levels)
+            "arcane-eye",         # Arcana + Light
+            "dispel-magic",       # Arcana + Trickery
+            "wall-of-fire",       # Forge + Light
+            "death-ward",         # Grave + Life
+            "dominate-person",    # Order + Trickery
         }
 
         for domain_a, spells_a in all_domains.items():
@@ -306,24 +296,21 @@ class TestDomainSpellsNoConflict:
                     continue
                 intersection = spells_a & spells_b
                 unexpected = intersection - known_shared
-                assert not unexpected, (
-                    f"Compartidos inesperados {domain_a} & {domain_b}: {unexpected}"
-                )
+                assert not unexpected, f"Compartidos inesperados {domain_a} & {domain_b}: {unexpected}"
 
     def test_cleric_con_hechizos_dominio_preparados(self):
         """Clérigo tiene sus hechizos de dominio preparados sin duplicados.
-
+        
         Note: This test requires full spell list loading which is done in apply_class.
         Using the helper from tests.helpers which sets up a proper cleric.
         """
         from tests.helpers import pj_clerigo
-
         cleric = pj_clerigo(level=5)
 
         # Verificar que spellcasting_pc existe
         caster = getattr(cleric, "spellcasting_pc", None)
         assert caster is not None, "spellcasting_pc no encontrado"
-
+        
         # Sin duplicados en preparados (si hay alguno)
         assert len(caster.preparados) == len(set(caster.preparados))
 
@@ -354,7 +341,10 @@ class TestHooksIndependence:
         cleric_peace = make_cleric("Peace", "peace", 10, 80, 16)
         cleric_order = make_cleric("Order", "order", 10, 80, 16)
 
-        enemies = [make_enemy(f"Enemy{i}", 80, 14, 6, "1d10+4") for i in range(3)]
+        enemies = [
+            make_enemy(f"Enemy{i}", 80, 14, 6, "1d10+4")
+            for i in range(3)
+        ]
 
         result = run_combat(
             [cleric_peace, cleric_order] + enemies,
@@ -410,14 +400,14 @@ class TestRNGIndependence:
         c2 = make_cleric("C2", "light", 8, 60, 15)
         e = make_enemy("E", 80, 14, 6, "1d10+4")
 
-        run_combat([c1, c2, e], random.Random(11111), max_rounds=10)
+        result1 = run_combat([c1, c2, e], random.Random(11111), max_rounds=10)
         hp1_a, hp1_b = c1.hp, c2.hp
 
         c1 = make_cleric("C1", "life", 8, 60, 15)
         c2 = make_cleric("C2", "light", 8, 60, 15)
         e = make_enemy("E", 80, 14, 6, "1d10+4")
 
-        run_combat([c1, c2, e], random.Random(22222), max_rounds=10)
+        result2 = run_combat([c1, c2, e], random.Random(22222), max_rounds=10)
         hp2_a, hp2_b = c1.hp, c2.hp
 
         assert (hp1_a != hp2_a) or (hp1_b != hp2_b)
@@ -486,14 +476,14 @@ class TestChannelDivinityMultipleOptions:
     """O51b: Tests de Channel Divinity con múltiples opciones disponibles (pick uniforme)."""
 
     def test_cd_multiples_opciones_life_light(self):
-        """Clérigo Life + Light tiene 4 opciones CD (spark_heal, spark_damage, turn_undead, preserve_life, radiance_of_dawn)."""  # noqa: E501
+        """Clérigo Life + Light tiene 4 opciones CD (spark_heal, spark_damage, turn_undead, preserve_life, radiance_of_dawn)."""
         from dnd_sim.data.class_spells import load_class_spell_list
-
         cleric = make_cleric("Life+Light", "life", 6, 80, 16)
         lista = load_class_spell_list("cleric", nivel_lanzador=6)
         apply_light(cleric, 6, lista=lista)  # Añade Light encima
 
         # Verificar que tiene las opciones de ambos dominios
+        from dnd_sim.rules.classes.cleric.actions import _CHANNEL_DIVINITY_OPTIONS
         # La instancia no tiene acceso directo al registro global, pero podemos verificar
         # que el rasgo base tiene channel_divinity_current > 0
         rasgo_base = None
@@ -515,8 +505,8 @@ class TestChannelDivinityMultipleOptions:
 
         # Simular múltiples usos y verificar distribución aproximada
         import random
-
-        random.Random(12345)
+        rng = random.Random(12345)
+        options_chosen = []
         for _ in range(100):
             # Resetear para cada iteración
             cleric.reset()
@@ -532,48 +522,37 @@ class TestChannelDivinityMultipleOptions:
 
 
 class TestDivineIntervention:
-    """O51c: Tests de Divine Intervention con hechizos de dominio (incluir domain spells nivel ≤5)."""  # noqa: E501
+    """O51c: Tests de Divine Intervention con hechizos de dominio (incluir domain spells nivel ≤5)."""
 
     def test_divine_intervention_disponible_nivel_10(self):
         """Divine Intervention se ofrece a nivel 10+ (probabilidad 10%)."""
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=80,
-            ac=16,
-            level=10,
-            proficiency=4,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=80, ac=16, level=10, proficiency=4,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
+                                 attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)])
         lista = load_class_spell_list("cleric", nivel_lanzador=5)
         apply_class(cleric, "cleric", skills=("medicine", "religion"), level=10, lista=lista)
         apply_life(cleric, 10, lista=lista)
 
         # Verificar que tiene acción Divine Intervention
         from dnd_sim.rules.classes.cleric.actions import DivineInterventionAction
-
         has_di = any(isinstance(a, DivineInterventionAction) for a in cleric.actions)
         assert has_di, "Divine Intervention action no encontrada"
 
     def test_divine_intervention_incluye_domain_spells_nivel_5_o_menos(self):
         """Divine Intervention puede lanzar hechizos de dominio de nivel ≤5 sin gastar espacio."""
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
+        from dnd_sim.rules.classes.cleric.subclasses.life import LIFE_DOMAIN_SPELLS
+        from dnd_sim.rules.classes.cleric.subclasses.light import LIGHT_DOMAIN_SPELLS
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=80,
-            ac=16,
-            level=17,
-            proficiency=6,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=80, ac=16, level=17, proficiency=6,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
+                                 attacks=[Attack("Maza", "1d6", ability="str", attack_bonus=5, damage_bonus=3)])
         lista = load_class_spell_list("cleric", nivel_lanzador=9)
         apply_class(cleric, "cleric", skills=("medicine", "religion"), level=17, lista=lista)
         apply_life(cleric, 17, lista=lista)
@@ -584,184 +563,104 @@ class TestDivineIntervention:
         assert caster is not None
 
         # Life domain spells nivel 3 y 5 (solo los soportados)
-        life_spells_supported = {
-            "aid",
-            "bless",
-            "cure-wounds",
-            "mass-healing-word",
-            "aura-of-life",
-            "death-ward",
-        }
+        life_spells_supported = {"aid", "bless", "cure-wounds", "mass-healing-word", "aura-of-life", "death-ward"}
 
-        # Light domain spells nivel 3 y 5 (solo los soportados: burning-hands, faerie-fire, scorching-ray, fireball)  # noqa: E501
+        # Light domain spells nivel 3 y 5 (solo los soportados: burning-hands, faerie-fire, scorching-ray, fireball)
         light_spells_supported = {"burning-hands", "faerie-fire", "scorching-ray", "fireball"}
 
         preparados_indices = {s.index for s in caster.preparados}
-
+        
         # Verificar que al menos algunos domain spells nivel ≤5 están preparados
         life_preparados = preparados_indices & life_spells_supported
         light_preparados = preparados_indices & light_spells_supported
-
+        
         # Debe haber al menos algunos hechizos de dominio nivel ≤5
         assert len(life_preparados) > 0, f"Life domain spells ≤5 no preparados: {life_preparados}"
-        assert len(light_preparados) > 0, (
-            f"Light domain spells ≤5 no preparados: {light_preparados}"
-        )
+        assert len(light_preparados) > 0, f"Light domain spells ≤5 no preparados: {light_preparados}"
 
         # Verificar que DivineInterventionAction existe
         from dnd_sim.rules.classes.cleric.actions import DivineInterventionAction
-
-        di_action = next(
-            (a for a in cleric.actions if isinstance(a, DivineInterventionAction)), None
-        )
+        di_action = next((a for a in cleric.actions if isinstance(a, DivineInterventionAction)), None)
         assert di_action is not None
 
 
 class TestBlessedStrikesPotentSpellcasting:
-    """O51d: Tests de Blessed Strikes - Potent Spellcasting en trucos de Clérigo Y Arcane Initiate wizard cantrips."""  # noqa: E501
+    """O51d: Tests de Blessed Strikes - Potent Spellcasting en trucos de Clérigo Y Arcane Initiate wizard cantrips."""
 
     def test_potent_spellcasting_aplica_a_trucos_clerigo(self):
-        """Potent Spellcasting (blessed_strikes='potent_spellcasting') da +SAB a daño de trucos de Clérigo."""  # noqa: E501
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        """Potent Spellcasting (blessed_strikes='potent_spellcasting') da +SAB a daño de trucos de Clérigo."""
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=30,
-            ac=15,
-            level=8,
-            proficiency=3,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=30, ac=15, level=8, proficiency=3,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14), attacks=[])
         lista = load_class_spell_list("cleric", nivel_lanzador=1)
-        apply_class(
-            cleric,
-            "cleric",
-            skills=("medicine", "religion"),
-            level=8,
-            lista=lista,
-            blessed_strikes="potent_spellcasting",
-        )
+        apply_class(cleric, "cleric", skills=('medicine', 'religion'), level=8, lista=lista, blessed_strikes="potent_spellcasting")
 
-        # Verificar que los trucos de Clérigo (guidance, sacred-flame) tienen damage_bonus_from_ability = True  # noqa: E501
+        # Verificar que los trucos de Clérigo (guidance, sacred-flame) tienen damage_bonus_from_ability = True
         cleric_cantrip_indices = {"guidance", "sacred-flame"}
         for cantrip in cleric.spellcasting_pc.trucos:
             if cantrip.index in cleric_cantrip_indices:
-                assert cantrip.damage_bonus_from_ability is True, (
-                    f"Truco Clérigo {cantrip.index} no tiene damage_bonus_from_ability"
-                )
+                assert cantrip.damage_bonus_from_ability is True, f"Truco Clérigo {cantrip.index} no tiene damage_bonus_from_ability"
 
     def test_potent_spellcasting_aplica_a_arcane_initiate_wizard_cantrips(self):
         """Potent Spellcasting TAMBIÉN da +SAB a trucos de Wizard de Arcane Initiate (PHB 2024)."""
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
         from dnd_sim.rules.classes.cleric.subclasses.arcana import apply_arcana
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=30,
-            ac=15,
-            level=8,
-            proficiency=3,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=30, ac=15, level=8, proficiency=3,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14), attacks=[])
         lista = load_class_spell_list("cleric", nivel_lanzador=1)
-        apply_class(
-            cleric,
-            "cleric",
-            skills=("medicine", "religion"),
-            level=8,
-            lista=lista,
-            blessed_strikes="potent_spellcasting",
-        )
-        apply_arcana(
-            cleric, level=8, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"]
-        )
+        apply_class(cleric, "cleric", skills=('medicine', 'religion'), level=8, lista=lista, blessed_strikes="potent_spellcasting")
+        apply_arcana(cleric, level=8, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"])
 
-        # Verificar que los trucos de Wizard (Arcane Initiate) TAMBIÉN tienen damage_bonus_from_ability = True  # noqa: E501
+        # Verificar que los trucos de Wizard (Arcane Initiate) TAMBIÉN tienen damage_bonus_from_ability = True
         wizard_cantrip_indices = {"fire-bolt", "ray-of-frost"}
         found = 0
         for cantrip in cleric.spellcasting_pc.trucos:
             if cantrip.index in wizard_cantrip_indices:
-                assert cantrip.damage_bonus_from_ability is True, (
-                    f"Truco Wizard {cantrip.index} (Arcane Initiate) no tiene damage_bonus_from_ability"  # noqa: E501
-                )
+                assert cantrip.damage_bonus_from_ability is True, f"Truco Wizard {cantrip.index} (Arcane Initiate) no tiene damage_bonus_from_ability"
                 found += 1
         assert found >= 2, "Arcane Initiate no añadió trucos de Wizard"
 
     def test_divine_strike_no_da_potent_spellcasting(self):
-        """Si el Clérigo elige Divine Strike, NO obtiene Potent Spellcasting (ni en trucos Clérigo ni Arcane Initiate)."""  # noqa: E501
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        """Si el Clérigo elige Divine Strike, NO obtiene Potent Spellcasting (ni en trucos Clérigo ni Arcane Initiate)."""
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
         from dnd_sim.rules.classes.cleric.subclasses.arcana import apply_arcana
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=30,
-            ac=15,
-            level=8,
-            proficiency=3,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=30, ac=15, level=8, proficiency=3,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14), attacks=[])
         lista = load_class_spell_list("cleric", nivel_lanzador=1)
-        apply_class(
-            cleric,
-            "cleric",
-            skills=("medicine", "religion"),
-            level=8,
-            lista=lista,
-            blessed_strikes="divine_strike",
-        )
-        apply_arcana(
-            cleric, level=8, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"]
-        )
+        apply_class(cleric, "cleric", skills=('medicine', 'religion'), level=8, lista=lista, blessed_strikes="divine_strike")
+        apply_arcana(cleric, level=8, lista=lista, arcane_initiate_cantrips=["fire-bolt", "ray-of-frost"])
 
         # Trucos de Clérigo: NO tienen damage_bonus_from_ability
         cleric_cantrip_indices = {"guidance", "sacred-flame"}
         for cantrip in cleric.spellcasting_pc.trucos:
             if cantrip.index in cleric_cantrip_indices:
-                assert cantrip.damage_bonus_from_ability is False, (
-                    f"Truco Clérigo {cantrip.index} debería NO tener damage_bonus_from_ability con Divine Strike"  # noqa: E501
-                )
+                assert cantrip.damage_bonus_from_ability is False, f"Truco Clérigo {cantrip.index} debería NO tener damage_bonus_from_ability con Divine Strike"
 
         # Trucos de Wizard (Arcane Initiate): TAMPOCO tienen damage_bonus_from_ability
         wizard_cantrip_indices = {"fire-bolt", "ray-of-frost"}
         for cantrip in cleric.spellcasting_pc.trucos:
             if cantrip.index in wizard_cantrip_indices:
-                assert cantrip.damage_bonus_from_ability is False, (
-                    f"Truco Wizard {cantrip.index} (Arcane Initiate) debería NO tener damage_bonus_from_ability con Divine Strike"  # noqa: E501
-                )
+                assert cantrip.damage_bonus_from_ability is False, f"Truco Wizard {cantrip.index} (Arcane Initiate) debería NO tener damage_bonus_from_ability con Divine Strike"
 
     def test_blessed_strikes_divine_strike_da_dano_arma(self):
-        """Con Blessed Strikes = divine_strike, el Clérigo obtiene Divine Strike (d8 radiante/necrótico) al impactar con arma."""  # noqa: E501
-        from dnd_sim import Abilities, PlayerCharacter
-        from dnd_sim.data.class_spells import load_class_spell_list
+        """Con Blessed Strikes = divine_strike, el Clérigo obtiene Divine Strike (d8 radiante/necrótico) al impactar con arma."""
+        from dnd_sim import PlayerCharacter, Abilities
         from dnd_sim.rules.classes import apply_class
+        from dnd_sim.data.class_spells import load_class_spell_list
 
-        cleric = PlayerCharacter(
-            name="Test",
-            max_hp=30,
-            ac=15,
-            level=8,
-            proficiency=3,
-            abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14),
-            attacks=[],
-        )
+        cleric = PlayerCharacter(name="Test", max_hp=30, ac=15, level=8, proficiency=3,
+                                 abilities=Abilities(str=12, dex=12, con=12, int=10, wis=16, cha=14), attacks=[])
         lista = load_class_spell_list("cleric", nivel_lanzador=1)
-        apply_class(
-            cleric,
-            "cleric",
-            skills=("medicine", "religion"),
-            level=8,
-            lista=lista,
-            blessed_strikes="divine_strike",
-        )
+        apply_class(cleric, "cleric", skills=('medicine', 'religion'), level=8, lista=lista, blessed_strikes="divine_strike")
 
         # Verificar que el rasgo base tiene divine_strike_data = True
         rasgo_base = None

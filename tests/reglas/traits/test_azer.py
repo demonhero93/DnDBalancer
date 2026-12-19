@@ -1,4 +1,4 @@
-"""Heated Body (azer): daño de fuego a quien lo golpea cuerpo a cuerpo.
+﻿"""Heated Body (azer): daño de fuego a quien lo golpea cuerpo a cuerpo.
 
 El rasgo se parsea de ``special_abilities`` (el fixture 2024 ya no lo trae:
 se inyecta en el helper) y su
@@ -6,15 +6,14 @@ hook ``after_being_hit`` se dispara en :func:`dnd_sim.engine.combat.attack_roll`
 tras el daño, en cada impacto (aunque el daño sea 0 por inmunidad), porque
 el trigger de la ficha es el impacto, no el daño recibido.
 """
-
 import json
 import random
 from pathlib import Path
 
 from dnd_sim import Monster
-from dnd_sim.data.loader import load_monster
-from dnd_sim.engine.combat import attack_roll
 from dnd_sim.model.attack import Attack
+from dnd_sim.engine.combat import attack_roll
+from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.damage import DamageType
 from dnd_sim.rules.roll_modifiers import AttackRange
 from dnd_sim.rules.traits import HeatedBody
@@ -24,7 +23,6 @@ FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 # --- Utilidades ------------------------------------------------------------- #
 
-
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
 
@@ -32,40 +30,32 @@ def _datos(index: str) -> dict:
 def _azer(monkeypatch) -> Monster:
     data = _datos("azer")
     data["special_abilities"] = list(data.get("special_abilities") or []) + [
-        {
-            "name": "Heated Body",
-            "desc": (
-                "A creature that touches the azer or hits it with a melee "
-                "attack while within 5 ft. of it takes 5 (1d10) fire damage."
-            ),
-            "damage": [],
-        },
+        {"name": "Heated Body",
+         "desc": ("A creature that touches the azer or hits it with a melee "
+                  "attack while within 5 ft. of it takes 5 (1d10) fire damage."),
+         "damage": []},
     ]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("azer")
 
 
-from helpers import ctx_3 as _ctx  # noqa: E402
-from helpers import pj_con_espada as _pj  # noqa: E402
+from helpers import pj_con_espada as _pj
+
+
+from helpers import ctx_3 as _ctx
 
 
 def _ataque_melee() -> Attack:
-    return Attack(name="Espada", damage="1d8", ability="str", attack_bonus=5, damage_bonus=3)
+    return Attack(name="Espada", damage="1d8", ability="str",
+                  attack_bonus=5, damage_bonus=3)
 
 
 def _ataque_ranged() -> Attack:
-    return Attack(
-        name="Dardo",
-        damage="1d4",
-        ability="dex",
-        attack_bonus=6,
-        damage_bonus=2,
-        range_type=AttackRange.RANGED,
-    )
+    return Attack(name="Dardo", damage="1d4", ability="dex",
+                  attack_bonus=6, damage_bonus=2, range_type=AttackRange.RANGED)
 
 
 # --- Carga del rasgo -------------------------------------------------------- #
-
 
 def test_el_azer_carga_su_rasgo_heated_body(monkeypatch):
     azer = _azer(monkeypatch)
@@ -83,7 +73,6 @@ def test_heated_body_no_es_accion(monkeypatch):
 
 # --- El hook after_being_hit ------------------------------------------------ #
 
-
 def test_golpear_cuerpo_a_cuerpo_al_azer_quema_al_atacante(monkeypatch):
     azer = _azer(monkeypatch)
     pj = _pj()
@@ -91,7 +80,7 @@ def test_golpear_cuerpo_a_cuerpo_al_azer_quema_al_atacante(monkeypatch):
     hp_antes = pj.hp
     attack_roll(pj, azer, _ataque_melee(), random.Random(5), ctx.log, ctx=ctx)
     assert pj.hp < hp_antes, "el atacante debe recibir daño por el cuerpo ardiente"
-    assert any("cuerpo ardiente" in linea for linea in ctx.log)
+    assert any("cuerpo ardiente" in l for l in ctx.log)
 
 
 def test_el_daño_de_la_represalia_es_de_fuego(monkeypatch):
@@ -109,12 +98,11 @@ def test_ataque_a_distancia_no_dispara_la_represalia(monkeypatch):
     pj = _pj()
     ctx = _ctx(azer, [azer, pj])
     attack_roll(pj, azer, _ataque_ranged(), random.Random(5), ctx.log, ctx=ctx)
-    assert not any("cuerpo ardiente" in linea for linea in ctx.log)
+    assert not any("cuerpo ardiente" in l for l in ctx.log)
 
 
 def test_impacto_aunque_el_atacante_es_inmune_al_fuego(monkeypatch):
     import dnd_sim.rules.traits.defense as traits_mod
-
     azer = _azer(monkeypatch)
     azero_inmune = _pj()
     azero_inmune.immunities = {DamageType.FIRE}
@@ -126,15 +114,14 @@ def test_impacto_aunque_el_atacante_es_inmune_al_fuego(monkeypatch):
 
     monkeypatch.setattr(traits_mod, "inflict_damage", espia)
     ctx = _ctx(azer, [azer, azero_inmune])
-    attack_roll(azero_inmune, azer, _ataque_melee(), random.Random(5), ctx.log, ctx=ctx)
-    assert llamadas and llamadas[0][0] in ("fire", DamageType.FIRE), (
+    attack_roll(azero_inmune, azer, _ataque_melee(), random.Random(5),
+                ctx.log, ctx=ctx)
+    assert llamadas and llamadas[0][0] in ("fire", DamageType.FIRE), \
         "la represalia debe intentar daño de fuego aunque no surta efecto"
-    )
-    assert any("cuerpo ardiente" in linea for linea in ctx.log)
+    assert any("cuerpo ardiente" in l for l in ctx.log)
 
 
 # --- Repetición en cada impacto ---------------------------------------------- #
-
 
 def test_cada_impacto_dispara_su_propia_represalia(monkeypatch):
     azer = _azer(monkeypatch)
@@ -146,11 +133,10 @@ def test_cada_impacto_dispara_su_propia_represalia(monkeypatch):
     attack_roll(pj, azer, _ataque_melee(), random.Random(9), ctx.log, ctx=ctx)
     hp3 = pj.hp
     assert hp2 < hp1 and hp3 < hp2, "cada impacto debe quemar por separado"
-    assert sum("cuerpo ardiente" in linea for linea in ctx.log) == 2
+    assert sum("cuerpo ardiente" in l for l in ctx.log) == 2
 
 
 # --- Represalia vs resistencias del atacante -------------------------------- #
-
 
 def _rasgo(azer: Monster) -> HeatedBody:
     return next(t for t in azer.traits if isinstance(t, HeatedBody))
@@ -158,7 +144,6 @@ def _rasgo(azer: Monster) -> HeatedBody:
 
 def test_un_atacante_inmune_al_fuego_no_recibe_dano_de_la_represalia(monkeypatch):
     import dnd_sim.rules.traits.defense as traits_mod
-
     azer = _azer(monkeypatch)
     inmune = _pj()
     inmune.immunities = {DamageType.FIRE}
@@ -169,12 +154,11 @@ def test_un_atacante_inmune_al_fuego_no_recibe_dano_de_la_represalia(monkeypatch
     _rasgo(azer).after_being_hit(azer, inmune, AttackRange.MELEE, ctx=ctx)
 
     assert inmune.hp == hp_antes, "la inmunidad al fuego debe anular la quema"
-    assert any("cuerpo ardiente" in linea and "0 daño de fuego" in linea for linea in ctx.log)
+    assert any("cuerpo ardiente" in l and "0 daño de fuego" in l for l in ctx.log)
 
 
 def test_un_atacante_resistente_al_fuego_recibe_la_mitad(monkeypatch):
     import dnd_sim.rules.traits.defense as traits_mod
-
     azer = _azer(monkeypatch)
     resistente = _pj()
     resistente.resistances = {DamageType.FIRE}
@@ -185,12 +169,11 @@ def test_un_atacante_resistente_al_fuego_recibe_la_mitad(monkeypatch):
     _rasgo(azer).after_being_hit(azer, resistente, AttackRange.MELEE, ctx=ctx)
 
     assert resistente.hp == hp_antes - 4, "9 de fuego a un resistente: 4 PV"
-    assert any("cuerpo ardiente" in linea and "4 daño de fuego" in linea for linea in ctx.log)
+    assert any("cuerpo ardiente" in l and "4 daño de fuego" in l for l in ctx.log)
 
 
 def test_sin_resistencias_la_represalia_deja_el_dano_de_la_ficha(monkeypatch):
     import dnd_sim.rules.traits.defense as traits_mod
-
     azer = _azer(monkeypatch)
     pj = _pj()
     monkeypatch.setattr(traits_mod, "roll_dice", lambda expr, rng: 9)

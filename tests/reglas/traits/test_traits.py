@@ -1,40 +1,34 @@
-"""Rasgos especiales de monstruos: Blood Frenzy del sahuagin.
+﻿"""Rasgos especiales de monstruos: Blood Frenzy del sahuagin.
 
 Los rasgos se parsean de ``special_abilities`` (fixture real de la API) y se
 aplican en la única fuente del modo de tirada:
 :func:`dnd_sim.rules.roll_modifiers.attack_modifiers`.
 """
-
 import json
 import random
 from pathlib import Path
 
 import pytest
+
 from dnd_sim import Abilities, Monster
-from dnd_sim.core.dice import RollMode
+from dnd_sim.model.attack import Attack
+from dnd_sim.engine.combat import attack_roll, run_combat
+from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.rules.checks import ability_check
 from dnd_sim.data.loader import load_monster
 from dnd_sim.data.trait_parser import parse_traits
-from dnd_sim.engine.combat import attack_roll, run_combat
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.checks import ability_check
-from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.core.dice import RollMode
 from dnd_sim.rules.roll_modifiers import (
-    AttackRange,
-    attack_modifiers,
-    check_modifiers,
-    save_modifiers,
+    AttackRange, attack_modifiers, check_modifiers, save_modifiers
 )
 from dnd_sim.rules.saves import saving_throw
 from dnd_sim.rules.traits import HOOK_NAMES, BloodFrenzy, Trait, hooks
 from dnd_sim.rules.usage import begin_turn
-from helpers import ctx_5 as _ctx
-from helpers import pj_guerrero_sin_arma as _pj
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -46,23 +40,27 @@ def _sahuagin(monkeypatch) -> Monster:
     return load_monster("sahuagin")
 
 
+from helpers import ctx_5 as _ctx, pj_guerrero_sin_arma as _pj
+
+
 def _ataque_melee() -> Attack:
-    return Attack(name="Colmillo", damage="1d6", ability="str", attack_bonus=3, damage_bonus=1)
+    return Attack(name="Colmillo", damage="1d6", ability="str",
+                  attack_bonus=3, damage_bonus=1)
 
 
 def _sahuagin_con_rasgo(hp: int = 22) -> Monster:
-    return Monster(name="Sahuagin", max_hp=hp, ac=12, traits=[BloodFrenzy(name="Blood Frenzy")])
+    return Monster(name="Sahuagin", max_hp=hp, ac=12,
+                   traits=[BloodFrenzy(name="Blood Frenzy")])
 
 
 # --- Carga del rasgo -------------------------------------------------------- #
-
 
 def test_el_sahuagin_carga_su_rasgo_blood_frenzy(monkeypatch):
     sahuagin = _sahuagin(monkeypatch)
     assert [type(t).__name__ for t in sahuagin.traits] == ["BloodFrenzy"]
     rasgo = sahuagin.traits[0]
     assert rasgo.name == "Blood Frenzy"
-    assert "advantage" in rasgo.desc.lower()  # descripción de la API, de referencia
+    assert "advantage" in rasgo.desc.lower()   # descripción de la API, de referencia
     assert len(sahuagin.traits) == 1
 
 
@@ -74,18 +72,12 @@ def test_un_monstruo_sin_rasgos_modelables_no_tiene_traits(monkeypatch):
 
 def test_parse_traits_solo_registra_lo_modelable():
     lich = _datos("lich")
-    datos = dict(
-        lich,
-        special_abilities=[
-            *(lich.get("special_abilities") or []),
-            {
-                "name": "Turn Resistance",
-                "desc": (
-                    "The lich has advantage on saving throws against any effect that turns undead."
-                ),
-            },
-        ],
-    )
+    datos = dict(lich, special_abilities=[
+        *(lich.get("special_abilities") or []),
+        {"name": "Turn Resistance",
+         "desc": ("The lich has advantage on saving throws against any "
+                  "effect that turns undead.")},
+    ])
     assert [type(t).__name__ for t in parse_traits(datos)] == [
         "TurnResistance",
     ]
@@ -97,7 +89,6 @@ def test_parse_traits_ignora_entradas_malformadas():
 
 
 # --- Reglas de Blood Frenzy ------------------------------------------------- #
-
 
 def test_blood_frenzy_da_ventaja_contra_un_objetivo_herido():
     sahuagin = _sahuagin_con_rasgo()
@@ -111,8 +102,9 @@ def test_blood_frenzy_da_ventaja_contra_un_objetivo_herido():
 
 def test_blood_frenzy_no_aplica_a_un_objetivo_a_toda_vida():
     sahuagin = _sahuagin_con_rasgo()
-    a_toda_vida = _pj()  # hp == max_hp
-    mods = attack_modifiers(sahuagin, a_toda_vida, _ataque_melee(), AttackRange.MELEE)
+    a_toda_vida = _pj()                      # hp == max_hp
+    mods = attack_modifiers(sahuagin, a_toda_vida, _ataque_melee(),
+                            AttackRange.MELEE)
     assert mods.mode is RollMode.NORMAL
     assert mods.advantage_sources == []
 
@@ -129,7 +121,8 @@ def test_blood_frenzy_solo_es_en_ataques_cuerpo_a_cuerpo():
 def test_blood_frenzy_no_aplica_a_criaturas_sin_el_rasgo():
     herido = _pj()
     herido.hp = 17
-    mods = attack_modifiers(_pj(name="Sin rasgo"), herido, _ataque_melee(), AttackRange.MELEE)
+    mods = attack_modifiers(_pj(name="Sin rasgo"), herido, _ataque_melee(),
+                            AttackRange.MELEE)
     assert mods.mode is RollMode.NORMAL
     assert mods.advantage_sources == []
 
@@ -147,13 +140,13 @@ def test_blood_frenzy_se_anula_con_una_desventaja():
 
 # --- Integración con el motor ----------------------------------------------- #
 
-
 def test_blood_frenzy_aparece_en_el_log_del_ataque():
     sahuagin = _sahuagin_con_rasgo()
     objetivo = _pj(hp=30)
     objetivo.hp = 10
     log: list = []
-    attack_roll(sahuagin, objetivo, _ataque_melee(), random.Random(7), log=log, verbose=True)
+    attack_roll(sahuagin, objetivo, _ataque_melee(), random.Random(7),
+                log=log, verbose=True)
     assert log, "el ataque debe registrarse"
     assert any("ventaja" in linea for linea in log)
     assert any("Blood Frenzy" in linea for linea in log)
@@ -162,22 +155,22 @@ def test_blood_frenzy_aparece_en_el_log_del_ataque():
 def test_blood_frenzy_actua_durante_el_combate_completo(monkeypatch):
     sahuagin = _sahuagin(monkeypatch)
     objetivo = _pj(hp=100)
-    res = run_combat([objetivo, sahuagin], random.Random(3), verbose=True, max_rounds=8)
-    assert any("Blood Frenzy" in linea for linea in res.log), (
+    res = run_combat([objetivo, sahuagin], random.Random(3), verbose=True,
+                     max_rounds=8)
+    assert any("Blood Frenzy" in linea for linea in res.log), \
         "el sahuagin debe atacar con ventaja a un objetivo herido"
-    )
     assert objetivo.hp < 100, "el sahuagin debe llegar a herir al objetivo"
 
 
 # --- Despacho único de hooks (traits.hooks) --------------------------------- #
-
 
 def test_hooks_solo_devuelve_los_que_sobrescriben_el_hook():
     base = Trait(name="Base")
     assert hooks(None, "modify_attack_modifiers") == []
     assert hooks([], "modify_attack_modifiers") == []
     assert hooks([base], "modify_attack_modifiers") == []
-    activos = hooks([base, BloodFrenzy(name="Blood Frenzy")], "modify_attack_modifiers")
+    activos = hooks([base, BloodFrenzy(name="Blood Frenzy")],
+                    "modify_attack_modifiers")
     assert [type(t).__name__ for t in activos] == ["BloodFrenzy"]
 
 
@@ -195,13 +188,14 @@ def test_el_catalogo_cubre_hooks_que_los_rasgos_aun_no_usan():
 
 # --- Hooks nuevos: salvaciones, pruebas e inicio de turno ------------------- #
 
-
 class _RasgoDeSalvacion(Trait):
+
     def modify_save_modifiers(self, mods, target, ability, kind=None):
         mods.advantage_sources.append("rasgo de salvación")
 
 
 class _RasgoDePrueba(Trait):
+
     def modify_check_modifiers(self, mods, target, ability, skill=None):
         mods.advantage_sources.append("rasgo de prueba")
 
@@ -226,7 +220,8 @@ def test_el_tipo_de_efecto_kind_llega_a_los_rasgos():
     saving_throw(pj, "dex", 12, random.Random(1))
     saving_throw(pj, "dex", 12, random.Random(1), kind="turn")
     assert vistos == [None, "turn"]
-    assert saving_throw(_pj(), "wis", 12, random.Random(1), kind="turn").mode is RollMode.NORMAL
+    assert saving_throw(_pj(), "wis", 12, random.Random(1),
+                        kind="turn").mode is RollMode.NORMAL
 
 
 def test_el_hook_de_pruebas_alimenta_check_modifiers():
@@ -263,19 +258,17 @@ def test_on_turn_start_tambien_se_dispara_estando_incapacitado():
     apply_condition(pj, Condition.INCAPACITATED, ctx)
     begin_turn(pj, ctx)
     assert llamadas == [pj]
-    assert any("incapacitado" in log_line for log_line in ctx.log)
+    assert any("incapacitado" in l for l in ctx.log)
 
 
 # --- Ganchos de turno ajeno (on_any_turn_start / on_any_turn_end) ----------- #
 
-
 def _atacante() -> Monster:
     return Monster(
-        name="Orco",
-        max_hp=40,
-        ac=10,
+        name="Orco", max_hp=40, ac=10,
         abilities=Abilities(str=14, dex=12, con=14, int=8, wis=10, cha=8),
-        attacks=[Attack(name="Hacha", damage="1d8", ability="str", attack_bonus=3)],
+        attacks=[Attack(name="Hacha", damage="1d8", ability="str",
+                        attack_bonus=3)],
     )
 
 

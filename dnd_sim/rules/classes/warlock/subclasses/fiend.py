@@ -9,17 +9,18 @@ Rasgos por nivel:
 - Nivel 14: Hurl Through Hell. Daño extra 10d10 psíquico y destino
   intermedio (1/turno).
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
-from .....core.enums import DamageType, parse_damage_type
 from .....core.log import log_line as _log_line
+from .....core.dice import roll_dice
+from .....core.classes import warlock_slot_level
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.enums import DamageType, parse_damage_type
+from ...common import _de
+from ..features import WarlockFeatures, _rasgo, ELDRITCH_INVOCATIONS
 
 #: Niveles de activación de los rasgos.
 DARK_ONES_BLESSING_LEVEL = 1
@@ -64,10 +65,7 @@ class FiendFeatures(Trait):
         self.fiendish_resilience_used = False
         self.fiendish_resilience_active = False
         self.fiendish_resilience_type = None
-        _log_line(
-            ctx,
-            f"{self.owner.name} recupera Dark One's Own Luck y Fiendish Resilience (descanso corto)",  # noqa: E501
-        )
+        _log_line(ctx, f"{self.owner.name} recupera Dark One's Own Luck y Fiendish Resilience (descanso corto)")
 
     def on_long_rest(self, actor: Any, ctx: Any = None) -> None:
         """Limpia estados persistentes."""
@@ -102,9 +100,7 @@ class FiendFeatures(Trait):
             return rasgo.cha_mod + rasgo.level
         return 0
 
-    def on_reduced_to_zero_hp(
-        self, owner: Any, amount: int, damage_type: Any, source: Any, crit: bool, ctx: Any, rng: Any
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int, damage_type: Any, source: Any, crit: bool, ctx: Any, rng: Any) -> int | None:
         """Hook: Dark One's Blessing - PG temporales al matar."""
         if self.level < DARK_ONES_BLESSING_LEVEL:
             return None
@@ -113,6 +109,7 @@ class FiendFeatures(Trait):
             return None
         temp_hp = self.dark_ones_blessing_temp_hp()
         if temp_hp > 0:
+            from .....conditions import apply_condition, Condition
             owner.temp_hp = max(getattr(owner, "temp_hp", 0), temp_hp)
             _log_line(ctx, f"Dark One's Blessing: {owner.name} gana {temp_hp} PG temporales")
         return None
@@ -130,9 +127,7 @@ class FiendFeatures(Trait):
         _log_line(ctx, f"{actor.name} usa Dark One's Own Luck: +{dado.value}")
         return dado.value
 
-    def modify_check_modifiers(
-        self, mods: Any, target: Any, ability: str, skill: str | None = None
-    ) -> None:
+    def modify_check_modifiers(self, mods: Any, target: Any, ability: str, skill: str | None = None) -> None:
         """Dark One's Own Luck: añade 1d10 si se activó."""
         if self.dark_ones_own_luck_used:
             # El dado ya se tiró en activate_dark_ones_own_luck
@@ -141,9 +136,7 @@ class FiendFeatures(Trait):
         # En PHB: se decide usar la habilidad ANTES de tirar
         # En simulación: el jugador elige cuándo usarla
 
-    def modify_save_modifiers(
-        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
-    ) -> None:
+    def modify_save_modifiers(self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None) -> None:
         """Dark One's Own Luck: añade 1d10 a salvación si se activó."""
         pass  # Se maneja con uso explícito
 
@@ -151,9 +144,7 @@ class FiendFeatures(Trait):
     def fiendish_resilience_available(self) -> bool:
         return self.level >= FIENDISH_RESILIENCE_LEVEL and not self.fiendish_resilience_used
 
-    def activate_fiendish_resilience(
-        self, actor: Any, ctx: Any, rng: Any, damage_type: DamageType
-    ) -> bool:
+    def activate_fiendish_resilience(self, actor: Any, ctx: Any, rng: Any, damage_type: DamageType) -> bool:
         """Activa Fiendish Resilience: resistencia a un tipo de daño 1 min."""
         if not self.fiendish_resilience_available():
             return False
@@ -165,15 +156,10 @@ class FiendFeatures(Trait):
         self.fiendish_resilience_type = damage_type
         round_num = getattr(ctx, "round", 0)
         self.fiendish_resilience_end_round = round_num + 10  # 1 min = 10 rondas
-        _log_line(
-            ctx,
-            f"{actor.name} activa Fiendish Resilience: resistencia a {damage_type.value} (10 rondas)",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} activa Fiendish Resilience: resistencia a {damage_type.value} (10 rondas)")
         return True
 
-    def grant_damage_resistance(
-        self, target: Any, damage_type: Any, source: Any, ctx: Any = None
-    ) -> None:
+    def grant_damage_resistance(self, target: Any, damage_type: Any, source: Any, ctx: Any = None) -> None:
         """Fiendish Resilience: resistencia al tipo elegido."""
         if not self.fiendish_resilience_active:
             return
@@ -181,23 +167,16 @@ class FiendFeatures(Trait):
             return
         if damage_type == self.fiendish_resilience_type:
             # Aplicar resistencia (mitad daño)
+            from .....core.damage import apply_damage_modifiers
             # El hook modify_incoming_damage maneja esto
             pass
 
-    def modify_incoming_damage(
-        self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None
-    ) -> int | None:
+    def modify_incoming_damage(self, target: Any, amount: int, damage_type: Any, source: Any, ctx: Any = None) -> int | None:
         """Fiendish Resilience: mitad de daño del tipo elegido."""
-        if (
-            self.fiendish_resilience_active
-            and target is self.owner
-            and damage_type == self.fiendish_resilience_type
-        ):
-            _log_line(
-                ctx,
-                f"Fiendish Resilience: {target.name} resiste {damage_type.value} ({amount} -> {amount // 2})",  # noqa: E501
-            )
-            return amount // 2
+        if self.fiendish_resilience_active and target is self.owner:
+            if damage_type == self.fiendish_resilience_type:
+                _log_line(ctx, f"Fiendish Resilience: {target.name} resiste {damage_type.value} ({amount} -> {amount // 2})")
+                return amount // 2
         return None
 
     # --- Hurl Through Hell (nivel 14) ---
@@ -214,25 +193,22 @@ class FiendFeatures(Trait):
 
     def apply_hurl_through_hell(self, target: Any, ctx: Any, rng: Any) -> int:
         """Aplica daño psíquico 10d10 + banishment temporal."""
-        from dnd_sim.rules.conditions import Condition, apply_condition
-
+        from .....conditions import apply_condition, Condition
+        from .....core.enums import DamageType
         daño = roll_dice("10d10", rng)
         dt = parse_damage_type("psychic")
-        from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
-
+        from .....core.damage import apply_damage_modifiers, inflict_damage
         daño_final = apply_damage_modifiers(daño, dt, target, magical=True)
         inflict_damage(target, daño_final, dt, source=self.owner, ctx=ctx, rng=rng, magical=True)
         # Destino intermedio: Incapacitado 1 ronda
         apply_condition(target, Condition.INCAPACITATED, ctx, source=self.owner, duration_rounds=1)
-        _log_line(
-            ctx,
-            f"Hurl Through Hell: {target.name} recibe {daño_final} psíquico + Incapacitado 1 ronda",
-        )
+        _log_line(ctx, f"Hurl Through Hell: {target.name} recibe {daño_final} psíquico + Incapacitado 1 ronda")
         return daño_final
 
 
 def apply_fiend(pj, level=None, rng=None) -> FiendFeatures:
     """Aplica Fiend al PJ (requiere nivel >= 1)."""
+    from ..features import WarlockFeatures
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(1, min(20, int(lvl))) if lvl is not None else 1

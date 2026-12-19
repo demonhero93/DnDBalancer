@@ -1,4 +1,4 @@
-"""Reglas de arquitectura congeladas en un test.
+﻿"""Reglas de arquitectura congeladas en un test.
 
 Capas, de abajo arriba::
 
@@ -10,7 +10,6 @@ función o de ``if TYPE_CHECKING``) se excluyen porque su propósito es justo
 el contrario: sortear un ciclo de importación que la capa no puede romper
 por su cuenta. El detalle está en ``ARCHITECTURE.md``.
 """
-
 from __future__ import annotations
 
 import importlib.util
@@ -36,7 +35,7 @@ def _modulo_y_paquete(ruta: pathlib.Path) -> tuple[str, str]:
 
 def _capa(modulo: str) -> int:
     if modulo == "dnd_sim":
-        return 99  # fachada: puede importar todo
+        return 99                      # fachada: puede importar todo
     return CAPAS[modulo.split(".")[1]]
 
 
@@ -50,17 +49,19 @@ def test_las_capas_no_se_miran_hacia_arriba():
         for nodo in arbol.body:
             if not isinstance(nodo, ast.ImportFrom):
                 continue
-            destino = importlib.util.resolve_name("." * nodo.level + (nodo.module or ""), paquete)
+            destino = importlib.util.resolve_name(
+                "." * nodo.level + (nodo.module or ""), paquete)
             if not destino.startswith("dnd_sim"):
-                continue  # import externo (stdlib, terceros)
+                continue               # import externo (stdlib, terceros)
             if _capa(destino) <= _capa(modulo):
                 continue
             if (modulo, destino) in EXCEPCIONES:
                 continue
             violaciones.append(f"{modulo} -> {destino}")
 
-    assert not violaciones, "imports que miran hacia una capa superior:\n  " + "\n  ".join(
-        violaciones
+    assert not violaciones, (
+        "imports que miran hacia una capa superior:\n  "
+        + "\n  ".join(violaciones)
     )
 
 
@@ -74,7 +75,8 @@ def test_las_excepciones_siguen_existiendo():
         for nodo in arbol.body:
             if not isinstance(nodo, ast.ImportFrom):
                 continue
-            destino = importlib.util.resolve_name("." * nodo.level + (nodo.module or ""), paquete)
+            destino = importlib.util.resolve_name(
+                "." * nodo.level + (nodo.module or ""), paquete)
             if (modulo, destino) in EXCEPCIONES:
                 vistas.add((modulo, destino))
 
@@ -91,25 +93,19 @@ def test_los_paquetes_con_fachada_reexportan_su_api():
         ("dnd_sim.rules.traits", {"TRAIT_CLASSES", "Trait", "hooks"}),
         ("dnd_sim.rules.spells", {"Spell", "spell_action", "trigger_reaction"}),
         ("dnd_sim.engine.combat", {"attack_roll", "run_combat"}),
-        (
-            "dnd_sim.rules.classes",
-            {"CLASSES", "ClassDef", "SubclassDef", "apply_barbarian", "apply_class"},
-        ),
-        ("dnd_sim.rules.classes.barbarian", {"BarbarianFeatures", "RageAction", "apply_barbarian"}),
-        ("dnd_sim.rules.classes.fighter", {"FighterFeatures", "apply_fighter"}),
-        (
-            "dnd_sim.rules.classes.fighter.subclasses",
-            {
-                "ArcaneArcherFeatures",
-                "BattleMasterFeatures",
-                "apply_arcane_archer",
-                "apply_battle_master",
-            },
-        ),
-        (
-            "dnd_sim.rules.classes.barbarian.subclasses",
-            {"apply_ancestral_guardian", "apply_battlerager", "apply_berserker"},
-        ),
+        ("dnd_sim.rules.classes",
+         {"CLASSES", "ClassDef", "SubclassDef", "apply_barbarian",
+          "apply_class"}),
+        ("dnd_sim.rules.classes.barbarian",
+         {"BarbarianFeatures", "RageAction", "apply_barbarian"}),
+        ("dnd_sim.rules.classes.fighter",
+         {"FighterFeatures", "apply_fighter"}),
+        ("dnd_sim.rules.classes.fighter.subclasses",
+         {"ArcaneArcherFeatures", "BattleMasterFeatures",
+          "apply_arcane_archer", "apply_battle_master"}),
+        ("dnd_sim.rules.classes.barbarian.subclasses",
+         {"apply_ancestral_guardian", "apply_battlerager",
+          "apply_berserker"}),
     ):
         ruta = PAQUETE.joinpath(*nombre.split(".")[1:], "__init__.py")
         assert ruta.exists(), f"desapareció {ruta}"
@@ -118,7 +114,8 @@ def test_los_paquetes_con_fachada_reexportan_su_api():
         for nodo in arbol.body:
             if isinstance(nodo, ast.ImportFrom):
                 exportados.update(a.name for a in nodo.names)
-            elif isinstance(nodo, ast.Assign) and getattr(nodo.targets[0], "id", "") == "__all__":
+            elif (isinstance(nodo, ast.Assign)
+                  and getattr(nodo.targets[0], "id", "") == "__all__"):
                 exportados.update(e.value for e in nodo.value.elts)
         faltan = esperados - exportados
         assert not faltan, f"{nombre} ya no reexporta {sorted(faltan)}"

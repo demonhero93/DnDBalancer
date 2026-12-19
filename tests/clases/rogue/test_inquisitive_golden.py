@@ -1,23 +1,18 @@
 """Escenario dorado: subclase_rogue_inquisitive_17
-  # noqa: E501
-Nivel 17: Inquisitive con Ear for Deceit (insight 8+), Eye for Detail (bonus
-Perception/Investigation),
+
+Nivel 17: Inquisitive con Ear for Deceit (insight 8+), Eye for Detail (bonus Perception/Investigation),
 Insightful Fighting (bonus action, Wis vs Cha, Sneak Attack sin ventaja, 1 min),
 Steady Eye (ventaja Perception/Investigation si no movió > half speed),
 Unerring Eye (sense illusions, 1+WIS/day), Eye for Weakness (+3d6 Sneak vs marked).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -37,7 +32,7 @@ def _pj_inquisitive_17():
         attacks=[
             Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}),
             Attack("Arco corto", "1d6", "dex", "ranged", properties={"ammunition", "two_handed"}),
-        ],
+        ]
     )
     apply_class(pj, "rogue", "inquisitive", skills=("insight", "perception"), level=17)
     return pj

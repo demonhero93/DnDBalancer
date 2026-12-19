@@ -1,8 +1,8 @@
 """Alta y datos sin efecto de la subclase Phantom (TCE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_rogue
 from dnd_sim.core.classes.rogue import (
     tokens_of_the_departed_max,
@@ -14,6 +14,7 @@ from dnd_sim.rules.classes.rogue.subclasses import (
     PhantomFeatures,
     apply_phantom,
 )
+
 from helpers import RngExplota, pj_picaro
 
 

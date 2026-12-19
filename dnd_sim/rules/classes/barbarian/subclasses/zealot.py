@@ -56,14 +56,12 @@ Decisiones de simulación documentadas:
   criaturas» de la presencia no se modelan: se afecta a todos los
   aliados vivos en cobertura (# TODO).
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL, rage_damage
+from .....core.classes import MAX_LEVEL, MIN_LEVEL, rage_damage
 from .....core.dice import roll_dice
 from .....core.enums import DamageType
 from .....core.log import log_line as _log_line
@@ -72,17 +70,17 @@ from .....model.actions import ActionType, CombatAction
 from ....damage import inflict_damage
 from ....saves import SaveResult, saving_throw
 from ....usage import ActionUsage, UsageKind
+from .._util import _de, _furia_de
 from ...common import _cobertura, _es_aliado_vivo
+from ..features import BarbarianFeatures, _contexto
 from ...subclass_factory import (
     SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
     validate_base_trait,
     validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
 )
-from .._util import _de, _furia_de
-from ..features import BarbarianFeatures, _contexto
 
 #: Features de subclase por nivel (PHB 2024; nombres en inglés).
 ZEALOT_FEATURES: dict[int, tuple[str, ...]] = {
@@ -140,8 +138,7 @@ class ZealotFeatures(SubclassTrait):
     #: el trait para que ``Combatant.reset`` lo recupere cada combate.
     presence_usage: ActionUsage = field(
         default_factory=lambda: ActionUsage(UsageKind.PER_DAY, 1),
-        repr=False,
-        compare=False,
+        repr=False, compare=False,
     )
     #: ¿Está la Presencia ferviente activa hasta el próximo turno?
     presencia_activa: bool = field(default=False, repr=False, compare=False)
@@ -153,7 +150,8 @@ class ZealotFeatures(SubclassTrait):
     #: ¿Ya se pagó Revivification en esta forma?
     revivificada: bool = field(default=False, repr=False, compare=False)
     #: Resistencias concedidas por la forma (para revocar solo las nuestras).
-    _forma_concedidas: list = field(default_factory=list, repr=False, compare=False)
+    _forma_concedidas: list = field(default_factory=list, repr=False,
+                                    compare=False)
     owner: Any = field(default=None, repr=False, compare=False)
 
     @property
@@ -162,16 +160,9 @@ class ZealotFeatures(SubclassTrait):
         return bool(barb and barb.rage_active)
 
     # --- Divine Fury (3) -----------------------------------------------------
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """1d6 + level//2 en la primera criatura impactada del turno.
 
         Cuerpo a cuerpo o a distancia, sin exigir Ataque Temerario. El
@@ -197,20 +188,19 @@ class ZealotFeatures(SubclassTrait):
         self.divine_pagado = True
         tipo, txt = pick(rng, _DIVINE_TIPOS)
         total = int(roll_dice("1d6", rng)) + self.level // 2
-        inflict_damage(target, total, tipo, source=self.owner, ctx=ctx, magical=False)
-        _log_line(
-            ctx,
-            f"{getattr(self.owner, 'name', self.owner)} inflige "
-            f"daño divino ({txt}) a "
-            f"{getattr(target, 'name', target)}",
-        )
+        inflict_damage(target, total, tipo, source=self.owner, ctx=ctx,
+                       magical=False)
+        _log_line(ctx, f"{getattr(self.owner, 'name', self.owner)} inflige "
+                       f"daño divino ({txt}) a "
+                       f"{getattr(target, 'name', target)}")
         return 0
 
     # --- Warrior of the Gods (3) ---------------------------------------------
     # La curación vive en WarriorHealAction (abajo).
 
     # --- Fanatical Focus (6) --------------------------------------------------
-    def after_failed_save(self, target: Any, ability: str, result: Any, ctx: Any = None) -> Any:
+    def after_failed_save(self, target: Any, ability: str, result: Any,
+                          ctx: Any = None) -> Any:
         """Repite la salvación fallida con +rage_damage (una vez por Furia)."""
         if self.level < 6 or target is not self.owner or result is None:
             return None
@@ -237,25 +227,15 @@ class ZealotFeatures(SubclassTrait):
             success=total >= dc,
             mode=nuevo.mode,
         )
-        _log_line(
-            ctx,
-            f"{getattr(target, 'name', target)} repite la "
-            f"salvación {str(result.ability).upper()} con "
-            f"Fanatical Focus ({total} vs CD {dc})",
-        )
+        _log_line(ctx, f"{getattr(target, 'name', target)} repite la "
+                       f"salvación {str(result.ability).upper()} con "
+                       f"Fanatical Focus ({total} vs CD {dc})")
         return salida
 
     # --- Zealous Presence (10) ------------------------------------------------
-    def grant_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
         """Ventaja en los ATAQUES de los aliados mientras dure la Presencia."""
         if self.level < 10 or not self.presencia_activa or self.owner is None:
             return None
@@ -264,9 +244,9 @@ class ZealotFeatures(SubclassTrait):
         mods.advantage_sources.append("Presencia ferviente")
         return None
 
-    def grant_save_modifiers(
-        self, mods: Any, target: Any, ability: str, kind: str | None = None, ctx: Any = None
-    ) -> None:
+    def grant_save_modifiers(self, mods: Any, target: Any, ability: str,
+                             kind: str | None = None,
+                             ctx: Any = None) -> None:
         """Ventaja en las SALVACIONES de los aliados con la Presencia activa."""
         if self.level < 10 or not self.presencia_activa or self.owner is None:
             return None
@@ -291,52 +271,45 @@ class ZealotFeatures(SubclassTrait):
         self.forma_usada = True
         self.forma_activa = True
         self.revivificada = False
-        concedidos = [
-            t
-            for t in (DamageType.NECROTIC, DamageType.PSYCHIC, DamageType.RADIANT)
-            if t not in actor.resistances
-        ]
+        concedidos = [t for t in (DamageType.NECROTIC, DamageType.PSYCHIC,
+                                  DamageType.RADIANT)
+                      if t not in actor.resistances]
         self._forma_concedidas = concedidos
         actor.resistances.update(concedidos)
-        _log_line(ctx, f"{getattr(actor, 'name', actor)} asume la forma divina (Rage of the Gods)")
+        _log_line(ctx, f"{getattr(actor, 'name', actor)} asume la forma "
+                       f"divina (Rage of the Gods)")
 
     def _revocar_forma(self) -> None:
         """Revoca solo las resistencias que concedió la forma."""
         owner = self.owner
         if owner is not None and self._forma_concedidas:
-            with contextlib.suppress(Exception):
+            try:
                 owner.resistances.difference_update(self._forma_concedidas)
+            except Exception:
+                pass
         self._forma_concedidas = []
         self.forma_activa = False
 
-    def on_reduced_to_zero_hp(
-        self,
-        owner: Any,
-        amount: int,
-        damage_type: Any = None,
-        source: Any = None,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int,
+                              damage_type: Any = None, source: Any = None,
+                              crit: bool = False, ctx: Any = None,
+                              rng: Any = None) -> int | None:
         """Revivification: gasta un uso de Furia y queda con PG = nivel.
 
         Corre DESPUÉS de Furia Inaguantable (el trait de la clase va
         primero en ``traits``): si esa ya lo salvó, este hook no se
         llama. Automático (sin ``pick``) y UNA vez por forma.
         """
-        if self.level < 14 or owner is not self.owner or not self.forma_activa or self.revivificada:
+        if (self.level < 14 or owner is not self.owner
+                or not self.forma_activa or self.revivificada):
             return None
         furia = _furia_de(owner)
         if furia is None or furia.usage is None or not furia.usage.available:
             return None  # sin uso de Furia no se revive
         furia.usage.spend()
         self.revivificada = True
-        _log_line(
-            ctx,
-            f"{getattr(owner, 'name', owner)} gasta un uso de "
-            f"Furia (Revivification) y queda con {self.level} PG",
-        )
+        _log_line(ctx, f"{getattr(owner, 'name', owner)} gasta un uso de "
+                       f"Furia (Revivification) y queda con {self.level} PG")
         return int(self.level)
 
     # --- Ciclo de vida --------------------------------------------------------
@@ -405,10 +378,8 @@ class WarriorHealAction(CombatAction):
         hp = int(getattr(actor, "hp", 0) or 0)
         actor.hp = min(max_hp, hp + total)  # nunca por encima del máximo
         zeal.dados_restantes -= int(dados)
-        _log_line(
-            context,
-            f"{getattr(actor, 'name', actor)} se cura {total} PG con Guerrero de los Dioses",
-        )
+        _log_line(context, f"{getattr(actor, 'name', actor)} se cura {total} "
+                           f"PG con Guerrero de los Dioses")
 
 
 class ZealousPresenceAction(CombatAction):
@@ -437,15 +408,14 @@ class ZealousPresenceAction(CombatAction):
             return False
         if not getattr(actor, "alive", True):
             return False
-        if not any(
-            _es_aliado(actor, c, getattr(ctx, "rng", None))
-            for c in getattr(ctx, "combatants", None) or []
-        ):
+        if not any(_es_aliado(actor, c, getattr(ctx, "rng", None))
+                   for c in getattr(ctx, "combatants", None) or []):
             return False  # sin aliados no hay nada que grantar
         if zeal.presence_usage.available:
             return True
         furia = _furia_de(actor)
-        return bool(furia is not None and furia.usage is not None and furia.usage.available)
+        return bool(furia is not None and furia.usage is not None
+                    and furia.usage.available)
 
     def execute(self, context: Any) -> None:
         actor = getattr(context, "actor", None)
@@ -455,9 +425,8 @@ class ZealousPresenceAction(CombatAction):
         rng = getattr(context, "rng", None)
         if rng is None:
             return  # sin RNG no se paga nada
-        aliados = [
-            c for c in getattr(context, "combatants", None) or [] if _es_aliado(actor, c, rng)
-        ]
+        aliados = [c for c in getattr(context, "combatants", None) or []
+                   if _es_aliado(actor, c, rng)]
         if not aliados:
             return  # sin aliados no se paga el uso
         # Pago: gratis y de Furia compiten con ``pick``; la de Furia
@@ -467,7 +436,8 @@ class ZealousPresenceAction(CombatAction):
         if zeal.presence_usage.available:
             opciones.append("gratis")
         furia = _furia_de(actor)
-        if furia is not None and furia.usage is not None and furia.usage.available:
+        if (furia is not None and furia.usage is not None
+                and furia.usage.available):
             opciones.append("furia")
         if not opciones:
             return  # can_use ya lo impide: red de seguridad
@@ -478,12 +448,9 @@ class ZealousPresenceAction(CombatAction):
             furia.usage.spend()
             zeal.presence_usage.restore()
         zeal.presencia_activa = True
-        _log_line(
-            context,
-            f"{getattr(actor, 'name', actor)} usa "
-            f"Presencia ferviente sobre {len(aliados)} "
-            f"aliado(s)",
-        )
+        _log_line(context, f"{getattr(actor, 'name', actor)} usa "
+                           f"Presencia ferviente sobre {len(aliados)} "
+                           f"aliado(s)")
 
 
 def apply_zealot(pj: Any, level: int | None = None) -> ZealotFeatures:
@@ -494,22 +461,15 @@ def apply_zealot(pj: Any, level: int | None = None) -> ZealotFeatures:
     bonus de la subclase.
     """
     # Usar factory helper para el boilerplate común
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "Zealot", pj)
 
-    trait = create_subclass_trait(
-        ZealotFeatures, "Zealot", lvl, pj, dados_restantes=_reserva_dados(lvl)
-    )
+    trait = create_subclass_trait(ZealotFeatures, "Zealot", lvl, pj, dados_restantes=_reserva_dados(lvl))
     attach_trait(pj, trait)
     attach_actions(pj, WarriorHealAction(), ZealousPresenceAction())
     return trait
 
 
-__all__ = [
-    "ZEALOT_COVERAGE_PROBABILITY",
-    "ZEALOT_FEATURES",
-    "WarriorHealAction",
-    "ZealotFeatures",
-    "ZealousPresenceAction",
-    "apply_zealot",
-]
+__all__ = ["ZEALOT_COVERAGE_PROBABILITY", "ZEALOT_FEATURES",
+           "WarriorHealAction", "ZealotFeatures", "ZealousPresenceAction",
+           "apply_zealot"]

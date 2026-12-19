@@ -40,14 +40,12 @@ Decisiones de simulación documentadas:
   ``on_turn_start`` solo en el turno propio; además se ignoran
   reacciones (``ctx.is_reaction``) y ``ctx.actor`` ajeno.
 """
-
 from __future__ import annotations
 
-import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes import MIN_LEVEL, rage_damage
+from .....core.classes import MAX_LEVEL, MIN_LEVEL, rage_damage
 from .....core.dice import roll_dice
 from .....core.enums import AttackRange
 from .....core.log import log_line as _log_line
@@ -56,11 +54,11 @@ from ....conditions import Condition, EscapeCheck, apply_condition
 from ....saves import registrar_resistencia, saving_throw
 from ...subclass_factory import (
     SubclassTrait,
-    attach_actions,
-    attach_trait,
-    create_subclass_trait,
     validate_base_trait,
     validate_subclass_level,
+    create_subclass_trait,
+    attach_trait,
+    attach_actions,
 )
 from .._util import _de
 from ..features import BarbarianFeatures
@@ -116,8 +114,10 @@ def _cd_ataque(actor: Any, atk: Any) -> int:
     """CD de Topple: 8 + competencia + mod de la característica del ataque."""
     ability = str(getattr(atk, "ability", "str") or "str")
     mod = 0
-    with contextlib.suppress(Exception):
+    try:
         mod = actor.abilities.mod(ability)
+    except Exception:
+        pass
     return 8 + int(getattr(actor, "proficiency", 0) or 0) + int(mod)
 
 
@@ -177,29 +177,18 @@ class WorldTreeFeatures(SubclassTrait):
         )
 
     # --- Battering Roots (10): Topple al acertar -----------------------------
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Topple con armas Pesadas/Versátiles (solo turno propio).
 
         Devuelve siempre 0 (no añade daño): el efecto es la condición.
         El motor solo invoca este hook en el golpe; sin ``rng`` el rasgo
         se abstiene.
         """
-        if (
-            self.level < 10
-            or attacker is not self.owner
-            or target is None
-            or atk is None
-            or rango is not AttackRange.MELEE
-        ):
+        if (self.level < 10 or attacker is not self.owner
+                or target is None or atk is None
+                or rango is not AttackRange.MELEE):
             return 0
         props = set(getattr(atk, "properties", None) or set())
         if not props & {"heavy", "versatile"}:
@@ -220,16 +209,11 @@ class WorldTreeFeatures(SubclassTrait):
         registrar_resistencia(ctx, target, sr)
         if sr.success:
             return 0
-        apply_condition(
-            target,
-            Condition.PRONE,
-            ctx,
-            source=attacker,
-            escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-        )
-        _log_line(
-            ctx, f"{getattr(target, 'name', target)} cae derribado (Topple, Raíces Golpeadoras)"
-        )
+        apply_condition(target, Condition.PRONE, ctx, source=attacker,
+                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                           consumes_action=False))
+        _log_line(ctx, f"{getattr(target, 'name', target)} cae derribado "
+                       f"(Topple, Raíces Golpeadoras)")
         return 0
 
 
@@ -239,7 +223,7 @@ def apply_world_tree(pj: Any, level: int | None = None) -> WorldTreeFeatures:
     Exige que ``pj`` ya tenga :class:`BarbarianFeatures`
     (:func:`apply_barbarian`).
     """
-    validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
+    base_trait = validate_base_trait(pj, BarbarianFeatures, "bárbaro", "apply_barbarian")
     lvl = validate_subclass_level(level, 3, "World Tree", pj)
 
     trait = create_subclass_trait(WorldTreeFeatures, "World Tree", lvl, pj)
@@ -248,9 +232,5 @@ def apply_world_tree(pj: Any, level: int | None = None) -> WorldTreeFeatures:
     return trait
 
 
-__all__ = [
-    "WORLD_TREE_COVERAGE_PROBABILITY",
-    "WORLD_TREE_FEATURES",
-    "WorldTreeFeatures",
-    "apply_world_tree",
-]
+__all__ = ["WORLD_TREE_COVERAGE_PROBABILITY", "WORLD_TREE_FEATURES",
+           "WorldTreeFeatures", "apply_world_tree"]

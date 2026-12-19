@@ -1,20 +1,18 @@
 """Tests para la subclase Bladesinger (TCE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.rules.classes.wizard import (
     WizardFeatures,
     apply_wizard,
 )
 from dnd_sim.rules.classes.wizard.subclasses import (
-    BladesingerFeatures,
-    apply_bladesinger,
+    BladesingerFeatures, apply_bladesinger,
 )
-from tests.helpers import _firmas
-from tests.helpers import pj as make_pj
+from dnd_sim.data.class_spells import load_class_spell_list
+from tests.helpers import pj as make_pj, _firmas
 
 
 # Fixture compartida: lista de hechizos wizard
@@ -60,15 +58,13 @@ class TestBladesingerRegistration:
 
         apply_bladesinger(pj, level=5, lista=wizard_lista)
 
-        assert (
-            hasattr(base, "modify_incoming_damage")
-            or hasattr(base, "grant_ability_check_bonus")
-            or hasattr(base, "grant_save_advantage")
-            or hasattr(base, "grant_ac_modifiers")
-            or hasattr(base, "grant_save_bonus")
-            or hasattr(base, "after_spell_cast")
-            or hasattr(base, "after_dealing_hit")
-        )
+        assert hasattr(base, "modify_incoming_damage") or \
+               hasattr(base, "grant_ability_check_bonus") or \
+               hasattr(base, "grant_save_advantage") or \
+               hasattr(base, "grant_ac_modifiers") or \
+               hasattr(base, "grant_save_bonus") or \
+               hasattr(base, "after_spell_cast") or \
+               hasattr(base, "after_dealing_hit")
 
 
 class TestBladesinger:
@@ -147,10 +143,10 @@ class TestApplyClassBladesinger:
         """apply_class('wizard', 'bladesinger') == apply_wizard + apply_bladesinger."""
         a = make_pj()
         b = make_pj()
-        apply_class(
-            a, "wizard", "bladesinger", level=5, lista=wizard_lista, skills=("arcana", "history")
-        )
-        apply_wizard(b, level=5, lista=wizard_lista, skills=("arcana", "history"))
+        apply_class(a, "wizard", "bladesinger", level=5, lista=wizard_lista,
+                    skills=("arcana", "history"))
+        apply_wizard(b, level=5, lista=wizard_lista,
+                     skills=("arcana", "history"))
         apply_bladesinger(b, level=5, lista=wizard_lista)
 
         assert _firmas(a) == _firmas(b)

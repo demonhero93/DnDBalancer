@@ -7,17 +7,18 @@ Rasgos por nivel:
 - Nivel 10: Necrotic Husk
 - Nivel 14: Superior Dread
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
-from ....conditions import remove_condition
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
-from ..features import _añadir_hechizos_origen, _rasgo
+from ....conditions import Condition, apply_condition, remove_condition
+from ...common import _de, _es_aliado_vivo
+from ..features import WarlockFeatures, _rasgo, _añadir_hechizos_origen
 
 #: Niveles de activación de los rasgos.
 FORM_OF_DREAD_LEVEL = 3
@@ -66,6 +67,7 @@ class UndeadFeatures(Trait):
         """Recarga recursos en descanso largo."""
         if actor is not self.owner:
             return
+        from .....core.shared import proficiency_bonus
         # Form of Dread uses = CHA mod (mín 1)
         rasgo = _rasgo(self.owner)
         if rasgo:
@@ -73,10 +75,7 @@ class UndeadFeatures(Trait):
             self.form_of_dread_uses_current = self.form_of_dread_uses_max
         # Unholy Resuscitation se recarga en descanso largo o corto
         self.necrotic_husk_unholy_resuscitation_available = True
-        _log_line(
-            ctx,
-            f"{self.owner.name} recupera usos de Form of Dread y Unholy Resuscitation (descanso largo)",  # noqa: E501
-        )
+        _log_line(ctx, f"{self.owner.name} recupera usos de Form of Dread y Unholy Resuscitation (descanso largo)")
 
     def on_short_rest(self, actor: Any, ctx: Any = None) -> None:
         """Recarga Unholy Resuscitation en descanso corto."""
@@ -122,17 +121,13 @@ class UndeadFeatures(Trait):
         # Fearless Form: inmunidad a Frightened (se maneja via condition_immunities)
         if not hasattr(actor, "condition_immunities"):
             actor.condition_immunities = set()
-        from dnd_sim.core.enums import Condition
-
+        from ....core.enums import Condition
         actor.condition_immunities.add(Condition.FRIGHTENED)
         # Si ya estaba asustado, quitar la condición
         if actor.conditions.has(Condition.FRIGHTENED):
             remove_condition(actor, Condition.FRIGHTENED, ctx)
 
-        _log_line(
-            ctx,
-            f"{actor.name} activa Form of Dread: {temp_hp} PG temporales, inmunidad a Frightened, Frightful Avatar activo (1 min)",  # noqa: E501
-        )
+        _log_line(ctx, f"{actor.name} activa Form of Dread: {temp_hp} PG temporales, inmunidad a Frightened, Frightful Avatar activo (1 min)")
         return True
 
     # --- Frightful Avatar (parte de Form of Dread) ---
@@ -151,17 +146,12 @@ class UndeadFeatures(Trait):
 
         dc = rasgo.spell_save_dc
         # Salvación de Sabiduría
-        from dnd_sim.rules.saves import saving_throw
-
+        from ....rules.saves import saving_throw
         sr = saving_throw(target, "wis", dc, rng, ctx=ctx, magical=True)
         if not sr.success:
-            from dnd_sim.rules.conditions import Condition, apply_condition
-
+            from ....conditions import Condition, apply_condition
             apply_condition(target, Condition.FRIGHTENED, ctx, source=actor, duration_rounds=1)
-            _log_line(
-                ctx,
-                f"Frightful Avatar: {target.name} falla salvación SAB (CD {dc}) -> Frightened 1 ronda",  # noqa: E501
-            )
+            _log_line(ctx, f"Frightful Avatar: {target.name} falla salvación SAB (CD {dc}) -> Frightened 1 ronda")
             return True
         return False
 
@@ -177,17 +167,17 @@ class UndeadFeatures(Trait):
 
         # Dreaded Necrosis (nivel 6): dado extra de necrótico 1/turno con Form of Dread
         if self.level >= GRAVE_TOUCHED_LEVEL and self.form_of_dread_active:
-            # Verificar si el daño incluye necrótico (simplificado: asumimos que sí si el ataque es del warlock)  # noqa: E501
+            from .....core.enums import DamageType, parse_damage_type
+            # Verificar si el daño incluye necrótico (simplificado: asumimos que sí si el ataque es del warlock)
             # En implementación real, se verificaría el tipo de daño del ataque
             from .....core.dice import roll_dice
-
             extra = roll_dice("1d8", rng).value  # dado adicional
             _log_line(ctx, f"Dreaded Necrosis: {extra} daño necrótico extra a {target.name}")
 
     # --- Grave Touched (nivel 6) ---
     def grave_touched_arcane_necrosis(self, spell_damage_type: str) -> tuple[str, bool]:
         """Arcane Necrosis: ignora resistencia necrótica + cambia tipo a necrótico 1/turno.
-
+        
         Returns: (nuevo_tipo_daño, ignora_resistencia)
         """
         if self.level < GRAVE_TOUCHED_LEVEL:
@@ -207,9 +197,7 @@ class UndeadFeatures(Trait):
             return False, False
         return True, self.form_of_dread_active  # (resistencia, inmunidad)
 
-    def on_reduced_to_zero_hp(
-        self, owner: Any, amount: int, damage_type: Any, source: Any, crit: bool, ctx: Any, rng: Any
-    ) -> int | None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: int, damage_type: Any, source: Any, crit: bool, ctx: Any, rng: Any) -> int | None:
         """Unholy Resuscitation (nivel 10): al llegar a 0 PG sin morir."""
         if self.level < NECROTIC_HUSK_LEVEL:
             return None
@@ -224,13 +212,11 @@ class UndeadFeatures(Trait):
         cha_mod = rasgo.cha_mod if rasgo else 0
         dmg = roll_dice("2d10", rng).value + cha_mod
 
-        from dnd_sim.core.enums import DamageType
-
+        from ....core.enums import DamageType
         dt = DamageType.NECROTIC
 
         # Salvación de CON CD del warlock para cada criatura a 30 ft
-        from dnd_sim.rules.saves import saving_throw
-
+        from ....rules.saves import saving_throw
         dc = rasgo.spell_save_dc if rasgo else 10
 
         # En simulación sin posiciones: todos los combatientes a 30 ft = todos
@@ -241,8 +227,7 @@ class UndeadFeatures(Trait):
                 continue
             sr = saving_throw(c, "con", dc, rng, ctx=ctx, magical=True)
             final_dmg = dmg if not sr.success else dmg // 2
-            from dnd_sim.rules.damage import apply_damage_modifiers, inflict_damage
-
+            from ....core.damage import apply_damage_modifiers, inflict_damage
             final = apply_damage_modifiers(final_dmg, dt, c, magical=True)
             inflict_damage(c, final, dt, source=owner, ctx=ctx, rng=rng, magical=True)
 
@@ -267,7 +252,7 @@ class UndeadFeatures(Trait):
         return True, True, True  # fly = speed, hover = True, phase = True
 
     def superior_dread_profane_casting(self, spell_school: str) -> bool:
-        """Profane Casting: conjuración/necromancia sin componentes V/S/M (excepto costosos/consumidos)."""  # noqa: E501
+        """Profane Casting: conjuración/necromancia sin componentes V/S/M (excepto costosos/consumidos)."""
         if not self.superior_dread_active_check():
             return False
         return spell_school.lower() in ("conjuration", "necromancy")
@@ -290,6 +275,8 @@ def _build_undead_expanded_spells(level: int) -> list[str]:
 
 def apply_undead(pj, level=None, rng=None) -> UndeadFeatures:
     """Aplica Undead al PJ (requiere nivel >= 3)."""
+    from ..features import WarlockFeatures, _añadir_hechizos_origen
+    from .....core.shared import proficiency_bonus
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -302,6 +289,7 @@ def apply_undead(pj, level=None, rng=None) -> UndeadFeatures:
     trait.owner = pj
 
     # Form of Dread (nivel 3): usos = mod CHA (mín 1)
+    from .....core.shared import proficiency_bonus
     rasgo = _rasgo(pj)
     if rasgo:
         trait.form_of_dread_uses_max = max(1, rasgo.cha_mod)
@@ -314,16 +302,13 @@ def apply_undead(pj, level=None, rng=None) -> UndeadFeatures:
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("warlock")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, expanded_spells)
 
     # Undead Endurance (nivel 6): inmunidad a sueño mágico
     if lvl >= GRAVE_TOUCHED_LEVEL:
         pj.immune_to_magical_sleep = True
-        _log_line(
-            None, f"{pj.name} gana Undead Endurance: inmune a sueño mágico, no necesita dormir"
-        )
+        _log_line(None, f"{pj.name} gana Undead Endurance: inmune a sueño mágico, no necesita dormir")
 
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     return trait

@@ -7,18 +7,19 @@ Rasgos:
 - Nivel 14: Shadow Walk: Bonus action, teleport 120ft en dim light/darkness
 - Nivel 18: Umbral Form: Resistencia daño, move through creatures, gasta 6 pts/turno
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .....core.classes.sorcerer import SHADOW_MAGIC_SPELLS
-from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
+from .....core.randomness import pick
+from .....core.dice import roll_dice
 from ....traits.base import Trait
+from ....conditions import Condition, apply_condition
 from ...common import _de
 from ..features import SorcererFeatures, _añadir_hechizos_origen
+from .....core.classes.sorcerer import SHADOW_MAGIC_SPELLS
 
 
 @dataclass
@@ -132,8 +133,7 @@ class ShadowMagicFeatures(Trait):
         rasgo = _de(actor, SorcererFeatures)
         if not rasgo or not self.hound_active or not self.hound_target:
             return {}
-        from dnd_sim.core.shared import proficiency_bonus
-
+        from ....core.shared import proficiency_bonus
         attack_bonus = proficiency_bonus(rasgo.level) + rasgo.casting_mod
         damage = roll_dice("1d6", rng) + rasgo.casting_mod
         return {"attack_bonus": attack_bonus, "damage": damage, "damage_type": "psychic"}
@@ -159,28 +159,14 @@ class ShadowMagicFeatures(Trait):
             round_num = getattr(ctx, "round", 0)
             self.umbral_form_active = True
             self.umbral_form_ends = round_num + 1
-            _log_line(
-                ctx,
-                f"{actor.name} activa Umbral Form: resistencias, move through creatures (1 ronda)",
-            )
+            _log_line(ctx, f"{actor.name} activa Umbral Form: resistencias, move through creatures (1 ronda)")
             return True
         return False
 
     def umbral_form_resistances(self) -> list[str]:
         """Resistencias en Umbral Form."""
         if self.umbral_form_active:
-            return [
-                "acid",
-                "cold",
-                "fire",
-                "lightning",
-                "thunder",
-                "force",
-                "necrotic",
-                "poison",
-                "psychic",
-                "radiant",
-            ]
+            return ["acid", "cold", "fire", "lightning", "thunder", "force", "necrotic", "poison", "psychic", "radiant"]
         return []
 
     def umbral_form_move_through(self) -> bool:
@@ -196,7 +182,7 @@ def _rasgo(actor: Any) -> ShadowMagicFeatures | None:
 
 def apply_shadow_magic(pj, level=None, rng=None, origin_spells=()) -> ShadowMagicFeatures:
     """Aplica Shadow Magic al PJ (requiere nivel >= 3)."""
-    from ..features import SorcererFeatures
+    from ..features import SorcererFeatures, _añadir_hechizos_origen
 
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = max(3, min(20, int(lvl))) if lvl is not None else 3
@@ -223,7 +209,6 @@ def apply_shadow_magic(pj, level=None, rng=None, origin_spells=()) -> ShadowMagi
     caster = getattr(pj, "spellcasting_pc", None)
     if caster:
         from dnd_sim.data.class_spells import load_class_spell_list
-
         spell_list = load_class_spell_list("sorcerer")
         _añadir_hechizos_origen(pj, caster, lvl, spell_list, trait.bonus_spells)
 

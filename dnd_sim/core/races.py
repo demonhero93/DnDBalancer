@@ -8,7 +8,6 @@ Regla 5e: la raza aporta competencias de habilidad (fijas o a elegir) y
 hechizos/cantrips que el personaje aprende (p. ej. el linaje del elfo).
 Las salvaciones salen solo de la clase.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass

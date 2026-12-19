@@ -1,19 +1,18 @@
 """Tests para College of Eloquence (PHB 2024 / TCE 2021)."""
-
 from __future__ import annotations
 
 import pytest
-from dnd_sim import Attack, PlayerCharacter
+
+from dnd_sim import PlayerCharacter, Attack
 from dnd_sim.model.combatant import CombatantType
+from dnd_sim.rules.conditions import ConditionTracker
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.eloquence import apply_eloquence
-from dnd_sim.rules.conditions import ConditionTracker
 from tests.helpers import abilities
 
 
 class _RNG:
     """RNG determinístico para tests."""
-
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -35,14 +34,9 @@ class _RNG:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Eloquence."""
     pj = PlayerCharacter(
-        name="TestBard",
-        max_hp=30,
-        ac=13,
-        level=level,
-        proficiency=2,
+        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
-    )
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
     apply_bard(pj, level=level)
     apply_eloquence(pj, level=level, rng=rng)
     return pj
@@ -74,7 +68,6 @@ def test_silver_tongue_reroll():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -83,7 +76,6 @@ def test_silver_tongue_reroll():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -106,7 +98,6 @@ def test_silver_tongue_reroll_50_percent():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -115,7 +106,6 @@ def test_silver_tongue_reroll_50_percent():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -136,14 +126,14 @@ def test_silver_tongue_reroll_not_persuasion_deception():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
+    rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
+            rasgo_base = t
             break
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -164,7 +154,6 @@ def test_unsettling_words_penalty():
     assert trait.unsettling_words
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -180,7 +169,6 @@ def test_unsettling_words_penalty():
 
     class Ctx:
         combatants = [pj, enemy]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -201,7 +189,6 @@ def test_unsettling_words_50_percent():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -217,7 +204,6 @@ def test_unsettling_words_50_percent():
 
     class Ctx:
         combatants = [pj, enemy]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -250,7 +236,6 @@ def test_unfailing_inspiration_check():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -259,7 +244,6 @@ def test_unfailing_inspiration_check():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -281,7 +265,6 @@ def test_unfailing_inspiration_max_cap():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -289,19 +272,17 @@ def test_unfailing_inspiration_max_cap():
             break
 
     rasgo_base.bardic_inspiration_current = rasgo_base.bardic_inspiration_max
+    initial = rasgo_base.bardic_inspiration_current
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
     ctx = Ctx()
     result = trait.unfailing_inspiration_check(pj, 10, "attack", ctx, _RNG([1]))
     assert result is True
-    assert (
-        rasgo_base.bardic_inspiration_current == rasgo_base.bardic_inspiration_max
-    )  # No supera max
+    assert rasgo_base.bardic_inspiration_current == rasgo_base.bardic_inspiration_max  # No supera max
 
 
 def test_infectious_inspiration_level_14():
@@ -316,7 +297,6 @@ def test_infectious_inspiration_level_14():
     assert trait.infectious_inspiration
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -340,7 +320,6 @@ def test_infectious_inspiration_level_14():
 
     class Ctx:
         combatants = [pj, target, recipient]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -365,9 +344,10 @@ def test_infectious_inspiration_once_per_turn():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
+    rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
+            rasgo_base = t
             break
 
     class Ally:
@@ -385,7 +365,6 @@ def test_infectious_inspiration_once_per_turn():
 
     class Ctx:
         combatants = [pj, target, recipient]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -408,7 +387,6 @@ def test_on_turn_start_resets_infectious():
             break
 
     trait._infectious_used_this_turn = True
-
     class Ctx:
         def log(self, *args, **kwargs):
             pass

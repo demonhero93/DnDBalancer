@@ -9,7 +9,6 @@ Cada línea: ruta · nº líneas · primera frase del docstring · hasta 6
 nombres públicos (`def`/`class` sin guion bajo a nivel de módulo).
 Se conserva como parte de la verificación habitual.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -41,11 +40,9 @@ def _nombres_publicos(arbol: ast.Module) -> list[str]:
                 nombres.append(nodo.name)
         elif isinstance(nodo, ast.Assign):
             for objetivo in nodo.targets:
-                if (
-                    isinstance(objetivo, ast.Name)
-                    and not objetivo.id.startswith("_")
-                    and objetivo.id.isupper()
-                ):
+                if (isinstance(objetivo, ast.Name)
+                        and not objetivo.id.startswith("_")
+                        and objetivo.id.isupper()):
                     nombres.append(objetivo.id)
     return nombres[:MAX_NOMBRES]
 
@@ -60,19 +57,21 @@ def generar() -> str:
         "",
     ]
     rutas = sorted(
-        p for p in PAQUETE.rglob("*.py") if "__pycache__" not in p.parts and p.name != "__init__.py"
+        p for p in PAQUETE.rglob("*.py")
+        if "__pycache__" not in p.parts and p.name != "__init__.py"
     )
     # Los __init__ de fachada importan aparte al final.
-    inits = sorted(p for p in PAQUETE.rglob("__init__.py") if "__pycache__" not in p.parts)
+    inits = sorted(
+        p for p in PAQUETE.rglob("__init__.py")
+        if "__pycache__" not in p.parts
+    )
     for ruta in [*rutas, *inits]:
         texto = ruta.read_text(encoding="utf-8")
         try:
             arbol = ast.parse(texto)
         except SyntaxError:
-            lineas.append(
-                f"- {ruta.relative_to(RAIZ).as_posix()} · "
-                f"{len(texto.splitlines())} · (syntax error)"
-            )
+            lineas.append(f"- {ruta.relative_to(RAIZ).as_posix()} · "
+                          f"{len(texto.splitlines())} · (syntax error)")
             continue
         doc = _primera_frase(ast.get_docstring(arbol))
         nombres = ", ".join(_nombres_publicos(arbol)) or "—"
@@ -84,10 +83,10 @@ def generar() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     modo = parser.add_mutually_exclusive_group()
-    modo.add_argument("--stdout", action="store_true", help="imprime el mapa sin escribirlo")
-    modo.add_argument(
-        "--check", action="store_true", help="falla si MAPA.md no coincide con el mapa generado"
-    )
+    modo.add_argument("--stdout", action="store_true",
+                      help="imprime el mapa sin escribirlo")
+    modo.add_argument("--check", action="store_true",
+                      help="falla si MAPA.md no coincide con el mapa generado")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

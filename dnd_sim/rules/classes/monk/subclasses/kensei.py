@@ -124,12 +124,17 @@ from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
 from .....core.dice import roll_dice
-from .....core.enums import AttackRange
+from .....core.enums import AttackRange, DamageType, parse_damage_type
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
+from ....conditions import Condition
+from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 PATH_OF_THE_KENSEI_LEVEL = 3
@@ -231,7 +236,7 @@ class KenseiFeatures(Trait):
     # --- Punto de extensión: armas de Monje adicionales (para Kensei Weapons) ---
     def _tipos_armas_kensei(self) -> list[str]:
         """Devuelve la lista de nombres de armas kensei declaradas.
-
+        
         Punto de extensión para que _es_arma_monje_o_golpe_sin_armas en
         MonkFeatures las trate como armas de Monje.
         """
@@ -269,27 +274,24 @@ class KenseiFeatures(Trait):
                 _log_line(ctx, f"{actor.name} Sharpen the Blade termina")
 
     # Hook para CA: Agile Parry + Sharpen the Blade
-    def defensive_ac_bonus(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        *,
-        total: int = 0,
-        ca: int = 0,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> int:
+    def defensive_ac_bonus(self, target: Any, attacker: Any, rango: Any,
+                           *, total: int = 0, ca: int = 0, ctx: Any = None,
+                           rng: Any = None) -> int:
         """Agile Parry: +2 CA tras acción Atacar con golpe sin armas y arma kensei melee."""
         bonus = 0
-        if self.path_of_the_kensei and target is self.owner and self.agile_parry_active:
-            bonus += 2
+        if self.path_of_the_kensei and target is self.owner:
+            # Agile Parry
+            if self.agile_parry_active:
+                bonus += 2
+            # Sharpen the Blade: bono a CA si el ataque es con el arma sharpeneada
+            # (el bono de Sharpen aplica a ataque y daño, no a CA directamente;
+            #  pero si el motor usa defensive_ac_bonus para bonos defensivos
+            #  del arma, se podría añadir aquí; por ahora solo Agile Parry)
         return bonus
 
     # Hook para activar Agile Parry durante la acción Atacar
-    def after_attack_roll(
-        self, attacker: Any, target: Any, atk: Any, hit: bool, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def after_attack_roll(self, attacker: Any, target: Any, atk: Any,
+                          hit: bool, ctx: Any = None, rng: Any = None) -> None:
         """Activa Agile Parry si se cumplen las condiciones."""
         if not self.path_of_the_kensei or attacker is not self.owner:
             return
@@ -314,7 +316,10 @@ class KenseiFeatures(Trait):
     def _tiene_arma_kensei_melee_equipada(self) -> bool:
         """¿El Monje tiene al menos un arma kensei melee entre sus ataques?"""
         owner = self.owner
-        return any(self._es_arma_kensei_melee(atk) for atk in getattr(owner, "attacks", []) or [])
+        for atk in getattr(owner, "attacks", []) or []:
+            if self._es_arma_kensei_melee(atk):
+                return True
+        return False
 
     # --- Kensei's Shot (nivel 3): acción adicional, +1d4 a distancia ---
     def puede_usar_kensei_shot(self, actor: Any, ctx: Any, rng: Any) -> bool:
@@ -336,26 +341,21 @@ class KenseiFeatures(Trait):
     def _tiene_arma_kensei_ranged_equipada(self) -> bool:
         """¿El Monje tiene al menos un arma kensei a distancia equipada?"""
         owner = self.owner
-        return any(self._es_arma_kensei_ranged(atk) for atk in getattr(owner, "attacks", []) or [])
+        for atk in getattr(owner, "attacks", []) or []:
+            if self._es_arma_kensei_ranged(atk):
+                return True
+        return False
 
     # --- One with the Blade (nivel 6): Magic Kensei Weapons ---
     # Implementado via hook `magical` en el ataque (Attack.magical = True)
     # cuando es un arma kensei.
 
     # --- Deft Strike (nivel 6): 1 PF, +1 dado AM extra, 1/turno ---
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any, *,
+                            crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """One with the Blade (nivel 6): Deft Strike.
-
+        
         Una vez por turno, al impactar con arma kensei, gasta 1 PF para
         1 dado AM extra del tipo del arma.
         """
@@ -378,20 +378,15 @@ class KenseiFeatures(Trait):
         monk.focus_points_current -= DEFT_STRIKE_COST
         self.deft_strike_used_this_turn = True
         from .....core.classes.monk import martial_arts_die
-
         die_str = martial_arts_die(self.level)
-        _log_line(
-            ctx,
-            f"{self.owner.name} usa Deft Strike (1 PF, "
-            f"PF restantes: {monk.focus_points_current}): "
-            f"+{die_str} {atk.damage_type} extra",
-        )
+        _log_line(ctx, f"{self.owner.name} usa Deft Strike (1 PF, "
+                       f"PF restantes: {monk.focus_points_current}): "
+                       f"+{die_str} {atk.damage_type} extra")
         return int(roll_dice(die_str, rng, crit=crit))
 
     # --- Sharpen the Blade (nivel 11): acción adicional, bono +1 a +3 ---
     class SharpenTheBladeAction(CombatAction):
         """Sharpen the Blade: acción adicional, gasta 1-3 PF, bono a un arma kensei."""
-
         def __init__(self) -> None:
             self.name = "Afilada la Hoja (Sharpen the Blade)"
             self.action_type = ActionType.BONUS_ACTION
@@ -453,12 +448,9 @@ class KenseiFeatures(Trait):
             rasgo.sharpen_weapon_type = arma.name
             rasgo.sharpen_bonus = pf_gastados
             rasgo.sharpen_rounds_left = SHARPEN_DURATION_ROUNDS
-            _log_line(
-                context,
-                f"{actor.name} usa Sharpen the Blade en "
-                f"{arma.name} (+{pf_gastados}, {pf_gastados} PF, "
-                f"PF restantes: {monk.focus_points_current})",
-            )
+            _log_line(context, f"{actor.name} usa Sharpen the Blade en "
+                           f"{arma.name} (+{pf_gastados}, {pf_gastados} PF, "
+                           f"PF restantes: {monk.focus_points_current})")
 
     def _armas_kensei_elegibles_para_sharpen(self) -> list:
         """Armas kensei sin bono mágico propio y sin sharpen activo."""
@@ -476,16 +468,9 @@ class KenseiFeatures(Trait):
         return elegibles
 
     # Hook para ataque: añade bono de Sharpen the Blade
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Sharpen the Blade: +bono a ataque y daño con el arma sharpeneada."""
         if not self.sharpen_the_blade or attacker is not self.owner:
             return
@@ -503,17 +488,9 @@ class KenseiFeatures(Trait):
     # El daño extra se maneja en extra_attack_damage pero Sharpen es fijo, no dados
     # Se suma como bonus plano en damage_bonus del ataque o via hook extra_attack_damage
     # Aquí lo hacemos via extra_attack_damage para que se duplique en crítico
-    def extra_attack_damage_sharpen(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage_sharpen(self, attacker: Any, target: Any, rango: Any, *,
+                                    crit: bool = False, ctx: Any = None,
+                                    rng: Any = None, atk: Any = None) -> int:
         """Sharpen the Blade: +bono fijo a daño con el arma sharpeneada (se duplica en crítico)."""
         if not self.sharpen_the_blade or attacker is not self.owner:
             return 0
@@ -527,22 +504,10 @@ class KenseiFeatures(Trait):
 
     # --- Unerring Accuracy (nivel 17): reroll de ataque fallado con arma de Monje ---
     # Implementado via hook `decidir_master_duelist` pattern (reroll fallo)
-    def decide_master_duelist(
-        self,
-        attacker: Any,
-        target: Any,
-        atk: Any,
-        rango: Any,
-        *,
-        roll: int,
-        total: int,
-        ca: int,
-        hit: bool,
-        mode: Any,
-        ctx: Any,
-        rng: Any,
-        log: Any,
-    ) -> tuple | None:
+    def decide_master_duelist(self, attacker: Any, target: Any, atk: Any,
+                              rango: Any, *, roll: int, total: int, ca: int,
+                              hit: bool, mode: Any, ctx: Any, rng: Any,
+                              log: Any) -> tuple | None:
         """Unerring Accuracy: reroll de ataque fallado con arma de Monje (1/turno)."""
         if not self.unerring_accuracy or attacker is not self.owner:
             return None
@@ -568,8 +533,8 @@ class KenseiFeatures(Trait):
         _log_line(log, f"{self.owner.name} usa Unerring Accuracy: repite ataque fallado")
         # Repetir d20 con mismo modo
         from .....core.dice import roll_d20
+        from .....core.dice import RollMode
         from .....rules.roll_modifiers import evaluar_d20
-
         new_result = roll_d20(rng, mode)
         new_roll = new_result.value
         bonus = attacker.to_hit(atk)
@@ -586,9 +551,9 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_kensei(
-    pj: Any, level: int | None = None, kensei_weapons: tuple[str, ...] = (), rng: Any = None
-) -> KenseiFeatures:
+def apply_kensei(pj: Any, level: int | None = None,
+                 kensei_weapons: tuple[str, ...] = (),
+                 rng: Any = None) -> KenseiFeatures:
     """Aplica Way of the Kensei a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -611,7 +576,9 @@ def apply_kensei(
     lvl = monk.level if level is None else int(level)
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < PATH_OF_THE_KENSEI_LEVEL:
-        raise ValueError(f"Kensei requiere nivel >= {PATH_OF_THE_KENSEI_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Kensei requiere nivel >= {PATH_OF_THE_KENSEI_LEVEL}: llegó {lvl}."
+        )
     # Validar armas kensei
     if not kensei_weapons:
         # Intentar inferir de los ataques del PJ
@@ -633,7 +600,7 @@ def apply_kensei(
 
 def _inferir_armas_kensei(pj: Any) -> tuple[str, ...]:
     """Intenta inferir las armas kensei de los ataques del PJ.
-
+    
     Busca armas que no sean "Puño" ni "Golpe sin armas", y que tengan
     propiedades válidas para kensei (sin heavy/special salvo longbow).
     """
@@ -688,7 +655,9 @@ def _validar_armas_kensei(pj: Any, kensei_weapons: tuple[str, ...], level: int) 
                 f"Arma kensei '{nombre_arma}' tiene propiedad 'heavy' y no es arco largo."
             )
         if es_special:
-            raise ValueError(f"Arma kensei '{nombre_arma}' tiene propiedad 'special'.")
+            raise ValueError(
+                f"Arma kensei '{nombre_arma}' tiene propiedad 'special'."
+            )
         # Tipo de alcance
         if getattr(arma, "range_type", AttackRange.MELEE) == AttackRange.MELEE:
             tiene_melee = True

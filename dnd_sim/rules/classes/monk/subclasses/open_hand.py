@@ -101,16 +101,18 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .....core.classes import MAX_LEVEL, MIN_LEVEL
-from .....core.classes.monk import martial_arts_die, monk_save_dc
+from .....core.classes.monk import monk_save_dc, martial_arts_die
 from .....core.dice import roll_dice
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
-from ....conditions import Condition, apply_condition
-from ....damage import apply_damage_modifiers, inflict_damage
+from ....conditions import Condition, apply_condition, remove_condition
 from ....saves import registrar_resistencia, saving_throw
 from ....traits.base import Trait
-from ..features import _rasgo
+from .....core.targeting import valid_targets
+from ..features import MonkFeatures, _rasgo
+from ....damage import apply_damage_modifiers, inflict_damage
+from ...common import _orden_tamano, asignar_maestrias
 
 #: Niveles de activación de los rasgos.
 OPEN_HAND_TECHNIQUE_LEVEL = 3
@@ -172,27 +174,17 @@ class OpenHandFeatures(Trait):
         return self.level >= QUIVERING_PALM_LEVEL
 
     # --- Open Hand Technique (nivel 3): Topple en golpes de Flurry ---
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int | None = None,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
         """Open Hand Technique: tras impactar con golpe de Flurry, Topple.
 
         Se llama desde el motor tras aplicar el daño. Solo para golpes
         que vienen de Flurry of Blows (ctx.in_flurry = True).
         """
-        if (
-            not self.open_hand_technique
-            or attacker is not self.owner
-            or target is None
-            or not getattr(target, "alive", True)
-            or int(damage or 0) <= 0
-        ):
+        if (not self.open_hand_technique or attacker is not self.owner
+                or target is None or not getattr(target, "alive", True)
+                or int(damage or 0) <= 0):
             return
 
         # Solo se activa en golpes de Flurry of Blows
@@ -217,15 +209,15 @@ class OpenHandFeatures(Trait):
         if rng is None:
             return
 
-        _log_line(ctx, f"{attacker.name} Open Hand Technique (Topple): salvación DES CD {dc}")
+        _log_line(ctx, f"{attacker.name} Open Hand Technique (Topple): "
+                        f"salvación DES CD {dc}")
 
         sr = saving_throw(target, "dex", dc, rng)
         sr = registrar_resistencia(ctx, target, sr)
 
         if not sr.success:
-            apply_condition(
-                target, Condition.PRONE, ctx, source=attacker, duration_rounds=1
-            )  # Hasta final siguiente turno del Monje
+            apply_condition(target, Condition.PRONE, ctx, source=attacker,
+                            duration_rounds=1)  # Hasta final siguiente turno del Monje
             _log_line(ctx, f"  {target.name} queda Derribado (Topple)")
         else:
             _log_line(ctx, f"  {target.name} resiste el Topple")
@@ -235,17 +227,14 @@ class OpenHandFeatures(Trait):
         if Condition.PRONE in (getattr(target, "condition_immunities", None) or set()):
             return True
         from ....traits.base import hooks
-
-        return any(
-            r.blocks_condition(Condition.PRONE, ctx)
-            for r in hooks(getattr(target, "traits", None), "blocks_condition")
-        )
+        return any(r.blocks_condition(Condition.PRONE, ctx)
+                   for r in hooks(getattr(target, "traits", None), "blocks_condition"))
 
     # --- Wholeness of Body (nivel 6): curación propia ---
     def _wholeness_of_body_amount(self, rng: Any) -> int:
         """Cantidad curada = dado AM + mod Sab (mín 1)."""
         die_str = martial_arts_die(self.level)
-        die_sides = int(die_str.split("d")[-1])
+        die_sides = int(die_str.split('d')[-1])
         roll = int(roll_dice(f"1d{die_sides}", rng))
         wis_mod = self.owner.abilities.mod("wis")
         return max(1, roll + wis_mod)
@@ -306,17 +295,13 @@ class OpenHandFeatures(Trait):
             max_hp = getattr(actor, "max_hp", 0)
             actor.hp = min(max_hp, antes + cantidad)
 
-            _log_line(
-                ctx,
-                f"{actor.name} usa Wholeness of Body: "
-                f"cura +{cantidad} HP (HP {actor.hp}/{max_hp}, "
-                f"usos restantes: {rasgo.wholeness_of_body_uses})",
-            )
+            _log_line(ctx, f"{actor.name} usa Wholeness of Body: "
+                            f"cura +{cantidad} HP (HP {actor.hp}/{max_hp}, "
+                            f"usos restantes: {rasgo.wholeness_of_body_uses})")
 
     # --- Quivering Palm (nivel 17) ---
-    def _iniciar_quivering_palm(
-        self, attacker: Any, target: Any, atk: Any, ctx: Any = None, rng: Any = None
-    ) -> bool:
+    def _iniciar_quivering_palm(self, attacker: Any, target: Any, atk: Any,
+                                 ctx: Any = None, rng: Any = None) -> bool:
         """Intenta iniciar Quivering Palm en este impacto.
 
         Requisitos: nivel >= 17, dueño del rasgo, ≥4 PF, objetivo vivo,
@@ -324,15 +309,9 @@ class OpenHandFeatures(Trait):
         Decisión: pick uniforme «no»/«sí».
         Devuelve True si se usó.
         """
-        if (
-            not self.quivering_palm
-            or attacker is not self.owner
-            or target is None
-            or not getattr(target, "alive", True)
-            or rng is None
-            or ctx is None
-            or atk is None
-        ):
+        if (not self.quivering_palm or attacker is not self.owner
+                or target is None or not getattr(target, "alive", True)
+                or rng is None or ctx is None or atk is None):
             return False
 
         monk = _rasgo(attacker)
@@ -351,11 +330,8 @@ class OpenHandFeatures(Trait):
         monk.focus_points_current -= QUIVERING_PALM_COST
         self.quivering_palm_target = target
 
-        _log_line(
-            ctx,
-            f"{attacker.name} inicia Quivering Palm en "
-            f"{target.name} (4 PF, PF restantes: {monk.focus_points_current})",
-        )
+        _log_line(ctx, f"{attacker.name} inicia Quivering Palm en "
+                        f"{target.name} (4 PF, PF restantes: {monk.focus_points_current})")
         return True
 
     def _es_golpe_sin_armas(self, atk: Any) -> bool:
@@ -364,35 +340,31 @@ class OpenHandFeatures(Trait):
             return False
         return getattr(atk, "name", "") == "Golpe sin armas"
 
-    def after_dealing_hit_quivering_palm(
-        self, target: Any, attacker: Any, atk: Any, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def after_dealing_hit_quivering_palm(self, target: Any, attacker: Any,
+                                          atk: Any, ctx: Any = None,
+                                          rng: Any = None) -> None:
         """Hook para iniciar Quivering Palm tras impactar con golpe sin armas.
 
         Se llama desde el motor tras aplicar el daño.
         """
-        if (
-            not self.quivering_palm
-            or attacker is not self.owner
-            or target is None
-            or not getattr(target, "alive", True)
-            or atk is None
-            or ctx is None
-            or rng is None
-        ):
+        if (not self.quivering_palm or attacker is not self.owner
+                or target is None or not getattr(target, "alive", True)
+                or atk is None or ctx is None or rng is None):
             return
         if not self._es_golpe_sin_armas(atk):
             return
         self._iniciar_quivering_palm(attacker, target, atk, ctx, rng)
 
-    def _terminar_quivering_palm(self, attacker: Any, ctx: Any = None, rng: Any = None) -> bool:
+    def _terminar_quivering_palm(self, attacker: Any, ctx: Any = None,
+                                  rng: Any = None) -> bool:
         """Termina las vibraciones de Quivering Palm.
 
         Sustituye un ataque de la acción Atacar. Se llama desde una acción
         personalizada que se ofrece en cada hueco de la acción Atacar.
         Devuelve True si se terminó.
         """
-        if not self.quivering_palm or attacker is not self.owner or ctx is None or rng is None:
+        if (not self.quivering_palm or attacker is not self.owner
+                or ctx is None or rng is None):
             return False
 
         target = self.quivering_palm_target
@@ -406,11 +378,13 @@ class OpenHandFeatures(Trait):
         # Limpiar la marca
         self.quivering_palm_target = None
 
-        _log_line(ctx, f"{attacker.name} termina Quivering Palm en {target.name}")
+        _log_line(ctx, f"{attacker.name} termina Quivering Palm en "
+                        f"{target.name}")
 
         # Salvación de Constitución
         dc = monk_save_dc(self.level, attacker.abilities.mod("wis"))
-        _log_line(ctx, f"  Salvación CON CD {dc} ({QUIVERING_PALM_DAMAGE} fuerza, mitad si éxito)")
+        _log_line(ctx, f"  Salvación CON CD {dc} ({QUIVERING_PALM_DAMAGE} fuerza, "
+                        f"mitad si éxito)")
 
         sr = saving_throw(target, "con", dc, rng)
         sr = registrar_resistencia(ctx, target, sr)
@@ -428,13 +402,11 @@ class OpenHandFeatures(Trait):
             tag = "fallo"
 
         from .....core.enums import parse_damage_type
-
         dt = parse_damage_type(QUIVERING_PALM_DAMAGE_TYPE)
         daño_final = apply_damage_modifiers(daño_final, dt, target)
 
-        _log_line(
-            ctx, f"  {target.name} {tag}: daño {daño_total} -> {daño_final} (tras resistencias)"
-        )
+        _log_line(ctx, f"  {target.name} {tag}: daño {daño_total} "
+                        f"-> {daño_final} (tras resistencias)")
 
         if daño_final > 0:
             inflict_damage(target, daño_final, dt, source=attacker, ctx=ctx, rng=rng)
@@ -500,7 +472,8 @@ def _contexto(args, kwargs):
     return kwargs.get("context") or kwargs.get("ctx")
 
 
-def apply_open_hand(pj: Any, level: int | None = None, rng: Any = None) -> OpenHandFeatures:
+def apply_open_hand(pj: Any, level: int | None = None,
+                    rng: Any = None) -> OpenHandFeatures:
     """Aplica Warrior of the Open Hand a un Monje de nivel >= 3.
 
     Exige que ``pj`` ya tenga :class:`MonkFeatures`
@@ -515,7 +488,8 @@ def apply_open_hand(pj: Any, level: int | None = None, rng: Any = None) -> OpenH
     lvl = max(MIN_LEVEL, min(MAX_LEVEL, lvl))
     if lvl < OPEN_HAND_TECHNIQUE_LEVEL:
         raise ValueError(
-            f"Warrior of the Open Hand requiere nivel >= {OPEN_HAND_TECHNIQUE_LEVEL}: llegó {lvl}."
+            f"Warrior of the Open Hand requiere nivel >= {OPEN_HAND_TECHNIQUE_LEVEL}: "
+            f"llegó {lvl}."
         )
     rasgo = OpenHandFeatures(name="Open Hand", level=lvl)
     rasgo.owner = pj

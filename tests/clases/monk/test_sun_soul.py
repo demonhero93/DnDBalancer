@@ -3,23 +3,27 @@
 Cubre: registro, nivel 3 (Radiant Sun Bolt, acción adicional), nivel 6
 (Searing Arc Strike), nivel 11 (Searing Sunburst), nivel 17 (Sun Shield).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import MonkFeatures, SunSoulFeatures, apply_class, apply_monk
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, SunSoulFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.sun_soul import (
+    RADIANT_SUN_BOLT_LEVEL,
+    SEARING_ARC_STRIKE_LEVEL,
+    SEARING_SUNBURST_LEVEL,
+    SUN_SHIELD_LEVEL,
     SunSoulFeatures as SSFeatures,
-)
-from dnd_sim.rules.classes.monk.subclasses.sun_soul import (
     apply_sun_soul,
+    RADIANT_SUN_BOLT_BONUS_COST,
+    SEARING_ARC_STRIKE_MIN_COST,
 )
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+from tests.helpers import pj_monje, contexto, _RngSi, _RngNo, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.core.enums import AttackRange
+from dnd_sim.rules.conditions import Condition
+import random
 
 
 def test_apply_sun_soul_registro() -> None:
@@ -43,7 +47,6 @@ def test_apply_sun_soul_equivale_a_apply_class() -> None:
 def test_apply_sun_soul_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Way of the Sun Soul requiere nivel >= 3"):
@@ -60,7 +63,9 @@ def test_apply_sun_soul_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Sun Soul", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Sun Soul", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_sun_soul"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_sun_soul", level=3)
@@ -68,7 +73,7 @@ def test_apply_sun_soul_clase_incorrecta() -> None:
         assert "fake_sun_soul" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_sun_soul"]
 
@@ -90,7 +95,7 @@ def test_radiant_sun_bolt_ataque_hechizo_a_distancia() -> None:
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     apply_sun_soul(pj, level=3)
-    next(t for t in pj.traits if isinstance(t, SSFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, SSFeatures))
 
     # Verificar que se añadió el ataque
     ataques_sun_bolt = [a for a in pj.attacks if "Rayo Solar" in a.name]
@@ -103,7 +108,6 @@ def test_radiant_sun_bolt_ataque_hechizo_a_distancia() -> None:
     assert ataque.proficient is True
     # El daño usa el dado de Artes Marciales
     from dnd_sim.core.classes.monk import martial_arts_die
-
     die_str = martial_arts_die(3)  # 1d6 en nivel 3
     assert ataque.damage == f"1d{die_str.split('d')[-1]}"
 
@@ -115,7 +119,7 @@ def test_radiant_sun_bolt_no_stunning_strike() -> None:
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
     apply_sun_soul(pj, level=5)
-    next(t for t in pj.traits if isinstance(t, SSFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, SSFeatures))
 
     ataques_sun_bolt = [a for a in pj.attacks if "Rayo Solar" in a.name]
     assert len(ataques_sun_bolt) == 1
@@ -250,18 +254,16 @@ def test_searing_sunburst_salvacion_con_sin_mitad() -> None:
 
     monk.focus_points_current = 3
     enemigo = monstruo_1(name="Enemigo")
-
+    
     # RNG que fuerza fallo en salvación (d20 = 1) pero selecciona 1 objetivo (randrange = 1)
     class _RngSaveFallaPick1:
         def randrange(self, n: int) -> int:
             return 1 if n > 1 else 0  # Para pick devuelve 1 (índice 1), para sample devuelve 0
-
         def random(self) -> float:
             return 0.0
-
         def randint(self, a: int, b: int) -> int:
             return a  # Para d20 devuelve 1
-
+    
     ctx = contexto(pj, [pj, enemigo], rng=_RngSaveFallaPick1())
 
     accion = rasgo.SearingSunburstAction()
@@ -323,6 +325,7 @@ def test_sun_shield_propiedades_nivel_17() -> None:
 
 def test_sun_shield_reaccion_danio_radiante() -> None:
     """Sun Shield: reacción tras ataque melee, 5 + Sab radiante al atacante."""
+    from dnd_sim.rules.roll_modifiers import AttackModifiers
 
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
@@ -342,7 +345,7 @@ def test_sun_shield_solo_ataque_melee() -> None:
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_sun_soul(pj, level=17)
-    next(t for t in pj.traits if isinstance(t, SSFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, SSFeatures))
 
     # El motor decide si ofrecer la reacción basándose en el tipo de ataque
     # Este test verifica que la lógica está en el motor, no aquí
@@ -374,11 +377,10 @@ def test_sun_shield_luz_siempre_encendida() -> None:
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     apply_sun_soul(pj, level=17)
-    next(t for t in pj.traits if isinstance(t, SSFeatures))
+    rasgo = next(t for t in pj.traits if isinstance(t, SSFeatures))
 
     # No hay parámetro de luz en ningún método público
     import inspect
-
     for nombre, metodo in inspect.getmembers(SSFeatures, predicate=inspect.isfunction):
         if not nombre.startswith("_"):
             sig = inspect.signature(metodo)
@@ -463,18 +465,16 @@ def test_combate_completo_reproducible_nivel_17() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Otras subclases mantienen RNG idéntico."""
-    from dnd_sim import (
-        apply_ascendant_dragon,
-        apply_astral_self,
-        apply_drunken_master,
-        apply_elements,
-        apply_kensei,
-        apply_long_death,
-        apply_mercy,
-        apply_open_hand,
-        apply_shadow,
-        run_combat,
-    )
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
+    from dnd_sim import ElementsFeatures, apply_elements
+    from dnd_sim import KenseiFeatures, apply_kensei
+    from dnd_sim import LongDeathFeatures, apply_long_death
+    from dnd_sim import MercyFeatures, apply_mercy
+    from dnd_sim import OpenHandFeatures, apply_open_hand
+    from dnd_sim import ShadowFeatures, apply_shadow
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),

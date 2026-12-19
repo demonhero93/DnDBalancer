@@ -7,7 +7,6 @@ Las acciones bonus viven en :mod:`actions` y el montaje del personaje
 en el ``__init__`` del paquete. El docstring de decisiones de
 simulación está en el paquete.
 """
-
 from __future__ import annotations
 
 import copy
@@ -26,9 +25,9 @@ from .....damage import apply_damage_modifiers, inflict_damage
 from .....roll_modifiers import effective_ac, evaluar_d20
 from .....saves import registrar_resistencia, saving_throw
 from .....traits.base import AtaqueSustituido, Trait
-from ....common import _armas_propias
 from ..._util import _TAMANOS, _orden_tamano
 from ...features import _es_aliado
+from ....common import _armas_propias
 
 #: Maniobras que se ejecutan al impactar (punto de decisión único).
 #: Feinting es acción bonus (A5) y no entra aquí.
@@ -46,7 +45,8 @@ MANEUVERS_ON_HIT: tuple[str, ...] = (
 
 #: Maniobras solo para ataques cuerpo a cuerpo (el alcance extra de
 #: Lunging y la geometría de Sweeping no están en el modelo).
-MANEUVERS_MELEE_ONLY: frozenset[str] = frozenset({"Lunging Attack", "Sweeping Attack"})
+MANEUVERS_MELEE_ONLY: frozenset[str] = frozenset(
+    {"Lunging Attack", "Sweeping Attack"})
 
 #: Maniobras que se ejecutan tras un FALLO (solo Precision hoy).
 MANEUVERS_ON_MISS: tuple[str, ...] = ("Precision Attack",)
@@ -59,16 +59,15 @@ def _armas_melee_propias(criatura: Any) -> tuple:
     elegible (SIN RNG), a diferencia de Retaliation, que cae en golpe
     sin armas.
     """
-    return tuple(
-        a
-        for a in _armas_propias(criatura)
-        if getattr(a, "range_type", AttackRange.MELEE) is not AttackRange.RANGED
-    )
+    return tuple(a for a in _armas_propias(criatura)
+                 if getattr(a, "range_type", AttackRange.MELEE)
+                 is not AttackRange.RANGED)
 
 
 def _aliados(owner: Any, ctx: Any) -> tuple:
     """Aliados vivos no hostiles distintos del dueño (sin RNG)."""
-    return tuple(c for c in (getattr(ctx, "combatants", None) or ()) if _es_aliado(owner, c))
+    return tuple(c for c in (getattr(ctx, "combatants", None) or ())
+                 if _es_aliado(owner, c))
 
 
 def _aliados_elegibles(owner: Any, ctx: Any) -> tuple:
@@ -103,7 +102,8 @@ class BattleMasterFeatures(Trait):
     # Caras del dado de superioridad del PJ (8/10/12 según nivel).
     dados_lados: int = 8
     #: Maniobras conocidas (nombres de :data:`BATTLE_MASTER_MANEUVERS`).
-    maneuvers: list[str] = field(default_factory=list, repr=False, compare=False)
+    maneuvers: list[str] = field(default_factory=list, repr=False,
+                                 compare=False)
     #: ¿Ya se usó Relentless en el turno actual? (una vez por turno).
     relentless_used_this_turn: bool = False
     #: Know Your Enemy (7): dato sin efecto (sin IA que lo use).
@@ -114,7 +114,8 @@ class BattleMasterFeatures(Trait):
     herramientas: str = "herramientas de artesano"
     #: Maniobra de impacto decidida y aún no ejecutada (se limpia en
     #: ``on_turn_start`` si el ataque no la resolvió).
-    maniobra_pendiente: str | None = field(default=None, repr=False, compare=False)
+    maniobra_pendiente: str | None = field(
+        default=None, repr=False, compare=False)
     #: TOTAL de la tirada original, para que Sweeping compare su CA.
     maniobra_total: int = 0
     #: Feinting Attack (acción bonus): el siguiente ataque de este turno
@@ -166,21 +167,10 @@ class BattleMasterFeatures(Trait):
                 return c
         return None
 
-    def decidir_maniobra(
-        self,
-        attacker: Any,
-        target: Any,
-        atk: Any,
-        rango: Any,
-        *,
-        roll: int,
-        total: int,
-        ca: int,
-        hit: bool,
-        ctx: Any = None,
-        rng: Any = None,
-        log: Any = None,
-    ) -> tuple[bool, int]:
+    def decidir_maniobra(self, attacker: Any, target: Any, atk: Any,
+                         rango: Any, *, roll: int, total: int, ca: int,
+                         hit: bool, ctx: Any = None, rng: Any = None,
+                         log: Any = None) -> tuple[bool, int]:
         """Decisión ÚNICA de maniobra de este ataque (patrón Arcane Shot).
 
         Lo llama el motor en el paso 6b de ``attack_roll`` (duck-typing,
@@ -192,12 +182,10 @@ class BattleMasterFeatures(Trait):
         ``maniobra_pendiente`` y su dado SOLO se gasta al ejecutarse
         (``extra_attack_damage``). Una maniobra como máximo por ataque.
         """
-        if (
-            attacker is not self.owner
-            or target is None
-            or rng is None
-            or getattr(ctx, "is_reaction", False)
-        ):
+        if (attacker is not self.owner
+                or target is None
+                or rng is None
+                or getattr(ctx, "is_reaction", False)):
             return hit, total
         if self.feinting_pendiente:
             # Este ataque es el de Feinting: consume la ranura (una
@@ -208,7 +196,8 @@ class BattleMasterFeatures(Trait):
                 self.maniobra_pendiente = "Feinting Attack"
                 self.maniobra_total = total
             return hit, total
-        if self.dados_restantes <= 0 or self.maniobra_pendiente is not None:
+        if (self.dados_restantes <= 0
+                or self.maniobra_pendiente is not None):
             return hit, total
         if not hit:
             # Precision Attack (fallo): suma el dado a la tirada y, si
@@ -217,10 +206,9 @@ class BattleMasterFeatures(Trait):
             if evaluar_d20(roll, attacker, atk)[1]:
                 return hit, total  # 1 natural: nunca (sin RNG)
             elegibles = tuple(
-                m
-                for m in self.maneuvers
-                if m in MANEUVERS_ON_MISS and total + self.dados_lados >= ca
-            )
+                m for m in self.maneuvers
+                if m in MANEUVERS_ON_MISS
+                and total + self.dados_lados >= ca)
             if not elegibles or pick(rng, ("no", "si")) == "no":
                 return hit, total  # sin elegibles: cero RNG
             opcion = pick(rng, elegibles)
@@ -228,9 +216,8 @@ class BattleMasterFeatures(Trait):
             total += valor
             hit = total >= ca  # roll != 1 ya comprobado
             sufijo = "" if gastar else " (Relentless: sin gastar dado)"
-            _log_line(
-                ctx, f"Battle Master ({opcion}): +{valor} a la tirada (total {total}){sufijo}"
-            )
+            _log_line(ctx, f"Battle Master ({opcion}): +{valor} a la "
+                           f"tirada (total {total}){sufijo}")
             return hit, total
         elegibles = self._elegibles(target, rango, ctx)
         if not elegibles:
@@ -241,17 +228,9 @@ class BattleMasterFeatures(Trait):
         self.maniobra_total = total
         return hit, total
 
-    def extra_attack_damage(
-        self,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> int:
+    def extra_attack_damage(self, attacker: Any, target: Any, rango: Any,
+                            *, crit: bool = False, ctx: Any = None,
+                            rng: Any = None, atk: Any = None) -> int:
         """Ejecuta la maniobra pendiente al impactar: gasta el dado.
 
         La decisión ya se tomó en ``decidir_maniobra``; aquí se tira el
@@ -262,13 +241,11 @@ class BattleMasterFeatures(Trait):
         (A6) se resuelven con la MISMA tirada. Sin pendiente, sin
         datos, sin rng o si el atacante no es el dueño → 0 SIN RNG.
         """
-        if (
-            attacker is not self.owner
-            or target is None
-            or self.maniobra_pendiente is None
-            or self.dados_restantes <= 0
-            or rng is None
-        ):
+        if (attacker is not self.owner
+                or target is None
+                or self.maniobra_pendiente is None
+                or self.dados_restantes <= 0
+                or rng is None):
             return 0
         opcion = self.maniobra_pendiente
         self.maniobra_pendiente = None  # se ejecuta una sola vez
@@ -278,7 +255,8 @@ class BattleMasterFeatures(Trait):
             # segundo objetivo si el TOTAL original cubre su CA.
             self._ejecutar_sweeping(target, valor, ctx, rng, atk)
             sufijo = "" if gastar else " (Relentless: sin gastar dado)"
-            _log_line(ctx, f"Battle Master (Sweeping Attack): {valor} al segundo objetivo{sufijo}")
+            _log_line(ctx, f"Battle Master (Sweeping Attack): {valor} al "
+                           f"segundo objetivo{sufijo}")
             return 0
         # A5: marcas Distracting/Goading (Goading se MARCA en su rama de
         # salvación; su consumo vive en consumir_marcas).
@@ -288,9 +266,8 @@ class BattleMasterFeatures(Trait):
         return valor
 
     # --- Parry (reacción, sesión 2): reduce el daño recibido --------------------
-    def reducir_dano_recibido(
-        self, attacker: Any, rango: Any, dmg: int, *, ctx: Any, rng: Any, log: Any
-    ) -> int:
+    def reducir_dano_recibido(self, attacker: Any, rango: Any, dmg: int,
+                              *, ctx: Any, rng: Any, log: Any) -> int:
         """Parry: gasta reacción y dado para reducir un golpe cuerpo a cuerpo.
 
         Lo llama el motor (duck-typing ``_reducir_dano_recibido``) justo
@@ -306,39 +283,32 @@ class BattleMasterFeatures(Trait):
         resultado final.
         """
         owner = self.owner
-        if (
-            dmg <= 0
-            or attacker is None
-            or rng is None
-            or rango is not AttackRange.MELEE
-            or "Parry" not in self.maneuvers
-            or owner is None
-            or not owner.alive
-            or not owner.can_act
-        ):
+        if (dmg <= 0 or attacker is None or rng is None
+                or rango is not AttackRange.MELEE
+                or "Parry" not in self.maneuvers
+                or owner is None or not owner.alive or not owner.can_act):
             return dmg
         if owner.state.reaction_used:
             return dmg
-        if self.dados_restantes <= 0 and not (
-            self.level >= 15 and not self.relentless_used_this_turn
-        ):
+        if (self.dados_restantes <= 0
+                and not (self.level >= 15
+                         and not self.relentless_used_this_turn)):
             return dmg
         if pick(rng, ("no", "si")) == "no":
             return dmg
         owner.state.reaction_used = True
         valor, gastar = self._tirar_dado(rng)
-        mod = max(int(owner.abilities.mod("str")), int(owner.abilities.mod("dex")))
+        mod = max(int(owner.abilities.mod("str")),
+                  int(owner.abilities.mod("dex")))
         reducido = max(0, dmg - (valor + mod))
         sufijo = "" if gastar else " (Relentless: sin gastar dado)"
-        _log_line(
-            ctx, f"Battle Master (Parry): {dmg} -> {reducido} de daño (-{valor + mod}){sufijo}"
-        )
+        _log_line(ctx, f"Battle Master (Parry): {dmg} -> {reducido} de "
+                       f"daño (-{valor + mod}){sufijo}")
         return reducido
 
     # --- Riposte (reacción, sesión 2): contraataque al fallo --------------------
-    def reaccionar_al_fallo(
-        self, attacker: Any, rango: Any, *, ctx: Any, rng: Any, log: Any
-    ) -> None:
+    def reaccionar_al_fallo(self, attacker: Any, rango: Any, *,
+                            ctx: Any, rng: Any, log: Any) -> None:
         """Riposte: ataque de reacción cuando el enemigo FALLA cuerpo a cuerpo.
 
         Lo llama el motor (duck-typing ``_reaccionar_al_fallo``) tras la
@@ -356,25 +326,19 @@ class BattleMasterFeatures(Trait):
         sesión 1 (guard de reentrada en ``decidir_maniobra``).
         """
         owner = self.owner
-        if (
-            ctx is None
-            or rng is None
-            or rango is not AttackRange.MELEE
-            or "Riposte" not in self.maneuvers
-            or owner is None
-            or attacker is None
-            or not owner.alive
-            or not owner.can_act
-            or not attacker.alive
-            or getattr(attacker.state, "at_range", False)
-        ):
+        if (ctx is None or rng is None or rango is not AttackRange.MELEE
+                or "Riposte" not in self.maneuvers
+                or owner is None or attacker is None
+                or not owner.alive or not owner.can_act
+                or not attacker.alive
+                or getattr(attacker.state, "at_range", False)):
             return
         estado = owner.state
         if estado.reaction_used:
             return
-        if self.dados_restantes <= 0 and not (
-            self.level >= 15 and not self.relentless_used_this_turn
-        ):
+        if (self.dados_restantes <= 0
+                and not (self.level >= 15
+                         and not self.relentless_used_this_turn)):
             return
         armas = _armas_melee_propias(owner)
         if not armas:
@@ -385,22 +349,19 @@ class BattleMasterFeatures(Trait):
         estado.reaction_used = True
         valor, gastar = self._tirar_dado(rng)
         sufijo = "" if gastar else " (Relentless: sin gastar dado)"
-        _log_line(
-            ctx,
-            f"Battle Master (Riposte): ataque de reacción con "
-            f"{getattr(arma, 'name', arma)} (+{valor}){sufijo}",
-        )
+        _log_line(ctx, f"Battle Master (Riposte): ataque de reacción con "
+                       f"{getattr(arma, 'name', arma)} (+{valor}){sufijo}")
         from ......engine.combat import attack_roll
-
         r_ctx = copy.copy(ctx)
         r_ctx.is_reaction = True
         r_ctx.dano_reaccion = valor
-        attack_roll(owner, attacker, arma, rng, log=getattr(ctx, "log", log), ctx=r_ctx)
+        attack_roll(owner, attacker, arma, rng,
+                    log=getattr(ctx, "log", log), ctx=r_ctx)
 
     # --- Commander's Strike (4): el aliado ataca con tu dado -------------------
-    def sustituir_ataque(
-        self, attacker: Any, target: Any, atk: Any, rango: Any, *, ctx: Any = None, rng: Any = None
-    ) -> Any:
+    def sustituir_ataque(self, attacker: Any, target: Any, atk: Any,
+                         rango: Any, *, ctx: Any = None,
+                         rng: Any = None) -> Any:
         """Commander's Strike: sustituye el ataque del dueño por el de un aliado.
 
         Lo llama el motor en el paso 2b de ``attack_roll`` (duck-typing),
@@ -425,22 +386,16 @@ class BattleMasterFeatures(Trait):
         reentrada a Commander's Strike (guard propio).
         """
         owner = self.owner
-        if (
-            owner is None
-            or attacker is None
-            or target is None
-            or ctx is None
-            or rng is None
-            or attacker is not owner
-            or getattr(ctx, "is_reaction", False)
-            or "Commander's Strike" not in self.maneuvers
-            or self.maniobra_pendiente is not None
-            or self.feinting_pendiente
-            or (
-                self.dados_restantes <= 0
-                and not (self.level >= 15 and not self.relentless_used_this_turn)
-            )
-        ):
+        if (owner is None or attacker is None or target is None
+                or ctx is None or rng is None
+                or attacker is not owner
+                or getattr(ctx, "is_reaction", False)
+                or "Commander's Strike" not in self.maneuvers
+                or self.maniobra_pendiente is not None
+                or self.feinting_pendiente
+                or (self.dados_restantes <= 0
+                    and not (self.level >= 15
+                             and not self.relentless_used_this_turn))):
             return None
         aliados = _aliados_elegibles(owner, ctx)
         if not aliados:
@@ -451,7 +406,8 @@ class BattleMasterFeatures(Trait):
         objetivos = valid_targets(aliado, ctx)
         if not objetivos:
             return None  # no debería ocurrir (ya filtrado): sin RNG
-        objetivo = objetivos[0] if len(objetivos) == 1 else pick(rng, objetivos)
+        objetivo = objetivos[0] if len(objetivos) == 1 else pick(
+            rng, objetivos)
         armas = _armas_propias(aliado)
         if not armas:
             return None  # no debería ocurrir (ya filtrado): sin RNG
@@ -459,19 +415,16 @@ class BattleMasterFeatures(Trait):
         valor, gastar = self._tirar_dado(rng)
         aliado.state.reaction_used = True
         sufijo = "" if gastar else " (Relentless: sin gastar dado)"
-        _log_line(
-            ctx,
-            f"Battle Master (Commander's Strike): "
-            f"{getattr(aliado, 'name', aliado)} ataca a "
-            f"{getattr(objetivo, 'name', objetivo)} (+{valor})"
-            f"{sufijo}",
-        )
+        _log_line(ctx, f"Battle Master (Commander's Strike): "
+                       f"{getattr(aliado, 'name', aliado)} ataca a "
+                       f"{getattr(objetivo, 'name', objetivo)} (+{valor})"
+                       f"{sufijo}")
         from ......engine.combat import attack_roll
-
         r_ctx = copy.copy(ctx)
         r_ctx.is_reaction = True
         r_ctx.dano_reaccion = valor
-        attack_roll(aliado, objetivo, arma, rng, log=getattr(ctx, "log", None), ctx=r_ctx)
+        attack_roll(aliado, objetivo, arma, rng,
+                    log=getattr(ctx, "log", None), ctx=r_ctx)
         return AtaqueSustituido(motivo="Commander's Strike")
 
     # --- Ambush (3): dado de superioridad a la iniciativa --------------------
@@ -485,14 +438,10 @@ class BattleMasterFeatures(Trait):
         Sigilo de la maniobra es dato sin efecto: el motor no tira
         habilidades. Sin log: la iniciativa corre sin ``ctx``.
         """
-        if (
-            rng is None
-            or "Ambush" not in self.maneuvers
-            or (
-                self.dados_restantes <= 0
-                and not (self.level >= 15 and not self.relentless_used_this_turn)
-            )
-        ):
+        if (rng is None or "Ambush" not in self.maneuvers
+                or (self.dados_restantes <= 0
+                    and not (self.level >= 15
+                             and not self.relentless_used_this_turn))):
             return 0
         if pick(rng, ("no", "si")) == "no":
             return 0
@@ -508,17 +457,15 @@ class BattleMasterFeatures(Trait):
         Devuelve ``(valor, gastado)``. El dado sigue la regla de
         críticos del motor (``crit`` lo duplica).
         """
-        if (
-            self.level >= 15
-            and not self.relentless_used_this_turn
-            and pick(rng, ("no", "si")) == "si"
-        ):
+        if (self.level >= 15 and not self.relentless_used_this_turn
+                and pick(rng, ("no", "si")) == "si"):
             self.relentless_used_this_turn = True
             return int(roll_dice("1d8", rng, crit=crit)), False
         self.dados_restantes -= 1
         return int(roll_dice(f"1d{self.dados_lados}", rng, crit=crit)), True
 
-    def _ejecutar_sweeping(self, target: Any, valor: int, ctx: Any, rng: Any, atk: Any) -> None:
+    def _ejecutar_sweeping(self, target: Any, valor: int, ctx: Any,
+                           rng: Any, atk: Any) -> None:
         """Sweeping: daño = dado al segundo enemigo si el TOTAL cubre su CA.
 
         Shortcut: si la tirada original no llega a la CA efectiva del
@@ -529,30 +476,22 @@ class BattleMasterFeatures(Trait):
         if segundo is None:
             return  # sin elegibles no se decide (no debería llegar)
         if self.maniobra_total < effective_ac(segundo):
-            _log_line(
-                ctx,
-                f"Sweeping Attack: la tirada no cubre la CA de {getattr(segundo, 'name', segundo)}",
-            )
+            _log_line(ctx, f"Sweeping Attack: la tirada no cubre la CA de "
+                           f"{getattr(segundo, 'name', segundo)}")
             return
         tipo = parse_damage_type(getattr(atk, "damage_type", None) or "")
         magical = bool(getattr(atk, "magical", False))
-        cantidad = apply_damage_modifiers(valor, tipo, segundo, magical=magical)
-        inflict_damage(
-            segundo, cantidad, tipo, source=self.owner, ctx=ctx, rng=rng, magical=magical
-        )
-        _log_line(ctx, f"Sweeping Attack: {cantidad} de daño a {getattr(segundo, 'name', segundo)}")
+        cantidad = apply_damage_modifiers(valor, tipo, segundo,
+                                          magical=magical)
+        inflict_damage(segundo, cantidad, tipo, source=self.owner, ctx=ctx,
+                       rng=rng, magical=magical)
+        _log_line(ctx, f"Sweeping Attack: {cantidad} de daño a "
+                       f"{getattr(segundo, 'name', segundo)}")
 
     # --- Feinting Attack (5): ventaja en el siguiente ataque ------------------
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                                rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Feinting: ventaja mientras la marca siga encolada.
 
         El hook se despacha en cada tirada; la consume
@@ -570,10 +509,12 @@ class BattleMasterFeatures(Trait):
         owner = self.owner
         if owner is None:
             return 8
-        mod = max(int(owner.abilities.mod("str")), int(owner.abilities.mod("dex")))
+        mod = max(int(owner.abilities.mod("str")),
+                  int(owner.abilities.mod("dex")))
         return 8 + proficiency_bonus(self.level) + mod
 
-    def _efecto_de_maniobra(self, opcion: str, target: Any, ctx: Any, rng: Any) -> None:
+    def _efecto_de_maniobra(self, opcion: str, target: Any, ctx: Any,
+                            rng: Any) -> None:
         """Salvación y efecto de la maniobra ejecutada (tras el dado).
 
         Cada rama tira su propia salvación con la CD del rasgo; el dado
@@ -587,9 +528,8 @@ class BattleMasterFeatures(Trait):
             registrar_resistencia(ctx, target, sr)
             if not sr.success:
                 # TODO: el sim no modela objetos: solo la salvación.
-                _log_line(
-                    ctx, f"{getattr(target, 'name', target)} suelta un objeto (dato sin efecto)"
-                )
+                _log_line(ctx, f"{getattr(target, 'name', target)} suelta "
+                               f"un objeto (dato sin efecto)")
         elif opcion == "Goading Attack":
             sr = saving_throw(target, "wis", self._cd(), rng)
             registrar_resistencia(ctx, target, sr)
@@ -606,29 +546,24 @@ class BattleMasterFeatures(Trait):
             if not sr.success:
                 # «Hasta el final de tu siguiente turno» ≈ 2 rondas del
                 # afectado (mismo criterio que Banishing/Intimidating).
-                apply_condition(
-                    target, Condition.FRIGHTENED, ctx, source=self.owner, duration_rounds=2
-                )
+                apply_condition(target, Condition.FRIGHTENED, ctx,
+                                source=self.owner, duration_rounds=2)
         elif opcion == "Pushing Attack":
             sr = saving_throw(target, "str", self._cd(), rng)
             registrar_resistencia(ctx, target, sr)
             if not sr.success:
                 # TODO: el empuje de 15 ft no está modelado (sin movimiento).
-                _log_line(
-                    ctx, f"{getattr(target, 'name', target)} es empujado 15 ft (dato sin efecto)"
-                )
+                _log_line(ctx, f"{getattr(target, 'name', target)} es "
+                               f"empujado 15 ft (dato sin efecto)")
         elif opcion == "Trip Attack":
             if _orden_tamano(target) <= _TAMANOS.index("large"):
                 sr = saving_throw(target, "str", self._cd(), rng)
                 registrar_resistencia(ctx, target, sr)
                 if not sr.success:
                     apply_condition(
-                        target,
-                        Condition.PRONE,
-                        ctx,
-                        source=self.owner,
-                        escape=EscapeCheck(abilities=("str", "dex"), dc=10, consumes_action=False),
-                    )
+                        target, Condition.PRONE, ctx, source=self.owner,
+                        escape=EscapeCheck(abilities=("str", "dex"), dc=10,
+                                           consumes_action=False))
                 # Enorme o mayor: sin salvación (solo daño).
         elif opcion == "Distracting Strike":
             ronda = getattr(ctx, "round", None)

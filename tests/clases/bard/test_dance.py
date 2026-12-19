@@ -1,9 +1,9 @@
 """Tests para College of Dance (PHB 2024)."""
-
 from __future__ import annotations
 
 import pytest
-from dnd_sim import Attack, PlayerCharacter
+
+from dnd_sim import PlayerCharacter, Attack
 from dnd_sim.model.combatant import CombatantType
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.dance import apply_dance
@@ -12,7 +12,6 @@ from tests.helpers import abilities
 
 class _RNG:
     """RNG determinístico para tests."""
-
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -34,14 +33,9 @@ class _RNG:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Dance."""
     pj = PlayerCharacter(
-        name="TestBard",
-        max_hp=30,
-        ac=13,
-        level=level,
-        proficiency=2,
+        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Unarmed Strike", "1d4", ability="dex", properties={"finesse"})],
-    )
+        attacks=[Attack("Unarmed Strike", "1d4", ability="dex", properties={"finesse"})])
     apply_bard(pj, level=level)
     apply_dance(pj, level=level, rng=rng)
     return pj
@@ -83,7 +77,6 @@ def test_agile_strikes_unarmed():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -103,7 +96,6 @@ def test_agile_strikes_50_percent():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -122,9 +114,10 @@ def test_bardic_damage_unarmed():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
+    rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
+            rasgo_base = t
             break
 
     class Target:
@@ -137,7 +130,6 @@ def test_bardic_damage_unarmed():
     class Ctx:
         combatants = [pj, target]
         rng = _RNG([4])
-
         def log(self, *args, **kwargs):
             pass
 
@@ -171,7 +163,6 @@ def test_inspiring_movement_level_6():
     assert trait.inspiring_movement
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -187,7 +178,6 @@ def test_inspiring_movement_level_6():
 
     class Ctx:
         combatants = [pj, enemy]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -219,7 +209,6 @@ def test_inspiring_movement_ally_move():
 
     class Ctx:
         combatants = [pj, ally]
-
         def log(self, *args, **kwargs):
             pass
 
@@ -240,7 +229,6 @@ def test_tandem_footwork_initiative():
     assert trait.tandem_footwork
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -249,7 +237,6 @@ def test_tandem_footwork_initiative():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -264,7 +251,6 @@ def test_tandem_footwork_incapacitated():
     """Tandem Footwork no funciona si incapacitado."""
     pj = _make_bard(level=6, rng=_RNG([1, 5]))
     from dnd_sim.rules.conditions import Condition, apply_condition
-
     apply_condition(pj, Condition.INCAPACITATED, None)
 
     trait = None
@@ -274,7 +260,6 @@ def test_tandem_footwork_incapacitated():
             break
 
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -283,7 +268,6 @@ def test_tandem_footwork_incapacitated():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -306,7 +290,6 @@ def test_leading_evasion_level_14():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -326,7 +309,6 @@ def test_leading_evasion_incapacitated():
     """Leading Evasion no funciona si incapacitado."""
     pj = _make_bard(level=14)
     from dnd_sim.rules.conditions import Condition, apply_condition
-
     apply_condition(pj, Condition.INCAPACITATED, None)
 
     trait = None
@@ -337,7 +319,6 @@ def test_leading_evasion_incapacitated():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 

@@ -1,15 +1,14 @@
 """Tests de implementación base para Circle of the Dreams."""
-
 from __future__ import annotations
 
 import random
-
 import pytest
-from dnd_sim import Abilities, Attack, PlayerCharacter
-from dnd_sim.core.classes import balm_dice_pool
-from dnd_sim.model.actions import ActionType, CombatContext, TurnResources
+
+from dnd_sim import PlayerCharacter, Abilities, Attack
 from dnd_sim.rules.classes.druid import apply_druid
-from dnd_sim.rules.classes.druid.subclasses import DreamsFeatures, apply_dreams
+from dnd_sim.rules.classes.druid.subclasses import apply_dreams, DreamsFeatures
+from dnd_sim.model.actions import CombatContext, TurnResources, ActionType
+from dnd_sim.core.classes import balm_max_dice_spent, balm_dice_pool
 from dnd_sim.rules.classes.druid.subclasses.actions import BalmOfSummerCourtAction
 
 
@@ -26,9 +25,7 @@ def _pj_base(level: int = 3, wis: int = 16) -> PlayerCharacter:
     )
 
 
-def _apply_druid_dreams(
-    pj: PlayerCharacter, level: int = 3, wis: int = 16, rng=None
-) -> DreamsFeatures:
+def _apply_druid_dreams(pj: PlayerCharacter, level: int = 3, wis: int = 16, rng=None) -> DreamsFeatures:
     """Aplica druida + Circle of Dreams y retorna el trait de Dreams."""
     apply_druid(pj, level=level, rng=rng)
     return apply_dreams(pj, rng=rng)

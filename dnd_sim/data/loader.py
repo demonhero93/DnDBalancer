@@ -1,39 +1,33 @@
 """Carga de monstruos de la API como Combatant."""
-
 from __future__ import annotations
 
-import contextlib
 import re
 import warnings
 
 # TODO: Multiataque es una acción de texto libre que aún no se parsea.
+
 from ..core.abilities import Abilities
-from ..core.dice import doblar_dados
-from ..core.skills import normalize_skill
 from ..model.actions import ActionType, AttackAction, MultiattackAction
 from ..model.attack import Attack, ExtraDamage
-from ..model.combatant import CombatantType, Monster
 from ..rules.attach import Attach
-from ..rules.conditions import EXCLUDED_CONDITIONS, Condition
+from ..rules.conditions import Condition, EXCLUDED_CONDITIONS
+from ..core.dice import doblar_dados
+from ..core.skills import normalize_skill
+from ..rules.spells import SpellStateAction, StateEffect
+from ..model.combatant import CombatantType, Monster
 from ..rules.damage import DamageType
 from ..rules.saves import SaveDamage, normalize_ability
-from ..rules.spells import SpellStateAction, StateEffect
 from .api_client import get_monster
 from .attach_parser import parse_attach_effects
 from .condition_parser import parse_condition_effects, parse_range_type
-from .lair_loader import load_lair
 from .legendary_parser import parse_legendary
-from .multiattack_parser import extract_multiattack_alternatives, resolve_multiattack
-from .save_builder import (
-    build_condition_action,
-    build_save_action,
-    build_save_effect,
-    damage_dice_of,
-    damage_options,
-    damage_type_of,
-)
+from .lair_loader import load_lair
 from .spell_parser import build_spell_actions
 from .trait_parser import parse_traits
+from .multiattack_parser import extract_multiattack_alternatives, resolve_multiattack
+from .save_builder import (build_condition_action, build_save_action,
+                           build_save_effect, damage_dice_of,
+                           damage_options, damage_type_of)
 from .usage_parser import UnknownUsageError, parse_usage
 
 
@@ -73,9 +67,8 @@ def _damage_type(entry: dict) -> str:
 #: variantes «that aren't silvered/adamantine» exigen materiales y siguen
 #: omitidas con `warnings.warn` (fuera de alcance, véase TODO.md).
 _NONMAGICAL_TEXT = "bludgeoning, piercing, and slashing from nonmagical weapons"
-_NONMAGICAL_BPS = frozenset(
-    {DamageType("bludgeoning"), DamageType("piercing"), DamageType("slashing")}
-)
+_NONMAGICAL_BPS = frozenset({DamageType("bludgeoning"), DamageType("piercing"),
+                             DamageType("slashing")})
 
 
 def _parse_damage_modifiers(values) -> tuple[set, set]:
@@ -188,12 +181,12 @@ def _parse_condition_action(action: dict, monster_name: str) -> list:
     effects = parse_condition_effects(action, monster_name, dc_info)
     if not effects:
         return []
-    return [build_condition_action(action, effect, parsed_usage) for effect in effects]
+    return [build_condition_action(action, effect, parsed_usage)
+            for effect in effects]
 
 
-def _parse_condition_attack(
-    action: dict, monster_name: str, name: str, desc: str, attack_bonus: int
-):
+def _parse_condition_attack(action: dict, monster_name: str,
+                            name: str, desc: str, attack_bonus: int):
     effects = parse_condition_effects(action, monster_name)
     if not effects:
         return None
@@ -215,9 +208,8 @@ def _parse_condition_attack(
     )
 
 
-def _parse_state_action(
-    action: dict, monster_name: str, name: str
-) -> tuple[bool, SpellStateAction | None]:
+def _parse_state_action(action: dict, monster_name: str,
+                        name: str) -> tuple[bool, SpellStateAction | None]:
     state = _STATE_BUFF_ACTIONS.get(_norm_name(name))
     if state is None:
         return False, None
@@ -227,7 +219,8 @@ def _parse_state_action(
     except UnknownUsageError:
         return True, None
     return True, SpellStateAction(
-        effect=StateEffect(condition=condition, duration_rounds=rounds, target="self"),
+        effect=StateEffect(condition=condition, duration_rounds=rounds,
+                           target="self"),
         name=name,
         usage=usage,
     )
@@ -242,7 +235,8 @@ def _extra_damage(entries: list) -> list[ExtraDamage]:
         if not dice:
             continue
         try:
-            extra_damage.append(ExtraDamage(damage=str(dice), damage_type=_damage_type(entry)))
+            extra_damage.append(
+                ExtraDamage(damage=str(dice), damage_type=_damage_type(entry)))
         except Exception:
             continue
     return extra_damage
@@ -251,7 +245,8 @@ def _extra_damage(entries: list) -> list[ExtraDamage]:
 def _save_riders(rider_entries: list, dc_info, desc: str) -> list[SaveDamage]:
     riders = []
     for entry in rider_entries:
-        dc_info_entry = entry.get("dc") if isinstance(entry.get("dc"), dict) else None
+        dc_info_entry = (entry.get("dc")
+                         if isinstance(entry.get("dc"), dict) else None)
         if not dc_info_entry:
             continue
         dc_type = dc_info_entry.get("dc_type") or {}
@@ -262,15 +257,13 @@ def _save_riders(rider_entries: list, dc_info, desc: str) -> list[SaveDamage]:
         dice = damage_dice_of(entry)
         if not dice:
             continue
-        riders.append(
-            SaveDamage(
-                ability=ability,
-                dc=int(dc_info_entry.get("dc_value", 0)),
-                damage=str(dice),
-                damage_type=_damage_type(entry),
-                on_success=on_success,
-            )
-        )
+        riders.append(SaveDamage(
+            ability=ability,
+            dc=int(dc_info_entry.get("dc_value", 0)),
+            damage=str(dice),
+            damage_type=_damage_type(entry),
+            on_success=on_success,
+        ))
 
     if riders or isinstance(dc_info, dict):
         return riders
@@ -279,10 +272,7 @@ def _save_riders(rider_entries: list, dc_info, desc: str) -> list[SaveDamage]:
         return riders
     damage_match = re.search(
         r"taking\s+(?:\d+\s*\()?\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)"
-        r"\s*\)?\s+(\w+)\s+damage",
-        desc,
-        re.I,
-    )
+        r"\s*\)?\s+(\w+)\s+damage", desc, re.I)
     if not damage_match:
         return riders
     try:
@@ -292,28 +282,28 @@ def _save_riders(rider_entries: list, dc_info, desc: str) -> list[SaveDamage]:
     dice = damage_match.group(1).replace(" ", "")
     damage_type = damage_match.group(2).lower()
     on_success = "half" if "half as much" in desc.lower() else "none"
-    with contextlib.suppress(Exception):
-        riders.append(
-            SaveDamage(
-                ability=ability,
-                dc=int(match.group(1)),
-                damage=dice,
-                damage_type=damage_type,
-                on_success=on_success,
-            )
-        )
+    try:
+        riders.append(SaveDamage(
+            ability=ability,
+            dc=int(match.group(1)),
+            damage=dice,
+            damage_type=damage_type,
+            on_success=on_success,
+        ))
+    except Exception:
+        pass
     return riders
 
 
-def _parse_regular_attack(
-    action: dict, monster_name: str, name: str, desc: str, attack_bonus, damage_list: list, dc_info
-):
+def _parse_regular_attack(action: dict, monster_name: str, name: str,
+                          desc: str, attack_bonus, damage_list: list,
+                          dc_info):
     if attack_bonus is None or not damage_list:
         return None
-    rider_entries = [entry for entry in damage_list if isinstance(entry, dict) and "dc" in entry]
-    main_candidates = [
-        entry for entry in damage_list if not (isinstance(entry, dict) and "dc" in entry)
-    ]
+    rider_entries = [entry for entry in damage_list
+                     if isinstance(entry, dict) and "dc" in entry]
+    main_candidates = [entry for entry in damage_list
+                       if not (isinstance(entry, dict) and "dc" in entry)]
     if not main_candidates:
         main_candidates = [damage_list[0]]
     first_damage = main_candidates[0]
@@ -327,8 +317,7 @@ def _parse_regular_attack(
     except UnknownUsageError:
         return None
     condition_riders = parse_condition_effects(
-        action, monster_name, dc_info if isinstance(dc_info, dict) else None
-    )
+        action, monster_name, dc_info if isinstance(dc_info, dict) else None)
     on_hit_effects = parse_attach_effects(action, monster_name)
     if on_hit_effects:
         condition_riders = []
@@ -372,27 +361,28 @@ def _parse_attack_actions(data: dict, monster_name: str) -> tuple[list[Attack], 
             save_actions.extend(_parse_condition_action(action, monster_name))
             continue
         if attack_bonus is not None and not damage_list:
-            attack = _parse_condition_attack(action, monster_name, name, desc, attack_bonus)
+            attack = _parse_condition_attack(
+                action, monster_name, name, desc, attack_bonus)
             if attack is not None:
                 attacks.append(attack)
             continue
-        if attack_bonus is None and not damage_list and not isinstance(dc_info, dict):
-            handled, state_action = _parse_state_action(action, monster_name, name)
+        if (attack_bonus is None and not damage_list
+                and not isinstance(dc_info, dict)):
+            handled, state_action = _parse_state_action(
+                action, monster_name, name)
             if handled:
                 if state_action is not None:
                     save_actions.append(state_action)
                 continue
         attack = _parse_regular_attack(
-            action, monster_name, name, desc, attack_bonus, damage_list, dc_info
-        )
+            action, monster_name, name, desc, attack_bonus, damage_list, dc_info)
         if attack is not None:
             attacks.append(attack)
     return attacks, save_actions
 
 
-def _parse_multiattack(
-    data: dict, attacks: list[Attack], save_actions: list, monster_name: str
-) -> tuple[MultiattackAction | None, list]:
+def _parse_multiattack(data: dict, attacks: list[Attack], save_actions: list,
+                       monster_name: str) -> tuple[MultiattackAction | None, list]:
     """Resuelve la segunda pasada de acciones estructuradas de multiataque."""
     # Segunda pasada: Multiataque estructurado.
     multiattack = None
@@ -418,41 +408,36 @@ def _parse_multiattack(
         # mayúsculas/espacios). Error explícito si no coincide.
         # Resolver las entradas contra los ataques y acciones del monstruo.
         try:
-            alternatives = resolve_multiattack(
-                alternatives_raw, attacks, save_actions, monster_name
-            )
+            alternatives = resolve_multiattack(alternatives_raw, attacks,
+                                               save_actions, monster_name)
         except (TypeError, ValueError) as exc:
             raise ValueError(
-                f"El Multiataque de {monster_name!r} es inválido: {exc}. Texto: {desc!r}"
+                f"El Multiataque de {monster_name!r} es inválido: {exc}. "
+                f"Texto: {desc!r}"
             ) from exc
 
         # Convención: los ataques referenciados dejan de competir como acciones
         # sueltas; solo viven dentro del Multiataque. Lo mismo con las
         # acciones (p. ej. el Aliento de la quimera, que sustituye a un
         # ataque dentro del multiataque).
-        referenced = {
-            e.attack_name for alt in alternatives for e in alt if not getattr(e, "is_action", False)
-        }
+        referenced = {e.attack_name for alt in alternatives for e in alt
+                      if not getattr(e, "is_action", False)}
         for atk in attacks:
             if atk.name in referenced:
                 atk.only_in_multiattack = True
 
-        referenced_actions = {
-            e.attack_name for alt in alternatives for e in alt if getattr(e, "is_action", False)
-        }
+        referenced_actions = {e.attack_name for alt in alternatives for e in alt
+                              if getattr(e, "is_action", False)}
         action_entries = {}
         if referenced_actions:
-            action_entries = {
-                getattr(a, "name", ""): a
-                for a in save_actions
-                if getattr(a, "name", "") in referenced_actions
-            }
+            action_entries = {getattr(a, "name", ""): a for a in save_actions
+                              if getattr(a, "name", "") in referenced_actions}
             # No se ofrece como acción suelta (solo dentro del multiataque).
-            save_actions = [
-                a for a in save_actions if getattr(a, "name", "") not in referenced_actions
-            ]
+            save_actions = [a for a in save_actions
+                            if getattr(a, "name", "") not in referenced_actions]
 
-        multiattack = MultiattackAction(options=alternatives, action_entries=action_entries)
+        multiattack = MultiattackAction(options=alternatives,
+                                        action_entries=action_entries)
         break
 
     return multiattack, save_actions
@@ -474,14 +459,18 @@ def _parse_proficiencies(data: dict) -> tuple[dict, dict, set[str]]:
             continue
         if idx.startswith("saving-throw-"):
             kind = "save"
-            name = idx[len("saving-throw-") :]
-            with contextlib.suppress(Exception):
+            name = idx[len("saving-throw-"):]
+            try:
                 name = normalize_ability(name)
+            except Exception:
+                pass
         elif idx.startswith("skill-"):
             kind = "skill"
-            name = idx[len("skill-") :]
-            with contextlib.suppress(Exception):
+            name = idx[len("skill-"):]
+            try:
                 name = normalize_skill(name)
+            except Exception:
+                pass
         else:
             continue
         value = prof.get("value")
@@ -502,46 +491,52 @@ def _apply_enlarged_damage(data: dict, attacks: list[Attack]) -> None:
     # La propia ficha trae los dados duplicados («or 11 (2d8 + 2) ...
     # while enlarged»), así que se duplican los dados normales en lugar de
     # parsear prosa numérica.
-    if re.search(
-        r"doubles its damage dice",
-        " ".join(str(a.get("desc") or "") for a in data.get("actions") or []),
-        re.I,
-    ):
+    if re.search(r"doubles its damage dice",
+                 " ".join(str(a.get("desc") or "")
+                          for a in data.get("actions") or []),
+                 re.I):
         for atk in attacks:
             dados = str(atk.damage or "").strip()
             if "d" in dados.lower():
                 atk.enlarged_damage = doblar_dados(dados)
 
 
-def _parse_monster_attacks(data: dict, monster_name: str) -> tuple[list[Attack], list, object]:
+def _parse_monster_attacks(
+        data: dict, monster_name: str) -> tuple[list[Attack], list, object]:
     """Extrae ataques, acciones de salvacion y multiataque del monstruo."""
     attacks, save_actions = _parse_attack_actions(data, monster_name)
     _apply_enlarged_damage(data, attacks)
     if not attacks:
-        raise ValueError(f"El monstruo {monster_name!r} no tiene ataques válidos.")
-    multiattack, save_actions = _parse_multiattack(data, attacks, save_actions, monster_name)
+        raise ValueError(
+            f"El monstruo {monster_name!r} no tiene ataques válidos."
+        )
+    multiattack, save_actions = _parse_multiattack(
+        data, attacks, save_actions, monster_name)
     return attacks, save_actions, multiattack
 
 
-def _build_legendary(
-    data: dict, index: str, attacks: list[Attack], save_actions: list, multiattack
-) -> object:
+def _build_legendary(data: dict, index: str, attacks: list[Attack],
+                     save_actions: list, multiattack) -> object:
     """Envuelve acciones ya cargadas y anade las de guarida."""
     legendary_candidates = [
         AttackAction(atk, action_type=ActionType.ACTION) for atk in attacks
     ] + list(save_actions)
     if multiattack is not None:
-        legendary_candidates += list((getattr(multiattack, "action_entries", None) or {}).values())
+        legendary_candidates += list(
+            (getattr(multiattack, "action_entries", None) or {}).values()
+        )
     legendary = parse_legendary(data, legendary_candidates)
     # Sin fichero en ``data/lairs/<index>.json`` el monstruo no tiene
     # guarida; solo los legendarios alojan ese estado.
     # TODO: criaturas no legendarias con guarida de la ficha.
     if legendary is not None:
-        legendary.lair_actions = load_lair(str(data.get("index") or index))
+        legendary.lair_actions = load_lair(
+            str(data.get("index") or index))
     return legendary
 
 
-def _build_traits(data: dict, monster_name: str, attacks: list[Attack]) -> tuple[list, bool]:
+def _build_traits(data: dict, monster_name: str,
+                  attacks: list[Attack]) -> tuple[list, bool]:
     """Rasgos pasivos, enganche, armas magicas y resistencia a la magia."""
     traits = parse_traits(data)
     # El enganche vive en la descripcion del Bite (cloaker), no en
@@ -550,7 +545,8 @@ def _build_traits(data: dict, monster_name: str, attacks: list[Attack]) -> tuple
         traits.append(Attach())
 
     nombres_habilidades = {
-        str(sa.get("name") or "").strip().lower() for sa in (data.get("special_abilities") or [])
+        str(sa.get("name") or "").strip().lower()
+        for sa in (data.get("special_abilities") or [])
     }
     # «Magic Weapons» (vocabulario cerrado): todos los ataques cuentan como
     # magicos; legendarias y multiataque heredan el flag sin coste.
@@ -561,15 +557,15 @@ def _build_traits(data: dict, monster_name: str, attacks: list[Attack]) -> tuple
     # «Magic Resistance»/«Greater Magic Resistance» (rakshasa es el mismo
     # rasgo renombrado en 2024): ventaja en salvaciones contra efectos
     # magicos; lo consume save_modifiers con magical=True.
-    magic_resistance = bool(nombres_habilidades & {"magic resistance", "greater magic resistance"})
+    magic_resistance = bool(nombres_habilidades & {
+        "magic resistance", "greater magic resistance"})
 
     # «Limited Magic Immunity» (rakshasa): no se modela (fuera de alcance).
     if "limited magic immunity" in nombres_habilidades:
         warnings.warn(
             f"[{monster_name}] Limited Magic Immunity sin modelar: "
             "inmunidad a hechizos de nivel 6 y ventaja contra el resto. "
-            "# TODO: modelar si procede.",
-            stacklevel=2,
+            "# TODO: modelar si procede."
         )
     return traits, magic_resistance
 
@@ -589,9 +585,11 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
     )
 
     # Salvaciones y habilidades del monstruo (totales de la ficha).
-    save_overrides, skill_overrides, skill_proficiencies = _parse_proficiencies(data)
+    save_overrides, skill_overrides, skill_proficiencies = \
+        _parse_proficiencies(data)
 
-    attacks, save_actions, multiattack = _parse_monster_attacks(data, monster_name)
+    attacks, save_actions, multiattack = _parse_monster_attacks(
+        data, monster_name)
 
     if combatant_type is None:
         combatant_type = CombatantType.PLAYER if team == "PJ" else CombatantType.NPC
@@ -615,7 +613,8 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
     resistances, res_nonmag = _parse_damage_modifiers(data.get("damage_resistances"))
     vulnerabilities, _ = _parse_damage_modifiers(data.get("damage_vulnerabilities"))
     immunities, imm_nonmag = _parse_damage_modifiers(data.get("damage_immunities"))
-    condition_immunities = _parse_condition_immunities(data.get("condition_immunities"))
+    condition_immunities = _parse_condition_immunities(
+        data.get("condition_immunities"))
 
     # Parsear hit_dice de la API (ej. "11d10+22" -> 11)
     hit_dice_str = str(data.get("hit_dice") or "0")
@@ -633,12 +632,16 @@ def load_monster(index: str, team: str = "NPC", combatant_type=None) -> Monster:
         for mode, value in speed_data.items():
             if isinstance(value, str):
                 # Parse "30 ft." -> 30
-                with contextlib.suppress(ValueError, IndexError):
+                try:
                     speed[mode.strip().lower()] = int(value.split()[0])
+                except (ValueError, IndexError):
+                    pass
     elif isinstance(speed_data, str):
         # Simple string like "30 ft."
-        with contextlib.suppress(ValueError, IndexError):
+        try:
             speed["walk"] = int(speed_data.split()[0])
+        except (ValueError, IndexError):
+            pass
 
     return Monster(
         name=monster_name,

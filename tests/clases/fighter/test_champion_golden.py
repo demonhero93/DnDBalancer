@@ -3,20 +3,17 @@
 Nivel 18: Champion con Improved Critical, Remarkable Athlete, Additional Fighting Style,
 Heroic Warrior, Superior Critical, Survivor (Heroic Rally).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
+from dnd_sim.data.class_spells import load_class_spell_list
 from dnd_sim.engine.combat.encounter import run_combat
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
@@ -36,7 +33,7 @@ def _pj_champion_18():
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
             Attack("Espada larga", "1d10", "str", "melee"),
-        ],
+        ]
     )
     apply_class(pj, "fighter", "champion", skills=("athletics", "intimidation"), level=18)
     return pj

@@ -15,7 +15,6 @@ Rasgos por nivel de Pícaro (3 / 9 / 13 / 17):
 
 Crear el rasgo no consume RNG.
 """
-
 from __future__ import annotations
 
 import random
@@ -35,10 +34,10 @@ from .....core.enums import DamageType
 from .....core.log import log_line as _log_line
 from .....core.randomness import pick
 from .....model.actions import ActionType, CombatAction
+from ...common import _contexto, _de
 from ....conditions import Condition
 from ....damage import apply_damage_modifiers, inflict_damage
 from ....traits.base import Trait
-from ...common import _contexto, _de
 from ..features import RogueFeatures
 
 #: Nivel de Whispers of the Dead y Wails from the Grave (3).
@@ -78,7 +77,7 @@ class PhantomFeatures(Trait):
         """Un combate nuevo: usos completos, trinket inicial y sin Ghost Walk."""
         self.wails_usos = wails_from_the_grave_uses(self.level)
         self.trinkets = 1 if self.level >= DEATHS_FRIEND_LEVEL else 0
-        self.ghost_walk_usos = 1 if self.level >= GHOST_WALK_LEVEL else 0
+        self.ghost_walk_usos = (1 if self.level >= GHOST_WALK_LEVEL else 0)
         self._ghost_walk_activa = False
         self.ghost_walk_hasta = 0
 
@@ -107,9 +106,8 @@ class PhantomFeatures(Trait):
         """Death's Friend (17): Wails al primer objetivo y trinket inicial."""
         return self.level >= DEATHS_FRIEND_LEVEL
 
-    def on_creature_death(
-        self, muerto: Any, *, source: Any = None, ctx: Any = None, rng: Any = None
-    ) -> None:
+    def on_creature_death(self, muerto: Any, *, source: Any = None,
+                          ctx: Any = None, rng: Any = None) -> None:
         """Tokens of the Departed (9): reacción para crear un trinket.
 
         Cualquier criatura distinta del Phantom, de cualquier bando, que
@@ -118,14 +116,10 @@ class PhantomFeatures(Trait):
         no ha alcanzado el máximo de trinkets. La decisión de usarla es
         un ``pick`` uniforme; con la reacción gastada no se ofrece otra.
         """
-        if (
-            rng is None
-            or ctx is None
-            or self.owner is None
-            or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
-            or muerto is self.owner
-            or not getattr(self.owner, "alive", True)
-        ):
+        if (rng is None or ctx is None or self.owner is None
+                or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
+                or muerto is self.owner
+                or not getattr(self.owner, "alive", True)):
             return
         if self.trinkets >= tokens_of_the_departed_max(self.level):
             return
@@ -139,27 +133,20 @@ class PhantomFeatures(Trait):
         self.trinkets += 1
         if estado is not None:
             estado.reaction_used = True
-        _log_line(
-            ctx,
-            f"{self.owner.name} crea un trinket de "
-            f"{getattr(muerto, 'name', muerto)} "
-            f"(Tokens of the Departed)",
-        )
+        _log_line(ctx, f"{self.owner.name} crea un trinket de "
+                       f"{getattr(muerto, 'name', muerto)} "
+                       f"(Tokens of the Departed)")
 
-    def modify_save_modifiers(
-        self, mods: Any, target: Any, ability: str, kind: str | None = None
-    ) -> None:
+    def modify_save_modifiers(self, mods: Any, target: Any, ability: str,
+                              kind: str | None = None) -> None:
         """Tokens of the Departed (9): ventaja en salvaciones de CON.
 
         Solo mientras el Phantom lleve al menos un trinket. Las
         salvaciones de muerte no existen en el simulador: esa parte del
         rasgo es dato sin efecto.
         """
-        if (
-            target is not self.owner
-            or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
-            or self.trinkets <= 0
-        ):
+        if (target is not self.owner or self.level < TOKENS_OF_THE_DEPARTED_LEVEL
+                or self.trinkets <= 0):
             return
         if str(ability).strip().lower() in ("con", "constitution"):
             mods.advantage_sources.append("Tokens of the Departed")
@@ -170,7 +157,8 @@ class PhantomFeatures(Trait):
         Termina al cumplirse las 100 rondas, al quedar el Phantom
         Incapacitated o al morir. No hay forma voluntaria de terminarla.
         """
-        if not self._ghost_walk_activa or self.owner is None or self.level < GHOST_WALK_LEVEL:
+        if (not self._ghost_walk_activa or self.owner is None
+                or self.level < GHOST_WALK_LEVEL):
             return False
         if not getattr(self.owner, "alive", True):
             self._ghost_walk_activa = False
@@ -190,7 +178,8 @@ class PhantomFeatures(Trait):
 
     def puede_activar_ghost_walk(self, ctx: Any = None) -> bool:
         """Ghost Walk se ofrece solo si hay uso libre o un trinket."""
-        if self.level < GHOST_WALK_LEVEL or self.owner is None or self.ghost_walk_en_curso(ctx):
+        if (self.level < GHOST_WALK_LEVEL or self.owner is None
+                or self.ghost_walk_en_curso(ctx)):
             return False
         if not getattr(self.owner, "alive", True):
             return False
@@ -214,16 +203,9 @@ class PhantomFeatures(Trait):
         self.ghost_walk_hasta = ronda + GHOST_WALK_ROUNDS - 1
         return True
 
-    def grant_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def grant_attack_modifiers(self, mods: Any, attacker: Any, target: Any,
+                               rango: Any, ctx: Any = None,
+                               rng: Any = None, atk: Any = None) -> None:
         """Ghost Walk (13): Desventaja a los ataques contra el Phantom.
 
         Entra por el mismo cauce que Elusive: Desventaja del defensor que
@@ -260,17 +242,9 @@ class PhantomFeatures(Trait):
         return validos
 
     def aplicar_wails_from_the_grave(
-        self,
-        target: Any,
-        rango: Any,
-        dmg: int,
-        *,
-        atk: Any = None,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-        log: Any = None,
-    ) -> None:
+            self, target: Any, rango: Any, dmg: int, *, atk: Any = None,
+            crit: bool = False, ctx: Any = None, rng: Any = None,
+            log: Any = None) -> None:
         """Wails from the Grave (3): daño necrótico tras el Sneak Attack.
 
         Lo llama el motor justo después del daño principal del ataque, solo
@@ -281,13 +255,8 @@ class PhantomFeatures(Trait):
         ni se consume RNG. El daño no lleva modificadores, no tira ataque
         ni salvación y no se duplica en crítico.
         """
-        if (
-            dmg <= 0
-            or rng is None
-            or ctx is None
-            or self.owner is None
-            or self.level < WAILS_FROM_THE_GRAVE_LEVEL
-        ):
+        if (dmg <= 0 or rng is None or ctx is None or self.owner is None
+                or self.level < WAILS_FROM_THE_GRAVE_LEVEL):
             return
         if getattr(ctx, "actor", None) is not self.owner:
             return
@@ -302,7 +271,8 @@ class PhantomFeatures(Trait):
         opciones = ["sin Wails"]
         if self.wails_usos > 0:
             opciones.append("gastar uso")
-        if self.level >= TOKENS_OF_THE_DEPARTED_LEVEL and self.trinkets > 0:
+        if (self.level >= TOKENS_OF_THE_DEPARTED_LEVEL
+                and self.trinkets > 0):
             opciones.append("destruir trinket")
         eleccion = pick(rng, opciones)
         if eleccion == "sin Wails":
@@ -315,26 +285,21 @@ class PhantomFeatures(Trait):
         dados = wails_from_the_grave_dice(self.level)
         bruto = int(roll_dice(f"{dados}d6", rng))
         final = apply_damage_modifiers(bruto, DamageType.NECROTIC, elegido)
-        inflict_damage(elegido, final, DamageType.NECROTIC, source=self.owner, ctx=ctx, rng=rng)
-        _log_line(
-            ctx,
-            f"{self.owner.name} usa Wails from the Grave sobre "
-            f"{elegido.name}: {final} daño necrótico "
-            f"({bruto} en los dados)",
-        )
+        inflict_damage(elegido, final, DamageType.NECROTIC,
+                       source=self.owner, ctx=ctx, rng=rng)
+        _log_line(ctx, f"{self.owner.name} usa Wails from the Grave sobre "
+                       f"{elegido.name}: {final} daño necrótico "
+                       f"({bruto} en los dados)")
         if self.deaths_friend and target is not None and target is not elegido:
             # Death's Friend (17): la misma tirada alcanza también al primer
             # objetivo, con sus propias resistencias y sin repetir el dado.
-            final_primero = apply_damage_modifiers(bruto, DamageType.NECROTIC, target)
-            inflict_damage(
-                target, final_primero, DamageType.NECROTIC, source=self.owner, ctx=ctx, rng=rng
-            )
-            _log_line(
-                ctx,
-                f"{self.owner.name} alcanza también a "
-                f"{target.name} con Death's Friend: "
-                f"{final_primero} daño necrótico",
-            )
+            final_primero = apply_damage_modifiers(
+                bruto, DamageType.NECROTIC, target)
+            inflict_damage(target, final_primero, DamageType.NECROTIC,
+                           source=self.owner, ctx=ctx, rng=rng)
+            _log_line(ctx, f"{self.owner.name} alcanza también a "
+                           f"{target.name} con Death's Friend: "
+                           f"{final_primero} daño necrótico")
 
 
 class GhostWalkAction(CombatAction):
@@ -365,12 +330,12 @@ class GhostWalkAction(CombatAction):
         trait = _de(actor, PhantomFeatures)
         if trait is None or not trait.activar_ghost_walk(context):
             return
-        _log_line(context, f"{getattr(actor, 'name', 'Pícaro')} activa Ghost Walk (10 minutos)")
+        _log_line(context, f"{getattr(actor, 'name', 'Pícaro')} activa "
+                           f"Ghost Walk (10 minutos)")
 
 
-def apply_phantom(
-    pj: Any, level: int | None = None, rng: random.Random | None = None
-) -> PhantomFeatures:
+def apply_phantom(pj: Any, level: int | None = None,
+                  rng: random.Random | None = None) -> PhantomFeatures:
     """Aplica la subclase Phantom a un PJ Pícaro.
 
     Exige que ``pj`` ya tenga :class:`RogueFeatures`
@@ -381,11 +346,16 @@ def apply_phantom(
     _ = rng
     rogue = _de(pj, RogueFeatures)
     if rogue is None:
-        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
+        raise ValueError(
+            "Primero aplica la clase pícaro con apply_rogue(pj)."
+        )
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(f"Phantom requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Phantom requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: "
+            f"llegó {lvl}."
+        )
     trait = PhantomFeatures(name="Phantom", level=lvl)
     trait.owner = pj
     trait.wails_usos = wails_from_the_grave_uses(lvl)
@@ -393,7 +363,8 @@ def apply_phantom(
     trait.ghost_walk_usos = 1 if lvl >= GHOST_WALK_LEVEL else 0
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     if lvl >= GHOST_WALK_LEVEL:
-        pj.actions = list(getattr(pj, "actions", None) or []) + [GhostWalkAction()]
+        pj.actions = list(getattr(pj, "actions", None) or []) + [
+            GhostWalkAction()]
     return trait
 
 

@@ -1,13 +1,20 @@
 """Tests de implementacion base del Druida (apply_druid, Wild Shape, etc.)."""
-
 from __future__ import annotations
 
 import random
 from unittest.mock import patch
 
-from dnd_sim import Abilities, Attack, PlayerCharacter
+import pytest
+
+from dnd_sim import PlayerCharacter, Abilities, Attack
 from dnd_sim.rules.classes.druid import apply_druid
 from dnd_sim.rules.classes.druid.features import DruidFeatures
+from dnd_sim.rules.classes.druid.subclasses.land import apply_land
+from dnd_sim.rules.classes.druid.subclasses.moon import apply_moon
+from dnd_sim.rules.classes.druid.subclasses.sea import apply_sea
+from dnd_sim.rules.classes.druid.subclasses.stars import apply_stars
+from dnd_sim.rules.classes.druid.subclasses.spores import apply_spores
+from dnd_sim.data.class_spells import load_class_spell_list
 
 # Statblock mock para tests de Wild Shape (evita cargar de API)
 MOCK_BEAST_STATBLOCK = {
@@ -39,9 +46,8 @@ def _pj_base(level: int = 5) -> PlayerCharacter:
 def _pj_with_druid(level: int = 5, wild_companion: bool = False, circle: str | None = None):
     """Crea PJ con clase Druida aplicada."""
     pj = _pj_base(level)
-    apply_druid(
-        pj, skills=("medicine", "nature"), level=level, wild_companion=wild_companion, circle=circle
-    )
+    apply_druid(pj, skills=("medicine", "nature"), level=level,
+                wild_companion=wild_companion, circle=circle)
     return pj
 
 
@@ -86,10 +92,8 @@ def test_apply_druid_spellcasting():
 
 def _mock_wild_shape(pj, action, ctx):
     """Helper para mockear Wild Shape en tests."""
-    with patch(
-        "dnd_sim.rules.classes.druid.features.DruidFeatures._get_beast_statblock",
-        return_value=MOCK_BEAST_STATBLOCK,
-    ):
+    with patch("dnd_sim.rules.classes.druid.features.DruidFeatures._get_beast_statblock",
+               return_value=MOCK_BEAST_STATBLOCK):
         action.execute(ctx)
 
 
@@ -98,8 +102,8 @@ def test_wild_shape_action_bonus():
     pj = _pj_with_druid(5)
     rng = random.Random(123)
 
-    from dnd_sim.model.actions import CombatContext
     from dnd_sim.rules.classes.druid.actions import WildShapeAction
+    from dnd_sim.model.actions import CombatContext
 
     ctx = CombatContext(actor=pj, rng=rng, combatants=[pj])
     action = WildShapeAction()
@@ -118,8 +122,8 @@ def test_wild_shape_revert():
     pj = _pj_with_druid(5)
     rng = random.Random(123)
 
+    from dnd_sim.rules.classes.druid.actions import WildShapeAction, RevertWildShapeAction
     from dnd_sim.model.actions import CombatContext
-    from dnd_sim.rules.classes.druid.actions import RevertWildShapeAction, WildShapeAction
 
     ctx = CombatContext(actor=pj, rng=rng, combatants=[pj])
 
@@ -140,8 +144,8 @@ def test_wild_shape_damage_pool():
     pj = _pj_with_druid(5)
     rng = random.Random(123)
 
-    from dnd_sim.model.actions import CombatContext
     from dnd_sim.rules.classes.druid.actions import WildShapeAction
+    from dnd_sim.model.actions import CombatContext
 
     ctx = CombatContext(actor=pj, rng=rng, combatants=[pj])
 
@@ -165,8 +169,8 @@ def test_wild_companion_gasta_uso_wild_shape():
     pj = _pj_with_druid(5, wild_companion=True)
     rng = random.Random(456)
 
-    from dnd_sim.model.actions import CombatContext
     from dnd_sim.rules.classes.druid.actions import WildCompanionAction
+    from dnd_sim.model.actions import CombatContext
 
     ctx = CombatContext(actor=pj, rng=rng, combatants=[pj])
 

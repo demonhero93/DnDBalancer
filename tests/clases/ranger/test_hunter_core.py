@@ -6,16 +6,13 @@ Valida:
 - Multiattack (nivel 11): Volley, Whirlwind Attack
 - Superior Hunter's Defense (nivel 15): Evasion, Stand Against the Tide, Uncanny Dodge
 """
+import pytest
 
-from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
-from dnd_sim.core.enums import DamageType
+from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
-from dnd_sim.rules.classes.ranger.subclasses.hunter import (
-    DefensiveTactic,
-    HunterPrey,
-    SuperiorDefense,
-)
+from dnd_sim.rules.classes.ranger.subclasses.hunter import HunterPrey, DefensiveTactic, SuperiorDefense
+from dnd_sim.core.enums import DamageType
 
 
 def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
@@ -27,24 +24,10 @@ def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
         level=level,
         abilities=Abilities(str=12, dex=dex, con=13, int=10, wis=wis, cha=11),
         attacks=[
-            Attack(
-                name="Longbow",
-                damage="1d8",
-                ability="dex",
-                proficient=True,
-                attack_bonus=2,
-                range_type=AttackRange.RANGED,
-                damage_type="piercing",
-            ),
-            Attack(
-                name="Longsword",
-                damage="1d8",
-                ability="str",
-                proficient=True,
-                attack_bonus=2,
-                range_type=AttackRange.MELEE,
-                damage_type="slashing",
-            ),
+            Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                   attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing"),
+            Attack(name="Longsword", damage="1d8", ability="str", proficient=True,
+                   attack_bonus=2, range_type=AttackRange.MELEE, damage_type="slashing"),
         ],
     )
 
@@ -52,8 +35,7 @@ def _make_ranger(level: int, dex: int = 14, wis: int = 14) -> PlayerCharacter:
 def _make_mock_ctx():
     """Crea un mock context con rng y log."""
     import random
-
-    ctx = type("MockCtx", (), {})()
+    ctx = type('MockCtx', (), {})()
     ctx.log = []
     ctx.rng = random.Random(42)
     # Mock all_combatants
@@ -93,25 +75,12 @@ class TestHuntersPrey:
         trait = factory(pj, 3)
         trait.prey = HunterPrey.COLOSSUS_SLAYER
 
-        target = PlayerCharacter(
-            name="Target",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        target = PlayerCharacter(name="Target", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         target.hp = 15  # Bajo máx PG
 
-        attack = Attack(
-            name="Longbow",
-            damage="1d8",
-            ability="dex",
-            proficient=True,
-            attack_bonus=5,
-            range_type=AttackRange.RANGED,
-            damage_type="piercing",
-        )
+        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
 
         ctx = _make_mock_ctx()
         trait.apply_hunters_prey(attack, target, ctx)
@@ -130,25 +99,12 @@ class TestHuntersPrey:
         trait = factory(pj, 3)
         trait.prey = HunterPrey.COLOSSUS_SLAYER
 
-        target = PlayerCharacter(
-            name="Target",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        target = PlayerCharacter(name="Target", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         target.hp = 20  # A máx PG
 
-        attack = Attack(
-            name="Longbow",
-            damage="1d8",
-            ability="dex",
-            proficient=True,
-            attack_bonus=5,
-            range_type=AttackRange.RANGED,
-            damage_type="piercing",
-        )
+        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
 
         ctx = _make_mock_ctx()
         trait.apply_hunters_prey(attack, target, ctx)
@@ -163,40 +119,20 @@ class TestHuntersPrey:
         trait = factory(pj, 3)
         trait.prey = HunterPrey.COLOSSUS_SLAYER
 
-        target = PlayerCharacter(
-            name="Target",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        target = PlayerCharacter(name="Target", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         target.hp = 15
 
-        attack = Attack(
-            name="Longbow",
-            damage="1d8",
-            ability="dex",
-            proficient=True,
-            attack_bonus=5,
-            range_type=AttackRange.RANGED,
-            damage_type="piercing",
-        )
+        attack = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                        attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
 
         ctx = _make_mock_ctx()
         trait.apply_hunters_prey(attack, target, ctx)
         assert trait._colossus_slayer_used is True
 
         # Segundo ataque: no debe añadir daño
-        attack2 = Attack(
-            name="Longbow",
-            damage="1d8",
-            ability="dex",
-            proficient=True,
-            attack_bonus=5,
-            range_type=AttackRange.RANGED,
-            damage_type="piercing",
-        )
+        attack2 = Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                         attack_bonus=5, range_type=AttackRange.RANGED, damage_type="piercing")
         trait.apply_hunters_prey(attack2, target, ctx)
         assert not hasattr(attack2, "extra_damage") or len(attack2.extra_damage) == 0
 
@@ -223,29 +159,16 @@ class TestHuntersPrey:
         trait.prey = HunterPrey.HORDE_BREAKER
 
         attacker = _make_ranger(3)
-        target = PlayerCharacter(
-            name="Target",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
-        other = PlayerCharacter(
-            name="Other",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        target = PlayerCharacter(name="Target", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
+        other = PlayerCharacter(name="Other", max_hp=20, ac=12, level=1,
+                                abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         other.combatant_type = "ENEMY"
 
         class MockCtx:
             def __init__(self):
                 self.log = []
                 self._combatants = [attacker, target, other]
-
             def all_combatants(self):
                 return self._combatants
 
@@ -262,24 +185,12 @@ class TestHuntersPrey:
         trait = factory(pj, 3)
         trait.prey = HunterPrey.GIANT_KILLER
 
-        large_attacker = PlayerCharacter(
-            name="Large",
-            max_hp=50,
-            ac=14,
-            level=5,
-            abilities=Abilities(18, 14, 16, 10, 12, 11),
-            attacks=[],
-        )
+        large_attacker = PlayerCharacter(name="Large", max_hp=50, ac=14, level=5,
+                                         abilities=Abilities(18, 14, 16, 10, 12, 11), attacks=[])
         large_attacker.size = "large"
 
-        huge_attacker = PlayerCharacter(
-            name="Huge",
-            max_hp=80,
-            ac=15,
-            level=10,
-            abilities=Abilities(20, 12, 18, 10, 14, 13),
-            attacks=[],
-        )
+        huge_attacker = PlayerCharacter(name="Huge", max_hp=80, ac=15, level=10,
+                                        abilities=Abilities(20, 12, 18, 10, 14, 13), attacks=[])
         huge_attacker.size = "huge"
 
         medium_attacker = _make_ranger(3)
@@ -362,30 +273,17 @@ class TestMultiattack:
         factory = get_ranger_subclass("hunter")
         trait = factory(pj, 11)
 
-        enemy1 = PlayerCharacter(
-            name="E1",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        enemy1 = PlayerCharacter(name="E1", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         enemy1.combatant_type = "ENEMY"
-        enemy2 = PlayerCharacter(
-            name="E2",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        enemy2 = PlayerCharacter(name="E2", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         enemy2.combatant_type = "ENEMY"
 
         class MockCtx:
             def __init__(self, combatants):
                 self.log = []
                 self._combatants = combatants
-
             def all_combatants(self):
                 return self._combatants
 
@@ -403,21 +301,14 @@ class TestMultiattack:
         factory = get_ranger_subclass("hunter")
         trait = factory(pj, 11)
 
-        enemy1 = PlayerCharacter(
-            name="E1",
-            max_hp=20,
-            ac=12,
-            level=1,
-            abilities=Abilities(10, 10, 10, 10, 10, 10),
-            attacks=[],
-        )
+        enemy1 = PlayerCharacter(name="E1", max_hp=20, ac=12, level=1,
+                                 abilities=Abilities(10, 10, 10, 10, 10, 10), attacks=[])
         enemy1.combatant_type = "ENEMY"
 
         class MockCtx:
             def __init__(self, combatants):
                 self.log = []
                 self._combatants = combatants
-
             def all_combatants(self):
                 return self._combatants
 

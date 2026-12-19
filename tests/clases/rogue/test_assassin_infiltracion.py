@@ -1,10 +1,10 @@
 """Infiltration Expertise: datos sin efecto de la subclase Assassin."""
-
 from __future__ import annotations
 
 from dnd_sim.rules.classes.rogue import apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses import apply_assassin
 from dnd_sim.rules.classes.rogue.subclasses.assassin import AssassinFeatures
+
 from helpers import RngExplota, pj_picaro
 
 

@@ -1,23 +1,17 @@
 """Escenario dorado: subclase_rogue_swashbuckler_17
 
-Nivel 17: Swashbuckler con Fancy Footwork (no OA vs target),
-Rakish Audacity (CHA init, Sneak solo),
-Panache (bonus action, Cha vs Wis, charm/taunt 1 min),
-Elegant Maneuver (bonus action, adv Acrobatics),
+Nivel 17: Swashbuckler con Fancy Footwork (no OA vs target), Rakish Audacity (CHA init, Sneak solo),
+Panache (bonus action, Cha vs Wis, charm/taunt 1 min), Elegant Maneuver (bonus action, adv Acrobatics),
 Master Duelist (reroll attack miss, 1/turno).
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -37,7 +31,7 @@ def _pj_swashbuckler_17():
         attacks=[
             Attack("Espada corta", "1d6", "dex", "melee", properties={"finesse", "light"}),
             Attack("Daga", "1d4", "dex", "ranged", properties={"finesse", "light", "thrown"}),
-        ],
+        ]
     )
     apply_class(pj, "rogue", "swashbuckler", skills=("acrobatics", "persuasion"), level=17)
     return pj

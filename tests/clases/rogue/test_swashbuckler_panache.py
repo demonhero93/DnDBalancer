@@ -1,17 +1,21 @@
 """Tests de Panache (Swashbuckler 9)."""
-
 from __future__ import annotations
 
 from types import SimpleNamespace
 
-import dnd_sim.rules.classes.rogue.subclasses.swashbuckler as swash_mod
+import pytest
+
 from dnd_sim import Condition, Monster
 from dnd_sim.model.attack import Attack
 from dnd_sim.rules.classes.rogue import apply_rogue
-from dnd_sim.rules.classes.rogue.subclasses.swashbuckler import PanacheAction, apply_swashbuckler
+from dnd_sim.rules.classes.rogue.subclasses.swashbuckler import (
+    PanacheAction, apply_swashbuckler)
 from dnd_sim.rules.conditions import apply_condition
 from dnd_sim.rules.damage import inflict_damage
-from dnd_sim.rules.roll_modifiers import attack_modifiers, romper_panache, save_modifiers
+from dnd_sim.rules.roll_modifiers import (attack_modifiers, romper_panache,
+                                           save_modifiers)
+import dnd_sim.rules.classes.rogue.subclasses.swashbuckler as swash_mod
+
 from helpers import RngMax, aliado, contexto, pj_picaro
 
 
@@ -19,7 +23,8 @@ def _preparar(level=9, enemigos=2):
     pj = pj_picaro(level=level)
     apply_rogue(pj, level=level)
     trait = apply_swashbuckler(pj, level=level)
-    rivales = [Monster(name=f"Rival{i}", max_hp=500, ac=10) for i in range(enemigos)]
+    rivales = [Monster(name=f"Rival{i}", max_hp=500, ac=10)
+               for i in range(enemigos)]
     companero = aliado("Compañero")
     ctx = contexto(pj, [pj, companero, *rivales], seed=0)
     return pj, trait, rivales, companero, ctx
@@ -28,7 +33,6 @@ def _preparar(level=9, enemigos=2):
 def _stub_check(exito: bool, total=10):
     def _check(target, skill, dc, rng, mode=None, ctx=None):
         return SimpleNamespace(total=total, success=exito)
-
     return _check
 
 
@@ -130,7 +134,8 @@ def test_panache_termina_con_el_dano_de_un_companero():
     pj, trait, rivales, companero, ctx = _preparar(enemigos=1)
     objetivo = rivales[0]
     _marcar(trait, objetivo, ctx)
-    inflict_damage(objetivo, 1, "slashing", source=companero, ctx=ctx, rng=RngMax())
+    inflict_damage(objetivo, 1, "slashing", source=companero, ctx=ctx,
+                   rng=RngMax())
     assert not trait.panache_activo(objetivo, ctx)
 
 
@@ -149,7 +154,8 @@ def test_panache_termina_si_el_swashbuckler_muere():
     objetivo = rivales[0]
     _marcar(trait, objetivo, ctx)
     pj.dead = True
-    mods = attack_modifiers(objetivo, companero, Attack("Garra", "1d4", ability="str"), ctx=ctx)
+    mods = attack_modifiers(objetivo, companero,
+                            Attack("Garra", "1d4", ability="str"), ctx=ctx)
     assert "Panache" not in mods.disadvantage_sources
 
 

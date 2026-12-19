@@ -1,4 +1,4 @@
-"""Enganche y Damage Transfer del cloaker (features especiales).
+﻿"""Enganche y Damage Transfer del cloaker (features especiales).
 
 El enganche nace en el ataque Attach (antes Bite, nombre de la ficha 2024)
 y vive en ``CombatState.attached_to``; el reparto de daño es el rasgo
@@ -6,33 +6,29 @@ y vive en ``CombatState.attached_to``; el reparto de daño es el rasgo
 rasgo Damage Transfer inyectado (en 2024 pasó a vivir dentro de la
 descripción del ataque).
 """
-
 import json
 import random
 from pathlib import Path
 
-from dnd_sim.core.targeting import valid_targets
-from dnd_sim.data.loader import load_monster
-from dnd_sim.engine.combat import attack_roll, run_combat
 from dnd_sim.model.actions import ActionType
-from dnd_sim.model.attack import Attack
-from dnd_sim.model.combatant import Monster
 from dnd_sim.rules.attach import (
-    AttachOnHitEffect,
-    desenganchar,
-    enganchador_de,
-    intentar_desenganche,
+    AttachOnHitEffect, desenganchar, enganchador_de, intentar_desenganche
 )
+from dnd_sim.model.attack import Attack
+from dnd_sim.engine.combat import attack_roll, run_combat
+from dnd_sim.model.combatant import Monster
 from dnd_sim.rules.conditions import Condition, apply_condition
+from dnd_sim.data.loader import load_monster
 from dnd_sim.rules.damage import DamageType, inflict_damage
 from dnd_sim.rules.roll_modifiers import AttackRange, attack_modifiers
+from dnd_sim.core.targeting import valid_targets
+
 from helpers import ctx_attach as _ctx
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
 
 # --- Utilidades ------------------------------------------------------------- #
-
 
 def _datos(index: str) -> dict:
     return json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
@@ -41,21 +37,17 @@ def _datos(index: str) -> dict:
 def _cloaker(monkeypatch) -> Monster:
     data = _datos("cloaker")
     data["special_abilities"] = list(data.get("special_abilities") or []) + [
-        {
-            "name": "Damage Transfer",
-            "desc": (
-                "While the cloaker is attached to a creature, it halves "
-                "the damage it takes (round down), and the target takes "
-                "the same amount of damage."
-            ),
-            "damage": [],
-        },
+        {"name": "Damage Transfer",
+         "desc": ("While the cloaker is attached to a creature, it halves "
+                  "the damage it takes (round down), and the target takes "
+                  "the same amount of damage."),
+         "damage": []},
     ]
     monkeypatch.setattr("dnd_sim.data.loader.get_monster", lambda index: data)
     return load_monster("cloaker")
 
 
-from helpers import pj_attach as _pj  # noqa: E402
+from helpers import ctx_attach as _ctx, pj_attach as _pj
 
 
 def _enganche(cloaker) -> Attack:
@@ -67,18 +59,17 @@ def _atacar(cloaker, objetivo, seed: int, con_ventaja: bool = False) -> list:
         cloaker.attacks_with_advantage = True
     log: list = []
     ctx = _ctx(cloaker, [cloaker, objetivo], seed=seed, log=log)
-    attack_roll(cloaker, objetivo, _enganche(cloaker), ctx.rng, log=log, verbose=True, ctx=ctx)
+    attack_roll(cloaker, objetivo, _enganche(cloaker), ctx.rng, log=log,
+                verbose=True, ctx=ctx)
     return log
 
 
 # --- Carga de la ficha ------------------------------------------------------ #
 
-
 def test_el_cloaker_carga_su_enganche_y_su_damage_transfer(monkeypatch):
     cloaker = _cloaker(monkeypatch)
     assert [type(t).__name__ for t in cloaker.traits] == [
-        "DamageTransfer",
-        "Attach",
+        "DamageTransfer", "Attach",
     ]
     assert cloaker.traits[0].name == "Damage Transfer"
     ataque_enganche = _enganche(cloaker)
@@ -91,7 +82,6 @@ def test_el_cloaker_carga_su_enganche_y_su_damage_transfer(monkeypatch):
 
 
 # --- Engancharse ------------------------------------------------------------ #
-
 
 def test_el_impacto_del_ataque_enganche_engancha_al_objetivo(monkeypatch):
     cloaker = _cloaker(monkeypatch)
@@ -120,12 +110,12 @@ def test_con_ventaja_el_enganche_es_a_la_cabeza_y_ciega(monkeypatch):
     assert any("se engancha a la cabeza" in linea for linea in log)
     assert any("queda cegado" in linea for linea in log)
     _atacar(cloaker, objetivo, seed=6, con_ventaja=True)
-    instancias = [i for i in objetivo.conditions.instances if i.condition is Condition.BLINDED]
+    instancias = [i for i in objetivo.conditions.instances
+                  if i.condition is Condition.BLINDED]
     assert len(instancias) == 1
 
 
 # --- Reglas mientras está enganchado ---------------------------------------- #
-
 
 def test_mientras_enganchado_ataca_con_ventaja_a_su_objetivo(monkeypatch):
     cloaker = _cloaker(monkeypatch)
@@ -160,7 +150,6 @@ def test_la_restriccion_se_levanta_si_el_objetivo_enganchado_ha_muerto(monkeypat
 
 # --- Damage Transfer -------------------------------------------------------- #
 
-
 def test_damage_transfer_reparte_el_daño_mitad_y_mitad(monkeypatch):
     cloaker = _cloaker(monkeypatch)
     objetivo = _pj(hp=60)
@@ -171,7 +160,8 @@ def test_damage_transfer_reparte_el_daño_mitad_y_mitad(monkeypatch):
     assert infligido == 7
     assert cloaker.hp == cloaker.max_hp - 7
     assert objetivo.hp == 60 - 8
-    assert any("reparte el daño" in linea and "otros 8" in linea for linea in log)
+    assert any("reparte el daño" in linea and "otros 8" in linea
+               for linea in log)
     infligido = inflict_damage(cloaker, 16, "piercing", ctx=ctx)
     assert infligido == 8
     assert cloaker.hp == cloaker.max_hp - 7 - 8
@@ -197,10 +187,8 @@ def test_el_reparto_respeta_la_resistencia_del_receptor(monkeypatch):
     assert infligido == 7
     assert cloaker.hp == cloaker.max_hp - 7
     assert objetivo.hp == 60 - 4
-    assert any(
-        "reparte el daño" in linea and "otros 4" in linea and "resistencia" in linea
-        for linea in log
-    ), log
+    assert any("reparte el daño" in linea and "otros 4" in linea
+               and "resistencia" in linea for linea in log), log
 
 
 def test_el_reparto_no_dania_a_un_receptor_inmune(monkeypatch):
@@ -211,10 +199,11 @@ def test_el_reparto_no_dania_a_un_receptor_inmune(monkeypatch):
     log: list = []
     ctx = _ctx(cloaker, [cloaker, objetivo], log=log)
     infligido = inflict_damage(cloaker, 16, "piercing", ctx=ctx)
-    assert infligido == 8  # el cloaker sigue bajando su mitad
+    assert infligido == 8           # el cloaker sigue bajando su mitad
     assert cloaker.hp == cloaker.max_hp - 8
-    assert objetivo.hp == 60  # el inmune no pierde PV
-    assert any("reparte el daño" in linea and "inmune" in linea for linea in log), log
+    assert objetivo.hp == 60        # el inmune no pierde PV
+    assert any("reparte el daño" in linea and "inmune" in linea
+               for linea in log), log
 
 
 def test_el_daño_al_objetivo_enganchado_no_se_reparte(monkeypatch):
@@ -233,13 +222,12 @@ def test_el_reparto_no_aplica_si_la_criatura_enganchada_ha_muerto(monkeypatch):
     objetivo.hp = 0
     cloaker.state.attached_to = objetivo
     infligido = inflict_damage(cloaker, 10, "piercing")
-    assert infligido == 10  # sin reparto: él baja todo
+    assert infligido == 10          # sin reparto: él baja todo
     assert cloaker.hp == cloaker.max_hp - 10
     assert objetivo.hp == 0
 
 
 # --- Desengancharse --------------------------------------------------------- #
-
 
 def test_enganchador_de_encuentra_al_que_engancha(monkeypatch):
     cloaker = _cloaker(monkeypatch)
@@ -281,7 +269,7 @@ def test_sin_accion_disponible_no_intenta_desengancharse(monkeypatch):
     ctx.resources.use(ActionType.ACTION)
     intentar_desenganche(objetivo, ctx)
     assert cloaker.state.attached_to is objetivo  # sigue enganchado
-    assert log == []  # ni siquiera intenta
+    assert log == []                             # ni siquiera intenta
 
 
 def test_desenganchar_quita_solo_la_ceguera_de_ese_enganche(monkeypatch):
@@ -296,7 +284,8 @@ def test_desenganchar_quita_solo_la_ceguera_de_ese_enganche(monkeypatch):
     assert enganchador_de(objetivo, _ctx(objetivo, [cloaker, objetivo])) is cloaker
     desenganchar(cloaker, ctx)
     assert cloaker.state.attached_to is None
-    fuentes = [i.source for i in objetivo.conditions.instances if i.condition is Condition.BLINDED]
+    fuentes = [i.source for i in objetivo.conditions.instances
+               if i.condition is Condition.BLINDED]
     assert fuentes == [otra_fuente]
     assert any("se desengancha de Guerrero" in linea for linea in log)
 
@@ -311,16 +300,14 @@ def test_reset_limpia_el_enganche(monkeypatch):
 
 # --- Integración con el motor ----------------------------------------------- #
 
-
 def test_un_combate_completo_con_cloaker(monkeypatch):
     cloaker = _cloaker(monkeypatch)
     pjs = [_pj(name="A", con_ataque=True), _pj(name="B", con_ataque=True)]
-    res = run_combat([*pjs, cloaker], random.Random(3), verbose=True, max_rounds=10)
+    res = run_combat([*pjs, cloaker], random.Random(3), verbose=True,
+                     max_rounds=10)
     lineas = res.log
-    assert any("se engancha" in linea for linea in lineas), "debe engancharse en combate"
-    assert any("reparte el daño" in linea for linea in lineas), (
+    assert any("se engancha" in l for l in lineas), "debe engancharse en combate"
+    assert any("reparte el daño" in l for l in lineas), \
         "Damage Transfer debe partir el daño que recibe"
-    )
-    assert any("desengancha" in linea for linea in lineas), (
+    assert any("desengancha" in l for l in lineas), \
         "el objetivo debe poder escapar del enganche"
-    )

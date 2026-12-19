@@ -1,14 +1,10 @@
 """Tests para Draconic Bloodline (Linaje Draconiano) - PHB 2024."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_class
-from dnd_sim.rules.classes.sorcerer.subclasses import (
-    DRAGON_ANCESTORS,
-    DraconicFeatures,
-    apply_draconic,
-)
+from dnd_sim.rules.classes.sorcerer.subclasses import DraconicFeatures, apply_draconic, DRAGON_ANCESTORS
 from tests.helpers import pj as make_pj
 
 
@@ -30,18 +26,7 @@ class TestDraconicBloodline:
 
     def test_dragon_ancestor_tipos_validos(self):
         """Todos los tipos de dragón PHB 2024 son válidos."""
-        for dtype in [
-            "black",
-            "blue",
-            "brass",
-            "bronze",
-            "copper",
-            "gold",
-            "green",
-            "red",
-            "silver",
-            "white",
-        ]:
+        for dtype in ["black", "blue", "brass", "bronze", "copper", "gold", "green", "red", "silver", "white"]:
             pj = _pj_sorcerer_nivel_5()
             apply_draconic(pj, level=5, dragon_type=dtype)
             trait = next(t for t in pj.traits if isinstance(t, DraconicFeatures))
@@ -86,9 +71,8 @@ class TestDraconicBloodline:
         trait = apply_draconic(pj, level=6, dragon_type="red")
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 5
-
+        
         import random
-
         rng = random.Random(42)
         ok = trait.activate_elemental_affinity(pj, None, rng)
         assert ok
@@ -100,29 +84,28 @@ class TestDraconicBloodline:
         pj = _pj_sorcerer_nivel_5()
         trait = apply_draconic(pj, level=14, dragon_type="red")
         assert trait.dragon_wings is True
-
+        
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 5
-
+        
         import random
-
         rng = random.Random(42)
         ok = trait.activate_dragon_wings(pj, None, rng)
         assert ok
         assert trait.dragon_wings_active is not False
         assert base.sorcery_points_current == 4
 
+
     def test_draconic_presence_nivel_18(self):
         """Draconic Presence (nv 18): aura 60ft frightened/charmed, gasta 5 pts, 1 min."""
         pj = _pj_sorcerer_nivel_5()
         trait = apply_draconic(pj, level=18, dragon_type="red")
         assert trait.draconic_presence is True
-
+        
         base = next(t for t in pj.traits if hasattr(t, "sorcery_points_current"))
         base.sorcery_points_current = 10
-
+        
         import random
-
         rng = random.Random(42)
         ok = trait.activate_draconic_presence(pj, None, rng, "frightened")
         assert ok

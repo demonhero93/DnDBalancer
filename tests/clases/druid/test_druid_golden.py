@@ -3,7 +3,6 @@
 Estos tests ejecutan combates completos y guardan resultados en dorado.json
 para detección de regresiones.
 """
-
 from __future__ import annotations
 
 import json
@@ -11,17 +10,18 @@ import random
 from pathlib import Path
 
 import pytest
-from dnd_sim import Abilities, Attack, PlayerCharacter, apply_class
-from dnd_sim.data.class_spells import load_class_spell_list
-from dnd_sim.engine.combat.encounter import run_combat
-from dnd_sim.rules.classes.druid.subclasses.dreams import apply_dreams
+
+from dnd_sim import PlayerCharacter, Abilities, Attack, apply_class
 from dnd_sim.rules.classes.druid.subclasses.land import apply_land
 from dnd_sim.rules.classes.druid.subclasses.moon import apply_moon
 from dnd_sim.rules.classes.druid.subclasses.sea import apply_sea
-from dnd_sim.rules.classes.druid.subclasses.shepherd import apply_shepherd
-from dnd_sim.rules.classes.druid.subclasses.spores import apply_spores
 from dnd_sim.rules.classes.druid.subclasses.stars import apply_stars
+from dnd_sim.rules.classes.druid.subclasses.spores import apply_spores
+from dnd_sim.rules.classes.druid.subclasses.dreams import apply_dreams
+from dnd_sim.rules.classes.druid.subclasses.shepherd import apply_shepherd
 from dnd_sim.rules.classes.druid.subclasses.wildfire import apply_wildfire
+from dnd_sim.data.class_spells import load_class_spell_list
+from dnd_sim.engine.combat.encounter import run_combat
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 DORADO = Path(__file__).parents[2] / "tools" / "dorado.json"
@@ -29,9 +29,8 @@ DORADO = Path(__file__).parents[2] / "tools" / "dorado.json"
 
 def _load_monster(index: str):
     """Carga monstruo desde fixtures."""
-    json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
+    data = json.loads((FIXTURES / f"{index}.json").read_text(encoding="utf-8"))
     from dnd_sim.data.loader import load_monster as load
-
     return load(index)
 
 
@@ -261,19 +260,16 @@ def _campeon_aliado_20():
     return pj
 
 
-@pytest.mark.parametrize(
-    "circle_factory,scenario_name",
-    [
-        (_pj_druid_land_17, "subclase_druid_land_17"),
-        (_pj_druid_moon_17, "subclase_druid_moon_17"),
-        (_pj_druid_sea_17, "subclase_druid_sea_17"),
-        (_pj_druid_stars_17, "subclase_druid_stars_17"),
-        (_pj_druid_spores_17, "subclase_druid_spores_17"),
-        (_pj_druid_dreams_17, "subclase_druid_dreams_17"),
-        (_pj_druid_shepherd_17, "subclase_druid_shepherd_17"),
-        (_pj_druid_wildfire_17, "subclase_druid_wildfire_17"),
-    ],
-)
+@pytest.mark.parametrize("circle_factory,scenario_name", [
+    (_pj_druid_land_17, "subclase_druid_land_17"),
+    (_pj_druid_moon_17, "subclase_druid_moon_17"),
+    (_pj_druid_sea_17, "subclase_druid_sea_17"),
+    (_pj_druid_stars_17, "subclase_druid_stars_17"),
+    (_pj_druid_spores_17, "subclase_druid_spores_17"),
+    (_pj_druid_dreams_17, "subclase_druid_dreams_17"),
+    (_pj_druid_shepherd_17, "subclase_druid_shepherd_17"),
+    (_pj_druid_wildfire_17, "subclase_druid_wildfire_17"),
+])
 def test_druid_subclase_17(circle_factory, scenario_name):
     """Escenario dorado: Druida [Circle] 17 + Campeon vs enemigos variados."""
     pj = circle_factory()
@@ -346,13 +342,10 @@ def test_druid_archdruid_20():
     assert scenario_name in data_check
 
 
-@pytest.mark.parametrize(
-    "archdruid_factory,scenario_name",
-    [
-        (_pj_druid_archdruid_land_20, "subclase_druid_archdruid_20_land"),
-        (_pj_druid_archdruid_wildfire_20, "subclase_druid_archdruid_20_wildfire"),
-    ],
-)
+@pytest.mark.parametrize("archdruid_factory,scenario_name", [
+    (_pj_druid_archdruid_land_20, "subclase_druid_archdruid_20_land"),
+    (_pj_druid_archdruid_wildfire_20, "subclase_druid_archdruid_20_wildfire"),
+])
 def test_druid_archdruid_20_variantes(archdruid_factory, scenario_name):
     """Escenario dorado: Archdruid 20 con distintas subclases + Campeon."""
     pj = archdruid_factory()

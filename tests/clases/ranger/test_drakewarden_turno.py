@@ -9,12 +9,13 @@ Valida:
 - Drake a 0 PG o Ranger muerto -> drake desaparece
 - Combate sin Drakewarden no cambia (invariante RNG)
 """
+import pytest
 
-from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
-from dnd_sim.data.loader import load_monster
-from dnd_sim.engine.stats import simulate
+from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
 from dnd_sim.rules.classes.ranger import apply_ranger
 from dnd_sim.rules.classes.ranger.subclasses import get_ranger_subclass
+from dnd_sim.engine.stats import simulate
+from dnd_sim.data.loader import load_monster
 
 
 def _make_ranger(level: int, wis: int = 14) -> PlayerCharacter:
@@ -25,17 +26,8 @@ def _make_ranger(level: int, wis: int = 14) -> PlayerCharacter:
         ac=14,
         level=level,
         abilities=Abilities(str=12, dex=14, con=13, int=10, wis=wis, cha=11),
-        attacks=[
-            Attack(
-                name="Longbow",
-                damage="1d8",
-                ability="dex",
-                proficient=True,
-                attack_bonus=2,
-                range_type=AttackRange.RANGED,
-                damage_type="piercing",
-            )
-        ],
+        attacks=[Attack(name="Longbow", damage="1d8", ability="dex", proficient=True,
+                        attack_bonus=2, range_type=AttackRange.RANGED, damage_type="piercing")],
     )
 
 
@@ -44,7 +36,7 @@ def _make_drakewarden(level: int, wis: int = 14) -> PlayerCharacter:
     pj = _make_ranger(level, wis)
     apply_ranger(pj, level=level)
     factory = get_ranger_subclass("drakewarden")
-    factory(pj, level)
+    trait = factory(pj, level)
     return pj
 
 
@@ -60,7 +52,7 @@ class TestDrakewardenTurno:
             if type(t).__name__ == "DrakewardenFeatures":
                 trait = t
                 break
-
+        
         assert trait is not None
         assert trait.drake is not None
         assert trait.drake.alive
@@ -71,15 +63,15 @@ class TestDrakewardenTurno:
         """Al final del turno del Ranger, el drake hace Dodge si no fue ordenado."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Simular final de turno del Ranger sin haber ordenado
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
         trait.on_turn_end(pj, ctx)
-
+        
         # El drake debe haber hecho Dodge
         assert trait.drake.state.dodging is True
         assert any("Dodge por defecto" in msg for msg in ctx.log)
@@ -88,17 +80,17 @@ class TestDrakewardenTurno:
         """Si el drake fue ordenado, no hace Dodge por defecto."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Marcar que fue ordenado
         trait._drake_commanded_this_turn = True
-
+        
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
         trait.on_turn_end(pj, ctx)
-
+        
         # No debe hacer Dodge por defecto
         assert trait.drake.state.dodging is False
         assert not any("Dodge por defecto" in msg for msg in ctx.log)
@@ -107,28 +99,24 @@ class TestDrakewardenTurno:
         """command_drake elige uniformemente entre Bite, Dodge, Help."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Necesitamos un objetivo
         from dnd_sim.model.combatant import Combatant
-
-        target = Combatant(
-            name="Target", max_hp=20, ac=15, abilities=Abilities(10, 10, 10, 10, 10, 10)
-        )
-
+        target = Combatant(name="Target", max_hp=20, ac=15, abilities=Abilities(10,10,10,10,10,10))
+        
         class MockCtx:
             def __init__(self, rng):
                 self.rng = rng
                 self.target = target
                 self.log = []
-
+        
         # Con seed fijo, verificar que se elige una opción válida
         import random
-
         rng = random.Random(42)
         ctx = MockCtx(rng)
-
+        
         result = trait.command_drake(ctx)
-
+        
         assert result is True
         assert trait._drake_commanded_this_turn is True
 
@@ -136,29 +124,25 @@ class TestDrakewardenTurno:
         """Sin enemigos vivos, solo Bite y Dodge son opciones (no Help)."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Simular que no hay enemigos vivos
         pj.enemies_alive = False
-
+        
         from dnd_sim.model.combatant import Combatant
-
-        target = Combatant(
-            name="Target", max_hp=20, ac=15, abilities=Abilities(10, 10, 10, 10, 10, 10)
-        )
-
+        target = Combatant(name="Target", max_hp=20, ac=15, abilities=Abilities(10,10,10,10,10,10))
+        
         class MockCtx:
             def __init__(self, rng):
                 self.rng = rng
                 self.target = target
                 self.log = []
-
+        
         import random
-
         rng = random.Random(123)
         ctx = MockCtx(rng)
-
+        
         trait.command_drake(ctx)
-
+        
         # Debe haber elegido Bite o Dodge (no Help)
         assert trait._drake_commanded_this_turn is True
 
@@ -170,32 +154,27 @@ class TestDrakewardenIncapacitated:
         """Si Ranger está Incapacitated, drake elige entre Bite, Dodge, Help."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Aplicar condición Incapacitated correctamente
         from dnd_sim.rules.conditions import Condition, ConditionInstance
-
         pj.conditions.add(ConditionInstance(condition=Condition.INCAPACITATED))
-
+        
         # Necesitamos un objetivo
         from dnd_sim.model.combatant import Combatant
-
-        target = Combatant(
-            name="Target", max_hp=20, ac=15, abilities=Abilities(10, 10, 10, 10, 10, 10)
-        )
-
+        target = Combatant(name="Target", max_hp=20, ac=15, abilities=Abilities(10,10,10,10,10,10))
+        
         class MockCtx:
             def __init__(self, rng):
                 self.rng = rng
                 self.target = target
                 self.log = []
-
+        
         import random
-
         rng = random.Random(999)
         ctx = MockCtx(rng)
-
+        
         trait.on_turn_end(pj, ctx)
-
+        
         # El drake debe haber actuado (Bite, Dodge, o Help)
         assert trait._drake_commanded_this_turn is False  # Se resetea al final
         # Debe haber log de alguna acción
@@ -211,7 +190,7 @@ class TestDrakewardenInvocacion:
         apply_ranger(pj, level=5)
         factory = get_ranger_subclass("drakewarden")
         trait = factory(pj, 5)
-
+        
         # El drake ya está invocado gratis
         assert trait.drake is not None
         assert trait._drake_summoned_free is True
@@ -220,21 +199,21 @@ class TestDrakewardenInvocacion:
         """Reinvocación en combate cuesta slot nivel 1+."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Matar al drake
         trait.drake.hp = 0
         trait.drake.dead = True
-
+        
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
-
+        
         # Intentar reinvocar gratis (debería fallar porque ya usó el gratis)
         result = trait.summon_drake(ctx, free=True)
         assert result is False
-
+        
         # Intentar reinvocar con slot (debería funcionar si tiene slots)
         # El Ranger nivel 5 tiene slots nivel 1
         result = trait.summon_drake(ctx, free=False)
@@ -247,20 +226,20 @@ class TestDrakewardenInvocacion:
         """Sin slots de nivel 1+, reinvocación falla."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         # Matar al drake
         trait.drake.hp = 0
         trait.drake.dead = True
-
+        
         # Vaciar slots para simular que no quedan
         pj.spell_slots.actuales = [0] * len(pj.spell_slots.actuales)
-
+        
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
-
+        
         # Sin slots disponibles
         result = trait.summon_drake(ctx, free=False)
         assert result is False
@@ -273,16 +252,16 @@ class TestDrakewardenMuerte:
         """Si el Ranger muere, el drake desaparece."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
-
+        
         # Simular muerte del Ranger
         trait.on_creature_death(pj, ctx=ctx)
-
+        
         assert trait.drake is not None
         assert trait.drake.hp == 0
         assert trait.drake.alive is False
@@ -292,16 +271,16 @@ class TestDrakewardenMuerte:
         """Si el drake muere, se retira del combate."""
         pj = _make_drakewarden(5)
         trait = next(t for t in pj.traits if type(t).__name__ == "DrakewardenFeatures")
-
+        
         class MockCtx:
             def __init__(self):
                 self.log = []
-
+        
         ctx = MockCtx()
-
+        
         # Simular muerte del drake
         trait.on_creature_death(trait.drake, ctx=ctx)
-
+        
         assert trait.drake is None
         assert any("desaparece" in msg for msg in ctx.log)
 
@@ -314,34 +293,24 @@ class TestDrakewardenInvarianteRNG:
         # Este test verifica que la existencia del código Drakewarden
         # no afecta a combates que no lo usan.
         # Usamos una semilla fija y comparamos con un baseline conocido.
-
+        
         # Crear un grupo SIN Drakewarden (ej. Bárbaro vs Gladiador)
-        from dnd_sim import Abilities, Attack, AttackRange, PlayerCharacter
-
+        from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange
         barbaro = PlayerCharacter(
             name="Bárbaro",
             max_hp=60,
             ac=14,
             level=5,
             abilities=Abilities(str=16, dex=14, con=15, int=10, wis=10, cha=10),
-            attacks=[
-                Attack(
-                    name="Greataxe",
-                    damage="1d12+3",
-                    ability="str",
-                    proficient=True,
-                    attack_bonus=5,
-                    range_type=AttackRange.MELEE,
-                    damage_type="slashing",
-                )
-            ],
+            attacks=[Attack(name="Greataxe", damage="1d12+3", ability="str", proficient=True,
+                            attack_bonus=5, range_type=AttackRange.MELEE, damage_type="slashing")],
         )
-
+        
         gladiator = load_monster("gladiator")
-
+        
         # Simular con semilla fija
         result = simulate([barbaro, gladiator], n=100, seed=12345)
-
+        
         # Verificar que la simulación corre sin errores
         assert "win_rate" in result
         # win_rate es dict por equipo: {'PJ': 0.02, 'NPC': 0.98}
@@ -359,10 +328,7 @@ class TestDrakewardenAccionesBonus:
         """La acción bonus Command Drake está en las acciones del PJ."""
         pj = _make_drakewarden(5)
         from dnd_sim.model.actions import ActionType
-
-        bonus_actions = [
-            a for a in pj.actions if getattr(a, "action_type", None) == ActionType.BONUS_ACTION
-        ]
+        bonus_actions = [a for a in pj.actions if getattr(a, "action_type", None) == ActionType.BONUS_ACTION]
         command_actions = [a for a in bonus_actions if getattr(a, "name", "") == "Command Drake"]
         assert len(command_actions) == 1
 
@@ -370,7 +336,6 @@ class TestDrakewardenAccionesBonus:
         """Drake's Breath está en las acciones a nivel 11+."""
         pj = _make_drakewarden(11)
         from dnd_sim.model.actions import ActionType
-
         actions = [a for a in pj.actions if getattr(a, "name", "") == "Drake's Breath"]
         assert len(actions) == 1
         assert getattr(actions[0], "action_type", None) == ActionType.ACTION

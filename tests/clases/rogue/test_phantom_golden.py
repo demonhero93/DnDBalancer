@@ -4,18 +4,14 @@ Nivel 17: Phantom con Whispers of the Dead (skill/tool proficiency swap),
 Tokens of the Departed (soul trinkets on death), Ghost Walk (10 min, 1/turno fly, move through),
 Death's Friend (soul trinkets: +damage, question, advantage), Tokens limit = PB.
 """
-
 from __future__ import annotations
 
 import json
-import random
 from pathlib import Path
+import random
 
 from dnd_sim import (
-    Abilities,
-    Attack,
-    PlayerCharacter,
-    apply_class,
+    PlayerCharacter, Abilities, Attack, apply_class, Combatant,
     load_monster,
 )
 from dnd_sim.engine.combat.encounter import run_combat
@@ -34,14 +30,8 @@ def _pj_phantom_17():
         abilities=Abilities(str=10, dex=18, con=14, int=14, wis=14, cha=14),
         attacks=[
             Attack("Daga", "1d4", "dex", "melee", properties={"finesse", "light"}),
-            Attack(
-                "Ballesta de mano",
-                "1d6",
-                "dex",
-                "ranged",
-                properties={"ammunition", "light", "loading"},
-            ),
-        ],
+            Attack("Ballesta de mano", "1d6", "dex", "ranged", properties={"ammunition", "light", "loading"}),
+        ]
     )
     apply_class(pj, "rogue", "phantom", skills=("insight", "stealth"), level=17)
     return pj

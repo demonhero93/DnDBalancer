@@ -18,7 +18,6 @@ Rasgos por nivel (Rogue 3 / 9 / 13 / 17):
 
 Ningún rasgo de esta subclase consume RNG al crearse.
 """
-
 from __future__ import annotations
 
 import random
@@ -31,11 +30,12 @@ from .....core.classes.rogue import (
     ROGUE_SUBCLASS_LEVEL,
 )
 from .....core.log import log_line as _log_line
+from .....model.actions import (ActionType, CombatAction, WeaponAttackAction,
+                                _living_enemies)
 from .....core.skills import normalize_skill
-from .....model.actions import ActionType, CombatAction, WeaponAttackAction, _living_enemies
-from ....traits.base import Trait
 from ...common import _contexto, _de
 from ..features import RogueFeatures
+from ....traits.base import Trait
 
 #: Nivel de Skirmisher y Survivalist (3).
 SKIRMISHER_LEVEL = 3
@@ -89,6 +89,7 @@ class ScoutFeatures(Trait):
         """Sudden Strike (17): ataque adicional de acción adicional."""
         return self.level >= SUDDEN_STRIKE_LEVEL
 
+
     def reset(self) -> None:
         """Un combate nuevo: sin marca de Ambush Master."""
         if self._ambush_objetivo is not None:
@@ -102,39 +103,28 @@ class ScoutFeatures(Trait):
         """Ambush Master (13): Ventaja en iniciativa."""
         return self.level >= AMBUSH_MASTER_LEVEL
 
-    def after_dealing_hit(
-        self,
-        target: Any,
-        attacker: Any,
-        rango: Any,
-        ctx: Any = None,
-        atk: Any = None,
-        damage: int | None = None,
-    ) -> None:
+    def after_dealing_hit(self, target: Any, attacker: Any, rango: Any,
+                          ctx: Any = None, atk: Any = None,
+                          damage: int | None = None) -> None:
         """Ambush Master (13): marca al primer objetivo impactado.
 
         Solo en la ronda 1, con cualquier ataque del Scout, y una sola vez
         por combate. La marca vive en el objetivo y da Ventaja a todos los
         ataques contra él hasta el inicio del siguiente turno del Scout.
         """
-        if (
-            attacker is not self.owner
-            or self.level < AMBUSH_MASTER_LEVEL
-            or self._ambush_usado
-            or ctx is None
-            or int(getattr(ctx, "round", 0) or 0) != 1
-        ):
+        if (attacker is not self.owner
+                or self.level < AMBUSH_MASTER_LEVEL
+                or self._ambush_usado
+                or ctx is None
+                or int(getattr(ctx, "round", 0) or 0) != 1):
             return
         self._ambush_usado = True
         self._ambush_objetivo = target
         estado = getattr(target, "state", None)
         if estado is not None:
             estado.ambush_master = self.owner
-        _log_line(
-            ctx,
-            f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
-            f"{getattr(target, 'name', target)} (Ambush Master)",
-        )
+        _log_line(ctx, f"{getattr(self.owner, 'name', 'Pícaro')} marca a "
+                       f"{getattr(target, 'name', target)} (Ambush Master)")
 
     def on_turn_start(self, actor: Any, ctx: Any = None) -> None:
         """Ambush Master (13): la marca caduca al iniciar el turno del Scout."""
@@ -145,6 +135,7 @@ class ScoutFeatures(Trait):
             estado.ambush_master = None
         self._ambush_objetivo = None
 
+
     def permite_sneak_extra(self, target: Any, ctx: Any = None) -> bool:
         """Sudden Strike (17): permite un segundo Sneak Attack en el turno.
 
@@ -153,14 +144,12 @@ class ScoutFeatures(Trait):
         condiciones normales de Sneak Attack se siguen exigiendo en
         ``RogueFeatures.extra_attack_damage``.
         """
-        return (
-            self.level >= SUDDEN_STRIKE_LEVEL
-            and getattr(self.owner, "alive", True)
-            and getattr(ctx, "sudden_strike_attack", False)
-            and target is not None
-            and target is not self.owner
-            and getattr(target, "alive", True)
-        )
+        return (self.level >= SUDDEN_STRIKE_LEVEL
+                and getattr(self.owner, "alive", True)
+                and getattr(ctx, "sudden_strike_attack", False)
+                and target is not None
+                and target is not self.owner
+                and getattr(target, "alive", True))
 
 
 class SuddenStrikeAction(CombatAction):
@@ -205,9 +194,8 @@ class SuddenStrikeAction(CombatAction):
             context.sudden_strike_attack = previo
 
 
-def apply_scout(
-    pj: Any, level: int | None = None, rng: random.Random | None = None
-) -> ScoutFeatures:
+def apply_scout(pj: Any, level: int | None = None,
+                rng: random.Random | None = None) -> ScoutFeatures:
     """Aplica la subclase Scout a un PJ Pícaro.
 
     Exige que ``pj`` ya tenga :class:`RogueFeatures`
@@ -219,19 +207,28 @@ def apply_scout(
     _ = rng
     rogue = _de(pj, RogueFeatures)
     if rogue is None:
-        raise ValueError("Primero aplica la clase pícaro con apply_rogue(pj).")
+        raise ValueError(
+            "Primero aplica la clase pícaro con apply_rogue(pj)."
+        )
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < ROGUE_SUBCLASS_LEVEL:
-        raise ValueError(f"Scout requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}.")
+        raise ValueError(
+            f"Scout requiere nivel >= {ROGUE_SUBCLASS_LEVEL}: llegó {lvl}."
+        )
     habilidades = {normalize_skill("nature"), normalize_skill("survival")}
-    pj.skill_proficiencies = set(getattr(pj, "skill_proficiencies", None) or set()) | habilidades
-    pj.skill_expertise = set(getattr(pj, "skill_expertise", None) or set()) | habilidades
+    pj.skill_proficiencies = (
+        set(getattr(pj, "skill_proficiencies", None) or set()) | habilidades
+    )
+    pj.skill_expertise = (
+        set(getattr(pj, "skill_expertise", None) or set()) | habilidades
+    )
     trait = ScoutFeatures(name="Scout", level=lvl)
     trait.owner = pj
     pj.traits = list(getattr(pj, "traits", None) or []) + [trait]
     if lvl >= SUDDEN_STRIKE_LEVEL:
-        pj.actions = list(getattr(pj, "actions", None) or []) + [SuddenStrikeAction()]
+        pj.actions = list(getattr(pj, "actions", None) or []) + [
+            SuddenStrikeAction()]
     return trait
 
 

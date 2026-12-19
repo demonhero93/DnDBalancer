@@ -55,7 +55,6 @@ Registro: clave ``"samurai"`` en ``fighter/__init__.py``. Ver
 ``TODO.md`` (plan «Samurai») y las entradas de
 ``PASOS-ANTERIORES.txt``.
 """
-
 from __future__ import annotations
 
 import random
@@ -94,11 +93,11 @@ class SamuraiFeatures(Trait):
     ``sbd_uses`` (1) son por combate y los restaura ``reset()``.
     """
 
-    competencia: str = ""  # Bonus Proficiency elegida ("" = sin cambio)
-    courtier_save: str = ""  # Salvación concedida por Elegant Courtier
-    level: int = MIN_LEVEL  # Nivel del personaje (manda en las tablas)
+    competencia: str = ""          # Bonus Proficiency elegida ("" = sin cambio)
+    courtier_save: str = ""        # Salvación concedida por Elegant Courtier
+    level: int = MIN_LEVEL         # Nivel del personaje (manda en las tablas)
     spirit_uses: ActionUsage | None = None
-    spirit_activo: bool = False  # ventaja de Fighting Spirit en este turno
+    spirit_activo: bool = False    # ventaja de Fighting Spirit en este turno
     rapid_strike_used: bool = False  # ya ejerció Rapid Strike este turno
     sbd_uses: ActionUsage | None = None  # Strength Before Death (1 por combate)
 
@@ -128,7 +127,8 @@ class SamuraiFeatures(Trait):
         if ctx is None:
             return None
         recursos = getattr(ctx, "resources", None)
-        if recursos is not None and getattr(recursos, "bonus_action_used", False):
+        if recursos is not None and getattr(
+                recursos, "bonus_action_used", False):
             return None
         rng = getattr(ctx, "rng", None)
         if rng is None:
@@ -144,7 +144,8 @@ class SamuraiFeatures(Trait):
             recursos.use(ActionType.BONUS_ACTION)
         _log_line(
             ctx,
-            f"{actor.name} invoca Fighting Spirit: ventaja en ataques y {cantidad} PV temporales.",
+            f"{actor.name} invoca Fighting Spirit: ventaja en ataques "
+            f"y {cantidad} PV temporales.",
         )
         return None
 
@@ -156,16 +157,9 @@ class SamuraiFeatures(Trait):
             self.spirit_activo = False
         return None
 
-    def modify_attack_modifiers(
-        self,
-        mods: Any,
-        attacker: Any,
-        target: Any,
-        rango: Any,
-        ctx: Any = None,
-        rng: Any = None,
-        atk: Any = None,
-    ) -> None:
+    def modify_attack_modifiers(self, mods: Any, attacker: Any,
+                                target: Any, rango: Any, ctx: Any = None,
+                                rng: Any = None, atk: Any = None) -> None:
         """Fighting Spirit: ventaja en ataques con arma del dueño.
 
         Solo con ``atk`` presente y no mágico (``spell_attack``); con
@@ -178,7 +172,8 @@ class SamuraiFeatures(Trait):
         mods.advantage_sources.append("Fighting Spirit")
         return None
 
-    def renunciar_ventaja(self, atk: Any, *, ctx: Any = None, rng: Any = None) -> bool:
+    def renunciar_ventaja(self, atk: Any, *, ctx: Any = None,
+                          rng: Any = None) -> bool:
         """Rapid Strike (15): ¿renunciar a la ventaja de esta tirada?
 
         Elegibilidad SIN RNG: nivel >= 15, no ejercida aún este turno,
@@ -204,17 +199,10 @@ class SamuraiFeatures(Trait):
         self.rapid_strike_used = True
         return True
 
-    def on_reduced_to_zero_hp(
-        self,
-        owner: Any,
-        amount: Any,
-        damage_type: Any,
-        source: Any,
-        *,
-        crit: bool = False,
-        ctx: Any = None,
-        rng: Any = None,
-    ) -> None:
+    def on_reduced_to_zero_hp(self, owner: Any, amount: Any,
+                              damage_type: Any, source: Any, *,
+                              crit: bool = False, ctx: Any = None,
+                              rng: Any = None) -> None:
         """Strength Before Death (18): versión DIFERIDA del mantainer.
 
         Quien bajaría a 0 PV puede elegir (``pick`` «no»/«sí») seguir
@@ -266,7 +254,8 @@ class SamuraiFeatures(Trait):
             cola.append(owner)
         _log_line(
             ctx,
-            f"{owner.name} se resiste a caer (Strength Before Death): turno extra pendiente.",
+            f"{owner.name} se resiste a caer (Strength Before Death): "
+            "turno extra pendiente.",
         )
         return None
 
@@ -281,9 +270,8 @@ class SamuraiFeatures(Trait):
         return None
 
 
-def apply_samurai(
-    pj: Any, level: int | None = None, rng: random.Random | None = None
-) -> SamuraiFeatures:
+def apply_samurai(pj: Any, level: int | None = None,
+                  rng: random.Random | None = None) -> SamuraiFeatures:
     """Aplica la subclase Samurai a ``pj`` (clase guerrero, nivel >= 3).
 
     Bonus Proficiency usa ``pick`` solo si hay candidatas; Elegant
@@ -291,11 +279,15 @@ def apply_samurai(
     (creación reproducible, patrón del resto de subclases).
     """
     if _de(pj, FighterFeatures) is None:
-        raise ValueError("Primero aplica la clase guerrero con apply_fighter(pj).")
+        raise ValueError(
+            "Primero aplica la clase guerrero con apply_fighter(pj)."
+        )
     lvl = level if level is not None else getattr(pj, "level", None)
     lvl = MIN_LEVEL if lvl is None else max(MIN_LEVEL, min(MAX_LEVEL, int(lvl)))
     if lvl < 3:
-        raise ValueError(f"Samurai requiere nivel >= 3: llegó {lvl}.")
+        raise ValueError(
+            f"Samurai requiere nivel >= 3: llegó {lvl}."
+        )
     generador = rng if rng is not None else _RNG_CREACION
 
     # Bonus Proficiency (3): una habilidad del pool que el PJ no tenga.

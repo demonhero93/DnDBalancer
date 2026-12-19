@@ -1,18 +1,19 @@
 """Death Strike (Assassin 17): salvación de CON y duplicado del ataque."""
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
-import dnd_sim.engine.combat.attack as attack_mod
-import dnd_sim.rules.classes.rogue.features as rogue_features
-import dnd_sim.rules.classes.rogue.subclasses.assassin as assassin_mod
 import pytest
+
 from dnd_sim import Condition, Monster, apply_condition
 from dnd_sim.engine.combat.attack import attack_roll
+import dnd_sim.engine.combat.attack as attack_mod
 from dnd_sim.rules.classes.rogue import apply_rogue
 from dnd_sim.rules.classes.rogue.subclasses import apply_assassin
+import dnd_sim.rules.classes.rogue.features as rogue_features
+import dnd_sim.rules.classes.rogue.subclasses.assassin as assassin_mod
+
 from helpers import RngExplota, contexto, pj_picaro, stub_salvacion
 
 
@@ -29,8 +30,8 @@ def _preparar(level=17, **monstruo):
 
 def _resultado(trait, pj, objetivo, ctx, *, rng=None):
     return trait.dano_de_asesino(
-        objetivo, pj.attacks[0], None, 40, ctx=ctx, rng=ctx.rng if rng is None else rng
-    )
+        objetivo, pj.attacks[0], None, 40, ctx=ctx,
+        rng=ctx.rng if rng is None else rng)
 
 
 def test_death_strike_duplica_todo_el_dano_si_falla_la_salvacion(monkeypatch):
@@ -84,18 +85,16 @@ def _golpe(pj, objetivo, ctx, *, natural=15, pasa=False):
         return 12 if dados == "2d6" else 0
 
     monkeypatch.setattr(
-        attack_mod,
-        "roll_d20",
-        lambda *a, **k: SimpleNamespace(
-            value=natural, rolls=[natural, natural], mode=SimpleNamespace()
-        ),
-    )
+        attack_mod, "roll_d20",
+        lambda *a, **k: SimpleNamespace(value=natural, rolls=[natural, natural],
+                                        mode=SimpleNamespace()))
     monkeypatch.setattr(attack_mod, "roll_dice", lambda *a, **k: 0)
     monkeypatch.setattr(rogue_features, "roll_dice", _dados)
     monkeypatch.setattr(rogue_features, "pick", lambda *a: ("poison",))
     monkeypatch.setattr(assassin_mod, "saving_throw", stub_salvacion(pasa))
     hp_antes = objetivo.hp
-    attack_roll(pj, objetivo, pj.attacks[0], random.Random(0), ctx.log, ctx=ctx)
+    attack_roll(pj, objetivo, pj.attacks[0], random.Random(0), ctx.log,
+                ctx=ctx)
     monkeypatch.undo()
     return hp_antes - objetivo.hp
 

@@ -1,9 +1,9 @@
 """Tests para College of Lore (PHB 2024)."""
-
 from __future__ import annotations
 
 import pytest
-from dnd_sim import Attack, PlayerCharacter
+
+from dnd_sim import PlayerCharacter, Attack
 from dnd_sim.rules.classes.bard import apply_bard
 from dnd_sim.rules.classes.bard.subclasses.lore import apply_lore
 from tests.helpers import abilities
@@ -11,7 +11,6 @@ from tests.helpers import abilities
 
 class _RNG:
     """RNG determinístico para tests."""
-
     def __init__(self, sequence):
         self.sequence = sequence
         self.idx = 0
@@ -33,14 +32,9 @@ class _RNG:
 def _make_bard(level=3, rng=None):
     """Crea un bardo base nivel 3+ con College of Lore."""
     pj = PlayerCharacter(
-        name="TestBard",
-        max_hp=30,
-        ac=13,
-        level=level,
-        proficiency=2,
+        name="TestBard", max_hp=30, ac=13, level=level, proficiency=2,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
-    )
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
     apply_bard(pj, level=level)
     apply_lore(pj, level=level, rng=rng)
     return pj
@@ -77,7 +71,6 @@ def test_cutting_words_reduces_roll():
     """Cutting Words reduce el d20 enemigo gastando inspiración."""
     pj = _make_bard(level=3, rng=_RNG([1, 4]))  # pick "si", die=4
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -86,7 +79,6 @@ def test_cutting_words_reduces_roll():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -103,7 +95,6 @@ def test_cutting_words_50_percent():
     """Cutting Words 50% chance (pick no = 0)."""
     pj = _make_bard(level=3, rng=_RNG([0, 4]))  # pick "no"
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -112,7 +103,6 @@ def test_cutting_words_50_percent():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -127,7 +117,6 @@ def test_cutting_words_no_inspiration():
     """Cutting Words no funciona sin inspiración."""
     pj = _make_bard(level=3, rng=_RNG([1, 4]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -137,7 +126,6 @@ def test_cutting_words_no_inspiration():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -150,7 +138,6 @@ def test_peerless_skill_boost():
     """Peerless Skill (14): suma inspiración a tirada propia."""
     pj = _make_bard(level=14, rng=_RNG([1, 5]))  # pick "si", die=5
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     lore_trait = None
     for t in pj.traits:
@@ -164,7 +151,6 @@ def test_peerless_skill_boost():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -180,7 +166,6 @@ def test_peerless_skill_50_percent():
     """Peerless Skill 50% chance (pick no = 0)."""
     pj = _make_bard(level=14, rng=_RNG([0, 5]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -189,7 +174,6 @@ def test_peerless_skill_50_percent():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -204,7 +188,6 @@ def test_peerless_skill_not_before_level_14():
     """Peerless Skill solo disponible nivel 14+."""
     pj = _make_bard(level=10, rng=_RNG([1, 5]))
     from dnd_sim.rules.classes.bard.features import BardFeatures
-
     rasgo_base = None
     for t in pj.traits:
         if isinstance(t, BardFeatures):
@@ -213,7 +196,6 @@ def test_peerless_skill_not_before_level_14():
 
     class Ctx:
         combatants = []
-
         def log(self, *args, **kwargs):
             pass
 
@@ -226,17 +208,12 @@ def test_additional_magical_secrets_stored():
     """Additional Magical Secrets (6): hechizos extra guardados."""
     # Crear bardo sin subclase y luego aplicar Lore con secrets
     pj = PlayerCharacter(
-        name="TestBard",
-        max_hp=30,
-        ac=13,
-        level=6,
-        proficiency=3,
+        name="TestBard", max_hp=30, ac=13, level=6, proficiency=3,
         abilities=abilities(cha=16, dex=14, con=14),
-        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})],
-    )
+        attacks=[Attack("Daga", "1d4", ability="dex", properties={"finesse"})])
     apply_bard(pj, level=6)
     apply_lore(pj, level=6, additional_secrets=("fireball", "counterspell"))
-
+    
     trait = None
     for t in pj.traits:
         if t.__class__.__name__ == "LoreFeatures":

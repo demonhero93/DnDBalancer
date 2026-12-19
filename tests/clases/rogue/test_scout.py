@@ -1,12 +1,13 @@
 """Alta y datos de la subclase Scout (XGE)."""
-
 from __future__ import annotations
 
 import pytest
+
 from dnd_sim import apply_rogue
 from dnd_sim.core.classes.rogue import superior_mobility_bonus
 from dnd_sim.rules.classes import apply_class
 from dnd_sim.rules.classes.rogue.subclasses import ScoutFeatures, apply_scout
+
 from helpers import RngExplota, pj_picaro
 
 

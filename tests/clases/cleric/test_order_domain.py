@@ -1,11 +1,11 @@
 """Tests del Order Domain (Dominio del Orden, TCoE 2014)."""
 
-from dnd_sim.core.abilities import Abilities
-from dnd_sim.data.spell_parser import parse_spell
-from dnd_sim.model.combatant import PlayerCharacter
 from dnd_sim.rules.classes.cleric import apply_cleric
-from dnd_sim.rules.classes.cleric.subclasses.order import apply_order
+from dnd_sim.rules.classes.cleric.subclasses.order import OrderFeatures, apply_order
+from dnd_sim.model.combatant import PlayerCharacter
+from dnd_sim.core.abilities import Abilities
 from dnd_sim.rules.spells import Spellcasting
+from dnd_sim.data.spell_parser import parse_spell
 
 
 def _pj_base(nivel: int = 3) -> PlayerCharacter:
@@ -26,7 +26,6 @@ def _pj_base(nivel: int = 3) -> PlayerCharacter:
 # 1) Divine Strike (nivel 8): SOLO psíquico (override)
 # ---------------------------------------------------------------------------
 
-
 def test_divine_strike_damage_types_order_domain():
     """Order Domain: Divine Strike usa SOLO psíquico (override, NO base)."""
     pj = _pj_base(nivel=8)
@@ -46,15 +45,13 @@ def test_divine_strike_damage_types_order_domain():
 # 2) Spell Parsing para hechizos de dominio Order
 # ---------------------------------------------------------------------------
 
-
 def test_slow_spell_parsed_correctly():
     """Slow (nivel 3): condition SLOWED, concentración, área."""
+    import json
     from pathlib import Path
-
     from dnd_sim.data.spell_parser import parse_spell
     from dnd_sim.rules.spells import Spellcasting
-
-    Path(__file__).parents[2] / "fixtures" / "spells"
+    FIXTURES = Path(__file__).parents[2] / "fixtures" / "spells"
     # Crear fixture mock para Slow
     slow_data = {
         "index": "slow",
@@ -64,7 +61,7 @@ def test_slow_spell_parsed_correctly():
         "concentration": True,
         "duration": "1 minute",
         "school": {"index": "transmutation"},
-        "description": "You alter time around up to six creatures of your choice in a 40-foot cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration. An affected target's speed is halved, it takes a -2 penalty to AC and Dexterity saving throws, and it can't use reactions. On its turn, it can use either an action or a bonus action, not both. Regardless of the creature's abilities or magic items, it can't make more than one melee or ranged attack during its turn. An affected target can make a Wisdom saving throw at the end of each of its turns. On a success, the effect ends for that target.",  # noqa: E501
+        "description": "You alter time around up to six creatures of your choice in a 40-foot cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration. An affected target's speed is halved, it takes a -2 penalty to AC and Dexterity saving throws, and it can't use reactions. On its turn, it can use either an action or a bonus action, not both. Regardless of the creature's abilities or magic items, it can't make more than one melee or ranged attack during its turn. An affected target can make a Wisdom saving throw at the end of each of its turns. On a success, the effect ends for that target.",
         "range": "120 feet",
         "components": ["V", "S", "M"],
         "material": "a drop of molasses",
@@ -94,7 +91,7 @@ def test_compulsion_spell_parsed_correctly():
         "concentration": True,
         "duration": "1 minute",
         "school": {"index": "enchantment"},
-        "description": "Creatures of your choice that you can see within range and that can hear you must make a Wisdom saving throw. A target automatically succeeds on this saving throw if it can't be charmed. On a failed save, a target is affected by this spell. Until the spell ends, you can use a bonus action on each of your turns to designate a direction that is horizontal to you. Each affected target must use as much of its movement as possible to move in that direction on its next turn. It can take its action before it moves. After moving in this way, it can make another Wisdom saving throw to try to end the effect. A target isn't compelled to move into an obviously deadly hazard, such as a fire or a pit. An affected target can make a Wisdom saving throw at the end of each of its turns, ending the effect on itself on a success.",  # noqa: E501
+        "description": "Creatures of your choice that you can see within range and that can hear you must make a Wisdom saving throw. A target automatically succeeds on this saving throw if it can't be charmed. On a failed save, a target is affected by this spell. Until the spell ends, you can use a bonus action on each of your turns to designate a direction that is horizontal to you. Each affected target must use as much of its movement as possible to move in that direction on its next turn. It can take its action before it moves. After moving in this way, it can make another Wisdom saving throw to try to end the effect. A target isn't compelled to move into an obviously deadly hazard, such as a fire or a pit. An affected target can make a Wisdom saving throw at the end of each of its turns, ending the effect on itself on a success.",
         "range": "30 feet",
         "components": ["V", "S"],
         "ritual": False,
@@ -122,7 +119,7 @@ def test_dominate_person_spell_parsed_correctly():
         "concentration": True,
         "duration": "1 minute",
         "school": {"index": "enchantment"},
-        "description": 'You attempt to beguile a humanoid that you can see within range. It must succeed on a Wisdom saving throw or be charmed by you for the duration. While the target is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as "Attack that creature," "Run over there," or "Fetch that object." The creature can make a Wisdom saving throw at the end of each of its turns. On a success, the effect ends for that target.',  # noqa: E501
+        "description": "You attempt to beguile a humanoid that you can see within range. It must succeed on a Wisdom saving throw or be charmed by you for the duration. While the target is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as \"Attack that creature,\" \"Run over there,\" or \"Fetch that object.\" The creature can make a Wisdom saving throw at the end of each of its turns. On a success, the effect ends for that target.",
         "range": "60 feet",
         "components": ["V", "S"],
         "ritual": False,
@@ -150,7 +147,7 @@ def test_mass_healing_word_spell_parsed_correctly():
         "concentration": False,
         "duration": "Instantaneous",
         "school": {"index": "evocation"},
-        "description": "As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 2d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs. At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the healing increases by 1d4 for each slot level above 3rd.",  # noqa: E501
+        "description": "As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 2d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs. At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the healing increases by 1d4 for each slot level above 3rd.",
         "range": "60 feet",
         "components": ["V"],
         "ritual": False,
@@ -176,7 +173,7 @@ def test_zone_of_truth_marked_ignored():
         "concentration": True,
         "duration": "10 minutes",
         "school": {"index": "enchantment"},
-        "description": "You create a magical zone that guards against deception in a 15-foot-radius sphere centered on a point of your choice within range. Until the spell ends, a creature that enters the spell's area for the first time on a turn or starts its turn there must make a Charisma saving throw. On a failed save, a creature can't speak a deliberate lie while in the radius. You know whether each creature succeeds or fails on its saving throw. An affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can be evasive in its answers as long as it remains within the boundaries of the truth.",  # noqa: E501
+        "description": "You create a magical zone that guards against deception in a 15-foot-radius sphere centered on a point of your choice within range. Until the spell ends, a creature that enters the spell's area for the first time on a turn or starts its turn there must make a Charisma saving throw. On a failed save, a creature can't speak a deliberate lie while in the radius. You know whether each creature succeeds or fails on its saving throw. An affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can be evasive in its answers as long as it remains within the boundaries of the truth.",
         "range": "60 feet",
         "components": ["V", "S"],
         "ritual": False,
@@ -200,7 +197,7 @@ def test_locate_creature_marked_ignored():
         "concentration": True,
         "duration": "1 hour",
         "school": {"index": "divination"},
-        "description": "Describe or name a creature that is familiar to you. You sense the direction to the creature's location, as long as that creature is within 1,000 feet of you. If the creature is moving, you know the direction of its movement. The spell can locate a specific creature known to you, or the nearest creature of a specific kind (such as a human or a unicorn), so long as you have seen such a creature up close—within 30 feet—at least once. Creatures running water, 10 feet or wider, block the spell.",  # noqa: E501
+        "description": "Describe or name a creature that is familiar to you. You sense the direction to the creature's location, as long as that creature is within 1,000 feet of you. If the creature is moving, you know the direction of its movement. The spell can locate a specific creature known to you, or the nearest creature of a specific kind (such as a human or a unicorn), so long as you have seen such a creature up close—within 30 feet—at least once. Creatures running water, 10 feet or wider, block the spell.",
         "range": "Self",
         "components": ["V", "S", "M"],
         "material": "a bit of fur from a bloodhound",
@@ -225,7 +222,7 @@ def test_commune_marked_ignored():
         "concentration": False,
         "duration": "1 minute",
         "school": {"index": "divination"},
-        "description": "You contact your deity or a divine proxy and ask up to three questions that can be answered with a yes or no. You must ask your questions before the spell ends. You receive a correct answer for each question. Divine beings aren't necessarily omniscient, so you might receive \"unclear\" as an answer for a question that pertains to information beyond the deity's knowledge. In a situation where the answer is unclear, the DM might give you a short explanation. If you cast the spell two or more times before finishing your next long rest, there is a 25 percent chance for each casting after the first that you get no answer.",  # noqa: E501
+        "description": "You contact your deity or a divine proxy and ask up to three questions that can be answered with a yes or no. You must ask your questions before the spell ends. You receive a correct answer for each question. Divine beings aren't necessarily omniscient, so you might receive \"unclear\" as an answer for a question that pertains to information beyond the deity's knowledge. In a situation where the answer is unclear, the DM might give you a short explanation. If you cast the spell two or more times before finishing your next long rest, there is a 25 percent chance for each casting after the first that you get no answer.",
         "range": "Self",
         "components": ["V", "S", "M"],
         "material": "incense and a vial of holy or unholy water",

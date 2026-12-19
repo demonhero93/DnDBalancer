@@ -1,4 +1,4 @@
-"""Features de la subclase Path of Wild Magic del bárbaro (TCE 2020).
+﻿"""Features de la subclase Path of Wild Magic del bárbaro (TCE 2020).
 
 Cubre la tabla de rasgos, la tabla Wild Surge (8 entradas), Shadowy
 Tendrils, Intangible Spirit, Magic Infusion, Retribution, Unstable
@@ -6,18 +6,13 @@ Backlash (impacto y salvación fallida), Controlled Surge, niveles
 inferiores, el hook after_failed_save (no regresión) y la
 reproducibilidad con semilla fija.
 """
-
 from __future__ import annotations
 
 import random
 from types import SimpleNamespace
 
 from dnd_sim import (
-    RollMode,
-    SaveResult,
-    apply_barbarian,
-    apply_class,
-    rage_damage,
+    RollMode, SaveResult, apply_barbarian, apply_class, rage_damage,
 )
 from dnd_sim.core.enums import AttackRange
 from dnd_sim.core.randomness import pick as pick_real
@@ -25,24 +20,28 @@ from dnd_sim.model.actions import ActionType
 from dnd_sim.rules.classes.barbarian import BARBARIAN_CLASS
 from dnd_sim.rules.classes.barbarian.subclasses import wild_magic as wm
 from dnd_sim.rules.classes.barbarian.subclasses.wild_magic import (
-    WILD_MAGIC_FEATURES,
-    WILD_SURGE_TABLE,
-    WildMagicFeatures,
-    WildSurgeAction,
-    apply_wild_magic,
+    WILD_MAGIC_FEATURES, WILD_SURGE_TABLE, WildMagicFeatures,
+    WildSurgeAction, apply_wild_magic,
 )
 from dnd_sim.rules.saves import registrar_resistencia, saving_throw
 from dnd_sim.rules.traits.base import HOOK_NAMES, hooks
-from helpers import barbaro_1 as _barbaro
-from helpers import ctx_1 as _ctx
-from helpers import furia_de, stub_salvacion
-from helpers import mon_1 as _mon
-from helpers import pj_1 as _pj
+
+
+from helpers import barbaro_1 as _barbaro, ctx_1 as _ctx
+
+
+from helpers import furia_de, pj_1 as _pj, mon_1 as _mon, stub_salvacion
+
+
 
 
 def _wild(pj, level):
     apply_barbarian(pj, level=level)
     return apply_wild_magic(pj, level=level)
+
+
+
+
 
 
 _furia = furia_de(_wild)
@@ -56,10 +55,10 @@ def _con_efecto(nombre, decision=None, segunda=False):
                     return entrada
         if decision is not None and opciones == ("no", "si"):
             return decision
-        if segunda and len(opciones) == 2 and isinstance(opciones[0], tuple):
+        if (segunda and len(opciones) == 2
+                and isinstance(opciones[0], tuple)):
             return opciones[1]
         return pick_real(rng, opciones)
-
     return espia
 
 
@@ -74,10 +73,10 @@ def _con_cola(efectos, decision=None, segunda=False):
                     return entrada
         if decision is not None and opciones == ("no", "si"):
             return decision
-        if segunda and len(opciones) == 2 and isinstance(opciones[0], tuple):
+        if (segunda and len(opciones) == 2
+                and isinstance(opciones[0], tuple)):
             return opciones[1]
         return pick_real(rng, opciones)
-
     return espia
 
 
@@ -85,7 +84,6 @@ _salvacion = stub_salvacion
 
 
 # --- Tabla y aplicación ------------------------------------------------------
-
 
 def test_wild_magic_features_por_nivel():
     assert WILD_MAGIC_FEATURES == {
@@ -105,7 +103,6 @@ def test_las_ocho_entradas_de_la_tabla_tienen_nombre_y_funcion():
 
 def test_apply_requiere_clase_barbara():
     import pytest
-
     with pytest.raises(ValueError, match="apply_barbarian"):
         apply_wild_magic(_pj())
 
@@ -117,7 +114,8 @@ def test_apply_anade_trait_y_accion():
     assert isinstance(sub, WildMagicFeatures)
     assert sub.level == 5
     assert sub in pj.traits
-    accion = next(a for a in pj.actions if isinstance(a, WildSurgeAction))
+    accion = next(a for a in pj.actions
+                  if isinstance(a, WildSurgeAction))
     assert accion.action_type is ActionType.BONUS_ACTION
     assert accion.name == "Espíritu intangible"
     assert accion.usage is None
@@ -134,7 +132,6 @@ def test_apply_class_registra_wild_magic():
 
 # --- Wild Surge: activación --------------------------------------------------
 
-
 def test_al_entrar_en_furia_tira_en_la_tabla():
     pj = _pj(level=3)
     magia, _barb, _ctx_ = _furia(pj, 3, seed=11)
@@ -143,7 +140,8 @@ def test_al_entrar_en_furia_tira_en_la_tabla():
 
 
 def test_el_efecto_se_renueva_en_cada_activacion(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_cola(["Teleport", "Flowers and Vines"]))
+    monkeypatch.setattr(wm, "pick",
+                        _con_cola(["Teleport", "Flowers and Vines"]))
     pj = _pj(level=3)
     magia, barb, ctx = _furia(pj, 3, seed=1)
     assert magia.efecto == "Teleport"
@@ -159,7 +157,8 @@ def test_sin_rng_no_se_tira_en_la_tabla():
     magia = _wild(pj, 3)
     barb = _barbaro(pj)
     barb.activate(1)
-    ctx = SimpleNamespace(actor=pj, combatants=[pj], rng=None, log=[], round=1)
+    ctx = SimpleNamespace(actor=pj, combatants=[pj], rng=None, log=[],
+                          round=1)
     magia.on_rage_start(pj, ctx)
     assert magia.efecto is None
 
@@ -182,7 +181,6 @@ def test_solo_el_nivel_14_tira_dos_veces(monkeypatch):
 
 
 # --- Shadowy Tendrils ---------------------------------------------------------
-
 
 def test_shadowy_tendrils_dana_y_da_pv_temporales(monkeypatch):
     monkeypatch.setattr(wm, "saving_throw", _salvacion(salva=False))
@@ -209,7 +207,7 @@ def test_shadowy_tendrils_con_salvacion_exitosa_no_dana(monkeypatch):
     ctx = _ctx(pj, [pj, objetivo], seed=3)
     wm._sombra(magia, pj, ctx)
     assert objetivo.hp == 500  # éxito: sin daño
-    assert pj.temp_hp == 7  # los PV temporales se conceden igual
+    assert pj.temp_hp == 7     # los PV temporales se conceden igual
 
 
 def test_los_pv_temporales_no_se_acumulan(monkeypatch):
@@ -227,9 +225,9 @@ def test_los_pv_temporales_no_se_acumulan(monkeypatch):
 
 # --- Efectos sin efecto mecánico ---------------------------------------------
 
-
 def test_los_efectos_sin_efecto_no_cambian_estado(monkeypatch):
-    for nombre in ("Teleport", "Bolstering Magic", "Flowers and Vines", "Pendiente"):
+    for nombre in ("Teleport", "Bolstering Magic", "Flowers and Vines",
+                   "Pendiente"):
         monkeypatch.setattr(wm, "pick", _con_efecto(nombre))
         pj = _pj(level=3)
         objetivo = _mon()
@@ -245,13 +243,13 @@ def test_los_efectos_sin_efecto_no_cambian_estado(monkeypatch):
 
 # --- Intangible Spirit --------------------------------------------------------
 
-
 def test_el_espiritu_solo_detona_con_ese_efecto():
     pj = _pj(level=3)
     magia, _barb, ctx = _furia(pj, 3, seed=4)
     objetivo = _mon()
     ctx.combatants = [pj, objetivo]
-    accion = next(a for a in pj.actions if isinstance(a, WildSurgeAction))
+    accion = next(a for a in pj.actions
+                  if isinstance(a, WildSurgeAction))
     magia.efecto = "Teleport"
     assert accion.can_use(ctx) is False
     magia.efecto = "Intangible Spirit"
@@ -269,13 +267,13 @@ def test_el_espiritu_detona_con_salvacion_de_des(monkeypatch):
     magia, _barb, ctx = _furia(pj, 3, seed=4)
     ctx.combatants = [pj, objetivo]
     magia.efecto = "Intangible Spirit"
-    accion = next(a for a in pj.actions if isinstance(a, WildSurgeAction))
+    accion = next(a for a in pj.actions
+                  if isinstance(a, WildSurgeAction))
     accion.execute(ctx)
     assert objetivo.hp == 500 - 5  # fallo: 1d6 de fuerza fijado a 5
 
 
 # --- Magic Infusion ------------------------------------------------------------
-
 
 def test_magic_infusion_marca_las_armas_como_magicas(monkeypatch):
     monkeypatch.setattr(wm, "pick", _con_efecto("Magic Infusion"))
@@ -284,7 +282,8 @@ def test_magic_infusion_marca_las_armas_como_magicas(monkeypatch):
     assert pj.attacks[0].magical is True
 
 
-def test_magic_infusion_restaura_las_armas_al_terminar_la_furia(monkeypatch):
+def test_magic_infusion_restaura_las_armas_al_terminar_la_furia(
+        monkeypatch):
     monkeypatch.setattr(wm, "pick", _con_efecto("Magic Infusion"))
     pj = _pj(level=3)
     magia, _barb, ctx = _furia(pj, 3, seed=6)
@@ -304,9 +303,9 @@ def test_magic_infusion_restaura_las_armas_en_reset(monkeypatch):
 
 # --- Retribution ---------------------------------------------------------------
 
-
 def test_retribucion_dania_al_atacante_con_el_dano_de_furia(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_efecto("Retribution", decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_efecto("Retribution", decision="si"))
     pj = _pj(level=3)
     atacante = _mon()
     magia, _barb, ctx = _furia(pj, 3, seed=7)
@@ -316,7 +315,8 @@ def test_retribucion_dania_al_atacante_con_el_dano_de_furia(monkeypatch):
 
 
 def test_retribucion_no_dania_sin_furia(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_efecto("Retribution", decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_efecto("Retribution", decision="si"))
     pj = _pj(level=3)
     atacante = _mon()
     magia = _wild(pj, 3)  # sin activar Furia
@@ -327,7 +327,8 @@ def test_retribucion_no_dania_sin_furia(monkeypatch):
 
 
 def test_retribucion_respeta_la_decision_de_no_usarla(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_efecto("Retribution", decision="no"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_efecto("Retribution", decision="no"))
     pj = _pj(level=3)
     atacante = _mon()
     magia, _barb, ctx = _furia(pj, 3, seed=7)
@@ -338,9 +339,10 @@ def test_retribucion_respeta_la_decision_de_no_usarla(monkeypatch):
 
 # --- Unstable Backlash ----------------------------------------------------------
 
-
 def test_backlash_usa_la_reaccion_y_sustituye_el_efecto(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_cola(["Retribution", "Teleport"], decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_cola(["Retribution", "Teleport"],
+                                  decision="si"))
     pj = _pj(level=10)
     atacante = _mon()
     magia, barb, ctx = _furia(pj, 10, seed=8)
@@ -352,7 +354,9 @@ def test_backlash_usa_la_reaccion_y_sustituye_el_efecto(monkeypatch):
 
 
 def test_backlash_no_se_usa_sin_reaccion_disponible(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_cola(["Retribution", "Teleport"], decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_cola(["Retribution", "Teleport"],
+                                  decision="si"))
     pj = _pj(level=10)
     atacante = _mon()
     magia, barb, ctx = _furia(pj, 10, seed=8)
@@ -363,28 +367,29 @@ def test_backlash_no_se_usa_sin_reaccion_disponible(monkeypatch):
 
 
 def test_backlash_se_dispara_tras_fallar_una_salvacion(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_cola(["Retribution", "Teleport"], decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_cola(["Retribution", "Teleport"],
+                                  decision="si"))
     pj = _pj(level=10)
     magia, _barb, ctx = _furia(pj, 10, seed=9)
     assert magia.efecto == "Retribution"
-    fallo = SaveResult(
-        ability="con", dc=13, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    fallo = SaveResult(ability="con", dc=13, rolls=[1], bonus=0, total=1,
+                       success=False, mode=RollMode.NORMAL)
     magia.after_failed_save(pj, "con", fallo, ctx)
     assert pj.state.reaction_used is True
     assert magia.efecto == "Teleport"
 
 
 def test_en_el_nivel_3_no_hay_backlash(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_efecto("Retribution", decision="si"))
+    monkeypatch.setattr(wm, "pick",
+                        _con_efecto("Retribution", decision="si"))
     pj = _pj(level=3)
     atacante = _mon()
     magia, _barb, ctx = _furia(pj, 3, seed=8)
     ctx.combatants = [pj, atacante]
     magia.after_being_hit(pj, atacante, AttackRange.MELEE, ctx)
-    fallo = SaveResult(
-        ability="con", dc=13, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    fallo = SaveResult(ability="con", dc=13, rolls=[1], bonus=0, total=1,
+                       success=False, mode=RollMode.NORMAL)
     magia.after_failed_save(pj, "con", fallo, ctx)
     assert pj.state.reaction_used is False
     assert magia.efecto == "Retribution"  # sin re-tira (nivel < 10)
@@ -392,16 +397,16 @@ def test_en_el_nivel_3_no_hay_backlash(monkeypatch):
 
 # --- Controlled Surge ------------------------------------------------------------
 
-
 def test_controlled_surge_elige_uno_de_los_dos_efectos(monkeypatch):
-    monkeypatch.setattr(wm, "pick", _con_cola(["Shadowy Tendrils", "Teleport"], segunda=True))
+    monkeypatch.setattr(wm, "pick",
+                        _con_cola(["Shadowy Tendrils", "Teleport"],
+                                  segunda=True))
     pj = _pj(level=14)
     magia, _barb, _ctx_ = _furia(pj, 14, seed=10)
     assert magia.efecto == "Teleport"  # se quedó con la segunda tirada
 
 
 # --- Hook after_failed_save (no regresión) --------------------------------------
-
 
 def test_el_hook_after_failed_save_esta_registrado():
     assert "after_failed_save" in HOOK_NAMES
@@ -427,20 +432,17 @@ def test_sin_furia_el_backlash_no_consume_rng():
 
 # --- Niveles inferiores ------------------------------------------------------------
 
-
 def test_el_nivel_3_no_recibe_rasgos_superiores(monkeypatch):
     monkeypatch.setattr(wm, "pick", _con_efecto("Teleport"))
     pj = _pj(level=3)
     magia, _barb, ctx = _furia(pj, 3, seed=3)
-    fallo = SaveResult(
-        ability="con", dc=13, rolls=[1], bonus=0, total=1, success=False, mode=RollMode.NORMAL
-    )
+    fallo = SaveResult(ability="con", dc=13, rolls=[1], bonus=0, total=1,
+                       success=False, mode=RollMode.NORMAL)
     magia.after_failed_save(pj, "con", fallo, ctx)
     assert pj.state.reaction_used is False  # Unstable Backlash es nivel 10
 
 
 # --- Determinismo -------------------------------------------------------------------
-
 
 def test_la_misma_semilla_elige_el_mismo_efecto():
     pj1 = _pj(level=3)

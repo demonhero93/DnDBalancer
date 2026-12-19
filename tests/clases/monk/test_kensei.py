@@ -4,22 +4,28 @@ Cubre: registro, nivel 3 (Kensei Weapons, Agile Parry, Kensei's Shot,
 Way of the Brush), nivel 6 (One with the Blade, Deft Strike),
 nivel 11 (Sharpen the Blade), nivel 17 (Unerring Accuracy).
 """
-
 from __future__ import annotations
 
-import random
-
-from dnd_sim import KenseiFeatures, MonkFeatures, apply_class, apply_monk
-from dnd_sim.core.dice import RollMode
-from dnd_sim.core.enums import AttackRange
-from dnd_sim.model.attack import Attack
-from dnd_sim.rules.classes.base import SubclassDef
+from dnd_sim import apply_class, apply_monk, KenseiFeatures
 from dnd_sim.rules.classes.monk import MONK_CLASS
+from dnd_sim.rules.classes.base import SubclassDef
 from dnd_sim.rules.classes.monk.subclasses.kensei import (
+    PATH_OF_THE_KENSEI_LEVEL,
+    ONE_WITH_THE_BLADE_LEVEL,
+    SHARPEN_THE_BLADE_LEVEL,
+    UNERRING_ACCURACY_LEVEL,
+    KenseiFeatures as KnFeatures,
     apply_kensei,
+    KENSEI_WEAPONS_MAX,
+    KENSEI_DISALLOWED_PROPS,
 )
+from tests.helpers import pj_monje, contexto, _RngSi, monstruo_1
+from dnd_sim import MonkFeatures
+from dnd_sim.model.attack import Attack
+from dnd_sim.core.enums import AttackRange
 from dnd_sim.rules.roll_modifiers import CheckModifiers
-from tests.helpers import _RngSi, contexto, monstruo_1, pj_monje
+from dnd_sim.core.dice import RollMode
+import random
 
 
 def test_apply_kensei_registro() -> None:
@@ -39,7 +45,8 @@ def test_apply_kensei_equivale_a_apply_class() -> None:
         Attack("Arco kensei", "1d8", ability="dex", range_type=AttackRange.RANGED),
     ]
     apply_monk(pj, level=3)
-    apply_class(pj, "monk", "kensei", level=3, kensei_weapons=("Espada kensei", "Arco kensei"))
+    apply_class(pj, "monk", "kensei", level=3,
+                kensei_weapons=("Espada kensei", "Arco kensei"))
     rasgo = next(t for t in pj.traits if isinstance(t, KenseiFeatures))
     assert isinstance(rasgo, KenseiFeatures)
     assert rasgo.level == 3
@@ -48,7 +55,6 @@ def test_apply_kensei_equivale_a_apply_class() -> None:
 def test_apply_kensei_nivel_insuficiente() -> None:
     """Nivel < 3 lanza ValueError."""
     import pytest
-
     pj = pj_monje(level=2)
     apply_monk(pj, level=2)
     with pytest.raises(ValueError, match="Kensei requiere nivel >= 3"):
@@ -65,7 +71,9 @@ def test_apply_kensei_clase_incorrecta() -> None:
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Kensei", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Kensei", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_kensei"] = fake_sub
     try:
         apply_class(pj, "rogue", "fake_kensei", level=3)
@@ -73,13 +81,14 @@ def test_apply_kensei_clase_incorrecta() -> None:
         assert "fake_kensei" in str(e)
         assert "rogue" in str(e)
     else:
-        raise AssertionError("Debió lanzar ValueError")
+        assert False, "Debió lanzar ValueError"
     finally:
         del MONK_CLASS.subclasses["fake_kensei"]
 
 
 def test_kensei_weapons_validacion_basica() -> None:
     """Valida las reglas de Kensei Weapons: simple/marcial sin heavy/special."""
+    import pytest
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     # Armas válidas: espada simple melee + arco ranged
@@ -94,14 +103,12 @@ def test_kensei_weapons_validacion_basica() -> None:
 def test_kensei_weapons_rechaza_heavy() -> None:
     """Arma heavy (p.ej. greatsword) es rechazada."""
     import pytest
-
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     # Greatsword es heavy
     pj.attacks = [
-        Attack(
-            "Greatsword", "2d6", ability="str", range_type=AttackRange.MELEE, properties={"heavy"}
-        ),
+        Attack("Greatsword", "2d6", ability="str", range_type=AttackRange.MELEE,
+               properties={"heavy"}),
         Attack("Arco corto", "1d6", ability="dex", range_type=AttackRange.RANGED),
     ]
     with pytest.raises(ValueError, match="heavy.*no es arco largo"):
@@ -114,9 +121,8 @@ def test_kensei_weapons_permite_longbow() -> None:
     apply_monk(pj, level=3)
     pj.attacks = [
         Attack("Espada corta", "1d6", ability="dex", range_type=AttackRange.MELEE),
-        Attack(
-            "Longbow", "1d8", ability="dex", range_type=AttackRange.RANGED, properties={"heavy"}
-        ),
+        Attack("Longbow", "1d8", ability="dex", range_type=AttackRange.RANGED,
+               properties={"heavy"}),
     ]
     rasgo = apply_kensei(pj, level=3, kensei_weapons=("Espada corta", "Longbow"))
     assert rasgo.kensei_weapon_types == ("Espada corta", "Longbow")
@@ -125,17 +131,11 @@ def test_kensei_weapons_permite_longbow() -> None:
 def test_kensei_weapons_rechaza_special() -> None:
     """Arma special (p.ej. lance) es rechazada."""
     import pytest
-
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     pj.attacks = [
-        Attack(
-            "Lanza",
-            "1d10",
-            ability="str",
-            range_type=AttackRange.MELEE,
-            properties={"reach", "special"},
-        ),
+        Attack("Lanza", "1d10", ability="str", range_type=AttackRange.MELEE,
+               properties={"reach", "special"}),
         Attack("Arco corto", "1d6", ability="dex", range_type=AttackRange.RANGED),
     ]
     with pytest.raises(ValueError, match="special"):
@@ -145,7 +145,6 @@ def test_kensei_weapons_rechaza_special() -> None:
 def test_kensei_weapons_requiere_melee_y_ranged() -> None:
     """Debe haber al menos un arma melee y una ranged."""
     import pytest
-
     pj = pj_monje(level=3)
     apply_monk(pj, level=3)
     # Solo melee
@@ -160,7 +159,6 @@ def test_kensei_weapons_requiere_melee_y_ranged() -> None:
 def test_kensei_weapons_tope_por_nivel() -> None:
     """Respeta el tope de tipos por nivel (2 en nivel 3-5)."""
     import pytest
-
     pj = pj_monje(level=5)
     apply_monk(pj, level=5)
     pj.attacks = [
@@ -188,6 +186,7 @@ def test_kensei_weapons_se_suman_por_nivel() -> None:
 
 def test_kensei_weapons_cuentan_como_arma_de_monje() -> None:
     """Armas kensei cuentan como armas de Monje (dado AM, Dex, etc.)."""
+    from dnd_sim import MonkFeatures
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     pj.attacks = [
@@ -196,7 +195,7 @@ def test_kensei_weapons_cuentan_como_arma_de_monje() -> None:
     ]
     apply_kensei(pj, level=6, kensei_weapons=("Espada kensei", "Arco kensei"))
     rasgo = next(t for t in pj.traits if isinstance(t, KenseiFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
     # Verificar que el helper de arma de Monje las reconoce
     ataque = Attack("Espada kensei", "1d8", ability="str", range_type=AttackRange.MELEE)
     assert rasgo._es_arma_kensei(ataque)
@@ -260,8 +259,8 @@ def test_one_with_the_blade_magic_kensei_weapons() -> None:
 
 def test_deft_strike_cuesta_pf_y_suma_dado_am() -> None:
     """Deft Strike: 1 PF, +1 dado AM extra, 1/turno."""
+    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
-
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     pj.attacks = [
@@ -285,8 +284,8 @@ def test_deft_strike_cuesta_pf_y_suma_dado_am() -> None:
 
 def test_deft_strike_una_vez_por_turno() -> None:
     """Deft Strike solo una vez por turno."""
+    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
-
     pj = pj_monje(level=6)
     apply_monk(pj, level=6)
     pj.attacks = [
@@ -295,7 +294,7 @@ def test_deft_strike_una_vez_por_turno() -> None:
     ]
     apply_kensei(pj, level=6, kensei_weapons=("Espada kensei", "Arco kensei"))
     rasgo = next(t for t in pj.traits if isinstance(t, KenseiFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     ctx = contexto(pj, [pj], rng=_RngSi())
     rng = ctx.rng
@@ -309,8 +308,8 @@ def test_deft_strike_una_vez_por_turno() -> None:
 
 def test_sharpen_the_blade_bonus_ataque_y_daño() -> None:
     """Sharpen the Blade: +1 a +3 a ataque y daño, 10 rondas."""
+    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
-
     pj = pj_monje(level=11)
     apply_monk(pj, level=11)
     pj.attacks = [
@@ -319,7 +318,7 @@ def test_sharpen_the_blade_bonus_ataque_y_daño() -> None:
     ]
     apply_kensei(pj, level=11, kensei_weapons=("Espada kensei", "Arco kensei"))
     rasgo = next(t for t in pj.traits if isinstance(t, KenseiFeatures))
-    next(t for t in pj.traits if isinstance(t, MonkFeatures))
+    monk = next(t for t in pj.traits if isinstance(t, MonkFeatures))
 
     ctx = contexto(pj, [pj], rng=_RngSi())
     rng = ctx.rng
@@ -335,24 +334,18 @@ def test_sharpen_the_blade_bonus_ataque_y_daño() -> None:
 
     # Verificar bono a ataque via hook (probar con el arma sharpeneada)
     from dnd_sim.rules.roll_modifiers import AttackModifiers
-
     arma_sharp = rasgo.sharpen_weapon_type
     mods = AttackModifiers()
-    golpe = Attack(
-        arma_sharp,
-        "1d8",
-        ability="dex",
-        range_type=AttackRange.MELEE if arma_sharp == "Espada kensei" else AttackRange.RANGED,
-    )
+    golpe = Attack(arma_sharp, "1d8", ability="dex", range_type=AttackRange.MELEE if arma_sharp == "Espada kensei" else AttackRange.RANGED)
     rasgo.modify_attack_modifiers(mods, pj, pj, None, ctx=ctx, rng=rng, atk=golpe)
     assert mods.bonus == rasgo.sharpen_bonus
 
 
 def test_unerring_accuracy_reroll_fallo_arma_monje() -> None:
     """Unerring Accuracy: reroll fallo con arma de Monje (incluye kensei)."""
+    from dnd_sim import MonkFeatures
     from dnd_sim.model.attack import Attack
     from dnd_sim.rules.roll_modifiers import AttackModifiers
-
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     pj.attacks = [
@@ -366,22 +359,12 @@ def test_unerring_accuracy_reroll_fallo_arma_monje() -> None:
     rng = ctx.rng
 
     golpe = Attack("Espada kensei", "1d8", ability="dex", range_type=AttackRange.MELEE)
-    AttackModifiers()
+    mods = AttackModifiers()
 
     # Simular un fallo (hit=False)
     resultado = rasgo.decide_master_duelist(
-        pj,
-        pj,
-        golpe,
-        None,
-        roll=5,
-        total=10,
-        ca=15,
-        hit=False,
-        mode=RollMode.NORMAL,
-        ctx=ctx,
-        rng=rng,
-        log=ctx.log,
+        pj, pj, golpe, None, roll=5, total=10, ca=15, hit=False,
+        mode=RollMode.NORMAL, ctx=ctx, rng=rng, log=ctx.log
     )
     # Debe devolver reroll (hit=True con _RngSi)
     assert resultado is not None
@@ -392,7 +375,7 @@ def test_unerring_accuracy_reroll_fallo_arma_monje() -> None:
 def test_unerring_accuracy_no_afecta_golpe_sin_armas() -> None:
     """Unerring Accuracy NO se aplica a golpe sin armas."""
     from dnd_sim.model.attack import Attack
-
+    from dnd_sim.rules.roll_modifiers import CheckModifiers
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     pj.attacks = [
@@ -407,21 +390,11 @@ def test_unerring_accuracy_no_afecta_golpe_sin_armas() -> None:
     rng = ctx.rng
 
     golpe = Attack("Golpe sin armas", "1d1", ability="dex", range_type=AttackRange.MELEE)
-    CheckModifiers()
+    mods = CheckModifiers()
 
     resultado = rasgo.decide_master_duelist(
-        pj,
-        pj,
-        golpe,
-        None,
-        roll=5,
-        total=10,
-        ca=15,
-        hit=False,
-        mode=RollMode.NORMAL,
-        ctx=ctx,
-        rng=rng,
-        log=ctx.log,
+        pj, pj, golpe, None, roll=5, total=10, ca=15, hit=False,
+        mode=RollMode.NORMAL, ctx=ctx, rng=rng, log=ctx.log
     )
     assert resultado is None  # no aplica a golpe sin armas
 
@@ -429,7 +402,7 @@ def test_unerring_accuracy_no_afecta_golpe_sin_armas() -> None:
 def test_unerring_accuracy_una_vez_por_turno() -> None:
     """Unerring Accuracy solo una vez por turno."""
     from dnd_sim.model.attack import Attack
-
+    from dnd_sim.rules.roll_modifiers import CheckModifiers
     pj = pj_monje(level=17)
     apply_monk(pj, level=17)
     pj.attacks = [
@@ -442,50 +415,31 @@ def test_unerring_accuracy_una_vez_por_turno() -> None:
     ctx = contexto(pj, [pj], rng=_RngSi())
     rng = ctx.rng
     golpe = Attack("Espada kensei", "1d8", ability="dex", range_type=AttackRange.MELEE)
-    CheckModifiers()
+    mods = CheckModifiers()
 
     # Primera vez: reroll
     r1 = rasgo.decide_master_duelist(
-        pj,
-        pj,
-        golpe,
-        None,
-        roll=5,
-        total=10,
-        ca=15,
-        hit=False,
-        mode=RollMode.NORMAL,
-        ctx=ctx,
-        rng=rng,
-        log=ctx.log,
+        pj, pj, golpe, None, roll=5, total=10, ca=15, hit=False,
+        mode=RollMode.NORMAL, ctx=ctx, rng=rng, log=ctx.log
     )
     assert r1 is not None
 
     # Segunda vez: ya usado
     r2 = rasgo.decide_master_duelist(
-        pj,
-        pj,
-        golpe,
-        None,
-        roll=5,
-        total=10,
-        ca=15,
-        hit=False,
-        mode=RollMode.NORMAL,
-        ctx=ctx,
-        rng=rng,
-        log=ctx.log,
+        pj, pj, golpe, None, roll=5, total=10, ca=15, hit=False,
+        mode=RollMode.NORMAL, ctx=ctx, rng=rng, log=ctx.log
     )
     assert r2 is None
 
 
 def test_registro_subclase_falsa_limpio() -> None:
     """Registrar y retirar una subclase falsa no deja rastro."""
-
     def fake_apply(pj, level=None):
         return None
 
-    fake_sub = SubclassDef(name="Fake Kensei", class_name="monk", min_level=3, apply=fake_apply)
+    fake_sub = SubclassDef(
+        name="Fake Kensei", class_name="monk", min_level=3, apply=fake_apply
+    )
     MONK_CLASS.subclasses["fake_kensei"] = fake_sub
 
     assert "fake_kensei" in MONK_CLASS.subclasses
@@ -561,13 +515,11 @@ def test_monk_base_rng_inalterado() -> None:
 
 def test_otras_subclases_rng_inalterado() -> None:
     """Ascendant Dragon, Astral Self, Drunken Master, Elements mantienen RNG."""
-    from dnd_sim import (
-        apply_ascendant_dragon,
-        apply_astral_self,
-        apply_drunken_master,
-        apply_elements,
-        run_combat,
-    )
+    from dnd_sim import run_combat
+    from dnd_sim import AscendantDragonFeatures, apply_ascendant_dragon
+    from dnd_sim import AstralSelfFeatures, apply_astral_self
+    from dnd_sim import DrunkenMasterFeatures, apply_drunken_master
+    from dnd_sim import ElementsFeatures, apply_elements
 
     for apply_sub, name in [
         (apply_ascendant_dragon, "Ascendant Dragon"),
@@ -592,3 +544,6 @@ def test_otras_subclases_rng_inalterado() -> None:
         assert r1.winner == r2.winner, f"{name}: winner difiere"
         assert r1.rounds == r2.rounds, f"{name}: rounds difiere"
         assert r1.log == r2.log, f"{name}: log difiere"
+
+
+from dnd_sim.core.randomness import pick
