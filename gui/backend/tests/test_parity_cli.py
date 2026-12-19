@@ -126,6 +126,7 @@ def start_api_simulation(
     resistance_p: float = 1.0,
     legendary_points: int | None = None,
     show_first_combat: bool = False,
+    n_workers: int = 1,
 ) -> dict:
     """Inicia simulación via API y espera a que termine (polling)."""
     # Update recipe with latest parameters
@@ -146,6 +147,7 @@ def start_api_simulation(
             "legendary_p": legendary_p,
             "resistance_p": resistance_p,
             "legendary_points": legendary_points,
+            "n_workers": n_workers,
         },
     )
     assert resp.status_code == 200, f"Error iniciando simulación: {resp.text}"
@@ -382,6 +384,43 @@ class TestParityCLI:
         assert cli_fingerprint == api_fingerprint, (
             f"Huella distinta: CLI={cli_fingerprint} API={api_fingerprint}"
         )
+
+    # (vi) Reproducibilidad al paralelizar: dividir n entre varios lotes con
+    # sub-semillas derivadas de la misma master_seed da un resultado mezclado
+    # determinista (idéntico al repetir la misma división).
+    def test_paralelizacion_mezcla_determinista(self) -> None:
+        """_merge_stats sobre lotes con sub-semillas derivadas es reproducible."""
+        from dnd_sim import PlayerCharacter, Abilities, Attack, AttackRange, simulate
+        from gui.backend.services.simulation_runner import derive_seed, _merge_stats
+
+        pj = PlayerCharacter(
+            "Test", max_hp=30, ac=16, level=5,
+            abilities=Abilities(str=16, dex=14, con=12, int=10, wis=13, cha=11),
+            attacks=[Attack("Espada", "1d8+3", ability="str", range_type=AttackRange.MELEE)],
+        )
+        master_seed = 123
+        n_total = 200
+
+        # Referencia monolítico (misma seed directa)
+        ref = simulate([pj], n=n_total, seed=master_seed)
+
+        # División en 2 lotes con sub-semillas derivadas
+        s1 = simulate([pj], n=n_total // 2, seed=derive_seed(master_seed, 0))
+        s2 = simulate([pj], n=n_total // 2, seed=derive_seed(master_seed, 1))
+        merged = _merge_stats([s1, s2])
+
+        # n total se conserva
+        assert merged["n"] == n_total
+        # Reproducibilidad: repetir la misma división da el mismo mezclado
+        s1b = simulate([pj], n=n_total // 2, seed=derive_seed(master_seed, 0))
+        s2b = simulate([pj], n=n_total // 2, seed=derive_seed(master_seed, 1))
+        merged2 = _merge_stats([s1b, s2b])
+        assert merged == merged2, f"No reproducible: {merged} != {merged2}"
+
+        # sub-semillas distintas por índice
+        assert derive_seed(master_seed, 0) != derive_seed(master_seed, 1)
+        # y son deterministas
+        assert derive_seed(master_seed, 0) == derive_seed(master_seed, 0)
 
 
 if __name__ == "__main__":

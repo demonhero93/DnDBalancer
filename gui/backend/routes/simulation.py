@@ -39,6 +39,7 @@ class SimulationRequest(BaseModel):
     reckless_p: float = Field(default=0.5, ge=0.0, le=1.0)
     charge_p: float = Field(default=0.5, ge=0.0, le=1.0)
     utility_p: float = Field(default=0.05, ge=0.0, le=1.0)
+    n_workers: int = Field(default=1, ge=1, le=64)
 
 
 class SimulationStartResponse(BaseModel):
@@ -114,6 +115,7 @@ async def start_simulation(request: SimulationRequest) -> SimulationStartRespons
         reckless_p=request.reckless_p,
         charge_p=request.charge_p,
         utility_p=request.utility_p,
+        n_workers=request.n_workers,
     )
 
     # Iniciar en background
