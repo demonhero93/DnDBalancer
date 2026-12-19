@@ -49,7 +49,7 @@ function AppContent() {
 
   if (!i18nReady) {
     return (
-      <div className="app flex flex-col min-h-screen">
+      <div className="app flex flex-col min-h-screen" data-testid="app-loading">
         <div className="flex items-center justify-center min-h-[50vh]">
           <span className="text-muted">Cargando...</span>
         </div>
@@ -58,7 +58,7 @@ function AppContent() {
   }
 
   return (
-    <div className="app flex flex-col min-h-screen">
+    <div className="app flex flex-col min-h-screen" data-testid="app-ready">
       <Header
         currentLang={getCurrentLanguage()}
         onLangChange={changeLanguage}
