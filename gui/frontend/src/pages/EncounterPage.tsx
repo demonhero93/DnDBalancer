@@ -45,7 +45,13 @@ export function EncounterPage() {
             <button className="px-2 py-1 text-xs rounded transition text-primary font-medium">{t("header.language.en")}</button>
           </div>
           <button className="btn-secondary px-4 py-2 rounded text-sm">{t("header.actions.save")}</button>
-          <button className="btn-primary px-4 py-2 rounded text-sm font-medium">{t("header.actions.simulate")}</button>
+          <button 
+            className="btn-primary px-4 py-2 rounded text-sm font-medium"
+            onClick={() => window.dispatchEvent(new Event("dndsim:start-simulation"))}
+            title={t("header.actions.simulate.tooltip")}
+          >
+            {t("header.actions.simulate")}
+          </button>
         </div>
       </header>
 

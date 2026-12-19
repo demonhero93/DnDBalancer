@@ -108,6 +108,7 @@ export function Header({ currentLang, onLangChange, theme, onThemeToggle }: Head
             className="btn-primary px-4 py-2 rounded text-sm font-medium"
             disabled={!can_simulate()}
             title={t("header.actions.simulate.tooltip")}
+            onClick={() => window.dispatchEvent(new Event("dndsim:start-simulation"))}
           >
             {t("header.actions.simulate")}
           </button>

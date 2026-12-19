@@ -45,6 +45,7 @@ export function PartyZone() {
     party_class_key, 
     party_subclass_keys,
     party_generating,
+    set_party,
     set_party_mode, 
     set_party_class_key, 
     set_party_subclass_keys,
@@ -94,8 +95,21 @@ export function PartyZone() {
         }),
       });
       if (!res.ok) throw new Error("Failed to generate party");
-      await res.json();
-      // Party is set via store action called by simulation, not here
+      const data: PartyGenerateResponse = await res.json();
+      // Set the generated party in the store
+      const partyMembers: PartyMember[] = data.members.map(m => ({
+        name: m.name,
+        class_key: m.class_key,
+        subclass_key: m.subclass_key,
+        level: m.level,
+        hp: m.hp,
+        max_hp: m.max_hp,
+        ac: m.ac,
+        abilities: m.abilities,
+        attacks: m.attacks,
+        class_applied: m.class_applied,
+      }));
+      set_party(partyMembers);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");
     }

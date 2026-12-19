@@ -47,10 +47,10 @@ test.describe('Default Encounter E2E', () => {
     // Wait for party to be generated (API call)
     await page.waitForResponse('/api/party/generate');
     
-    // Check that party members appear
-    await expect(page.locator('text=Nv.')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=HP')).toBeVisible();
-    await expect(page.locator('text=CA')).toBeVisible();
+    // Check that party members appear (multiple members have "Nv." in their summary)
+    await expect(page.locator('text=Nv.').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=HP').first()).toBeVisible();
+    await expect(page.locator('text=CA').first()).toBeVisible();
   });
 
   test('searches and adds monsters', async ({ page }) => {
@@ -65,10 +65,11 @@ test.describe('Default Encounter E2E', () => {
     await page.locator('button:has-text("Goblin")').first().click();
     
     // Check enemy appears in selected list (en zona ENEMIGOS)
-    await expect(page.locator('text=ENEMIGOS').locator('..').locator('text=Goblin')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('section[aria-labelledby="enemies-title"] >> text=Goblin').first()).toBeVisible({ timeout: 5000 });
   });
 
   test('runs simulation with default encounter', async ({ page }) => {
+    test.setTimeout(60000);
     // First generate a party
     await page.locator('section[aria-labelledby="party-title"] >> button:has-text("+ PJ")').click();
     await page.waitForResponse('/api/party/generate');
@@ -88,23 +89,27 @@ test.describe('Default Encounter E2E', () => {
     await goblinButton.click();
     await page.waitForTimeout(500);
     
-    // Check SIMULAR button is enabled - use the one in the banner header (not disabled)
-    await expect(page.locator('role=banner >> button:has-text("SIMULAR")')).toBeEnabled();
+    // Check SIMULAR button is enabled in SimulationZone
+    await expect(page.locator('section[aria-labelledby="simulation-title"] >> button:has-text("SIMULAR")')).toBeEnabled();
     
-    // Start simulation - click banner header SIMULAR button
-    await page.locator('role=banner >> button:has-text("SIMULAR")').click();
+    // Start simulation - click SimulationZone SIMULAR button
+    await page.locator('section[aria-labelledby="simulation-title"] >> button:has-text("SIMULAR")').click();
     
     // Wait for simulation to start (SSE connection)
     await page.waitForResponse('/api/simulate');
+    
+    // Wait a bit for React state to update and DOM to render
+    await page.waitForTimeout(1000);
     
     // Wait for polling to show progress or completion
     await expect(page.locator('text=Ejecutando...').or(page.locator('text=running')).or(page.locator('text=En curso'))).toBeVisible({ timeout: 30000 });
   });
 
   test('switches language to EN', async ({ page }) => {
-    // Click language selector - use the ES button in BANNER header
-    await page.locator('role=banner >> button:has-text("ES")').click();
-    await page.locator('role=banner >> text=EN').click();
+    // Click language selector - use the ES button in EncounterPage header (not App header)
+    // The EncounterPage header is the second header (after App header)
+    await page.locator('header').nth(1).locator('button:has-text("ES")').click();
+    await page.locator('header').nth(1).locator('text=EN').click();
     
     // Esperar a que cambie el idioma (textos en inglés)
     await page.waitForSelector('text=PARTY', { timeout: 10000 });

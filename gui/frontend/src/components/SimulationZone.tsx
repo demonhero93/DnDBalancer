@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../store/encounterStore";
 import type { SimulationResult } from "../store/encounterStore";
@@ -71,25 +71,15 @@ export function SimulationZone() {
     return () => clearInterval(interval);
   }, [polling, simulationTask, setSimTask]);
 
-  async function startSimulation() {
-    // Obtener party y enemies del estado global (por ahora simulamos)
-    // TODO: Conectar con stores globales de PartyZone y EnemiesZone
-    const party = [
-      {
-        name: "Test Fighter",
-        max_hp: 30,
-        ac: 15,
-        level: 5,
-        abilities: { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 8 },
-        attacks: [{ name: "Espada larga", damage: "1d8", ability: "str", range: "melee" }],
-        class_key: "fighter",
-        subclass_key: "champion",
-      }
-    ];
+  const startSimulation = useCallback(async () => {
+    // Usar party y enemies del store global
+    const party = useEncounterStore.getState().party;
+    const enemies = useEncounterStore.getState().enemies;
 
-    const enemies = [
-      { index: "goblin-minion", count: 3 }
-    ];
+    if (party.length === 0 || enemies.length === 0) {
+      alert("Se requiere al menos un PJ y un enemigo para simular");
+      return;
+    }
 
     try {
       const res = await fetch("/api/simulate", {
@@ -125,7 +115,7 @@ export function SimulationZone() {
     } catch (e) {
       alert(e instanceof Error ? e.message : "Error starting simulation");
     }
-  }
+  }, [combats, seed, showFirstCombat, legendaryP, resistanceP, legendaryPoints, recklessP, chargeP, utilityP, setSimulationTask]);
 
   async function cancelSimulation() {
     if (!simulationTask) return;
@@ -138,6 +128,13 @@ export function SimulationZone() {
       console.error(e);
     }
   }
+
+  // Escuchar evento global para iniciar simulación desde el header
+  useEffect(() => {
+    const handleStartSimulation = () => startSimulation();
+    window.addEventListener("dndsim:start-simulation", handleStartSimulation);
+    return () => window.removeEventListener("dndsim:start-simulation", handleStartSimulation);
+  }, [startSimulation]);
 
   function randomSeed() {
     setSeed(Math.floor(Math.random() * 2147483647));
