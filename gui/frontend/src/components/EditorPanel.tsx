@@ -15,6 +15,17 @@ const ABILITY_LABELS: Record<AbilityKey, string> = {
   cha: "character_editor.stats.cha",
 };
 
+type EditorTab = "base" | "stats" | "attacks" | "equipment" | "spells" | "origin";
+
+const TAB_LABELS: Record<EditorTab, string> = {
+  base: "character_editor.tabs.base",
+  stats: "character_editor.tabs.stats",
+  attacks: "character_editor.tabs.attacks",
+  equipment: "character_editor.tabs.equipment",
+  spells: "character_editor.tabs.spells",
+  origin: "character_editor.tabs.origin",
+};
+
 export function EditorPanel() {
   const { t } = useTranslation("character_editor");
   const {
@@ -294,7 +305,224 @@ export function EditorPanel() {
       );
     };
 
-  const renderTab = editor.tab === "base" ? renderBaseTab() : renderStatsTab();
+  // Attacks tab
+  const renderAttacksTab = () => (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">{t("character_editor.attacks.title")}</h3>
+        <div className="space-y-2">
+          {member.attacks.map((attack, idx) => (
+            <div key={idx} className="flex items-center gap-2 bg-elevated rounded p-3" style={{ background: "var(--color-bg-elevated)" }}>
+              <div className="flex-1 flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-muted w-12">{t("character_editor.attacks.name")}</label>
+                  <input
+                    type="text"
+                    value={attack.name}
+                    onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, name: e.target.value } : a))}
+                    className="w-full text-center"
+                    style={{
+                      background: "var(--color-bg-elevated)",
+                      color: "var(--color-text)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: "var(--radius-md)",
+                      padding: "var(--space-1) var(--space-2)",
+                    }}
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="text-xs text-muted">{t("character_editor.attacks.damage")}</label>
+                    <input
+                      type="text"
+                      value={attack.damage}
+                      onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, damage: e.target.value } : a))}
+                      className="w-full text-center"
+                      style={{
+                        background: "var(--color-bg-elevated)",
+                        color: "var(--color-text)",
+                        border: "1px solid var(--color-border)",
+                        borderRadius: "var(--radius-md)",
+                        padding: "var(--space-1) var(--space-2)",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted">{t("character_editor.attacks.ability")}</label>
+                    <input
+                      type="text"
+                      value={attack.ability}
+                      onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, ability: e.target.value } : a))}
+                      className="w-full text-center"
+                      style={{
+                        background: "var(--color-bg-elevated)",
+                        color: "var(--color-text)",
+                        border: "1px solid var(--color-border)",
+                        borderRadius: "var(--radius-md)",
+                        padding: "var(--space-1) var(--space-2)",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted">{t("character_editor.attacks.range")}</label>
+                    <input
+                      type="text"
+                      value={attack.range}
+                      onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, range: e.target.value } : a))}
+                      className="w-full text-center"
+                      style={{
+                        background: "var(--color-bg-elevated)",
+                        color: "var(--color-text)",
+                        border: "1px solid var(--color-border)",
+                        borderRadius: "var(--radius-md)",
+                        padding: "var(--space-1) var(--space-2)",
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="text-xs text-muted hover:text-danger"
+                onClick={() => handleInputChange("attacks", member.attacks.filter((_, i) => i !== idx))}
+                title={t("character_editor.attacks.remove")}
+                aria-label={t("character_editor.attacks.remove")}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <div className="pt-2">
+            <button
+              type="button"
+              className="btn-secondary text-sm w-full"
+              onClick={() => handleInputChange("attacks", [...member.attacks, { name: "", damage: "", ability: "", range: "" }])}
+            >
+              {t("character_editor.attacks.add")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Equipment tab
+  const renderEquipmentTab = () => (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">{t("character_editor.equipment.title")}</h3>
+        <p className="text-xs text-muted">{t("character_editor.equipment.notice")}</p>
+        <div className="pt-4 border-t" style={{ borderColor: "var(--color-border)" }}>
+          <div className="grid grid-cols-2 gap-4 text-center text-sm">
+            <div>
+              <p className="text-muted">{t("character_editor.equipment.main_weapon")}</p>
+              <p className="text-sm text-muted">—</p>
+            </div>
+            <div>
+              <p className="text-muted">{t("character_editor.equipment.armor")}</p>
+              <p className="text-sm text-muted">—</p>
+            </div>
+            <div>
+              <p className="text-muted">{t("character_editor.equipment.shield")}</p>
+              <p className="text-sm text-muted">—</p>
+            </div>
+            <div>
+              <p className="text-muted">{t("character_editor.equipment.objects")}</p>
+              <p className="text-sm text-muted">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Spells tab
+  const renderSpellsTab = () => {
+    const preview = party[editor.selectedIndex!] as import("../store/encounterStore").PreviewMemberOutput;
+    const spellcasting = preview?.spellcasting;
+
+    return (
+      <div className="space-y-4">
+        {!spellcasting ? (
+          <div className="space-y-2 text-center py-8">
+            <p className="text-xs text-muted">{t("character_editor.spells.notice")}</p>
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <h3 className="text-sm font-medium">{t("character_editor.spells.title")}</h3>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div>
+                  <p className="text-xs text-muted">{t("character_editor.spells.ability")}</p>
+                  <p className="font-mono text-sm">{spellcasting.spellcasting_ability}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted">{t("character_editor.spells.dc")}</p>
+                  <p className="font-mono text-sm">{spellcasting.spell_save_dc}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted">{t("character_editor.spells.attack")}</p>
+                  <p className="font-mono text-sm">{spellcasting.spell_attack_bonus}</p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="text-sm font-medium mb-2">{t("character_editor.spells.slots")}</h4>
+              <div className="grid grid-cols-9 gap-1">
+                {Object.entries(spellcasting.slots).map(([level, slot]) => (
+                  <div key={level} className="flex flex-col items-center gap-1">
+                    <div className="text-xs text-muted">{slot.level}</div>
+                    <div className="w-6 h-6 bg-elevated rounded flex items-center justify-center text-xs" style={{ background: "var(--color-bg-elevated)" }}>
+                      {slot.max > 0 ? slot.max : "—"}
+                    </div>
+                    <div className="text-[10px] text-muted">{slot.used}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+  );
+  };
+
+  // Origin tab
+  const renderOriginTab = () => (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">{t("character_editor.origin.title")}</h3>
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p className="text-muted">{t("character_editor.origin.race")}</p>
+            <p className="text-sm">—</p>
+          </div>
+          <div>
+            <p className="text-muted">{t("character_editor.origin.background")}</p>
+            <p className="text-sm">—</p>
+          </div>
+        </div>
+        <div className="pt-4 border-t" style={{ borderColor: "var(--color-border)" }}>
+          <h4 className="text-sm font-medium mb-2">{t("character_editor.origin.traits")}</h4>
+          <p className="text-xs text-muted">{t("character_editor.origin.subtitle")}</p>
+          <div className="space-y-1">
+            {/* Traits would be listed here based on class/subclass data */}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderTab = () => {
+    switch (editor.tab) {
+      case "base": return renderBaseTab();
+      case "stats": return renderStatsTab();
+      case "attacks": return renderAttacksTab();
+      case "equipment": return renderEquipmentTab();
+      case "spells": return renderSpellsTab();
+      case "origin": return renderOriginTab();
+      default: return renderBaseTab();
+    }
+  };
 
   return (
     <div
@@ -335,32 +563,24 @@ export function EditorPanel() {
 
       {/* Tabs */}
       <div className="flex border-b" style={{ borderColor: "var(--color-border)" }} role="tablist">
-        <button
-          role="tab"
-          aria-selected={editor.tab === "base"}
-          onClick={() => set_editor_tab("base")}
-          className={`px-4 py-2 text-sm font-medium transition ${editor.tab === "base"
-            ? "bg-primary text-white"
-            : "text-muted hover:text-white"}`}
-        >
-          {t("character_editor.tabs.base")}
-        </button>
-        <button
-          role="tab"
-          aria-selected={editor.tab === "stats"}
-          onClick={() => set_editor_tab("stats")}
-          className={`px-4 py-2 text-sm font-medium transition ${editor.tab === "stats"
-            ? "bg-primary text-white"
-            : "text-muted hover:text-white"}`}
-        >
-          {t("character_editor.tabs.stats")}
-        </button>
-        {/* Other tabs would go here: attacks, equipment, spells, origin */}
+        {[...Object.keys(TAB_LABELS) as EditorTab[]].map((tabKey) => (
+          <button
+            key={tabKey}
+            role="tab"
+            aria-selected={editor.tab === tabKey}
+            onClick={() => set_editor_tab(tabKey)}
+            className={`px-4 py-2 text-sm font-medium transition ${editor.tab === tabKey
+              ? "bg-primary text-white"
+              : "text-muted hover:text-white"}`}
+          >
+            {t(TAB_LABELS[tabKey])}
+          </button>
+        ))}
       </div>
 
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto p-4">
-        {renderTab}
+        {renderTab()}
       </div>
 
       {/* Footer */}

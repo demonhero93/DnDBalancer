@@ -41,7 +41,7 @@ export interface EditorState {
   draft: PartyMember | null;
   originalSnapshot: PartyMember | null;
   isDirty: boolean;
-  tab: "base" | "stats";
+  tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin";
   lastSavedSnapshot: PartyMember | null;
 }
 
@@ -179,7 +179,7 @@ export interface EncounterState {
   // Actions - Editor
   open_editor: (index: number) => void;
   close_editor: () => void;
-  set_editor_tab: (tab: "base" | "stats") => void;
+  set_editor_tab: (tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin") => void;
   update_editor_draft: (field: keyof PartyMember, value: unknown) => void;
   reset_editor_field: (field: keyof PartyMember) => void;
   reset_editor_all: () => void;
@@ -324,7 +324,7 @@ export const useEncounterStore = create<EncounterState>()(
         tab: "base",
       },
     })),
-    set_editor_tab: (tab: "base" | "stats") => set((state) => ({
+    set_editor_tab: (tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin") => set((state) => ({
       editor: { ...state.editor, tab },
     })),
     update_editor_draft: (field: keyof PartyMember, value: unknown) => set((state) => {
