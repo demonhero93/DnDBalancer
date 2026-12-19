@@ -2,14 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../store/encounterStore";
 import type { SimulationResult } from "../store/encounterStore";
+import { startSimulation as startSimulationAPI, type SimulationStartResponse } from "../api/client";
+import { buildPartyRecipe } from "../store/encounterStore";
 
 const NS = "encounter.simulation";
-
-interface SimulationTaskResponse {
-  task_id: string;
-  status: string;
-  message: string;
-}
 
 interface SimulationStatusResponse {
   task_id: string;
@@ -72,35 +68,30 @@ export function SimulationZone() {
   }, [polling, simulationTask, setSimTask]);
 
   const startSimulation = useCallback(async () => {
-    // Usar party y enemies del store global
-    const party = useEncounterStore.getState().party;
-    const enemies = useEncounterStore.getState().enemies;
-
-    if (party.length === 0 || enemies.length === 0) {
-      alert("Se requiere al menos un PJ y un enemigo para simular");
+    const state = useEncounterStore.getState();
+    if (state.party.length === 0 || state.enemies.length === 0) {
+      alert(t("encounter.simulation.require_pj_enemy"));
       return;
     }
 
     try {
-      const res = await fetch("/api/simulate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          party,
-          enemies,
-          n: combats,
-          seed,
-          show_first_combat: showFirstCombat,
-          legendary_p: legendaryP,
-          resistance_p: resistanceP,
-          legendary_points: legendaryPoints ? parseInt(legendaryPoints) : null,
+      const data: SimulationStartResponse = await startSimulationAPI({
+        party_recipe: {
+          ...buildPartyRecipe(state),
           reckless_p: recklessP,
           charge_p: chargeP,
-          utility_p: utilityP,
-        }),
+        },
+        enemies: state.enemies.map((e) => ({ index: e.index, count: e.count })),
+        n: combats,
+        seed,
+        show_first_combat: showFirstCombat,
+        legendary_p: legendaryP,
+        resistance_p: resistanceP,
+        legendary_points: legendaryPoints ? parseInt(legendaryPoints) : null,
+        reckless_p: recklessP,
+        charge_p: chargeP,
+        utility_p: utilityP,
       });
-      if (!res.ok) throw new Error("Failed to start simulation");
-      const data: SimulationTaskResponse = await res.json();
       setSimulationTask({
         task_id: data.task_id,
         status: data.status as SimulationStatusResponse["status"],
@@ -113,9 +104,9 @@ export function SimulationZone() {
       // Marcar como guardado para evitar aviso beforeunload
       window.dispatchEvent(new Event("dndsim:save"));
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Error starting simulation");
+      alert(e instanceof Error ? e.message : t("common.error_starting_simulation"));
     }
-  }, [combats, seed, showFirstCombat, legendaryP, resistanceP, legendaryPoints, recklessP, chargeP, utilityP, setSimulationTask]);
+  }, [combats, seed, showFirstCombat, legendaryP, resistanceP, legendaryPoints, recklessP, chargeP, utilityP, setSimulationTask, t]);
 
   async function cancelSimulation() {
     if (!simulationTask) return;

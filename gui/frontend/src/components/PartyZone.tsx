@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../store/encounterStore";
 import { EditorPanel } from "./EditorPanel";
+import { refreshPreview } from "../store/encounterStore";
 
 interface PartyMemberCardProps {
   member: {
@@ -208,6 +209,7 @@ export function PartyZone() {
         class_applied: m.class_applied,
       }));
       set_party(partyMembers);
+      await refreshPreview();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");
     }
@@ -232,6 +234,7 @@ export function PartyZone() {
       if (!res.ok) throw new Error("Failed to reroll");
       const data: PartyGenerateResponse = await res.json();
       update_party_member(index, data.members[0]);
+      await refreshPreview();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");
     }
@@ -240,6 +243,7 @@ export function PartyZone() {
   function handleLevelChange(index: number, level: number) {
     if (level < 1 || level > 20) return;
     update_party_member(index, { level, max_hp: Math.max(1, level * 5 + 10) });
+    void refreshPreview();
   }
 
   const subclasses_for_class = class_subclasses[party_class_key || ""] || [];
@@ -270,7 +274,7 @@ export function PartyZone() {
           <button
             className="btn-primary text-sm"
             style={{ padding: "var(--space-1) var(--space-3)" }}
-            onClick={generateParty}
+            onClick={async () => { await generateParty(); }}
             disabled={party_generating || party.length >= 10}
           >
             {party_generating ? t("common.loading") : t(`${NS}.add`)}

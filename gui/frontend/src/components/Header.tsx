@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../store/encounterStore";
+import { buildEncounterJSON } from "../store/encounterStore";
 
 interface HeaderProps {
   currentLang: "es" | "en";
@@ -11,6 +12,19 @@ interface HeaderProps {
 export function Header({ currentLang, onLangChange, theme, onThemeToggle }: HeaderProps) {
   const { t } = useTranslation();
   const { party, enemies, can_simulate } = useEncounterStore();
+
+  function downloadEncounter() {
+    if (party.length === 0 && enemies.length === 0) return;
+    const json = buildEncounterJSON(useEncounterStore.getState());
+    const blob = new Blob([JSON.stringify(json, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `encounter-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    window.dispatchEvent(new Event("dndsim:save"));
+  }
 
   return (
     <header className="header flex items-center justify-between p-4 border-b" style={{ borderColor: "var(--color-border)" }}>
@@ -101,6 +115,7 @@ export function Header({ currentLang, onLangChange, theme, onThemeToggle }: Head
             className="btn-secondary px-4 py-2 rounded text-sm"
             disabled={party.length === 0 && enemies.length === 0}
             title={t("header.actions.save.tooltip")}
+            onClick={downloadEncounter}
           >
             {t("header.actions.save")}
           </button>

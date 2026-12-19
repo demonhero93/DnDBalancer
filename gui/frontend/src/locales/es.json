@@ -230,6 +230,12 @@
     "confirm": "Confirmar",
     "loading": "Cargando...",
     "error": "Error",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "error_starting_simulation": "Error iniciando simulación"
+  },
+  "encounter": {
+    "simulation": {
+      "require_pj_enemy": "Se requiere al menos un PJ y un enemigo para simular"
+    }
   }
 }

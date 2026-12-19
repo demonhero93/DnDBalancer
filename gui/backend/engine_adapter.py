@@ -358,6 +358,26 @@ def _apply_overrides(template_base: dict, overrides: dict) -> dict:
     return merged
 
 
+def _apply_member_edits(templates: list[dict], members: list[dict]) -> list[dict]:
+    """Aplica nivel y overrides (schema v1) por índice a templates seleccionados.
+
+    Members vacío o más corto que templates → sin cambios (paridad CLI,
+    que llama con members=[]). Copia cada template antes de editar para
+    no mutar el registro de party_templates.
+    """
+    for i, m in enumerate(members):
+        if i >= len(templates):
+            break
+        t = templates[i]
+        if m.get("overrides"):
+            t = _apply_overrides(t, m["overrides"])
+        else:
+            t = {**t}
+        t["level"] = m["level"]
+        templates[i] = t
+    return templates
+
+
 def build_party_from_recipe(
     mode: str,
     size: int,
@@ -379,13 +399,43 @@ def build_party_from_recipe(
     rng = random.Random(seed)
 
     if mode == "manual":
+        from party_templates import PARTY_TEMPLATES_BY_CLASS, PARTY_TEMPLATES_RANDOM
+
         templates = []
         for m in members:
-            from party_templates import PARTY_TEMPLATES_BY_CLASS
-
-            template_base = PARTY_TEMPLATES_BY_CLASS[m["class_key"]]["subclasses"][
-                m["subclass_key"]
-            ]
+            ck = m["class_key"] or ""
+            sk = m["subclass_key"] or ""
+            template_base = None
+            class_data = PARTY_TEMPLATES_BY_CLASS.get(ck)
+            if class_data is not None:
+                subclasses = class_data.get("subclasses") or {}
+                if sk in subclasses:
+                    template_base = subclasses[sk]
+                elif (
+                    class_data.get("base")
+                    and (class_data["base"].get("subclass_name") or "") == sk
+                ):
+                    # Base sin entrada en subclasses (p.ej. druid/land)
+                    template_base = class_data["base"]
+            if template_base is None:
+                # Miembros genéricos sin class_name: resolver por nombre de
+                # plantilla original (template_name de la receta) + claves
+                tname = m.get("template_name")
+                if tname:
+                    for t in PARTY_TEMPLATES_RANDOM:
+                        if (
+                            t["name"] == tname
+                            and (t.get("class_name") or "") == ck
+                            and (t.get("subclass_name") or "") == sk
+                        ):
+                            template_base = t
+                            break
+            if template_base is None:
+                if class_data is None:
+                    raise ValueError(f"Clase desconocida: {m['class_key']!r}")
+                raise ValueError(
+                    f"Subclase {m['subclass_key']!r} no disponible para la clase {m['class_key']!r}"
+                )
             # Aplicar overrides con schema v1 antes de construir
             if m.get("overrides"):
                 merged = _apply_overrides(template_base, m["overrides"])
@@ -395,6 +445,7 @@ def build_party_from_recipe(
             templates.append(merged)
     elif mode == "random" or mode == "diverse" or mode == "by_class":
         templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+        templates = _apply_member_edits(templates, members)
     elif mode == "by_subclass":
         # CLI NO pasa rng a _build_party_by_subclasses (usa random global)
         # Para paridad exacta, usamos el mismo estado global: NO pasar rng
@@ -407,6 +458,7 @@ def build_party_from_recipe(
 
         _random.seed(seed)
         templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+        templates = _apply_member_edits(templates, members)
         # IMPORTANTE: pasar None como rng para paridad con CLI
         return build_party_from_templates(templates, reckless_p, charge_p, None)
     else:

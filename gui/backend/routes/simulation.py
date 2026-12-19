@@ -72,16 +72,19 @@ async def start_simulation(request: SimulationRequest) -> SimulationStartRespons
         )
 
     # Construir grupo desde receta (para serializar y pasar al worker)
-    party = build_party_from_recipe(
-        mode=request.party_recipe["mode"],
-        size=request.party_recipe["size"],
-        class_key=request.party_recipe.get("class_key"),
-        subclass_keys=request.party_recipe.get("subclass_keys", []),
-        members=request.party_recipe.get("members", []),
-        seed=request.party_recipe["seed"],
-        reckless_p=request.party_recipe["reckless_p"],
-        charge_p=request.party_recipe["charge_p"],
-    )
+    try:
+        party = build_party_from_recipe(
+            mode=request.party_recipe["mode"],
+            size=request.party_recipe["size"],
+            class_key=request.party_recipe.get("class_key"),
+            subclass_keys=request.party_recipe.get("subclass_keys", []),
+            members=request.party_recipe.get("members", []),
+            seed=request.party_recipe["seed"],
+            reckless_p=request.party_recipe["reckless_p"],
+            charge_p=request.party_recipe["charge_p"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     # Serializar combatants para el worker
     from ..engine_adapter import Combatant, load_monster

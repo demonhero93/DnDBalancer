@@ -173,6 +173,43 @@ export async function generateParty(
   });
 }
 
+/** Miembro serializado por /party/preview (habilidades, hechizos, avisos de nivel). */
+export interface PreviewMemberOutput {
+  name: string;
+  class_key: string;
+  subclass_key: string;
+  level: number;
+  hp: number;
+  max_hp: number;
+  ac: number;
+  proficiency_bonus: number;
+  abilities: Record<string, number>;
+  attacks: { name: string; damage: string; ability: string; range: string; mastery?: string }[];
+  skills: string[];
+  save_proficiencies: string[];
+  spellcasting: {
+    spellcasting_ability: string;
+    spell_save_dc: number;
+    spell_attack_bonus: number;
+    slots: Record<number, { level: number; max: number; used: number }>;
+  } | null;
+  level_warning?: { type: "error" | "info"; message: string } | null;
+}
+export interface PartyPreviewResponse {
+  mode: string;
+  seed: number;
+  members: PreviewMemberOutput[];
+}
+/** Preview en vivo del grupo (misma forma de receta que /simulate). */
+export async function previewParty(
+  req: PartyGenerateRequest,
+): Promise<PartyPreviewResponse> {
+  return request<PartyPreviewResponse>("/party/preview", {
+    method: "POST",
+    body: JSON.stringify(req),
+  });
+}
+
 /** ===== Simulation ===== */
 export interface SimulationRequest {
   party_recipe: Record<string, unknown>;

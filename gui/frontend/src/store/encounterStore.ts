@@ -1,4 +1,8 @@
 import { create } from "zustand";
+import { previewParty } from "../api/client";
+import type { PreviewMemberOutput } from "../api/client";
+
+export type { PreviewMemberOutput };
 
 export interface PartyMember {
   name: string;
@@ -11,28 +15,8 @@ export interface PartyMember {
   abilities: Record<string, number>;
   attacks: { name: string; damage: string; ability: string; range: string }[];
   class_applied?: boolean;
-}
-
-export interface PreviewMemberOutput {
-  name: string;
-  class_key: string;
-  subclass_key: string;
-  level: number;
-  hp: number;
-  max_hp: number;
-  ac: number;
-  proficiency_bonus: number;
-  abilities: Record<string, number>;
-  attacks: { name: string; damage: string; ability: string; range: string; mastery?: string }[];
-  skills: string[];
-  save_proficiencies: string[];
-  spellcasting: {
-    spellcasting_ability: string;
-    spell_save_dc: number;
-    spell_attack_bonus: number;
-    slots: Record<number, { level: number; max: number; used: number }>;
-  } | null;
-  level_warning?: { type: "error" | "info"; message: string } | null;
+  /** Snapshot de plantilla al generarse/re-sortear: base para diff de overrides (nunca anidado). */
+  baseline?: PartyMember;
 }
 
 export interface EditorState {
@@ -121,10 +105,14 @@ export interface SimulationTask {
 export interface EncounterState {
   // Party
   party: PartyMember[];
+  /** Salida de POST /api/party/preview; alineada por índice con party. */
+  preview_members: PreviewMemberOutput[];
   party_mode: "manual" | "random" | "diverse" | "by_class" | "by_subclass";
   party_class_key: string | null;
   party_subclass_keys: string[];
   party_generating: boolean;
+  /** Semilla de /party/generate con la que se construyó el grupo; null = usar sim_params.seed. */
+  party_seed: number | null;
   
   // Enemies
   enemies: EnemyRow[];
@@ -148,6 +136,7 @@ export interface EncounterState {
   
   // Actions - Party
   set_party: (party: PartyMember[]) => void;
+  set_preview_members: (members: PreviewMemberOutput[]) => void;
   add_party_member: (member: PartyMember) => void;
   remove_party_member: (index: number) => void;
   update_party_member: (index: number, member: Partial<PartyMember>) => void;
@@ -155,6 +144,7 @@ export interface EncounterState {
   set_party_class_key: (key: string | null) => void;
   set_party_subclass_keys: (keys: string[]) => void;
   set_party_generating: (v: boolean) => void;
+  set_party_seed: (seed: number | null) => void;
   
   // Actions - Enemies
   set_enemies: (enemies: EnemyRow[]) => void;
@@ -221,14 +211,97 @@ const DEFAULT_SIM_PARAMS: SimulationParams = {
   legendary_points: null,
 };
 
+/** Copia el miembro y guarda su snapshot de plantilla en baseline (sin anidar). */
+function withBaseline(m: PartyMember): PartyMember {
+  const { baseline, ...rest } = m;
+  void baseline;
+  return { ...rest, baseline: rest as PartyMember };
+}
+
+/**
+ * Overrides = diff miembro actual vs baseline (plantilla).
+ * Solo claves válidas de schema v1 que el backend _apply_overrides acepta.
+ * abilities va parcial (solo entradas distintas); attacks reemplaza la lista completa.
+ */
+export function computeOverrides(member: PartyMember): Record<string, unknown> {
+  const base = member.baseline;
+  if (!base) return {};
+  const overrides: Record<string, unknown> = {};
+  const abilities: Record<string, number> = {};
+  for (const k of Object.keys(member.abilities)) {
+    if (member.abilities[k] !== base.abilities?.[k]) abilities[k] = member.abilities[k];
+  }
+  if (Object.keys(abilities).length > 0) overrides.abilities = abilities;
+  if (member.hp !== base.hp) overrides.hp = member.hp;
+  if (member.max_hp !== base.max_hp) overrides.max_hp = member.max_hp;
+  if (member.ac !== base.ac) overrides.ac = member.ac;
+  if (JSON.stringify(member.attacks) !== JSON.stringify(base.attacks)) {
+    overrides.attacks = member.attacks;
+  }
+  return overrides;
+}
+
+/** Receta de grupo compartida por POST /api/simulate, /api/party/preview y export. */
+export function buildPartyRecipe(state: EncounterState) {
+  return {
+    mode: state.party_mode,
+    size: state.party.length,
+    class_key: state.party_class_key ?? "",
+    subclass_keys: state.party_subclass_keys,
+    members: state.party.map((m) => ({
+      class_key: m.class_key ?? "",
+      subclass_key: m.subclass_key ?? "",
+      level: m.level,
+      overrides: computeOverrides(m),
+      // Nombre de plantilla original (baseline) para reconstruir miembros genéricos sin class_key
+      template_name: m.baseline?.name ?? m.name,
+    })),
+    seed: state.party_seed ?? state.sim_params.seed,
+    reckless_p: state.sim_params.reckless_p,
+    charge_p: state.sim_params.charge_p,
+  };
+}
+
+/** JSON del encuentro (schema v1) para el botón "Guardar encuentro". */
+export function buildEncounterJSON(state: EncounterState) {
+  return {
+    schema: 1,
+    name: "encounter",
+    seed: state.party_seed ?? state.sim_params.seed,
+    party: {
+      mode: state.party_mode,
+      members: state.party.map((m) => ({
+        class: m.class_key,
+        subclass: m.subclass_key,
+        level: m.level,
+        overrides: computeOverrides(m),
+      })),
+    },
+    enemies: state.enemies.map((e) => ({ index: e.index, count: e.count })),
+    simulation: {
+      n: state.sim_params.n,
+      show_first_combat: state.sim_params.show_first_combat,
+      legendary_p: state.sim_params.legendary_p,
+      resistance_p: state.sim_params.resistance_p,
+      legendary_points: state.sim_params.legendary_points,
+      reckless_p: state.sim_params.reckless_p,
+      charge_p: state.sim_params.charge_p,
+      utility_p: state.sim_params.utility_p,
+    },
+    results: null,
+  };
+}
+
 export const useEncounterStore = create<EncounterState>()(
   (set, get) => ({
     // Party
     party: [],
+    preview_members: [],
     party_mode: "random",
     party_class_key: null,
     party_subclass_keys: [],
     party_generating: false,
+    party_seed: null,
     
     // Enemies
     enemies: [],
@@ -259,16 +332,33 @@ export const useEncounterStore = create<EncounterState>()(
     },
     
     // Party actions
-    set_party: (party) => set({ party }),
-    add_party_member: (member) => set({ party: [...get().party, member] }),
-    remove_party_member: (index) => set({ party: get().party.filter((_, i) => i !== index) }),
+    set_party: (party) => set({ party: party.map(withBaseline) }),
+    set_preview_members: (members) => set({ preview_members: members }),
+    add_party_member: (member) => set({
+      party: [...get().party, withBaseline(member)],
+      // Alta manual = la receta dejan de coincidir con la semilla del modo aleatorio
+      party_mode: "manual",
+    }),
+    remove_party_member: (index) => set({
+      party: get().party.filter((_, i) => i !== index),
+      preview_members: get().preview_members.filter((_, i) => i !== index),
+      party_mode: "manual",
+    }),
     update_party_member: (index, member) => set({
-      party: get().party.map((m, i) => i === index ? { ...m, ...member } : m)
+      party: get().party.map((m, i) => {
+        if (i !== index) return m;
+        const merged = { ...m, ...member };
+        // Re-sorteo (trae class_key) = nueva plantilla → reinicia baseline; cambios parciales lo conservan
+        return member.class_key !== undefined ? withBaseline(merged) : merged;
+      }),
+      // Re-sorteo sustituye un miembro → reconstruir en modo manual con la receta
+      ...(member.class_key !== undefined ? { party_mode: "manual" as const } : {}),
     }),
     set_party_mode: (mode) => set({ party_mode: mode }),
     set_party_class_key: (key) => set({ party_class_key: key }),
     set_party_subclass_keys: (keys) => set({ party_subclass_keys: keys }),
     set_party_generating: (v) => set({ party_generating: v }),
+    set_party_seed: (seed) => set({ party_seed: seed }),
     
     // Enemies actions
     set_enemies: (enemies) => set({ enemies }),
@@ -366,14 +456,20 @@ export const useEncounterStore = create<EncounterState>()(
     save_editor: () => set((state) => {
       if (!state.editor.draft || state.editor.selectedIndex === null) return state;
       const idx = state.editor.selectedIndex;
-      const updatedParty = state.party.map((m, i) => i === idx ? state.editor.draft! : m);
+      const draft = state.editor.draft;
+      const prev = state.party[idx];
+      const updatedParty = state.party.map((m, i) => i === idx ? draft : m);
+      // Cambiar clase/subclase exige reconstruir por plantilla → modo manual
+      const reclassed = prev !== undefined &&
+        (draft.class_key !== prev.class_key || draft.subclass_key !== prev.subclass_key);
       return {
         party: updatedParty,
+        ...(reclassed ? { party_mode: "manual" as const } : {}),
         editor: {
           ...state.editor,
           isDirty: false,
-          originalSnapshot: { ...state.editor.draft! },
-          lastSavedSnapshot: { ...state.editor.draft! },
+          originalSnapshot: { ...draft },
+          lastSavedSnapshot: { ...draft },
         },
       };
     }),
@@ -421,3 +517,22 @@ export const useEncounterStore = create<EncounterState>()(
     can_simulate: () => get().party.length > 0 && get().enemies.length > 0 && !get().sim_polling,
   })
 );
+
+/**
+ * Recalcula preview_members (skills, spellcasting, level_warning) vía
+ * POST /api/party/preview. Best-effort: si el backend falla se conserva
+ * el último preview y la UI sigue funcionando.
+ */
+export async function refreshPreview(): Promise<void> {
+  const state = useEncounterStore.getState();
+  if (state.party.length === 0) {
+    state.set_preview_members([]);
+    return;
+  }
+  try {
+    const res = await previewParty(buildPartyRecipe(state));
+    useEncounterStore.getState().set_preview_members(res.members);
+  } catch {
+    // Preview best-effort: no bloquea la UI
+  }
+}

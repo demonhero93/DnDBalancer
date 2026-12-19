@@ -37,6 +37,7 @@ export function EditorPanel() {
     reset_editor_field,
     reset_editor_all,
     save_editor,
+    preview_members,
   } = useEncounterStore();
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -270,7 +271,8 @@ export function EditorPanel() {
     };
 
   const renderStatsTab = () => {
-    const preview = party[editor.selectedIndex!] as import("../store/encounterStore").PreviewMemberOutput;
+    const preview = preview_members[editor.selectedIndex!] as import("../store/encounterStore").PreviewMemberOutput | undefined;
+    if (!preview) return null;
 
     return (
       <div className="space-y-4">
@@ -315,9 +317,10 @@ export function EditorPanel() {
             <div key={idx} className="flex items-center gap-2 bg-elevated rounded p-3" style={{ background: "var(--color-bg-elevated)" }}>
               <div className="flex-1 flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <label className="text-sm text-muted w-12">{t("character_editor.attacks.name")}</label>
+                  <label className="text-sm text-muted w-12" htmlFor={`attack-${idx}-name`}>{t("character_editor.attacks.name")}</label>
                   <input
                     type="text"
+                    id={`attack-${idx}-name`}
                     value={attack.name}
                     onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, name: e.target.value } : a))}
                     className="w-full text-center"
@@ -332,9 +335,10 @@ export function EditorPanel() {
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-xs text-muted">{t("character_editor.attacks.damage")}</label>
+                    <label className="text-xs text-muted" htmlFor={`attack-${idx}-damage`}>{t("character_editor.attacks.damage")}</label>
                     <input
                       type="text"
+                      id={`attack-${idx}-damage`}
                       value={attack.damage}
                       onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, damage: e.target.value } : a))}
                       className="w-full text-center"
@@ -348,9 +352,10 @@ export function EditorPanel() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted">{t("character_editor.attacks.ability")}</label>
+                    <label className="text-xs text-muted" htmlFor={`attack-${idx}-ability`}>{t("character_editor.attacks.ability")}</label>
                     <input
                       type="text"
+                      id={`attack-${idx}-ability`}
                       value={attack.ability}
                       onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, ability: e.target.value } : a))}
                       className="w-full text-center"
@@ -364,9 +369,10 @@ export function EditorPanel() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted">{t("character_editor.attacks.range")}</label>
+                    <label className="text-xs text-muted" htmlFor={`attack-${idx}-range`}>{t("character_editor.attacks.range")}</label>
                     <input
                       type="text"
+                      id={`attack-${idx}-range`}
                       value={attack.range}
                       onChange={(e) => handleInputChange("attacks", member.attacks.map((a, i) => i === idx ? { ...a, range: e.target.value } : a))}
                       className="w-full text-center"
@@ -438,7 +444,7 @@ export function EditorPanel() {
 
   // Spells tab
   const renderSpellsTab = () => {
-    const preview = party[editor.selectedIndex!] as import("../store/encounterStore").PreviewMemberOutput;
+    const preview = preview_members[editor.selectedIndex!] as import("../store/encounterStore").PreviewMemberOutput | undefined;
     const spellcasting = preview?.spellcasting;
 
     return (

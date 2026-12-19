@@ -230,6 +230,12 @@
     "confirm": "Confirm",
     "loading": "Loading...",
     "error": "Error",
-    "retry": "Retry"
+    "retry": "Retry",
+    "error_starting_simulation": "Error starting simulation"
+  },
+  "encounter": {
+    "simulation": {
+      "require_pj_enemy": "Require at least one PC and one enemy to simulate"
+    }
   }
 }
