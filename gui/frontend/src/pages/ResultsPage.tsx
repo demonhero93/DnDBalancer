@@ -1,45 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-interface SimulationResult {
-  n: number;
-  win_rate: { pjs: number; monsters: number; draws: number };
-  draw_rate: number;
-  rounds_avg: number;
-  rounds_median: number;
-  rounds_max: number;
-  hp_left_avg: Record<string, number>;
-  hp_max: Record<string, number>;
-  hp_left_pct_avg: Record<string, number>;
-  damage_dealt_avg: Record<string, number>;
-  damage_received_avg: Record<string, number>;
-  teams: Record<string, "PJ" | "NPC">;
-  conditions_applied_avg: Record<string, number>;
-  turns_lost_incapacitated_avg: Record<string, number>;
-  escape_attempts_avg: Record<string, number>;
-  escape_successes_avg: Record<string, number>;
-  attacks_vs_at_range_avg: number;
-  legendary_actions_used_avg: Record<string, number>;
-  legendary_points_spent_avg: number;
-  legendary_resistances_used_avg: number;
-  any_pj_downed_rate: number;
-  multi_pj_downed_rate: number;
-  pj_downed_rate: Record<string, number>;
-  hp_min_frac_p5: number;
-  hp_min_frac_p10: number;
-  hp_min_frac_p25: number;
-  hp_min_frac_p10_by_name: Record<string, number>;
-  rounds_std: number;
-  rounds_p10: number;
-  rounds_p50: number;
-  rounds_p90: number;
-  rounds_p99: number;
-  rounds_dist: Record<string, number>;
-  hp_left_dist: Record<string, number[]>;
-  damage_dealt_dist: Record<string, number[]>;
-  damage_received_dist: Record<string, number[]>;
-  first_combat_log: string[] | null;
-}
+import { useEncounterStore } from "../store/encounterStore";
+import type { SimulationResult } from "../store/encounterStore";
 
 interface CombatantSummary {
   name: string;
@@ -68,7 +30,6 @@ const ChartPlaceholder: React.FC<{ label: string; style?: React.CSSProperties }>
 export function ResultsPage() {
   const { t } = useTranslation("results");
   const [activeTab, setActiveTab] = useState<ResultsTab>("summary");
-  const [result, setResult] = useState<SimulationResult | null>(null);
   const [showIndividuals, setShowIndividuals] = useState(false);
   const [logFilters, setLogFilters] = useState({
     onlyDamage: false,
@@ -76,16 +37,8 @@ export function ResultsPage() {
     byCombatant: false,
   });
 
-  useEffect(() => {
-    const stored = sessionStorage.getItem("lastSimulationResult");
-    if (stored) {
-      try {
-        setResult(JSON.parse(stored));
-      } catch {
-        // Ignore parse errors
-      }
-    }
-  }, []);
+  // Leer resultado del store (actualizado por SimulationZone al completar)
+  const result = useEncounterStore(s => s.sim_task?.result) as SimulationResult | null;
 
   function downloadJSON() {
     if (!result) return;

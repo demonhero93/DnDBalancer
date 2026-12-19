@@ -58,7 +58,7 @@ const initPromise = i18n
 
 // Exponer en window para tests E2E (Playwright)
 if (typeof window !== "undefined") {
-  (window as any).__I18N__ = i18n;
+  (window as unknown as { __I18N__: typeof i18n }).__I18N__ = i18n;
 }
 
 export async function changeLanguage(lng: Locale) {

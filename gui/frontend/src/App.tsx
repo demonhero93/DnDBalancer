@@ -3,11 +3,39 @@ import i18n from "./i18n";
 import { EncounterPage } from "./pages/EncounterPage";
 import { Header } from "./components/Header";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
-import { useEffect, useState } from "react";
+import { useEncounterStore } from "./store/encounterStore";
+import { useEffect, useState, useCallback } from "react";
 
 function AppContent() {
   const { theme, toggleTheme } = useTheme();
   const [i18nReady, setI18nReady] = useState(false);
+  const party = useEncounterStore(s => s.party);
+  const enemies = useEncounterStore(s => s.enemies);
+  const simParams = useEncounterStore(s => s.sim_params);
+
+  // Snapshot inicial para detectar cambios sin guardar
+  const initialSnapshot = useCallback(() => JSON.stringify({ party, enemies, simParams }), [party, enemies, simParams]);
+  const [savedSnapshot, setSavedSnapshot] = useState(initialSnapshot());
+
+  // Actualizar snapshot guardado cuando se guarda explícitamente (ej. al simular)
+  useEffect(() => {
+    const handleSave = () => setSavedSnapshot(initialSnapshot());
+    window.addEventListener("dndsim:save", handleSave);
+    return () => window.removeEventListener("dndsim:save", handleSave);
+  }, [initialSnapshot]);
+
+  // beforeunload: avisar si hay cambios sin guardar
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      const current = initialSnapshot();
+      if (current !== savedSnapshot) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [initialSnapshot, savedSnapshot]);
 
   useEffect(() => {
     if (i18n.isInitialized) {

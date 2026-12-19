@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useEncounterStore } from "../store/encounterStore";
+import type { SimulationResult } from "../store/encounterStore";
 
 const NS = "encounter.simulation";
 
@@ -7,21 +9,6 @@ interface SimulationTaskResponse {
   task_id: string;
   status: string;
   message: string;
-}
-
-interface SimulationResult {
-  win_rate: { pjs: number; monsters: number; draws: number };
-  rounds_avg: number;
-  rounds_median: number;
-  any_pj_downed_rate: number;
-  pj_downed_rate: Record<string, number>;
-  damage_dealt_avg: Record<string, number>;
-  damage_received_avg: Record<string, number>;
-  hp_remaining_avg: Record<string, number>;
-  conditions_applied_avg: Record<string, number>;
-  escapes_avg: Record<string, number>;
-  rounds_dist: Record<string, number>;
-  [key: string]: unknown;
 }
 
 interface SimulationStatusResponse {
@@ -48,6 +35,9 @@ export function SimulationZone() {
 
   const [simulationTask, setSimulationTask] = useState<SimulationStatusResponse | null>(null);
   const [polling, setPolling] = useState(false);
+  
+  // Sincronizar sim_task con el store global para ResultsPage
+  const setSimTask = useEncounterStore(s => s.set_sim_task) as (task: SimulationStatusResponse | null) => void;
   const [estimatedTime, setEstimatedTime] = useState("~0s");
 
   // Estimar tiempo
@@ -67,6 +57,7 @@ export function SimulationZone() {
         if (res.ok) {
           const data: SimulationStatusResponse = await res.json();
           setSimulationTask(data);
+          setSimTask(data);
           if (data.status === "done" || data.status === "error" || data.status === "cancelled") {
             setPolling(false);
           }
@@ -78,7 +69,7 @@ export function SimulationZone() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [polling, simulationTask]);
+  }, [polling, simulationTask, setSimTask]);
 
   async function startSimulation() {
     // Obtener party y enemies del estado global (por ahora simulamos)
@@ -129,6 +120,8 @@ export function SimulationZone() {
         error: null,
       });
       setPolling(true);
+      // Marcar como guardado para evitar aviso beforeunload
+      window.dispatchEvent(new Event("dndsim:save"));
     } catch (e) {
       alert(e instanceof Error ? e.message : "Error starting simulation");
     }
@@ -140,6 +133,7 @@ export function SimulationZone() {
       await fetch(`/api/simulate/${simulationTask.task_id}`, { method: "DELETE" });
       setPolling(false);
       setSimulationTask(null);
+      setSimTask(null);
     } catch (e) {
       console.error(e);
     }
