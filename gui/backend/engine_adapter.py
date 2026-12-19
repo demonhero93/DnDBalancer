@@ -271,16 +271,56 @@ def build_party_from_recipe(
         templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
     elif mode == "by_subclass":
         # CLI NO pasa rng a _build_party_by_subclasses (usa random global)
-        # Para paridad exacta, usamos el mismo estado global
+        # Para paridad exacta, usamos el mismo estado global: NO pasar rng
+        # a build_party_from_templates para que las clases usen su
+        # _RNG_CREACION módulo (semilla 0), igual que el CLI.
+        # IMPORTANTE: resetear _RNG_CREACION antes de construir para que
+        # cada llamada sea determinista como un proceso CLI fresco.
+        _reset_rng_creacion()
         import random as _random
 
         _random.seed(seed)
         templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+        # IMPORTANTE: pasar None como rng para paridad con CLI
+        return build_party_from_templates(templates, reckless_p, charge_p, None)
     else:
         raise ValueError(f"Modo desconocido: {mode}")
 
     # Construir PJs en orden (importante para _RNG_CREACION)
     return build_party_from_templates(templates, reckless_p, charge_p, rng)
+
+
+def _reset_rng_creacion():
+    """Resetea _RNG_CREACION de módulos usados en party generation a semilla 0.
+    Paridad con CLI: cada ejecución CLI es un proceso fresco con _RNG_CREACION=0.
+    """
+    import importlib
+    modules_to_reset = [
+        "dnd_sim.rules.classes.fighter.features",
+        "dnd_sim.rules.classes.fighter.subclasses.champion",
+        "dnd_sim.rules.classes.fighter.subclasses.battle_master",
+        "dnd_sim.rules.classes.cleric.features",
+        "dnd_sim.rules.classes.cleric.subclasses.life",
+        "dnd_sim.rules.classes.cleric.subclasses.war",
+        "dnd_sim.rules.classes.rogue.features",
+        "dnd_sim.rules.classes.rogue.subclasses.assassin",
+        "dnd_sim.rules.classes.monk.features",
+        "dnd_sim.rules.classes.barbarian.features",
+        "dnd_sim.rules.classes.wizard.features",
+        "dnd_sim.rules.classes.sorcerer.features",
+        "dnd_sim.rules.classes.warlock.features",
+        "dnd_sim.rules.classes.druid.features",
+        "dnd_sim.rules.classes.paladin.features",
+        "dnd_sim.rules.classes.ranger.features",
+        "dnd_sim.rules.classes.bard.features",
+    ]
+    for mod_name in modules_to_reset:
+        try:
+            mod = importlib.import_module(mod_name)
+            if hasattr(mod, "_RNG_CREACION"):
+                mod._RNG_CREACION = __import__("random").Random(0)
+        except ImportError:
+            pass
 
 
 # =============================================================================

@@ -351,17 +351,15 @@ class TestParityCLI:
     def test_party_fingerprint_worker_vs_cli(self, client: TestClient) -> None:
         """El grupo generado por /api/party/generate tiene misma huella que CLI.
 
-        _build_party_by_subclasses acepta rng; se usa random.Random(seed) para paridad.
+        CLI NO pasa rng a _build_party_by_subclasses (usa _RNG_CREACION módulo).
+        API ahora tampoco pasa rng (paridad exacta).
         """
         seed = 123
 
-        # CLI party - _build_party_by_subclasses ahora acepta rng
-        import random
-
+        # CLI party - _build_party_by_subclasses NO acepta rng (usa _RNG_CREACION global)
         from party_builders import _build_party_by_subclasses
 
-        rng = random.Random(seed)
-        cli_party = _build_party_by_subclasses(["champion", "battle_master", "life"], 0.5, 0.5, rng)
+        cli_party = _build_party_by_subclasses(["champion", "battle_master", "life"], 0.5, 0.5)
         cli_fingerprint = [(p.name, p.max_hp, p.ac, p.level, p.abilities.str) for p in cli_party]
 
         # API party
