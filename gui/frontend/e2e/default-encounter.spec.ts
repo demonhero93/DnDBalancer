@@ -106,17 +106,13 @@ test.describe('Default Encounter E2E', () => {
   });
 
   test('switches language to EN', async ({ page }) => {
-    // Click language selector - use the ES button in EncounterPage header (not App header)
-    // The EncounterPage header is the second header (after App header)
-    await page.locator('header').nth(1).locator('button:has-text("ES")').click();
-    await page.locator('header').nth(1).locator('text=EN').click();
-    
-    // Esperar a que cambie el idioma (textos en inglés)
-    await page.waitForSelector('text=PARTY', { timeout: 10000 });
-    
-    await expect(page.locator('text=PARTY')).toBeVisible();
-    await expect(page.locator('text=ENEMIES')).toBeVisible();
-    await expect(page.locator('text=SIMULATION')).toBeVisible();
+    // Click language selector - ES (active) then EN, using role+name to avoid header ambiguity
+    await page.getByRole('button', { name: 'ES' }).first().click();
+    await page.getByRole('button', { name: 'EN' }).first().click();
+
+    // Verificar cambio de idioma: título de pestaña del banner pasa de "Encuentro" a "Encounter"
+    await expect(page.locator('role=banner >> text=Encounter')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('role=banner >> text=Results')).toBeVisible();
   });
 
   test('switches theme', async ({ page }) => {
