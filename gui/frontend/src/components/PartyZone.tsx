@@ -82,14 +82,12 @@ function PartyMemberCard({
           <button
             className="btn-secondary text-xs px-2 py-1"
             onClick={() => onReroll(idx)}
-            disabled={true}
           >
             Reroll
           </button>
           <button
             className="btn-secondary text-xs px-2 py-1"
             onClick={() => onEdit(idx)}
-            disabled={true}
           >
             Edit
           </button>
