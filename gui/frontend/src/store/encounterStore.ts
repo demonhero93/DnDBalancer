@@ -159,6 +159,7 @@ export interface MonsterSummary {
   size: string;
   hp: number;
   ac: number;
+  xp: number;
   legendary: boolean;
   lair: boolean;
 }
@@ -242,6 +243,7 @@ export const useEncounterStore = create<EncounterState>()(
     // Computed
     total_enemies: () => get().enemies.reduce((sum, e) => sum + e.count, 0),
     total_xp: () => {
+      // XP preferentemente del backend (monsters_cache); fallback a tabla CR->XP simplificada
       const crToXp: Record<string, number> = {
         "0": 0, "1/8": 25, "1/4": 50, "1/2": 100, "1": 200, "2": 450, "3": 700,
         "4": 1100, "5": 1800, "6": 2300, "7": 2900, "8": 3900, "9": 5000,
@@ -251,7 +253,11 @@ export const useEncounterStore = create<EncounterState>()(
         "25": 75000, "26": 90000, "27": 105000, "28": 120000, "29": 135000,
         "30": 155000,
       };
-      return get().enemies.reduce((sum, e) => sum + (crToXp[e.cr] || 0) * e.count, 0);
+      return get().enemies.reduce((sum, e) => {
+        const monster = get().monsters_cache.find(m => m.index === e.index);
+        const xp = monster?.xp ?? crToXp[e.cr] ?? 0;
+        return sum + xp * e.count;
+      }, 0);
     },
     difficulty_official: () => {
       const totalXp = get().total_xp();

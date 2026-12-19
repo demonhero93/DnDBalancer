@@ -225,6 +225,7 @@ describe("encounterStore", () => {
         cr: "1/8",
         hp: 7,
         ac: 15,
+        xp: 25,
         legendary: false,
         lair: false,
         type: "humanoid",
@@ -241,6 +242,7 @@ describe("encounterStore", () => {
         cr: "5",
         hp: 94,
         ac: 15,
+        xp: 1800,
         legendary: false,
         lair: false,
         type: "humanoid",
@@ -252,6 +254,7 @@ describe("encounterStore", () => {
         cr: "3",
         hp: 21,
         ac: 17,
+        xp: 700,
         legendary: true,
         lair: false,
         type: "humanoid",
@@ -423,12 +426,12 @@ describe("encounterStore", () => {
       ]);
       expect(useEncounterStore.getState().difficulty_official()).toBe("Baja");
 
-      // 4 ogros = 700 * 4 = 2800 -> Superior a Alta (>= 1500)
+      // 4 ogros (CR 4 = 1100 XP each) = 4400 -> Superior a Alta (>= 1500)
       set_enemies([
         {
           index: "o",
           name: "Ogro",
-          cr: "5",
+          cr: "4",
           hp: 59,
           ac: 11,
           legendary: false,

@@ -12,11 +12,13 @@ def test_xp_budget_tabla_niveles() -> None:
     assert resp.status_code == 200, resp.text
     data = resp.json()
     tabla = data["tabla"]["levels"]
-    assert tabla["1"] == {"low": 25, "moderate": 50, "high": 75}
+    # Valores correctos del PDF SRD 5.2.1 (páginas 221-222)
+    assert tabla["1"] == {"low": 50, "moderate": 75, "high": 100}
     assert tabla["5"] == {"low": 500, "moderate": 750, "high": 1100}
-    assert tabla["10"] == {"low": 1200, "moderate": 1900, "high": 2800}
-    assert tabla["20"] == {"low": 3600, "moderate": 6300, "high": 9500}
-    assert data["tabla_consultada_oficial"]["fecha_consulta"] == "2025"
+    assert tabla["10"] == {"low": 1600, "moderate": 2300, "high": 3100}
+    assert tabla["20"] == {"low": 6400, "moderate": 13200, "high": 22000}
+    assert "source" in data["tabla"]
+    assert data["tabla"]["source"]["document"] == "SRD 5.2.1 - Combat Encounter Difficulty"
 
 
 def test_dificultad_niveles_mixtos() -> None:
@@ -29,8 +31,8 @@ def test_dificultad_niveles_mixtos() -> None:
     data = resp.json()
     # Goblin 1/4 = 50 XP * 1 = 50
     assert data["xp_total"] == 50
-    # Budgets: L1(25/50/75)+L3(75/150/225)+L5(500/750/1100) = 600/950/1400
-    assert data["party_xp_budget"] == {"low": 600, "moderate": 950, "high": 1400}
+    # Budgets: L1(50/75/100)+L3(150/225/400)+L5(500/750/1100) = 700/1050/1600
+    assert data["party_xp_budget"] == {"low": 700, "moderate": 1050, "high": 1600}
     assert data["label"] == "Low"
     assert data["label_es"] == "Baja"
     assert data["position"] == 0
@@ -72,16 +74,14 @@ def test_dificultad_superior_a_alta() -> None:
 
 def test_dificultad_xp_igual_al_presupuesto() -> None:
     client = TestClient(create_app())
-    # 1 PJ nivel 1: high=75. 1 goblin (50) no llega. Usemos cr 1/2 = 100 -> >75 -> Moderate? 100<=150 moderate
-    # Queremos XP igual al presupuesto: party L1 high=75, monstruo xp=75 no existe en tabla CR.
-    # Usamos xp directo: 1 monstruo con xp=75 count=1 -> igual a high -> High
+    # 1 PJ nivel 1: high=100 (nuevo valor PDF). Usamos xp=100 -> igual a high -> High
     resp = client.post(
         "/api/difficulty/",
-        json={"party_levels": [1], "monsters": [{"xp": 75, "count": 1}]},
+        json={"party_levels": [1], "monsters": [{"xp": 100, "count": 1}]},
     )
     assert resp.status_code == 200, resp.text
     data = resp.json()
-    assert data["xp_total"] == 75
+    assert data["xp_total"] == 100
     assert data["label"] == "High"
     assert data["position"] == 2
 
