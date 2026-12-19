@@ -1,22 +1,113 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../store/encounterStore";
+import { EditorPanel } from "./EditorPanel";
 
-interface PartyMember {
-  name: string;
-  class_key: string;
-  subclass_key: string;
-  level: number;
-  hp: number;
-  max_hp: number;
-  ac: number;
-  abilities: Record<string, number>;
-  attacks: { name: string; damage: string; ability: string; range: string }[];
-  class_applied?: boolean;
+interface PartyMemberCardProps {
+  member: {
+    name: string;
+    class_key: string;
+    subclass_key: string;
+    level: number;
+    hp: number;
+    max_hp: number;
+    ac: number;
+    abilities: Record<string, number>;
+    attacks: { name: string; damage: string; ability: string; range: string }[];
+  };
+  idx: number;
+  onLevelChange: (idx: number, level: number) => void;
+  onReroll: (idx: number) => void;
+  onEdit: (idx: number) => void;
+  onRemove: (idx: number) => void;
+  t: (key: string, options?: Record<string, string>) => string;
+  NS: string;
 }
 
-// Default PJ template for manual addition
-const DEFAULT_PJ: PartyMember = {
+function PartyMemberCard({
+  member,
+  idx,
+  onLevelChange,
+  onReroll,
+  onEdit,
+  onRemove,
+  t,
+  NS,
+}: PartyMemberCardProps) {
+  return (
+    <details key={`${member.name}-${idx}`} className="class-group" style={{ border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }}>
+      <summary className="p-3 cursor-pointer flex items-center justify-between font-medium" style={{ background: "var(--color-bg-elevated)" }}>
+        <span>{member.name} <span className="text-muted text-sm ml-2">Nv.{member.level} | HP {member.hp} | CA {member.ac}</span></span>
+        <span className="text-muted text-sm">{member.class_key} / {member.subclass_key}</span>
+      </summary>
+      <div className="p-3 space-y-2" style={{ borderTop: "1px solid var(--color-border)" }}>
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div><span className="text-muted">{t(`${NS}.stats.str`)}:</span> {member.abilities.str}</div>
+          <div><span className="text-muted">{t(`${NS}.stats.dex`)}:</span> {member.abilities.dex}</div>
+          <div><span className="text-muted">{t(`${NS}.stats.con`)}:</span> {member.abilities.con}</div>
+          <div><span className="text-muted">{t(`${NS}.stats.int`)}:</span> {member.abilities.int}</div>
+          <div><span className="text-muted">{t(`${NS}.stats.wis`)}:</span> {member.abilities.wis}</div>
+          <div><span className="text-muted">{t(`${NS}.stats.cha`)}:</span> {member.abilities.cha}</div>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <label className="text-sm text-muted">{t(`${NS}.level.label`)}</label>
+          <input
+            type="number"
+            value={member.level}
+            min="1"
+            max="20"
+            onChange={e => onLevelChange(idx, parseInt(e.target.value) || 1)}
+            className="w-20 text-center"
+            style={{
+              background: "var(--color-bg-elevated)",
+              color: "var(--color-text)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-md)",
+              padding: "var(--space-1) var(--space-2)",
+            }}
+          />
+        </div>
+        
+        <div className="space-y-1">
+          {member.attacks.map((atk, i) => (
+            <div key={i} className="text-sm">
+              <span className="font-medium">{atk.name}</span> ({atk.damage}, {atk.ability}, {atk.range})
+            </div>
+          ))}
+        </div>
+        
+        <div className="flex gap-2 pt-2">
+          <button
+            className="btn-secondary text-xs px-2 py-1"
+            onClick={() => onReroll(idx)}
+            disabled={true}
+          >
+            Reroll
+          </button>
+          <button
+            className="btn-secondary text-xs px-2 py-1"
+            onClick={() => onEdit(idx)}
+            disabled={true}
+          >
+            Edit
+          </button>
+          <button
+            className="btn-secondary text-xs px-2 py-1"
+            onClick={() => onRemove(idx)}
+            disabled={false}
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+const NS = "encounter.party";
+
+const DEFAULT_PJ = {
   name: "Nuevo PJ",
   class_key: "fighter",
   subclass_key: "champion",
@@ -32,10 +123,19 @@ interface PartyGenerateResponse {
   mode: string;
   seed: number;
   party_seed: number;
-  members: PartyMember[];
+  members: {
+    name: string;
+    class_key: string;
+    subclass_key: string;
+    level: number;
+    hp: number;
+    max_hp: number;
+    ac: number;
+    abilities: Record<string, number>;
+    attacks: { name: string; damage: string; ability: string; range: string }[];
+    class_applied?: boolean;
+  }[];
 }
-
-const NS = "encounter.party";
 
 export function PartyZone() {
   const { t } = useTranslation();
@@ -52,13 +152,13 @@ export function PartyZone() {
     remove_party_member,
     update_party_member,
     add_party_member,
+    open_editor,
   } = useEncounterStore();
 
   const [error, setError] = useState<string | null>(null);
   const [seed] = useState(1);
   const [class_subclasses, set_class_subclasses] = useState<Record<string, {key: string, name: string}[]>>({});
 
-  // Cargar subclases disponibles al cambiar modo o clase
   useEffect(() => {
     async function fetchSubclasses() {
       try {
@@ -77,7 +177,6 @@ export function PartyZone() {
     fetchSubclasses();
   }, []);
 
-  // Generar grupo
   async function generateParty() {
     setError(null);
     try {
@@ -96,8 +195,7 @@ export function PartyZone() {
       });
       if (!res.ok) throw new Error("Failed to generate party");
       const data: PartyGenerateResponse = await res.json();
-      // Set the generated party in the store
-      const partyMembers: PartyMember[] = data.members.map(m => ({
+      const partyMembers = data.members.map(m => ({
         name: m.name,
         class_key: m.class_key,
         subclass_key: m.subclass_key,
@@ -115,18 +213,16 @@ export function PartyZone() {
     }
   }
 
-  // Re-sortear un PJ individual
   async function rerollMember(index: number) {
     setError(null);
     try {
-      // Usar la misma semilla que el party original + offset por índice
       const res = await fetch("/api/party/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           mode: party_mode, 
           size: 1, 
-          seed: seed + index + 1, // semilla determinista
+          seed: seed + index + 1,
           reckless_p: 0.5, 
           charge_p: 0.5,
           class_key: party_class_key,
@@ -141,24 +237,20 @@ export function PartyZone() {
     }
   }
 
-  // Nivel del PJ
   function handleLevelChange(index: number, level: number) {
     if (level < 1 || level > 20) return;
     update_party_member(index, { level, max_hp: Math.max(1, level * 5 + 10) });
   }
 
+  const subclasses_for_class = class_subclasses[party_class_key || ""] || [];
+
   if (error) {
     return (
       <div className="zone-content flex flex-col p-4">
-        <h2 id="party-title" className="text-lg font-display mb-4">
-          {t(`${NS}.title`)}
-        </h2>
         <div className="text-center text-danger py-8">{error}</div>
       </div>
     );
   }
-
-  const subclasses_for_class = class_subclasses[party_class_key || ""] || [];
 
   return (
     <div className="zone-content flex flex-col p-4 h-full">
@@ -195,7 +287,6 @@ export function PartyZone() {
         ))}
       </div>
 
-      {/* Selección de clase para modo by_class / by_subclass */}
       {(party_mode === "by_class" || party_mode === "by_subclass") && (
         <div className="mb-4 space-y-2">
           <label className="block text-sm mb-1">{t(`${NS}.class_filter.label`)}</label>
@@ -248,73 +339,25 @@ export function PartyZone() {
         {party.length === 0 ? (
           <p className="text-center text-muted py-8">{t(`${NS}.empty`)}</p>
         ) : (
-          party.map((member, idx) => (
-            <details key={`${member.name}-${idx}`} className="class-group" style={{ border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }}>
-              <summary className="p-3 cursor-pointer flex items-center justify-between font-medium" style={{ background: "var(--color-bg-elevated)" }}>
-                <span>{member.name} <span className="text-muted text-sm ml-2">Nv.{member.level} | HP {member.hp} | CA {member.ac}</span></span>
-                <span className="text-muted text-sm">{member.class_key} / {member.subclass_key}</span>
-              </summary>
-              <div className="p-3 space-y-2" style={{ borderTop: "1px solid var(--color-border)" }}>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div><span className="text-muted">{t(`${NS}.stats.str`)}:</span> {member.abilities.str}</div>
-                  <div><span className="text-muted">{t(`${NS}.stats.dex`)}:</span> {member.abilities.dex}</div>
-                  <div><span className="text-muted">{t(`${NS}.stats.con`)}:</span> {member.abilities.con}</div>
-                  <div><span className="text-muted">{t(`${NS}.stats.int`)}:</span> {member.abilities.int}</div>
-                  <div><span className="text-muted">{t(`${NS}.stats.wis`)}:</span> {member.abilities.wis}</div>
-                  <div><span className="text-muted">{t(`${NS}.stats.cha`)}:</span> {member.abilities.cha}</div>
-                </div>
-                
-                {/* Control de nivel */}
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-muted">{t(`${NS}.level.label`)}</label>
-                  <input
-                    type="number"
-                    value={member.level}
-                    min="1"
-                    max="20"
-                    onChange={e => handleLevelChange(idx, parseInt(e.target.value) || 1)}
-                    className="w-20 text-center"
-                    style={{
-                      background: "var(--color-bg-elevated)",
-                      color: "var(--color-text)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: "var(--radius-md)",
-                      padding: "var(--space-1) var(--space-2)",
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  {member.attacks.map((atk, i) => (
-                    <div key={i} className="text-sm">
-                      <span className="font-medium">{atk.name}</span> ({atk.damage}, {atk.ability}, {atk.range})
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="flex gap-2 pt-2">
-                  {(party_mode !== "manual") && (
-                    <button
-                      className="btn-secondary text-xs px-2 py-1"
-                      onClick={() => rerollMember(idx)}
-                      disabled={party_generating}
-                    >
-                      {t(`${NS}.resort`)}
-                    </button>
-                  )}
-                  <button 
-                    className="btn-secondary text-xs px-2 py-1" 
-                    onClick={() => remove_party_member(idx)}
-                    disabled={party.length <= 1}
-                  >
-                    {t(`${NS}.delete`)}
-                  </button>
-                </div>
-              </div>
-            </details>
-          ))
+          <div>
+            {party.map((member, idx) => (
+              <PartyMemberCard
+                key={`${member.name}-${idx}`}
+                member={member}
+                idx={idx}
+                onLevelChange={handleLevelChange}
+                onReroll={rerollMember}
+                onEdit={open_editor}
+                onRemove={remove_party_member}
+                t={t}
+                NS={NS}
+              />
+            ))}
+          </div>
         )}
       </div>
+
+      <EditorPanel />
     </div>
   );
 }

@@ -13,6 +13,38 @@ export interface PartyMember {
   class_applied?: boolean;
 }
 
+export interface PreviewMemberOutput {
+  name: string;
+  class_key: string;
+  subclass_key: string;
+  level: number;
+  hp: number;
+  max_hp: number;
+  ac: number;
+  proficiency_bonus: number;
+  abilities: Record<string, number>;
+  attacks: { name: string; damage: string; ability: string; range: string; mastery?: string }[];
+  skills: string[];
+  save_proficiencies: string[];
+  spellcasting: {
+    spellcasting_ability: string;
+    spell_save_dc: number;
+    spell_attack_bonus: number;
+    slots: Record<number, { level: number; max: number; used: number }>;
+  } | null;
+  level_warning?: { type: "error" | "info"; message: string } | null;
+}
+
+export interface EditorState {
+  isOpen: boolean;
+  selectedIndex: number | null;
+  draft: PartyMember | null;
+  originalSnapshot: PartyMember | null;
+  isDirty: boolean;
+  tab: "base" | "stats";
+  lastSavedSnapshot: PartyMember | null;
+}
+
 export interface EnemyRow {
   index: string;
   name: string;
@@ -111,6 +143,9 @@ export interface EncounterState {
   sim_advanced_open: boolean;
   estimated_time: string;
   
+  // Editor
+  editor: EditorState;
+  
   // Actions - Party
   set_party: (party: PartyMember[]) => void;
   add_party_member: (member: PartyMember) => void;
@@ -140,6 +175,16 @@ export interface EncounterState {
   set_sim_polling: (v: boolean) => void;
   set_sim_advanced_open: (v: boolean) => void;
   set_estimated_time: (time: string) => void;
+  
+  // Actions - Editor
+  open_editor: (index: number) => void;
+  close_editor: () => void;
+  set_editor_tab: (tab: "base" | "stats") => void;
+  update_editor_draft: (field: keyof PartyMember, value: unknown) => void;
+  reset_editor_field: (field: keyof PartyMember) => void;
+  reset_editor_all: () => void;
+  save_editor: () => void;
+  set_editor_last_saved: (snapshot: PartyMember | null) => void;
   
   // Computed
   total_enemies: () => number;
@@ -202,6 +247,17 @@ export const useEncounterStore = create<EncounterState>()(
     sim_advanced_open: false,
     estimated_time: "~0s",
     
+    // Editor
+    editor: {
+      isOpen: false,
+      selectedIndex: null,
+      draft: null,
+      originalSnapshot: null,
+      isDirty: false,
+      tab: "base",
+      lastSavedSnapshot: null,
+    },
+    
     // Party actions
     set_party: (party) => set({ party }),
     add_party_member: (member) => set({ party: [...get().party, member] }),
@@ -239,6 +295,91 @@ export const useEncounterStore = create<EncounterState>()(
     set_sim_polling: (v) => set({ sim_polling: v }),
     set_sim_advanced_open: (v) => set({ sim_advanced_open: v }),
     set_estimated_time: (time) => set({ estimated_time: time }),
+    
+    // Editor actions
+    open_editor: (index: number) => set((state) => {
+      const member = state.party[index];
+      if (!member) return state;
+      const draft = { ...member };
+      return {
+        editor: {
+          isOpen: true,
+          selectedIndex: index,
+          draft,
+          originalSnapshot: { ...draft },
+          isDirty: false,
+          tab: "base",
+          lastSavedSnapshot: state.editor.lastSavedSnapshot,
+        },
+      };
+    }),
+    close_editor: () => set((state) => ({
+      editor: {
+        ...state.editor,
+        isOpen: false,
+        selectedIndex: null,
+        draft: null,
+        originalSnapshot: null,
+        isDirty: false,
+        tab: "base",
+      },
+    })),
+    set_editor_tab: (tab: "base" | "stats") => set((state) => ({
+      editor: { ...state.editor, tab },
+    })),
+    update_editor_draft: (field: keyof PartyMember, value: unknown) => set((state) => {
+      if (!state.editor.draft) return state;
+      const newDraft = { ...state.editor.draft, [field]: value };
+      const original = state.editor.originalSnapshot;
+      // Check if field differs from original (template)
+      const isDirty = original && JSON.stringify(newDraft) !== JSON.stringify(original);
+      return {
+        editor: {
+          ...state.editor,
+          draft: newDraft,
+          isDirty: !!isDirty,
+        },
+      };
+    }),
+    reset_editor_field: (field: keyof PartyMember) => set((state) => {
+      if (!state.editor.draft || !state.editor.originalSnapshot) return state;
+      const newDraft = { ...state.editor.draft, [field]: state.editor.originalSnapshot[field] };
+      const isDirty = JSON.stringify(newDraft) !== JSON.stringify(state.editor.originalSnapshot);
+      return {
+        editor: {
+          ...state.editor,
+          draft: newDraft,
+          isDirty: !!isDirty,
+        },
+      };
+    }),
+    reset_editor_all: () => set((state) => {
+      if (!state.editor.originalSnapshot) return state;
+      return {
+        editor: {
+          ...state.editor,
+          draft: { ...state.editor.originalSnapshot },
+          isDirty: false,
+        },
+      };
+    }),
+    save_editor: () => set((state) => {
+      if (!state.editor.draft || state.editor.selectedIndex === null) return state;
+      const idx = state.editor.selectedIndex;
+      const updatedParty = state.party.map((m, i) => i === idx ? state.editor.draft! : m);
+      return {
+        party: updatedParty,
+        editor: {
+          ...state.editor,
+          isDirty: false,
+          originalSnapshot: { ...state.editor.draft! },
+          lastSavedSnapshot: { ...state.editor.draft! },
+        },
+      };
+    }),
+    set_editor_last_saved: (snapshot: PartyMember | null) => set((state) => ({
+      editor: { ...state.editor, lastSavedSnapshot: snapshot },
+    })),
     
     // Computed
     total_enemies: () => get().enemies.reduce((sum, e) => sum + e.count, 0),
