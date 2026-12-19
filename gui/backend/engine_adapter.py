@@ -230,6 +230,134 @@ def build_party_from_templates(
     return party
 
 
+def _apply_overrides(template_base: dict, overrides: dict) -> dict:
+    """
+    Aplica overrides (schema v1 aditivo) con deep merge semántico.
+    Valida contra límites de get_limits().
+
+    Claves soportadas (D9):
+    - level: int (reemplaza)
+    - abilities: dict parcial (fuerza, destreza, constitución, inteligencia, sabiduría, carisma) - merge parcial
+    - hp/max_hp: int (reemplaza)
+    - ac: int (reemplaza)
+    - attacks: list[dict] - REEMPLAZA lista completa
+    - skills: list[str] - REEMPLAZA lista completa
+    - save_proficiencies: list[str] - REEMPLAZA
+    - skill_expertise: list[str] - REEMPLAZA
+    - spell_list: list[str] - si apply_class soporta via lista=
+    - race/background: SOLO LECTURA (motor no conectado aún)
+    """
+    from .engine_adapter import get_limits
+    
+    limits = get_limits()
+    merged = {**template_base}
+    
+    # Claves válidas según schema v1
+    valid_keys = {
+        "level", "abilities", "hp", "max_hp", "ac",
+        "attacks", "skills", "save_proficiencies",
+        "skill_expertise", "spell_list", "race", "background"
+    }
+    
+    for k, v in overrides.items():
+        if k not in valid_keys:
+            raise ValueError(f"Override key inválida: {k}. Válidas: {sorted(valid_keys)}")
+        
+        # Validación contra límites
+        if k == "level":
+            if not isinstance(v, int):
+                raise ValueError("level debe ser int")
+            lv = limits["level"]
+            if not (lv["min"] <= v <= lv["max"]):
+                raise ValueError(f"level fuera de rango [{lv['min']}, {lv['max']}]: {v}")
+            merged["level"] = v
+            
+        elif k == "abilities":
+            if not isinstance(v, dict):
+                raise ValueError("abilities debe ser dict")
+            # Merge parcial: mantener las no especificadas
+            current = merged.get("abilities", {})
+            for abil, val in v.items():
+                if abil not in ["str", "dex", "con", "int", "wis", "cha"]:
+                    raise ValueError(f"Habilidad inválida: {abil}. Válidas: str,dex,con,int,wis,cha")
+                av = limits["abilities"]
+                if not (av["min"] <= val <= av["max"]):
+                    raise ValueError(f"{abil} fuera de rango [{av['min']}, {av['max']}]: {val}")
+            merged["abilities"] = {**current, **v}
+            
+        elif k in ("hp", "max_hp"):
+            if not isinstance(v, int):
+                raise ValueError(f"{k} debe ser int")
+            hv = limits["hp"]
+            if not (hv["min"] <= v <= hv["max"]):
+                raise ValueError(f"{k} fuera de rango [{hv['min']}, {hv['max']}]: {v}")
+            merged[k] = v
+            
+        elif k == "ac":
+            if not isinstance(v, int):
+                raise ValueError("ac debe ser int")
+            acv = limits["ac"]
+            if not (acv["min"] <= v <= acv["max"]):
+                raise ValueError(f"ac fuera de rango [{acv['min']}, {acv['max']}]: {v}")
+            merged["ac"] = v
+            
+        elif k == "attacks":
+            if not isinstance(v, list):
+                raise ValueError("attacks debe ser lista")
+            # Validar cada ataque
+            for atk in v:
+                if not isinstance(atk, dict):
+                    raise ValueError("Cada ataque debe ser dict")
+                required = ["name", "damage", "ability", "range"]
+                for req in required:
+                    if req not in atk:
+                        raise ValueError(f"Ataque falta campo requerido: {req}")
+                # Validar ability
+                if atk["ability"] not in ["str", "dex"]:
+                    raise ValueError(f"attack ability inválida: {atk['ability']}. Válidas: str, dex")
+                # Validar range
+                if atk["range"] not in ["melee", "ranged", "melee or ranged"]:
+                    raise ValueError(f"attack range inválido: {atk['range']}")
+                # Validar mastery si presente
+                if "mastery" in atk and atk["mastery"]:
+                    from dnd_sim.rules.mastery import EFECTOS, EFECTOS_SIN_EFECTO
+                    valid_masteries = list(EFECTOS) + list(EFECTOS_SIN_EFECTO)
+                    if atk["mastery"] not in valid_masteries:
+                        raise ValueError(f"mastery inválida: {atk['mastery']}")
+            merged["attacks"] = v
+            
+        elif k == "skills":
+            if not isinstance(v, list):
+                raise ValueError("skills debe ser lista de strings")
+            merged["skill_proficiencies"] = v
+            
+        elif k == "save_proficiencies":
+            if not isinstance(v, list):
+                raise ValueError("save_proficiencies debe ser lista de strings")
+            merged["save_proficiencies"] = v
+            
+        elif k == "skill_expertise":
+            if not isinstance(v, list):
+                raise ValueError("skill_expertise debe ser lista de strings")
+            merged["skill_expertise"] = v
+            
+        elif k == "spell_list":
+            if not isinstance(v, list):
+                raise ValueError("spell_list debe ser lista de strings")
+            merged["spell_list"] = v
+            
+        elif k in ("race", "background"):
+            # Solo lectura: el motor aún no los conecta
+            # Guardamos para info, pero no modificamos template
+            pass
+            
+        else:
+            # No debería llegar aquí por validación previa
+            merged[k] = v
+    
+    return merged
+
+
 def build_party_from_recipe(
     mode: str,
     size: int,
@@ -258,13 +386,11 @@ def build_party_from_recipe(
             template_base = PARTY_TEMPLATES_BY_CLASS[m["class_key"]]["subclasses"][
                 m["subclass_key"]
             ]
-            merged = {**template_base}
+            # Aplicar overrides con schema v1 antes de construir
             if m.get("overrides"):
-                for k, v in m["overrides"].items():
-                    if k in merged and isinstance(merged[k], dict) and isinstance(v, dict):
-                        merged[k] = {**merged[k], **v}
-                    else:
-                        merged[k] = v
+                merged = _apply_overrides(template_base, m["overrides"])
+            else:
+                merged = {**template_base}
             merged["level"] = m["level"]
             templates.append(merged)
     elif mode == "random" or mode == "diverse" or mode == "by_class":
@@ -584,6 +710,84 @@ def list_subclasses(class_key: str) -> dict:
     return {"class": class_key, "subclasses": result}
 
 
+def get_subclass_min_level(class_key: str, subclass_key: str) -> int | None:
+    """Obtiene el min_level de una subclase desde el registro del motor."""
+    from dnd_sim.rules.classes.base import CLASSES, normalize_class_name
+    
+    class_key = normalize_class_name(class_key)
+    subclass_key = normalize_class_name(subclass_key)
+    
+    clase = CLASSES.get(class_key)
+    if clase is None:
+        return None
+    sub = clase.subclasses.get(subclass_key)
+    if sub is None:
+        return None
+    return sub.min_level
+
+
+def get_limits() -> dict:
+    """
+    Devuelve los límites y valores válidos oficiales (fuente única D12).
+    Usado por el frontend para validación en tiempo real y por tests.
+    """
+    from dnd_sim.core.classes import MIN_LEVEL, MAX_LEVEL
+    from dnd_sim.core.enums import AttackRange
+    from dnd_sim.rules.mastery import EFECTOS, EFECTOS_SIN_EFECTO, MAESTRIAS
+
+    # Habilidades válidas para attack ability (D&D 5e)
+    valid_attack_abilities = ["str", "dex"]
+
+    # Valores de maestría válidos (claves PHB 2024)
+    mastery_values = list(EFECTOS) + list(EFECTOS_SIN_EFECTO)
+
+    # Attack range válidos
+    attack_ranges = [r.value for r in AttackRange]
+
+    return {
+        "abilities": {
+            "min": 1,
+            "max": 30,
+            "description": "Características (FUE, DES, CON, INT, SAB, CAR). Estándar 3-20, épico hasta 30."
+        },
+        "level": {
+            "min": MIN_LEVEL,
+            "max": MAX_LEVEL,
+            "description": f"Nivel de personaje. Rango oficial {MIN_LEVEL}-{MAX_LEVEL}."
+        },
+        "hp": {
+            "min": 1,
+            "max": 999,
+            "description": "Puntos de vida. Mínimo 1."
+        },
+        "ac": {
+            "min": 1,
+            "max": 30,
+            "description": "Clase de armadura. Típico 10-20, máximo teórico 30."
+        },
+        "dice": {
+            "pattern": r"^\d+d\d+(?:[+-]\d+)?$",
+            "example": "1d8+3",
+            "description": "Notación de dados: NdN[+/-N]. Ej: 1d8, 2d6+3."
+        },
+        "attack_ability": {
+            "values": valid_attack_abilities,
+            "description": "Habilidad usada para tiradas de ataque: str (fuerza) o dex (destreza)."
+        },
+        "attack_range": {
+            "values": attack_ranges,
+            "description": "Alcance del ataque: melee (cuerpo a cuerpo), ranged (a distancia), melee or ranged (ambos)."
+        },
+        "mastery": {
+            "values": mastery_values,
+            "description": "Claves de maestría PHB 2024. topples, vex, sap, graze, push, slow. push/slow sin efecto en sim."
+        },
+        "valid_masteries_by_weapon": {
+            k: v for k, v in sorted(MAESTRIAS.items())
+        },
+    }
+
+
 # =============================================================================
 # Exports
 # =============================================================================
@@ -606,6 +810,8 @@ __all__ = [
     # Catalog
     "list_classes",
     "list_subclasses",
+    "get_subclass_min_level",
+    "get_limits",
     # Re-exports API pública
     "Abilities",
     "Attack",

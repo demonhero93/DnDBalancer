@@ -17,6 +17,7 @@ from .routes import (
     difficulty,
     encounters,
     health,
+    meta,
     monsters,
     party,
     simulation,
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(catalog.router, prefix="/api")
     app.include_router(catalog_status.router, prefix="/api")
     app.include_router(difficulty.router, prefix="/api")
+    app.include_router(meta.router, prefix="/api")
     app.include_router(monsters.router, prefix="/api")
     app.include_router(party.router, prefix="/api")
     app.include_router(simulation.router, prefix="/api")
