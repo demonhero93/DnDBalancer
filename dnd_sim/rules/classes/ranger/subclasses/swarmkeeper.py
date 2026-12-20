@@ -61,7 +61,7 @@ class SwarmkeeperFeatures(Trait):
         # Terminar Writhing Tide quita el vuelo y resetea el flag
         self.end_writhing_tide()
 
-    def on_turn_start(self) -> None:
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
         """Al empezar el turno, resetear flags de uso por turno."""
         self._gathered_swarm_used = False
         self._swarmkeeper_defense_used = False

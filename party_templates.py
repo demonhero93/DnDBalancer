@@ -49,6 +49,7 @@ _GENERIC_ATTACKS = {
     "druid": [("Bastón", "1d6", "str", "melee")],
     "wizard": [("Dardo de fuego", "1d10", "int", "ranged")],
     "sorcerer": [("Dardo de fuego", "1d10", "cha", "ranged")],
+    "warlock": [("Dardo de fuego", "1d10", "cha", "ranged")],
     "ranger": [("Arco largo", "1d8", "dex", "ranged")],
     "bard": [("Rapier", "1d6", "dex", "melee")],
 }
@@ -60,10 +61,16 @@ _GENERIC_ATTACKS = {
 
 _BARBARIAN_SKILLS = ("athletics", "intimidation", "perception", "survival", "nature")
 _FIGHTER_SKILLS = ("acrobatics", "animal-handling", "athletics", "history", "insight", "intimidation", "perception", "persuasion", "survival")
-_ROGUE_SKILLS = ("acrobatics", "athletics", "deception", "insight", "intimidation", "investigation", "perception", "performance", "persuasion", "sleight-of-hand", "stealth")
+_ROGUE_SKILLS = ("acrobatics", "athletics", "deception", "insight", "investigation", "perception", "performance", "persuasion", "sleight-of-hand", "stealth")
 _MONK_SKILLS = ("acrobatics", "athletics", "history", "insight", "religion", "stealth")
 _CLERIC_SKILLS = ("history", "insight", "medicine", "persuasion", "religion")
 _PALADIN_SKILLS = ("athletics", "insight", "persuasion", "religion")
+_DRUID_SKILLS = ("arcana", "animal-handling", "insight", "medicine", "nature", "perception", "religion")
+_RANGER_SKILLS = ("animal-handling", "athletics", "insight", "investigation", "nature", "perception", "stealth")
+_SORCERER_SKILLS = ("arcana", "deception", "insight", "intimidation", "persuasion", "religion")
+_WARLOCK_SKILLS = ("arcana", "deception", "history", "intimidation", "investigation", "nature", "religion")
+_WIZARD_SKILLS = ("arcana", "history", "insight", "investigation", "medicine", "religion")
+_BARD_SKILLS = ("acrobatics", "athletics", "deception", "insight", "intimidation", "perception", "performance", "persuasion")
 
 
 # =============================================================================
@@ -179,16 +186,90 @@ def _base_druid(name: str, subclass: str, ac: int, hp: int, attacks, skills: tup
     return d
 
 
-def _base_generic(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, saves: tuple, **extra) -> dict:
+def _base_ranger(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, subclass_name: str | None = None, **extra) -> dict:
     d = dict(
         name=name,
         max_hp=hp,
         ac=ac,
         level=5,
-        save_proficiencies=saves,
+        class_name="ranger",
+        subclass_name=subclass_name,
+        save_proficiencies=("str", "dex"),
         skill_proficiencies=skills,
         abilities=abilities,
         attacks=attacks,
+    )
+    d.update(extra)
+    return d
+
+
+def _base_sorcerer(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, subclass_name: str | None = None, spell_list: str = "sorcerer", **extra) -> dict:
+    d = dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="sorcerer",
+        subclass_name=subclass_name,
+        save_proficiencies=("dex", "cha"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+        spell_list=spell_list,
+    )
+    d.update(extra)
+    return d
+
+
+def _base_warlock(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, subclass_name: str | None = None, spell_list: str = "warlock", **extra) -> dict:
+    d = dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="warlock",
+        subclass_name=subclass_name,
+        save_proficiencies=("wis", "cha"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+        spell_list=spell_list,
+    )
+    d.update(extra)
+    return d
+
+
+def _base_wizard(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, subclass_name: str | None = None, spell_list: str = "wizard", **extra) -> dict:
+    d = dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="wizard",
+        subclass_name=subclass_name,
+        save_proficiencies=("int", "wis"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+        spell_list=spell_list,
+    )
+    d.update(extra)
+    return d
+
+
+def _base_bard(name: str, ac: int, hp: int, attacks, skills: tuple, abilities: dict, subclass_name: str | None = None, spell_list: str = "bard", **extra) -> dict:
+    d = dict(
+        name=name,
+        max_hp=hp,
+        ac=ac,
+        level=5,
+        class_name="bard",
+        subclass_name=subclass_name,
+        save_proficiencies=("dex", "cha"),
+        skill_proficiencies=skills,
+        abilities=abilities,
+        attacks=attacks,
+        spell_list=spell_list,
     )
     d.update(extra)
     return d
@@ -408,11 +489,6 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 ("acrobatics", "stealth"),
                 dict(str=12, dex=16, con=14, int=10, wis=16, cha=8),
             ),
-            "kensei": _base_monk(
-                "Kensei", "kensei", 17, 50, _MONK_ATTACKS,
-                ("acrobatics", "stealth"),
-                dict(str=12, dex=16, con=14, int=12, wis=14, cha=10),
-            ),
             "long_death": _base_monk(
                 "Larga Muerte", "long_death", 16, 48, _MONK_ATTACKS,
                 ("acrobatics", "stealth"),
@@ -461,11 +537,6 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 "Dominio de la Forja", "forge", 17, 52, _CLERIC_ATTACKS,
                 ("insight", "religion"),
                 dict(str=14, dex=12, con=14, int=10, wis=16, cha=12),
-            ),
-            "arcana": _base_cleric(
-                "Dominio Arcano", "arcana", 15, 48, _CLERIC_ATTACKS,
-                ("insight", "religion"),
-                dict(str=12, dex=14, con=14, int=10, wis=16, cha=12),
             ),
             "grave": _base_cleric(
                 "Dominio de la Tumba", "grave", 15, 48, _CLERIC_ATTACKS,
@@ -531,11 +602,6 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
                 ("athletics", "insight", "intimidation", "religion"),
                 dict(str=16, dex=12, con=14, int=10, wis=14, cha=16),
             ),
-            "oathbreaker": _base_paladin(
-                "Rompejuramentos", "oathbreaker", 17, 53, _PALADIN_ATTACKS_GREATSWORD,
-                ("athletics", "intimidation", "persuasion", "religion"),
-                dict(str=16, dex=10, con=14, int=8, wis=12, cha=16),
-            ),
         },
     },
     "druid": {
@@ -592,68 +658,317 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
         },
     },
     "ranger": {
-        "base": _base_generic(
+        "base": _base_ranger(
             "Explorador", 15, 48, _GENERIC_ATTACKS["ranger"],
             ("nature", "perception", "stealth", "survival"),
             dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
-            ("str", "dex"),
         ),
         "subclasses": {
-            "beast_master": _base_generic(
+            "beast_master": _base_ranger(
                 "Maestro de Bestias", 15, 48, _GENERIC_ATTACKS["ranger"],
                 ("nature", "perception", "stealth", "survival"),
                 dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
-                ("str", "dex"),
+                subclass_name="beast_master",
                 beast_kind="land",
                 beast_damage_type="slashing",
             ),
-            "hunter": _base_generic(
+            "hunter": _base_ranger(
                 "Cazador", 15, 48, _GENERIC_ATTACKS["ranger"],
                 ("nature", "perception", "stealth", "survival"),
                 dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
-                ("str", "dex"),
+                subclass_name="hunter",
             ),
-            "drakewarden": _base_generic(
+            "drakewarden": _base_ranger(
                 "Campeón Dracónico", 15, 48, _GENERIC_ATTACKS["ranger"],
                 ("nature", "perception", "stealth", "survival"),
                 dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
-                ("str", "dex"),
+                subclass_name="drakewarden",
                 drake_essence="fire",
                 drake_mobility="fly",
             ),
-        },
-    },
-    "generic": {
-        "base": None,
-        "subclasses": {
-            "paladin": _base_generic(
-                "Paladín", 18, 55, _GENERIC_ATTACKS["paladin"],
-                ("athletics", "insight", "persuasion", "religion"),
-                dict(str=16, dex=10, con=14, int=8, wis=12, cha=14),
-                ("wis", "cha"),
+            "fey_wanderer": _base_ranger(
+                "Vagabundo de las Hadas", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="fey_wanderer",
             ),
-            "wizard": _base_generic(
-                "Mago", 13, 38, _GENERIC_ATTACKS["wizard"],
-                ("arcana", "history", "insight", "investigation"),
-                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
-                ("int", "wis"),
+            "gloom_stalker": _base_ranger(
+                "Acechador de las Sombras", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="gloom_stalker",
             ),
-            "bard": _base_generic(
-                "Bardo", 14, 45, _GENERIC_ATTACKS["bard"],
-                ("deception", "insight", "performance", "persuasion"),
-                dict(str=8, dex=14, con=12, int=12, wis=10, cha=16),
-                ("dex", "cha"),
+            "hollow_warden": _base_ranger(
+                "Guardián Hueco", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="hollow_warden",
+            ),
+            "horizon_walker": _base_ranger(
+                "Caminante del Horizonte", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="horizon_walker",
+            ),
+            "monster_slayer": _base_ranger(
+                "Cazamonstruos", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="monster_slayer",
+            ),
+            "swarmkeeper": _base_ranger(
+                "Guardián del Enjambre", 15, 48, _GENERIC_ATTACKS["ranger"],
+                ("nature", "perception", "stealth", "survival"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="swarmkeeper",
             ),
         },
     },
     "sorcerer": {
-        "base": _base_generic(
+        "base": _base_sorcerer(
             "Hechicero", 13, 42, _GENERIC_ATTACKS["sorcerer"],
-            ("arcana", "persuasion"),
+            ("arcana", "deception"),
             dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
-            ("dex", "cha"),
         ),
-        "subclasses": {},
+        "subclasses": {
+            "draconic": _base_sorcerer(
+                "Origen Dragónico", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="draconic",
+            ),
+            "wild_magic": _base_sorcerer(
+                "Magia Salvaje", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="wild_magic",
+            ),
+            "aberrant_mind": _base_sorcerer(
+                "Mente Aberrante", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="aberrant_mind",
+            ),
+            "clockwork_soul": _base_sorcerer(
+                "Alma de Relojería", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="clockwork_soul",
+            ),
+            "divine_soul": _base_sorcerer(
+                "Alma Divina", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="divine_soul",
+            ),
+            "shadow_magic": _base_sorcerer(
+                "Magia de Sombras", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="shadow_magic",
+            ),
+            "storm_sorcery": _base_sorcerer(
+                "Magia de Tormenta", 13, 42, _GENERIC_ATTACKS["sorcerer"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="storm_sorcery",
+            ),
+        },
+    },
+    "warlock": {
+        "base": _base_warlock(
+            "Hechicero", 13, 42, _GENERIC_ATTACKS["warlock"],
+            ("arcana", "deception"),
+            dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+        ),
+        "subclasses": {
+            "archfey": _base_warlock(
+                "Arcafeo", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="archfey",
+            ),
+            "celestial": _base_warlock(
+                "Celestial", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="celestial",
+            ),
+            "fathomless": _base_warlock(
+                "Sin Fondo", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="fathomless",
+            ),
+            "fiend": _base_warlock(
+                "Fiende", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="fiend",
+            ),
+            "genie": _base_warlock(
+                "Genie", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="genie",
+            ),
+            "great_old_one": _base_warlock(
+                "Gran Viejo Uno", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="great_old_one",
+            ),
+            "hexblade": _base_warlock(
+                "Hechicero Espada", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="hexblade",
+            ),
+            "undead": _base_warlock(
+                "No Muerto", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="undead",
+            ),
+            "undying": _base_warlock(
+                "Inmortal", 13, 42, _GENERIC_ATTACKS["warlock"],
+                ("arcana", "deception"),
+                dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
+                subclass_name="undying",
+            ),
+        },
+    },
+    "wizard": {
+        "base": _base_wizard(
+            "Mago", 13, 38, _GENERIC_ATTACKS["wizard"],
+            ("arcana", "history"),
+            dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+        ),
+        "subclasses": {
+            "abjuration": _base_wizard(
+                "Abjurador", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="abjuration",
+            ),
+            "bladesinger": _base_wizard(
+                "Bladesinger", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="bladesinger",
+            ),
+            "divination": _base_wizard(
+                "Divinador", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="divination",
+            ),
+            "enchantment": _base_wizard(
+                "Encantador", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="enchantment",
+            ),
+            "evocation": _base_wizard(
+                "Evocador", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="evocation",
+            ),
+            "illusion": _base_wizard(
+                "Ilusionista", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="illusion",
+            ),
+            "necromancy": _base_wizard(
+                "Necromante", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="necromancy",
+            ),
+            "scribes": _base_wizard(
+                "Escritorios", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="scribes",
+            ),
+            "transmutation": _base_wizard(
+                "Transmutador", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="transmutation",
+            ),
+            "war": _base_wizard(
+                "Guerrero", 13, 38, _GENERIC_ATTACKS["wizard"],
+                ("arcana", "history"),
+                dict(str=8, dex=14, con=12, int=16, wis=12, cha=10),
+                subclass_name="war",
+            ),
+        },
+    },
+    "bard": {
+        "base": _base_bard(
+            "Bardo", 14, 45, _GENERIC_ATTACKS["bard"],
+            ("deception", "insight", "performance"),
+            dict(str=8, dex=14, con=12, int=12, wis=10, cha=16),
+        ),
+        "subclasses": {
+            "creation": _base_bard(
+                "Creador", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("stealth", "sleight-of-hand", "perception"),
+                dict(str=10, dex=16, con=12, int=14, wis=10, cha=14),
+                subclass_name="creation",
+            ),
+            "dance": _base_bard(
+                "Bailarín", 13, 40, _GENERIC_ATTACKS["bard"],
+                ("stealth", "deception", "insight"),
+                dict(str=10, dex=16, con=12, int=14, wis=12, cha=14),
+                subclass_name="dance",
+            ),
+            "eloquence": _base_bard(
+                "Eloquencia", 13, 40, _GENERIC_ATTACKS["bard"],
+                ("insight", "perception", "stealth"),
+                dict(str=10, dex=16, con=14, int=12, wis=14, cha=14),
+                subclass_name="eloquence",
+            ),
+            "glamour": _base_bard(
+                "Glamour", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("deception", "insight", "persuasion"),
+                dict(str=8, dex=16, con=12, int=16, wis=10, cha=14),
+                subclass_name="glamour",
+            ),
+            "lore": _base_bard(
+                "Lore", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("stealth", "insight", "perception"),
+                dict(str=8, dex=16, con=12, int=14, wis=12, cha=14),
+                subclass_name="lore",
+            ),
+            "spirits": _base_bard(
+                "Espíritus", 13, 40, _GENERIC_ATTACKS["bard"],
+                ("perception", "stealth", "insight"),
+                dict(str=12, dex=16, con=14, int=10, wis=14, cha=8),
+                subclass_name="spirits",
+            ),
+            "swords": _base_bard(
+                "Espadas", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("stealth", "acrobatics", "insight"),
+                dict(str=10, dex=16, con=12, int=16, wis=10, cha=14),
+                subclass_name="swords",
+            ),
+            "valor": _base_bard(
+                "Valor", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("acrobatics", "deception", "persuasion"),
+                dict(str=8, dex=16, con=12, int=12, wis=10, cha=16),
+                subclass_name="valor",
+            ),
+            "whispers": _base_bard(
+                "Susurros", 13, 38, _GENERIC_ATTACKS["bard"],
+                ("stealth", "sleight-of-hand", "perception"),
+                dict(str=10, dex=16, con=12, int=14, wis=10, cha=14),
+                subclass_name="whispers",
+            ),
+        },
     },
 }
 
@@ -668,8 +983,10 @@ PARTY_TEMPLATES = [
     PARTY_TEMPLATES_BY_CLASS["druid"]["base"],
     PARTY_TEMPLATES_BY_CLASS["ranger"]["base"],
     PARTY_TEMPLATES_BY_CLASS["paladin"]["base"],
-    PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["wizard"],
-    PARTY_TEMPLATES_BY_CLASS["generic"]["subclasses"]["bard"],
+    PARTY_TEMPLATES_BY_CLASS["sorcerer"]["base"],
+    PARTY_TEMPLATES_BY_CLASS["warlock"]["base"],
+    PARTY_TEMPLATES_BY_CLASS["wizard"]["base"],
+    PARTY_TEMPLATES_BY_CLASS["bard"]["base"]
 ]
 
 # Todas las plantillas (bases + todas las subclases) para selección aleatoria
@@ -677,7 +994,8 @@ PARTY_TEMPLATES_RANDOM = []
 for class_data in PARTY_TEMPLATES_BY_CLASS.values():
     if class_data["base"]:
         PARTY_TEMPLATES_RANDOM.append(class_data["base"])
-    PARTY_TEMPLATES_RANDOM.extend(class_data["subclasses"].values())
+    if class_data.get("subclasses") and class_data is not PARTY_TEMPLATES_BY_CLASS.get("generic"):
+        PARTY_TEMPLATES_RANDOM.extend(class_data["subclasses"].values())
 
 
 __all__ = [

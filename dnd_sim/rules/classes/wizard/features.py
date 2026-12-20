@@ -324,7 +324,8 @@ def _añadir_hechizos_escuela(
     prepared_indices = {getattr(s, "index", None) for s in caster.preparados}
     action_spell_indices = {getattr(a.spell, "index", None) for a in pj.actions if getattr(a, "spell", None)}
 
-    for idx in school_indices:
+    # Orden estable: iterar el set directamente cambia con PYTHONHASHSEED.
+    for idx in sorted(school_indices):
         if idx in prepared_indices:
             continue
         spell = spell_map.get(idx)

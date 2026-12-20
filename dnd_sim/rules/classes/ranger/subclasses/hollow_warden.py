@@ -61,7 +61,7 @@ class HollowWardenFeatures(Trait):
         self._hollow_stride_used = False
         self._void_warden_active = False
 
-    def on_turn_start(self) -> None:
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
         """Al empezar el turno del Ranger, resetear flags de uso único por turno."""
         self._echoes_used = False
         self._hollow_stride_used = False

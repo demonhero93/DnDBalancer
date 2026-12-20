@@ -20,6 +20,7 @@
   "encounter.party": {
     "title": "PARTY",
     "add": "+ PC",
+    "add_one": "Add one",
     "count": "{{count}}/10",
     "modes.label": "Mode",
     "modes.manual": "Manual",
@@ -28,6 +29,8 @@
     "modes.by_class": "By class",
     "modes.by_subclass": "By subclass",
     "resort": "Re-shuffle",
+    "reroll": "Re-roll",
+    "edit": "Edit",
     "empty": "No characters. Press \"{add}\" to add.",
     "class_filter.label": "Class",
     "class_filter.select": "Select class",
@@ -40,7 +43,12 @@
     "stats.wis": "WIS",
     "stats.cha": "CHA",
     "level.label": "Level",
-    "delete": "Delete"
+    "delete": "Delete",
+    "generate": "Generate party",
+    "party_full": "Party full (10/10)",
+    "empty_title": "Empty party",
+    "empty_desc": "No characters yet. Press \"{add}\" to add one or generate a party.",
+    "attacks_title": "Attacks"
   },
   "encounter.enemies": {
     "title": "ENEMIES",

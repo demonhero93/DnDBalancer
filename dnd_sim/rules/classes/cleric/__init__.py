@@ -29,6 +29,9 @@ from .subclasses import (
     GraveFeatures, apply_grave,
     OrderFeatures, apply_order,
     TrickeryFeatures, apply_trickery,
+    PeaceFeatures, apply_peace,
+    TwilightFeatures, apply_twilight,
+    WarFeatures, apply_war,
 )
 
 #: Definición de lanzamiento del Clérigo (PHB 2024): completo, SAB, lista ``cleric``.
@@ -93,6 +96,24 @@ CLERIC_CLASS = register_class(ClassDef(
             name="Trickery Domain",
             class_name="cleric",
             apply=apply_trickery,
+            min_level=3,
+        ),
+        "peace": SubclassDef(
+            name="Peace Domain",
+            class_name="cleric",
+            apply=apply_peace,
+            min_level=3,
+        ),
+        "twilight": SubclassDef(
+            name="Twilight Domain",
+            class_name="cleric",
+            apply=apply_twilight,
+            min_level=3,
+        ),
+        "war": SubclassDef(
+            name="War Domain",
+            class_name="cleric",
+            apply=apply_war,
             min_level=3,
         ),
     },

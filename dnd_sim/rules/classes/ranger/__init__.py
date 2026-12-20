@@ -18,7 +18,12 @@ from .subclasses import (
     apply_beast_master,
     apply_hunter,
     apply_drakewarden,
+    apply_fey_wanderer,
+    apply_gloom_stalker,
+    apply_hollow_warden,
     apply_horizon_walker,
+    apply_monster_slayer,
+    apply_swarmkeeper,
 )
 from ....core.classes.ranger import make_ranger_spellcasting_def
 from ....core.classes.ranger import make_ranger_spellcasting_def
@@ -81,6 +86,36 @@ RANGER_CLASS = register_class(ClassDef(
             apply=apply_horizon_walker,
             min_level=3,
         ),
+        "fey_wanderer": SubclassDef(
+            name="Fey Wanderer",
+            class_name="ranger",
+            apply=apply_fey_wanderer,
+            min_level=3,
+        ),
+        "gloom_stalker": SubclassDef(
+            name="Gloom Stalker",
+            class_name="ranger",
+            apply=apply_gloom_stalker,
+            min_level=3,
+        ),
+        "hollow_warden": SubclassDef(
+            name="Hollow Warden",
+            class_name="ranger",
+            apply=apply_hollow_warden,
+            min_level=3,
+        ),
+        "monster_slayer": SubclassDef(
+            name="Monster Slayer",
+            class_name="ranger",
+            apply=apply_monster_slayer,
+            min_level=3,
+        ),
+        "swarmkeeper": SubclassDef(
+            name="Swarmkeeper",
+            class_name="ranger",
+            apply=apply_swarmkeeper,
+            min_level=3,
+        ),
     },
     spellcasting=RANGER_SPELLS,
 ))
@@ -88,5 +123,6 @@ RANGER_CLASS = register_class(ClassDef(
 __all__ = ["RANGER_CLASS", "RangerFeatures", "apply_ranger",
            "register_ranger_subclass", "get_ranger_subclass",
            "apply_beast_master", "apply_hunter", "apply_drakewarden",
-           "apply_fey_wanderer", "apply_gloom_stalker", "apply_horizon_walker",
+           "apply_fey_wanderer", "apply_gloom_stalker", "apply_hollow_warden",
+           "apply_horizon_walker", "apply_monster_slayer", "apply_swarmkeeper",
            "RANGER_SPELLS"]

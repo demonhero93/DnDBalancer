@@ -67,7 +67,7 @@ class MonsterSlayerFeatures(Trait):
         self._magic_users_nemesis_used = False
         self._slayers_counter_used = False
 
-    def on_turn_start(self) -> None:
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
         """Al empezar el turno, resetear flags de uso por turno."""
         self._slayers_prey_damage_done = False
         self._magic_users_nemesis_used = False

@@ -66,4 +66,18 @@
   --z-modal: 200;
   --z-tooltip: 300;
   --z-toast: 400;
+
+  /* === Party Zone redesign === */
+  --party-card-bg: var(--color-bg-elevated);
+  --party-card-border: var(--color-border);
+  --party-card-hover-border: var(--color-primary);
+  --party-badge-bg: var(--color-bg-hover);
+  --party-progress-track: #2d1818;
+  --party-progress-fill: var(--color-primary);
+  --party-mode-card-bg: var(--color-bg-elevated);
+  --party-mode-card-border: var(--color-border);
+  --party-mode-card-selected-bg: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --party-mode-card-selected-border: var(--color-primary);
+  --party-empty-opacity: 0.5;
+  --party-transition: 180ms ease;
 }

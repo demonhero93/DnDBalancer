@@ -41,6 +41,20 @@ from dnd_sim.data.class_spells import load_class_spell_list
 # Módulos raíz (party_templates, party_builders)
 from party_templates import PARTY_TEMPLATES_BY_CLASS, PARTY_TEMPLATES_RANDOM
 
+# Índice inverso: nombre de plantilla -> (class_key, subclass_key_o_None).
+# Cubre las plantillas _base_generic (ranger, sorcerer, wizard, bard,
+# paladin, druid) que no declaran class_name/subclass_name, para que
+# build_pj pueda aplicar la clase aunque la plantilla carezca de ellas.
+_TEMPLATE_CLASS_BY_NAME: dict[str, tuple[str, str | None]] = {}
+for _ck, _cd in PARTY_TEMPLATES_BY_CLASS.items():
+    if _cd.get("base"):
+        _TEMPLATE_CLASS_BY_NAME[_cd["base"]["name"]] = (
+            _ck,
+            _cd["base"].get("subclass_name"),
+        )
+    for _sk, _sv in (_cd.get("subclasses") or {}).items():
+        _TEMPLATE_CLASS_BY_NAME[_sv["name"]] = (_ck, _sk)
+
 # =============================================================================
 # Construcción de PJ (replica party_builders con claves de plantilla)
 # =============================================================================
@@ -86,7 +100,12 @@ def build_pj(
     )
 
     class_name = template_data.get("class_name", "")
-    subclass_name = template_data.get("subclass_name", "")
+    subclass_name = template_data.get("subclass_name") or None
+
+    # Las plantillas _base_generic no declaran class_name/subclass_name:
+    # resolverlas desde el índice inverso por nombre de plantilla.
+    if not class_name and template_data.get("name") in _TEMPLATE_CLASS_BY_NAME:
+        class_name, subclass_name = _TEMPLATE_CLASS_BY_NAME[template_data["name"]]
 
     if class_name:
         extra: dict = {}
@@ -125,7 +144,12 @@ def build_pj(
                 raise
         # Guardar claves para serialización
         pj._class_key = class_name
-        pj._subclass_key = subclass_name
+        pj._subclass_key = subclass_name or ""
+
+    # La clave de lista de hechizos vive en la plantilla, no en traits:
+    # sin esto la serialización al worker pierde los hechizos de bardo/mago.
+    if template_data.get("spell_list"):
+        pj._spell_list_key = template_data["spell_list"]
 
     if reckless_p is not None:
         from dnd_sim.rules.classes.barbarian.features import BarbarianFeatures
@@ -444,8 +468,12 @@ def build_party_from_recipe(
             merged["level"] = m["level"]
             templates.append(merged)
     elif mode == "random" or mode == "diverse" or mode == "by_class":
+        # Paridad CLI: proceso fresco = _RNG_CREACION virgen (semilla 0) y
+        # apply_class SIN rng (las clases dibujan de _RNG_CREACION, como main.py).
+        _reset_rng_creacion()
         templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
         templates = _apply_member_edits(templates, members)
+        return build_party_from_templates(templates, reckless_p, charge_p, None)
     elif mode == "by_subclass":
         # CLI NO pasa rng a _build_party_by_subclasses (usa random global)
         # Para paridad exacta, usamos el mismo estado global: NO pasar rng
@@ -547,9 +575,12 @@ def serialize_combatants_for_worker(combatants: list[Combatant]) -> list[dict]:
                 data["class_name"] = c._class_key
             if hasattr(c, "_subclass_key"):
                 data["subclass_name"] = c._subclass_key
-            # Hechizos y skills
+            # Hechizos y skills: la clave sale de la plantilla (la guardó
+            # build_pj); el fallback a traits cubre PJs construidos sin build_pj.
+            if getattr(c, "_spell_list_key", None):
+                data["spell_list"] = c._spell_list_key
             for trait in getattr(c, "traits", []) or []:
-                if hasattr(trait, "spell_list"):
+                if "spell_list" not in data and hasattr(trait, "spell_list"):
                     data["spell_list"] = trait.spell_list
                 # Serializar probabilidades de IA que el worker debe restaurar
                 if hasattr(trait, "reckless_probability"):
@@ -731,6 +762,8 @@ def list_classes() -> dict:
     """Lista clases y subclases desde PARTY_TEMPLATES_BY_CLASS."""
     classes = []
     for class_key, class_data in PARTY_TEMPLATES_BY_CLASS.items():
+        if class_key == "generic":
+            continue  # "generic" es un contenedor de plantillas base, no una clase jugable
         base = class_data.get("base")
         subclasses = class_data.get("subclasses", {})
         classes.append(
@@ -747,6 +780,8 @@ def list_classes() -> dict:
 def list_subclasses(class_key: str) -> dict:
     """Lista subclases de una clase."""
     class_key = class_key.lower()
+    if class_key == "generic":
+        return {"error": f"Clase genérica no es una clase jugable", "subclasses": []}
     if class_key not in PARTY_TEMPLATES_BY_CLASS:
         return {"error": f"Clase desconocida: {class_key}", "subclasses": []}
     class_data = PARTY_TEMPLATES_BY_CLASS[class_key]

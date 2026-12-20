@@ -190,7 +190,7 @@ class FeyWandererFeatures(Trait):
                 self.apply_beguiling_twist(c, ctx, rng)
                 break
 
-    def on_turn_start(self) -> None:
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
         """Recupera la reacción de Beguiling Twist al empezar el turno del Ranger."""
         self._beguiling_twist_used = False
         self._dreadful_strikes_used = False

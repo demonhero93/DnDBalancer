@@ -59,7 +59,7 @@ class GloomStalkerFeatures(Trait):
         self._shadowy_dodge_used = False
         self._first_turn = True
 
-    def on_turn_start(self) -> None:
+    def on_turn_start(self, actor: Any = None, ctx: Any = None) -> None:
         """Al empezar el turno del Ranger, resetear flags de primer turno."""
         self._first_turn = False
         self._dread_ambusher_used = False

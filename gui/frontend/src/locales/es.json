@@ -20,6 +20,7 @@
   "encounter.party": {
     "title": "GRUPO",
     "add": "+ PJ",
+    "add_one": "Añadir uno",
     "count": "{{count}}/10",
     "modes.label": "Modo",
     "modes.manual": "Manual",
@@ -28,6 +29,8 @@
     "modes.by_class": "Por clase",
     "modes.by_subclass": "Por subclase",
     "resort": "Re-sortear",
+    "reroll": "Re-sortear",
+    "edit": "Editar",
     "empty": "Sin personajes. Pulsa \"{add}\" para añadir.",
     "class_filter.label": "Clase",
     "class_filter.select": "Seleccionar clase",
@@ -40,7 +43,12 @@
     "stats.wis": "SAB",
     "stats.cha": "CAR",
     "level.label": "Nivel",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "generate": "Generar grupo",
+    "party_full": "Grupo completo (10/10)",
+    "empty_title": "Grupo vacío",
+    "empty_desc": "No hay personajes aún. Pulsa \"{add}\" para añadir uno o genera un grupo.",
+    "attacks_title": "Ataques"
   },
   "encounter.enemies": {
     "title": "ENEMIGOS",
