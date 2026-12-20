@@ -292,3 +292,23 @@ export async function calculateDifficulty(
     body: JSON.stringify(req),
   });
 }
+
+/** ===== Party Features ===== */
+export interface SubclassFeaturesResponse {
+  class_key: string;
+  subclass_key: string | null;
+  level: number;
+  features: string[];
+}
+export async function getSubclassFeatures(
+  classKey: string,
+  subclassKey?: string | null,
+  level: number = 5,
+): Promise<SubclassFeaturesResponse> {
+  const params = new URLSearchParams({
+    class_key: classKey,
+    level: String(level),
+  });
+  if (subclassKey) params.set("subclass_key", subclassKey);
+  return request<SubclassFeaturesResponse>(`/party/features?${params}`);
+}

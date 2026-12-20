@@ -31,6 +31,9 @@
     "resort": "Re-shuffle",
     "reroll": "Re-roll",
     "edit": "Edit",
+    "edit_header": "Edit",
+    "generate_group_4": "Generate 4",
+    "seed": "Seed",
     "empty": "No characters. Press \"{add}\" to add.",
     "class_filter.label": "Class",
     "class_filter.select": "Select class",
@@ -48,8 +51,7 @@
     "party_full": "Party full (10/10)",
     "empty_title": "Empty party",
     "empty_desc": "No characters yet. Press \"{add}\" to add one or generate a party.",
-    "attacks_title": "Attacks",
-    "edit_header": "Edit"
+    "attacks_title": "Attacks"
   },
   "encounter.enemies": {
     "title": "ENEMIES",

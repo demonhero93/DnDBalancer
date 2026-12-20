@@ -876,6 +876,123 @@ def get_limits() -> dict:
 
 
 # =============================================================================
+# Características de subclase (para GUI)
+# =============================================================================
+
+
+def get_subclass_features(
+    class_key: str, 
+    subclass_key: str | None, 
+    level: int = 5
+) -> dict:
+    """
+    Devuelve los nombres de las características que un PJ obtiene al elegir 
+    esta subclase al nivel dado.
+    
+    - class_key: clave de clase (ej. "fighter")
+    - subclass_key: clave de subclase (ej. "champion"), puede ser None para clase base
+    - level: nivel del PJ (1-20)
+    
+    Returns:
+        dict con "class_key", "subclass_key", "level" y "features" (lista de strings)
+    """
+    from dnd_sim.rules.classes.base import CLASSES, normalize_class_name
+    
+    class_key = normalize_class_name(class_key)
+    if subclass_key:
+        subclass_key = normalize_class_name(subclass_key)
+    
+    clase = CLASSES.get(class_key)
+    if clase is None:
+        return {"error": f"Clase desconocida: {class_key}"}
+    
+    # Obtener subclase si se especificó
+    sub = None
+    if subclass_key:
+        sub = clase.subclasses.get(subclass_key)
+        if sub is None:
+            return {"error": f"Subclase {subclass_key} no disponible para la clase {class_key}"}
+    
+    # Validar nivel
+    min_level = sub.min_level if sub else 1
+    if level < min_level:
+        return {"error": f"Nivel {level} requiere al menos {min_level} para esta subclase"}
+    
+    features = []
+    
+    # 1. Características base de clase (obtenidas al aplicar la clase)
+    # Usamos build_pj para crear un PJ temporal y extraer los traits
+    
+    # Obtener template base
+    template = None
+    if sub and hasattr(sub, '__module__'):
+        # Buscar en subclasses del registro
+        for c_key, c_data in PARTY_TEMPLATES_BY_CLASS.items():
+            if c_data.get("base", {}).get("class_name") == class_key:
+                continue
+            subclasses = c_data.get("subclasses") or {}
+            if subclass_key and subclass_key in subclasses:
+                template = subclasses[subclass_key]
+                break
+            elif subclass_key and c_data.get("base", {}).get("subclass_name") == subclass_key:
+                template = c_data["base"]
+                break
+    
+    # Si no encontramos template, usar uno genérico
+    if template is None:
+        template = {
+            "name": f"Test {class_key}",
+            "class_name": class_key,
+            "subclass_name": subclass_key,
+            "level": level,
+            "max_hp": 50,
+            "ac": 15,
+            "abilities": {"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 8},
+            "attacks": [("Espada", "1d8", "str", "melee")],
+            "save_proficiencies": (),
+            "skill_proficiencies": (),
+        }
+    
+    # Crear PJ temporal para obtener traits
+    try:
+        # build_pj está definido en este mismo archivo, lo usamos directamente
+        pj, _ = build_pj(template, reckless_p=0.5, charge_p=0.5, rng=None)
+        
+        # Aplicar la subclase si se especificó
+        if subclass_key:
+            from dnd_sim import apply_class
+            # Necesitamos aplicar primero la clase, luego la subclase
+            if not hasattr(pj, '_class_key'):
+                pj._class_key = class_key
+            if not hasattr(pj, '_subclass_key'):
+                pj._subclass_key = subclass_key
+            apply_class(pj, class_key, subclass_key, level=level)
+        
+        # Extraer nombres de traits
+        for trait in getattr(pj, "traits", []) or []:
+            if hasattr(trait, 'name') and trait.name:
+                features.append(trait.name)
+    except Exception:
+        # Si falla, devolver lista vacía (el frontend manejará el error)
+        pass
+    
+    # Devolver características únicas (en orden, manteniendo duplicados de nivel)
+    unique_features = []
+    seen = set()
+    for f in features:
+        if f not in seen:
+            unique_features.append(f)
+            seen.add(f)
+    
+    return {
+        "class_key": class_key,
+        "subclass_key": subclass_key,
+        "level": level,
+        "features": unique_features,
+    }
+
+
+# =============================================================================
 # Exports
 # =============================================================================
 
@@ -888,7 +1005,7 @@ __all__ = [
     "build_party_from_recipe",
     # Serialization
     "serialize_combatants_for_worker",
-    "deserialize_combatants_from_worker",
+    "deserialize_combatants_for_worker",
     # Simulation parity
     "run_simulation_parity",
     # Utility global
@@ -898,6 +1015,7 @@ __all__ = [
     "list_classes",
     "list_subclasses",
     "get_subclass_min_level",
+    "get_subclass_features",
     "get_limits",
     # Re-exports API pública
     "Abilities",

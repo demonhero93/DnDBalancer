@@ -1,0 +1,168 @@
+import { useTranslation } from "react-i18next";
+
+interface MemberCardViewProps {
+  member: {
+    name: string;
+    class_key: string;
+    subclass_key: string;
+    level: number;
+    hp: number;
+    max_hp: number;
+    ac: number;
+    abilities: Record<string, number>;
+    attacks: { name: string; damage: string; ability: string; range: string }[];
+  };
+  idx: number;
+  isManual: boolean;
+  onEdit: (idx: number) => void;
+  onRemove: (idx: number) => void;
+}
+
+export function MemberCardView({
+  member,
+  idx,
+  isManual,
+  onEdit,
+  onRemove,
+}: MemberCardViewProps) {
+  const { t } = useTranslation();
+  const canEdit = isManual;
+  const abilityLabels: Record<string, string> = {
+    str: t("encounter.party.stats.str"),
+    dex: t("encounter.party.stats.dex"),
+    con: t("encounter.party.stats.con"),
+    int: t("encounter.party.stats.int"),
+    wis: t("encounter.party.stats.wis"),
+    cha: t("encounter.party.stats.cha"),
+  };
+
+  return (
+    <article
+      className="party-card"
+      style={{
+        borderColor: "var(--color-border)",
+      }}
+    >
+      {/* Header: siempre visible */}
+      <div className="party-card-head flex items-center gap-3 p-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2">
+            <span className="party-card-name font-medium leading-tight">
+              {member.name}
+            </span>
+            <span
+              className="party-card-badge"
+              style={{
+                background: "var(--party-badge-bg)",
+                color: "var(--color-primary)",
+                border: "1px solid var(--color-primary)",
+              }}
+            >
+              Nv.{member.level}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted mt-1">
+            <span>
+              <span className="font-medium">
+                {member.class_key.charAt(0).toUpperCase() + member.class_key.slice(1)}
+              </span>
+              {member.subclass_key && (
+                <>
+                  <span>/</span>
+                  <span>
+                    {member.subclass_key.charAt(0).toUpperCase() + member.subclass_key.slice(1)}
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="party-card-divider" aria-hidden="true">
+              •
+            </span>
+            <span className="tabular-nums">HP {member.hp}/{member.max_hp}</span>
+            <span className="party-card-divider" aria-hidden="true">
+              •
+            </span>
+            <span className="tabular-nums">CA {member.ac}</span>
+          </div>
+        </div>
+        <div className="party-card-actions flex items-center gap-1">
+          {canEdit && (
+            <>
+              <button
+                type="button"
+                className="btn-ghost party-card-btn"
+                aria-label={t("encounter.party.edit")}
+                onClick={() => onEdit(idx)}
+                title={t("encounter.party.edit")}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="btn-ghost party-card-btn party-card-btn-danger"
+                aria-label={t("encounter.party.delete")}
+                onClick={() => onRemove(idx)}
+                title={t("encounter.party.delete")}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Stats compact */}
+      <div className="party-card-stats grid grid-cols-3 gap-2 p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
+        <div>
+          <p className="text-xs text-muted">PV</p>
+          <p className="font-mono text-sm">{member.hp}/{member.max_hp}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">CA</p>
+          <p className="font-mono text-sm">{member.ac}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">{t("encounter.party.attacks_title")}</p>
+          <p className="text-sm">{member.attacks.length}</p>
+        </div>
+      </div>
+
+      {/* Habilidades compactas */}
+      <div className="party-card-abilities flex gap-2 p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
+        {["str", "dex", "con", "int", "wis", "cha"].map((ab) => (
+          <span key={ab} className="text-center">
+            <span className="text-xs text-muted">{abilityLabels[ab]}</span>
+            <br />
+            <span className="font-mono text-sm tabular-nums">{member.abilities[ab]}</span>
+          </span>
+        ))}
+      </div>
+
+      {/* Ataques resumidos */}
+      <div className="party-card-attacks p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
+        {member.attacks.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {member.attacks.slice(0, 2).map((atk, i) => (
+              <span key={i} className="text-xs bg-bg-hover px-2 py-0.5 rounded" style={{ background: "var(--color-bg-hover)" }}>
+                {atk.name} {atk.damage}
+              </span>
+            ))}
+            {member.attacks.length > 2 && (
+              <span className="text-xs text-muted">
+                +{member.attacks.length - 2} más
+              </span>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">—</p>
+        )}
+      </div>
+    </article>
+  );
+}

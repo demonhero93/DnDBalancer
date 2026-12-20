@@ -13,6 +13,7 @@ from ..engine_adapter import (
     list_classes,
     list_subclasses,
     get_subclass_min_level,
+    get_subclass_features,
     Attack,
 )
 
@@ -396,3 +397,23 @@ async def get_classes() -> dict:
 @router.get("/subclasses")
 async def get_subclasses(class_key: str) -> dict:
     return list_subclasses(class_key)
+
+
+@router.get("/features")
+async def get_subclass_features_endpoint(
+    class_key: str,
+    subclass_key: str = None,
+    level: int = 5,
+) -> dict:
+    """
+    Devuelve las características que un PJ obtiene al elegir esta subclase al nivel dado.
+    
+    - class_key: clave de clase (ej. "fighter")
+    - subclass_key: clave de subclase (ej. "champion"), opcional para clase base
+    - level: nivel del PJ (1-20)
+    """
+    result = get_subclass_features(class_key, subclass_key, level)
+    if "error" in result:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail=result["error"])
+    return result

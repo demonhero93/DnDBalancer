@@ -31,6 +31,9 @@
     "resort": "Re-sortear",
     "reroll": "Re-sortear",
     "edit": "Editar",
+    "edit_header": "Editar",
+    "generate_group_4": "Gen. grupo de 4",
+    "seed": "Semilla sim",
     "empty": "Sin personajes. Pulsa \"{add}\" para añadir.",
     "class_filter.label": "Clase",
     "class_filter.select": "Seleccionar clase",
@@ -48,8 +51,7 @@
     "party_full": "Grupo completo (10/10)",
     "empty_title": "Grupo vacío",
     "empty_desc": "No hay personajes aún. Pulsa \"{add}\" para añadir uno o genera un grupo.",
-    "attacks_title": "Ataques",
-    "edit_header": "Editar"
+    "attacks_title": "Ataques"
   },
   "encounter.enemies": {
     "title": "ENEMIGOS",
