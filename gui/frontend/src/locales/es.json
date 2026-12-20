@@ -48,7 +48,8 @@
     "party_full": "Grupo completo (10/10)",
     "empty_title": "Grupo vacío",
     "empty_desc": "No hay personajes aún. Pulsa \"{add}\" para añadir uno o genera un grupo.",
-    "attacks_title": "Ataques"
+    "attacks_title": "Ataques",
+    "edit_header": "Editar"
   },
   "encounter.enemies": {
     "title": "ENEMIGOS",

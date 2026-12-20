@@ -1,122 +1,9 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useEncounterStore } from "../store/encounterStore";
-import { EditorPanel } from "./EditorPanel";
-import { refreshPreview } from "../store/encounterStore";
-
-interface PartyMemberCardProps {
-  member: {
-    name: string;
-    class_key: string;
-    subclass_key: string;
-    level: number;
-    hp: number;
-    max_hp: number;
-    ac: number;
-    abilities: Record<string, number>;
-    attacks: { name: string; damage: string; ability: string; range: string }[];
-  };
-  idx: number;
-  onLevelChange: (idx: number, level: number) => void;
-  onReroll: (idx: number) => void;
-  onEdit: (idx: number) => void;
-  onRemove: (idx: number) => void;
-  t: (key: string, options?: Record<string, string>) => string;
-  NS: string;
-}
-
-function PartyMemberCard({
-  member,
-  idx,
-  onLevelChange,
-  onReroll,
-  onEdit,
-  onRemove,
-  t,
-  NS,
-}: PartyMemberCardProps) {
-  return (
-    <details key={`${member.name}-${idx}`} className="class-group" style={{ border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }}>
-      <summary className="p-3 cursor-pointer flex items-center justify-between font-medium" style={{ background: "var(--color-bg-elevated)" }}>
-        <span>{member.name} <span className="text-muted text-sm ml-2">Nv.{member.level} | HP {member.hp} | CA {member.ac}</span></span>
-        <span className="text-muted text-sm">{member.class_key} / {member.subclass_key}</span>
-      </summary>
-      <div className="p-3 space-y-2" style={{ borderTop: "1px solid var(--color-border)" }}>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div><span className="text-muted">{t(`${NS}.stats.str`)}:</span> {member.abilities.str}</div>
-          <div><span className="text-muted">{t(`${NS}.stats.dex`)}:</span> {member.abilities.dex}</div>
-          <div><span className="text-muted">{t(`${NS}.stats.con`)}:</span> {member.abilities.con}</div>
-          <div><span className="text-muted">{t(`${NS}.stats.int`)}:</span> {member.abilities.int}</div>
-          <div><span className="text-muted">{t(`${NS}.stats.wis`)}:</span> {member.abilities.wis}</div>
-          <div><span className="text-muted">{t(`${NS}.stats.cha`)}:</span> {member.abilities.cha}</div>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-muted">{t(`${NS}.level.label`)}</label>
-          <input
-            type="number"
-            value={member.level}
-            min="1"
-            max="20"
-            onChange={e => onLevelChange(idx, parseInt(e.target.value) || 1)}
-            className="w-20 text-center"
-            style={{
-              background: "var(--color-bg-elevated)",
-              color: "var(--color-text)",
-              border: "1px solid var(--color-border)",
-              borderRadius: "var(--radius-md)",
-              padding: "var(--space-1) var(--space-2)",
-            }}
-          />
-        </div>
-        
-        <div className="space-y-1">
-          {member.attacks.map((atk, i) => (
-            <div key={i} className="text-sm">
-              <span className="font-medium">{atk.name}</span> ({atk.damage}, {atk.ability}, {atk.range})
-            </div>
-          ))}
-        </div>
-        
-        <div className="flex gap-2 pt-2">
-          <button
-            className="btn-secondary text-xs px-2 py-1"
-            onClick={() => onReroll(idx)}
-          >
-            Reroll
-          </button>
-          <button
-            className="btn-secondary text-xs px-2 py-1"
-            onClick={() => onEdit(idx)}
-          >
-            Edit
-          </button>
-          <button
-            className="btn-secondary text-xs px-2 py-1"
-            onClick={() => onRemove(idx)}
-            disabled={false}
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    </details>
-  );
-}
+import { useEncounterStore, refreshPreview } from "../store/encounterStore";
+import { PartyMemberCard } from "./PartyMemberCard";
 
 const NS = "encounter.party";
-
-const DEFAULT_PJ = {
-  name: "Nuevo PJ",
-  class_key: "fighter",
-  subclass_key: "champion",
-  level: 1,
-  hp: 12,
-  max_hp: 12,
-  ac: 16,
-  abilities: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 11 },
-  attacks: [{ name: "Greatsword", damage: "2d6+3", ability: "str", range: "melee" }],
-};
 
 interface PartyGenerateResponse {
   mode: string;
@@ -136,6 +23,59 @@ interface PartyGenerateResponse {
   }[];
 }
 
+type PartyMode = "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+
+const MODES: { key: PartyMode; icon: JSX.Element }[] = [
+  {
+    key: "manual",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
+      </svg>
+    ),
+  },
+  {
+    key: "random",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" /><path d="M12 2v20M2 12h20" />
+      </svg>
+    ),
+  },
+  {
+    key: "diverse",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /><path d="M12 17v5" />
+      </svg>
+    ),
+  },
+  {
+    key: "by_class",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2L3 7v10c0 6 6 6 6 6s6 0 6-6V7z" />
+      </svg>
+    ),
+  },
+  {
+    key: "by_subclass",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2L3 7v10c0 6 6 6 6 6s6 0 6-6V7z" /><circle cx="12" cy="12" r="4" />
+      </svg>
+    ),
+  },
+];
+
+const MODE_DESCRIPTIONS: Record<PartyMode, string> = {
+  manual: "Tú eliges cada personaje y su nivel",
+  random: "Grupo generado al azar",
+  diverse: "Mezcla de clases variadas",
+  by_class: "Grupo de una misma clase",
+  by_subclass: "Grupo de una misma subclase",
+};
+
 export function PartyZone() {
   const { t } = useTranslation();
   const { 
@@ -152,6 +92,8 @@ export function PartyZone() {
     update_party_member,
     add_party_member,
     open_editor,
+    close_editor,
+    editor,
   } = useEncounterStore();
 
   const [error, setError] = useState<string | null>(null);
@@ -179,18 +121,28 @@ export function PartyZone() {
   async function generateParty() {
     setError(null);
     try {
+      const body: Record<string, unknown> = {
+        mode: party_mode,
+        seed,
+        reckless_p: 0.5,
+        charge_p: 0.5,
+        class_key: party_class_key,
+        subclass_keys: party_subclass_keys,
+      };
+      if (party_mode === "manual") {
+        body.members = party.map(m => ({
+          class_key: m.class_key,
+          subclass_key: m.subclass_key,
+          level: m.level,
+          overrides: {},
+        }));
+      } else {
+        body.size = 4;
+      }
       const res = await fetch("/api/party/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          mode: party_mode, 
-          size: 4, 
-          seed, 
-          reckless_p: 0.5, 
-          charge_p: 0.5,
-          class_key: party_class_key,
-          subclass_keys: party_subclass_keys,
-        }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error("Failed to generate party");
       const data: PartyGenerateResponse = await res.json();
@@ -207,6 +159,32 @@ export function PartyZone() {
         class_applied: m.class_applied,
       }));
       set_party(partyMembers);
+      await refreshPreview();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unknown error");
+    }
+  }
+
+  async function addSingleRandomMember() {
+    setError(null);
+    try {
+      const body: Record<string, unknown> = {
+        mode: party_mode,
+        size: 1,
+        seed: seed + party.length + 1,
+        reckless_p: 0.5,
+        charge_p: 0.5,
+        class_key: party_class_key,
+        subclass_keys: party_subclass_keys,
+      };
+      const res = await fetch("/api/party/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error("Failed to generate party member");
+      const data: PartyGenerateResponse = await res.json();
+      add_party_member(data.members[0]);
       await refreshPreview();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -238,13 +216,16 @@ export function PartyZone() {
     }
   }
 
-  function handleLevelChange(index: number, level: number) {
-    if (level < 1 || level > 20) return;
-    update_party_member(index, { level, max_hp: Math.max(1, level * 5 + 10) });
-    void refreshPreview();
-  }
+  // function handleLevelChange(index: number, level: number) {
+  //   if (level < 1 || level > 20) return;
+  //   update_party_member(index, { level, max_hp: Math.max(1, level * 5 + 10) });
+  //   void refreshPreview();
+  // }
+  // Note: PartyMemberCard moderno maneja el editor inline, no se necesita esta función
 
   const subclasses_for_class = class_subclasses[party_class_key || ""] || [];
+  const maxReached = party.length >= 10;
+  const progressPct = Math.round((party.length / 10) * 100);
 
   if (error) {
     return (
@@ -255,111 +236,191 @@ export function PartyZone() {
   }
 
   return (
-    <div className="zone-content flex flex-col p-4 h-full">
-      <div className="flex items-center justify-between mb-4">
-        <h2 id="party-title" className="text-lg font-display">
-          {t(`${NS}.title`)} <span className="text-muted text-sm">({party.length}/10)</span>
-        </h2>
-        <div className="flex gap-2">
-          <button
-            className="btn-secondary text-sm"
-            style={{ padding: "var(--space-1) var(--space-3)" }}
-            onClick={() => add_party_member(DEFAULT_PJ)}
-            disabled={party.length >= 10}
-          >
-            {t(`${NS}.add_one`)}
-          </button>
-          <button
-            className="btn-primary text-sm"
-            style={{ padding: "var(--space-1) var(--space-3)" }}
-            onClick={async () => { await generateParty(); }}
-            disabled={party_generating || party.length >= 10}
-          >
-            {party_generating ? t("common.loading") : t(`${NS}.add`)}
-          </button>
-        </div>
-      </div>
+     <div className="zone-content flex flex-col p-4 h-full gap-4">
+       {/* 1. Header de configuración */}
+       <header className="party-header">
+         <div className="party-header-info">
+           <h2 id="party-title" className="party-header-title">{t(`${NS}.title`)}</h2>
+           <div className="party-header-count flex items-baseline gap-1">
+             <span className="party-header-count-current tabular-nums font-display">{party.length}</span>
+             <span className="party-header-count-total text-muted">/10</span>
+           </div>
+         </div>
+         <div className="party-header-progress">
+           <div className="party-header-progress-label flex justify-between mb-1 text-xs text-muted">
+             <span>{t(`${NS}.count`, { count: party.length })}</span>
+             <span className="tabular-nums">{progressPct}%</span>
+           </div>
+           <div className="party-header-progress-track" role="progressbar" aria-valuenow={party.length} aria-valuemin={0} aria-valuemax={10}>
+             <div className="party-header-progress-fill" style={{ width: `${progressPct}%` }} />
+           </div>
+         </div>
+         <div className="party-header-actions flex items-center gap-2">
+           {party_mode === "manual" && party.length > 0 ? (
+             <button
+               type="button"
+               className="btn-primary party-header-btn"
+               onClick={async () => { await generateParty(); }}
+               disabled={party_generating || maxReached}
+               title={party_generating ? t("common.loading") : t(`${NS}.edit_header`)}
+             >
+               {party_generating ? t("common.loading") : t(`${NS}.edit_header`)}
+             </button>
+           ) : (
+             <>
+               <button
+                 type="button"
+                 className="btn-add party-header-btn"
+                 aria-label={t(`${NS}.add_one`)}
+                 onClick={async () => { await addSingleRandomMember(); }}
+                 disabled={maxReached}
+                 title={maxReached ? t(`${NS}.party_full`) : t(`${NS}.add_one`)}
+               >
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                   <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                 </svg>
+                 <span>{t(`${NS}.add_one`)}</span>
+               </button>
+               <button
+                 type="button"
+                 className="btn-primary party-header-btn"
+                 onClick={async () => { await generateParty(); }}
+                 disabled={party_generating || maxReached}
+                 title={party_generating ? t("common.loading") : t(`${NS}.generate`)}
+               >
+                 {party_generating ? t("common.loading") : t(`${NS}.generate`)}
+               </button>
+             </>
+           )}
+         </div>
+       </header>
 
-      <div className="mb-4" role="group" aria-label={t(`${NS}.modes.label`)}>
-        {(["manual", "random", "diverse", "by_class", "by_subclass"] as const).map((m) => (
-          <label key={m} className="mode-option flex items-center gap-1 px-3 py-1 rounded border transition cursor-pointer" style={{ borderColor: "var(--color-border)" }}>
-            <input type="radio" name="party-mode" value={m} checked={party_mode === m} onChange={() => set_party_mode(m)} className="sr-only" />
-            <span className="text-sm">{t(`${NS}.modes.${m}`)}</span>
-          </label>
-        ))}
-      </div>
+       {/* 2. Modos de generación */}
+       <section className="party-modes" aria-label={t(`${NS}.modes.label`)} role="radiogroup">
+         <div className="party-modes-grid">
+           {MODES.map(({ key, icon }) => {
+             const selected = party_mode === key;
+             return (
+               <label
+                 key={key}
+                 className={`party-mode-card ${selected ? "party-mode-card-selected" : ""}`}
+                 style={{
+                   borderColor: selected ? "var(--party-mode-card-selected-border)" : "var(--party-mode-card-border)",
+                 }}
+               >
+                 <input
+                   type="radio"
+                   name="party-mode"
+                   value={key}
+                   checked={selected}
+                   onChange={() => set_party_mode(key)}
+                   className="sr-only"
+                 />
+                 <div className="party-mode-icon flex items-center justify-center" style={{
+                   width: "var(--space-8)",
+                   height: "var(--space-8)",
+                   borderRadius: "var(--radius-lg)",
+                   background: selected ? "var(--color-primary)" : "var(--color-bg-hover)",
+                   color: selected ? "var(--color-bg)" : "var(--color-text)",
+                   border: "1px solid var(--color-border)",
+                   marginBottom: "var(--space-3)",
+                 }}>
+                   {icon}
+                 </div>
+                 <h3 className="party-mode-name font-medium">{t(`${NS}.modes.${key}`)}</h3>
+                 <p className="party-mode-desc text-xs text-muted leading-relaxed">{MODE_DESCRIPTIONS[key]}</p>
+               </label>
+             );
+           })}
+         </div>
+       </section>
 
-      {(party_mode === "by_class" || party_mode === "by_subclass") && (
-        <div className="mb-4 space-y-2">
-          <label className="block text-sm mb-1">{t(`${NS}.class_filter.label`)}</label>
-          <select 
-            value={party_class_key || ""} 
-            onChange={e => set_party_class_key(e.target.value || null)}
-            className="w-full"
-            style={{
-              background: "var(--color-bg-elevated)",
-              color: "var(--color-text)",
-              border: "1px solid var(--color-border)",
-              borderRadius: "var(--radius-md)",
-              padding: "var(--space-2) var(--space-3)",
-            }}
-          >
-            <option value="">{t(`${NS}.class_filter.select`)}</option>
-            {Object.keys(class_subclasses).map(key => (
-              <option key={key} value={key}>{key.charAt(0).toUpperCase() + key.slice(1)}</option>
-            ))}
-          </select>
-        </div>
-      )}
+       {/* Filtros de clase / subclase (solo modos correspondientes) */}
+       {(party_mode === "by_class" || party_mode === "by_subclass") && (
+         <section className="party-filters">
+           <div className="party-filter-group space-y-2">
+             <label className="block text-xs text-muted uppercase tracking-wider">{t(`${NS}.class_filter.label`)}</label>
+             <select 
+               value={party_class_key || ""} 
+               onChange={e => set_party_class_key(e.target.value || null)}
+               className="w-full"
+             >
+               <option value="">{t(`${NS}.class_filter.select`)}</option>
+               {Object.keys(class_subclasses).map(key => (
+                 <option key={key} value={key}>{key.charAt(0).toUpperCase() + key.slice(1)}</option>
+               ))}
+             </select>
+           </div>
+         </section>
+       )}
 
-      {(party_mode === "by_subclass") && party_class_key && (
-        <div className="mb-4 space-y-2">
-          <label className="block text-sm mb-1">{t(`${NS}.subclass_filter.label`)}</label>
-          <select 
-            value={party_subclass_keys.join(",")} 
-            onChange={e => set_party_subclass_keys(e.target.value.split(",").filter(Boolean))}
-            multiple
-            className="w-full"
-            style={{
-              background: "var(--color-bg-elevated)",
-              color: "var(--color-text)",
-              border: "1px solid var(--color-border)",
-              borderRadius: "var(--radius-md)",
-              padding: "var(--space-2) var(--space-3)",
-              minHeight: "80px",
-            }}
-          >
-            {subclasses_for_class.map(s => (
-              <option key={s.key} value={s.key}>{s.name}</option>
-            ))}
-          </select>
-          <p className="text-xs text-muted">{t(`${NS}.subclass_filter.help`)}</p>
-        </div>
-      )}
+       {(party_mode === "by_subclass") && party_class_key && (
+         <section className="party-filters">
+           <div className="party-filter-group space-y-2">
+             <label className="block text-xs text-muted uppercase tracking-wider">{t(`${NS}.subclass_filter.label`)}</label>
+             <select 
+               value={party_subclass_keys[0] || ""} 
+               onChange={e => set_party_subclass_keys(e.target.value ? [e.target.value] : [])}
+               className="w-full"
+             >
+               {subclasses_for_class.map(s => (
+                 <option key={s.key} value={s.key}>{s.name}</option>
+               ))}
+             </select>
+             {party_subclass_keys[0] && (
+               <span className="text-xs text-muted">Seleccionado: {subclasses_for_class.find(s => s.key === party_subclass_keys[0])?.name}</span>
+             )}
+           </div>
+         </section>
+       )}
 
-      <div className="flex-1 overflow-y-auto space-y-2">
-        {party.length === 0 ? (
-          <p className="text-center text-muted py-8">{t(`${NS}.empty`)}</p>
-        ) : (
-          <div>
-            {party.map((member, idx) => (
-              <PartyMemberCard
-                key={`${member.name}-${idx}`}
-                member={member}
-                idx={idx}
-                onLevelChange={handleLevelChange}
-                onReroll={rerollMember}
-                onEdit={open_editor}
-                onRemove={remove_party_member}
-                t={t}
-                NS={NS}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <EditorPanel />
-    </div>
-  );
+       {/* 3. Miembros del grupo */}
+       <section className="party-members flex-1 overflow-y-auto">
+         <div className="party-members-grid">
+           {party.length === 0 ? (
+             <div className="party-empty flex flex-col items-center justify-center py-12 text-center">
+               <div className="party-empty-icon flex items-center justify-center" style={{
+                 width: "var(--space-12)",
+                 height: "var(--space-12)",
+                 borderRadius: "var(--radius-lg)",
+                 background: "var(--color-bg-hover)",
+                 border: "2px dashed var(--color-border)",
+                 marginBottom: "var(--space-4)",
+               }}>
+                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ opacity: "0.5" }}>
+                   <circle cx="12" cy="12" r="10" /><path d="M12 2v20M2 12h20" />
+                 </svg>
+               </div>
+               <h3 className="party-empty-title font-medium">{t(`${NS}.empty_title`)}</h3>
+               <p className="party-empty-desc text-muted text-sm">{t(`${NS}.empty_desc`, { add: t(`${NS}.add_one`) })}</p>
+               <button
+                 type="button"
+                 className="btn-primary mt-4"
+                 onClick={async () => { await addSingleRandomMember(); }}
+                 disabled={maxReached}
+               >
+                 {t(`${NS}.add_one`)}
+               </button>
+             </div>
+           ) : (
+             party.map((member, idx) => (
+               <PartyMemberCard
+                 key={`${member.name}-${idx}`}
+                 member={member}
+                 idx={idx}
+                 party_mode={party_mode}
+                 isExpanded={editor.isOpen && editor.selectedIndex === idx}
+                 onReroll={rerollMember}
+                 onEdit={(i) => open_editor(i)}
+                 onRemove={remove_party_member}
+                 onClose={close_editor}
+                 t={t}
+                 NS={NS}
+               />
+             ))
+           )}
+         </div>
+       </section>
+     </div>
+   );
 }

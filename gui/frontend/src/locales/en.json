@@ -48,7 +48,8 @@
     "party_full": "Party full (10/10)",
     "empty_title": "Empty party",
     "empty_desc": "No characters yet. Press \"{add}\" to add one or generate a party.",
-    "attacks_title": "Attacks"
+    "attacks_title": "Attacks",
+    "edit_header": "Edit"
   },
   "encounter.enemies": {
     "title": "ENEMIES",
