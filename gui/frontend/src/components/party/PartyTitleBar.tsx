@@ -7,6 +7,7 @@ export function PartyTitleBar() {
   const { t } = useTranslation();
   const count = useEncounterStore((s) => s.party.length);
   const editing = useEncounterStore((s) => s.party_edit.active);
+  const canSave = useEncounterStore((s) => s.party_edit_can_save());
   const begin_party_edit = useEncounterStore((s) => s.begin_party_edit);
   const cancel_party_edit = useEncounterStore((s) => s.cancel_party_edit);
   const save_party_edit = useEncounterStore((s) => s.save_party_edit);
@@ -30,7 +31,7 @@ export function PartyTitleBar() {
             <button className="btn-secondary" onClick={cancel_party_edit}>
               {t("encounter.party.cancel")}
             </button>
-            <button className="btn-primary" onClick={save_party_edit}>
+            <button className="btn-primary" onClick={save_party_edit} disabled={!canSave}>
               {t("encounter.party.save_changes")}
             </button>
           </>

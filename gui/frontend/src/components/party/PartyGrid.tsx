@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useEncounterStore } from "../../store/encounterStore";
 import { CharacterCard } from "./CharacterCard";
+import { CharacterCardEdit } from "./CharacterCardEdit";
 import "./PartyGrid.css";
 
 export function PartyGrid() {
   const { t } = useTranslation();
   const party = useEncounterStore((s) => s.party);
+  const editing = useEncounterStore((s) => s.party_edit.active);
 
   // Estado vacío
   if (party.length === 0) {
@@ -23,11 +25,13 @@ export function PartyGrid() {
     );
   }
 
-  // Tarjetas con los miembros
+  // Tarjetas con los miembros (lectura o edición)
   return (
     <div className="party-grid">
       {party.map((member, idx) => (
-        <CharacterCard key={idx} member={member} />
+        <div key={idx}>
+          {editing ? <CharacterCardEdit member={member} index={idx} /> : <CharacterCard member={member} />}
+        </div>
       ))}
     </div>
   );

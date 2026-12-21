@@ -153,6 +153,7 @@ export interface EncounterState {
   remove_draft_member: (index: number) => void;
   add_draft_attack: (index: number) => void;
   remove_draft_attack: (index: number, attackIndex: number) => void;
+  validateDraftMember: (member: PartyMember) => boolean;
   
   // Actions - Enemies
   set_enemies: (enemies: EnemyRow[]) => void;
@@ -180,6 +181,7 @@ export interface EncounterState {
   difficulty_official: () => string;
   difficulty_simulated: () => string;
   can_simulate: () => boolean;
+  party_edit_can_save: () => boolean;
 }
 
 export type PartyMode = "random" | "diverse" | "by_class" | "by_subclass";
@@ -425,6 +427,15 @@ export const useEncounterStore = create<EncounterState>()(
       return { party_edit: { ...state.party_edit, draft: newDraft } };
     }),
     
+    // Validación del draft (Fase 7)
+    validateDraftMember: (member: PartyMember) => {
+      if (!member.name?.trim()) return false;
+      if (member.hp < 1 || member.hp > 999) return false;
+      if (member.ac < 1 || member.ac > 30) return false;
+      const abilities = Object.values(member.abilities);
+      return abilities.every((v) => v >= 1 && v <= 30 && Number.isInteger(v));
+    },
+    
     // Enemies actions
     set_enemies: (enemies) => set({ enemies }),
     add_enemy: (monster) => set({
@@ -489,6 +500,11 @@ export const useEncounterStore = create<EncounterState>()(
       return "Baja";
     },
     can_simulate: () => get().party.length > 0 && get().enemies.length > 0 && !get().sim_polling,
+    party_edit_can_save: () => {
+      const draft = get().party_edit.draft;
+      if (!draft) return false;
+      return draft.every((m) => get().validateDraftMember(m));
+    },
   })
 );
 
