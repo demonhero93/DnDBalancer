@@ -72,6 +72,27 @@ _WARLOCK_SKILLS = ("arcana", "deception", "history", "intimidation", "investigat
 _WIZARD_SKILLS = ("arcana", "history", "insight", "investigation", "medicine", "religion")
 _BARD_SKILLS = ("acrobatics", "athletics", "deception", "insight", "intimidation", "perception", "performance", "persuasion")
 
+# Rasgos de raza y trasfondo (SRD 2024 vía dnd5eapi.co; ?lang=es no los
+# traduce, se guardan en inglés). Se inyectan en cada plantilla para que
+# /api/party/generate los devuelva con source "race"/"background" sin red.
+_RACE_TRAITS: dict[str, tuple[str, ...]] = {
+    "Goliath": ("Giant Ancestry", "Large Form", "Powerful Build"),
+    "Humano": ("Resourceful", "Skillful", "Versatile"),
+    "Mediano": ("Brave", "Halfling Nimbleness", "Luck", "Naturally Stealthy"),
+    "Enano": ("Darkvision (120 ft.)", "Dwarven Resilience", "Dwarven Toughness", "Stonecunning"),
+    "Elfo": ("Darkvision (60 ft.)", "Elven Lineage", "Fey Ancestry", "Keen Senses", "Trance"),
+    "Dragonborn": ("Draconic Ancestry", "Darkvision (60 ft.)", "Draconic Flight"),
+    "Tiefling": ("Darkvision (60 ft.)", "Fiendish Legacy", "Otherworldly Presence"),
+    "Gnomo": ("Darkvision (60 ft.)", "Gnomish Cunning", "Gnomish Lineage"),
+}
+
+_BACKGROUND_TRAITS: dict[str, tuple[str, ...]] = {
+    "Soldado": ("Savage Attacker",),
+    "Criminal": ("Alert",),
+    "Acólito": ("Magic Initiate",),
+    "Sabio": ("Magic Initiate",),
+}
+
 
 # =============================================================================
 # HELPERS PARA CREAR PLANTILLAS BASE
@@ -995,6 +1016,15 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
         },
     },
 }
+
+
+# Fase 2: cada plantilla lleva sus rasgos de raza y trasfondo para que
+# generate/preview los devuelva sin llamadas a la API.
+for _class_data in PARTY_TEMPLATES_BY_CLASS.values():
+    for _template in [_class_data.get("base"), *(_class_data.get("subclasses") or {}).values()]:
+        if _template:
+            _template["race_traits"] = _RACE_TRAITS[_template["race"]]
+            _template["background_traits"] = _BACKGROUND_TRAITS[_template["background"]]
 
 
 # Lista plana para compatibilidad con --party (elige las bases de cada clase + genéricos)

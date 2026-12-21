@@ -207,3 +207,66 @@ def test_lanzador_con_hechizos_no_crashea(client: TestClient) -> None:
     assert m["class_key"] == "cleric"
     assert m["subclass_key"] == key
     assert all({"name", "damage", "ability", "range"} <= set(a) for a in m["attacks"])
+
+
+# ---------------------------------------------------------------- Fase 2: origen y diverso
+
+
+def test_race_background_traits(client: TestClient) -> None:
+    """generate devuelve race/background de la plantilla y traits con source."""
+    data = _generate(client, mode="random", size=1, seed=5)
+    m = data["members"][0]
+    assert m["race"], "race vacía"
+    assert m["background"], "background vacío"
+    sources = {t["source"] for t in m["traits"]}
+    assert "race" in sources
+    assert "background" in sources
+    assert sources & {"class", "subclass"}
+    assert all(t["name"] for t in m["traits"])
+
+
+def test_diverse_excluye_clase(client: TestClient) -> None:
+    data = _generate(client, mode="diverse", size=4, seed=3, exclude_class_keys=["fighter"])
+    assert "fighter" not in {m["class_key"] for m in data["members"]}
+
+
+def test_diverse_excluye_subclase_sin_excluir_clase(client: TestClient) -> None:
+    """'class:subclass' deja la clase elegible pero pareja esa subclase."""
+    from party_templates import PARTY_TEMPLATES_BY_CLASS
+
+    others = [c for c in PARTY_TEMPLATES_BY_CLASS if c != "fighter"]
+    data = _generate(
+        client,
+        mode="diverse",
+        size=1,
+        seed=3,
+        exclude_class_keys=[*others, "fighter:champion"],
+    )
+    m = data["members"][0]
+    assert m["class_key"] == "fighter"
+    assert m["subclass_key"] != "champion"
+
+
+def test_diverse_size4_clases_y_subclases_distintas(client: TestClient) -> None:
+    data = _generate(client, mode="diverse", size=4, seed=11)
+    class_keys = [m["class_key"] for m in data["members"]]
+    subclass_keys = [m["subclass_key"] for m in data["members"]]
+    assert len(set(class_keys)) == 4
+    assert all(class_keys)
+    assert len(set(subclass_keys)) == 4
+    assert all(subclass_keys)
+
+
+def test_diverse_repite_clase_con_subclases_distintas(client: TestClient) -> None:
+    """11 clases excluidas y size 4: se repite la libre con subclases nuevas."""
+    from party_templates import PARTY_TEMPLATES_BY_CLASS
+
+    others = [c for c in PARTY_TEMPLATES_BY_CLASS if c != "fighter"]
+    data = _generate(
+        client, mode="diverse", size=4, seed=13, exclude_class_keys=others
+    )
+    assert len(data["members"]) == 4
+    assert {m["class_key"] for m in data["members"]} == {"fighter"}
+    subclass_keys = [m["subclass_key"] for m in data["members"]]
+    assert len(set(subclass_keys)) == 4
+    assert all(subclass_keys)

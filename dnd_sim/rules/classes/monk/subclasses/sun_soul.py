@@ -209,6 +209,7 @@ class SunSoulFeatures(Trait):
     def _crear_radiant_sun_bolt(self, rng: Any) -> Any:
         """Crea un ataque de Radiant Sun Bolt."""
         from dnd_sim.model.attack import Attack
+        from dnd_sim.core.enums import AttackRange
         die_str = martial_arts_die(self.level)
         die_sides = int(die_str.split('d')[-1])
         # El bono de ataque = competencia + mod Des
@@ -218,7 +219,7 @@ class SunSoulFeatures(Trait):
             damage=f"1d{die_sides}",  # 1 dado de Artes Marciales
             ability="dex",
             damage_type="radiant",
-            range_type="ranged",
+            range_type=AttackRange.RANGED,
             properties={"spell_attack"},  # Marca ataque de hechizo
             proficient=True,
             spell_attack=True,
@@ -227,6 +228,7 @@ class SunSoulFeatures(Trait):
     def _crear_radiant_sun_bolt_bonus(self, rng: Any) -> Any:
         """Crea un ataque de Radiant Sun Bolt para la acción adicional (dos ataques)."""
         from dnd_sim.model.attack import Attack
+        from dnd_sim.core.enums import AttackRange
         die_str = martial_arts_die(self.level)
         die_sides = int(die_str.split('d')[-1])
         return Attack(
@@ -234,7 +236,7 @@ class SunSoulFeatures(Trait):
             damage=f"1d{die_sides}",
             ability="dex",
             damage_type="radiant",
-            range_type="ranged",
+            range_type=AttackRange.RANGED,
             properties={"spell_attack"},
             proficient=True,
             spell_attack=True,

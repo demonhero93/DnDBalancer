@@ -47,6 +47,32 @@ class PartyTrait(BaseModel):
     source: str  # "class", "subclass", "race", "background"
 
 
+def collect_traits(pj) -> list[PartyTrait]:
+    """Traits del PJ: clase/subclase del motor + raza/trasfondo de la plantilla."""
+    traits_list: list[PartyTrait] = []
+    seen_names: set[str] = set()
+
+    def _add(name: str, source: str) -> None:
+        if name and name not in seen_names:
+            seen_names.add(name)
+            traits_list.append(PartyTrait(name=name, source=source))
+
+    for trait in getattr(pj, "traits", []) or []:
+        if not hasattr(trait, "name") or not trait.name:
+            continue
+        # Los traits de subclase viven en paquetes *.subclasses.*; el resto
+        # de traits del motor son de clase (las reglas 2024 no aplican raza).
+        source = "subclass" if ".subclasses." in type(trait).__module__ else "class"
+        _add(trait.name, source)
+
+    for name in getattr(pj, "_race_traits", []) or []:
+        _add(name, "race")
+    for name in getattr(pj, "_background_traits", []) or []:
+        _add(name, "background")
+
+    return traits_list
+
+
 class PartyMemberOutput(BaseModel):
     name: str
     class_key: str
@@ -58,8 +84,8 @@ class PartyMemberOutput(BaseModel):
     abilities: dict
     attacks: list[dict]
     class_applied: bool = False
-    race: str = ""  # Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
-    background: str = ""  # Campo vacío por ahora
+    race: str = ""  # Raza del template (Fase 2)
+    background: str = ""  # Trasfondo del template (Fase 2)
     traits: list[PartyTrait] = Field(default_factory=list)  # Rasgos con su source
 
 
@@ -104,8 +130,8 @@ class PreviewMemberOutput(BaseModel):
     save_proficiencies: list[str]
     spellcasting: SpellcastingInfo | None = None
     level_warning: dict | None = None
-    race: str = ""  # Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
-    background: str = ""  # Campo vacío por ahora
+    race: str = ""  # Raza del template (Fase 2)
+    background: str = ""  # Trasfondo del template (Fase 2)
     traits: list[PartyTrait] = Field(default_factory=list)  # Rasgos con su source
 
 
@@ -192,29 +218,6 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
     
     # Agregar exclusions de la solicitud (si los hay)
     all_exclude_keys = list(set(request.exclude_class_keys + generated_exclude_keys))
-
-    def get_traits_with_source(pj) -> list[PartyTrait]:
-        """Extrae los traits de un PJ con su source calculado por nivel."""
-        traits_list = []
-        seen_names = set()
-        
-        for trait in getattr(pj, "traits", []) or []:
-            if not hasattr(trait, 'name') or not trait.name:
-                continue
-            if trait.name in seen_names:
-                continue
-            seen_names.add(trait.name)
-            
-            # Calcular el source del trait basado en su tipo
-            source = "class"  # Por defecto: características de clase
-            
-            subclass_key = getattr(pj, "_subclass_key", "")
-            if subclass_key:
-                source = "subclass"  # Priorizar subclase cuando hay una elegida
-            
-            traits_list.append(PartyTrait(name=trait.name, source=source))
-        
-        return traits_list
 
     members_out = []
     for pj in party:
@@ -310,9 +313,9 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
             save_proficiencies=sorted(pj.save_proficiencies),
             spellcasting=spellcasting_info,
             level_warning=level_warning,
-            race="",  # Se rellenará vía API D&D 2024 (Fase 7)
-            background="",  # Se rellenará vía API D&D 2024 (Fase 7)
-            traits=get_traits_with_source(pj),
+            race=getattr(pj, "_race", ""),  # De la plantilla (Fase 2)
+            background=getattr(pj, "_background", ""),  # De la plantilla (Fase 2)
+            traits=collect_traits(pj),
         ))
 
     return PartyPreviewResponse(
@@ -387,27 +390,6 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
     from ..engine_adapter import Attack
     from dnd_sim.rules.traits import Trait
 
-    def get_traits_with_source(pj) -> list[PartyTrait]:
-        """Extrae los traits de un PJ con su source calculado por nivel."""
-        traits_list = []
-        seen_names = set()
-        
-        subclass_key = getattr(pj, "_subclass_key", "")
-        
-        for trait in getattr(pj, "traits", []) or []:
-            if not hasattr(trait, 'name') or not trait.name:
-                continue
-            if trait.name in seen_names:
-                continue
-            seen_names.add(trait.name)
-            
-            # Priorizar subclass como source cuando hay una subclase elegida
-            source = "subclass" if subclass_key else "class"
-            
-            traits_list.append(PartyTrait(name=trait.name, source=source))
-        
-        return traits_list
-
     members_out = [
         PartyMemberOutput(
             name=pj.name,
@@ -436,9 +418,9 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
                 if isinstance(a, Attack)
             ],
             class_applied=True,
-            race="",  # Se rellenará vía API D&D 2024 (Fase 7)
-            background="",  # Se rellenará vía API D&D 2024 (Fase 7)
-            traits=get_traits_with_source(pj),
+            race=getattr(pj, "_race", ""),  # De la plantilla (Fase 2)
+            background=getattr(pj, "_background", ""),  # De la plantilla (Fase 2)
+            traits=collect_traits(pj),
         )
         for pj in party
     ]

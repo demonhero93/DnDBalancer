@@ -102,7 +102,7 @@ def test_radiant_sun_bolt_ataque_hechizo_a_distancia() -> None:
     assert len(ataques_sun_bolt) == 1
     ataque = ataques_sun_bolt[0]
     assert ataque.spell_attack is True
-    assert str(ataque.range_type) == "ranged"
+    assert ataque.range_type.value == "ranged"
     assert ataque.ability == "dex"
     assert str(ataque.damage_type) == "DamageType.RADIANT"
     assert ataque.proficient is True

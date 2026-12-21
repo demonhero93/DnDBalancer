@@ -151,6 +151,12 @@ def build_pj(
     if template_data.get("spell_list"):
         pj._spell_list_key = template_data["spell_list"]
 
+    # Origen para la ficha (Fase 2): salen de la plantilla, no afectan al motor.
+    pj._race = str(template_data.get("race") or "")
+    pj._background = str(template_data.get("background") or "")
+    pj._race_traits = list(template_data.get("race_traits") or ())
+    pj._background_traits = list(template_data.get("background_traits") or ())
+
     if reckless_p is not None:
         from dnd_sim.rules.classes.barbarian.features import BarbarianFeatures
 
@@ -193,58 +199,75 @@ def select_templates(
         return rng.sample(PARTY_TEMPLATES_RANDOM, size)
 
     if mode == "diverse":
-        # Parsear exclude_class_keys para saber qué clases/subclases excluir
-        # Formato: "class_key" o "class_key:subclass_key"
-        excluded_classes = set()
+        # exclude_class_keys (5.2): "class_key" excluye la clase entera;
+        # "class_key:subclass_key" excluye solo esa subclase — la clase se
+        # puede repetir cuando no quedan clases libres.
+        excluded_classes: set[str] = set()
         excluded_subclasses_by_class: dict[str, set[str]] = {}
-        
+
         for ex in exclude_class_keys:
             if ":" in ex:
-                parts = ex.split(":", 1)
-                ck, sk = parts[0].lower(), parts[1].lower()
-                excluded_classes.add(ck)
-                excluded_subclasses_by_class.setdefault(ck, set()).add(sk)
+                ck, sk = ex.split(":", 1)
+                excluded_subclasses_by_class.setdefault(ck.lower(), set()).add(sk.lower())
             else:
                 excluded_classes.add(ex.lower())
-        
+
         # Obtener clases con plantillas disponibles
         classes_with_templates = [
             c for c, d in PARTY_TEMPLATES_BY_CLASS.items() if d["base"] or d["subclasses"]
         ]
-        
-        # Filtrar clases excluidas
+
+        def _options(cls: str) -> list[dict]:
+            data = PARTY_TEMPLATES_BY_CLASS[cls]
+            opts: list[dict] = []
+            if data["base"]:
+                opts.append(data["base"])
+            opts.extend(data["subclasses"].values())
+            return opts
+
+        # Diverso exige subclase concreta: las bases sin subclass_name
+        # (ranger, sorcerer, wizard, warlock, bard) no cuentan como subclase.
+        def _subclass_options(cls: str) -> list[dict]:
+            named = [o for o in _options(cls) if o.get("subclass_name")]
+            return named or _options(cls)
+
         available_classes = [c for c in classes_with_templates if c not in excluded_classes]
-        
-        if not 1 <= size <= len(available_classes):
-            raise ValueError(
-                f"Grupo diverso: entre 1 y {len(available_classes)} personajes (clases disponibles: {', '.join(available_classes)})"
-            )
-        
-        # Estrategia: elegir clases distintas, y dentro de cada clase, elegir subclase distinta
-        chosen_classes = rng.sample(available_classes, size)
-        templates = []
-        
+        if not available_classes:
+            # Todas las clases están en el grupo: se repiten (5.2).
+            available_classes = list(classes_with_templates)
+
+        if size <= len(available_classes):
+            chosen_classes = rng.sample(available_classes, size)
+        else:
+            # Menos clases libres que PJ: se agotan las libres y el resto
+            # repite clase libre con subclase que aún no esté en el grupo.
+            chosen_classes = list(available_classes)
+            rng.shuffle(chosen_classes)
+            while len(chosen_classes) < size:
+                chosen_classes.append(rng.choice(available_classes))
+
+        templates: list[dict] = []
+        picked_subclasses: set[str] = set()
         for cls in chosen_classes:
-            class_data = PARTY_TEMPLATES_BY_CLASS[cls]
-            options = []
-            
-            if class_data["base"]:
-                options.append(class_data["base"])
-            options.extend(class_data["subclasses"].values())
-            
-            # Filtrar subclases excluidas de esta clase
             excluded_subs = excluded_subclasses_by_class.get(cls, set())
+            options = _subclass_options(cls)
             valid_options = [
-                opt for opt in options 
-                if opt.get("subclass_name", "") not in excluded_subs
+                o for o in options
+                if o.get("subclass_name", "") not in excluded_subs
+                and o.get("subclass_name", "") not in picked_subclasses
             ]
-            
             if not valid_options:
-                # Si no hay opciones válidas, usar todas las opciones
+                # Sin opciones libres: se relajan las exclusiones (último recurso).
+                valid_options = [
+                    o for o in options if o.get("subclass_name", "") not in picked_subclasses
+                ]
+            if not valid_options:
                 valid_options = options
-            
-            templates.append(rng.choice(valid_options))
-        
+
+            chosen = rng.choice(valid_options)
+            picked_subclasses.add(chosen.get("subclass_name", ""))
+            templates.append(chosen)
+
         return templates
 
     if mode == "by_class":
