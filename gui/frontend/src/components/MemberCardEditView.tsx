@@ -1,6 +1,7 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { PartyMember } from "../store/encounterStore";
+import { useVerification } from "../hooks/useVerification";
 
 interface MemberCardEditViewProps {
   member: PartyMember;
@@ -18,6 +19,7 @@ export function MemberCardEditView({
   onCancel,
 }: MemberCardEditViewProps) {
   const { t } = useTranslation();
+  const { verifyRace, verifyBackground, verifying } = useVerification();
   
   // Estado local de edición
   const [draft, setDraft] = useState<Partial<PartyMember>>({
@@ -28,11 +30,24 @@ export function MemberCardEditView({
     ac: member.ac,
     abilities: { ...member.abilities },
     attacks: [...member.attacks],
+    race_verified: member.race_verified ?? null,
+    background_verified: member.background_verified ?? null,
   });
   
   // Estado de validación
   const [errors, setErrors] = useState<Record<string, string>>({});
   
+  // Estado de verificación visual
+  const [raceVerification, setRaceVerification] = useState<{
+    status: "pending" | "valid" | "invalid";
+    message?: string;
+  }>({ status: "valid" });
+  
+  const [backgroundVerification, setBackgroundVerification] = useState<{
+    status: "pending" | "valid" | "invalid";
+    message?: string;
+  }>({ status: "valid" });
+
   const abilityLabels: Record<string, string> = {
     str: t("encounter.party.stats.str"),
     dex: t("encounter.party.stats.dex"),
@@ -75,6 +90,68 @@ export function MemberCardEditView({
   }, [validateField]);
 
   const isFormValid = Object.values(errors).every(e => !e);
+
+  // Verificar raza en tiempo real (con debounce)
+  useEffect(() => {
+    const raceValue = draft.race?.trim();
+    if (!raceValue) {
+      setRaceVerification({ status: "valid" });
+      return;
+    }
+
+    const controller = new AbortController();
+    
+    const verify = async () => {
+      setRaceVerification({ status: "pending" });
+      const result = await verifyRace(raceValue);
+      if (!controller.signal.aborted) {
+        setRaceVerification({
+          status: result.found ? "valid" : "invalid",
+          message: result.error,
+        });
+        setDraft(prev => ({ ...prev, race_verified: result.found }));
+      }
+    };
+
+    // Debounce de 500ms
+    const timeout = setTimeout(verify, 500);
+    
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [draft.race, verifyRace]);
+
+  // Verificar trasfondo en tiempo real (con debounce)
+  useEffect(() => {
+    const bgValue = draft.background?.trim();
+    if (!bgValue) {
+      setBackgroundVerification({ status: "valid" });
+      return;
+    }
+
+    const controller = new AbortController();
+    
+    const verify = async () => {
+      setBackgroundVerification({ status: "pending" });
+      const result = await verifyBackground(bgValue);
+      if (!controller.signal.aborted) {
+        setBackgroundVerification({
+          status: result.found ? "valid" : "invalid",
+          message: result.error,
+        });
+        setDraft(prev => ({ ...prev, background_verified: result.found }));
+      }
+    };
+
+    // Debounce de 500ms
+    const timeout = setTimeout(verify, 500);
+    
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [draft.background, verifyBackground]);
 
   // Manejar ataque
   const handleAttackChange = (index: number, field: string, value: any) => {
@@ -161,26 +238,29 @@ export function MemberCardEditView({
                 value={draft.race || ""}
                 onChange={e => {
                   handleUpdate("race", e.target.value);
-                  // TODO: Fase 7 - Verificar si la raza existe en la API D&D 2024
-                  // Si no existe, establecer race_verified = false
                 }}
                 className={`px-1.5 py-0.5 rounded border text-xs focus:outline-none ${
-                  errors.race ? "border-red-500" : "border-border"
+                  errors.race ? "border-red-500" : raceVerification.status === "valid" ? "border-green-500" : "border-border"
                 }`}
                 aria-label={t("encounter.party.edit.race")}
                 placeholder={t("encounter.party.edit.race_placeholder")}
               />
+              {verifying && raceVerification.status === "pending" && (
+                <span className="text-xs text-muted" aria-label="Verificando...">...</span>
+              )}
+              {raceVerification.status === "valid" && !verifying && draft.race && (
+                <span className="text-xs text-green-500" aria-label="Verificado">✓</span>
+              )}
               {errors.race && (
                 <span className="text-xs text-red-500" aria-label={t("encounter.party.errors.race_not_found")}>
                   {errors.race}
                 </span>
               )}
-              {/* TODO: Fase 7 - Badge de verificación */}
-              {/* {draft.race_verified === true && (
-                <span className="text-xs text-green-500" title="Raza verificada">
-                  ✓
+              {!errors.race && raceVerification.status === "invalid" && (
+                <span className="text-xs text-red-500" aria-label={t("encounter.party.errors.race_not_found")}>
+                  {raceVerification.message}
                 </span>
-              )} */}
+              )}
             </div>
             <div className="flex items-center gap-2">
               <span className="whitespace-nowrap">{t("encounter.party.stats.background")}:</span>
@@ -189,26 +269,29 @@ export function MemberCardEditView({
                 value={draft.background || ""}
                 onChange={e => {
                   handleUpdate("background", e.target.value);
-                  // TODO: Fase 7 - Verificar si el trasfondo existe en la API D&D 2024
-                  // Si no existe, establecer background_verified = false
                 }}
                 className={`px-1.5 py-0.5 rounded border text-xs focus:outline-none ${
-                  errors.background ? "border-red-500" : "border-border"
+                  errors.background ? "border-red-500" : backgroundVerification.status === "valid" ? "border-green-500" : "border-border"
                 }`}
                 aria-label={t("encounter.party.edit.background")}
                 placeholder={t("encounter.party.edit.background_placeholder")}
               />
+              {verifying && backgroundVerification.status === "pending" && (
+                <span className="text-xs text-muted" aria-label="Verificando...">...</span>
+              )}
+              {backgroundVerification.status === "valid" && !verifying && draft.background && (
+                <span className="text-xs text-green-500" aria-label="Verificado">✓</span>
+              )}
               {errors.background && (
                 <span className="text-xs text-red-500" aria-label={t("encounter.party.errors.background_not_found")}>
                   {errors.background}
                 </span>
               )}
-              {/* TODO: Fase 7 - Badge de verificación */}
-              {/* {draft.background_verified === true && (
-                <span className="text-xs text-green-500" title="Trasfondo verificado">
-                  ✓
+              {!errors.background && backgroundVerification.status === "invalid" && (
+                <span className="text-xs text-red-500" aria-label={t("encounter.party.errors.background_not_found")}>
+                  {backgroundVerification.message}
                 </span>
-              )} */}
+              )}
             </div>
           </div>
         </div>
