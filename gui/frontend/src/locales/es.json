@@ -200,7 +200,9 @@
     "level_warning_error": "Error: {{subclass}} requiere nivel >= {{min}}",
     "level_warning_info": "Nivel {{level}} puede añadir nuevos rasgos",
     "reset_confirm": "¿Restablecer todos los cambios?",
-    "close_editor": "Cerrar editor"
+    "close_editor": "Cerrar editor",
+    "confirm_replace_title": "¿Reemplazar grupo?",
+    "confirm_replace_message": "Esto reemplazará los personajes actuales. ¿Continuar?"
   },
   "results": {
     "title": "Resultados - {{n}} combates - semilla {{seed}}",

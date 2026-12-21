@@ -4,6 +4,7 @@ import { useEncounterStore } from "../store/encounterStore";
 import { PartyHeader } from "./PartyHeader";
 import { MemberCardView } from "./MemberCardView";
 import { BatchEditModal } from "./BatchEditModal";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const NS = "encounter.party";
 
@@ -29,6 +30,7 @@ export function PartyZone() {
 
   const [error, setError] = useState<string | null>(null);
   const [showBatchEdit, setShowBatchEdit] = useState(false);
+  const [showConfirmGenerate, setShowConfirmGenerate] = useState(false);
   const [class_subclasses, set_class_subclasses] = useState<Array<{ key: string; name: string; subclasses: { key: string; name: string }[] }>>([]);
 
   // El seed viene de los parámetros de simulación (los modos aleatorios lo usan)
@@ -57,17 +59,20 @@ export function PartyZone() {
 
   async function generateParty() {
     setError(null);
+    // Si hay PJ existentes, mostrar confirmación
+    if (party.length > 0) {
+      setShowConfirmGenerate(true);
+      return;
+    }
+    await doGenerateParty();
+  }
+
+  async function doGenerateParty() {
     set_party_generating(true);
     try {
-      const body: Record<string, unknown> = {
-        mode: party_mode,
-        seed,
-        reckless_p: sim_params.reckless_p,
-        charge_p: sim_params.charge_p,
-        class_key: party_class_key,
-        subclass_keys: party_subclass_keys,
-      };
+      const body: Record<string, unknown> = {};
       if (party_mode === "manual") {
+        body.mode = "manual";
         body.members = party.map((m) => ({
           class_key: m.class_key,
           subclass_key: m.subclass_key,
@@ -75,8 +80,17 @@ export function PartyZone() {
           overrides: {},
         }));
       } else {
+        body.mode = "diverse";
         body.size = 4;
+        // Para "diverse" con subclase única también
+        body.exclude_class_keys = [];
       }
+      body.seed = seed;
+      body.reckless_p = sim_params.reckless_p;
+      body.charge_p = sim_params.charge_p;
+      body.class_key = party_class_key;
+      body.subclass_keys = party_subclass_keys;
+      
       const res = await fetch("/api/party/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -111,6 +125,34 @@ export function PartyZone() {
     setError(null);
     try {
       const isEditActive = party_edit.active;
+      
+      // Calcular exclusiones dinámicas según el modo
+      let excludeClassKeys: string[] = [];
+      
+      if (isEditActive) {
+        // En modo edición, usar las exclusiones guardadas
+        excludeClassKeys = party_edit.exclude_class_keys;
+      } else if (party_mode === "random") {
+        // Modo Aleatorio: excluir clases que ya estén en el grupo
+        const classesInGroup = new Set<string>();
+        party.forEach(m => classesInGroup.add(m.class_key));
+        excludeClassKeys = Array.from(classesInGroup);
+      } else if (party_mode === "diverse") {
+        // Modo Diverso: excluir clases del grupo
+        const classesInGroup = new Set<string>();
+        party.forEach(m => classesInGroup.add(m.class_key));
+        excludeClassKeys = Array.from(classesInGroup);
+      } else if (party_mode === "by_class" && party_class_key) {
+        // Modo Por clase: excluir subclases de la clase elegida
+        const subclassesInGroup = new Set<string>();
+        party.forEach(m => {
+          if (m.subclass_key) {
+            subclassesInGroup.add(`${m.class_key}:${m.subclass_key}`);
+          }
+        });
+        excludeClassKeys = Array.from(subclassesInGroup);
+      }
+      
       const body = {
         mode: isEditActive ? "diverse" : party_mode,
         size: 1,
@@ -119,7 +161,7 @@ export function PartyZone() {
         charge_p: sim_params.charge_p,
         class_key: party_class_key,
         subclass_keys: party_subclass_keys,
-        exclude_class_keys: isEditActive ? party_edit.exclude_class_keys : [],
+        exclude_class_keys: excludeClassKeys,
       };
       const res = await fetch("/api/party/generate", {
         method: "POST",
@@ -416,6 +458,18 @@ export function PartyZone() {
           )}
         </div>
       </section>
+      
+      {/* Diálogo de confirmación para reemplazar grupo */}
+      <ConfirmDialog
+        title={t("encounter.party.confirm_replace_title")}
+        message={t("encounter.party.confirm_replace_message")}
+        isOpen={showConfirmGenerate}
+        onConfirm={async () => {
+          setShowConfirmGenerate(false);
+          await doGenerateParty();
+        }}
+        onCancel={() => setShowConfirmGenerate(false)}
+      />
     </div>
   );
 }

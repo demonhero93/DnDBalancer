@@ -195,7 +195,9 @@
     "level_warning_error": "Error: {{subclass}} requires level >= {{min}}",
     "level_warning_info": "Level {{level}} may add new features",
     "reset_confirm": "Reset all changes?",
-    "close_editor": "Close editor"
+    "close_editor": "Close editor",
+    "confirm_replace_title": "Replace party?",
+    "confirm_replace_message": "This will replace the current party members. Continue?"
   },
   "results": {
     "title": "Results - {{n}} combats - seed {{seed}}",
