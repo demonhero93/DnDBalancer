@@ -7,9 +7,12 @@ interface PartyHeaderProps {
   maxCount: number;
   partyMode: PartyMode;
   seed: number;
+  isEditing: boolean;
   onModeChange: (mode: PartyMode) => void;
   onBatchEdit: () => void;
   onGenerateGroup: () => void;
+  onCancelEdit: () => void;
+  onSaveChanges: () => void;
 }
 
 const MODES: { key: PartyMode; label: string }[] = [
@@ -25,9 +28,12 @@ export function PartyHeader({
   maxCount, 
   partyMode, 
   seed,
+  isEditing,
   onModeChange,
   onBatchEdit,
   onGenerateGroup,
+  onCancelEdit,
+  onSaveChanges,
 }: PartyHeaderProps) {
   const { t } = useTranslation();
   const [showSubmenu, setShowSubmenu] = useState(false);
@@ -40,18 +46,44 @@ export function PartyHeader({
           <h2 id="party-title" className="text-2xl font-display">
             {t("encounter.party.title")}
           </h2>
+          {isEditing && (
+            <span className="text-sm text-muted" style={{ color: "var(--color-text-muted)" }}>
+              {t("encounter.party.edit_active")}
+            </span>
+          )}
           <span className="text-lg text-muted" style={{ color: "var(--color-text-muted)" }}>
             ({currentCount}/{maxCount})
           </span>
         </div>
-        <button
-          type="button"
-          className="btn-primary px-4 py-2 rounded text-sm font-medium"
-          onClick={onBatchEdit}
-          title={t("encounter.party.edit")}
-        >
-          {t("encounter.party.edit")}
-        </button>
+        {isEditing ? (
+          <>
+            <button
+              type="button"
+              className="btn-secondary px-4 py-2 rounded text-sm font-medium"
+              onClick={onCancelEdit}
+              title={t("encounter.party.cancel")}
+            >
+              {t("encounter.party.cancel")}
+            </button>
+            <button
+              type="button"
+              className="btn-primary px-4 py-2 rounded text-sm font-medium"
+              onClick={onSaveChanges}
+              title={t("encounter.party.save_changes")}
+            >
+              {t("encounter.party.save_changes")}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="btn-primary px-4 py-2 rounded text-sm font-medium"
+            onClick={onBatchEdit}
+            title={t("encounter.party.edit")}
+          >
+            {t("encounter.party.edit")}
+          </button>
+        )}
       </div>
 
       {/* Segunda fila: Modos y generación */}

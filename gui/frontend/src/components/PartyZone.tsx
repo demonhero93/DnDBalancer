@@ -30,6 +30,8 @@ export function PartyZone() {
     remove_party_member,
     open_editor,
     sim_params,
+    begin_party_edit,
+    finish_party_edit,
   } = useEncounterStore();
 
   const [error, setError] = useState<string | null>(null);
@@ -157,10 +159,13 @@ export function PartyZone() {
         maxCount={10}
         partyMode={party_mode}
         seed={seed}
+        isEditing={party_edit.active}
         onModeChange={set_party_mode}
         onBatchEdit={() => setShowBatchEdit(true)}
         onGenerateGroup={generateParty}
-      />
+        onCancelEdit={() => begin_party_edit()}
+        onSaveChanges={() => finish_party_edit()}
+        />
 
       {/* Modal de edición por lotes */}
       <BatchEditModal
