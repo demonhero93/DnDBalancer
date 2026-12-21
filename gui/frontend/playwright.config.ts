@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'cmd /c .venv\\Scripts\\python.exe -m gui.backend.main --dev --port 8765',
+    command: 'cmd /c .venv\\Scripts\\python.exe -m gui.backend.main start --dev --port 8765 --no-browser',
     url: 'http://127.0.0.1:8765',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
