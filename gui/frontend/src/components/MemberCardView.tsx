@@ -33,27 +33,27 @@ export function MemberCardView({
   const { t } = useTranslation();
   // En modo edición, los botones están deshabilitados (se muestran pero no funcionan)
   const canEdit = isManual && !isEditing;
-  const abilityLabels: Record<string, string> = {
-    str: t("encounter.party.stats.str"),
-    dex: t("encounter.party.stats.dex"),
-    con: t("encounter.party.stats.con"),
-    int: t("encounter.party.stats.int"),
-    wis: t("encounter.party.stats.wis"),
-    cha: t("encounter.party.stats.cha"),
-  };
+  
+  // Formatear raza y trasfondo, mostrar "—" si están vacíos
+  const raceDisplay = member.race && member.race.trim() ? member.race : "—";
+  const backgroundDisplay = member.background && member.background.trim() ? member.background : "—";
+  const hasRace = member.race && member.race.trim();
+  const hasBackground = member.background && member.background.trim();
 
   return (
     <article
       className="party-card"
       style={{
         borderColor: "var(--color-border)",
+        borderRadius: "var(--radius-lg)",
+        padding: "var(--space-3)",
       }}
     >
-      {/* Header: siempre visible */}
-      <div className="party-card-head flex items-center gap-3 p-3">
+      {/* Header: nombre + badge de nivel */}
+      <div className="party-card-head flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
-            <span className="party-card-name font-medium leading-tight">
+            <span className="party-card-name font-medium leading-tight break-words">
               {member.name}
             </span>
             <span
@@ -62,33 +62,37 @@ export function MemberCardView({
                 background: "var(--party-badge-bg)",
                 color: "var(--color-primary)",
                 border: "1px solid var(--color-primary)",
+                padding: "0.25rem 0.5rem",
+                fontSize: "0.75rem",
               }}
             >
               Nv.{member.level}
             </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-muted mt-1">
-            <span>
-              <span className="font-medium">
-                {member.class_key.charAt(0).toUpperCase() + member.class_key.slice(1)}
-              </span>
-              {member.subclass_key && (
-                <>
-                  <span>/</span>
-                  <span>
-                    {member.subclass_key.charAt(0).toUpperCase() + member.subclass_key.slice(1)}
-                  </span>
-                </>
-              )}
+          {/* Línea 2: Clase / Subclase */}
+          <div className="text-xs text-muted mt-1 leading-none">
+            <span className="font-medium">
+              {member.class_key.charAt(0).toUpperCase() + member.class_key.slice(1)}
             </span>
-            <span className="party-card-divider" aria-hidden="true">
-              •
-            </span>
-            <span className="tabular-nums">HP {member.hp}/{member.max_hp}</span>
-            <span className="party-card-divider" aria-hidden="true">
-              •
-            </span>
-            <span className="tabular-nums">CA {member.ac}</span>
+            {member.subclass_key && (
+              <>
+                <span>/</span>
+                <span>
+                  {member.subclass_key.charAt(0).toUpperCase() + member.subclass_key.slice(1)}
+                </span>
+              </>
+            )}
+          </div>
+          {/* Línea 3: Raza · Trasfondo */}
+          <div className="text-xs text-muted mt-1 leading-none">
+            {hasRace && hasBackground && (
+              <>
+                {raceDisplay} • {backgroundDisplay}
+              </>
+            )}
+            {(!hasRace && hasBackground) && <span>{backgroundDisplay}</span>}
+            {(hasRace && !hasBackground) && <span>{raceDisplay}</span>}
+            {!hasRace && !hasBackground && <span>— · —</span>}
           </div>
         </div>
         <div className="party-card-actions flex items-center gap-1">
@@ -123,29 +127,31 @@ export function MemberCardView({
         </div>
       </div>
 
-      {/* Stats compact */}
+      {/* Stats compact - HP, CA, ATAQUES */}
       <div className="party-card-stats grid grid-cols-3 gap-2 p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
-        <div>
+        {/* HP box */}
+        <div className="flex flex-col items-center">
           <p className="text-xs text-muted">PV</p>
-          <p className="font-mono text-sm">{member.hp}/{member.max_hp}</p>
+          <p className="font-mono text-sm tabular-nums">{member.hp}/{member.max_hp}</p>
         </div>
-        <div>
+        {/* CA box */}
+        <div className="flex flex-col items-center">
           <p className="text-xs text-muted">CA</p>
-          <p className="font-mono text-sm">{member.ac}</p>
+          <p className="font-mono text-sm tabular-nums">{member.ac}</p>
         </div>
-        <div>
+        {/* Ataques count */}
+        <div className="flex flex-col items-center">
           <p className="text-xs text-muted">{t("encounter.party.attacks_title")}</p>
-          <p className="text-sm">{member.attacks.length}</p>
+          <p className="font-mono text-sm tabular-nums">{member.attacks.length}</p>
         </div>
       </div>
 
-      {/* Habilidades compactas */}
+      {/* Stats line: FUE DES CON INT SAB CAR */}
       <div className="party-card-abilities flex gap-2 p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
         {["str", "dex", "con", "int", "wis", "cha"].map((ab) => (
-          <span key={ab} className="text-center">
-            <span className="text-xs text-muted">{abilityLabels[ab]}</span>
-            <br />
-            <span className="font-mono text-sm tabular-nums">{member.abilities[ab]}</span>
+          <span key={ab} className="text-center flex-1">
+            <span className="text-xs text-muted block">{t("encounter.party.stats." + ab).toUpperCase()}</span>
+            <span className="font-mono text-sm tabular-nums block">{member.abilities[ab]}</span>
           </span>
         ))}
       </div>
@@ -162,6 +168,35 @@ export function MemberCardView({
             {member.attacks.length > 2 && (
               <span className="text-xs text-muted">
                 +{member.attacks.length - 2} más
+              </span>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">—</p>
+        )}
+      </div>
+
+      {/* Rasgos (traits) */}
+      <div className="party-card-traits p-3 border-t" style={{ borderColor: "var(--color-border)" }}>
+        {/* Etiqueta sección */}
+        <p className="text-xs text-muted uppercase tracking-wider mb-2">
+          {t("encounter.party.cards.traits.title")}
+        </p>
+        {/* Chips de rasgos */}
+        {member.traits && member.traits.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {member.traits.slice(0, 3).map((trait, i) => (
+              <span
+                key={i}
+                className="text-xs bg-bg-hover px-2 py-0.5 rounded"
+                style={{ background: "var(--color-bg-hover)" }}
+              >
+                {trait.name}
+              </span>
+            ))}
+            {member.traits.length > 3 && (
+              <span className="text-xs text-muted">
+                +{member.traits.length - 3} más
               </span>
             )}
           </div>
