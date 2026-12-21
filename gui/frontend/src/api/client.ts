@@ -144,6 +144,7 @@ export interface PartyGenerateRequest {
   seed: number;
   reckless_p: number;
   charge_p: number;
+  exclude_class_keys?: string[];  // Claves de clases/subclases a excluir (formato "class:subclass" o "class")
 }
 export interface PartyTrait {
   name: string;

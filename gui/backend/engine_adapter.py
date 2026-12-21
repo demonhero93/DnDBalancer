@@ -173,10 +173,14 @@ def select_templates(
     subclass_keys: list[str],
     members: list[dict],
     rng: random.Random,
+    exclude_class_keys: list[str] = [],  # Claves de clases/subclases a excluir
 ) -> list[dict]:
     """
     Réplica de la selección de party_builders.
     Devuelve lista de plantillas (dicts con class_name/subclass_name).
+    
+    exclude_class_keys: lista de "class_key: subclass_key" o solo "class_key" 
+    para evitar que se eligan plantillas específicas.
     """
     if mode == "manual":
         return []
@@ -189,22 +193,58 @@ def select_templates(
         return rng.sample(PARTY_TEMPLATES_RANDOM, size)
 
     if mode == "diverse":
+        # Parsear exclude_class_keys para saber qué clases/subclases excluir
+        # Formato: "class_key" o "class_key:subclass_key"
+        excluded_classes = set()
+        excluded_subclasses_by_class: dict[str, set[str]] = {}
+        
+        for ex in exclude_class_keys:
+            if ":" in ex:
+                parts = ex.split(":", 1)
+                ck, sk = parts[0].lower(), parts[1].lower()
+                excluded_classes.add(ck)
+                excluded_subclasses_by_class.setdefault(ck, set()).add(sk)
+            else:
+                excluded_classes.add(ex.lower())
+        
+        # Obtener clases con plantillas disponibles
         classes_with_templates = [
             c for c, d in PARTY_TEMPLATES_BY_CLASS.items() if d["base"] or d["subclasses"]
         ]
-        if not 1 <= size <= len(classes_with_templates):
+        
+        # Filtrar clases excluidas
+        available_classes = [c for c in classes_with_templates if c not in excluded_classes]
+        
+        if not 1 <= size <= len(available_classes):
             raise ValueError(
-                f"Grupo diverso: entre 1 y {len(classes_with_templates)} personajes (clases disponibles: {', '.join(classes_with_templates)})"  # noqa: E501
+                f"Grupo diverso: entre 1 y {len(available_classes)} personajes (clases disponibles: {', '.join(available_classes)})"
             )
-        chosen_classes = rng.sample(classes_with_templates, size)
+        
+        # Estrategia: elegir clases distintas, y dentro de cada clase, elegir subclase distinta
+        chosen_classes = rng.sample(available_classes, size)
         templates = []
+        
         for cls in chosen_classes:
             class_data = PARTY_TEMPLATES_BY_CLASS[cls]
             options = []
+            
             if class_data["base"]:
                 options.append(class_data["base"])
             options.extend(class_data["subclasses"].values())
-            templates.append(rng.choice(options))
+            
+            # Filtrar subclases excluidas de esta clase
+            excluded_subs = excluded_subclasses_by_class.get(cls, set())
+            valid_options = [
+                opt for opt in options 
+                if opt.get("subclass_name", "") not in excluded_subs
+            ]
+            
+            if not valid_options:
+                # Si no hay opciones válidas, usar todas las opciones
+                valid_options = options
+            
+            templates.append(rng.choice(valid_options))
+        
         return templates
 
     if mode == "by_class":
@@ -411,6 +451,7 @@ def build_party_from_recipe(
     seed: int,
     reckless_p: float,
     charge_p: float,
+    exclude_class_keys: list[str] = [],  # Claves de clases/subclases a excluir (formato "class:subclass" o "class")
 ) -> list[PlayerCharacter]:
     """
     Construye el grupo de PJ desde una receta (paridad exacta CLI).
@@ -471,7 +512,7 @@ def build_party_from_recipe(
         # Paridad CLI: proceso fresco = _RNG_CREACION virgen (semilla 0) y
         # apply_class SIN rng (las clases dibujan de _RNG_CREACION, como main.py).
         _reset_rng_creacion()
-        templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+        templates = select_templates(mode, size, class_key, subclass_keys, members, rng, exclude_class_keys)
         templates = _apply_member_edits(templates, members)
         return build_party_from_templates(templates, reckless_p, charge_p, None)
     elif mode == "by_subclass":
@@ -485,7 +526,7 @@ def build_party_from_recipe(
         import random as _random
 
         _random.seed(seed)
-        templates = select_templates(mode, size, class_key, subclass_keys, members, rng)
+        templates = select_templates(mode, size, class_key, subclass_keys, members, rng, exclude_class_keys)
         templates = _apply_member_edits(templates, members)
         # IMPORTANTE: pasar None como rng para paridad con CLI
         return build_party_from_templates(templates, reckless_p, charge_p, None)

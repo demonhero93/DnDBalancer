@@ -39,6 +39,7 @@ class PartyGenerateRequest(BaseModel):
     seed: int = Field(default=1, ge=0, le=2147483647)
     reckless_p: float = Field(default=0.5, ge=0.0, le=1.0)
     charge_p: float = Field(default=0.5, ge=0.0, le=1.0)
+    exclude_class_keys: list[str] = Field(default_factory=list)  # Claves de clases/subclases a excluir (formato "class:subclass" o "class")
 
 
 class PartyTrait(BaseModel):
@@ -118,6 +119,7 @@ class PartyPreviewRequest(BaseModel):
     seed: int = Field(default=1, ge=0, le=2147483647)
     reckless_p: float = Field(default=0.5, ge=0.0, le=1.0)
     charge_p: float = Field(default=0.5, ge=0.0, le=1.0)
+    exclude_class_keys: list[str] = Field(default_factory=list)  # Claves de clases/subclases a excluir
 
 
 class PartyPreviewResponse(BaseModel):
@@ -152,6 +154,7 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
         "seed": request.seed,
         "reckless_p": request.reckless_p,
         "charge_p": request.charge_p,
+        "exclude_class_keys": request.exclude_class_keys,
     }
 
     # Construir grupo usando la misma lógica que /generate
@@ -165,6 +168,7 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
             seed=request.seed,
             reckless_p=request.reckless_p,
             charge_p=request.charge_p,
+            exclude_class_keys=request.exclude_class_keys,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -343,6 +347,7 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
         "seed": request.seed,
         "reckless_p": request.reckless_p,
         "charge_p": request.charge_p,
+        "exclude_class_keys": request.exclude_class_keys,
     }
 
     # Construir grupo para respuesta (UI) usando la misma lógica
@@ -358,6 +363,7 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
             seed=request.seed,
             reckless_p=request.reckless_p,
             charge_p=request.charge_p,
+            exclude_class_keys=request.exclude_class_keys,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

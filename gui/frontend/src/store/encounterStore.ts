@@ -32,6 +32,12 @@ export interface EditorState {
   lastSavedSnapshot: PartyMember | null;
 }
 
+export interface PartyEditState {
+  active: boolean;
+  seed: number;
+  exclude_class_keys: string[];
+}
+
 export interface EnemyRow {
   index: string;
   name: string;
@@ -116,6 +122,8 @@ export interface EncounterState {
   party_generating: boolean;
   /** Semilla de /party/generate con la que se construyó el grupo; null = usar sim_params.seed. */
   party_seed: number | null;
+  /** Estado del editor de partido: para añadir PJ uno a la vez en modo diverso */
+  party_edit: PartyEditState;
   
   // Enemies
   enemies: EnemyRow[];
@@ -148,6 +156,9 @@ export interface EncounterState {
   set_party_subclass_keys: (keys: string[]) => void;
   set_party_generating: (v: boolean) => void;
   set_party_seed: (seed: number | null) => void;
+  begin_party_edit: () => void;
+  cancel_party_edit: () => void;
+  finish_party_edit: () => void;
   
   // Actions - Enemies
   set_enemies: (enemies: EnemyRow[]) => void;
@@ -305,6 +316,11 @@ export const useEncounterStore = create<EncounterState>()(
     party_subclass_keys: [],
     party_generating: false,
     party_seed: null,
+    party_edit: {
+      active: false,
+      seed: 1 as number,
+      exclude_class_keys: [],
+    },
     
     // Enemies
     enemies: [],
@@ -362,6 +378,36 @@ export const useEncounterStore = create<EncounterState>()(
     set_party_subclass_keys: (keys) => set({ party_subclass_keys: keys }),
     set_party_generating: (v) => set({ party_generating: v }),
     set_party_seed: (seed) => set({ party_seed: seed }),
+    
+    // Party edit actions (para añadir PJ uno a la vez en modo diverso)
+    begin_party_edit: () => {
+      const currentSeed = useEncounterStore.getState().party_seed ?? DEFAULT_SIM_PARAMS.seed;
+      const excludeKeys = useEncounterStore.getState().party_edit.exclude_class_keys;
+      set({
+        party_mode: "diverse",
+        party_edit: {
+          active: true,
+          seed: currentSeed,
+          exclude_class_keys: [...excludeKeys],
+        },
+      });
+    },
+    cancel_party_edit: () => set({
+      party_mode: "random",
+      party_edit: {
+        active: false,
+        seed: 1,
+        exclude_class_keys: [],
+      },
+    }),
+    finish_party_edit: () => set({
+      party_mode: "random",
+      party_edit: {
+        active: false,
+        seed: 1,
+        exclude_class_keys: [],
+      },
+    }),
     
     // Enemies actions
     set_enemies: (enemies) => set({ enemies }),
