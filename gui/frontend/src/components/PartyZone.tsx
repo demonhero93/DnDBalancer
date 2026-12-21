@@ -7,14 +7,6 @@ import { BatchEditModal } from "./BatchEditModal";
 
 const NS = "encounter.party";
 
-const MODE_DESCRIPTIONS: Record<string, string> = {
-  manual: "Tú eliges cada personaje y su nivel",
-  random: "Grupo generado al azar",
-  diverse: "Mezcla de clases variadas",
-  by_class: "Grupo de una misma clase",
-  by_subclass: "Grupo de una misma subclase",
-};
-
 export function PartyZone() {
   const { t } = useTranslation();
   const {
@@ -36,7 +28,7 @@ export function PartyZone() {
 
   const [error, setError] = useState<string | null>(null);
   const [showBatchEdit, setShowBatchEdit] = useState(false);
-  const [class_subclasses, set_class_subclasses] = useState<Record<string, { key: string; name: string }[]>>({});
+  const [class_subclasses, set_class_subclasses] = useState<Array<{ key: string; name: string; subclasses: { key: string; name: string }[] }>>([]);
 
   // El seed viene de los parámetros de simulación (los modos aleatorios lo usan)
   const seed = sim_params.seed;
@@ -48,11 +40,13 @@ export function PartyZone() {
         const res = await fetch("/api/catalog/classes");
         if (!res.ok) throw new Error("Failed to fetch classes");
         const data = await res.json();
-        const subclasses: Record<string, { key: string; name: string }[]> = {};
-        for (const c of data.classes) {
-          subclasses[c.key] = c.subclasses;
-        }
-        set_class_subclasses(subclasses);
+        // Convertir a un formato más fácil de usar: array de clases con nombre
+        const classList = data.classes.map((c: any) => ({
+          key: c.key,
+          name: c.name,
+          subclasses: c.subclasses,
+        }));
+        set_class_subclasses(classList);
       } catch (e) {
         console.error(e);
       }
@@ -139,9 +133,18 @@ export function PartyZone() {
     }
   }
 
-  const subclasses_for_class = class_subclasses[party_class_key || ""] || [];
+  const currentClass = class_subclasses.find(c => c.key === party_class_key);
+  const subclasses_for_class = currentClass?.subclasses || [];
   const maxReached = party.length >= 10;
-  const isManual = party_mode === "manual";
+  const isEditing = party_edit.active;
+
+  // Determinar si el botón "Añadir" está habilitado según el modo actual
+  const addButtonDisabled = isEditing || maxReached ||
+    (party_mode === "by_class" && !party_class_key) ||
+    (party_mode === "by_subclass" && (!party_class_key || party_subclass_keys.length === 0));
+
+  // Determinar si el botón "Generar grupo" está habilitado
+  const generateButtonDisabled = isEditing || maxReached;
 
   if (error) {
     return (
@@ -173,53 +176,201 @@ export function PartyZone() {
         onClose={() => setShowBatchEdit(false)}
       />
 
-      {/* 2. Modos de generación (selector compacto en el header se encarga de los modos,
-          esta sección mantiene los filtros de clase/subclase y descripción) */}
-      {party_mode === "manual" || party_mode === "random" || party_mode === "diverse" ? (
-        <section className="party-modes-desc p-3 border rounded-lg" style={{ borderColor: "var(--color-border)", background: "var(--color-bg-elevated)" }}>
-          <p className="text-sm text-muted">{MODE_DESCRIPTIONS[party_mode]}</p>
-        </section>
-      ) : null}
-
-      {/* Filtros de clase / subclase (solo modos correspondientes) */}
-      {(party_mode === "by_class" || party_mode === "by_subclass") && (
-        <section className="party-filters p-3 border rounded-lg" style={{ borderColor: "var(--color-border)", background: "var(--color-bg-elevated)" }}>
-          <div className="flex flex-col gap-2">
-            <label className="block text-xs text-muted uppercase tracking-wider">{t(`${NS}.class_filter.label`)}</label>
-            <select
-              value={party_class_key || ""}
-              onChange={(e) => set_party_class_key(e.target.value || null)}
-              className="w-full px-2 py-1.5 rounded border"
-              style={{ borderColor: "var(--color-border)", background: "var(--color-bg)" }}
+      {/* 2. Panel "Añadir personajes" */}
+      <section className="party-add-panel border rounded-lg p-4" style={{ borderColor: "var(--color-border)", background: "var(--color-bg-elevated)" }}>
+        {/* Fila 1: Modo y botón Añadir */}
+        <div className="flex items-center gap-4 flex-wrap">
+          <span className="text-xs text-muted uppercase tracking-wider">{t(`${NS}.modes.label`)}</span>
+          
+          {/* Botones de modo segmentados */}
+          <div className="inline-flex rounded-md shadow-sm" role="group">
+            <button
+              type="button"
+              className={`px-3 py-1.5 text-sm font-medium rounded-l-md transitions-all ${
+                party_mode === "random" 
+                  ? "bg-yellow-500 text-white" 
+                  : "bg-transparent text-muted border border-transparent hover:border-border"
+              }`}
+              aria-pressed={party_mode === "random"}
+              onClick={() => {
+                set_party_mode("random");
+                set_party_class_key(null);
+                set_party_subclass_keys([]);
+              }}
+              style={{ 
+                borderColor: party_mode === "random" ? "var(--color-primary)" : "var(--color-border)",
+                backgroundColor: party_mode === "random" ? "var(--color-primary)" : "var(--color-bg)",
+                color: party_mode === "random" ? "var(--color-bg)" : "var(--color-text-muted)"
+              }}
             >
-              <option value="">{t(`${NS}.class_filter.select`)}</option>
-              {Object.keys(class_subclasses).map((key) => (
-                <option key={key} value={key}>
-                  {key.charAt(0).toUpperCase() + key.slice(1)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-      )}
-
-      {(party_mode === "by_subclass") && party_class_key && (
-        <section className="party-filters p-3 border rounded-lg" style={{ borderColor: "var(--color-border)", background: "var(--color-bg-elevated)" }}>
-          <div className="flex flex-col gap-2">
-            <label className="block text-xs text-muted uppercase tracking-wider">{t(`${NS}.subclass_filter.label`)}</label>
-            <select
-              value={party_subclass_keys[0] || ""}
-              onChange={(e) => set_party_subclass_keys(e.target.value ? [e.target.value] : [])}
-              className="w-full px-2 py-1.5 rounded border"
-              style={{ borderColor: "var(--color-border)", background: "var(--color-bg)" }}
+              {t(`${NS}.modes.random`)}
+            </button>
+            <button
+              type="button"
+              className={`px-3 py-1.5 text-sm font-medium transitions-all ${
+                party_mode === "diverse" 
+                  ? "bg-yellow-500 text-white rounded-r-md" 
+                  : "bg-transparent text-muted border border-transparent hover:border-border rounded-r-md"
+              }`}
+              aria-pressed={party_mode === "diverse"}
+              onClick={() => {
+                set_party_mode("diverse");
+                set_party_class_key(null);
+                set_party_subclass_keys([]);
+              }}
+              style={{ 
+                borderColor: party_mode === "diverse" ? "var(--color-primary)" : "var(--color-border)",
+                backgroundColor: party_mode === "diverse" ? "var(--color-primary)" : "var(--color-bg)",
+                color: party_mode === "diverse" ? "var(--color-bg)" : "var(--color-text-muted)"
+              }}
             >
-              {subclasses_for_class.map((s) => (
-                <option key={s.key} value={s.key}>{s.name}</option>
-              ))}
-            </select>
+              {t(`${NS}.modes.diverse`)}
+            </button>
+            <button
+              type="button"
+              className={`px-3 py-1.5 text-sm font-medium transitions-all ${
+                party_mode === "by_class" 
+                  ? "bg-yellow-500 text-white " 
+                  : "bg-transparent text-muted border border-transparent hover:border-border"
+              }`}
+              aria-pressed={party_mode === "by_class"}
+              onClick={() => {
+                set_party_mode("by_class");
+                set_party_subclass_keys([]);
+              }}
+              style={{ 
+                borderColor: party_mode === "by_class" ? "var(--color-primary)" : "var(--color-border)",
+                backgroundColor: party_mode === "by_class" ? "var(--color-primary)" : "var(--color-bg)",
+                color: party_mode === "by_class" ? "var(--color-bg)" : "var(--color-text-muted)"
+              }}
+            >
+              {t(`${NS}.modes.by_class`)}
+            </button>
+            <button
+              type="button"
+              className={`px-3 py-1.5 text-sm font-medium transitions-all ${
+                party_mode === "by_subclass" 
+                  ? "bg-yellow-500 text-white rounded-r-md" 
+                  : "bg-transparent text-muted border border-transparent hover:border-border rounded-r-md"
+              }`}
+              aria-pressed={party_mode === "by_subclass"}
+              onClick={() => {
+                set_party_mode("by_subclass");
+              }}
+              style={{ 
+                borderColor: party_mode === "by_subclass" ? "var(--color-primary)" : "var(--color-border)",
+                backgroundColor: party_mode === "by_subclass" ? "var(--color-primary)" : "var(--color-bg)",
+                color: party_mode === "by_subclass" ? "var(--color-bg)" : "var(--color-text-muted)"
+              }}
+            >
+              {t(`${NS}.modes.by_subclass`)}
+            </button>
           </div>
-        </section>
-      )}
+          
+          {/* Botón Añadir */}
+          <button
+            type="button"
+            className="btn-primary px-4 py-1.5 text-sm font-medium"
+            onClick={() => { addSingleRandomMember(); }}
+            disabled={addButtonDisabled}
+            title={t(`${NS}.add_button`)}
+          >
+            {t(`${NS}.add_button`)}
+          </button>
+        </div>
+        
+        {/* Fila 2: Paneles de Clase y Subclase (solo por clase/subclase) */}
+        {(party_mode === "by_class" || party_mode === "by_subclass") && !isEditing && (
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-3">
+            {/* Panel de Clase */}
+            <div className="flex flex-col gap-2">
+              <label className="text-xs text-muted uppercase tracking-wider">{t(`${NS}.class_filter.label`)}</label>
+              <div className="flex flex-wrap gap-1.5">
+                {class_subclasses.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    className={`px-2 py-0.5 text-xs rounded transition-all ${
+                      party_class_key === c.key
+                        ? "bg-yellow-500 text-white"
+                        : "bg-transparent text-muted border border-border hover:border-primary"
+                    }`}
+                    aria-pressed={party_class_key === c.key}
+                    onClick={() => {
+                      set_party_class_key(party_class_key === c.key ? null : c.key);
+                      if (party_mode === "by_subclass") {
+                        set_party_subclass_keys([]);
+                      }
+                    }}
+                    style={{
+                      borderColor: party_class_key === c.key ? "var(--color-primary)" : "var(--color-border)",
+                      backgroundColor: party_class_key === c.key ? "var(--color-primary)" : "var(--color-bg)",
+                      color: party_class_key === c.key ? "var(--color-bg)" : "var(--color-text-muted)"
+                    }}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            
+            {/* Panel de Subclase */}
+            {party_mode === "by_subclass" ? (
+              party_class_key ? (
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs text-muted uppercase tracking-wider">
+                    {t(`${NS}.subclass_filter.label`, { class: class_subclasses.find(c => c.key === party_class_key)?.name || "" })}
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {subclasses_for_class.length > 0 ? (
+                      subclasses_for_class.map((s) => (
+                        <button
+                          key={s.key}
+                          type="button"
+                          className={`px-2 py-0.5 text-xs rounded transition-all ${
+                            party_subclass_keys[0] === s.key
+                              ? "bg-yellow-500 text-white"
+                              : "bg-transparent text-muted border border-border hover:border-primary"
+                          }`}
+                          aria-pressed={party_subclass_keys[0] === s.key}
+                          onClick={() => {
+                            set_party_subclass_keys(party_subclass_keys[0] === s.key ? [] : [s.key]);
+                          }}
+                          style={{
+                            borderColor: party_subclass_keys[0] === s.key ? "var(--color-primary)" : "var(--color-border)",
+                            backgroundColor: party_subclass_keys[0] === s.key ? "var(--color-primary)" : "var(--color-bg)",
+                            color: party_subclass_keys[0] === s.key ? "var(--color-bg)" : "var(--color-text-muted)"
+                          }}
+                        >
+                          {s.name}
+                        </button>
+                      ))
+                    ) : null}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-muted">
+                  {t(`${NS}.class_filter.select`)}
+                </div>
+              )
+            ) : null}
+          </div>
+        )}
+        
+        {/* Fila 3: Botón Generar grupo de 4 */}
+        <div className="mt-4 flex items-center gap-2">
+          <button
+            type="button"
+            className="btn-primary px-4 py-1.5 text-sm font-medium"
+            onClick={generateParty}
+            disabled={generateButtonDisabled}
+            title={t(`${NS}.generate_group_4`)}
+          >
+            {party_edit.active || maxReached ? t("common.loading") : t(`${NS}.generate_group_4`)}
+          </button>
+          <span className="text-xs text-muted">{t(`${NS}.generate_group_help`)}</span>
+        </div>
+      </section>
 
       {/* 3. Miembros del grupo - grid de 4 columnas */}
       <section className="party-members flex-1 overflow-y-auto">
@@ -239,14 +390,14 @@ export function PartyZone() {
                 </svg>
               </div>
               <h3 className="party-empty-title font-medium">{t(`${NS}.empty_title`)}</h3>
-              <p className="party-empty-desc text-muted text-sm">{t(`${NS}.empty_desc`, { add: t(`${NS}.add_one`) })}</p>
+              <p className="party-empty-desc text-muted text-sm">{t(`${NS}.empty_desc`)}</p>
               <button
                 type="button"
                 className="btn-primary mt-4"
                 onClick={async () => { await addSingleRandomMember(); }}
                 disabled={maxReached}
               >
-                {t(`${NS}.add_one`)}
+                {t(`${NS}.add_button`)}
               </button>
             </div>
           ) : (
@@ -255,7 +406,7 @@ export function PartyZone() {
                 key={`${member.name}-${idx}`}
                 member={member}
                 idx={idx}
-                isManual={isManual}
+                isEditing={isEditing}
                 onEdit={(i) => open_editor(i)}
                 onRemove={(i) => remove_party_member(i)}
               />

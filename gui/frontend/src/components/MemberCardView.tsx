@@ -11,9 +11,13 @@ interface MemberCardViewProps {
     ac: number;
     abilities: Record<string, number>;
     attacks: { name: string; damage: string; ability: string; range: string }[];
+    race?: string;
+    background?: string;
+    traits?: { name: string; source?: string }[];
   };
   idx: number;
-  isManual: boolean;
+  isManual?: boolean;
+  isEditing?: boolean;
   onEdit: (idx: number) => void;
   onRemove: (idx: number) => void;
 }
@@ -22,11 +26,13 @@ export function MemberCardView({
   member,
   idx,
   isManual,
+  isEditing = false,
   onEdit,
   onRemove,
 }: MemberCardViewProps) {
   const { t } = useTranslation();
-  const canEdit = isManual;
+  // En modo edición, los botones están deshabilitados (se muestran pero no funcionan)
+  const canEdit = isManual && !isEditing;
   const abilityLabels: Record<string, string> = {
     str: t("encounter.party.stats.str"),
     dex: t("encounter.party.stats.dex"),

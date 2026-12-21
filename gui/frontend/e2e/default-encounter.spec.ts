@@ -28,7 +28,10 @@ test.describe('Default Encounter E2E', () => {
     
     // Check Party zone - empty state
     await expect(page.locator('text=GRUPO')).toBeVisible();
-    await expect(page.locator('text=Sin personajes. Pulsa "{add}" para añadir.')).toBeVisible();
+    await expect(page.locator('text=Sin personajes. Pulsa "Añadir" para añadir.')).toBeVisible();
+    
+    // Check Add button in empty state
+    await expect(page.locator('text=GRUPO').locator('xpath=..//button:has-text("Añadir")')).toBeVisible();
     
     // Check Enemies zone - catálogo carga automáticamente, verificar que hay monstruos
     await expect(page.locator('text=ENEMIGOS (0/20)')).toBeVisible();
@@ -41,8 +44,8 @@ test.describe('Default Encounter E2E', () => {
   });
 
   test('generates random party via API', async ({ page }) => {
-    // Click generate party button en PartyZone (botón "+ PJ" único en zona partido)
-    await page.locator('section[aria-labelledby="party-title"] >> button:has-text("+ PJ")').click();
+    // Click generate party button in PartyZone (button in add panel)
+    await page.locator('section.party-add-panel >> button:has-text("Añadir")').click();
     
     // Wait for party to be generated (API call)
     await page.waitForResponse('/api/party/generate');
