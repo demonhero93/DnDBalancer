@@ -56,7 +56,22 @@
     "party_full": "Party full (10/10)",
     "empty_title": "Empty party",
     "empty_desc": "No characters yet. Press \"{add}\" to add one or generate a party.",
-    "attacks_title": "Attacks"
+    "attacks_title": "Attacks",
+    "mode.label": "Mode:",
+    "mode.random": "Random",
+    "mode.diverse": "Diverse",
+    "mode.by_class": "By class",
+    "mode.by_subclass": "By subclass",
+    "generate4": "Generate random party of 4",
+    "generate4_hint": "Different classes and subclasses between them",
+    "panel.class": "Class",
+    "panel.subclass_of": "Subclass of {{class}}",
+    "panel.pick_class_first": "Pick a class first",
+    "max_reached": "Maximum 10 characters",
+    "confirm_replace": "This will replace the current party. Continue?",
+    "confirm_yes": "Yes, replace",
+    "loading": "Loading…",
+    "error.generic": "Something went wrong. Please try again."
   },
   "encounter.enemies": {
     "title": "ENEMIES",

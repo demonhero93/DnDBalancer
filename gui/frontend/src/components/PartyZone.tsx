@@ -1,10 +1,12 @@
+import { AddMembersPanel } from "./AddMembersPanel";
 import { PartyTitleBar } from "./PartyTitleBar";
 
 export function PartyZone() {
   return (
-    <div className="zone-content flex flex-col p-4 h-full">
+    <div className="zone-content flex flex-col p-4 h-full gap-4">
       <PartyTitleBar />
-      {/* Apartado 2 (AddMembersPanel): Fase 5 · Apartado 3 (PartyGrid): Fase 6 */}
+      <AddMembersPanel />
+      {/* Apartado 3 (PartyGrid): Fase 6 */}
     </div>
   );
 }

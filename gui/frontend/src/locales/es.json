@@ -56,7 +56,22 @@
     "party_full": "Grupo completo (10/10)",
     "empty_title": "Grupo vacío",
     "empty_desc": "No hay personajes aún. Pulsa \"{add}\" para añadir uno o genera un grupo.",
-    "attacks_title": "Ataques"
+    "attacks_title": "Ataques",
+    "mode.label": "Modo:",
+    "mode.random": "Aleatorio",
+    "mode.diverse": "Diverso",
+    "mode.by_class": "Por clase",
+    "mode.by_subclass": "Por subclase",
+    "generate4": "Generar grupo de 4 aleatorio",
+    "generate4_hint": "Clases y subclases distintas entre sí",
+    "panel.class": "Clase",
+    "panel.subclass_of": "Subclase de {{class}}",
+    "panel.pick_class_first": "Elige una clase primero",
+    "max_reached": "Máximo 10 personajes",
+    "confirm_replace": "Esto reemplazará el grupo actual. ¿Continuar?",
+    "confirm_yes": "Sí, reemplazar",
+    "loading": "Cargando…",
+    "error.generic": "No se ha podido completar la operación. Inténtalo de nuevo."
   },
   "encounter.enemies": {
     "title": "ENEMIGOS",
