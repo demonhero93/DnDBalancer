@@ -20,6 +20,7 @@ export function PartyZone() {
     set_party_subclass_keys,
     set_party_generating,
     remove_party_member,
+    update_party_member,
     open_editor,
     sim_params,
     begin_party_edit,
@@ -409,6 +410,7 @@ export function PartyZone() {
                 isEditing={isEditing}
                 onEdit={(i) => open_editor(i)}
                 onRemove={(i) => remove_party_member(i)}
+                onUpdate={(updates) => update_party_member(idx, updates)}
               />
             ))
           )}

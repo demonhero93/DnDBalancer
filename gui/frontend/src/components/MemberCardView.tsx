@@ -1,25 +1,15 @@
 import { useTranslation } from "react-i18next";
+import type { PartyMember } from "../store/encounterStore";
+import { MemberCardEditView } from "./MemberCardEditView";
 
 interface MemberCardViewProps {
-  member: {
-    name: string;
-    class_key: string;
-    subclass_key: string;
-    level: number;
-    hp: number;
-    max_hp: number;
-    ac: number;
-    abilities: Record<string, number>;
-    attacks: { name: string; damage: string; ability: string; range: string }[];
-    race?: string;
-    background?: string;
-    traits?: { name: string; source?: string }[];
-  };
+  member: PartyMember;
   idx: number;
   isManual?: boolean;
   isEditing?: boolean;
   onEdit: (idx: number) => void;
   onRemove: (idx: number) => void;
+  onUpdate: (updates: Partial<PartyMember>) => void;
 }
 
 export function MemberCardView({
@@ -29,11 +19,24 @@ export function MemberCardView({
   isEditing = false,
   onEdit,
   onRemove,
+  onUpdate,
 }: MemberCardViewProps) {
   const { t } = useTranslation();
   // En modo edición, los botones están deshabilitados (se muestran pero no funcionan)
   const canEdit = isManual && !isEditing;
-  
+
+  // Si está en modo edición (Party edit mode), muestra el editor inline
+  if (isEditing) {
+    return (
+      <MemberCardEditView
+        member={member}
+        onUpdate={onUpdate}
+        onRemove={() => onRemove(idx)}
+        onCancel={() => onEdit(idx)} // Usar onEdit para cancelar
+      />
+    );
+  }
+
   // Formatear raza y trasfondo, mostrar "—" si están vacíos
   const raceDisplay = member.race && member.race.trim() ? member.race : "—";
   const backgroundDisplay = member.background && member.background.trim() ? member.background : "—";
