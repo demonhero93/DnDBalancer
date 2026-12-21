@@ -22,6 +22,7 @@ export function PartyZone() {
     party_mode,
     party_class_key,
     party_subclass_keys,
+    party_edit,
     set_party_mode,
     set_party_class_key,
     set_party_subclass_keys,
@@ -112,14 +113,16 @@ export function PartyZone() {
   async function addSingleRandomMember() {
     setError(null);
     try {
+      const isEditActive = party_edit.active;
       const body = {
-        mode: party_mode,
+        mode: isEditActive ? "diverse" : party_mode,
         size: 1,
-        seed: seed + party.length + 1,
+        seed: isEditActive ? party_edit.seed : seed + party.length + 1,
         reckless_p: sim_params.reckless_p,
         charge_p: sim_params.charge_p,
         class_key: party_class_key,
         subclass_keys: party_subclass_keys,
+        exclude_class_keys: isEditActive ? party_edit.exclude_class_keys : [],
       };
       const res = await fetch("/api/party/generate", {
         method: "POST",
@@ -128,7 +131,6 @@ export function PartyZone() {
       });
       if (!res.ok) throw new Error("Failed to generate party member");
       const data = await res.json();
-      // @ts-ignore
       useEncounterStore.getState().add_party_member(data.members[0]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error");

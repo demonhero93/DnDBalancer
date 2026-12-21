@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { previewParty } from "../api/client";
-import type { PreviewMemberOutput, PartyTrait } from "../api/client";
+import type { PreviewMemberOutput, PartyTrait, PartyMemberInput } from "../api/client";
 
-export type { PreviewMemberOutput, PartyTrait };
+export type { PreviewMemberOutput, PartyTrait, PartyMemberInput };
 
 export interface PartyMember {
   name: string;
@@ -351,28 +351,88 @@ export const useEncounterStore = create<EncounterState>()(
     },
     
     // Party actions
-    set_party: (party) => set({ party: party.map(withBaseline) }),
+    set_party: (party) => set({ party: party.map(withBaseline), party_edit: { active: false, seed: 1, exclude_class_keys: [] } }),
     set_preview_members: (members) => set({ preview_members: members }),
-    add_party_member: (member) => set({
-      party: [...get().party, withBaseline(member)],
-      // Alta manual = la receta dejan de coincidir con la semilla del modo aleatorio
-      party_mode: "manual",
-    }),
-    remove_party_member: (index) => set({
-      party: get().party.filter((_, i) => i !== index),
-      preview_members: get().preview_members.filter((_, i) => i !== index),
-      party_mode: "manual",
-    }),
-    update_party_member: (index, member) => set({
-      party: get().party.map((m, i) => {
+    add_party_member: (member) => {
+      const currentParty = get().party;
+      const currentExcludeKeys = get().party_edit.exclude_class_keys;
+      
+      // Calcular nueva exclusion basada en el miembro añadido
+      const newKey = member.class_key;
+      const newSubKey = member.subclass_key;
+      const excludeToAdd = newKey ? (newSubKey ? `${newKey}:${newSubKey}` : newKey) : null;
+      
+      const newExcludeKeys = excludeToAdd 
+        ? [...currentExcludeKeys, excludeToAdd]
+        : currentExcludeKeys;
+      
+      // Si estamos en party_edit.active, actualizar exclude_class_keys
+      const isEditActive = get().party_edit.active;
+      
+      return set({
+        party: [...currentParty, withBaseline(member)],
+        party_mode: isEditActive ? "diverse" : "manual",
+        ...(isEditActive ? { party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } : {}),
+      });
+    },
+    remove_party_member: (index) => {
+      const currentParty = get().party;
+      const removed = currentParty[index];
+      
+      // Calcular exclusiones actualizadas remitiendo el miembro removido
+      const currentExcludeKeys = get().party_edit.exclude_class_keys;
+      const newExcludeKeys = removed && removed.class_key
+        ? currentExcludeKeys.filter(k => {
+            const [ck, sk] = k.split(":");
+            return !(ck === removed.class_key && (!sk || sk === removed.subclass_key));
+          })
+        : currentExcludeKeys;
+      
+      return set({
+        party: currentParty.filter((_, i) => i !== index),
+        preview_members: get().preview_members.filter((_, i) => i !== index),
+        party_mode: get().party_edit.active ? "diverse" : "manual",
+        ...(get().party_edit.active ? { party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } : {}),
+      });
+    },
+    update_party_member: (index, member) => {
+      const currentParty = get().party;
+      const isEditActive = get().party_edit.active;
+      
+      const updated = currentParty.map((m, i) => {
         if (i !== index) return m;
         const merged = { ...m, ...member };
         // Re-sorteo (trae class_key) = nueva plantilla → reinicia baseline; cambios parciales lo conservan
         return member.class_key !== undefined ? withBaseline(merged) : merged;
-      }),
-      // Re-sorteo sustituye un miembro → reconstruir en modo manual con la receta
-      ...(member.class_key !== undefined ? { party_mode: "manual" as const } : {}),
-    }),
+      });
+      
+      // Actualizar exclude_class_keys si se cambió class_key o subclass_key
+      let newExcludeKeys = get().party_edit.exclude_class_keys;
+      if (isEditActive) {
+        const updatedMember = updated[index];
+        // Si el miembro cambió de clase/subclase, recalcular exclusions
+        if (member.class_key !== undefined || member.subclass_key !== undefined) {
+          if (updatedMember.class_key) {
+            newExcludeKeys = updatedMember.subclass_key 
+              ? updated.map((m): string | null => {
+                  const k = `${m.class_key}:${m.subclass_key}`;
+                  return m.class_key === updatedMember.class_key && m.subclass_key === updatedMember.subclass_key 
+                    ? null 
+                    : (m.class_key && m.subclass_key ? k : m.class_key);
+                }).filter((k): k is string => k !== null)
+              : updated.map(m => m.class_key).filter((k, i, arr) => arr.indexOf(k) === i);
+          }
+        }
+      }
+      
+      set({
+        party: updated,
+        ...(isEditActive 
+          ? { party_mode: "diverse", party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } 
+          : { party_mode: "manual", party_edit: get().party_edit }
+        ),
+      });
+    },
     set_party_mode: (mode) => set({ party_mode: mode }),
     set_party_class_key: (key) => set({ party_class_key: key }),
     set_party_subclass_keys: (keys) => set({ party_subclass_keys: keys }),

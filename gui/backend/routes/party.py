@@ -178,6 +178,21 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
     from dnd_sim.data.class_spells import load_class_spell_list
     from dnd_sim.core.shared import proficiency_bonus
 
+    # Calcular exclude_class_keys basado en los miembros generados
+    # Formato: "class_key:subclass_key"
+    generated_exclude_keys = []
+    for pj in party:
+        ck = getattr(pj, "_class_key", "")
+        sk = getattr(pj, "_subclass_key", "")
+        if ck:
+            if sk:
+                generated_exclude_keys.append(f"{ck}:{sk}")
+            else:
+                generated_exclude_keys.append(ck)
+    
+    # Agregar exclusions de la solicitud (si los hay)
+    all_exclude_keys = list(set(request.exclude_class_keys + generated_exclude_keys))
+
     def get_traits_with_source(pj) -> list[PartyTrait]:
         """Extrae los traits de un PJ con su source calculado por nivel."""
         traits_list = []
