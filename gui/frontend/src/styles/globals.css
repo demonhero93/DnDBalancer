@@ -475,19 +475,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   gap: var(--space-3);
   min-height: 0;
 }
-.party-members-grid {
+.party-grid {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  gap: var(--space-3);
-}
-@media (min-width: 640px) {
-  .party-members-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(max(14rem, calc((100% - 4 * 0.75rem) / 5)), 1fr));
 }
 @media (min-width: 1024px) {
-  .party-members-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .party-grid {
+    gap: 0.75rem;
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 

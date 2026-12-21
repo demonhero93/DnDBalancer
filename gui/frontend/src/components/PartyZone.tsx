@@ -374,7 +374,7 @@ export function PartyZone() {
 
       {/* 3. Miembros del grupo - grid de 4 columnas */}
       <section className="party-members flex-1 overflow-y-auto">
-        <div className="party-members-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="party-grid">
           {party.length === 0 ? (
             <div className="col-span-4 party-empty flex flex-col items-center justify-center py-12 text-center">
               <div className="party-empty-icon flex items-center justify-center" style={{
