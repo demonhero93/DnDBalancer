@@ -71,7 +71,13 @@
     "confirm_replace": "This will replace the current party. Continue?",
     "confirm_yes": "Yes, replace",
     "loading": "Loading…",
-    "error.generic": "Something went wrong. Please try again."
+    "error.generic": "Something went wrong. Please try again.",
+    "hp": "HP",
+    "hp_max": "Max HP",
+    "ac": "AC",
+    "level_badge": "Lv.{{level}}",
+    "race": "Race",
+    "background": "Background"
   },
   "encounter.enemies": {
     "title": "ENEMIES",

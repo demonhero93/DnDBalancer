@@ -1,0 +1,137 @@
+/* Apartado 3: tarjeta de PJ en modo lectura (PLAN_GRUPO 4.4 + Fase 6) */
+
+.character-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.character-card-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.character-card-name strong {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.character-card-level {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.4rem;
+}
+
+.character-card-class {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.character-card-origin {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.character-card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  font-size: var(--font-size-sm);
+}
+
+.character-card-stat {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.5rem;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.character-card-stat .stat-value {
+  font-weight: 600;
+}
+
+.character-card-stat .stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.character-card-abilities {
+  display: flex;
+  gap: 0.25rem;
+  font-size: var(--font-size-sm);
+}
+
+.character-card-ability {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.character-card-ability .ability-value {
+  font-weight: 600;
+}
+
+.character-card-ability .ability-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.character-card-attacks {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.character-card-attacks-title {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.character-card-attack {
+  margin: 0.15rem 0;
+}
+
+.character-card-traits {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.character-card-traits-title {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.character-card-traits-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.character-card-trait {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.5rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+}
+
+.character-card-empty {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

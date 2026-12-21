@@ -71,7 +71,13 @@
     "confirm_replace": "Esto reemplazará el grupo actual. ¿Continuar?",
     "confirm_yes": "Sí, reemplazar",
     "loading": "Cargando…",
-    "error.generic": "No se ha podido completar la operación. Inténtalo de nuevo."
+    "error.generic": "No se ha podido completar la operación. Inténtalo de nuevo.",
+    "hp": "HP",
+    "hp_max": "HP máx",
+    "ac": "CA",
+    "level_badge": "Nv.{{level}}",
+    "race": "Raza",
+    "background": "Trasfondo"
   },
   "encounter.enemies": {
     "title": "ENEMIGOS",

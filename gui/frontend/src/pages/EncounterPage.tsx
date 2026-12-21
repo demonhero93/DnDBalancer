@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PartyZone } from "../components/PartyZone";
+import { PartyZone } from "../components/party/PartyZone";
 import { EnemiesZone } from "../components/EnemiesZone";
 import { SimulationZone } from "../components/SimulationZone";
 import { ResultsPage } from "./ResultsPage";
