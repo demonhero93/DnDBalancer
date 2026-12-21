@@ -97,6 +97,9 @@ export function PartyZone() {
         abilities: m.abilities,
         attacks: m.attacks,
         class_applied: m.class_applied,
+        race: m.race ?? "",
+        background: m.background ?? "",
+        traits: m.traits ?? [],
       }));
       useEncounterStore.getState().set_party(partyMembers);
     } catch (e) {

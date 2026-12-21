@@ -145,6 +145,11 @@ export interface PartyGenerateRequest {
   reckless_p: number;
   charge_p: number;
 }
+export interface PartyTrait {
+  name: string;
+  source: string; // "class", "subclass", "race", "background"
+}
+
 export interface PartyMemberOutput {
   name: string;
   class_key: string;
@@ -156,6 +161,9 @@ export interface PartyMemberOutput {
   abilities: Record<string, number>;
   attacks: Array<{ name: string; damage: string; ability: string; range: string }>;
   class_applied: boolean;
+  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
+  background: string;  // Campo vacío por ahora
+  traits: PartyTrait[];
 }
 export interface PartyGenerateResponse {
   mode: string;
@@ -194,6 +202,9 @@ export interface PreviewMemberOutput {
     slots: Record<number, { level: number; max: number; used: number }>;
   } | null;
   level_warning?: { type: "error" | "info"; message: string } | null;
+  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
+  background: string;  // Campo vacío por ahora
+  traits: PartyTrait[];
 }
 export interface PartyPreviewResponse {
   mode: string;

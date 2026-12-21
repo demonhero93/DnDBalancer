@@ -41,6 +41,11 @@ class PartyGenerateRequest(BaseModel):
     charge_p: float = Field(default=0.5, ge=0.0, le=1.0)
 
 
+class PartyTrait(BaseModel):
+    name: str
+    source: str  # "class", "subclass", "race", "background"
+
+
 class PartyMemberOutput(BaseModel):
     name: str
     class_key: str
@@ -52,6 +57,9 @@ class PartyMemberOutput(BaseModel):
     abilities: dict
     attacks: list[dict]
     class_applied: bool = False
+    race: str = ""  # Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
+    background: str = ""  # Campo vacío por ahora
+    traits: list[PartyTrait] = Field(default_factory=list)  # Rasgos con su source
 
 
 class PartyGenerateResponse(BaseModel):
@@ -95,6 +103,9 @@ class PreviewMemberOutput(BaseModel):
     save_proficiencies: list[str]
     spellcasting: SpellcastingInfo | None = None
     level_warning: dict | None = None
+    race: str = ""  # Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
+    background: str = ""  # Campo vacío por ahora
+    traits: list[PartyTrait] = Field(default_factory=list)  # Rasgos con su source
 
 
 class PartyPreviewRequest(BaseModel):
@@ -162,6 +173,29 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
     from dnd_sim import apply_class
     from dnd_sim.data.class_spells import load_class_spell_list
     from dnd_sim.core.shared import proficiency_bonus
+
+    def get_traits_with_source(pj) -> list[PartyTrait]:
+        """Extrae los traits de un PJ con su source calculado por nivel."""
+        traits_list = []
+        seen_names = set()
+        
+        for trait in getattr(pj, "traits", []) or []:
+            if not hasattr(trait, 'name') or not trait.name:
+                continue
+            if trait.name in seen_names:
+                continue
+            seen_names.add(trait.name)
+            
+            # Calcular el source del trait basado en su tipo
+            source = "class"  # Por defecto: características de clase
+            
+            subclass_key = getattr(pj, "_subclass_key", "")
+            if subclass_key:
+                source = "subclass"  # Priorizar subclase cuando hay una elegida
+            
+            traits_list.append(PartyTrait(name=trait.name, source=source))
+        
+        return traits_list
 
     members_out = []
     for pj in party:
@@ -257,6 +291,9 @@ async def preview_party(request: PartyPreviewRequest) -> PartyPreviewResponse:
             save_proficiencies=sorted(pj.save_proficiencies),
             spellcasting=spellcasting_info,
             level_warning=level_warning,
+            race="",  # Se rellenará vía API D&D 2024 (Fase 7)
+            background="",  # Se rellenará vía API D&D 2024 (Fase 7)
+            traits=get_traits_with_source(pj),
         ))
 
     return PartyPreviewResponse(
@@ -327,6 +364,28 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
 
     # Serializar miembros
     from ..engine_adapter import Attack
+    from dnd_sim.rules.traits import Trait
+
+    def get_traits_with_source(pj) -> list[PartyTrait]:
+        """Extrae los traits de un PJ con su source calculado por nivel."""
+        traits_list = []
+        seen_names = set()
+        
+        subclass_key = getattr(pj, "_subclass_key", "")
+        
+        for trait in getattr(pj, "traits", []) or []:
+            if not hasattr(trait, 'name') or not trait.name:
+                continue
+            if trait.name in seen_names:
+                continue
+            seen_names.add(trait.name)
+            
+            # Priorizar subclass como source cuando hay una subclase elegida
+            source = "subclass" if subclass_key else "class"
+            
+            traits_list.append(PartyTrait(name=trait.name, source=source))
+        
+        return traits_list
 
     members_out = [
         PartyMemberOutput(
@@ -356,6 +415,9 @@ async def generate_party(request: PartyGenerateRequest) -> PartyGenerateResponse
                 if isinstance(a, Attack)
             ],
             class_applied=True,
+            race="",  # Se rellenará vía API D&D 2024 (Fase 7)
+            background="",  # Se rellenará vía API D&D 2024 (Fase 7)
+            traits=get_traits_with_source(pj),
         )
         for pj in party
     ]

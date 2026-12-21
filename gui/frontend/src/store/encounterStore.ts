@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { previewParty } from "../api/client";
-import type { PreviewMemberOutput } from "../api/client";
+import type { PreviewMemberOutput, PartyTrait } from "../api/client";
 
-export type { PreviewMemberOutput };
+export type { PreviewMemberOutput, PartyTrait };
 
 export interface PartyMember {
   name: string;
@@ -15,6 +15,9 @@ export interface PartyMember {
   abilities: Record<string, number>;
   attacks: { name: string; damage: string; ability: string; range: string }[];
   class_applied?: boolean;
+  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
+  background: string;    // Campo vacío por ahora
+  traits: PartyTrait[];
   /** Snapshot de plantilla al generarse/re-sortear: base para diff de overrides (nunca anidado). */
   baseline?: PartyMember;
 }

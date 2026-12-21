@@ -11,6 +11,9 @@ type PartyMember = {
   ac: number;
   abilities: Record<string, number>;
   attacks: Array<{ name: string; damage: string; ability: string; range: string }>;
+  race: string;
+  background: string;
+  traits: Array<{ name: string; source: string }>;
 };
 
 type EnemyInput = {
@@ -83,6 +86,9 @@ describe("encounterStore", () => {
           ac: 15,
           abilities: {},
           attacks: [],
+          race: "",
+          background: "",
+          traits: [],
         },
       ]);
       expect(useEncounterStore.getState().party).toHaveLength(1);
@@ -101,6 +107,9 @@ describe("encounterStore", () => {
         ac: 15,
         abilities: {},
         attacks: [],
+        race: "",
+        background: "",
+        traits: [],
       };
       const p2: PartyMember = {
         name: "B",
@@ -112,6 +121,9 @@ describe("encounterStore", () => {
         ac: 14,
         abilities: {},
         attacks: [],
+        race: "",
+        background: "",
+        traits: [],
       };
       add_party_member(p1);
       add_party_member(p2);
@@ -131,6 +143,9 @@ describe("encounterStore", () => {
           ac: 15,
           abilities: {},
           attacks: [],
+          race: "",
+          background: "",
+          traits: [],
         },
         {
           name: "B",
@@ -142,6 +157,9 @@ describe("encounterStore", () => {
           ac: 14,
           abilities: {},
           attacks: [],
+          race: "",
+          background: "",
+          traits: [],
         },
       ]);
       remove_party_member(0);
@@ -162,6 +180,9 @@ describe("encounterStore", () => {
           ac: 15,
           abilities: {},
           attacks: [],
+          race: "",
+          background: "",
+          traits: [],
         },
       ]);
       update_party_member(0, { hp: 20 });
@@ -460,6 +481,9 @@ describe("encounterStore", () => {
           ac: 15,
           abilities: {},
           attacks: [],
+          race: "",
+          background: "",
+          traits: [],
         },
       ]);
       set_enemies([
