@@ -136,7 +136,7 @@ export interface PartyMemberInput {
   overrides: Record<string, unknown>;
 }
 export interface PartyGenerateRequest {
-  mode: "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+  mode: "random" | "diverse" | "by_class" | "by_subclass";
   size: number;
   class_key?: string;
   subclass_keys: string[];
@@ -162,8 +162,8 @@ export interface PartyMemberOutput {
   abilities: Record<string, number>;
   attacks: Array<{ name: string; damage: string; ability: string; range: string }>;
   class_applied: boolean;
-  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
-  background: string;  // Campo vacío por ahora
+  race: string;
+  background: string;
   traits: PartyTrait[];
 }
 export interface PartyGenerateResponse {
@@ -203,8 +203,8 @@ export interface PreviewMemberOutput {
     slots: Record<number, { level: number; max: number; used: number }>;
   } | null;
   level_warning?: { type: "error" | "info"; message: string } | null;
-  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
-  background: string;  // Campo vacío por ahora
+  race: string;
+  background: string;
   traits: PartyTrait[];
 }
 export interface PartyPreviewResponse {

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { previewParty } from "../api/client";
-import type { PreviewMemberOutput, PartyTrait, PartyMemberInput } from "../api/client";
+import type { PreviewMemberOutput, PartyTrait, PartyMemberInput, PartyMemberOutput } from "../api/client";
 
 export type { PreviewMemberOutput, PartyTrait, PartyMemberInput };
 
@@ -15,30 +15,20 @@ export interface PartyMember {
   abilities: Record<string, number>;
   attacks: { name: string; damage: string; ability: string; range: string }[];
   class_applied?: boolean;
-  race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
-  background: string;    // Campo vacío por ahora
+  race: string;
+  background: string;
   traits: PartyTrait[];
-  // Estado de verificación para el editor (no persistente)
+  // Estado de verificación para el draft de edición (no persistente)
   race_verified?: boolean | null;       // true = encontrada, false = no encontrada, null = sin verificar
   background_verified?: boolean | null; // ídem
   /** Snapshot de plantilla al generarse/re-sortear: base para diff de overrides (nunca anidado). */
   baseline?: PartyMember;
 }
 
-export interface EditorState {
-  isOpen: boolean;
-  selectedIndex: number | null;
-  draft: PartyMember | null;
-  originalSnapshot: PartyMember | null;
-  isDirty: boolean;
-  tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin";
-  lastSavedSnapshot: PartyMember | null;
-}
-
 export interface PartyEditState {
   active: boolean;
-  seed: number;
-  exclude_class_keys: string[];
+  /** Copia profunda de `party` al entrar en modo edición; null fuera de él. */
+  draft: PartyMember[] | null;
 }
 
 export interface EnemyRow {
@@ -119,13 +109,13 @@ export interface EncounterState {
   party: PartyMember[];
   /** Salida de POST /api/party/preview; alineada por índice con party. */
   preview_members: PreviewMemberOutput[];
-  party_mode: "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+  party_mode: "random" | "diverse" | "by_class" | "by_subclass";
   party_class_key: string | null;
   party_subclass_keys: string[];
   party_generating: boolean;
   /** Semilla de /party/generate con la que se construyó el grupo; null = usar sim_params.seed. */
   party_seed: number | null;
-  /** Estado del editor de partido: para añadir PJ uno a la vez en modo diverso */
+  /** Modo edición global de la pantalla Grupo: borrador con todos los PJ (Fase 3). */
   party_edit: PartyEditState;
   
   // Enemies
@@ -145,9 +135,6 @@ export interface EncounterState {
   sim_advanced_open: boolean;
   estimated_time: string;
   
-  // Editor
-  editor: EditorState;
-  
   // Actions - Party
   set_party: (party: PartyMember[]) => void;
   set_preview_members: (members: PreviewMemberOutput[]) => void;
@@ -161,7 +148,11 @@ export interface EncounterState {
   set_party_seed: (seed: number | null) => void;
   begin_party_edit: () => void;
   cancel_party_edit: () => void;
-  finish_party_edit: () => void;
+  save_party_edit: () => void;
+  update_draft_member: (index: number, patch: Partial<PartyMember>) => void;
+  remove_draft_member: (index: number) => void;
+  add_draft_attack: (index: number) => void;
+  remove_draft_attack: (index: number, attackIndex: number) => void;
   
   // Actions - Enemies
   set_enemies: (enemies: EnemyRow[]) => void;
@@ -183,16 +174,6 @@ export interface EncounterState {
   set_sim_advanced_open: (v: boolean) => void;
   set_estimated_time: (time: string) => void;
   
-  // Actions - Editor
-  open_editor: (index: number) => void;
-  close_editor: () => void;
-  set_editor_tab: (tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin") => void;
-  update_editor_draft: (field: keyof PartyMember, value: unknown) => void;
-  reset_editor_field: (field: keyof PartyMember) => void;
-  reset_editor_all: () => void;
-  save_editor: () => void;
-  set_editor_last_saved: (snapshot: PartyMember | null) => void;
-  
   // Computed
   total_enemies: () => number;
   total_xp: () => number;
@@ -201,7 +182,7 @@ export interface EncounterState {
   can_simulate: () => boolean;
 }
 
-export type PartyMode = "manual" | "random" | "diverse" | "by_class" | "by_subclass";
+export type PartyMode = "random" | "diverse" | "by_class" | "by_subclass";
 
 export interface MonsterSummary {
   index: string;
@@ -233,6 +214,25 @@ function withBaseline(m: PartyMember): PartyMember {
   const { baseline, ...rest } = m;
   void baseline;
   return { ...rest, baseline: rest as PartyMember };
+}
+
+/** Normaliza un miembro de POST /api/party/generate al modelo del store (con baseline). */
+export function normalizePartyMember(out: PartyMemberOutput): PartyMember {
+  return withBaseline({
+    name: out.name,
+    class_key: out.class_key,
+    subclass_key: out.subclass_key,
+    level: out.level,
+    hp: out.hp,
+    max_hp: out.max_hp,
+    ac: out.ac,
+    abilities: out.abilities,
+    attacks: out.attacks,
+    class_applied: out.class_applied,
+    race: out.race,
+    background: out.background,
+    traits: out.traits,
+  });
 }
 
 /**
@@ -321,8 +321,7 @@ export const useEncounterStore = create<EncounterState>()(
     party_seed: null,
     party_edit: {
       active: false,
-      seed: 1 as number,
-      exclude_class_keys: [],
+      draft: null,
     },
     
     // Enemies
@@ -342,134 +341,88 @@ export const useEncounterStore = create<EncounterState>()(
     sim_advanced_open: false,
     estimated_time: "~0s",
     
-    // Editor
-    editor: {
-      isOpen: false,
-      selectedIndex: null,
-      draft: null,
-      originalSnapshot: null,
-      isDirty: false,
-      tab: "base",
-      lastSavedSnapshot: null,
-    },
-    
     // Party actions
-    set_party: (party) => set({ party: party.map(withBaseline), party_edit: { active: false, seed: 1, exclude_class_keys: [] } }),
+    set_party: (party) => set({ party: party.map(withBaseline), party_edit: { active: false, draft: null } }),
     set_preview_members: (members) => set({ preview_members: members }),
-    add_party_member: (member) => {
-      const currentParty = get().party;
-      const currentExcludeKeys = get().party_edit.exclude_class_keys;
-      
-      // Calcular nueva exclusion basada en el miembro añadido
-      const newKey = member.class_key;
-      const newSubKey = member.subclass_key;
-      const excludeToAdd = newKey ? (newSubKey ? `${newKey}:${newSubKey}` : newKey) : null;
-      
-      const newExcludeKeys = excludeToAdd 
-        ? [...currentExcludeKeys, excludeToAdd]
-        : currentExcludeKeys;
-      
-      // Si estamos en party_edit.active, actualizar exclude_class_keys
-      const isEditActive = get().party_edit.active;
-      
-      return set({
-        party: [...currentParty, withBaseline(member)],
-        party_mode: isEditActive ? "diverse" : "manual",
-        ...(isEditActive ? { party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } : {}),
-      });
-    },
-    remove_party_member: (index) => {
-      const currentParty = get().party;
-      const removed = currentParty[index];
-      
-      // Calcular exclusiones actualizadas remitiendo el miembro removido
-      const currentExcludeKeys = get().party_edit.exclude_class_keys;
-      const newExcludeKeys = removed && removed.class_key
-        ? currentExcludeKeys.filter(k => {
-            const [ck, sk] = k.split(":");
-            return !(ck === removed.class_key && (!sk || sk === removed.subclass_key));
-          })
-        : currentExcludeKeys;
-      
-      return set({
-        party: currentParty.filter((_, i) => i !== index),
-        preview_members: get().preview_members.filter((_, i) => i !== index),
-        party_mode: get().party_edit.active ? "diverse" : "manual",
-        ...(get().party_edit.active ? { party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } : {}),
-      });
-    },
-    update_party_member: (index, member) => {
-      const currentParty = get().party;
-      const isEditActive = get().party_edit.active;
-      
-      const updated = currentParty.map((m, i) => {
+    add_party_member: (member) => set({
+      party: [...get().party, withBaseline(member)],
+    }),
+    remove_party_member: (index) => set({
+      party: get().party.filter((_, i) => i !== index),
+      preview_members: get().preview_members.filter((_, i) => i !== index),
+    }),
+    update_party_member: (index, member) => set({
+      party: get().party.map((m, i) => {
         if (i !== index) return m;
         const merged = { ...m, ...member };
         // Re-sorteo (trae class_key) = nueva plantilla → reinicia baseline; cambios parciales lo conservan
         return member.class_key !== undefined ? withBaseline(merged) : merged;
-      });
-      
-      // Actualizar exclude_class_keys si se cambió class_key o subclass_key
-      let newExcludeKeys = get().party_edit.exclude_class_keys;
-      if (isEditActive) {
-        const updatedMember = updated[index];
-        // Si el miembro cambió de clase/subclase, recalcular exclusions
-        if (member.class_key !== undefined || member.subclass_key !== undefined) {
-          if (updatedMember.class_key) {
-            newExcludeKeys = updatedMember.subclass_key 
-              ? updated.map((m): string | null => {
-                  const k = `${m.class_key}:${m.subclass_key}`;
-                  return m.class_key === updatedMember.class_key && m.subclass_key === updatedMember.subclass_key 
-                    ? null 
-                    : (m.class_key && m.subclass_key ? k : m.class_key);
-                }).filter((k): k is string => k !== null)
-              : updated.map(m => m.class_key).filter((k, i, arr) => arr.indexOf(k) === i);
-          }
-        }
-      }
-      
-      set({
-        party: updated,
-        ...(isEditActive 
-          ? { party_mode: "diverse", party_edit: { ...get().party_edit, exclude_class_keys: newExcludeKeys } } 
-          : { party_mode: "manual", party_edit: get().party_edit }
-        ),
-      });
-    },
+      }),
+    }),
     set_party_mode: (mode) => set({ party_mode: mode }),
     set_party_class_key: (key) => set({ party_class_key: key }),
     set_party_subclass_keys: (keys) => set({ party_subclass_keys: keys }),
     set_party_generating: (v) => set({ party_generating: v }),
     set_party_seed: (seed) => set({ party_seed: seed }),
     
-    // Party edit actions (para añadir PJ uno a la vez en modo diverso)
-    begin_party_edit: () => {
-      const currentSeed = useEncounterStore.getState().party_seed ?? DEFAULT_SIM_PARAMS.seed;
-      const excludeKeys = useEncounterStore.getState().party_edit.exclude_class_keys;
-      set({
-        party_mode: "diverse",
-        party_edit: {
-          active: true,
-          seed: currentSeed,
-          exclude_class_keys: [...excludeKeys],
-        },
-      });
-    },
-    cancel_party_edit: () => set({
-      party_mode: "random",
+    // Party edit actions (modo edición global de la pantalla Grupo, Fase 3)
+    begin_party_edit: () => set({
       party_edit: {
-        active: false,
-        seed: 1,
-        exclude_class_keys: [],
+        active: true,
+        draft: get().party.map((m) => structuredClone(m)),
       },
     }),
-    finish_party_edit: () => set({
-      party_mode: "random",
-      party_edit: {
-        active: false,
-        seed: 1,
-        exclude_class_keys: [],
-      },
+    cancel_party_edit: () => set({
+      party_edit: { active: false, draft: null },
+    }),
+    save_party_edit: () => {
+      const draft = get().party_edit.draft;
+      if (!draft) return;
+      set({
+        // hp se iguala a max_hp al guardar (4.5); se descartan ataques con nombre vacío
+        party: draft.map((m) => ({
+          ...m,
+          hp: m.max_hp,
+          attacks: m.attacks.filter((a) => a.name.trim() !== ""),
+        })),
+        party_edit: { active: false, draft: null },
+      });
+    },
+    update_draft_member: (index, patch) => set((state) => {
+      const draft = state.party_edit.draft;
+      if (!draft || !draft[index]) return state;
+      const newDraft = draft.map((m, i) => (i === index ? { ...m, ...patch } : m));
+      return { party_edit: { ...state.party_edit, draft: newDraft } };
+    }),
+    remove_draft_member: (index) => set((state) => {
+      const draft = state.party_edit.draft;
+      if (!draft) return state;
+      return {
+        party_edit: {
+          ...state.party_edit,
+          draft: draft.filter((_, i) => i !== index),
+        },
+      };
+    }),
+    add_draft_attack: (index) => set((state) => {
+      const draft = state.party_edit.draft;
+      if (!draft || !draft[index]) return state;
+      const newDraft = draft.map((m, i) =>
+        i === index
+          ? { ...m, attacks: [...m.attacks, { name: "", damage: "", ability: "", range: "" }] }
+          : m,
+      );
+      return { party_edit: { ...state.party_edit, draft: newDraft } };
+    }),
+    remove_draft_attack: (index, attackIndex) => set((state) => {
+      const draft = state.party_edit.draft;
+      if (!draft || !draft[index]) return state;
+      const newDraft = draft.map((m, i) =>
+        i === index
+          ? { ...m, attacks: m.attacks.filter((_, j) => j !== attackIndex) }
+          : m,
+      );
+      return { party_edit: { ...state.party_edit, draft: newDraft } };
     }),
     
     // Enemies actions
@@ -497,97 +450,6 @@ export const useEncounterStore = create<EncounterState>()(
     set_sim_polling: (v) => set({ sim_polling: v }),
     set_sim_advanced_open: (v) => set({ sim_advanced_open: v }),
     set_estimated_time: (time) => set({ estimated_time: time }),
-    
-    // Editor actions
-    open_editor: (index: number) => set((state) => {
-      const member = state.party[index];
-      if (!member) return state;
-      const draft = { ...member };
-      return {
-        editor: {
-          isOpen: true,
-          selectedIndex: index,
-          draft,
-          originalSnapshot: { ...draft },
-          isDirty: false,
-          tab: "base",
-          lastSavedSnapshot: state.editor.lastSavedSnapshot,
-        },
-      };
-    }),
-    close_editor: () => set((state) => ({
-      editor: {
-        ...state.editor,
-        isOpen: false,
-        selectedIndex: null,
-        draft: null,
-        originalSnapshot: null,
-        isDirty: false,
-        tab: "base",
-      },
-    })),
-    set_editor_tab: (tab: "base" | "stats" | "attacks" | "equipment" | "spells" | "origin") => set((state) => ({
-      editor: { ...state.editor, tab },
-    })),
-    update_editor_draft: (field: keyof PartyMember, value: unknown) => set((state) => {
-      if (!state.editor.draft) return state;
-      const newDraft = { ...state.editor.draft, [field]: value };
-      const original = state.editor.originalSnapshot;
-      // Check if field differs from original (template)
-      const isDirty = original && JSON.stringify(newDraft) !== JSON.stringify(original);
-      return {
-        editor: {
-          ...state.editor,
-          draft: newDraft,
-          isDirty: !!isDirty,
-        },
-      };
-    }),
-    reset_editor_field: (field: keyof PartyMember) => set((state) => {
-      if (!state.editor.draft || !state.editor.originalSnapshot) return state;
-      const newDraft = { ...state.editor.draft, [field]: state.editor.originalSnapshot[field] };
-      const isDirty = JSON.stringify(newDraft) !== JSON.stringify(state.editor.originalSnapshot);
-      return {
-        editor: {
-          ...state.editor,
-          draft: newDraft,
-          isDirty: !!isDirty,
-        },
-      };
-    }),
-    reset_editor_all: () => set((state) => {
-      if (!state.editor.originalSnapshot) return state;
-      return {
-        editor: {
-          ...state.editor,
-          draft: { ...state.editor.originalSnapshot },
-          isDirty: false,
-        },
-      };
-    }),
-    save_editor: () => set((state) => {
-      if (!state.editor.draft || state.editor.selectedIndex === null) return state;
-      const idx = state.editor.selectedIndex;
-      const draft = state.editor.draft;
-      const prev = state.party[idx];
-      const updatedParty = state.party.map((m, i) => i === idx ? draft : m);
-      // Cambiar clase/subclase exige reconstruir por plantilla → modo manual
-      const reclassed = prev !== undefined &&
-        (draft.class_key !== prev.class_key || draft.subclass_key !== prev.subclass_key);
-      return {
-        party: updatedParty,
-        ...(reclassed ? { party_mode: "manual" as const } : {}),
-        editor: {
-          ...state.editor,
-          isDirty: false,
-          originalSnapshot: { ...draft },
-          lastSavedSnapshot: { ...draft },
-        },
-      };
-    }),
-    set_editor_last_saved: (snapshot: PartyMember | null) => set((state) => ({
-      editor: { ...state.editor, lastSavedSnapshot: snapshot },
-    })),
     
     // Computed
     total_enemies: () => get().enemies.reduce((sum, e) => sum + e.count, 0),
