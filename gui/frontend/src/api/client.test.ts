@@ -17,6 +17,7 @@ import {
   getSimulationStatus,
   cancelSimulation,
   getXpBudget,
+  getTraits,
   type PartyGenerateRequest,
 } from "./client";
 
@@ -229,5 +230,40 @@ describe("client.getXpBudget (B1)", () => {
     expect(res.tabla["5"]).toEqual({ low: 500, moderate: 750, high: 1100 });
     expect(res.tabla_consultada_oficial.consultada).toBe(true);
     expect(res.tabla_consultada_oficial.url).toContain("dnd.wizards.com");
+  });
+});
+
+describe("client.getTraits (7b-1)", () => {
+  it("devuelve traits de clase y subclase para nivel válido", async () => {
+    const data = {
+      traits: [
+        { name: "Ataque furtivo", source: "class" },
+        { name: "Asesinato", source: "subclass" },
+      ],
+      missing: false,
+    };
+    mockOk(data);
+    const res = await getTraits("rogue", "assassin", 5);
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${BASE}/party/traits?class_key=rogue&level=5&subclass_key=assassin`,
+      expect.anything(),
+    );
+    expect(res.traits).toHaveLength(2);
+    expect(res.traits[0].source).toBe("class");
+    expect(res.traits[1].source).toBe("subclass");
+    expect(res.missing).toBe(false);
+  });
+
+  it("devuelve missing: true para clase desconocida", async () => {
+    const data = { traits: [], missing: true };
+    mockOk(data);
+    const res = await getTraits("clase_inexistente", null, 5);
+    expect(res.missing).toBe(true);
+    expect(res.traits).toEqual([]);
+  });
+
+  it("envía 422 para nivel fuera de rango", async () => {
+    mockError(422, "Unprocessable Entity");
+    await expect(getTraits("fighter", "champion", 0)).rejects.toThrow(/API 422/);
   });
 });

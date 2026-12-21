@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { previewParty } from "../api/client";
+import { previewParty, getTraits } from "../api/client";
 import type { PreviewMemberOutput, PartyTrait, PartyMemberInput, PartyMemberOutput } from "../api/client";
 
 export type { PreviewMemberOutput, PartyTrait, PartyMemberInput };
@@ -117,6 +117,8 @@ export interface EncounterState {
   party_seed: number | null;
   /** Modo edición global de la pantalla Grupo: borrador con todos los PJ (Fase 3). */
   party_edit: PartyEditState;
+  /** Estado de carga/error por rasgos por PJ del draft (Fase 7b-2, no persistido). */
+  traits_status: Record<number, "idle" | "loading" | "error">;
   
   // Enemies
   enemies: EnemyRow[];
@@ -151,6 +153,7 @@ export interface EncounterState {
   save_party_edit: () => void;
   update_draft_member: (index: number, patch: Partial<PartyMember>) => void;
   remove_draft_member: (index: number) => void;
+  set_draft_level: (index: number, level: number) => void;
   add_draft_attack: (index: number) => void;
   remove_draft_attack: (index: number, attackIndex: number) => void;
   validateDraftMember: (member: PartyMember) => boolean;
@@ -185,6 +188,24 @@ export interface EncounterState {
 }
 
 export type PartyMode = "random" | "diverse" | "by_class" | "by_subclass";
+
+// Fase 7b-2: debounce + respuestas obsoletas por índice de draft (no persistido)
+const _draftTimers: Record<number, ReturnType<typeof setTimeout>> = {};
+const _draftReqSeq: Record<number, number> = {};
+// Fase 7b-2: rasgos que escalan por nivel (solo visual, opcional).
+// Clave: class|subclass|feature. Si falta, se muestra solo el nombre.
+const SCALING_DETAIL: Record<string, (level: number) => string | undefined> = {
+  "rogue|:sneak_attack": (lvl) => {
+    const dice = Math.floor((lvl + 1) / 2); // 1d6 a nivel 1, +1d6 cada 2 niveles
+    return dice >= 1 ? `${dice}d6` : undefined;
+  },
+};
+
+const _clearDraftLevel = (index: number) => {
+  const t = _draftTimers[index];
+  if (t) clearTimeout(t);
+  delete _draftTimers[index];
+};
 
 export interface MonsterSummary {
   index: string;
@@ -325,6 +346,7 @@ export const useEncounterStore = create<EncounterState>()(
       active: false,
       draft: null,
     },
+    traits_status: {},
     
     // Enemies
     enemies: [],
@@ -374,12 +396,19 @@ export const useEncounterStore = create<EncounterState>()(
         draft: get().party.map((m) => structuredClone(m)),
       },
     }),
-    cancel_party_edit: () => set({
-      party_edit: { active: false, draft: null },
-    }),
+    cancel_party_edit: () => {
+      Object.keys(_draftTimers).forEach((k) => _clearDraftLevel(Number(k)));
+      for (const k of Object.keys(_draftReqSeq)) delete _draftReqSeq[Number(k)];
+      set({
+        party_edit: { active: false, draft: null },
+        traits_status: {},
+      });
+    },
     save_party_edit: () => {
       const draft = get().party_edit.draft;
       if (!draft) return;
+      Object.keys(_draftTimers).forEach((k) => _clearDraftLevel(Number(k)));
+      for (const k of Object.keys(_draftReqSeq)) delete _draftReqSeq[Number(k)];
       set({
         // hp se iguala a max_hp al guardar (4.5); se descartan ataques con nombre vacío
         party: draft.map((m) => ({
@@ -388,6 +417,7 @@ export const useEncounterStore = create<EncounterState>()(
           attacks: m.attacks.filter((a) => a.name.trim() !== ""),
         })),
         party_edit: { active: false, draft: null },
+        traits_status: {},
       });
     },
     update_draft_member: (index, patch) => set((state) => {
@@ -396,16 +426,30 @@ export const useEncounterStore = create<EncounterState>()(
       const newDraft = draft.map((m, i) => (i === index ? { ...m, ...patch } : m));
       return { party_edit: { ...state.party_edit, draft: newDraft } };
     }),
-    remove_draft_member: (index) => set((state) => {
-      const draft = state.party_edit.draft;
-      if (!draft) return state;
-      return {
-        party_edit: {
-          ...state.party_edit,
-          draft: draft.filter((_, i) => i !== index),
-        },
-      };
-    }),
+    remove_draft_member: (index) => {
+      _clearDraftLevel(index);
+      delete _draftReqSeq[index];
+      set((state) => {
+        const draft = state.party_edit.draft;
+        if (!draft) return state;
+        const newTraitsStatus = { ...state.traits_status };
+        delete newTraitsStatus[index];
+        // re-indexar: los índices siguientes bajan uno
+        const reindexed: Record<number, "idle" | "loading" | "error"> = {};
+        Object.entries(newTraitsStatus).forEach(([k, v]) => {
+          const n = Number(k);
+          if (n < index) reindexed[n] = v;
+          else if (n > index) reindexed[n - 1] = v;
+        });
+        return {
+          party_edit: {
+            ...state.party_edit,
+            draft: draft.filter((_, i) => i !== index),
+          },
+          traits_status: reindexed,
+        };
+      });
+    },
     add_draft_attack: (index) => set((state) => {
       const draft = state.party_edit.draft;
       if (!draft || !draft[index]) return state;
@@ -430,12 +474,62 @@ export const useEncounterStore = create<EncounterState>()(
     // Validación del draft (Fase 7)
     validateDraftMember: (member: PartyMember) => {
       if (!member.name?.trim()) return false;
+      if (!Number.isInteger(member.level) || member.level < 1 || member.level > 20) return false;
       if (member.hp < 1 || member.hp > 999) return false;
       if (member.ac < 1 || member.ac > 30) return false;
       const abilities = Object.values(member.abilities);
       return abilities.every((v) => v >= 1 && v <= 30 && Number.isInteger(v));
     },
     
+    // Fase 7b-2: nivel editable. Debounce 500ms + respuestas obsoletas.
+    set_draft_level: (index, level) => {
+      const draft = get().party_edit.draft;
+      if (!draft || !draft[index]) return;
+      const member = draft[index];
+      // 1) actualiza nivel del draft (input y validación)
+      get().update_draft_member(index, { level });
+      // 2) cancelar petición previa por borrado/valor inválido
+      _clearDraftLevel(index);
+      const valid = Number.isInteger(level) && level >= 1 && level <= 20;
+      _draftReqSeq[index] = (_draftReqSeq[index] ?? 0) + 1;
+      const reqId = _draftReqSeq[index];
+      if (!valid) {
+        // Sin petición: conservan rasgos actuales
+        set((s) => ({ traits_status: { ...s.traits_status, [index]: "idle" } }));
+        return;
+      }
+      set((s) => ({ traits_status: { ...s.traits_status, [index]: "loading" } }));
+      _draftTimers[index] = setTimeout(async () => {
+        try {
+          const res = await getTraits(
+            member.class_key,
+            member.subclass_key || null,
+            level,
+          );
+          if (_draftReqSeq[index] !== reqId) return; // respuesta obsoleta
+          const d = get().party_edit.draft;
+          if (!d || !d[index]) return;
+          const m = d[index];
+          const origin = m.traits.filter(
+            (t) => t.source === "race" || t.source === "background",
+          );
+          const scalingKey = `${m.class_key}|${m.subclass_key || ""}`;
+          const newTraits = [
+            ...origin,
+            ...res.traits.map((t) => {
+              const detail = SCALING_DETAIL[`${scalingKey}|:${t.name}`]?.(level);
+              return { name: t.name, source: t.source, ...(detail ? { detail } : {}) };
+            }),
+          ];
+          get().update_draft_member(index, { traits: newTraits });
+          set((s) => ({ traits_status: { ...s.traits_status, [index]: "idle" } }));
+        } catch {
+          if (_draftReqSeq[index] !== reqId) return;
+          set((s) => ({ traits_status: { ...s.traits_status, [index]: "error" } }));
+        }
+      }, 500);
+    },
+
     // Enemies actions
     set_enemies: (enemies) => set({ enemies }),
     add_enemy: (monster) => set({

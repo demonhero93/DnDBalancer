@@ -9,16 +9,20 @@ function capitalize(key: string): string {
 }
 
 interface CharacterCardEditProps {
-  member: PartyMember;
   index: number;
 }
 
-export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
+export function CharacterCardEdit({ index }: CharacterCardEditProps) {
   const { t } = useTranslation();
   const draft = useEncounterStore((s) => s.party_edit.draft ?? []);
+  const traitsStatus = useEncounterStore((s) => s.traits_status[index] ?? "idle");
   const remove_draft_member = useEncounterStore((s) => s.remove_draft_member);
-  const remove_draft_attack = useEncounterStore((s) => s.remove_draft_attack);
   const update_draft_member = useEncounterStore((s) => s.update_draft_member);
+  const set_draft_level = useEncounterStore((s) => s.set_draft_level);
+
+  // Estado de carga de rasgos para este PJ
+  const isTraitsLoading = traitsStatus === "loading";
+  const isTraitsError = traitsStatus === "error";
 
   const current = draft[index];
   const classDisplay = current.class_key;
@@ -27,48 +31,49 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
     ? `${capitalize(classDisplay)} / ${capitalize(subclassDisplay)}`
     : capitalize(classDisplay);
 
-  // Estado local del draft (sincronizado con el store al mutar)
-  const [draftMember, setDraftMember] = useState<PartyMember>({ ...current });
-  const [attacks, setAttacks] = useState<{ name: string; damage: string; ability: string; range: string }[]>([
-    ...current.attacks,
-  ]);
+  // Nivel: input numérico — el valor mostrado vive localmente para mostrar "" / inválido
+  const [levelDraft, setLevelDraft] = useState(String(current.level));
 
   // Validación
-  const nameEmpty = draftMember.name.trim() === "";
-  const hpInvalid = draftMember.hp < 1 || draftMember.hp > 999;
-  const acInvalid = draftMember.ac < 1 || draftMember.ac > 30;
-  const abilityInvalid = Object.values(draftMember.abilities).some(
+  const nameEmpty = current.name.trim() === "";
+  const levelInvalid = !Number.isInteger(current.level) || current.level < 1 || current.level > 20;
+  const hpInvalid = current.hp < 1 || current.hp > 999;
+  const acInvalid = current.ac < 1 || current.ac > 30;
+  const abilityInvalid = Object.values(current.abilities).some(
     (v) => v < 1 || v > 30 || !Number.isInteger(v),
   );
-  const invalid = nameEmpty || hpInvalid || acInvalid || abilityInvalid;
+  const invalid = nameEmpty || levelInvalid || hpInvalid || acInvalid || abilityInvalid;
 
   const fieldErrors: Record<string, boolean> = {
     name: nameEmpty,
+    level: levelInvalid,
     hp: hpInvalid,
     ac: acInvalid,
-    str: draftMember.abilities.str < 1 || draftMember.abilities.str > 30,
-    dex: draftMember.abilities.dex < 1 || draftMember.abilities.dex > 30,
-    con: draftMember.abilities.con < 1 || draftMember.abilities.con > 30,
-    int: draftMember.abilities.int < 1 || draftMember.abilities.int > 30,
-    wis: draftMember.abilities.wis < 1 || draftMember.abilities.wis > 30,
-    cha: draftMember.abilities.cha < 1 || draftMember.abilities.cha > 30,
+    str: current.abilities.str < 1 || current.abilities.str > 30,
+    dex: current.abilities.dex < 1 || current.abilities.dex > 30,
+    con: current.abilities.con < 1 || current.abilities.con > 30,
+    int: current.abilities.int < 1 || current.abilities.int > 30,
+    wis: current.abilities.wis < 1 || current.abilities.wis > 30,
+    cha: current.abilities.cha < 1 || current.abilities.cha > 30,
   };
 
   const update = (patch: Partial<PartyMember>) => {
-    setDraftMember((prev) => ({ ...prev, ...patch }));
     update_draft_member(index, patch);
   };
 
+  const handleLevelChange = (raw: string) => {
+    setLevelDraft(raw);
+    set_draft_level(index, parseInt(raw, 10));
+  };
+
   const addAttack = () => {
-    const next = [...attacks, { name: "", damage: "", ability: "", range: "" }];
-    setAttacks(next);
-    update_draft_member(index, { attacks: next });
+    const next = [...current.attacks, { name: "", damage: "", ability: "", range: "" }];
+    update({ attacks: next });
   };
 
   const removeAttack = (attackIdx: number) => {
-    const next = attacks.filter((_, i) => i !== attackIdx);
-    setAttacks(next);
-    remove_draft_attack(index, attackIdx);
+    const next = current.attacks.filter((_, i) => i !== attackIdx);
+    update({ attacks: next });
   };
 
   const updateAttack = (
@@ -76,9 +81,8 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
     field: keyof { name: string; damage: string; ability: string; range: string },
     value: string,
   ) => {
-    const next = attacks.map((a, i) => (i === attackIdx ? { ...a, [field]: value } : a));
-    setAttacks(next);
-    update_draft_member(index, { attacks: next });
+    const next = current.attacks.map((a, i) => (i === attackIdx ? { ...a, [field]: value } : a));
+    update({ attacks: next });
   };
 
   const handleDelete = () => {
@@ -91,7 +95,7 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
       <div className="character-card-name">
         <input
           className="character-card-name-input"
-          value={draftMember.name}
+          value={current.name}
           onChange={(e) => update({ name: e.target.value })}
           disabled={fieldErrors.name}
           aria-invalid={fieldErrors.name || undefined}
@@ -99,7 +103,19 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
           placeholder={t("character_editor.edit.name_placeholder")}
         />
         <span className="character-card-level">
-          {t("encounter.party.level_badge", { level: member.level })}
+          <input
+            type="number"
+            min="1"
+            max="20"
+            value={levelDraft}
+            onChange={(e) => handleLevelChange(e.target.value)}
+            className={`stat-input${fieldErrors.level ? " stat-input-error" : ""}`}
+            aria-invalid={fieldErrors.level || undefined}
+            aria-label={t("character_editor.edit.level")}
+            title={t("character_editor.edit.level_title", {
+              defaultValue: "Nivel (1-20). Al cambiarlo se recalculan los rasgos de clase y subclase.",
+            })}
+          />
         </span>
         <button
           type="button"
@@ -120,7 +136,7 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
       <div className="character-card-origin">
         <input
           className="character-card-origin-input"
-          value={draftMember.race}
+          value={current.race}
           onChange={(e) => update({ race: e.target.value })}
           aria-label={t("character_editor.edit.race")}
           placeholder={t("character_editor.edit.race_placeholder")}
@@ -128,7 +144,7 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
         <span className="character-card-separator">·</span>
         <input
           className="character-card-origin-input"
-          value={draftMember.background}
+          value={current.background}
           onChange={(e) => update({ background: e.target.value })}
           aria-label={t("character_editor.edit.background")}
           placeholder={t("character_editor.edit.background_placeholder")}
@@ -143,9 +159,9 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
             type="number"
             min="1"
             max="999"
-            value={draftMember.hp}
+            value={current.hp}
             onChange={(e) =>
-              update({ hp: parseInt(e.target.value, 10) || draftMember.hp })
+              update({ hp: parseInt(e.target.value, 10) || current.hp })
             }
             className={`stat-input${fieldErrors.hp ? " stat-input-error" : ""}`}
             aria-invalid={fieldErrors.hp || undefined}
@@ -157,9 +173,9 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
             type="number"
             min="1"
             max="30"
-            value={draftMember.ac}
+            value={current.ac}
             onChange={(e) =>
-              update({ ac: parseInt(e.target.value, 10) || draftMember.ac })
+              update({ ac: parseInt(e.target.value, 10) || current.ac })
             }
             className={`stat-input${fieldErrors.ac ? " stat-input-error" : ""}`}
             aria-invalid={fieldErrors.ac || undefined}
@@ -182,9 +198,9 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
               type="number"
               min="1"
               max="30"
-              value={draftMember.abilities[key] ?? 10}
+              value={current.abilities[key] ?? 10}
               onChange={(e) =>
-                update({ abilities: { ...draftMember.abilities, [key]: parseInt(e.target.value, 10) || 10 } })
+                update({ abilities: { ...current.abilities, [key]: parseInt(e.target.value, 10) || 10 } })
               }
               className={`ability-input${fieldErrors[key] ? " stat-input-error" : ""}`}
               aria-invalid={fieldErrors[key] || undefined}
@@ -205,7 +221,7 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
             + {t("character_editor.attacks.add")}
           </button>
         </div>
-        {attacks.map((attack, aIdx) => (
+        {current.attacks.map((attack, aIdx) => (
           <div key={aIdx} className="character-card-attack-row">
             <input
               type="text"
@@ -252,16 +268,29 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
         <span className="character-card-traits-title">
           {t("character_editor.cards.traits.title")}
         </span>
-        {draftMember.traits.length > 0 ? (
+        {current.traits.length > 0 ? (
           <div className="character-card-traits-list">
-            {draftMember.traits.map((trait, tIdx) => (
-              <span key={tIdx} className="character-card-trait">
-                {trait.name}
+            {current.traits.map((trait, tIdx) => (
+              <span
+                key={tIdx}
+                className={isTraitsLoading ? "character-card-trait character-card-trait-loading" : "character-card-trait"}
+              >
+                {trait.name}{trait.detail ? ` (${trait.detail})` : ""}
               </span>
             ))}
           </div>
         ) : (
           <span className="character-card-empty">{t("character_editor.cards.traits.no_traits")}</span>
+        )}
+        {isTraitsLoading && (
+          <span className="character-card-traits-error">
+            {t("encounter.party.traits_updating")}
+          </span>
+        )}
+        {isTraitsError && !isTraitsLoading && (
+          <span className="character-card-traits-error">
+            {t("encounter.party.traits_update_failed")}
+          </span>
         )}
       </div>
 
@@ -269,7 +298,8 @@ export function CharacterCardEdit({ member, index }: CharacterCardEditProps) {
       {invalid && (
         <div className="character-card-validation-error">
           {nameEmpty && t("character_editor.error.name_required")}
-          {hpInvalid && t("character_editor.error.hp_range")}
+          {levelInvalid && t("character_editor.error.level_range")}
+        {hpInvalid && t("character_editor.error.hp_range")}
           {acInvalid && t("character_editor.error.ac_range")}
           {abilityInvalid && t("character_editor.error.ability_range")}
         </div>

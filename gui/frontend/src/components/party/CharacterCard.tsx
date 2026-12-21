@@ -102,7 +102,7 @@ export function CharacterCard({ member }: CharacterCardProps) {
           <div className="character-card-traits-list">
             {member.traits.map((trait, idx) => (
               <span key={idx} className="character-card-trait">
-                {trait.name}
+                {trait.name}{trait.detail ? ` (${trait.detail})` : ""}
               </span>
             ))}
           </div>

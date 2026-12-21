@@ -1,4 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+const mockFetch = vi.fn();
+vi.stubGlobal("fetch", mockFetch);
+
 import { useEncounterStore } from "./encounterStore";
 
 type PartyMember = {
@@ -503,5 +506,199 @@ describe("encounterStore", () => {
       set_sim_polling(true);
       expect(useEncounterStore.getState().can_simulate()).toBe(false);
     });
+  });
+
+  describe("validateDraftMember", () => {
+    const base: PartyMember = {
+      name: "A",
+      class_key: "fighter",
+      subclass_key: "champion",
+      level: 5,
+      hp: 30,
+      max_hp: 30,
+      ac: 15,
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      attacks: [],
+      race: "",
+      background: "",
+      traits: [],
+    };
+
+    it("acepta nivel válido (1-20)", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 1 })).toBe(true);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 20 })).toBe(true);
+    });
+
+    it("rechaza nivel fuera de rango (0 y 21)", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 0 })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 21 })).toBe(false);
+    });
+  });
+
+  describe("PartyTrait detail de escalado", () => {
+    const base = {
+      name: "A",
+      class_key: "fighter",
+      subclass_key: "champion",
+      level: 5,
+      hp: 30,
+      max_hp: 30,
+      ac: 15,
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      attacks: [],
+      race: "",
+      background: "",
+      traits: [],
+    };
+    it("admite trait con campo detail opcional sin romper validateDraftMember", () => {
+      const { validateDraftMember } = useEncounterStore.getState();
+      const member = {
+        ...base,
+        traits: [{ name: "Ataque furtivo", source: "class", detail: "3d6" }],
+      };
+      expect(validateDraftMember(member)).toBe(true);
+    });
+  });
+
+  describe("set_draft_level (Fase 7b-2)", () => {
+
+  const male = {
+    name: "A",
+    class_key: "fighter",
+    subclass_key: "champion",
+    level: 5,
+    hp: 30,
+    max_hp: 30,
+    ac: 15,
+    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    attacks: [],
+    race: "",
+    background: "",
+    traits: [
+      { name: "Vieja Clase", source: "class" },
+      { name: "Vieja Subclase", source: "subclass" },
+      { name: "Raza 1", source: "race" },
+      { name: "Trasfondo 1", source: "background" },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockFetch.mockReset();
+    useEncounterStore.setState({
+      party: [{ ...male }],
+      party_edit: { active: false, draft: null },
+      traits_status: {},
+    });
+    useEncounterStore.getState().begin_party_edit();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reemplaza rasgos de clase/subclase y conserva raza/trasfondo", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        traits: [
+          { name: "Nueva Clase", source: "class" },
+          { name: "Nueva Subclase", source: "subclass" },
+        ],
+        missing: false,
+      }),
+    } as Response);
+
+    useEncounterStore.getState().set_draft_level(0, 10);
+    await vi.advanceTimersByTimeAsync(600);
+
+    const draft = useEncounterStore.getState().party_edit.draft!;
+    expect(draft[0].level).toBe(10);
+    expect(draft[0].traits).toEqual([
+      { name: "Raza 1", source: "race" },
+      { name: "Trasfondo 1", source: "background" },
+      { name: "Nueva Clase", source: "class" },
+      { name: "Nueva Subclase", source: "subclass" },
+    ]);
+    expect(useEncounterStore.getState().traits_status[0]).toBe("idle");
+  });
+
+  it("ignora respuestas obsoletas (petición previa cancelada)", async () => {
+    useEncounterStore.getState().set_draft_level(0, 10);
+    useEncounterStore.getState().set_draft_level(0, 12);
+    await vi.advanceTimersByTimeAsync(600);
+    // la respuesta con seq obsoleto no debe aplicarse
+    const draft = useEncounterStore.getState().party_edit.draft!;
+    expect(draft[0].level).toBe(12);
+  });
+
+  it("valor inválido (NaN) no lanza petición y conserva rasgos", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({ traits: [], missing: false }),
+    } as Response);
+    useEncounterStore.getState().set_draft_level(0, NaN);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(mockFetch).not.toHaveBeenCalled();
+    const draft = useEncounterStore.getState().party_edit.draft!;
+    expect(draft[0].traits.map((t) => t.name)).toEqual([
+      "Vieja Clase",
+      "Vieja Subclase",
+      "Raza 1",
+      "Trasfondo 1",
+    ]);
+  });
+
+  it("cancela y revierte nivel y rasgos a valores originales", async () => {
+    // Primero cambiamos el nivel con un fetch exitoso
+    mockFetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        traits: [
+          { name: "Clase Nueva", source: "class" },
+          { name: "Subclase Nueva", source: "subclass" },
+        ],
+        missing: false,
+      }),
+    } as Response);
+
+    useEncounterStore.getState().set_draft_level(0, 10);
+    await vi.advanceTimersByTimeAsync(600);
+
+    let draft = useEncounterStore.getState().party_edit.draft!;
+    expect(draft[0].level).toBe(10);
+    // Tras el fetch, los nuevos rasgos deben incluir el origen + los nuevos
+    // El orden es: [race, background, class, subclass]
+    expect(draft[0].traits.map((t) => t.name)).toContain("Clase Nueva");
+
+    // Cancelar edición
+    useEncounterStore.getState().cancel_party_edit();
+
+    // Verificar que se reviertió a los valores originales
+    const party = useEncounterStore.getState().party;
+    expect(party[0].level).toBe(5);
+    expect(useEncounterStore.getState().party_edit.active).toBe(false);
+    expect(useEncounterStore.getState().party_edit.draft).toBeNull();
+  });
+
+  it("establece estado loading al iniciar solicitud y error tras fallo", async () => {
+    mockFetch.mockImplementationOnce(() => Promise.resolve({
+      ok: false,
+      status: 500,
+      text: async () => "Server error",
+    } as Response));
+
+    useEncounterStore.getState().set_draft_level(0, 5);
+    expect(useEncounterStore.getState().traits_status[0]).toBe("loading");
+
+    await vi.advanceTimersByTimeAsync(600);
+    expect(useEncounterStore.getState().traits_status[0]).toBe("error");
+  });
   });
 });
