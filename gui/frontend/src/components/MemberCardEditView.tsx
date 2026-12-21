@@ -152,14 +152,18 @@ export function MemberCardEditView({
               </>
             )}
           </div>
-          {/* Raza · Trasfondo - editable */}
+          {/* Raza · Trasfondo - editable con verificación visual (Fase 7) */}
           <div className="flex items-center gap-4 text-xs text-muted mt-1 leading-none">
             <div className="flex items-center gap-2">
               <span className="whitespace-nowrap">{t("encounter.party.stats.race")}:</span>
               <input
                 type="text"
                 value={draft.race || ""}
-                onChange={e => handleUpdate("race", e.target.value)}
+                onChange={e => {
+                  handleUpdate("race", e.target.value);
+                  // TODO: Fase 7 - Verificar si la raza existe en la API D&D 2024
+                  // Si no existe, establecer race_verified = false
+                }}
                 className={`px-1.5 py-0.5 rounded border text-xs focus:outline-none ${
                   errors.race ? "border-red-500" : "border-border"
                 }`}
@@ -171,13 +175,23 @@ export function MemberCardEditView({
                   {errors.race}
                 </span>
               )}
+              {/* TODO: Fase 7 - Badge de verificación */}
+              {/* {draft.race_verified === true && (
+                <span className="text-xs text-green-500" title="Raza verificada">
+                  ✓
+                </span>
+              )} */}
             </div>
             <div className="flex items-center gap-2">
               <span className="whitespace-nowrap">{t("encounter.party.stats.background")}:</span>
               <input
                 type="text"
                 value={draft.background || ""}
-                onChange={e => handleUpdate("background", e.target.value)}
+                onChange={e => {
+                  handleUpdate("background", e.target.value);
+                  // TODO: Fase 7 - Verificar si el trasfondo existe en la API D&D 2024
+                  // Si no existe, establecer background_verified = false
+                }}
                 className={`px-1.5 py-0.5 rounded border text-xs focus:outline-none ${
                   errors.background ? "border-red-500" : "border-border"
                 }`}
@@ -189,6 +203,12 @@ export function MemberCardEditView({
                   {errors.background}
                 </span>
               )}
+              {/* TODO: Fase 7 - Badge de verificación */}
+              {/* {draft.background_verified === true && (
+                <span className="text-xs text-green-500" title="Trasfondo verificado">
+                  ✓
+                </span>
+              )} */}
             </div>
           </div>
         </div>
