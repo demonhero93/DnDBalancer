@@ -18,6 +18,9 @@ export interface PartyMember {
   race: string;        // Campo vacío por ahora (se rellenará vía API D&D 2024 Fase 7)
   background: string;    // Campo vacío por ahora
   traits: PartyTrait[];
+  // Estado de verificación para el editor (no persistente)
+  race_verified?: boolean | null;       // true = encontrada, false = no encontrada, null = sin verificar
+  background_verified?: boolean | null; // ídem
   /** Snapshot de plantilla al generarse/re-sortear: base para diff de overrides (nunca anidado). */
   baseline?: PartyMember;
 }
