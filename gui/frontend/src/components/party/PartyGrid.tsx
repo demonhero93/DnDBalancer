@@ -21,7 +21,7 @@ export function PartyGrid() {
             {t("encounter.party.empty_title")}
           </h3>
           <p className="party-grid-empty-desc">
-            {t("encounter.party.empty_desc")}
+            {t("encounter.party.empty_desc", { add: t("encounter.party.add") })}
           </p>
         </div>
       </div>

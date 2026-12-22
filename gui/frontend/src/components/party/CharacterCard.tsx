@@ -55,27 +55,27 @@ export function CharacterCard({ member }: CharacterCardProps) {
       <div className="character-card-abilities">
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.str}</div>
-          <div className="ability-label">{t("stats.str")}</div>
+          <div className="ability-label">{t("encounter.party.stats.str")}</div>
         </div>
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.dex}</div>
-          <div className="ability-label">{t("stats.dex")}</div>
+          <div className="ability-label">{t("encounter.party.stats.dex")}</div>
         </div>
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.con}</div>
-          <div className="ability-label">{t("stats.con")}</div>
+          <div className="ability-label">{t("encounter.party.stats.con")}</div>
         </div>
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.int}</div>
-          <div className="ability-label">{t("stats.int")}</div>
+          <div className="ability-label">{t("encounter.party.stats.int")}</div>
         </div>
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.wis}</div>
-          <div className="ability-label">{t("stats.wis")}</div>
+          <div className="ability-label">{t("encounter.party.stats.wis")}</div>
         </div>
         <div className="character-card-ability">
           <div className="ability-value">{member.abilities.cha}</div>
-          <div className="ability-label">{t("stats.cha")}</div>
+          <div className="ability-label">{t("encounter.party.stats.cha")}</div>
         </div>
       </div>
 

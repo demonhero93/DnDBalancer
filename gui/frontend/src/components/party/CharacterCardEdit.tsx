@@ -101,8 +101,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
           onChange={(e) => update({ name: e.target.value })}
           disabled={fieldErrors.name}
           aria-invalid={fieldErrors.name || undefined}
-          aria-label={t("character_editor.edit.name")}
-          placeholder={t("character_editor.edit.name_placeholder")}
+          aria-label={t("encounter.party.name")}
+          placeholder={t("encounter.party.name_placeholder")}
         />
         <span className="character-card-level">
           <input
@@ -113,8 +113,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
             onChange={(e) => handleLevelChange(e.target.value)}
             className={`stat-input${fieldErrors.level ? " stat-input-error" : ""}`}
             aria-invalid={fieldErrors.level || undefined}
-            aria-label={t("character_editor.edit.level")}
-            title={t("character_editor.edit.level_title", {
+            aria-label={t("encounter.party.level")}
+            title={t("encounter.party.level_help", {
               defaultValue: "Nivel (1-20). Al cambiarlo se recalculan los rasgos de clase y subclase.",
             })}
           />
@@ -143,8 +143,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
             onChange={(e) => set_draft_origin(index, "race", e.target.value)}
             onBlur={() => verify_draft_origin_now(index, "race")}
             aria-invalid={current.race_verified === false || undefined}
-            aria-label={t("character_editor.edit.race")}
-            placeholder={t("character_editor.edit.race_placeholder")}
+            aria-label={t("encounter.party.race")}
+            placeholder={t("encounter.party.race_placeholder")}
           />
           {current.race_verified === false && (
             <span className="character-card-origin-error">
@@ -160,8 +160,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
             onChange={(e) => set_draft_origin(index, "background", e.target.value)}
             onBlur={() => verify_draft_origin_now(index, "background")}
             aria-invalid={current.background_verified === false || undefined}
-            aria-label={t("character_editor.edit.background")}
-            placeholder={t("character_editor.edit.background_placeholder")}
+            aria-label={t("encounter.party.background")}
+            placeholder={t("encounter.party.background_placeholder")}
           />
           {current.background_verified === false && (
             <span className="character-card-origin-error">
@@ -174,7 +174,7 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
       {/* HP y CA */}
       <div className="character-card-stats">
         <div className="character-card-stat">
-          <label className="stat-label">{t("character_editor.edit.max_hp")}</label>
+          <label className="stat-label">{t("encounter.party.hp_max")}</label>
           <input
             type="number"
             min="1"
@@ -188,7 +188,7 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
           />
         </div>
         <div className="character-card-stat">
-          <label className="stat-label">{t("character_editor.edit.ac")}</label>
+          <label className="stat-label">{t("encounter.party.ac")}</label>
           <input
             type="number"
             min="1"
@@ -206,12 +206,12 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
       {/* Seis atributos */}
       <div className="character-card-abilities">
         {[
-          { key: "str", label: t("stats.str") },
-          { key: "dex", label: t("stats.dex") },
-          { key: "con", label: t("stats.con") },
-          { key: "int", label: t("stats.int") },
-          { key: "wis", label: t("stats.wis") },
-          { key: "cha", label: t("stats.cha") },
+          { key: "str", label: t("encounter.party.stats.str") },
+          { key: "dex", label: t("encounter.party.stats.dex") },
+          { key: "con", label: t("encounter.party.stats.con") },
+          { key: "int", label: t("encounter.party.stats.int") },
+          { key: "wis", label: t("encounter.party.stats.wis") },
+          { key: "cha", label: t("encounter.party.stats.cha") },
         ].map(({ key, label }) => (
           <div key={key} className="character-card-ability">
             <input
@@ -237,8 +237,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
           <span className="character-card-attacks-title">
             {t("encounter.party.attacks_title")}
           </span>
-          <button type="button" className="btn-secondary" onClick={addAttack} aria-label={t("character_editor.attacks.add")}>
-            + {t("character_editor.attacks.add")}
+          <button type="button" className="btn-secondary" onClick={addAttack} aria-label={t("encounter.party.attack.add")}>
+            + {t("encounter.party.attack.add")}
           </button>
         </div>
         {current.attacks.map((attack, aIdx) => (
@@ -247,35 +247,35 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
               type="text"
               value={attack.name}
               onChange={(e) => updateAttack(aIdx, "name", e.target.value)}
-              placeholder={t("character_editor.attacks.name")}
-              aria-label={t("character_editor.attacks.name")}
+              placeholder={t("encounter.party.attack.name")}
+              aria-label={t("encounter.party.attack.name")}
             />
             <input
               type="text"
               value={attack.damage}
               onChange={(e) => updateAttack(aIdx, "damage", e.target.value)}
-              placeholder={t("character_editor.attacks.damage")}
-              aria-label={t("character_editor.attacks.damage")}
+              placeholder={t("encounter.party.attack.dice")}
+              aria-label={t("encounter.party.attack.dice")}
             />
             <input
               type="text"
               value={attack.ability}
               onChange={(e) => updateAttack(aIdx, "ability", e.target.value)}
-              placeholder={t("character_editor.attacks.ability")}
-              aria-label={t("character_editor.attacks.ability")}
+              placeholder={t("encounter.party.attack.ability")}
+              aria-label={t("encounter.party.attack.ability")}
             />
             <input
               type="text"
               value={attack.range}
               onChange={(e) => updateAttack(aIdx, "range", e.target.value)}
-              placeholder={t("character_editor.attacks.range")}
-              aria-label={t("character_editor.attacks.range")}
+              placeholder={t("encounter.party.attack.range")}
+              aria-label={t("encounter.party.attack.range")}
             />
             <button
               type="button"
               className="btn-secondary"
               onClick={() => removeAttack(aIdx)}
-              aria-label={t("character_editor.attacks.remove")}
+              aria-label={t("encounter.party.attack.remove")}
             >
               ×
             </button>
@@ -286,7 +286,7 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
       {/* Rasgos - solo lectura */}
       <div className="character-card-traits">
         <span className="character-card-traits-title">
-          {t("character_editor.cards.traits.title")}
+          {t("encounter.party.traits_title")}
         </span>
         {current.traits.length > 0 ? (
           <div className="character-card-traits-list">
@@ -300,7 +300,7 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
             ))}
           </div>
         ) : (
-          <span className="character-card-empty">{t("character_editor.cards.traits.no_traits")}</span>
+          <span className="character-card-empty">{t("encounter.party.no_traits")}</span>
         )}
         {isTraitsLoading && (
           <span className="character-card-traits-error">
@@ -317,11 +317,11 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
       {/* Mensaje de validación */}
       {invalid && (
         <div className="character-card-validation-error">
-          {nameEmpty && t("character_editor.error.name_required")}
-          {levelInvalid && t("character_editor.error.level_range")}
-        {hpInvalid && t("character_editor.error.hp_range")}
-          {acInvalid && t("character_editor.error.ac_range")}
-          {abilityInvalid && t("character_editor.error.ability_range")}
+          {nameEmpty && t("encounter.party.error_name_required")}
+          {levelInvalid && t("encounter.party.level_invalid")}
+        {hpInvalid && t("encounter.party.error_hp_range")}
+          {acInvalid && t("encounter.party.error_ac_range")}
+          {abilityInvalid && t("encounter.party.error_ability_range")}
         </div>
       )}
     </div>

@@ -27,7 +27,7 @@ test.describe('Default Encounter E2E', () => {
     await expect(page.locator('role=banner >> text=Resultados')).toBeVisible();
     
     // Check Party zone (esqueleto Fase 1; estado vacío completo llega en Fase 6 - RESTAURAR en Fase 10)
-    await expect(page.locator('text=GRUPO')).toBeVisible();
+    await expect(page.locator('#party-title')).toBeVisible();
     
     // Check Enemies zone - catálogo carga automáticamente, verificar que hay monstruos
     await expect(page.locator('text=ENEMIGOS (0/20)')).toBeVisible();

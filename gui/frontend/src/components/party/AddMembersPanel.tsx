@@ -159,7 +159,7 @@ export function AddMembersPanel() {
             title={full ? t("encounter.party.max_reached") : undefined}
             onClick={() => void runAdd()}
           >
-            {t("encounter.party.add_button")}
+            {t("encounter.party.add")}
           </button>
           {generating && (
             <span className="party-add-loading" role="status">

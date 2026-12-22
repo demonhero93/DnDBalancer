@@ -91,7 +91,7 @@ test.describe('Fase 7 - Modo edición de tarjetas', () => {
     expect(attackCount).toBeGreaterThan(0);
     
     // Quitar ataque
-    const removeButtons = card.locator('button[aria-label="Eliminar"]');
+    const removeButtons = card.locator('button[aria-label="Quitar ataque"]');
     const count = await removeButtons.count();
     if (count > 1) {
       await removeButtons.nth(1).click(); // Quitar el segundo (el recién añadido)
@@ -184,7 +184,7 @@ test.describe('Fase 7 - Modo edición de tarjetas', () => {
     await expect(saveBtn).toBeEnabled();
     
     // Limpiar el nombre (dejará el personaje inválido)
-    const nameInput = card.locator('input[aria-label="Nombre del PJ"]');
+    const nameInput = card.locator('input[placeholder="Nombre del PJ"]');
     await nameInput.fill('');
     
     // Guardar debe estar deshabilitado por nombre vacío

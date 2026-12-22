@@ -22,7 +22,7 @@ export function PartyTitleBar() {
           </span>
         </h2>
         {editing && (
-          <span className="party-title-editing">{t("encounter.party.edit_active")}</span>
+          <span className="party-title-editing">{t("encounter.party.edit_mode")}</span>
         )}
       </div>
       <div className="party-title-actions">
@@ -32,7 +32,7 @@ export function PartyTitleBar() {
               {t("encounter.party.cancel")}
             </button>
             <button className="btn-primary" onClick={save_party_edit} disabled={!canSave}>
-              {t("encounter.party.save_changes")}
+              {t("encounter.party.save")}
             </button>
           </>
         ) : (
