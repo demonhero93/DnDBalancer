@@ -267,7 +267,6 @@ class AttackAction(CombatAction):
 
         target = pick(context.rng, enemies)
         log = context.log if (context.log is not None) else None
-        print(f"DEBUG AttackAction.execute: attacking {target.name} with {self.attack.name}")
         # Log solo si verbose; mantenemos compatibilidad: attack_roll decide.
         with _en_accion_de_ataque(context, self.action_type):
             attack_roll(actor, target, self.attack, context.rng, log, ctx=context)

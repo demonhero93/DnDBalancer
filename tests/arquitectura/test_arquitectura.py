@@ -18,7 +18,7 @@ import pathlib
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 PAQUETE = RAIZ / "dnd_sim"
 
-CAPAS = {"core": 0, "model": 1, "rules": 2, "engine": 3, "data": 3}
+CAPAS = {"core": 0, "model": 1, "rules": 2, "engine": 3, "data": 3, "worker": 99}
 
 EXCEPCIONES = {
     ("dnd_sim.model.combatant", "dnd_sim.rules.conditions"),

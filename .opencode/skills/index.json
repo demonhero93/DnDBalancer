@@ -1,8 +1,29 @@
 {
   "version": "1.7.33",
   "generated_by": "scripts/generate_skills_index.py",
-  "count": 27,
+  "count": 28,
   "skills": [
+    {
+      "name": "unslop",
+      "path": ".opencode/skills/unslop/SKILL.md",
+      "domain": "design",
+      "triggers": [
+        "unslop",
+        "polish",
+        "clean up",
+        "redesign",
+        "AI-generated UI",
+        "vibecoded"
+      ],
+      "requires_mcp": [],
+      "network": false,
+      "subagents": [
+        {
+          "name": "openai",
+          "path": ".opencode/skills/unslop/agents/openai.yaml"
+        }
+      ]
+    },
     {
       "name": "architecture-boundaries",
       "path": ".opencode/skills/architecture-boundaries/SKILL.md",

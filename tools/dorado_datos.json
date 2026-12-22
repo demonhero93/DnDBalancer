@@ -365,6 +365,10 @@
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
     },
+    "cache/spells/compulsion.json": {
+      "kind": "hechizo",
+      "sha256": "7e9472b958ac7523fc0933d4af81661d5c8f387bc07b96030de885e545442122"
+    },
     "cache/spells/cone-of-cold.json": {
       "kind": "hechizo",
       "sha256": "11d468478e3e996bbb71cd2a8ba5e10d5fb3eb921803867b83da4338d54b6a69"
@@ -508,6 +512,10 @@
     "cache/spells/dispel-magic.json": {
       "kind": "hechizo",
       "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "cache/spells/dissonant-whispers.json": {
+      "kind": "hechizo",
+      "sha256": "b81de66eb0f3cd5607feeee5e0c3f536d092011eeed90b2609ad80b2bfbf5189"
     },
     "cache/spells/divination.json": {
       "kind": "hechizo",
@@ -1943,11 +1951,11 @@
   },
   "summary": {
     "errores_parser": 4,
-    "hechizos_cache": 337,
+    "hechizos_cache": 339,
     "hechizos_fixtures": 81,
     "monstruos_cache": 39,
     "monstruos_fixtures": 27,
-    "total": 484
+    "total": 486
   },
   "version": 1
 }

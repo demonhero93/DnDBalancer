@@ -822,7 +822,7 @@ PARTY_TEMPLATES_BY_CLASS: dict[str, dict[str, Any]] = {
     },
     "warlock": {
         "base": _base_warlock(
-            "Hechicero", 13, 42, _GENERIC_ATTACKS["warlock"],
+            "Brujo", 13, 42, _GENERIC_ATTACKS["warlock"],
             ("arcana", "deception"),
             dict(str=8, dex=14, con=12, int=10, wis=12, cha=16),
         ),

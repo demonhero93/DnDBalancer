@@ -3,3 +3,16 @@ __pycache__/
 *.txt
 !REGLAS-DEL-PROYECTO.txt
 !PASOS-ANTERIORES.txt
+
+gui/frontend/node_modules/
+gui/frontend/dist/
+graphify-out/
+*.bak
+api_*.json
+cli_*.json
+party_members.json
+g4_results.json
+out.json
+dorado_profile.stats
+*.egg-info/
+docs/verificacion/hito*/ 

@@ -89,7 +89,6 @@ class SpellAttackAction(CombatAction):
                 return
             target = pick(context.rng, enemies)
             log = context.log if (context.log is not None) else None
-            print(f"DEBUG SpellAttackAction: executing {atk.name} on {target.name}")
             attack_roll(context.actor, target, atk, context.rng, log, ctx=context)
 
 

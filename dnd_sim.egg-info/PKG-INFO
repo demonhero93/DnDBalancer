@@ -208,8 +208,13 @@ La fachada pública está en `dnd_sim/__init__.py`.
 import random
 
 from dnd_sim import (
-    Abilities, Attack, AttackRange, PlayerCharacter,
-    apply_class, load_monster, run_combat,
+    Abilities,
+    Attack,
+    AttackRange,
+    PlayerCharacter,
+    apply_class,
+    load_monster,
+    run_combat,
 )
 from dnd_sim.engine.stats import print_report, simulate
 
@@ -220,11 +225,9 @@ pj = PlayerCharacter(
     ac=18,
     level=5,
     abilities=Abilities(str=16, dex=12, con=14, int=10, wis=12, cha=8),
-    attacks=[Attack("Espada larga", "1d8", ability="str",
-                    range_type=AttackRange.MELEE)],
+    attacks=[Attack("Espada larga", "1d8", ability="str", range_type=AttackRange.MELEE)],
 )
-apply_class(pj, "fighter", "battle_master", level=5,
-            skills=("athletics", "perception"))
+apply_class(pj, "fighter", "battle_master", level=5, skills=("athletics", "perception"))
 
 # Monstruo desde la API (o desde cache/).
 monstruo = load_monster("owlbear")

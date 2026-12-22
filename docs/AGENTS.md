@@ -147,6 +147,38 @@ Temerario (0.5), utilitarias (0.05).
 13. **Una herramienta por tipo por ronda:** si necesitas 3 `read`, 2 `grep`,
     1 `glob` → lánzalos todos juntos, no intercalados con respuestas.
 
+# Reglas del proyecto (GUI)
+
+## Alcance
+- Solo se modifica `gui/` y `docs/`: ni `dnd_sim/` (ningún subdirectorio), ni `tests/`,
+  `tools/`, `cli.py`, `main.py`, `party_*.py` ni `pyproject.toml`.
+- Prohibido formatear, limpiar, mover, renombrar o borrar archivos fuera de `gui/` y
+  `docs/` sin permiso explícito para esa tarea concreta. Un permiso de limpieza no es permanente.
+- Prohibido `--no-verify`, push, rebase, amend y force.
+
+## Evidencia
+- Cada afirmación lleva salida literal de un comando. Sin evidencia = no hecho.
+- Prohibido xfail y skip para que algo pase, bajar umbrales o tolerancias, debilitar
+  aserciones de un test que falla o editar baselines.
+- No declarar "cerrado" un hito con pendientes que afecten a su criterio de aceptación.
+- Respetar las paradas: tras cada etapa, informe y esperar "Continúa con X".
+
+## Decisiones del usuario (no decidir solo)
+- Cambios que alteren resultados frente a la CLI (paralelización, semillas, RNG), y
+  cualquier cambio de motor o fachada: proponer, no aplicar.
+
+## Producto
+- i18n: ningún texto literal en componentes, sin excepciones "preexistentes".
+  Claves `pantalla.seccion.elemento`.
+- Sin localStorage, sessionStorage ni IndexedDB para datos del encuentro (solo idioma y
+  tema). Guardar = acción explícita del usuario.
+- `/api/simulate` recibe la receta (`party_recipe`), nunca el grupo serializado. Semilla
+  única; paridad exacta con la CLI por defecto.
+
+## Antes de commitear (salida literal)
+- `git diff --stat --cached` (solo gui/ y docs/), `pytest gui/backend/tests -q -rxX`
+  (sin xfail ni xpassed), `pytest -q` en la raíz (4357), vitest, typecheck, lint, build y e2e.
+
 ## Verificacion al cerrar cada paso
 
 ```bash

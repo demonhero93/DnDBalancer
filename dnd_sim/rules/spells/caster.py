@@ -140,10 +140,8 @@ class PJSpellAction(CombatAction):
             slot = pick(context.rng, disponibles)  # 1 opción = sin RNG
             self.caster.slots.spend(slot)
         interno = self.construir(slot)
-        print(f"DEBUG PJSpellAction.execute: interno={type(interno).__name__ if interno else None}", flush=True)
         if interno is None:
             return
-        print(f"DEBUG PJSpellAction.execute: calling interno.execute", flush=True)
         interno.execute(context)
         # R5: marcar hechizos lanzados para la regla de acción adicional.
         resources = getattr(context, "resources", None)

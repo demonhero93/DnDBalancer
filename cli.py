@@ -133,7 +133,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--party-class", type=str, default=None,
-        help="Filtrar grupo por clase (barbarian, fighter, rogue, monk, cleric, generic). "
+        help="Filtrar grupo por clase (barbarian, fighter, rogue, monk, cleric). "
              "Elige al azar entre base y subclases de esa clase.",
     )
     parser.add_argument(
