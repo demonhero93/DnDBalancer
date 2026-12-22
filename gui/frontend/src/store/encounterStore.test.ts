@@ -533,6 +533,88 @@ describe("encounterStore", () => {
       expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 0 })).toBe(false);
       expect(useEncounterStore.getState().validateDraftMember({ ...base, level: 21 })).toBe(false);
     });
+
+    it("rechaza HP fuera de rango (0 y 1000) y acepta 1-999", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, hp: 0 })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, hp: 1000 })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, hp: 1, max_hp: 999 })).toBe(true);
+    });
+
+    it("rechaza CA fuera de rango (0 y 31) y acepta 1-30", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, ac: 0 })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, ac: 31 })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, ac: 1 })).toBe(true);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, ac: 30 })).toBe(true);
+    });
+
+    it("rechaza atributos fuera de rango o no enteros", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, abilities: { ...base.abilities, str: 0 } })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, abilities: { ...base.abilities, dex: 31 } })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, abilities: { ...base.abilities, int: 10.5 } })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember(base)).toBe(true);
+    });
+
+    it("rechaza nombre vacío o en blanco", () => {
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, name: "" })).toBe(false);
+      expect(useEncounterStore.getState().validateDraftMember({ ...base, name: "   " })).toBe(false);
+    });
+  });
+
+  describe("save_party_edit", () => {
+    const male: PartyMember = {
+      name: "A",
+      class_key: "fighter",
+      subclass_key: "champion",
+      level: 5,
+      hp: 30,
+      max_hp: 30,
+      ac: 15,
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      attacks: [],
+      race: "",
+      background: "",
+      traits: [],
+    };
+
+    beforeEach(() => {
+      useEncounterStore.setState({
+        party: [{ ...male }],
+        party_edit: { active: false, draft: null },
+        traits_status: {},
+      });
+      useEncounterStore.getState().begin_party_edit();
+    });
+
+    it("Guardar persiste el draft en party y lo limpia", () => {
+      useEncounterStore.getState().update_draft_member(0, { name: "Renombrado", max_hp: 45, hp: 1 });
+      useEncounterStore.getState().save_party_edit();
+
+      const s = useEncounterStore.getState();
+      expect(s.party[0].name).toBe("Renombrado");
+      expect(s.party[0].max_hp).toBe(45);
+      expect(s.party[0].hp).toBe(45); // hp = max_hp al guardar
+      expect(s.party_edit.draft).toBeNull();
+      expect(s.party_edit.active).toBe(false);
+      expect(s.traits_status).toEqual({});
+    });
+
+    it("descarta ataques sin nombre y no persiste verified", () => {
+      useEncounterStore.getState().update_draft_member(0, {
+        attacks: [
+          { name: "", damage: "1d4", ability: "fuerza", range: "cuerpo a cuerpo" },
+          { name: "Golpe", damage: "1d8", ability: "fuerza", range: "cuerpo a cuerpo" },
+        ],
+        race_verified: true,
+        background_verified: false,
+      });
+      useEncounterStore.getState().save_party_edit();
+
+      const saved = useEncounterStore.getState().party[0];
+      expect(saved.attacks).toHaveLength(1);
+      expect(saved.attacks[0].name).toBe("Golpe");
+      expect(saved.race_verified).toBeUndefined();
+      expect(saved.background_verified).toBeUndefined();
+    });
   });
 
   describe("PartyTrait detail de escalado", () => {

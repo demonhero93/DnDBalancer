@@ -22,6 +22,13 @@
   color: var(--color-text);
 }
 
+/* El input se encoge dentro de la cabecera: sin esto, la fila desborda la
+   tarjeta y la papelera cae sobre la tarjeta vecina (bloquea su click). */
+.character-card-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .character-card-level {
   font-size: var(--font-size-xs);
   font-weight: 600;

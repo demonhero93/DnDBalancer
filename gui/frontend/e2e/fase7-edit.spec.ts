@@ -190,4 +190,43 @@ test.describe('Fase 7 - Modo edición de tarjetas', () => {
     // Guardar debe estar deshabilitado por nombre vacío
     await expect(saveBtn).toBeDisabled();
   });
+
+  test('Editar → Cancelar restaura; Editar → Guardar persiste', async ({ page }) => {
+    await page.getByRole('button', { name: 'Aleatorio', exact: true }).click();
+    await clickAddAndWaitFor(page);
+
+    const nameStrong = page.locator('.character-card-name strong').first();
+    const original = await nameStrong.innerText();
+
+    // modificar → Cancelar restaura el valor original
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.locator('.character-card-edit').first()
+      .locator('input[placeholder="Nombre del PJ"]').fill('Nombre Nuevo');
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await expect(nameStrong).toHaveText(original);
+
+    // modificar → Guardar persiste el valor nuevo
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.locator('.character-card-edit').first()
+      .locator('input[placeholder="Nombre del PJ"]').fill('Nombre Nuevo');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(nameStrong).toHaveText('Nombre Nuevo');
+  });
+
+  test('Borrar PJ en edición se aplica al guardar', async ({ page }) => {
+    await page.getByRole('button', { name: 'Aleatorio', exact: true }).click();
+    await clickAddAndWaitFor(page);
+    await clickAddAndWaitFor(page);
+    expect(await countParty(page)).toBe(2);
+
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await expect(page.locator('.character-card-edit')).toHaveCount(2);
+
+    await page.locator('.character-card-edit').first().locator('button[aria-label="Eliminar"]').click();
+    await expect(page.locator('.character-card-edit')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.locator('.character-card')).toHaveCount(1);
+    expect(await countParty(page)).toBe(1);
+  });
 });

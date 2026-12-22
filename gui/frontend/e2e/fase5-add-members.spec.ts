@@ -43,6 +43,18 @@ test.describe('Fase 5 - AddMembersPanel', () => {
     expect(distinct).toBeGreaterThanOrEqual(1);
   });
 
+  test('Aleatorio: añade un PJ con plantilla', async ({ page }) => {
+    await page.getByRole('button', { name: 'Aleatorio', exact: true }).click();
+
+    const gen = await clickAddAndWaitFor(page);
+    expect(gen.members).toHaveLength(1);
+    expect(await countParty(page)).toBe(1);
+
+    const card = page.locator('.character-card').first();
+    await expect(card).toBeVisible();
+    await expect(card.locator('.character-card-name strong')).not.toHaveText('—');
+  });
+
   test('Por clase: boton deshabilitado sin clase, habilitado con clase', async ({ page }) => {
     await page.getByRole('button', { name: 'Por clase', exact: true }).click();
     

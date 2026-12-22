@@ -26,8 +26,9 @@ test.describe('Default Encounter E2E', () => {
     await expect(page.locator('role=banner >> text=Encuentro')).toBeVisible();
     await expect(page.locator('role=banner >> text=Resultados')).toBeVisible();
     
-    // Check Party zone (esqueleto Fase 1; estado vacío completo llega en Fase 6 - RESTAURAR en Fase 10)
+    // Check Party zone (estado vacío: título + contador 0/10)
     await expect(page.locator('#party-title')).toBeVisible();
+    await expect(page.locator('.party-title-count')).toHaveText('0/10');
     
     // Check Enemies zone - catálogo carga automáticamente, verificar que hay monstruos
     await expect(page.locator('text=ENEMIGOS (0/20)')).toBeVisible();
@@ -39,16 +40,15 @@ test.describe('Default Encounter E2E', () => {
     await expect(page.locator('input[type="range"][max="100000"]')).toBeVisible();
   });
 
-  // El panel AddMembersPanel llega en Fase 5 y las tarjetas en Fase 6:
-  // se restaura el aserto completo con la nueva UI en Fase 10.
-  test.skip('generates random party via API', async ({ page }) => {
-    // Click generate party button in PartyZone (button in add panel)
-    await page.locator('section.party-add-panel >> button:has-text("Añadir")').click();
+  test('generates random party via API', async ({ page }) => {
+    // Click "Añadir" en el panel (modo Aleatorio por defecto)
+    const [resp] = await Promise.all([
+      page.waitForResponse('/api/party/generate'),
+      page.locator('.party-add-btn').click(),
+    ]);
+    expect(resp.ok()).toBeTruthy();
 
-    // Wait for party to be generated (API call)
-    await page.waitForResponse('/api/party/generate');
-
-    // Check that party members appear (multiple members have "Nv." in their summary)
+    // Check that party members appear (badge Nv. + HP + CA en la tarjeta)
     await expect(page.locator('text=Nv.').first()).toBeVisible({ timeout: 10000 });
     await expect(page.locator('text=HP').first()).toBeVisible();
     await expect(page.locator('text=CA').first()).toBeVisible();
@@ -69,13 +69,14 @@ test.describe('Default Encounter E2E', () => {
     await expect(page.locator('section[aria-labelledby="enemies-title"] >> text=Goblin').first()).toBeVisible({ timeout: 5000 });
   });
 
-  // El botón de añadir llega en Fase 5 y el store no persiste entre recargas:
-  // se restaura el aserto completo en Fase 10.
-  test.skip('runs simulation with default encounter', async ({ page }) => {
+  test('runs simulation with default encounter', async ({ page }) => {
     test.setTimeout(60000);
-    // First generate a party
-    await page.locator('section[aria-labelledby="party-title"] >> button:has-text("+ PJ")').click();
-    await page.waitForResponse('/api/party/generate');
+    // First generate a party (modo Aleatorio por defecto)
+    const [resp] = await Promise.all([
+      page.waitForResponse('/api/party/generate'),
+      page.locator('.party-add-btn').click(),
+    ]);
+    expect(resp.ok()).toBeTruthy();
     await page.waitForTimeout(1000);
     
     // Add some enemies
