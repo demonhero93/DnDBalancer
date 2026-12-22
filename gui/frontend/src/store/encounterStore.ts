@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { previewParty, getTraits } from "../api/client";
-import type { PreviewMemberOutput, PartyTrait, PartyMemberInput, PartyMemberOutput } from "../api/client";
+import { previewParty, getTraits, getOriginTraits } from "../api/client";
+import type { PreviewMemberOutput, PartyTrait, PartyMemberInput, PartyMemberOutput, OriginKind } from "../api/client";
 
-export type { PreviewMemberOutput, PartyTrait, PartyMemberInput };
+export type { PreviewMemberOutput, PartyTrait, PartyMemberInput, OriginKind };
 
 export interface PartyMember {
   name: string;
@@ -154,6 +154,10 @@ export interface EncounterState {
   update_draft_member: (index: number, patch: Partial<PartyMember>) => void;
   remove_draft_member: (index: number) => void;
   set_draft_level: (index: number, level: number) => void;
+  /** Fase 8: verifica raza/trasfondo contra la API D&D 2024 (debounce 600 ms). */
+  set_draft_origin: (index: number, kind: OriginKind, value: string) => void;
+  /** Fase 8: verificación inmediata (onBlur); descarta el debounce pendiente. */
+  verify_draft_origin_now: (index: number, kind: OriginKind) => void;
   add_draft_attack: (index: number) => void;
   remove_draft_attack: (index: number, attackIndex: number) => void;
   validateDraftMember: (member: PartyMember) => boolean;
@@ -206,6 +210,72 @@ const _clearDraftLevel = (index: number) => {
   if (t) clearTimeout(t);
   delete _draftTimers[index];
 };
+
+// Fase 8: verificación de raza/trasfondo contra la API D&D 2024.
+// Debounce 600 ms + respuestas obsoletas por clave `${index}:${kind}` (no persistido).
+const _originTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+const _originReqSeq: Record<string, number> = {};
+const _originKey = (index: number, kind: OriginKind) => `${index}:${kind}`;
+const _clearOriginTimer = (key: string) => {
+  const t = _originTimers[key];
+  if (t) clearTimeout(t);
+  delete _originTimers[key];
+};
+const _clearAllOrigin = () => {
+  Object.keys(_originTimers).forEach(_clearOriginTimer);
+  for (const k of Object.keys(_originReqSeq)) delete _originReqSeq[k];
+};
+
+const _verifiedPatch = (kind: OriginKind, value: boolean | null): Partial<PartyMember> =>
+  kind === "race" ? { race_verified: value } : { background_verified: value };
+
+/** Texto vacío: sin rojo (verified=null) y se quitan los rasgos de ese origen; sin petición. */
+const _applyEmptyOrigin = (index: number, kind: OriginKind) => {
+  const st = useEncounterStore.getState();
+  const draft = st.party_edit.draft;
+  if (!draft || !draft[index]) return;
+  const traits = draft[index].traits.filter((t) => t.source !== kind);
+  st.update_draft_member(index, { traits, ..._verifiedPatch(kind, null) });
+};
+
+/** Petición a /catalog/origin. Respuesta obsoleta (reqId) se descarta. */
+async function _fetchOrigin(index: number, kind: OriginKind, value: string, reqId: number) {
+  const key = _originKey(index, kind);
+  try {
+    const res = await getOriginTraits(kind, value);
+    if (_originReqSeq[key] !== reqId) return; // respuesta obsoleta
+    const st = useEncounterStore.getState();
+    const draft = st.party_edit.draft;
+    if (!draft || !draft[index]) return;
+    const member = draft[index];
+    if (res.status === "error") {
+      // Error de red/timeout: conserva rasgos, sin rojo, no bloquea
+      st.update_draft_member(index, _verifiedPatch(kind, null));
+      return;
+    }
+    if (res.status === "not_found") {
+      // No encontrada: quita rasgos de ese origen y marca el campo en rojo
+      const traits = member.traits.filter((t) => t.source !== kind);
+      st.update_draft_member(index, { traits, ..._verifiedPatch(kind, false) });
+      return;
+    }
+    // Encontrada: sustituye los rasgos de ese origen por los de la API, en su posición
+    const own = res.traits.map((name) => ({ name, source: kind }));
+    let replaced = false;
+    const traits = member.traits.flatMap((t) => {
+      if (t.source !== kind) return [t];
+      if (replaced) return [];
+      replaced = true;
+      return own;
+    });
+    if (!replaced) traits.push(...own);
+    st.update_draft_member(index, { traits, ..._verifiedPatch(kind, true) });
+  } catch {
+    if (_originReqSeq[key] !== reqId) return;
+    // Sin respuesta (red/caída): conserva rasgos, sin rojo, no bloquea
+    useEncounterStore.getState().update_draft_member(index, _verifiedPatch(kind, null));
+  }
+}
 
 export interface MonsterSummary {
   index: string;
@@ -399,6 +469,7 @@ export const useEncounterStore = create<EncounterState>()(
     cancel_party_edit: () => {
       Object.keys(_draftTimers).forEach((k) => _clearDraftLevel(Number(k)));
       for (const k of Object.keys(_draftReqSeq)) delete _draftReqSeq[Number(k)];
+      _clearAllOrigin();
       set({
         party_edit: { active: false, draft: null },
         traits_status: {},
@@ -409,13 +480,20 @@ export const useEncounterStore = create<EncounterState>()(
       if (!draft) return;
       Object.keys(_draftTimers).forEach((k) => _clearDraftLevel(Number(k)));
       for (const k of Object.keys(_draftReqSeq)) delete _draftReqSeq[Number(k)];
+      _clearAllOrigin();
       set({
         // hp se iguala a max_hp al guardar (4.5); se descartan ataques con nombre vacío
-        party: draft.map((m) => ({
-          ...m,
-          hp: m.max_hp,
-          attacks: m.attacks.filter((a) => a.name.trim() !== ""),
-        })),
+        party: draft.map((m) => {
+          const cleaned: PartyMember = {
+            ...m,
+            hp: m.max_hp,
+            attacks: m.attacks.filter((a) => a.name.trim() !== ""),
+          };
+          // race_verified/background_verified son estado del draft, no se persisten
+          delete cleaned.race_verified;
+          delete cleaned.background_verified;
+          return cleaned;
+        }),
         party_edit: { active: false, draft: null },
         traits_status: {},
       });
@@ -429,6 +507,8 @@ export const useEncounterStore = create<EncounterState>()(
     remove_draft_member: (index) => {
       _clearDraftLevel(index);
       delete _draftReqSeq[index];
+      // Los índices se desplazan: cancela verificaciones de origen pendientes
+      _clearAllOrigin();
       set((state) => {
         const draft = state.party_edit.draft;
         if (!draft) return state;
@@ -528,6 +608,40 @@ export const useEncounterStore = create<EncounterState>()(
           set((s) => ({ traits_status: { ...s.traits_status, [index]: "error" } }));
         }
       }, 500);
+    },
+
+    // Fase 8: raza/trasfondo contra la API D&D 2024. Debounce 600 ms al escribir.
+    set_draft_origin: (index, kind, value) => {
+      const draft = get().party_edit.draft;
+      if (!draft || !draft[index]) return;
+      get().update_draft_member(index, kind === "race" ? { race: value } : { background: value });
+      const key = _originKey(index, kind);
+      _clearOriginTimer(key);
+      _originReqSeq[key] = (_originReqSeq[key] ?? 0) + 1;
+      if (!value.trim()) {
+        _applyEmptyOrigin(index, kind);
+        return;
+      }
+      const reqId = _originReqSeq[key];
+      _originTimers[key] = setTimeout(() => {
+        void _fetchOrigin(index, kind, value.trim(), reqId);
+      }, 600);
+    },
+
+    // Fase 8: onBlur verifica ya (descarta el debounce pendiente).
+    verify_draft_origin_now: (index, kind) => {
+      const draft = get().party_edit.draft;
+      if (!draft || !draft[index]) return;
+      const value = draft[index][kind];
+      const key = _originKey(index, kind);
+      _clearOriginTimer(key);
+      _originReqSeq[key] = (_originReqSeq[key] ?? 0) + 1;
+      if (!value.trim()) {
+        _applyEmptyOrigin(index, kind);
+        return;
+      }
+      const reqId = _originReqSeq[key];
+      void _fetchOrigin(index, kind, value.trim(), reqId);
     },
 
     // Enemies actions

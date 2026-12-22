@@ -8,9 +8,12 @@ export function PartyGrid() {
   const { t } = useTranslation();
   const party = useEncounterStore((s) => s.party);
   const editing = useEncounterStore((s) => s.party_edit.active);
+  const draft = useEncounterStore((s) => s.party_edit.draft);
+
+  const members = editing ? (draft ?? []) : party;
 
   // Estado vacío
-  if (party.length === 0) {
+  if (members.length === 0) {
     return (
       <div className="party-grid party-grid-empty">
         <div className="party-grid-empty-content">
@@ -25,12 +28,12 @@ export function PartyGrid() {
     );
   }
 
-  // Tarjetas con los miembros (lectura o edición)
+  // Tarjetas (lectura o edición). En edición se renderiza el draft.
   return (
     <div className="party-grid">
-      {party.map((member, idx) => (
+      {members.map((member, idx) => (
         <div key={idx}>
-          {editing ? <CharacterCardEdit member={member} index={idx} /> : <CharacterCard member={member} />}
+          {editing ? <CharacterCardEdit index={idx} /> : <CharacterCard member={member} />}
         </div>
       ))}
     </div>

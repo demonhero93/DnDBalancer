@@ -149,6 +149,8 @@ export interface PartyGenerateRequest {
 export interface PartyTrait {
   name: string;
   source: string; // "class", "subclass", "race", "background"
+  /** Detalle opcional de escalado (p. ej. "2d6", "2 ataques"). Solo visual; no afecta a dedup ni al guardado. */
+  detail?: string;
 }
 
 export interface PartyMemberOutput {
@@ -323,4 +325,41 @@ export async function getSubclassFeatures(
   });
   if (subclassKey) params.set("subclass_key", subclassKey);
   return request<SubclassFeaturesResponse>(`/party/features?${params}`);
+}
+
+/** ===== Party Traits (Fase 7b-1/2) ===== */
+export interface TraitEntry {
+  name: string;
+  source: "class" | "subclass" | "race" | "background";
+}
+export interface TraitsResponse {
+  traits: TraitEntry[];
+  missing: boolean;
+}
+export async function getTraits(
+  classKey: string,
+  subclassKey: string | null,
+  level: number,
+): Promise<TraitsResponse> {
+  const params = new URLSearchParams({
+    class_key: classKey,
+    level: String(level),
+  });
+  if (subclassKey) params.set("subclass_key", subclassKey);
+  return request<TraitsResponse>(`/party/traits?${params}`);
+}
+
+/** ===== Origen (raza/trasfondo) vs API D&D 2024 (Fase 8) ===== */
+export type OriginKind = "race" | "background";
+export interface OriginTraitsResponse {
+  /** found = coincide con la API; not_found = no existe; error = red/timeout (nunca bloquea). */
+  status: "found" | "not_found" | "error";
+  traits: string[];
+}
+export async function getOriginTraits(
+  kind: OriginKind,
+  name: string,
+): Promise<OriginTraitsResponse> {
+  const params = new URLSearchParams({ kind, name });
+  return request<OriginTraitsResponse>(`/catalog/origin?${params}`);
 }

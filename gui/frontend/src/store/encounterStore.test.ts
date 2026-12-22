@@ -701,4 +701,139 @@ describe("encounterStore", () => {
     expect(useEncounterStore.getState().traits_status[0]).toBe("error");
   });
   });
+
+  describe("set_draft_origin (Fase 8)", () => {
+    const male = {
+      name: "A",
+      class_key: "fighter",
+      subclass_key: "champion",
+      level: 5,
+      hp: 30,
+      max_hp: 30,
+      ac: 15,
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      attacks: [],
+      race: "Humano",
+      background: "Soldado",
+      traits: [
+        { name: "Vieja Clase", source: "class" },
+        { name: "Vieja Subclase", source: "subclass" },
+        { name: "Raza 1", source: "race" },
+        { name: "Trasfondo 1", source: "background" },
+      ],
+    };
+
+    const okResponse = (data: unknown) =>
+      ({
+        ok: true,
+        status: 200,
+        text: async () => "",
+        json: async () => data,
+      } as Response);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mockFetch.mockReset();
+      useEncounterStore.setState({
+        party: [{ ...male }],
+        party_edit: { active: false, draft: null },
+        traits_status: {},
+      });
+      useEncounterStore.getState().begin_party_edit();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("raza encontrada: sustituye rasgos de raza y marca verified=true", async () => {
+      mockFetch.mockResolvedValue(
+        okResponse({ status: "found", traits: ["Resourceful", "Skillful"] }),
+      );
+
+      useEncounterStore.getState().set_draft_origin(0, "race", "Humano");
+      await vi.advanceTimersByTimeAsync(700);
+
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].race_verified).toBe(true);
+      expect(draft[0].traits).toEqual([
+        { name: "Vieja Clase", source: "class" },
+        { name: "Vieja Subclase", source: "subclass" },
+        { name: "Resourceful", source: "race" },
+        { name: "Skillful", source: "race" },
+        { name: "Trasfondo 1", source: "background" },
+      ]);
+      // No toca los rasgos de clase/subclase ni el trasfondo
+      expect(draft[0].background).toBe("Soldado");
+    });
+
+    it("raza inventada: quita rasgos de raza y marca verified=false", async () => {
+      mockFetch.mockResolvedValue(okResponse({ status: "not_found", traits: [] }));
+
+      useEncounterStore.getState().set_draft_origin(0, "race", "Gnomo Volador");
+      await vi.advanceTimersByTimeAsync(700);
+
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].race_verified).toBe(false);
+      expect(draft[0].traits.map((t) => t.source)).toEqual([
+        "class",
+        "subclass",
+        "background",
+      ]);
+      // verified=false no bloquea guardar
+      expect(useEncounterStore.getState().party_edit_can_save()).toBe(true);
+    });
+
+    it("API caída: conserva rasgos, verified=null (sin rojo)", async () => {
+      mockFetch.mockRejectedValue(new Error("network down"));
+
+      useEncounterStore.getState().set_draft_origin(0, "background", "Sabio");
+      await vi.advanceTimersByTimeAsync(700);
+
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].background_verified).toBeNull();
+      expect(draft[0].traits.map((t) => t.name)).toContain("Trasfondo 1");
+      expect(useEncounterStore.getState().party_edit_can_save()).toBe(true);
+    });
+
+    it("texto vacío: quita rasgos de ese origen sin petición", async () => {
+      useEncounterStore.getState().set_draft_origin(0, "race", "   ");
+      await vi.advanceTimersByTimeAsync(700);
+
+      expect(mockFetch).not.toHaveBeenCalled();
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].race_verified).toBeNull();
+      expect(draft[0].traits.map((t) => t.source)).toEqual([
+        "class",
+        "subclass",
+        "background",
+      ]);
+    });
+
+    it("onBlur verifica sin esperar al debounce", async () => {
+      mockFetch.mockResolvedValue(okResponse({ status: "found", traits: ["Versatile"] }));
+
+      useEncounterStore.getState().set_draft_origin(0, "race", "Humano");
+      useEncounterStore.getState().verify_draft_origin_now(0, "race");
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(700);
+
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].race_verified).toBe(true);
+      expect(draft[0].traits.map((t) => t.name)).toContain("Versatile");
+    });
+
+    it("escribir otra vez cancela el debounce anterior (una sola petición)", async () => {
+      mockFetch.mockResolvedValue(okResponse({ status: "not_found", traits: [] }));
+
+      useEncounterStore.getState().set_draft_origin(0, "race", "H");
+      useEncounterStore.getState().set_draft_origin(0, "race", "Humano");
+      await vi.advanceTimersByTimeAsync(700);
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      const draft = useEncounterStore.getState().party_edit.draft!;
+      expect(draft[0].race).toBe("Humano");
+      expect(draft[0].race_verified).toBe(false);
+    });
+  });
 });

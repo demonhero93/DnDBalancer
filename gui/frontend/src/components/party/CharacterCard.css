@@ -37,8 +37,37 @@
 }
 
 .character-card-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+.character-card-origin-field {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.character-card-origin-input-error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.character-card-origin-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+/* Campo inválido (HP, CA, nivel, atributos): rojo suave (4.5) */
+.stat-input-error,
+.ability-input.stat-input-error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 .character-card-stats {

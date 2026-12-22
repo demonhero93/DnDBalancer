@@ -19,6 +19,8 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
   const remove_draft_member = useEncounterStore((s) => s.remove_draft_member);
   const update_draft_member = useEncounterStore((s) => s.update_draft_member);
   const set_draft_level = useEncounterStore((s) => s.set_draft_level);
+  const set_draft_origin = useEncounterStore((s) => s.set_draft_origin);
+  const verify_draft_origin_now = useEncounterStore((s) => s.verify_draft_origin_now);
 
   // Estado de carga de rasgos para este PJ
   const isTraitsLoading = traitsStatus === "loading";
@@ -132,23 +134,41 @@ export function CharacterCardEdit({ index }: CharacterCardEditProps) {
         {classLine}
       </div>
 
-      {/* Raza y trasfondo - editables */}
+      {/* Raza y trasfondo - editables (Fase 8: verificación contra API D&D 2024) */}
       <div className="character-card-origin">
-        <input
-          className="character-card-origin-input"
-          value={current.race}
-          onChange={(e) => update({ race: e.target.value })}
-          aria-label={t("character_editor.edit.race")}
-          placeholder={t("character_editor.edit.race_placeholder")}
-        />
+        <div className="character-card-origin-field">
+          <input
+            className={`character-card-origin-input${current.race_verified === false ? " character-card-origin-input-error" : ""}`}
+            value={current.race}
+            onChange={(e) => set_draft_origin(index, "race", e.target.value)}
+            onBlur={() => verify_draft_origin_now(index, "race")}
+            aria-invalid={current.race_verified === false || undefined}
+            aria-label={t("character_editor.edit.race")}
+            placeholder={t("character_editor.edit.race_placeholder")}
+          />
+          {current.race_verified === false && (
+            <span className="character-card-origin-error">
+              {t("encounter.party.origin_not_found")}
+            </span>
+          )}
+        </div>
         <span className="character-card-separator">·</span>
-        <input
-          className="character-card-origin-input"
-          value={current.background}
-          onChange={(e) => update({ background: e.target.value })}
-          aria-label={t("character_editor.edit.background")}
-          placeholder={t("character_editor.edit.background_placeholder")}
-        />
+        <div className="character-card-origin-field">
+          <input
+            className={`character-card-origin-input${current.background_verified === false ? " character-card-origin-input-error" : ""}`}
+            value={current.background}
+            onChange={(e) => set_draft_origin(index, "background", e.target.value)}
+            onBlur={() => verify_draft_origin_now(index, "background")}
+            aria-invalid={current.background_verified === false || undefined}
+            aria-label={t("character_editor.edit.background")}
+            placeholder={t("character_editor.edit.background_placeholder")}
+          />
+          {current.background_verified === false && (
+            <span className="character-card-origin-error">
+              {t("encounter.party.origin_not_found")}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* HP y CA */}

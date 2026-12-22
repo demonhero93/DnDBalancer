@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 # D2: Importar SOLO del adaptador
@@ -14,6 +14,7 @@ from ..engine_adapter import (
     list_subclasses,
     get_subclass_min_level,
     get_subclass_features,
+    get_traits_for_level,
     Attack,
 )
 
@@ -482,3 +483,24 @@ async def get_subclass_features_endpoint(
         from fastapi import HTTPException
         raise HTTPException(status_code=400, detail=result["error"])
     return result
+
+
+@router.get("/traits")
+async def get_traits(
+    class_key: str,
+    subclass_key: str | None = Query(default=None),
+    level: int = Query(default=5, ge=1, le=20),
+) -> dict:
+    """
+    Rasgos de clase y subclase (sin raza/trasfondo) para el alta de PJ de 7b-1.
+
+    - class_key: clave de clase (ej. "fighter")
+    - subclass_key: clave de subclase (ej. "champion"), opcional para clase base
+    - level: nivel del PJ (1-20); si no, 422
+
+    Devuelve { traits: [{name, source}], missing: boolean }. Los rasgos de clase
+    y subclase solo hasta el nivel indicado, sin duplicados, ordenados por obtención.
+    Si el nivel es menor que el mínimo de la subclase, solo rasgos de clase.
+    missing: true si falta datos de la clase o la subclase (nunca error 500).
+    """
+    return get_traits_for_level(class_key, subclass_key, level)

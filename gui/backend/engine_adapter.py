@@ -1057,6 +1057,106 @@ def get_subclass_features(
 
 
 # =============================================================================
+# Rasgos de clase y subclase por nivel (Fase 7b-1)
+# =============================================================================
+
+
+def _find_template(class_key: str, subclass_key: str | None, level: int) -> dict:
+    """Plantilla real para (clase, subclase) o genérica si no hay."""
+    data = PARTY_TEMPLATES_BY_CLASS.get(class_key)
+    if data:
+        if subclass_key:
+            subclasses = data.get("subclasses") or {}
+            if subclass_key in subclasses:
+                return dict(subclasses[subclass_key])
+            base = data.get("base")
+            if base and (base.get("subclass_name") or "") == subclass_key:
+                return dict(base)
+        else:
+            base = data.get("base")
+            if base:
+                return dict(base)
+    return {
+        "name": f"Test {class_key}",
+        "class_name": class_key,
+        "subclass_name": subclass_key,
+        "level": level,
+        "max_hp": 50,
+        "ac": 15,
+        "abilities": {"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 8},
+        "attacks": [("Espada", "1d8", "str", "melee")],
+        "save_proficiencies": (),
+        "skill_proficiencies": (),
+    }
+
+
+def get_traits_for_level(
+    class_key: str,
+    subclass_key: str | None,
+    level: int = 5,
+) -> dict:
+    """
+    Rasgos de clase y subclase (sin raza/trasfondo) para el alta de PJ de 7b-1.
+
+    Misma lógica que collect_traits (Fase 2): construye un PJ temporal con
+    build_pj y aplica apply_class; extrae traits con source class/subclass.
+
+    - Si la clase no existe: {"traits": [], "missing": True}.
+    - Si la subclase no existe en la clase: devuelve solo rasgos de clase,
+      missing: True.
+    - Si level < min_level de la subclase: devuelve solo rasgos de clase.
+    - Ordenados por nivel de obtención, sin duplicados, solo hasta level.
+
+    Returns:
+        dict con "traits": [{"name": str, "source": "class"|"subclass"}] y "missing": bool
+    """
+    from dnd_sim.rules.classes.base import CLASSES, normalize_class_name
+
+    class_key = normalize_class_name(class_key)
+    if subclass_key:
+        subclass_key = normalize_class_name(subclass_key)
+
+    clase = CLASSES.get(class_key)
+    if clase is None:
+        return {"traits": [], "missing": True}
+
+    missing = False
+    sub = None
+    if subclass_key:
+        sub = clase.subclasses.get(subclass_key)
+        if sub is None:
+            missing = True  # subclase no existe en el catálogo
+
+    # Nivel menor que el mínimo de la subclase → solo rasgos de clase
+    if sub is not None and level < sub.min_level:
+        sub = None
+
+    template = _find_template(class_key, subclass_key if sub is not None else None, level)
+    template["level"] = level
+    if sub is None:
+        # Solo rasgos de clase: el template base puede traer subclass_name,
+        # que no debe aplicarse (ni forzar un nivel mínimo distinto).
+        template["subclass_name"] = None
+
+    try:
+        pj, _ = build_pj(template, reckless_p=0.5, charge_p=0.5, rng=None)
+    except Exception:
+        return {"traits": [], "missing": True}
+
+    traits: list[dict] = []
+    seen: set[str] = set()
+    for trait in getattr(pj, "traits", []) or []:
+        name = getattr(trait, "name", "")
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        source = "subclass" if ".subclasses." in type(trait).__module__ else "class"
+        traits.append({"name": name, "source": source})
+
+    return {"traits": traits, "missing": missing}
+
+
+# =============================================================================
 # Exports
 # =============================================================================
 
@@ -1080,6 +1180,7 @@ __all__ = [
     "list_subclasses",
     "get_subclass_min_level",
     "get_subclass_features",
+    "get_traits_for_level",
     "get_limits",
     # Re-exports API pública
     "Abilities",
